@@ -1,4 +1,10 @@
-# 产品计划 PDF 再生成
+# PDF 再生成
+
+## 产品设计评审稿
+
+用 Chrome 打开 `tools/design-review.html`，选择「打印 → 另存为 PDF」。启用背景图形，关闭页眉页脚，比例设为 100%，使用版面自带的页面尺寸。页面引用 `docs/product/figures/` 的设计图和交互图。评审稿是六页，生成后检查每页完整。可编辑的正文和数据方案分别在 [产品设计方案](../docs/product/design.md) 和 [数据与 AI 技术设计](../docs/product/data-design.md)。
+
+## 早期产品计划
 
 [产品计划 Markdown](../docs/product/plan.md) 用于编辑和接手。Python 排版脚本保留了三页 PDF 的版式和文字。修改计划并需要同步阅读版时，更新脚本里的对应段落，重新生成 PDF，再检查三页的流程图、项目链接和页脚。
 

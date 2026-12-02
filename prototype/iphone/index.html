@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ee">
+  <meta name="description" content="SagerNote iPhone 原型。圈选访谈材料，核对出处，再把步骤保存成方子。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>SagerNote · 访谈复盘原型</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#phone">跳到原型</a>
+  <div class="layout">
+    <aside class="desk" aria-label="原型评审步骤">
+      <div class="wordmark" data-brand></div>
+      <h1>圈一下，<br>查得回去。</h1>
+      <p class="desk-intro">把访谈录音和截图一起圈住。让 Agent 给出一条发现，再回到出处确认。</p>
+      <nav class="step-list" aria-label="跳到评审画面">
+        <button data-stage="board"><span>01</span>圈选访谈材料<span data-icon="right"></span></button>
+        <button data-stage="review"><span>02</span>审阅建议<span data-icon="right"></span></button>
+        <button data-stage="proof"><span>03</span>回听原话<span data-icon="right"></span></button>
+        <button data-stage="recipe"><span>04</span>复用访谈方子<span data-icon="right"></span></button>
+      </nav>
+      <p class="desk-note">交互原型 · 使用公开的虚构样例</p>
+    </aside>
+    <main class="phone" id="phone" tabindex="-1" aria-label="SagerNote iPhone 原型">
+      <header class="app-top">
+        <div class="wordmark" data-brand></div>
+        <button class="reset" data-act="reset">重置示例</button>
+      </header>
+      <section class="board-head" aria-labelledby="board-title">
+        <div><h2 id="board-title">访谈复盘</h2><p id="board-subtitle"></p></div>
+        <span class="local-note">离线示例</span>
+      </section>
+      <div class="board" id="board">
+        <p class="board-tip" id="board-tip"></p>
+        <div id="materials"></div>
+        <svg class="ink-layer" aria-hidden="true"><path id="ink-path"></path></svg>
+      </div>
+      <footer class="action-bar">
+        <div class="bar-summary"><strong id="count" role="status"></strong><span id="bar-note"></span></div>
+        <div class="bar-tools">
+          <button class="tool" data-act="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
+          <button class="tool" data-act="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
+          <button class="primary" id="run-button" data-act="run" disabled>提炼</button>
+        </div>
+      </footer>
+      <div id="sheet" class="sheet" hidden></div>
+      <audio id="audio" preload="none" hidden></audio>
+      <div id="notice" role="status" class="notice"></div>
+    </main>
+  </div>
+</body>
+</html>

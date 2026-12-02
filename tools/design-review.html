@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SagerNote 产品设计方案</title>
+<meta name="description" content="SagerNote iPhone 首发产品设计评审">
+<style>
+  @page { size: 11in 8.15in; margin: 0; }
+  :root { --paper:#faf8f0; --ink:#26352d; --deep:#244a37; --green:#40664f; --sage:#e5ece1; --sage-light:#eef1e9; --quiet:#526459; --rule:#cbd6c9; --warm:#f2e9db; --umber:#77543c; --text:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; --serif:SimSun,"Songti SC","Noto Serif CJK SC",Georgia,serif; --display:Georgia,"Times New Roman",serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e5e8e0; color:var(--ink); font:16px/1.65 var(--text); }
+  h1,h2,h3,p,blockquote { margin:0; }
+  a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+  strong { font-weight:700; }
+  .page { position:relative; width:11in; height:8.15in; margin:20px auto; padding:39px 58px 52px; background:var(--paper); page-break-after:always; break-after:page; overflow:hidden; }
+  .page:last-child { page-break-after:avoid; break-after:avoid; }
+  .running { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--rule); color:var(--quiet); font-size:13px; }
+  .brand { color:var(--deep); font:italic 20px/1 var(--display); letter-spacing:-.5px; }
+  .running span:last-child, .page-no { font-variant-numeric:tabular-nums; }
+  .footer { position:absolute; bottom:24px; left:58px; right:58px; display:flex; justify-content:space-between; align-items:center; padding-top:9px; border-top:1px solid var(--rule); color:var(--quiet); font-size:12px; }
+  .footer .page-no { color:var(--green); font:13px/1 var(--display); }
+  .heading { margin-top:24px; color:var(--deep); font:500 41px/1.14 var(--serif); letter-spacing:-2px; }
+  .sub { margin-top:9px; color:var(--quiet); font-size:15px; }
+  .small { color:var(--quiet); font-size:13px; }
+  .label { color:var(--green); font-size:13px; font-weight:700; }
+  .cover-kicker { margin-top:51px; color:var(--green); font-size:14px; font-weight:700; }
+  .cover h1 { margin:8px 0 13px; color:var(--deep); font:500 78px/.99 var(--serif); letter-spacing:-6px; }
+  .cover-grid { display:grid; grid-template-columns: 1.08fr .92fr; align-items:start; gap:67px; margin-top:24px; }
+  .cover-intro { max-width: 27em; color:var(--quiet); font-size:19px; line-height:1.58; }
+  .cover-job { margin-top:26px; border-top:1px solid var(--rule); }
+  .cover-job > div { display:grid; grid-template-columns:86px 1fr; align-items:start; gap:9px; padding:12px 0; border-bottom:1px solid var(--rule); }
+  .cover-job dt { margin:0; color:var(--deep); font-size:13px; font-weight:700; }
+  .cover-job dd { margin:0; font-size:14px; }
+  .finding { padding:23px 25px 20px; margin-top:5px; border:1px solid #c5d2c2; border-left:3px solid #7e9b80; border-radius:8px; background:#f0f3ea; }
+  .finding h2 { margin:13px 0 13px; color:var(--deep); font:650 29px/1.24 var(--serif); }
+  .excerpt { padding:10px 0; border-block:1px solid var(--rule); font-size:15px; }
+  .excerpt strong { display:block; color:var(--green); font-size:13px; }
+  .finding .pending { margin-top:12px; color:var(--umber); font-size:13px; }
+  .threshold { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:18px; margin-top:34px; padding:14px 22px; border-radius:8px; background:var(--sage); }
+  .threshold b { color:var(--deep); font:38px/1 var(--display); }
+  .threshold b small { padding-left:5px; font:17px/1 var(--text); }
+  .threshold p { font-size:15px; }
+  .prototype-board { display:block; width:93%; height:auto; margin:16px auto 0; border-radius:9px; }
+  .interaction { display:block; width:100%; height:auto; margin-top:20px; }
+  .flow-caption { display:grid; grid-template-columns:185px 1fr; gap:14px; margin-top:17px; border-top:1px solid var(--rule); padding-top:12px; font-size:13px; }
+  .data-map { display:grid; grid-template-columns:1.65fr .95fr; gap:15px; margin-top:23px; }
+  .boundary { border:1px solid #c5d4c2; border-radius:8px; background:var(--sage-light); padding:15px 17px; }
+  .boundary.external { background:#f2eee6; border-color:#dbcfbc; }
+  .boundary h3 { color:var(--deep); font-size:15px; }
+  .boundary.external h3 { color:var(--umber); }
+  .pipeline { display:flex; align-items:stretch; gap:7px; margin-top:12px; }
+  .pipeline section { flex:1; min-width:0; padding:8px; border:1px solid var(--rule); border-radius:6px; background:#fffdf7; font-size:13px; }
+  .pipeline section b { display:block; color:var(--deep); }
+  .pipeline > span { align-self:center; color:var(--green); }
+  .boundary.external p { margin-top:9px; color:#63594a; font-size:13px; }
+  .data-table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; }
+  .data-table th, .data-table td { padding:12px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule); }
+  .data-table th { width:171px; color:var(--deep); }
+  .data-table tr:first-child { border-top:1px solid var(--rule); }
+  .callout { display:grid; grid-template-columns:150px 1fr; align-items:start; gap:15px; margin-top:20px; padding:13px 16px; border-radius:7px; background:var(--sage); font-size:14px; }
+  .callout h3 { color:var(--deep); font-size:15px; }
+  .callout p + p { margin-top:4px; }
+  .refs { margin-top:17px; color:var(--quiet); font-size:12px; }
+  .refs a { margin-right:13px; white-space:nowrap; }
+  .flywheel { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:26px; padding:0; list-style:none; counter-reset:stage; }
+  .flywheel li { counter-increment:stage; position:relative; min-height:132px; padding:12px 11px; border:1px solid var(--rule); border-radius:7px; background:#f0f3ea; }
+  .flywheel li::before { content:"0" counter(stage); color:var(--green); font:italic 16px/1 var(--display); }
+  .flywheel li:not(:last-child)::after { content:"→"; display:grid; place-items:center; position:absolute; z-index:1; top:49px; right:-12px; width:18px; height:18px; border-radius:50%; color:var(--green); background:var(--paper); }
+  .flywheel b { display:block; margin:7px 0 4px; color:var(--deep); font-size:16px; }
+  .flywheel p { font-size:13px; line-height:1.5; }
+  .matrix { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:23px; }
+  .matrix h3 { padding-bottom:6px; margin-bottom:9px; border-bottom:1px solid var(--rule); color:var(--deep); font-size:17px; }
+  .matrix p { margin-bottom:9px; font-size:14px; line-height:1.52; }
+  .timeline { margin-top:24px; border-top:1px solid var(--rule); }
+  .phase { display:grid; grid-template-columns:113px 165px 1fr; gap:14px; align-items:baseline; padding:11px 0; border-bottom:1px solid var(--rule); }
+  .phase span { color:var(--green); font-size:14px; font-weight:700; }
+  .phase h3 { color:var(--deep); font-size:16px; }
+  .phase p { font-size:14.5px; line-height:1.58; }
+  .gates { display:grid; grid-template-columns:1fr 1fr; gap:13px; margin-top:22px; }
+  .gates section { padding:11px 15px; border:1px solid #c5d4c2; border-radius:8px; background:var(--sage-light); min-height:92px; }
+  .gates h3 { margin-bottom:5px; color:var(--deep); font-size:15px; }
+  .gates p { font-size:13px; line-height:1.56; }
+  @media print {
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body { background:transparent; }
+    .page { margin:0; }
+  }
+</style>
+</head>
+<body>
+  <section class="page cover" id="product">
+    <div class="running"><span class="brand">SagerNote</span><span>产品设计评审 · 2026.12.02</span></div>
+    <p class="cover-kicker">iPhone 首发产品设计</p>
+    <h1>圈一下，查得回去。</h1>
+    <div class="cover-grid">
+      <div>
+        <p class="cover-intro">把访谈录音、截图、链接和短记放到手机画布上。圈出有用的素材，Agent 就在原件旁给出一条能核对的发现。</p>
+        <dl class="cover-job">
+          <div><dt>首发用户</dt><dd>每周至少做两次访谈的产品经理和独立开发者。</dd></div>
+          <div><dt>最常卡住</dt><dd>记得结论，却要来回翻找录音和截图才能交代依据。</dd></div>
+          <div><dt>增长抓手</dt><dd>查得回去的结论会留在画布。跑通的步骤可以存成「方子」，分享给下一位用户。</dd></div>
+        </dl>
+      </div>
+      <aside class="finding">
+        <div class="label">访谈发现 · 待核对</div>
+        <h2>页面已显示提交成功，受访者仍想确认。</h2>
+        <blockquote class="excerpt"><strong>录音　01:42</strong>「我得回列表看有没有交上去。」</blockquote>
+        <p class="pending">尚待确认　受访者看见页面提示了吗？</p>
+      </aside>
+    </div>
+    <div class="threshold"><b>60<small>秒</small></b><p><strong>第一次体验承诺</strong>　用已经转写的录音和截图，从圈选走到回听正确原话。这是首测目标。</p></div>
+    <div class="footer"><span>首发用户与场景</span><span class="page-no">01 / 06</span></div>
+  </section>
+
+  <section class="page" id="prototype">
+    <div class="running"><span class="brand">SagerNote</span><span>iPhone 原型</span></div>
+    <h2 class="heading">手指圈选，原地核对</h2>
+    <p class="sub">空白处长按画圈，松手后点按增减。底部「多选」给出等价的点按入口。</p>
+    <img class="prototype-board" src="../docs/product/figures/iphone-prototype.webp" alt="四张原型：圈中录音和截图、审阅建议、回听录音、复用访谈方子">
+    <div class="footer"><span>原型可离线交互，录音和材料均为虚构样例</span><span class="page-no">02 / 06</span></div>
+  </section>
+
+  <section class="page" id="workflow">
+    <div class="running"><span class="brand">SagerNote</span><span>功能交互</span></div>
+    <h2 class="heading">用户决定读什么、信什么</h2>
+    <p class="sub">选区既限定 Agent 的输入，也决定建议卡写回哪里。</p>
+    <img class="interaction" src="../docs/product/figures/interaction.svg" alt="功能交互图，涵盖圈选、外发确认、异常恢复、核对、采纳、存疑、方子复用和分享">
+    <div class="flow-caption"><strong>采纳前检查一次出处</strong><span>至少打开过一条有效证据，且所有引用仍能定位。位置有效只代表能回原件，推断是否成立由用户判断。</span></div>
+    <div class="footer"><span>用户可撤销本地采纳，把证据不足的发现变成追问</span><span class="page-no">03 / 06</span></div>
+  </section>
+
+  <section class="page" id="data">
+    <div class="running"><span class="brand">SagerNote</span><span>数据与 AI</span></div>
+    <h2 class="heading">原件留在本地，引用钉在版本上</h2>
+    <p class="sub">画布位置、素材版本与处理状态独立管理。移动卡片后仍能回到同一段原话。</p>
+    <div class="data-map">
+      <article class="boundary">
+        <h3>设备内　SQLite ＋ 沙盒文件</h3>
+        <div class="pipeline"><section><b>保存原件</b>素材 ID＋版本</section><span>→</span><section><b>生成证据</b>转写、OCR、摘录</section><span>→</span><section><b>冻结选区</b>可用证据目录</section></div>
+      </article>
+      <article class="boundary external">
+        <h3>外发　用户先看目的地与内容</h3>
+        <p>模型收到必要片段和临时证据 ID。配置过的 MCP 工具只收到预览并确认的检索查询。</p>
+      </article>
+    </div>
+    <table class="data-table">
+      <tr><th>引用校验</th><td>模型返回证据 ID，客户端负责定位原件。越界、已删除或旧版本的证据不能进入采纳流程。</td></tr>
+      <tr><th>恢复与撤销</th><td>快照与运行 ID 留在本地。失败可手动重试，旧尝试的响应不能覆盖新结果。采纳、引用和撤销记录原子写入。</td></tr>
+      <tr><th>分享和迁移</th><td>公开方子只包含声明式规则。结论摘要需编辑和预览。私人画布包携带选中的原件、引用索引与 JSON Canvas 布局。</td></tr>
+      <tr><th>删除与测量</th><td>本地删除会使引用失效，并清理相关原件、派生缓存和 AI 摘录。指标按事件做本地计数，经同意仅汇总必要字段。</td></tr>
+    </table>
+    <aside class="callout"><h3>一条录音引用</h3><p>证据 ID → 录音素材 ID ＋ 版本 → 102000–106000 毫秒。页面上呈现为「01:42」，打开的是原件的指定片段。</p></aside>
+    <p class="refs"><a href="https://www.sqlite.org/lang_transaction.html">SQLite 事务</a><a href="https://developer.apple.com/videos/play/wwdc2025/277/">Apple SpeechAnalyzer</a><a href="https://github.com/modelcontextprotocol/swift-sdk#transports">MCP Swift SDK</a><a href="https://github.com/obsidianmd/jsoncanvas/blob/main/spec/1.0.md">JSON Canvas</a></p>
+    <div class="footer"><span>模型换得掉，证据链和私人归档留在设备上</span><span class="page-no">04 / 06</span></div>
+  </section>
+
+  <section class="page" id="open-source">
+    <div class="running"><span class="brand">SagerNote</span><span>开源增长闭环</span></div>
+    <h2 class="heading">第一张可核对的卡，第二次真的回来用</h2>
+    <p class="sub">从「访谈提炼」一张方子开始。首发物料是一段实际操作、一份模板和两组公开样例。</p>
+    <ol class="flywheel">
+      <li><b>看到一次复盘</b><p>演示圈中录音和截图，点回原话。</p></li>
+      <li><b>打开公开方子</b><p>随链接就能看懂步骤和需要的数据。</p></li>
+      <li><b>用样例跑通</b><p>无需账号和模型密钥，先理解结果和出处。</p></li>
+      <li><b>换自有素材</b><p>在 iPhone 试用版做一次真实复盘。</p></li>
+      <li><b>重跑或贡献</b><p>分享同一方子，或用带样例的 PR 提交改版。</p></li>
+    </ol>
+    <div class="matrix">
+      <section><h3>首轮验证目标</h3>
+        <p><strong>4 / 5</strong>　无提示、60 秒内回听正确原话并采纳。</p>
+        <p><strong>3 / 5</strong>　7 天内用新材料再次核对并采纳。</p>
+        <p><strong>40% / 20%</strong>　样例完成率目标为 40%。同意回访的样例完成人中，7 日真实激活目标为 20%。</p>
+      </section>
+      <section><h3>用什么判断值得扩大</h3>
+        <p>北极星是每周至少完成一次「打开有效原件后采纳」的参与设备数。</p>
+        <p>先看复用，再扩更多模板。GitHub 星标记录触达。是否回来用决定继续投入什么。</p>
+        <p>公开发布前统一素材许可、源码许可证和贡献方式。先用 GitHub 和用户研究社区招募。</p>
+      </section>
+    </div>
+    <aside class="callout"><h3>第一份社区贡献</h3><div><p>改一份公开方子，附虚构素材、预期输出和权限声明，以 PR 提交。</p><p>维护者先核对用样例可以复现，再把模板加入公开目录。</p></div></aside>
+    <div class="footer"><span>传播方子规则。真实素材仍保存在用户自己的画布中</span><span class="page-no">05 / 06</span></div>
+  </section>
+
+  <section class="page" id="plan">
+    <div class="running"><span class="brand">SagerNote</span><span>工程切片与验收</span></div>
+    <h2 class="heading">先做一条能在真机上跑通的路径</h2>
+    <p class="sub">SwiftUI 负责 iPhone 界面，Swift 共享核心管理素材、任务和引用。先验证核心体验，再加工具和平台。</p>
+    <div class="timeline">
+      <div class="phase"><span>第 1–2 周</span><h3>本地原型</h3><p>录音、截图、短记、圈选、回听与采纳。真机确认单手手势，杀进程后仍找得到原件和结论。</p></div>
+      <div class="phase"><span>第 3–4 周</span><h3>一个模型适配器</h3><p>转写、OCR、外发预览、证据 ID 校验。覆盖取消和坏引用，再做 5 人首测。单列 5 分钟录音的处理耗时。</p></div>
+      <div class="phase"><span>第 5–6 周</span><h3>复用、分享、归档</h3><p>同一方子跑通两组材料，做公开 JSON 与私人画布包。达到体验门槛后，接入一项只读 MCP 检索。</p></div>
+      <div class="phase"><span>下一阶段</span><h3>macOS 与扩展</h3><p>Mac 打开同一画布包，并排看结论与原件。素材、模型和工具分别通过适配接口扩展。</p></div>
+    </div>
+    <div class="gates">
+      <section><h3>这次已经验证</h3><p>浏览器离线原型可圈选、播放样例、核对、采纳、撤销和复用。SQLite 七项契约验证通过。</p></section>
+      <section><h3>下一步需要真机验证</h3><p>iPhone 手势冲突、转写语言与延迟、任务恢复、受限 MCP 调用，以及 iPhone 到 Mac 的画布包往返。</p></section>
+    </div>
+    <aside class="callout"><h3>首轮执行预算</h3><p>单次先限 12 张卡、3 张裁剪图。已有转写时，首条建议的 P90 目标为 15 秒。在稳定网络上单独测量，和 60 秒任务目标分开。</p></aside>
+    <p class="refs"><a href="https://github.com/JasperSage/SagerNote/blob/main/docs/product/design.md">产品方案与交互细节</a><a href="https://github.com/JasperSage/SagerNote/blob/main/docs/product/data-design.md">数据与 AI 技术设计</a><a href="https://github.com/JasperSage/SagerNote/tree/main/spikes/evidence-store">可运行的验证脚本</a></p>
+    <div class="footer"><span>首个可交付工程从固定样例和本地证据链开工</span><span class="page-no">06 / 06</span></div>
+  </section>
+</body>
+</html>

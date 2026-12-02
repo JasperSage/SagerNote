@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="590" viewBox="0 0 1180 590" role="img" aria-labelledby="title desc">
+  <title id="title">SagerNote 功能交互图</title>
+  <desc id="desc">从收集素材到圈选、处理、核对。核对后可采纳或存疑。方子可以复用及公开分享。外发前确认，异常保留选区。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1l6 4-6 4" fill="none" stroke="#537560" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#24372c}
+      .large{font-family:"Songti SC",SimSun,"Noto Serif CJK SC",serif;font-size:31px;font-weight:650}
+      .title{font-size:20px;font-weight:700}
+      .detail{font-size:14px;fill:#526458}
+      .label{font-size:14px;font-weight:650;fill:#48684f}
+      .muted{font-size:13px;fill:#5d6c60}
+      .brand{font-family:Georgia,serif;font-style:italic;font-size:18px;fill:#3b624d}
+      .step{fill:#fffdf7;stroke:#bac9b9}
+      .pass{fill:#e0ece0;stroke:#afc5b0}
+      .hold{fill:#f3eadc;stroke:#dac7b2}
+      .arrow{fill:none;stroke:#537560;stroke-width:1.6;marker-end:url(#arrow)}
+      .dash{fill:none;stroke:#729080;stroke-width:1.5;stroke-dasharray:4 4}
+    </style>
+  </defs>
+  <rect width="1180" height="590" rx="15" fill="#f7f7ee"/>
+  <text class="large" x="37" y="52">从圈选到复用</text>
+  <text class="brand" x="1142" y="49" text-anchor="end">SagerNote</text>
+  <path d="M37 72h1106" stroke="#ccd6ca"/>
+  <g>
+    <rect class="step" x="37" y="99" width="244" height="87" rx="9"/>
+    <text class="title" x="56" y="133">收集素材</text>
+    <text class="detail" x="56" y="161">录音、截图、取自网页的摘录、短记</text>
+    <path class="arrow" d="M286 142h29"/>
+    <rect class="step" x="325" y="99" width="244" height="87" rx="9"/>
+    <text class="title" x="344" y="133">圈选，再点「提炼」</text>
+    <text class="detail" x="344" y="161">冻结材料版本和可用证据</text>
+    <path class="arrow" d="M574 142h29"/>
+    <rect class="step" x="613" y="99" width="244" height="87" rx="9"/>
+    <text class="title" x="632" y="133">Agent 处理并给出建议</text>
+    <text class="detail" x="632" y="161">本地准备，校验返回的证据 ID</text>
+    <path class="arrow" d="M862 142h29"/>
+    <rect class="step" x="901" y="99" width="244" height="87" rx="9"/>
+    <text class="title" x="920" y="133">打开证据票</text>
+    <text class="detail" x="920" y="161">回听原话、定位截图或查阅原文</text>
+  </g>
+  <path class="dash" d="M735 189v24"/>
+  <rect x="613" y="216" width="244" height="64" rx="7" fill="#e8eee6" stroke="#c4d4c7"/>
+  <text class="label" x="632" y="241">需要外发时先确认</text>
+  <text class="detail" x="632" y="262">预览目的地与发出的内容</text>
+  <text class="muted" x="325" y="220">空选区 → 留在画布继续选</text>
+  <path class="arrow" d="M1023 191v102H735v38"/>
+  <path class="arrow" d="M1023 293v38"/>
+  <text class="label" x="754" y="316">依据充足</text>
+  <text class="label" x="1036" y="316">证据不足</text>
+  <rect class="pass" x="613" y="339" width="244" height="75" rx="9"/>
+  <text class="title" x="632" y="369">采纳发现</text>
+  <text class="detail" x="632" y="392">结论连回原件，本地写入可撤销</text>
+  <rect class="hold" x="901" y="339" width="244" height="75" rx="9"/>
+  <text class="title" x="920" y="369">先存疑</text>
+  <text class="detail" x="920" y="392">下一次访谈带上一个追问</text>
+  <path class="arrow" d="M735 419v35"/>
+  <rect class="step" x="613" y="464" width="244" height="77" rx="9"/>
+  <text class="title" x="632" y="495">保存为「方子」</text>
+  <text class="detail" x="632" y="519">下次换一组选中的素材再跑</text>
+  <path class="arrow" d="M862 502h29"/>
+  <rect class="step" x="901" y="464" width="244" height="77" rx="9"/>
+  <text class="title" x="920" y="495">预览并分享公开方子</text>
+  <text class="detail" x="920" y="519">分享规则，收件人用样例试跑</text>
+  <path d="M37 330h508" stroke="#c8d4c8"/>
+  <text class="title" x="37" y="367">异常与恢复</text>
+  <text class="label" x="37" y="406">没网、超时或取消</text>
+  <text class="detail" x="195" y="406">保留选区与素材，等待主动重试。</text>
+  <text class="label" x="37" y="442">来源变动或已删除</text>
+  <text class="detail" x="195" y="442">停止采纳，提示重选或存疑。</text>
+  <text class="label" x="37" y="478">素材还在准备</text>
+  <text class="detail" x="195" y="478">等转写、换素材，或手填片段。</text>
+</svg>
