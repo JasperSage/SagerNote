@@ -1,22 +1,22 @@
 # SagerNote 开发接手摘要
 
-2026-12-02 · 外部 Agent 接入修订
+2026-12-02 · 移动端 Web 验证
 
 ## 当前状态
 
-完成 [产品交互](product/design.md)、[Agent 协议](product/agent-protocol.md)、[数据与索引](product/data-design.md)、[PDF 评审稿](product/SagerNote-Design-Review.pdf)。可用离线原型分别演示圈选复盘和 Agent 授权写回。两个原型使用虚构素材。SQLite 验证已覆盖双字中文查询、范围隔离、立即可查、版本冲突、幂等重放、重开恢复和分段续读。实际客户端认证、MCP / HTTP 服务、媒体索引和原生 App 待实现。
+[移动端 Web](../prototype/iphone/index.html) 可直接离线打开。画布已接通采集、手势、出处核对和 Agent 模拟写回。材料与活动在浏览器允许时保存到本机。已完成 [移动端交互规范](product/mobile-web.md)、[产品交互](product/design.md)、[Agent 协议](product/agent-protocol.md)、[数据与索引](product/data-design.md) 和 [评审稿](product/SagerNote-Design-Review.pdf)。实际模型、MCP / HTTP、媒体索引和原生 iOS 工程待集成。
 
 ## 已定主线
 
-- **两条路径，共用一份画布。** iPhone 圈选素材后走内置提炼，用户核对并采纳。也可以授权一张画布，外部 Agent 直接检索、追加建议或笔记。写入区显示出处、客户端、时间和活动，支持撤销与接管。编辑仅限该连接创建且未接管的卡，版本必须匹配。
-- **五条短指令。** `outline` 读提要，`find` 找片段，`open` 取出处，`add` 追加，`edit` 按版本编辑。MCP 和 HTTP 都走一套命令处理。模型 API Key 与外部访问令牌分开。
-- **先索引，按需取上下文。** SQLite＋原件，FTS5 用中文双字词。文本写入与索引同一事务。转写/OCR 依来源版本增量。每页有条数、字节预算和可续读游标。远程共享只有一个可写主库。
-- **首发闭环。** 一份虚构访谈画布和一张公开「方子」，让新用户先读证据、写回、再搜到。保留 iPhone 访谈复盘的 60 秒首测，增加 3 分钟 Agent 接入与第一张有效写回。
+- **同一画布，两条路径。** iPhone 圈选素材后，用户核对出处再采纳。也可授权当前板，请外部 Agent 检索、直接写回。写入者、引用、版本与活动可见。用户可撤销和接管。
+- **手机交互优先。** 点卡查看详情。长按空白圈选，拖空白平移。第二指取消进行中的手势并开始缩放。多选提供点按入口。长按卡片移动只改坐标。
+- **五条短指令。** `outline`、`find`、`open`、`add`、`edit`。MCP 与 HTTP 共用命令处理。模型 API Key 与外部访问令牌分开。SQLite FTS5 按中文双字词增量维护，预算内提要、命中片段和按 ID 续读分开。
+- **先可用，再接平台。** Web 使用固定规则做提炼、模拟 Agent 授权与调用，保存真实导入文件。首发仍以公开访谈样例验证查证据、写回、复用方子。
 
-## 下次从哪里开发
+## 下一阶段
 
-1. 先运行 `python spikes/agent-context/verify.py` 和 `python spikes/evidence-store/verify.py`。以合成样例定义共享素材 ID、出处、SQLite 写服务和 iPhone 最小画布。
-2. macOS 本机桥接先在 Cursor 验证读、追加和权限回收，并给脚本做回环 HTTP 入口。先用测试板验证写后立即可查、接管和过期冲突。
-3. 再在获准的 ChatGPT 网页工作区联调远程 MCP / OAuth。验证脱离本机后的存储主体、网络、客户端确认和 iPhone 共享画布访问。
+1. 先在真实 iPhone Safari 验证圈选、双指、边缘手势、VoiceOver 和文件选择。Web 交互文档记录了入口和需验收的状态。
+2. 逐项迁移到 SwiftUI、SQLite 和沙盒文件。先用样例跑通采集、定位原话与杀进程恢复，再接真实本地转写和模型。
+3. 用 SQLite 验证约束共享命令核。先以 Mac 本地桥接 Cursor 和本机 HTTP，再联调获准的 ChatGPT 远程 MCP / OAuth。
 
-[Agent 演示](../prototype/agent/README.md) · [iPhone 交互](../prototype/iphone/README.md) · [验证与基准命令](../spikes/agent-context/README.md)
+[Web 运行说明](../prototype/iphone/README.md) · [Agent 上下文验证](../spikes/agent-context/README.md) · [证据链验证](../spikes/evidence-store/README.md)

@@ -10,7 +10,7 @@ cd SagerNote
 python spikes/agent-context/verify.py --demo
 ```
 
-先读 [开发接手摘要](docs/HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。当前已有离线交互原型与 SQLite 验证，实际 MCP、HTTP 和原生 iPhone 工程待集成。
+先读 [开发接手摘要](docs/HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。移动端 Web 原型可直接打开，用来先验画布手势、素材和 Agent 写回。仓库也有 SQLite 验证，实际 MCP、HTTP 和原生 iPhone 工程待集成。
 
 | 位置 | 适合查看 |
 | --- | --- |
@@ -18,7 +18,8 @@ python spikes/agent-context/verify.py --demo
 | [六页 PDF 评审稿](docs/product/SagerNote-Design-Review.pdf) | 产品与接入方案阅读版 |
 | [Agent 接入与领域语言](docs/product/agent-protocol.md) | 五条指令、MCP / HTTP、模型 Key 与画布令牌 |
 | [上下文与数据设计](docs/product/data-design.md) | 本地和共享存储、中文检索、增量索引和权限 |
-| [Agent 接入演示](prototype/agent/README.md) · [iPhone 原型](prototype/iphone/README.md) | 克隆后在浏览器打开 HTML，分别体验两条路径 |
+| [移动端 Web 原型](prototype/iphone/index.html) · [运行说明](prototype/iphone/README.md) | 双击 HTML 离线体验采集、触屏、出处核对和 Agent 写回 |
+| [移动端交互规范](docs/product/mobile-web.md) · [Agent 接入演示](prototype/agent/README.md) | 手势仲裁、应用内流程与原生迁移验收 |
 | [Agent 上下文验证](spikes/agent-context/README.md) · [证据链验证](spikes/evidence-store/README.md) | 可运行的契约、基准与早期采纳测试 |
 | [早期计划](docs/product/plan.md) · [GitHub 调研](docs/research/github-projects.md) · [PDF 排版源](tools/) | 概念沿革与复现 |
 

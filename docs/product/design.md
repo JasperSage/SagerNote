@@ -27,7 +27,7 @@
 ![Agent 接入原型，显示授权、分层读取与写回画布](figures/agent-prototype.webp)
 
 - [外部 Agent 接入演示](../../prototype/agent/index.html) 可以模拟授权、按步骤取上下文、直接写回、撤销和断开。演示使用虚构素材。
-- [iPhone 圈选原型](../../prototype/iphone/index.html) 保留圈选、回听、采纳和复用。两个原型都可离线打开。
+- [移动端 Web 原型](../../prototype/iphone/index.html) 将采集、圈选、双指缩放、回听核对和 Agent 授权写回都放进同一张手机画布。[移动端交互与原生验收](mobile-web.md)。
 
 ## 3. 大笔记怎么读
 

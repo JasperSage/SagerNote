@@ -2,55 +2,71 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f6ee">
-  <meta name="description" content="SagerNote iPhone 原型。圈选访谈材料，核对出处，再把步骤保存成方子。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
-  <title>SagerNote · 访谈复盘原型</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f9f7ef">
+  <meta name="description" content="SagerNote 移动端 Web 原型。收集材料、圈选、回听出处，把发现写回画布。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; media-src 'self' file: blob:; img-src 'self' file: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>SagerNote · 移动端画布</title>
   <link rel="stylesheet" href="style.css">
+  <script src="model.js" defer></script>
+  <script src="gestures.js" defer></script>
   <script src="prototype.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#phone">跳到原型</a>
+  <a class="skip" href="#phone">跳到移动端画布</a>
   <div class="layout">
-    <aside class="desk" aria-label="原型评审步骤">
+    <aside class="desk" aria-label="体验原型">
       <div class="wordmark" data-brand></div>
       <h1>圈一下，<br>查得回去。</h1>
-      <p class="desk-intro">把访谈录音和截图一起圈住。让 Agent 给出一条发现，再回到出处确认。</p>
-      <nav class="step-list" aria-label="跳到评审画面">
-        <button data-stage="board"><span>01</span>圈选访谈材料<span data-icon="right"></span></button>
-        <button data-stage="review"><span>02</span>审阅建议<span data-icon="right"></span></button>
-        <button data-stage="proof"><span>03</span>回听原话<span data-icon="right"></span></button>
-        <button data-stage="recipe"><span>04</span>复用访谈方子<span data-icon="right"></span></button>
+      <p class="desk-intro">把录音、截图和短记收在同一张画布。圈出两份材料，点「提炼」，再回去听原话。</p>
+      <nav class="desk-actions" aria-label="原型操作入口">
+        <button data-action="collect"><span data-icon="plus"></span>收进一份材料<span data-icon="right"></span></button>
+        <button data-action="example-select"><span data-icon="lasso"></span>圈选示例素材<span data-icon="right"></span></button>
+        <button data-action="agent"><span data-icon="connect"></span>授权 Agent 写回<span data-icon="right"></span></button>
       </nav>
-      <p class="desk-note">交互原型 · 使用公开的虚构样例</p>
+      <p class="desk-note">浏览器内运行 · 访谈使用虚构样例</p>
     </aside>
-    <main class="phone" id="phone" tabindex="-1" aria-label="SagerNote iPhone 原型">
+
+    <main class="phone" id="phone" tabindex="-1" aria-label="SagerNote 移动端画布">
       <header class="app-top">
         <div class="wordmark" data-brand></div>
-        <button class="reset" data-act="reset">重置示例</button>
+        <nav class="app-controls" aria-label="画布设置">
+          <button class="agent-control" data-action="agent"><span data-icon="connect"></span>Agent<span id="agent-dot" hidden></span></button>
+          <button class="icon-button" data-action="recipe" aria-label="打开访谈方子" title="访谈方子"><span data-icon="book"></span></button>
+        </nav>
       </header>
       <section class="board-head" aria-labelledby="board-title">
-        <div><h2 id="board-title">访谈复盘</h2><p id="board-subtitle"></p></div>
-        <span class="local-note">离线示例</span>
+        <div>
+          <h2 id="board-title">访谈复盘</h2>
+          <p id="board-subtitle">载入样例</p>
+        </div>
+        <button class="activity-button" data-action="activity" aria-label="查看活动记录"><span data-icon="clock"></span><span id="activity-dot" hidden></span></button>
       </section>
-      <div class="board" id="board">
-        <p class="board-tip" id="board-tip"></p>
-        <div id="materials"></div>
-        <svg class="ink-layer" aria-hidden="true"><path id="ink-path"></path></svg>
-      </div>
-      <footer class="action-bar">
-        <div class="bar-summary"><strong id="count" role="status"></strong><span id="bar-note"></span></div>
-        <div class="bar-tools">
-          <button class="tool" data-act="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
-          <button class="tool" data-act="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
-          <button class="primary" id="run-button" data-act="run" disabled>提炼</button>
+      <section class="board" id="board" aria-label="访谈素材画布">
+        <div class="board-hint" id="board-tip"></div>
+        <div class="stage" id="stage"></div>
+        <svg class="ink" id="ink" aria-hidden="true"><path id="ink-path"></path></svg>
+        <button class="fit" data-action="fit" aria-label="适应画布" title="适应画布"><span data-icon="fit"></span></button>
+      </section>
+      <footer class="bar">
+        <div class="bar-meta"><strong id="count" role="status"></strong><span id="saving">准备本地画布</span></div>
+        <div class="bar-actions">
+          <button class="tool collect-tool" data-action="collect"><span data-icon="plus"></span>收集</button>
+          <button class="tool" data-action="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
+          <button class="tool" data-action="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
+          <button class="primary run" id="run" data-action="run" disabled><span data-icon="spark"></span>提炼选区</button>
         </div>
       </footer>
-      <div id="sheet" class="sheet" hidden></div>
-      <audio id="audio" preload="none" hidden></audio>
-      <div id="notice" role="status" class="notice"></div>
+      <div id="notice" class="notice" role="status"></div>
     </main>
   </div>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <button id="sheet-back" class="icon-button" data-action="back" aria-label="返回上一步" hidden><span data-icon="back"></span></button>
+      <h2 id="sheet-title" tabindex="-1"></h2>
+      <button class="icon-button sheet-close" data-action="close" aria-label="关闭"><span data-icon="close"></span></button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </dialog>
 </body>
 </html>
