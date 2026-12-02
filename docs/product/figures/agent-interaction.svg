@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">SagerNote 授权、上下文与写回</title>
+  <desc id="desc">一张画布明确授权后，外部 Agent 读取提要、查证据、写入带来源的卡。内置提炼保留人工采纳。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1l6 4-6 4" fill="none" stroke="#527259" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#26372c}
+      .title{font-family:"Songti SC",SimSun,"Noto Serif CJK SC",serif;font-size:31px;fill:#244b37}
+      .tag{font-size:13px;fill:#4b6956;font-weight:700}
+      .heading{font-size:22px;font-weight:700}
+      .copy{font-size:15px;fill:#536659}
+      .cmd{font-family:Consolas,monospace;font-size:14px;fill:#40654c}
+      .card{stroke:#bbcbbb;fill:#fffdf8}
+      .filled{fill:#e4eee2;stroke:#b2c7b3}
+      .flow{fill:none;stroke:#527259;stroke-width:1.7;marker-end:url(#arrow)}
+      .brand{font:italic 18px Georgia;fill:#40654c}
+    </style>
+  </defs>
+  <rect width="1160" height="540" rx="12" fill="#f1f4eb"/>
+  <text class="title" x="36" y="59">同一张画布，两种操作方式</text>
+  <text class="brand" x="1124" y="55" text-anchor="end">SagerNote</text>
+  <path d="M36 77h1088" stroke="#cbd7c9"/>
+  <text class="tag" x="36" y="111">外部 Agent / API</text>
+  <g>
+    <rect class="card" x="36" y="128" width="238" height="107" rx="8"/>
+    <text class="heading" x="54" y="163">给画布授权</text>
+    <text class="copy" x="54" y="191">默认只读，可允许追加</text>
+    <text class="copy" x="54" y="215">本机 MCP / 远程 MCP / API</text>
+    <path class="flow" d="M281 183h31"/>
+    <rect class="card" x="320" y="128" width="238" height="107" rx="8"/>
+    <text class="heading" x="338" y="163">先读提要</text>
+    <text class="copy" x="338" y="191">只取短标题和可用范围</text>
+    <text class="cmd" x="338" y="215">outline</text>
+    <path class="flow" d="M565 183h31"/>
+    <rect class="card" x="604" y="128" width="238" height="107" rx="8"/>
+    <text class="heading" x="622" y="163">找词，再展开证据</text>
+    <text class="copy" x="622" y="191">预算内取片段、ID 与出处</text>
+    <text class="cmd" x="622" y="215">find  /  open</text>
+    <path class="flow" d="M849 183h31"/>
+    <rect class="filled" x="888" y="128" width="236" height="107" rx="8"/>
+    <text class="heading" x="906" y="163">直接写入画布</text>
+    <text class="copy" x="906" y="191">保留来源，写后立即可查</text>
+    <text class="cmd" x="906" y="215">add  /  edit</text>
+  </g>
+  <path class="flow" d="M1006 240v33"/>
+  <text class="tag" x="36" y="295">应用内提炼</text>
+  <rect class="card" x="36" y="312" width="238" height="90" rx="8"/>
+  <text class="heading" x="54" y="349">手机圈选</text>
+  <text class="copy" x="54" y="376">选择录音、截图、摘录</text>
+  <path class="flow" d="M281 356h31"/>
+  <rect class="card" x="320" y="312" width="238" height="90" rx="8"/>
+  <text class="heading" x="338" y="349">运行方子</text>
+  <text class="copy" x="338" y="376">用本地或已配置的模型</text>
+  <path class="flow" d="M565 356h31"/>
+  <rect class="card" x="604" y="312" width="238" height="90" rx="8"/>
+  <text class="heading" x="622" y="349">核对，再采纳</text>
+  <text class="copy" x="622" y="376">证据不足时先存疑</text>
+  <path class="flow" d="M849 356h31"/>
+  <rect class="filled" x="888" y="282" width="236" height="120" rx="8"/>
+  <text class="heading" x="906" y="323">画布与活动记录</text>
+  <text class="copy" x="906" y="351">打开出处、接管或撤销</text>
+  <text class="copy" x="906" y="378">旧版本冲突时重读再写</text>
+  <path d="M36 438h1088" stroke="#cbd7c9"/>
+  <text class="tag" x="36" y="473">谁可以写</text>
+  <text class="copy" x="149" y="473">追加按连接授权。修改须满足归属和版本，用户接管后停止编辑。</text>
+  <text class="tag" x="36" y="504">谁能读到</text>
+  <text class="copy" x="149" y="504">提要、搜索、原文和引用都受画布权限限制。撤销连接后立即停止。</text>
+</svg>

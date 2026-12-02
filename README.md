@@ -1,28 +1,25 @@
 # SagerNote
 
-**SagerNote** 意为「更贤明、更聪明、更像贤者的笔记」。把录音、截图、链接和短记收进手机画布，圈出要处理的材料，让 Agent 给出带出处的结论。点时间戳能回听原话，证据不足就留一条「存疑」追问。
-
-当前完成产品设计和离线交互原型。首轮用 iPhone 验证访谈复盘，再将同一画布交给 macOS 做深度整理。
+**SagerNote** 意为「更贤明、更聪明、更像贤者的笔记」。在 iPhone 上把录音、截图、链接和短记放进画布，可以圈选提炼，点回出处。也可以给 ChatGPT、Cursor 或自己的 Agent 一张明确授权的画布，让它查证据、直接写回。
 
 ## 换设备继续开发
 
 ```sh
 git clone https://github.com/JasperSage/SagerNote.git
 cd SagerNote
+python spikes/agent-context/verify.py --demo
 ```
 
-从 [开发接手摘要](docs/HANDOFF.md) 开始。对话上下文可直接恢复为「先读 `AGENTS.md` 和 `docs/HANDOFF.md`，按下一步继续 SagerNote，并在交付后更新接手摘要」。
+先读 [开发接手摘要](docs/HANDOFF.md) 和 [AGENTS.md](AGENTS.md)。当前已有离线交互原型与 SQLite 验证，实际 MCP、HTTP 和原生 iPhone 工程待集成。
 
-| 位置 | 内容 |
+| 位置 | 适合查看 |
 | --- | --- |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | 当前状态、已定方向、未定事项和下一步 |
-| [docs/product/design.md](docs/product/design.md) | 最新产品方案、原型设计图、功能交互图和开源增长闭环 |
-| [docs/product/SagerNote-Design-Review.pdf](docs/product/SagerNote-Design-Review.pdf) | 六页产品设计评审稿 |
-| [docs/product/data-design.md](docs/product/data-design.md) | 素材、证据、Agent 权限、分享和跨设备数据契约 |
-| [prototype/iphone/](prototype/iphone/) | 克隆后双击打开 HTML，离线体验圈选、回听、采纳和复用 |
-| [spikes/evidence-store/](spikes/evidence-store/) | 可运行的 SQLite 证据链与方子隔离验证 |
-| [docs/product/plan.md](docs/product/plan.md) | 概念阶段的产品计划和原始流程图 |
-| [docs/research/github-projects.md](docs/research/github-projects.md) | 七个 GitHub 参考项目和转化思路 |
-| [tools/](tools/) | 评审稿与早期产品计划 PDF 的排版源和再生成步骤 |
+| [产品设计与交互](docs/product/design.md) | 首发场景、两个交互入口、功能图、实施顺序 |
+| [六页 PDF 评审稿](docs/product/SagerNote-Design-Review.pdf) | 产品与接入方案阅读版 |
+| [Agent 接入与领域语言](docs/product/agent-protocol.md) | 五条指令、MCP / HTTP、模型 Key 与画布令牌 |
+| [上下文与数据设计](docs/product/data-design.md) | 本地和共享存储、中文检索、增量索引和权限 |
+| [Agent 接入演示](prototype/agent/README.md) · [iPhone 原型](prototype/iphone/README.md) | 克隆后在浏览器打开 HTML，分别体验两条路径 |
+| [Agent 上下文验证](spikes/agent-context/README.md) · [证据链验证](spikes/evidence-store/README.md) | 可运行的契约、基准与早期采纳测试 |
+| [早期计划](docs/product/plan.md) · [GitHub 调研](docs/research/github-projects.md) · [PDF 排版源](tools/) | 概念沿革与复现 |
 
-后续 App 和共享代码继续放在本仓库。落地第一个 Xcode 工程时，更新这里的启动入口。
+后续 App、桥接服务和协议继续在同一仓库维护。

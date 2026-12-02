@@ -1,23 +1,22 @@
 # SagerNote 开发接手摘要
 
-更新于 2026-12-02。换设备后从这一页继续。
+2026-12-02 · 外部 Agent 接入修订
 
-## 当前有什么
+## 当前状态
 
-- 产品名 **SagerNote**，意为更贤明、更聪明、更像贤者的笔记。已完成 [产品方案与交互图](product/design.md)、[数据技术设计](product/data-design.md)、[六页评审稿](product/SagerNote-Design-Review.pdf) 和早期 [GitHub 调研](research/github-projects.md)。
-- [浏览器原型](../prototype/iphone/README.md) 已验证触屏模拟圈选、点按多选、离线播放样例、截图核对、采纳撤销、公开方子导出及第二组样例。录音为合成示例，建议由固定规则生成。
-- 可运行 `python spikes/evidence-store/verify.py`。七项本地契约已通过，覆盖证据范围、旧版本、重试中的迟到响应、采纳去重与撤销、方子字段隔离。尚无原生 iPhone 工程。
+完成 [产品交互](product/design.md)、[Agent 协议](product/agent-protocol.md)、[数据与索引](product/data-design.md)、[PDF 评审稿](product/SagerNote-Design-Review.pdf)。可用离线原型分别演示圈选复盘和 Agent 授权写回。两个原型使用虚构素材。SQLite 验证已覆盖双字中文查询、范围隔离、立即可查、版本冲突、幂等重放、重开恢复和分段续读。实际客户端认证、MCP / HTTP 服务、媒体索引和原生 App 待实现。
 
-## 保持这条主线
+## 已定主线
 
-- **首发 iPhone 访谈复盘**。把录音、截图、链接、短记放到可圈选的画布。Agent 按选区给建议。用户回到证据后采纳或留「存疑」。素材 ID 和内容版本决定出处，拖动只改坐标。
-- **开源传播物是「方子」**。一张方子可换材料重跑，公开分享规则和虚构样例。真实原件默认留在本机，明确授权后才把必要片段发给模型。MCP 首个目标是一项只读检索。
-- **原件、数据与平台**。SwiftUI iPhone 界面加 Swift 共享核心。SQLite 加沙盒文件，画布包用 JSON Canvas 和独立出处索引。先用包交接给 macOS，按首测需求排 Android。
+- **两条路径，共用一份画布。** iPhone 圈选素材后走内置提炼，用户核对并采纳。也可以授权一张画布，外部 Agent 直接检索、追加建议或笔记。写入区显示出处、客户端、时间和活动，支持撤销与接管。编辑仅限该连接创建且未接管的卡，版本必须匹配。
+- **五条短指令。** `outline` 读提要，`find` 找片段，`open` 取出处，`add` 追加，`edit` 按版本编辑。MCP 和 HTTP 都走一套命令处理。模型 API Key 与外部访问令牌分开。
+- **先索引，按需取上下文。** SQLite＋原件，FTS5 用中文双字词。文本写入与索引同一事务。转写/OCR 依来源版本增量。每页有条数、字节预算和可续读游标。远程共享只有一个可写主库。
+- **首发闭环。** 一份虚构访谈画布和一张公开「方子」，让新用户先读证据、写回、再搜到。保留 iPhone 访谈复盘的 60 秒首测，增加 3 分钟 Agent 接入与第一张有效写回。
 
-## 下一次从哪里开始
+## 下次从哪里开发
 
-1. 在本仓库新建 SwiftUI iPhone 工程。导入虚构录音和截图，根据 [原型](../prototype/iphone/README.md) 实现平移、圈选、点按多选。
-2. 用固定结果实现证据票，核对录音或截图后才允许采纳。实现 SQLite 持久化和撤销。真机验证手势仲裁、音频定位与杀进程恢复。
-3. 再接本地转写与一项模型适配器。验证外发预览、失败重试、语言覆盖和延迟。首测目标为 5 人中 4 人在 60 秒内完成，7 天内至少 3 人换新材料再跑一次。核心过线后再做只读 MCP 与文件往返。
+1. 先运行 `python spikes/agent-context/verify.py` 和 `python spikes/evidence-store/verify.py`。以合成样例定义共享素材 ID、出处、SQLite 写服务和 iPhone 最小画布。
+2. macOS 本机桥接先在 Cursor 验证读、追加和权限回收，并给脚本做回环 HTTP 入口。先用测试板验证写后立即可查、接管和过期冲突。
+3. 再在获准的 ChatGPT 网页工作区联调远程 MCP / OAuth。验证脱离本机后的存储主体、网络、客户端确认和 iPhone 共享画布访问。
 
-实际工程路径、Xcode 版本、运行步骤与验证结果随首个原生工程更新。
+[Agent 演示](../prototype/agent/README.md) · [iPhone 交互](../prototype/iphone/README.md) · [验证与基准命令](../spikes/agent-context/README.md)

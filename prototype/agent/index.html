@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在虚构画布上试用 SagerNote 的 Agent 授权、分层读取和写回。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SagerNote · 连接 Agent</title>
+<style>
+:root{--paper:#f7f5ec;--ink:#25352b;--green:#284d3a;--light:#e5ede0;--quiet:#54665a;--line:#cad6c8;--white:#fffdf7;--warm:#f3e8d8;--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--serif:"Songti SC",SimSun,"Noto Serif CJK SC",Georgia,serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body)}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:7px}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.54}
+button:focus-visible,select:focus-visible{outline:2px solid #4c7657;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.wrap{width:min(1290px,100%);margin:auto;padding:29px 38px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.logo{font:italic 25px/1 Georgia,serif;letter-spacing:-.8px;color:var(--green)}
+.quiet{color:var(--quiet);font-size:13px}
+.intro{padding:33px 0 26px}
+h1{font:500 clamp(36px,5vw,59px)/1.09 var(--serif);color:var(--green);letter-spacing:-.052em}
+.intro p{margin-top:9px}
+.workspace{display:grid;grid-template-columns:minmax(240px,.82fr) minmax(300px,1.13fr) minmax(245px,1fr);gap:13px;align-items:stretch}
+.pane{min-width:0;display:flex;flex-direction:column;gap:13px;border:1px solid var(--line);border-radius:9px;background:var(--white);padding:17px}
+.pane:nth-child(2){background:#f0f3ea}
+.pane:nth-child(3){background:#eef1e7}
+.pane h2{font:650 23px/1.15 var(--serif);color:var(--green)}
+.pane h3{font-size:14px;color:var(--green)}
+.control{display:grid;gap:3px;color:var(--green);font-size:13px;font-weight:650}
+.control select{width:100%;padding:0 9px;border:1px solid var(--line);background:var(--white);font-weight:400}
+.permission-note{min-height:63px}
+.primary,.secondary{border:1px solid var(--line);padding:0 11px;background:var(--white);color:var(--green);font-weight:650}
+.primary{background:var(--green);color:var(--white);border-color:var(--green)}
+.connect{display:flex;gap:7px}
+.connect>*{flex:1}
+.feedback{min-height:22px;color:var(--green);font-size:13px}
+.rule{border:0;border-top:1px solid var(--line);width:100%;margin:0}
+.commands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.commands button{padding:5px 6px;font-size:13px}
+.console{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;background:#e7eee2;padding:11px;min-height:156px}
+.console dt{color:var(--quiet);font-size:11px}
+.console dd{margin:0;overflow-wrap:anywhere}
+pre{font:12px/1.5 Consolas,"SFMono-Regular",var(--body);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#output{color:#234532}
+.receipt{color:var(--quiet);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.material,.write-area{border:1px solid var(--line);border-radius:7px;padding:9px 10px;background:var(--white)}
+.material strong{display:block;color:var(--green);font-size:13px}
+.material p{font-size:12px}
+.write-area{background:#e3eddf}
+.write-area [data-action]{padding-inline:5px}
+.write-area .quiet{margin-top:3px}
+.write-controls{display:flex;gap:6px;margin-top:7px}
+.write-controls button{flex:1}
+#card-text{margin-top:5px;color:var(--green);font:650 19px/1.36 var(--serif)}
+#activity{list-style:none;padding:0;margin:0;color:var(--quiet);font-size:12px}
+#activity li{padding:6px 0;border-top:1px solid var(--line)}
+p.error{color:#805436}
+footer{border-top:1px solid var(--line);margin-top:22px;padding-top:11px;font-size:12px;color:var(--quiet)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.94)}}
+@media(max-width:960px){.wrap{padding:22px}.workspace{grid-template-columns:1fr 1fr}.pane:last-child{grid-column:1/-1}}
+@media(max-width:610px){.wrap{padding:16px}.workspace{grid-template-columns:1fr}.pane:last-child{grid-column:auto}.intro{padding-block:22px}.permission-note{min-height:0}.commands{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">SagerNote</span><span class="quiet">离线交互演示</span></header>
+<main>
+  <div class="intro"><h1>连接 Agent</h1><p class="quiet">授权一张画布。试试让 Agent 查原话，写回一张卡。</p></div>
+  <div class="workspace">
+    <section class="pane" aria-labelledby="access-title">
+      <h2 id="access-title">画布授权</h2>
+      <p class="quiet">访谈复盘 · 提交确认</p>
+      <label class="control">客户端
+        <select id="client">
+          <option value="Cursor">Cursor · 本机 MCP</option>
+          <option value="ChatGPT">ChatGPT · 远程 MCP</option>
+          <option value="API">自建 Agent · HTTP API</option>
+        </select>
+      </label>
+      <label class="control">权限
+        <select id="permission">
+          <option value="read">只读</option>
+          <option value="add">读＋允许追加</option>
+          <option value="edit">读＋追加＋编辑自己的卡</option>
+        </select>
+      </label>
+      <p class="quiet permission-note" id="connection-hint"></p>
+      <div class="connect"><button class="primary" id="connect">授权示例画布</button><button class="secondary" id="disconnect" disabled>断开</button></div>
+      <p class="feedback" id="connection-status" role="status">等待授权</p>
+      <hr class="rule">
+      <p class="quiet">返回的片段可能进入客户端所用的模型。写入只落在此画布的「Agent 写入」区。</p>
+    </section>
+
+    <section class="pane" aria-labelledby="actions-title">
+      <h2 id="actions-title">Agent 操作</h2>
+      <p class="quiet">先读提要。找关键词后，再展开出处。</p>
+      <div class="commands">
+        <button class="secondary" data-operation="outline" disabled>提要</button>
+        <button class="secondary" data-operation="find" disabled>查找</button>
+        <button class="secondary" data-operation="open" disabled>展开证据</button>
+        <button class="primary" data-operation="add" disabled>写回建议</button>
+        <button class="secondary" data-operation="edit" disabled>修改建议</button>
+        <button class="secondary" data-operation="again" disabled>查找新卡</button>
+      </div>
+      <dl class="console">
+        <dt>本次指令</dt><dd><pre id="command">等待连接</pre></dd>
+        <dt>紧凑结果</dt><dd><pre id="output" role="status">授权后可读取这张示例画布。</pre></dd>
+      </dl>
+      <div class="receipt" id="size">UTF-8 正文预算 · 查找 1,200 B</div>
+    </section>
+
+    <section class="pane" aria-labelledby="board-title">
+      <h2 id="board-title">访谈复盘</h2>
+      <div class="material"><strong>录音 · e_12 · 01:42</strong><p>「我得回列表看有没有交上去。」</p></div>
+      <div class="material"><strong>截图 · e_13</strong><p>页面显示「已提交」。</p></div>
+      <div class="write-area"><h3>Agent 写入</h3>
+        <p id="blank" class="quiet">建议卡会出现在这里。</p>
+        <div id="card" hidden>
+          <p class="quiet" id="who"></p><p id="card-text"></p>
+          <p class="quiet">出处：e_12 · 01:42，e_13 · 截图</p>
+          <div class="write-controls"><button class="secondary" data-action="take">接管</button><button class="secondary" data-action="undo">撤销</button></div>
+        </div>
+      </div>
+      <div><h3>活动记录</h3><ul id="activity"><li>等待第一次写入</li></ul></div>
+    </section>
+  </div>
+</main>
+<footer>本页使用虚构数据和固定指令，可离线体验授权与写回。</footer>
+</div>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const hints = {
+  Cursor: "由 macOS 本地桥接读取这张画布。客户端可决定工具调用是否需要确认。",
+  ChatGPT: "通过获准的工作区接入远程 MCP 或 Tunnel。私有读写走 OAuth，写操作可能提示确认。",
+  API: "使用本服务签发的单板、限期访问令牌。此处只演示授权与结果。"
+};
+const commands = {
+  outline: "outline 8",
+  find: 'find "提交" 5',
+  open: "open e_12 e_13",
+  add: 'add draft "受访者仍想确认提交状态" refs=e_12,e_13',
+  again: 'find "确认" 5'
+};
+const feedback = {
+  outline: "f_01@1  访谈 A · 提交流程\n2 条证据，可以查找或打开",
+  find: "e_12@1  01:42  回列表确认是否提交\n" + "e_13@1  截图  页面已提交",
+  open: "e_12@1  01:42  我得回列表看有没有交上去。\n" + "e_13@1  截图  页面显示「已提交」。"
+};
+const state = { grant: null, card: null, events: [], next: 47, connections: 0 };
+let prior = null;
+const controls = document.querySelectorAll("[data-operation]");
+const record = x => { state.events.unshift(x); state.events.length = Math.min(3,state.events.length); };
+
+function render(){
+  el("connection-hint").textContent = hints[el("client").value];
+  el("client").disabled = Boolean(state.grant);
+  el("permission").disabled = Boolean(state.grant);
+  el("connect").disabled = Boolean(state.grant);
+  el("disconnect").disabled = !state.grant;
+  el("card").hidden = !state.card;
+  el("blank").hidden = Boolean(state.card);
+  const action = document.querySelector('[data-action="take"]');
+  if(state.card){
+    el("who").textContent = state.card.by + " · " + state.card.id + "@" + state.card.rev;
+    el("card-text").textContent = state.card.text;
+    action.disabled = state.card.by === "我";
+  }
+  document.querySelector('[data-action="undo"]').disabled = !prior;
+  if(state.events.length) el("activity").replaceChildren(...state.events.map(text => Object.assign(document.createElement("li"), {textContent:text})));
+  for(const item of controls){
+    item.disabled = !state.grant;
+    if(item.dataset.operation === "edit") item.disabled ||= !state.card;
+    if(item.dataset.operation === "add") item.disabled ||= Boolean(state.card);
+  }
+}
+
+function show(command,text){
+  el("command").textContent=command;
+  el("output").textContent=text;
+  el("size").textContent=new TextEncoder().encode(text).length+" B · UTF-8 正文";
+}
+function connect(){
+  state.grant={id:++state.connections,client:el("client").value,access:el("permission").value};
+  el("connection-status").textContent="已授权 "+state.grant.client+" 访问此板";
+  el("connection-status").classList.remove("error");
+  show("outline 8","可以开始读取提要。");
+  render();
+}
+el("connect").addEventListener("click",connect);
+el("disconnect").addEventListener("click",()=>{
+  state.grant=null;
+  el("connection-status").textContent="授权已撤销";
+  el("connection-status").classList.add("error");
+  show("连接已断开","后续读写将被拒绝。画布内容仍可查看。");
+  render();
+});
+el("client").addEventListener("change",render);
+for(const button of controls) button.addEventListener("click",()=>{
+  if(!state.grant)return;
+  const op=button.dataset.operation;
+  const client=state.grant.client;
+  if(op in feedback){show(commands[op],feedback[op]);return;}
+  if(op==="again"){
+    show(commands.again,state.card?state.card.id+"@"+state.card.rev+"  "+state.card.text:"暂无 Agent 写入。");
+    return;
+  }
+  const card=state.card;
+  const editText="要验证：是否看到了提交成功提示？";
+  const cmd=op==="add"?commands.add:'edit '+card.id+"@"+card.rev+' "'+editText+'"';
+  if(state.grant.access==="read" || (op==="edit" && state.grant.access!=="edit")){
+    show(cmd,"权限不足。此连接尚未获得相应写权限。");
+    return;
+  }
+  if(op==="edit" && (card.by==="我" || card.owner!==state.grant.id)){
+    show(cmd,"无法编辑。这张卡已接管或属于另一连接。");
+    return;
+  }
+  prior={card};
+  state.card=op==="add"?{id:"n_"+state.next++,rev:1,by:client,owner:state.grant.id,text:"受访者仍想确认提交状态"}:{...card,rev:card.rev+1,text:editText};
+  record(client+(op==="add"?" 新增":" 修改")+" "+state.card.id+"@"+state.card.rev);
+  show(cmd,"已写入  "+state.card.id+"@"+state.card.rev+"\n索引已更新，可以立即查到。");
+  render();
+});
+document.querySelector('[data-action="take"]').addEventListener("click",()=>{
+  if(!state.card)return;
+  prior={card:state.card};
+  state.card={...state.card,by:"我",rev:state.card.rev+1};
+  record("我接管了 "+state.card.id+"@"+state.card.rev);
+  render();
+});
+document.querySelector('[data-action="undo"]').addEventListener("click",()=>{
+  if(!prior || !state.card)return;
+  const old=state.card;
+  state.card=prior.card?{...prior.card,rev:Math.max(prior.card.rev,old.rev)+1}:null;
+  prior=null;
+  record("我撤销了 "+old.id+" 的上次改动");
+  render();
+});
+render();
+</script>
+</body>
+</html>
