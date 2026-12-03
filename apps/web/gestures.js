@@ -1,12 +1,13 @@
 "use strict";
 
-const SAGER_HOLD_MS=500;
+const SAGER_HOLD_MS=320;
 const SAGER_TAP_SLOP=8;
 
 function createSagerGestures(board,stage,ink,guide,actions){
   let drag=null, suppress=0, scrollFrame=0, coastFrame=0;
   const tiles=()=>[...stage.querySelectorAll(".flow-card")];
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  board.style.setProperty("--hold-time",SAGER_HOLD_MS+"ms");
 
   function local(x,y){
     const bounds=stage.getBoundingClientRect();
@@ -61,11 +62,12 @@ function createSagerGestures(board,stage,ink,guide,actions){
     };
     if(!port&&drag.tile&&mode!=="lasso"&&mode!=="link"){
       const press=drag;
+      press.tile.classList.add("is-pressing");
       press.holdTimer=setTimeout(()=>{
         if(drag!==press||drag.kind!=="press")return;
         drag.kind="order";
         board.dataset.gesture="hold";
-        drag.tile.classList.add("is-held");
+        drag.tile.classList.replace("is-pressing","is-held");
         actions.lift(drag.tile.dataset.id);
         capturePointer(drag.id);
       },SAGER_HOLD_MS);
@@ -148,6 +150,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
       const dx=Math.abs(event.clientX-drag.x), dy=Math.abs(event.clientY-drag.y);
       if(Math.hypot(dx,dy)<SAGER_TAP_SLOP)return;
       clearTimeout(drag.holdTimer);
+      drag.tile?.classList.remove("is-pressing");
       if(drag.kind==="press"){
         // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
         if(drag.mode!=="lasso"&&dx<13&&dy<19)return;
@@ -173,7 +176,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
     const previous=drag;
     drag=null;
     if(previous&&board.hasPointerCapture?.(previous.id))board.releasePointerCapture(previous.id);
-    previous?.tile?.classList.remove("is-held","is-dragging");
+    previous?.tile?.classList.remove("is-pressing","is-held","is-dragging");
     previous?.tile?.style.removeProperty("--drag-y");
     previous?.target?.classList.remove("is-link-target");
     if(previous?.kind==="order")actions.lift(null);

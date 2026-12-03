@@ -1,8 +1,8 @@
 "use strict";
 
 (() => {
-  const C = typeof module === "object" && module.exports ? require("../../core/canvas.js") : window.SagerCanvas;
-  const F = typeof module === "object" && module.exports ? require("../../core/flow.js") : window.SagerFlow;
+  const C = typeof module === "object" && module.exports ? require("./canvas.js") : window.SagerCanvas;
+  const F = typeof module === "object" && module.exports ? require("./flow.js") : window.SagerFlow;
   const topics = {
     A: {
       title: "表单提交", time: "01:42", duration: "03:18", file: "sample-a.wav",
@@ -184,12 +184,12 @@
 
   function saveCustom(board, key, title, fields, prior) {
     const values = C.customValues(board,key,fields);
-    const oldMedia = new Set(Object.values(prior?.values || {}).filter(value=>value && typeof value==="object").map(value=>value.id));
+    const oldMedia = new Set(Object.values(prior?.values || {}).map(value=>value?.id).filter(Boolean));
     const refs = new Map((prior?.refs || []).filter(ref=>!oldMedia.has(ref.id)).map(ref=>[ref.id,ref]));
     for(const ref of C.mediaRefs(board,values))refs.set(ref.id,ref);
     const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,type:key,values,refs:[...refs.values()]};
     if (!prior) return append(board,data,"添加卡片");
-    const previous = {title:prior.title,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
+    const previous = {title:prior.title,type:prior.type,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
     Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now(),owner:null});
     log(board,"编辑卡片",prior,previous);
     return prior;
@@ -271,44 +271,9 @@
     return new TextDecoder("utf-8", { fatal: false }).decode(serialized.slice(0, bytes - 4)).replace(/\uFFFD$/u, "") + "…";
   }
 
-  function storage() {
-    let db = null;
-    let ready = null;
-    const open = () => {
-      if (ready) return ready;
-      ready = new Promise((resolve, reject) => {
-        const request = indexedDB.open("sagernote-mobile-web", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("boards");
-        request.onsuccess = () => { db = request.result; resolve(db); };
-        request.onerror = () => reject(request.error);
-        request.onblocked = () => reject(new Error("本地画布存储暂不可用。"));
-      });
-      return ready;
-    };
-    return {
-      async load() {
-        const connection = await open();
-        return new Promise((resolve, reject) => {
-          const result = connection.transaction("boards").objectStore("boards").get("current");
-          result.onsuccess = () => resolve(result.result);
-          result.onerror = () => reject(result.error);
-        });
-      },
-      async save(model) {
-        if (!db) await open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction("boards", "readwrite");
-          tx.objectStore("boards").put(model, "current");
-          tx.oncomplete = () => resolve();
-          tx.onabort = tx.onerror = () => reject(tx.error);
-        });
-      }
-    };
-  }
-
   const api = {
     topics, recipe, fresh, restore, getCard, locateCards, short, draftNote, saveNote, saveCustom, removeCard, append, capture,
-    writeFromAgent, takeCard, undo, search, projection, storage, log
+    writeFromAgent, takeCard, undo, search, projection, log
   };
   if (typeof module === "object" && module.exports) module.exports=api;
   else window.SagerModel = api;

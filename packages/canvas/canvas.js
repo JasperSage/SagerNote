@@ -4,12 +4,19 @@
   const version = 2;
   const idPattern = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
   const typePattern = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/;
-  const fieldTypes = new Set(["text", "number", "flag", "url", "media"]);
+  const fieldTypes = new Set(["text", "number", "flag", "url", "media", "choice", "list"]);
+  const accents = new Set(["violet", "cyan", "mint", "amber"]);
   const mediaKinds = new Set(["image", "audio", "video", "file"]);
   const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const only = (value, keys) => record(value) && Object.keys(value).every(key => keys.includes(key));
 
   function text(value, limit, label) {
-    if (typeof value !== "string" || value.length > limit) throw new Error(label + "必须是 " + limit + " 字以内的文字。");
+    const invalid=()=>new Error(label + "必须是 " + limit + " 字以内的文字。");
+    if (typeof value !== "string") throw invalid();
+    if (value.length>limit) {
+      let remaining=limit;
+      for (const character of value) if (--remaining<0) throw invalid();
+    }
     return value.trim();
   }
 
@@ -26,8 +33,8 @@
   const typeKey = spec => spec.id + "@" + spec.version;
 
   function manifest(raw) {
-    if (!record(raw) || typeof raw.id !== "string" || raw.id.length > 64 || !typePattern.test(raw.id) ||
-        !Number.isInteger(raw.version) || raw.version < 1) {
+    if (!only(raw,["id","version","label","fields","presentation"]) || typeof raw.id !== "string" || raw.id.length > 64 || !typePattern.test(raw.id) ||
+        !Number.isSafeInteger(raw.version) || raw.version < 1) {
       throw new Error("类型需要名称空间 ID 和正整数版本，例如 local.shop 的第 1 版。");
     }
     const label = text(raw.label, 24, "类型名称");
@@ -36,14 +43,38 @@
     }
     const seen = new Set();
     const fields = raw.fields.map(field => {
-      if (!record(field) || typeof field.key !== "string" || !/^[a-z][a-z0-9_]{0,23}$/.test(field.key) ||
-          seen.has(field.key) || !fieldTypes.has(field.type)) throw new Error("字段键须唯一，类型可用 text、number、flag、url 或 media。");
+      if (!only(field,["key","label","type","options"]) || typeof field.key !== "string" || !/^[a-z][a-z0-9_]{0,23}$/.test(field.key) ||
+          field.key==="card_title" || seen.has(field.key) || !fieldTypes.has(field.type)) throw new Error("字段键须唯一，并使用已支持的字段类型。");
       const label = text(field.label, 20, "字段名称");
       if (!label) throw new Error("请填写字段名称。");
       seen.add(field.key);
-      return { key:field.key, label, type:field.type };
+      const next={key:field.key,label,type:field.type};
+      if (field.type==="choice") next.options=itemsOf(field.options,12,32,"选项");
+      else if (Object.hasOwn(field,"options")) throw new Error("只有选择字段可以声明选项。");
+      return next;
     });
-    return { id:raw.id, version:raw.version, label, fields };
+    const spec={id:raw.id,version:raw.version,label,fields};
+    if (Object.hasOwn(raw,"presentation")) {
+      const options=raw.presentation;
+      if (!only(options,["accent","preview"]) || (Object.hasOwn(options,"accent") && !accents.has(options.accent))) {
+        throw new Error("卡片配色需要使用内置色。");
+      }
+      spec.presentation={};
+      if (options.accent) spec.presentation.accent=options.accent;
+      if (Object.hasOwn(options,"preview")) {
+        const preview=itemsOf(options.preview,4,24,"预览字段");
+        if (!preview.every(key=>seen.has(key))) throw new Error("预览字段必须已在类型中定义。");
+        spec.presentation.preview=preview;
+      }
+    }
+    return spec;
+  }
+
+  function itemsOf(value,max,width,label) {
+    if (!Array.isArray(value)||!value.length||value.length>max) throw new Error(label+"需要 1–"+max+" 项。");
+    const clean=value.map(item=>text(item,width,label));
+    if (clean.some(item=>!item)||new Set(clean).size!==clean.length) throw new Error(label+"需要填写内容，且不能重复。");
+    return clean;
   }
 
   const starter = {
@@ -99,7 +130,7 @@
     return [...sources.values()];
   }
 
-  function customValues(board, key, values) {
+  function customValues(board, key, values, {allowStaleMedia=false}={}) {
     const spec = Object.hasOwn(board.types,key) && board.types[key];
     if (!spec || !record(values)) throw new Error("请先添加对应版本的卡片类型。");
     for (const field of Object.keys(values)) {
@@ -112,13 +143,36 @@
       if (field.type === "url") value = webURL(value);
       if (field.type === "number" && !Number.isFinite(value)) throw new Error(field.label + "需要填写数字。");
       if (field.type === "flag" && typeof value !== "boolean") throw new Error(field.label + "需要是勾选或未勾选。");
+      if (field.type === "choice" && !field.options.includes(value)) throw new Error(field.label + "需要从现有选项中选择。");
+      if (field.type === "list") value=itemsOf(value,12,160,field.label);
       if (field.type === "media") {
-        const item = record(value) && board.cards.find(item => item.id === value.id && item.rev === value.rev);
-        if (!item || !mediaKinds.has(item.kind)) throw new Error(field.label + "指向的原件已变更。");
-        value = {id:item.id,rev:item.rev};
+        if (!only(value,["id","rev"])||typeof value.id!=="string"||!idPattern.test(value.id)||
+            !Number.isSafeInteger(value.rev)||value.rev<1) throw new Error(field.label + "需要原件 ID 和版本。");
+        const item=board.cards.find(item => item.id === value.id && item.rev === value.rev);
+        if ((!item&&!allowStaleMedia)||(item&&!mediaKinds.has(item.kind))) throw new Error(field.label + "指向的原件已变更。");
+        value = {id:value.id,rev:value.rev};
       }
       return [[field.key,value]];
     }));
+  }
+
+  function prepareElement(board, raw) {
+    if (!only(raw,["format","version","type","card","target"]) || raw.format!=="sagernote.element" || raw.version!==1 ||
+        !only(raw.card,["title","values"])) throw new Error("需要第 1 版 SagerNote 卡片 JSON。");
+    const sandbox={cards:board.cards,types:{...board.types}};
+    const spec=installType(sandbox,raw.type), key=typeKey(spec);
+    const title=text(raw.card.title,90,"标题") || spec.label;
+    const values=customValues(sandbox,key,raw.card.values);
+    let prior=null;
+    if (Object.hasOwn(raw,"target")) {
+      if (!only(raw.target,["id","rev"])) throw new Error("更新需要原卡 ID 和版本。");
+      prior=board.cards.find(item=>item.id===raw.target.id&&item.rev===raw.target.rev);
+      if (prior?.kind!=="custom"||typeof prior.type!=="string"||!prior.type.startsWith(spec.id+"@")) {
+        throw new Error("原卡或版本已变化，请重新读取卡片。");
+      }
+      if (spec.version<board.types[prior.type]?.version) throw new Error("卡片类型版本不能降级。");
+    }
+    return {spec,key,title,values,prior};
   }
 
   function contentText(board, item) {
@@ -127,7 +181,8 @@
       if (!Object.hasOwn(item.values || {},field.key)) return [];
       const value = item.values[field.key];
       if (field.type === "media") return board.cards.find(node => node.id === value.id)?.title || [];
-      return [field.label + " " + (field.type === "flag" ? (value ? "已勾选" : "未勾选") : value)];
+      const display=field.type === "flag" ? (value ? "已勾选" : "未勾选") : Array.isArray(value) ? value.join("、") : value;
+      return [field.label + " " + display];
     }) || [];
     return [item.body,item.url,item.anchor,item.filename,spec?.label,...fields].filter(Boolean).join("\n");
   }
@@ -137,7 +192,7 @@
   }
 
   const api = { version, idPattern, mediaKinds, text, webURL, manifest, typeKey, migrateBoard,
-    installType, customValues, mediaRefs, contentText, canvasSnapshot };
+    installType, customValues, mediaRefs, prepareElement, contentText, canvasSnapshot };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.SagerCanvas = api;
 })();

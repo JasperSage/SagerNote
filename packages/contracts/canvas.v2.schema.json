@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SagerNote 画板包 v2",
+  "type": "object", "required": ["format", "version", "board"],
+  "properties": {
+    "format": {"const": "sagernote.canvas"},
+    "version": {"const": 2},
+    "board": {"$ref": "#/$defs/board"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "ref": {
+      "type": "object", "required": ["id", "rev"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "rev": {"$ref": "#/$defs/revision"}}
+    },
+    "board": {
+      "type": "object", "required": ["title", "next", "cards", "types", "assets", "layout", "flow", "activity"],
+      "properties": {
+        "title": {"type": "string"}, "next": {"$ref": "#/$defs/revision"},
+        "cards": {"type": "array", "items": {"$ref": "#/$defs/card"}},
+        "types": {"type": "object", "additionalProperties": {"$ref": "element.v1.schema.json#/$defs/cardType"}},
+        "assets": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/asset"}},
+        "layout": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/position"}},
+        "flow": {"$ref": "#/$defs/flow"},
+        "activity": {"type": "array", "items": {"type": "object"}},
+        "insight": {"$ref": "insight.v1.schema.json"}
+      }
+    },
+    "card": {
+      "type": "object", "required": ["id", "rev", "kind", "title"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "rev": {"$ref": "#/$defs/revision"}, "title": {"type": "string"},
+        "kind": {"enum": ["note", "result", "summary", "image", "audio", "video", "file", "link", "custom"]},
+        "body": {"type": "string"}, "assetId": {"$ref": "#/$defs/id"},
+        "refs": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+        "type": {"type": "string"}, "values": {"$ref": "element.v1.schema.json#/properties/card/properties/values"}
+      },
+      "if": {"properties": {"kind": {"const": "custom"}}},
+      "then": {"required": ["type", "values"]}
+    },
+    "asset": {
+      "type": "object", "properties": {"filename": {"type": "string"}, "dataUrl": {"type": "string", "pattern": "^data:"}}
+    },
+    "position": {
+      "type": "object", "required": ["x", "y", "width"],
+      "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number", "minimum": 10}}
+    },
+    "flow": {
+      "type": "object", "required": ["rev", "order", "links"],
+      "properties": {
+        "rev": {"$ref": "#/$defs/revision"},
+        "order": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "links": {"type": "array", "uniqueItems": true, "items": {"type": "object", "required": ["from", "to"],
+          "properties": {"from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"}}}}
+      }
+    }
+  }
+}

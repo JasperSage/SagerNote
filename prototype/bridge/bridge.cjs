@@ -8,7 +8,7 @@ const path=require("node:path");
 const os=require("node:os");
 const {parseArgs}=require("node:util");
 const {Store}=require("./store.cjs");
-const D=require("../../core/commands.js");
+const D=require("../../packages/canvas/commands.js");
 
 const supported=["2025-11-25","2025-06-18","2025-03-26"];
 const params={

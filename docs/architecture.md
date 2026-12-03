@@ -1,0 +1,32 @@
+# SagerNote 跨平台架构
+
+| 目录 | 责任 |
+| --- | --- |
+| `apps/web` | 响应式 UI、手势、IndexedDB、PDF 导出和浏览器验收。`pack.py` 生成可独立打开的 `prototype/iphone/index.html`。 |
+| `apps/ios`、`apps/android`、`apps/macos` | 各端自己的工程入口和平台适配。工程文件、权限声明、依赖及构建产物放各自目录。 |
+| `packages/canvas` | Web 与 Node 共用的画板校验、卡片修改、关系、上下文分页语义和大纲投影。 |
+| `packages/contracts`、`packages/design-tokens` | 各端遵守的 JSON Schema、交接样例和主题色。Swift、Kotlin 可实现各自的渲染与存储。 |
+| `prototype/bridge` | 已可运行的本机 MCP、HTTP 与 SQLite/FTS5 适配。客户端通过 API 或文件交换数据。 |
+| `examples`、`docs` | 虚构的跨端样例、产品设计、数据约定和验收说明。 |
+
+```mermaid
+flowchart LR
+    W["Web"] --> C["版本化 Canvas / Element / Insight"]
+    N["iOS · Android · macOS"] --> C
+    A["外部 Agent"] --> M["MCP 或 JSON 导入"] --> C
+    C --> V["画板 · 要点 · 目录 · 导图 · 流程 · PDF"]
+    C --> S["IndexedDB 或 SQLite 适配"]
+```
+
+## 各端共同遵循的行为
+
+1. 客户端实现打开、校验、变更、保存四步。关系变更校验 `flow.rev`，内容变更校验卡片 `rev`，已有卡片、跨端导入和撤销都走同一个约束。
+2. 附件存独立资产。渲染或导出只在需要时取原件，目录、索引和 AI 上下文保留 ID、摘要与可定位引用。导出画板包时才编码附件，日常列表不扫描附件字节。
+3. 跨端用同一组 JSON 样例和行为验收。消费端忽略画板包里允许扩展的未知元数据，导入较新的主版本时提示升级。新增卡片组件需要先定义字段、约束、紧凑预览和可访问的详情，再放到各端。
+4. 模型返回的分析是派生数据。采用时重查来源与快照，原卡及关系照常独立写入。未来模型适配器也返回相同契约，并沿用现有授权。
+
+## 实现顺序
+
+先保持 Web 链路作为验收基准。iOS 用相同 fixture 实现纵向浏览、手势和导入，随后接 Android 和 macOS。各端第一批共享的是 schema、主题和行为测试，跨端同步、原件流式存取与大型画板增量索引仍需独立实现。
+
+[数据约定](product/data-design.md) · [Schema 使用](../packages/contracts/README.md) · [接手摘要](HANDOFF.md)

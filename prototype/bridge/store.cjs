@@ -1,10 +1,10 @@
 "use strict";
 
 const {DatabaseSync}=require("node:sqlite");
-const C=require("../../core/canvas.js");
-const D=require("../../core/commands.js");
-const F=require("../../core/flow.js");
-const M=require("../iphone/model.js");
+const C=require("../../packages/canvas/canvas.js");
+const D=require("../../packages/canvas/commands.js");
+const F=require("../../packages/canvas/flow.js");
+const M=require("../../packages/canvas/model.js");
 
 const schema = [
   "CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER, document TEXT)",
@@ -32,6 +32,9 @@ function checkBoard(board){
   }
   for(const [key,type] of Object.entries(board.types)){
     if(C.typeKey(C.manifest(type))!==key)throw new Error("画板中有无效的类型。");
+  }
+  for(const item of board.cards){
+    if(item.kind==="custom"&&Object.hasOwn(board.types,item.type))C.customValues(board,item.type,item.values,{allowStaleMedia:true});
   }
   F.ensure(board);
   F.validate(board);

@@ -1,0 +1,19 @@
+{
+  "format": "sagernote.element",
+  "version": 1,
+  "type": {
+    "id": "local.decision",
+    "version": 1,
+    "label": "决策卡",
+    "fields": [
+      {"key": "status", "label": "状态", "type": "choice", "options": ["待确认", "已决定"]},
+      {"key": "criteria", "label": "判断依据", "type": "list"},
+      {"key": "owner", "label": "负责人", "type": "text"}
+    ],
+    "presentation": {"accent": "cyan", "preview": ["status", "criteria"]}
+  },
+  "card": {
+    "title": "让提交结果一眼可见",
+    "values": {"status": "待确认", "criteria": ["明确显示提交成功", "提供回看记录的入口"], "owner": "体验设计"}
+  }
+}

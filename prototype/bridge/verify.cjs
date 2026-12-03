@@ -8,9 +8,9 @@ const {spawn}=require("node:child_process");
 const {once}=require("node:events");
 const {createInterface}=require("node:readline");
 const {DatabaseSync}=require("node:sqlite");
-const M=require("../iphone/model.js");
-const F=require("../../core/flow.js");
-const D=require("../../core/commands.js");
+const M=require("../../packages/canvas/model.js");
+const F=require("../../packages/canvas/flow.js");
+const D=require("../../packages/canvas/commands.js");
 const {Store}=require("./store.cjs");
 
 const entry=path.join(__dirname,"bridge.cjs");

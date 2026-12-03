@@ -9,7 +9,7 @@ const stage = $("stage");
 const board = $("board");
 const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
-const storage = bridgeToken ? bridgeStorage(bridgeToken) : M.storage();
+const storage = bridgeToken ? bridgeStorage(bridgeToken) : createSagerStorage();
 const names = { A:"访谈示例", B:"阅读示例", P:"我的画板" };
 const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
 const permissions = { read:"只读", add:"读取和添加卡片", edit:"读取、添加和编辑自己的卡片" };
@@ -22,7 +22,7 @@ const icons = {
   sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
-  settings:'<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="#f9f8f2"/><circle cx="15" cy="16" r="2" fill="#f9f8f2"/>',
+  settings:'<path d="M4 8h3m4 0h9M4 16h9m4 0h3"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',
   cloud:'<path d="M7 17a4 4 0 0 1-1-7.9 6 6 0 0 1 11.7 2.1A3 3 0 1 1 17 17H7z"/>',
   search:'<circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.2 4.2"/>',
@@ -43,7 +43,7 @@ const icons = {
   link:'<path d="m9.5 15 5-5m-8 9h0a4 4 0 0 1-2.8-6.8l3.3-3.3a4 4 0 0 1 5.6 0m-1.2 5.9a4 4 0 0 0 5.6 0l3.4-3.4a4 4 0 1 0-5.7-5.7l-1.5 1.5"/>'
 };
 const svg = name => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name==="summary"?"result":name]+"</svg>";
-const brand='<svg class="mark" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M12 28c-7-1-9-6-5-12 4-5 13-9 19-6 7 3 5 10 0 14-4 3-12 5-14 1-1-3 5-4 4-1-1 5-6 8-12 9"/><path d="M20 19c3-2 6-5 7-9m-8 10c3 0 6 1 8 2"/></svg><span>SagerNote</span>';
+const brand='<svg class="mark" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5 30 25 8 31 4 22Z"/><path d="m18 5 2 16 10 4m-10-4L8 31"/><path class="refraction" d="m20 21 12-5m-12 5 12 1m-12-1 10 8"/></svg><span>SagerNote</span>';
 const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn = (action, text, type="secondary", data="") => '<button type="button" class="'+type+'" data-act="'+action+'"'+data+'>'+esc(text)+"</button>";
 const row = (...actions) => '<div class="actions">'+actions.join("")+"</div>";
@@ -184,7 +184,8 @@ function renderBoard() {
     const description=item.inline&&M.short(firstLine,32)===item.title?body.slice(firstLine.length).trim():body;
     const preview=item.kind==="custom"?customPreview(item,true):
       description?'<span class="card-short">'+esc(M.short(description,105))+"</span>":"";
-    return '<article class="flow-card"'+idAttr(id)+' data-kind="'+item.kind+'"><button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(id)+
+    const accent=item.type&&current().types[item.type]?.presentation?.accent;
+    return '<article class="flow-card"'+idAttr(id)+' data-kind="'+item.kind+'"'+(accent?' data-accent="'+esc(accent)+'"':"")+'><button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(id)+
       '><span class="card-content"><span class="card-label">'+svg(item.kind)+esc(kindName(item))+
       (item.later?'<span class="later-label">稍后看</span>':"")+(count?'<span class="card-dependency">'+count+" 张前置卡片</span>":"")+
       '</span><strong>'+esc(item.title)+'</strong>'+preview+'</span>'+image+
@@ -193,7 +194,7 @@ function renderBoard() {
       ' aria-label="'+esc("从「"+item.title+"」连线")+'">'+svg("connect")+'</button>'+
       (count?'<button type="button" class="edge-junction" data-act="incoming-links"'+idAttr(id)+
         ' aria-label="'+esc("查看「"+item.title+"」的前置连线")+'"><span>'+svg("connect")+'</span></button>':"")+
-      '<span class="drag-hint" aria-hidden="true">可拖动</span></article>';
+      '<span class="hold-meter" aria-hidden="true"></span><span class="drag-hint" aria-hidden="true">可拖动</span></article>';
   }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>添加文字或导入文件。</p></div>';
   selectionUI();
 }
@@ -416,8 +417,8 @@ function doSwitch(value) {
   edit=null; close(); screen("board"); save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
+const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -454,7 +455,7 @@ function settingsView() {
   return '<label class="field">当前画板<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===model.current?" selected":"")+'>'+esc(title)+"</option>").join("")+
     "</select></label>"+sub(bridgeToken?"画板保存在本机。":persisted?"画板保存在当前浏览器。":"此浏览器暂时无法保存画板。")+
     row(bridgeToken?btn("bridge-config","连接 AI"):btn("agent","AI 连接演示"),btn("activity","操作记录"))+
-    row(btn("export-board","导出画板"),btn("type-import","导入卡片类型"),btn("gesture-guide","操作说明"));
+    row(btn("export-board","导出画板"),btn("type-import","导入卡片 JSON"),btn("gesture-guide","操作说明"));
 }
 function boardAddView(){
   const specs=Object.values(current().types);
@@ -482,78 +483,11 @@ async function configureBridge(permission,arrange=false){
     if(active===modal){active.data.value=JSON.stringify(config,null,2);$("bridge-value").value=active.data.value;}
   }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
 }
-function typeImportView(){
-  return '<form id="type-form"><label class="field">JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>'+
-    '<label class="field">或粘贴 JSON<textarea name="definition" maxlength="6500"></textarea></label>'+
-    error+'<button class="primary" type="submit">导入</button></form>';
-}
-function customView({key,id}){
-  const item=card(id), spec=current().types[key];
-  if(!spec)return sub("这个卡片类型不可用。");
-  const fields=spec.fields.map(field=>{
-    const name=' name="'+field.key+'"', value=item?.values?.[field.key];
-    const label='<label class="field">'+esc(field.label);
-    if(field.type==="flag")return '<label class="check-field"><input type="checkbox"'+name+(value?" checked":"")+">"+esc(field.label)+"</label>";
-    if(field.type==="media"){
-      const items=current().cards.filter(node=>C.mediaKinds.has(node.kind));
-      return label+'<select'+name+'><option value="">选择附件</option>'+
-        items.map(node=>'<option value="'+esc(node.id)+'"'+(value?.id===node.id?" selected":"")+">"+esc(node.title)+"</option>").join("")+"</select></label>";
-    }
-    const type=field.type==="number"?'type="number" step="any"':field.type==="url"?'inputmode="url" maxlength="1200"':'maxlength="1000"';
-    return label+'<input '+type+name+' value="'+esc(value)+'"></label>';
-  }).join("");
-  return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
-    fields+error+'<button class="primary" type="submit">保存</button></form>';
-}
-function customPreview(item, compact){
-  const spec=current().types[item.type];
-  if(!spec)return sub("请导入卡片类型 "+item.type);
-  const lines=spec.fields.filter(field=>Object.hasOwn(item.values||{},field.key)).slice(0,compact?4:8).map(field=>{
-    const value=item.values[field.key];
-    let display=esc(value);
-    if(field.type==="flag"){
-      display=compact?(value?"已勾选":"未勾选"):btn("custom-toggle",value?"取消勾选":"勾选","secondary",idAttr(item.id)+' data-field="'+field.key+'"');
-    }
-    if(field.type==="url"&&!compact)display=sourceLink(value);
-    if(field.type==="media"){
-      const source=card(value.id);
-      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview")):"来源已更新";
-    }
-    return compact?'<span><b>'+esc(field.label)+'</b> '+display+'</span>':'<div><dt>'+esc(field.label)+'</dt><dd>'+display+'</dd></div>';
-  }).join("");
-  return compact?'<span class="card-fields">'+lines+'</span>':'<dl class="detail-fields">'+lines+'</dl>';
-}
 function guideView(){
   return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
     '<div><dt>直接圈选</dt><dd>在画板上横向或斜向起笔，绕住要选的卡片。也可以点「圈选」。</dd></div>'+
-    '<div><dt>调整顺序</dt><dd>按住卡片半秒，等卡片抬起后上下拖动。</dd></div>'+
+    '<div><dt>调整顺序</dt><dd>按住卡片，等进度条走完或出现「可拖动」，再上下拖动。</dd></div>'+
     '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
-}
-function outlineItems({query="",related=false}){
-  const flow=current().flow, index=new Map(current().cards.map(item=>[item.id,item]));
-  const before=new Map(), available=new Set([focused]);
-  for(const {from,to} of flow.links){
-    if(!before.has(to))before.set(to,[]);
-    before.get(to).push(from);
-    if(from===focused)available.add(to);
-    if(to===focused)available.add(from);
-  }
-  const q=query.trim().normalize("NFKC").toLowerCase();
-  const matches=flow.order.filter(id=>(!related||available.has(id))&&index.get(id).title.normalize("NFKC").toLowerCase().includes(q));
-  if(!matches.length)return sub(q?"未找到卡片。":"暂无卡片。");
-  return matches.map(id=>{
-    const item=index.get(id), sources=before.get(id)||[];
-    const hint=sources.length===1?"前置 · "+index.get(sources[0]).title:sources.length>1?sources.length+" 张前置卡片":kindName(item);
-    return '<button type="button" class="outline-item" data-act="locate-card"'+idAttr(id)+
-      (id===focused?' aria-current="location"':"")+"><span>"+svg(item.kind)+"</span><span><strong>"+esc(item.title)+
-      "</strong><small>"+esc(hint)+"</small></span>"+svg("right")+"</button>";
-  }).join("");
-}
-function outlineView(data){
-  return '<label class="sr-only" for="outline-search">搜索大纲</label><input id="outline-search" type="search" placeholder="搜索大纲" maxlength="120" value="'+esc(data.query)+'">'+
-    (focused&&card(focused)?row(btn("outline-all","全部","secondary",' aria-pressed="'+!data.related+'"'),
-      btn("outline-related","关联卡片","secondary",' aria-pressed="'+!!data.related+'"')):"")+
-    '<div class="outline-list" id="outline-items">'+outlineItems(data)+"</div>";
 }
 function relationsView({id}){
   const item=card(id);
@@ -594,7 +528,7 @@ function canUndoFlow(){
 function sortMenuView(){
   return sub("按连线排序，前置卡片排在后续卡片之前。")+
     row(btn("auto-sort","自动排序","primary"),canUndoFlow()?btn("undo-flow","撤销上次调整"):"")+
-    sub("也可以按住卡片半秒，再拖动调整顺序。");
+    sub("也可以按住卡片，等它抬起后拖动。");
 }
 function cardActionsView({id}){
   const item=card(id);
@@ -636,7 +570,7 @@ function previewView({id}) {
     }).join("");
   }else if(item.kind==="custom"){
     media=customPreview(item,false);
-    controls=btn("edit-custom","编辑","primary",idAttr(id));
+    controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
   }
   return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
@@ -710,6 +644,9 @@ function download(blob,filename) {
   a.href=uri; a.download=filename;
   a.click();setTimeout(()=>URL.revokeObjectURL(uri),1000);
 }
+function jsonDownload(value,filename) {
+  download(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}),filename);
+}
 
 function downloadNote() {
   const title=$("edit-title").value||"笔记";
@@ -762,16 +699,6 @@ function summarizeSelection() {
   toast("已生成摘要 · "+ids.length+" 条来源");
 }
 
-function toggleField(id, key) {
-  const item=card(id);
-  const field=current().types[item?.type]?.fields.find(field=>field.key===key);
-  if(field?.type!=="flag")return;
-  try{
-    M.saveCustom(current(),item.type,item.title,{...item.values,[key]:!item.values[key]},item);
-    save();refreshBehind();renderModal(false,true);
-  }catch(error){toast(error.message);}
-}
-
 function act(name,node) {
   const id=node.dataset.id;
   switch(name) {
@@ -794,6 +721,23 @@ function act(name,node) {
       break;
     case "gesture-guide": show("gestureGuide");break;
     case "outline": show("outline");break;
+    case "outline-tab":{
+      const selectedView=node.dataset.view;
+      if(modal?.type!=="outline"||!Object.hasOwn(outlineViews,selectedView))break;
+      modal.data.view=selectedView;renderModal(false);
+      sheet.querySelector('[data-view="'+selectedView+'"]').focus({preventScroll:true});
+      break;
+    }
+    case "outline-more": modal.data.limit=(modal.data.limit||12)+12;renderModal(false,true);break;
+    case "outline-ai": show("outlineAi",{},modal);break;
+    case "outline-context": outlineContext();break;
+    case "outline-pdf": outlinePdf(node);break;
+    case "outline-adopt":
+      try {
+        current().insight=I.validate(current(),model.current,modal.data.analysis);
+        save();show("outline");toast("已更新要点和思维导图");
+      }catch(error){$("form-error").textContent=error.message;}
+      break;
     case "outline-all":
     case "outline-related":
       modal.data.related=name==="outline-related";renderModal(false,true);break;
@@ -857,6 +801,21 @@ function act(name,node) {
     case "select-card": selectCard(id);break;
     case "later": toggleLater(id);break;
     case "type-import": show("typeImport",{},modal);break;
+    case "element-schema": jsonDownload(window.SagerSchemas.element,"sagernote.element.schema.json");break;
+    case "element-export":{
+      const item=card(id);
+      if(item?.kind==="custom")jsonDownload({format:"sagernote.element",version:1,type:current().types[item.type],
+        card:{title:item.title,values:item.values},target:{id:item.id,rev:item.rev}},"sagernote.element.json");
+      break;
+    }
+    case "element-adopt":
+      try{
+        const scope=current(), prepared=C.prepareElement(scope,modal.data.raw);
+        C.installType(scope,prepared.spec);
+        placed(M.saveCustom(scope,prepared.key,prepared.title,prepared.values,prepared.prior));
+        toast(prepared.prior?"已更新卡片":"已添加到画板");
+      }catch(error){$("form-error").textContent=error.message;}
+      break;
     case "use-type": show("custom",{key:id},modal);break;
     case "edit-custom": if(card(id))show("custom",{key:card(id).type,id},modal);break;
     case "custom-toggle": toggleField(id,node.dataset.field);break;
@@ -1013,19 +972,31 @@ function fileAsDataURL(file) {
   });
 }
 
+async function importJSON(values) {
+  const max=24*1024, file=values.get("manifest");
+  if(file?.size>max)throw new Error("JSON 文件最多 24 KiB。");
+  const input=file?.size?await file.text():String(values.get("definition")||"");
+  if(encoder.encode(input).length>max)throw new Error("JSON 内容最多 24 KiB。");
+  try{return JSON.parse(input);}catch{throw new Error("JSON 格式无效。");}
+}
+
 sheet.addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.target;
   const values=new FormData(form);
-  if(form.id==="type-form"){
+  if(form.id==="type-form"||form.id==="insight-form"){
     const active=modal, scope=current();
     try{
-      const file=values.get("manifest");
-      if(file?.size>6500)throw new Error("类型文件太大，最多 6.5 KB。");
-      const json=file?.size?await file.text():String(values.get("definition")||"");
+      const raw=await importJSON(values);
       if(modal!==active||current()!==scope)return;
-      let raw;
-      try{raw=JSON.parse(json);}catch{throw new Error("JSON 格式无效。");}
+      if(form.id==="insight-form"){
+        show("outlineReview",{analysis:I.validate(scope,model.current,raw)},active);
+        return;
+      }
+      if(raw?.format==="sagernote.element"){
+        show("elementReview",{raw,prepared:C.prepareElement(scope,raw)},active);
+        return;
+      }
       const spec=C.installType(scope,raw);
       save();show("boardAdd");toast("已导入「"+spec.label+"」");
     }catch(error){if(modal===active)$("form-error").textContent=error.message;}
@@ -1037,6 +1008,10 @@ sheet.addEventListener("submit",async event=>{
         const value=values.get(field.key);
         if(!value)return [];
         if(field.type==="number")return [[field.key,Number(value)]];
+        if(field.type==="list"){
+          const items=value.split(/\r?\n/u).map(item=>item.trim()).filter(Boolean);
+          return items.length?[[field.key,items]]:[];
+        }
         if(field.type==="media"){
           const item=card(value);
           if(!item)throw new Error("附件已删除。");

@@ -17,6 +17,8 @@ sort @2
 
 连线方向是 `FROM → TO`。顺序版本过期时重新读取大纲。写操作要求 `request_id`，重试沿用原 ID。内容写入使用原有的卡片版本校验。`open` 每页正文最多 2,400 UTF‑8 字节，带续读位置；大纲也可分页。
 
-客户端可以分析标题、正文和来源后提出连线。画板的「自动排序」使用已保存的关系。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。
+客户端可以分析标题、正文和来源后提出连线。画板的「自动排序」使用已保存的关系。已安装的自定义类型可用 `add {"kind":"custom","title":"…","type":"local.decision@1","values":{…}}` 写入。
+
+外部 Agent 也可通过文件交换。大纲的「用 AI 分析 → 导出给 AI」提供短摘录、`basis` 和返回 Schema。把文件交给 Agent，导回分析 JSON，核对来源后采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON，Agent 可更新值，或提升类型版本、调整字段与预览。导入后的更新仍需用户采用。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
 
 [Canvas 数据与一致性](data-design.md)

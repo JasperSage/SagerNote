@@ -1,0 +1,27 @@
+{
+  "theme": "prism-dark",
+  "color": {
+    "canvas": "#0C0D15",
+    "surface": "#151722",
+    "side": "#10111C",
+    "raised": "#1B1E2D",
+    "hover": "#23283B",
+    "line": "#30364D",
+    "control": "#666F8D",
+    "text": "#F3F4FB",
+    "muted": "#ACB4CF",
+    "accent": "#BFB6FF",
+    "accent-strong": "#AC9AFF",
+    "accent-soft": "#2B2348",
+    "on-accent": "#161028",
+    "focus": "#9AA8FF",
+    "cyan": "#7BE3F2",
+    "cyan-soft": "#132D3B",
+    "mint": "#8FE0C0",
+    "mint-soft": "#183329",
+    "amber": "#F8CF90",
+    "amber-soft": "#3E3022",
+    "danger": "#FFA9AF",
+    "edge": "#6B779B"
+  }
+}
