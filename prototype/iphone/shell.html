@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6ef">
-  <meta name="description" content="SagerNote 画板能放文字、原件和自定义卡片。圈住几张卡片就能存成带出处的汇总。">
+  <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>__STYLES__</style>
@@ -14,8 +14,7 @@
   <section class="startup" id="startup" role="status">
     <strong>SagerNote</strong>
     <h1>正在打开画板</h1>
-    <p>如果一直停在这里，请用浏览器打开这份 HTML。GitHub 文件页和只读预览可能只显示文件内容。</p>
-    <noscript><p>当前预览未执行 JavaScript。请通过浏览器打开文件，或用运行说明中的本地网址。</p></noscript>
+    <noscript><p>此预览未运行 JavaScript。请下载文件后用浏览器打开。</p></noscript>
   </section>
   <div id="app" class="app" hidden>
     <aside class="sidebar" aria-label="侧边栏">
@@ -38,7 +37,7 @@
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
         <div class="wordmark" data-brand></div>
-        <button class="notebook-button" data-act="settings" aria-label="工作区设置"><span data-icon="book"></span><span id="active-book">访谈示例</span><span data-icon="chevron"></span></button>
+        <button class="notebook-button" data-act="settings" aria-label="画板设置"><span data-icon="book"></span><span id="active-book">访谈示例</span><span data-icon="chevron"></span></button>
         <button class="icon-button settings-button" data-act="settings" aria-label="设置"><span data-icon="settings"></span></button>
       </header>
 
@@ -47,11 +46,11 @@
           <div><h1 id="notes-title">卡片列表</h1><p id="note-count"></p></div>
           <button class="primary new-note" data-act="new"><span data-icon="plus"></span>新建笔记</button>
         </div>
-        <label class="search"><span data-icon="search"></span><span class="sr-only">搜索卡片</span><input id="search" type="search" placeholder="搜标题、内容或字段" maxlength="120"></label>
+        <label class="search"><span data-icon="search"></span><span class="sr-only">搜索卡片</span><input id="search" type="search" placeholder="搜索卡片" maxlength="120"></label>
         <div class="list-header">
           <div class="filters" aria-label="筛选笔记和文件">
             <button data-act="filter" data-filter="all" aria-pressed="true">全部</button>
-            <button data-act="filter" data-filter="note" aria-pressed="false">文字</button>
+            <button data-act="filter" data-filter="note" aria-pressed="false">笔记</button>
             <button data-act="filter" data-filter="later" aria-pressed="false">稍后看</button>
           </div>
           <button class="plain imported" data-act="import"><span data-icon="paperclip"></span>导入文件</button>
@@ -60,29 +59,36 @@
       </section>
 
       <section class="board-page" id="board-screen" hidden aria-labelledby="board-title">
-        <div class="board-heading"><div><h1 id="board-title">画板</h1><p id="board-description">拖空白移动，长按空白画圈</p></div>
-        <div class="board-heading-actions"><button id="recent-agent" class="secondary" data-act="agent-arrival" hidden>查看 Agent 写入</button>
-        <button class="icon-button" data-act="gesture-guide" aria-label="查看手势"><span data-icon="help"></span></button></div></div>
-        <section class="board" id="board" aria-label="画板区域">
-          <div class="board-hint" id="board-hint"></div>
-          <div class="stage" id="stage"></div>
-          <svg class="ink" aria-hidden="true"><path id="ink-path"></path></svg>
-          <div class="swipe-hint" aria-hidden="true"><span>← 稍后看</span><span>放进选区 →</span></div>
-          <button class="fit" data-act="fit" aria-label="回到起始视野" title="回到起始视野"><span data-icon="fit"></span><span id="zoom-value">100%</span></button>
+        <div class="board-heading">
+          <div><h1 id="board-title">画板</h1><p id="board-description"></p></div>
+          <div class="board-heading-actions">
+            <button class="secondary" data-act="outline"><span data-icon="outline"></span>大纲</button>
+            <button class="icon-button" data-act="sort-menu" aria-label="排序" title="排序"><span data-icon="sort"></span></button>
+          </div>
+        </div>
+        <button id="recent-agent" class="secondary agent-arrival" data-act="agent-arrival" hidden>查看 AI 更新</button>
+        <section class="board" id="board" tabindex="0" aria-label="画板">
+          <div class="stage" id="stage">
+            <svg class="flow-lines" aria-hidden="true"><g id="flow-lines"></g></svg>
+            <div class="flow-cards" id="flow-cards"></div>
+            <svg class="ink" aria-hidden="true"><path id="ink-path"></path></svg>
+            <div class="drop-line" id="drop-line" aria-hidden="true" hidden></div>
+          </div>
         </section>
         <form id="quick-text" class="quick-text" hidden>
-          <label class="sr-only" for="quick-body">画板文字</label>
-          <textarea id="quick-body" name="body" rows="2" maxlength="18000" required placeholder="粘贴一段话，或写一句"></textarea>
-          <button class="primary" type="submit">放上画板</button>
-          <button class="icon-button" data-act="close-text" type="button" aria-label="收起文字输入"><span data-icon="close"></span></button>
+          <label class="sr-only" for="quick-body">文字</label>
+          <textarea id="quick-body" name="body" rows="2" maxlength="18000" required placeholder="输入或粘贴文字"></textarea>
+          <button class="primary" type="submit">添加</button>
+          <button class="icon-button" data-act="close-text" type="button" aria-label="关闭输入"><span data-icon="close"></span></button>
         </form>
         <div class="board-bar">
-          <p id="selection" role="status">还没选中卡片</p>
+          <p id="selection" role="status" hidden></p>
           <div class="actions">
             <button class="quiet tool" data-act="add-to-board"><span data-icon="plus"></span>添加</button>
+            <button class="quiet tool" data-act="link-mode" aria-pressed="false"><span data-icon="connect"></span>连线</button>
             <button class="quiet tool" data-act="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
             <button class="quiet tool" data-act="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
-            <button class="primary bundle" id="organize" data-act="organize" disabled>汇总选区</button>
+            <button class="primary bundle" id="organize" data-act="organize" disabled>生成摘要</button>
           </div>
         </div>
       </section>
@@ -90,14 +96,14 @@
       <section class="editor page" id="editor-screen" hidden aria-label="编辑笔记">
         <div class="editor-top"><button class="plain" data-act="leave-editor"><span data-icon="back"></span>返回</button>
           <span id="editor-status" class="editor-status" role="status"></span>
-          <button class="primary" data-act="save-note">保存笔记</button>
+          <button class="primary" data-act="save-note">保存</button>
         </div>
         <label class="sr-only" for="edit-title">标题</label>
         <input class="edit-title" id="edit-title" maxlength="90" placeholder="无标题笔记">
         <label class="sr-only" for="edit-body">正文</label>
-        <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="今天想记下什么？"></textarea>
+        <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="输入正文"></textarea>
         <div class="refs">
-          <div class="refs-head"><h2>附件和出处</h2><button class="plain" data-act="attach"><span data-icon="paperclip"></span>添加附件</button></div>
+          <div class="refs-head"><h2>附件和来源</h2><button class="plain" data-act="attach"><span data-icon="paperclip"></span>添加附件</button></div>
           <div class="references" id="references"></div>
         </div>
         <div id="editor-footer" class="editor-footer"></div>

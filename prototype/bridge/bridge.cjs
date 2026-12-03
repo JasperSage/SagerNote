@@ -15,7 +15,7 @@ const params={
   command:{type:"string",description:"One SagerNote Canvas DSL command."}
 };
 const readTool={
-  name:"sager_read",description:'Read the authorized canvas. Use outline 8, find "two words" 5, open n_001@2 0, or type sager.observation@1.',
+  name:"sager_read",description:'Read the authorized canvas. Use outline 8 to get card order and flow_rev; pass offset as in outline 8 8. Use open n_001@2 for its prerequisites and successors, find "two words" 5 to search, or type sager.observation@1.',
   inputSchema:{type:"object",properties:params,required:["command"],additionalProperties:false},
   annotations:{readOnlyHint:true,openWorldHint:false}
 };
@@ -24,9 +24,17 @@ const writeTool={
   inputSchema:{type:"object",properties:{...params,request_id:{type:"string",description:"Unique stable ID per write."}},required:["command","request_id"],additionalProperties:false},
   annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 };
+const arrangeTool={
+  name:"sager_arrange",
+  description:"Manage card dependencies in the authorized canvas. Read outline for flow_rev first. link e_12 n_001 @3 means e_12 comes before n_001. unlink e_12 n_001 @4 removes an edge. sort @5 orders cards from prerequisites to successors. Retry using the same request_id.",
+  inputSchema:writeTool.inputSchema,
+  annotations:{readOnlyHint:false,destructiveHint:true,idempotentHint:true,openWorldHint:false}
+};
 
 async function stdio(store,grant) {
-  const tools=grant.permission==="read"?[readTool]:[readTool,writeTool];
+  const tools=[readTool];
+  if(grant.permission!=="read")tools.push(writeTool);
+  if(grant.arrange)tools.push(arrangeTool);
   const input=createInterface({input:process.stdin,crlfDelay:Infinity});
   const send=value=>process.stdout.write(JSON.stringify({jsonrpc:"2.0",...value})+"\n");
   let negotiated=false;
@@ -57,6 +65,7 @@ async function stdio(store,grant) {
       }
       try{
         const command=D.parse(args?.command);
+        if(name!=="sager_read"&&(name==="sager_arrange")!==D.flowOp(command.op))throw new Error("该工具无法执行此指令。");
         const value=name==="sager_read"?store.read(grant.board,command):store.write(grant,command,args.request_id,args.command);
         result={content:[{type:"text",text:JSON.stringify(value)}],structuredContent:value};
       }catch(error){result={isError:true,content:[{type:"text",text:error.message}]};}
@@ -108,10 +117,10 @@ function serve(store,port,dbPath) {
         const result=store.replace(generation,state);
         json(result.conflict?409:200,result);
       }else if(url.pathname==="/api/mcp" && request.method==="GET"){
-        const board=url.searchParams.get("board"), permission=url.searchParams.get("permission");
+        const board=url.searchParams.get("board"), permission=url.searchParams.get("permission"), arrange=url.searchParams.get("arrange")==="1";
         if(!["A","B","P"].includes(board)||!["read","add","edit"].includes(permission)){json(400,{error:"Unknown canvas or permission"});return;}
         json(200,{mcpServers:{sagernote:{command:process.execPath,
-          args:[__filename,"mcp","--db",dbPath,"--board",board,"--permission",permission,"--client","cursor"]}}});
+          args:[__filename,"mcp","--db",dbPath,"--board",board,"--permission",permission,"--client","cursor",...(arrange?["--arrange"]:[])]}}});
       }else json(404,{error:"Not found"});
     }catch(error){json(400,{error:error.message});}
   });
@@ -122,7 +131,7 @@ function serve(store,port,dbPath) {
 async function main() {
   const {values,positionals}=parseArgs({allowPositionals:true,options:{
     db:{type:"string"},port:{type:"string"},board:{type:"string",default:"P"},client:{type:"string",default:"cursor"},
-    permission:{type:"string",default:"read"},import:{type:"string"}
+    permission:{type:"string",default:"read"},arrange:{type:"boolean",default:false},import:{type:"string"}
   }});
   const [mode]=positionals;
   if(!["serve","mcp"].includes(mode) || positionals.length!==1)throw new Error("Usage: node bridge.cjs serve|mcp [--db PATH] [--board P] [--permission read|add|edit]");
@@ -134,7 +143,7 @@ async function main() {
   const seed=values.import?JSON.parse(readFileSync(values.import,"utf8")):null;
   const store=new Store(dbPath,seed);
   if(mode==="mcp"){
-    try {await stdio(store,{board:values.board,client:values.client,permission:values.permission});}
+    try {await stdio(store,{board:values.board,client:values.client,permission:values.permission,arrange:values.arrange});}
     finally {store.close();}
   }else{
     const port=Number(values.port??8765);

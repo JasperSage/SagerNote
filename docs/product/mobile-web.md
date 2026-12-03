@@ -1,21 +1,20 @@
-# SagerNote 画板 Web 验收
+# 纵向画板原型
 
-[独立 HTML 成品](../../prototype/iphone/index.html) · [手机打开方法](../../prototype/iphone/README.md)
+[独立 HTML](../../prototype/iphone/index.html) · [手机打开方式](../../prototype/iphone/README.md)
 
-![画板圈选、汇总、画板文字与自定义卡](figures/iphone-prototype.webp)
+![纵向画板、连接模式、大纲和卡片关联](figures/iphone-prototype.webp)
 
-打开「画板」，长按空白圈住录音和截图，再点「汇总选区」。汇总卡可直接打开原件。需要改字时点「精修文字」。「添加」里有文字、文件和自定义类型，「列表」可以按标题、正文或字段找卡。
+从画板顶部的「大纲」搜索卡片。点结果回到画板。拖动右侧手柄可以重排，进入「连线」后，拖住同一个位置即可连接两张卡。点「排序 → 自动排序」将前置卡片放到后续之前。卡片详情里的按钮叫「编辑」。
 
-## 浏览器检查
+## 验收
 
-- 独立 HTML 与本地 HTTP 都能启动画板。旧版只拷贝 HTML 时会找不到样式和脚本，当前版本已内嵌依赖。
-- 回归覆盖双击聚焦、双指缩放、圈选、长按拖动和左右划，也保住搜索、Markdown 导出、删除恢复与附件原件。
-- Chromium 和 Windows WebKit 都跑完独立 HTML 和本地 HTTP 回归。Chromium 实际播放导入的录音与视频。Windows WebKit 的相同文件以下载方式打开，验证与原件字节一致。iPhone Safari 真机手势、系统键盘及文件共享待验。
-- 本机桥接检查从 UI 复制配置启动独立的 MCP stdio 进程，验证回写在画板出现，以及网页新内容立即可搜。
+- 检查独立 HTML 和本地 HTTP，含窄屏横向边界、纵向滚动、大纲搜索定位、拖动排序、拖动连线、更换终点、循环防护和刷新恢复。
+- 回归圈选生成摘要、编辑及来源回查、音视频、自定义类型导入和画板包。Windows WebKit 可下载原录音和视频。iPhone Safari 真机待验。
+- 本机 MCP 回归覆盖排列权限、版本冲突、浏览器即时看到新增和移除的连线，以及内容编辑和搜索。
 
 ```sh
 node prototype/iphone/smoke.cjs
 node prototype/bridge/verify.cjs --browser
 ```
 
-[Playwright 平台与媒体差异](https://playwright.dev/docs/browsers#webkit) · [桥接回归](../../prototype/bridge/README.md)
+[本机桥接验收](../../prototype/bridge/README.md)

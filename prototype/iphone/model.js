@@ -2,6 +2,7 @@
 
 (() => {
   const C = typeof module === "object" && module.exports ? require("../../core/canvas.js") : window.SagerCanvas;
+  const F = typeof module === "object" && module.exports ? require("../../core/flow.js") : window.SagerFlow;
   const topics = {
     A: {
       title: "表单提交", time: "01:42", duration: "03:18", file: "sample-a.wav",
@@ -37,7 +38,7 @@
     const card = (id, kind, title, body, x, y, width, extra = {}) => (
       { id, kind, title, body, x, y, width, rev: 1, ...extra }
     );
-    return C.migrateBoard({
+    return prepare({
       title: t.title, next: 1, activity: [], cards: [
         card("e_" + uid + "2", "audio", t.source, t.quote, 18, 55, 172,
           { sample: t.file, anchor: t.time, duration: t.duration }),
@@ -51,7 +52,13 @@
     });
   }
 
-  function personal() { return C.migrateBoard({ title: "我的画板", next: 1, activity: [], cards: [] }); }
+  function prepare(board) {
+    C.migrateBoard(board);
+    F.ensure(board);
+    return board;
+  }
+
+  function personal() { return prepare({ title: "我的画板", next: 1, activity: [], cards: [] }); }
 
   function fresh() {
     return { version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } };
@@ -94,14 +101,15 @@
       Object.assign(card,{assetId:card.id,filename});
     }
     board.cards.push(card);
+    F.insert(board,card);
     if (label) log(board, label, card);
     return card;
   }
 
   function writeFromAgent(board, grant, content, refs, target = null) {
-    if (!grant || grant.level === "read") throw new Error("连接当前只有读权限。");
-    if (!content.trim()) throw new Error("先写一条要回填的建议。");
-    if (locateCards(board, refs).length !== refs.length) throw new Error("出处已变化，请重新打开。");
+    if (!grant || grant.level === "read") throw new Error("当前连接为只读。");
+    if (!content.trim()) throw new Error("请输入卡片内容。");
+    if (locateCards(board, refs).length !== refs.length) throw new Error("来源已更新。请重新打开。");
     if (target) {
       const card = getCard(board, target.id);
       if (grant.level !== "edit" || !card || card.owner !== grant.id) {
@@ -113,12 +121,12 @@
       card.updated = Date.now();
       if (refs.length) card.refs = refs;
       card.rev++;
-      log(board, grant.client + " 修改一张卡", card, prior);
+      log(board, grant.client + " 编辑了卡片", card, prior);
       return card;
     }
     return append(board, {
-      kind: "result", title: "Agent 建议", body: content, refs, by: grant.client, owner: grant.id, outcome: "draft"
-    }, grant.client + " 写回一张卡");
+      kind: "result", title: "AI 建议", body: content, refs, by: grant.client, owner: grant.id, outcome: "draft"
+    }, grant.client + " 添加了卡片");
   }
 
   function takeCard(board, id) {
@@ -135,25 +143,26 @@
     const entry = board.activity.find(item => item.id === entryId);
     if (!entry || entry.undone || entry.reversal) throw new Error("这项操作已结束。");
     if (entry.removed) {
-      if (getCard(board,entry.node)) throw new Error("已有同一条记录。");
+      if (getCard(board,entry.node)) throw new Error("卡片已恢复。");
       board.cards.push(entry.removed);
+      F.restore(board,entry.removed.id,entry.flow);
       entry.undone = true;
-      log(board, "恢复一条记录", entry.removed).reversal = true;
+      log(board, "恢复卡片", entry.removed).reversal = true;
       return;
     }
     const card = getCard(board, entry.node);
     if (!card || card.rev !== entry.rev) throw new Error("卡片已有更新，撤销会覆盖新内容。");
     if (entry.prior) Object.assign(card, entry.prior, { rev: card.rev + 1 });
-    else board.cards.splice(board.cards.indexOf(card), 1);
+    else {board.cards.splice(board.cards.indexOf(card), 1); F.remove(board,card.id);}
     entry.undone = true;
-    log(board, "我撤销了一次写入", card).reversal = true;
+    log(board, "撤销编辑", card).reversal = true;
   }
 
   function restore(existing) {
     if (!existing?.boards?.A || !existing?.boards?.B || ![1,C.version].includes(existing.version)) return fresh();
     existing.boards.P ||= personal();
     if (!Object.hasOwn(existing.boards,existing.current)) existing.current = "A";
-    for (const board of Object.values(existing.boards)) C.migrateBoard(board);
+    for (const board of Object.values(existing.boards)) prepare(board);
     existing.version = C.version;
     return existing;
   }
@@ -170,7 +179,7 @@
       const description=short(C.contentText(board,card),180);
       return "• " + card.title + (description ? "\n" + description : "");
     }).slice(0,28).join("\n\n");
-    return { title: known ? topic.title + "：待确认的发现" : (cards[0]?.title || "笔记") + (cards.length > 1 ? "等资料" : "的笔记"), body, refs: sources };
+    return { title: (known ? topic.title : cards[0]?.title || "笔记") + "摘要", body, refs: sources };
   }
 
   function saveCustom(board, key, title, fields, prior) {
@@ -179,17 +188,17 @@
     const refs = new Map((prior?.refs || []).filter(ref=>!oldMedia.has(ref.id)).map(ref=>[ref.id,ref]));
     for(const ref of C.mediaRefs(board,values))refs.set(ref.id,ref);
     const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,type:key,values,refs:[...refs.values()]};
-    if (!prior) return append(board,data,"添加自定义卡");
+    if (!prior) return append(board,data,"添加卡片");
     const previous = {title:prior.title,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
     Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now(),owner:null});
-    log(board,"编辑自定义卡",prior,previous);
+    log(board,"编辑卡片",prior,previous);
     return prior;
   }
 
   function saveNote(board, editor) {
     const title = editor.title.trim() || "无标题笔记";
     const body = editor.body.trim();
-    if (!editor.id && !editor.title.trim() && !body && !editor.refs.length) throw new Error("写点东西再保存。");
+    if (!editor.id && !editor.title.trim() && !body && !editor.refs.length) throw new Error("请填写标题或正文。");
     const record = { title, body, refs: editor.refs.slice() };
     if (!editor.id) return append(board, { kind: "note", ...record }, "新建笔记");
     const card = getCard(board,editor.id);
@@ -208,7 +217,7 @@
   function removeCard(board, id) {
     const card = getCard(board,id);
     if (!card) return;
-    log(board,"删除一条记录",card).removed = card;
+    Object.assign(log(board,"删除卡片",card),{removed:card,flow:F.remove(board,id)});
     board.cards.splice(board.cards.indexOf(card),1);
   }
 
@@ -216,7 +225,7 @@
     const body = String(fields.get("body") || "").trim();
     const title = String(fields.get("title") || "").trim();
     if (kind === "note") {
-      if (!body) throw new Error("先写一点要记的内容。");
+      if (!body) throw new Error("请输入正文。");
       return { kind, body, title: title || short(body, 22) };
     }
     if (kind === "link") {
@@ -224,7 +233,7 @@
       return { kind, body, title: title || new URL(url).hostname, url };
     }
     const file = fields.get("file");
-    if (!(file instanceof File) || !file.size) throw new Error("先选择一个文件。");
+    if (!(file instanceof File) || !file.size) throw new Error("请选择文件。");
     const ext = file.name.split(".").at(-1)?.toLowerCase();
     const media = images.has(ext) && (!file.type || file.type.startsWith("image/")) ? "image" :
       sounds.has(ext) && (!file.type || file.type.startsWith("audio/")) ? "audio" :

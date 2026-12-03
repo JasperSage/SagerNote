@@ -3,11 +3,13 @@
 const {DatabaseSync}=require("node:sqlite");
 const C=require("../../core/canvas.js");
 const D=require("../../core/commands.js");
+const F=require("../../core/flow.js");
 const M=require("../iphone/model.js");
 
 const schema = [
   "CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER, document TEXT)",
   "CREATE TABLE IF NOT EXISTS canvases (id TEXT PRIMARY KEY, title TEXT, seq INTEGER, types TEXT)",
+  "CREATE TABLE IF NOT EXISTS canvas_flow (board TEXT PRIMARY KEY, document TEXT)",
   "CREATE TABLE IF NOT EXISTS nodes (rowid INTEGER PRIMARY KEY, board TEXT, id TEXT, title TEXT, payload TEXT, plain TEXT, UNIQUE(board,id))",
   "CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(scope, tokens)",
   "CREATE TABLE IF NOT EXISTS receipts (board TEXT, client TEXT, request_id TEXT, command TEXT, response TEXT, PRIMARY KEY(board,client,request_id))"
@@ -31,6 +33,8 @@ function checkBoard(board){
   for(const [key,type] of Object.entries(board.types)){
     if(C.typeKey(C.manifest(type))!==key)throw new Error("画板中有无效的类型。");
   }
+  F.ensure(board);
+  F.validate(board);
 }
 
 function checkState(state) {
@@ -56,7 +60,13 @@ class Store {
     this.transaction(true,()=>{
       const existing=this.sql("SELECT 1 FROM snapshot").get();
       if(existing && seed)throw new Error("请为导入选择一个新数据库文件。");
-      if(existing)return;
+      if(existing){
+        if(!this.sql("SELECT 1 FROM canvas_flow LIMIT 1").get()){
+          const snapshot=this.load();
+          this.save(snapshot.generation+1,M.restore(snapshot.state));
+        }
+        return;
+      }
       const state=M.fresh();
       if(seed){
         if(seed.format!=="sagernote.canvas" || seed.version!==C.version)throw new Error("需要第 2 版画板导出文件。");
@@ -93,7 +103,10 @@ class Store {
 
   save(generation,state) {
     checkState(state);
-    for(const [id,board] of Object.entries(state.boards))this.index(id,board);
+    for(const [id,board] of Object.entries(state.boards)){
+      this.index(id,board);
+      this.sql("INSERT OR REPLACE INTO canvas_flow VALUES(?,?)").run(id,JSON.stringify(board.flow));
+    }
     this.sql("INSERT OR REPLACE INTO snapshot VALUES (1,?,?)").run(generation,JSON.stringify(state));
   }
 
@@ -138,12 +151,15 @@ class Store {
       if(!meta)throw new Error("找不到获准访问的画板。");
       const types=JSON.parse(meta.types), result={v:2,board,seq:meta.seq,index_seq:meta.seq};
       if(command.op==="outline"){
-        const {count}=this.sql("SELECT count(*) AS count FROM nodes WHERE board=?").get(board);
-        const cards=this.sql("SELECT payload FROM nodes WHERE board=? ORDER BY rowid DESC LIMIT ?").all(board,command.limit).map(row=>{
-          const item=JSON.parse(row.payload);
+        const flow=this.flow(board);
+        const count=flow.order.length, offset=command.offset;
+        const lookup=this.sql("SELECT payload FROM nodes WHERE board=? AND id=?");
+        const cards=D.compactRows(flow.order.slice(offset,offset+command.limit).map(id=>{
+          const item=JSON.parse(lookup.get(board,id).payload);
           return {id:cardRef(item),kind:item.kind,title:D.pageText(item.title,0,84).text};
-        });
-        return {...result,title:meta.title,count,cards:D.compactRows(cards),types:D.compactRows(Object.keys(types),250)};
+        }));
+        return {...result,title:meta.title,count,cards,flow_rev:flow.rev,
+          next_offset:offset+cards.length<count?offset+cards.length:null,types:D.compactRows(Object.keys(types),250)};
       }
       if(command.op==="type"){
         if(!Object.hasOwn(types,command.key))throw new Error("画板中没有这个版本的类型。");
@@ -164,13 +180,24 @@ class Store {
       if(!row)throw new Error("找不到此卡片。");
       const item=JSON.parse(row.payload);
       if(command.ref.rev!==null && item.rev!==command.ref.rev)throw new Error("卡片版本已变化。请重新打开："+cardRef(item));
-      return {...result,...item,refs:item.refs?.slice(0,20).map(cardRef),...D.pageText(row.plain,command.offset,2400)};
+      const flow=this.flow(board);
+      const before=flow.links.filter(edge=>edge.to===item.id).map(edge=>edge.from);
+      const after=flow.links.filter(edge=>edge.from===item.id).map(edge=>edge.to);
+      return {...result,...item,flow_rev:flow.rev,before:before.slice(0,20),after:after.slice(0,20),
+        refs:item.refs?.slice(0,20).map(cardRef),...D.pageText(row.plain,command.offset,2400)};
     });
   }
 
+  flow(board){
+    return JSON.parse(this.sql("SELECT document FROM canvas_flow WHERE board=?").get(board).document);
+  }
+
   write(grant, command, requestId, raw) {
-    if(grant.permission==="read" || (command.op==="edit" && grant.permission!=="edit"))throw new Error("此连接没有所需权限。");
-    if(!["add","edit"].includes(command.op))throw new Error("请用写入指令 add 或 edit。");
+    const arrange=D.flowOp(command.op);
+    if(arrange?!grant.arrange:grant.permission==="read"||(command.op==="edit"&&grant.permission!=="edit")) {
+      throw new Error("此连接没有所需权限。");
+    }
+    if(!arrange&&!["add","edit"].includes(command.op))throw new Error("请使用写入指令。");
     if(typeof requestId!=="string" || !/^[a-zA-Z0-9._-]{1,100}$/.test(requestId))throw new Error("写操作需要唯一的 request_id。");
     return this.transaction(true,()=>{
       const receipt=this.sql("SELECT command,response FROM receipts WHERE board=? AND client=? AND request_id=?")
@@ -181,25 +208,38 @@ class Store {
       }
       const {state,generation}=this.load(), board=state.boards[grant.board];
       if(!board)throw new Error("找不到获准访问的画板。");
-      const prior=command.op==="edit"?M.getCard(board,command.ref.id):null;
-      if(command.op==="edit"){
-        if(!prior || prior.owner!==grant.client)throw new Error("只能修改此连接创建且未被用户接管的卡片。");
-        if(prior.rev!==command.ref.rev)throw new Error("卡片版本已变化。请重新打开："+cardRef(prior));
-      }
-      const data=D.toPatch(board,command.value,prior);
       let item;
-      if(prior){
-        const previous=Object.fromEntries(Object.keys(data).map(key=>[key,prior[key]]));
-        Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now()});
-        M.log(board,grant.client+" 编辑卡片",prior,previous);
-        item=prior;
-      }else item=M.append(board,{...data,owner:grant.client,by:grant.client},grant.client+" 写入卡片");
-      this.save(generation+1,state);
+      if(arrange){
+        const {flow}=board;
+        if(flow.rev!==command.flowRev)throw new Error("顺序或连线已更新。请重新读取大纲。");
+        let changed;
+        if(command.op==="sort")changed=F.arrange(flow);
+        else if(command.op==="link")changed=F.connect(flow,command.from,command.to);
+        else changed=F.disconnect(flow,command.from,command.to);
+        if(changed)this.save(generation+1,state);
+      }else{
+        item=this.writeCard(board,grant,command);
+        this.save(generation+1,state);
+      }
       const {seq}=this.sql("SELECT seq FROM canvases WHERE id=?").get(grant.board);
-      const result={v:2,board:grant.board,id:item.id,rev:item.rev,seq,index_seq:seq};
+      const result={v:2,board:grant.board,...(item?{id:item.id,rev:item.rev}:{}),seq,index_seq:seq,flow_rev:board.flow.rev};
       this.sql("INSERT INTO receipts VALUES(?,?,?,?,?)").run(grant.board,grant.client,requestId,raw,JSON.stringify(result));
       return result;
     });
+  }
+
+  writeCard(board,grant,command){
+    const prior=command.op==="edit"?M.getCard(board,command.ref.id):null;
+    if(command.op==="edit"){
+      if(!prior||prior.owner!==grant.client)throw new Error("只能编辑此连接创建的卡片。");
+      if(prior.rev!==command.ref.rev)throw new Error("卡片已更新。请重新打开。");
+    }
+    const data=D.toPatch(board,command.value,prior);
+    if(!prior)return M.append(board,{...data,owner:grant.client,by:grant.client},grant.client+" 添加了卡片");
+    const previous=Object.fromEntries(Object.keys(data).map(key=>[key,prior[key]]));
+    Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now()});
+    M.log(board,grant.client+" 编辑了卡片",prior,previous);
+    return prior;
   }
 }
 

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="在虚构画布上试用 SagerNote 的 Agent 授权、分层读取和写回。">
+<meta name="description" content="在示例画板上试用 AI 的读取和编辑权限。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>SagerNote · 连接 Agent</title>
+<title>SagerNote · 连接 AI</title>
 <style>
 :root{--paper:#f7f5ec;--ink:#25352b;--green:#284d3a;--light:#e5ede0;--quiet:#54665a;--line:#cad6c8;--white:#fffdf7;--warm:#f3e8d8;--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--serif:"Songti SC",SimSun,"Noto Serif CJK SC",Georgia,serif}
 *,*::before,*::after{box-sizing:border-box}
@@ -66,12 +66,12 @@ footer{border-top:1px solid var(--line);margin-top:22px;padding-top:11px;font-si
 </head>
 <body>
 <div class="wrap">
-<header><span class="logo">SagerNote</span><span class="quiet">离线交互演示</span></header>
+<header><span class="logo">SagerNote</span><span class="quiet">离线演示</span></header>
 <main>
-  <div class="intro"><h1>连接 Agent</h1><p class="quiet">授权一张画布。试试让 Agent 查原话，写回一张卡。</p></div>
+  <div class="intro"><h1>连接 AI</h1><p class="quiet">选择客户端和权限。连接后可以查资料、添加卡片。</p></div>
   <div class="workspace">
     <section class="pane" aria-labelledby="access-title">
-      <h2 id="access-title">画布授权</h2>
+      <h2 id="access-title">画板权限</h2>
       <p class="quiet">访谈复盘 · 提交确认</p>
       <label class="control">客户端
         <select id="client">
@@ -83,52 +83,52 @@ footer{border-top:1px solid var(--line);margin-top:22px;padding-top:11px;font-si
       <label class="control">权限
         <select id="permission">
           <option value="read">只读</option>
-          <option value="add">读＋允许追加</option>
-          <option value="edit">读＋追加＋编辑自己的卡</option>
+          <option value="add">读取和添加卡片</option>
+          <option value="edit">读取、添加和编辑自己的卡片</option>
         </select>
       </label>
       <p class="quiet permission-note" id="connection-hint"></p>
-      <div class="connect"><button class="primary" id="connect">授权示例画布</button><button class="secondary" id="disconnect" disabled>断开</button></div>
-      <p class="feedback" id="connection-status" role="status">等待授权</p>
+      <div class="connect"><button class="primary" id="connect">连接示例画板</button><button class="secondary" id="disconnect" disabled>断开连接</button></div>
+      <p class="feedback" id="connection-status" role="status">尚未连接</p>
       <hr class="rule">
-      <p class="quiet">返回的片段可能进入客户端所用的模型。写入只落在此画布的「Agent 写入」区。</p>
+      <p class="quiet">客户端只访问这张示例画板。</p>
     </section>
 
     <section class="pane" aria-labelledby="actions-title">
-      <h2 id="actions-title">Agent 操作</h2>
-      <p class="quiet">先读提要。找关键词后，再展开出处。</p>
+      <h2 id="actions-title">操作</h2>
+      <p class="quiet">从大纲或搜索结果打开来源。</p>
       <div class="commands">
-        <button class="secondary" data-operation="outline" disabled>提要</button>
-        <button class="secondary" data-operation="find" disabled>查找</button>
-        <button class="secondary" data-operation="open" disabled>展开证据</button>
-        <button class="primary" data-operation="add" disabled>写回建议</button>
-        <button class="secondary" data-operation="edit" disabled>修改建议</button>
-        <button class="secondary" data-operation="again" disabled>查找新卡</button>
+        <button class="secondary" data-operation="outline" disabled>读取大纲</button>
+        <button class="secondary" data-operation="find" disabled>搜索</button>
+        <button class="secondary" data-operation="open" disabled>查看来源</button>
+        <button class="primary" data-operation="add" disabled>添加卡片</button>
+        <button class="secondary" data-operation="edit" disabled>编辑卡片</button>
+        <button class="secondary" data-operation="again" disabled>搜索新卡片</button>
       </div>
       <dl class="console">
-        <dt>本次指令</dt><dd><pre id="command">等待连接</pre></dd>
-        <dt>紧凑结果</dt><dd><pre id="output" role="status">授权后可读取这张示例画布。</pre></dd>
+        <dt>指令</dt><dd><pre id="command">等待连接</pre></dd>
+        <dt>结果</dt><dd><pre id="output" role="status">请先连接示例画板。</pre></dd>
       </dl>
-      <div class="receipt" id="size">UTF-8 正文预算 · 查找 1,200 B</div>
+      <div class="receipt" id="size">搜索结果上限 1,200 B</div>
     </section>
 
     <section class="pane" aria-labelledby="board-title">
       <h2 id="board-title">访谈复盘</h2>
       <div class="material"><strong>录音 · e_12 · 01:42</strong><p>「我得回列表看有没有交上去。」</p></div>
       <div class="material"><strong>截图 · e_13</strong><p>页面显示「已提交」。</p></div>
-      <div class="write-area"><h3>Agent 写入</h3>
-        <p id="blank" class="quiet">建议卡会出现在这里。</p>
+      <div class="write-area"><h3>AI 卡片</h3>
+        <p id="blank" class="quiet">暂无 AI 卡片。</p>
         <div id="card" hidden>
           <p class="quiet" id="who"></p><p id="card-text"></p>
-          <p class="quiet">出处：e_12 · 01:42，e_13 · 截图</p>
-          <div class="write-controls"><button class="secondary" data-action="take">接管</button><button class="secondary" data-action="undo">撤销</button></div>
+          <p class="quiet">来源 · e_12 · 01:42，e_13 · 截图</p>
+          <div class="write-controls"><button class="secondary" data-action="take">收回编辑权限</button><button class="secondary" data-action="undo">撤销</button></div>
         </div>
       </div>
-      <div><h3>活动记录</h3><ul id="activity"><li>等待第一次写入</li></ul></div>
+      <div><h3>操作记录</h3><ul id="activity"><li>暂无操作记录</li></ul></div>
     </section>
   </div>
 </main>
-<footer>本页使用虚构数据和固定指令，可离线体验授权与写回。</footer>
+<footer>此演示使用示例数据。</footer>
 </div>
 <script>
 "use strict";
@@ -187,15 +187,15 @@ function connect(){
   state.grant={id:++state.connections,client:el("client").value,access:el("permission").value};
   el("connection-status").textContent="已授权 "+state.grant.client+" 访问此板";
   el("connection-status").classList.remove("error");
-  show("outline 8","可以开始读取提要。");
+  show("outline 8","已连接，可以读取大纲。");
   render();
 }
 el("connect").addEventListener("click",connect);
 el("disconnect").addEventListener("click",()=>{
   state.grant=null;
-  el("connection-status").textContent="授权已撤销";
+  el("connection-status").textContent="已断开连接";
   el("connection-status").classList.add("error");
-  show("连接已断开","后续读写将被拒绝。画布内容仍可查看。");
+  show("连接已断开","已断开连接。");
   render();
 });
 el("client").addEventListener("change",render);
@@ -205,18 +205,18 @@ for(const button of controls) button.addEventListener("click",()=>{
   const client=state.grant.client;
   if(op in feedback){show(commands[op],feedback[op]);return;}
   if(op==="again"){
-    show(commands.again,state.card?state.card.id+"@"+state.card.rev+"  "+state.card.text:"暂无 Agent 写入。");
+    show(commands.again,state.card?state.card.id+"@"+state.card.rev+"  "+state.card.text:"暂无 AI 卡片。");
     return;
   }
   const card=state.card;
   const editText="要验证：是否看到了提交成功提示？";
   const cmd=op==="add"?commands.add:'edit '+card.id+"@"+card.rev+' "'+editText+'"';
   if(state.grant.access==="read" || (op==="edit" && state.grant.access!=="edit")){
-    show(cmd,"权限不足。此连接尚未获得相应写权限。");
+    show(cmd,"当前权限无法执行此操作。");
     return;
   }
   if(op==="edit" && (card.by==="我" || card.owner!==state.grant.id)){
-    show(cmd,"无法编辑。这张卡已接管或属于另一连接。");
+    show(cmd,"只能编辑本次连接创建的卡片。");
     return;
   }
   prior={card};

@@ -2,6 +2,7 @@
 
 const M = window.SagerModel;
 const C = window.SagerCanvas;
+const F = window.SagerFlow;
 const $ = name => document.getElementById(name);
 const sheet = $("sheet");
 const stage = $("stage");
@@ -10,13 +11,17 @@ const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
 const storage = bridgeToken ? bridgeStorage(bridgeToken) : M.storage();
 const names = { A:"访谈示例", B:"阅读示例", P:"我的画板" };
-const kinds = { note:"文字", result:"AI 卡片", summary:"汇总", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡" };
-const permissions = { read:"只能读", add:"可以读和新建笔记", edit:"也可修改自己写的笔记" };
+const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
+const permissions = { read:"只读", add:"读取和添加卡片", edit:"读取、添加和编辑自己的卡片" };
 const icons = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   note:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4h5"/>',
   result:'<path d="M12 3v5m-2.5-2.5h5M6 9 3 12l3 3m12-6 3 3-3 3M7 20h10"/>',
   board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zm7 5h3v3h-3z"/>',
+  outline:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
+  handle:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+  connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
   settings:'<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="#f9f8f2"/><circle cx="15" cy="16" r="2" fill="#f9f8f2"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',
@@ -24,7 +29,6 @@ const icons = {
   search:'<circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.2 4.2"/>',
   paperclip:'<path d="M19 11.8 11 20a4.2 4.2 0 1 1-6-6l9.3-9.3a2.8 2.8 0 0 1 4 4l-9 9a1.1 1.1 0 0 1-1.6-1.6l8-8"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
-  fit:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="2"/>',
   lasso:'<path d="M10.5 19C5 18.5 2.5 15 3.4 11.1 4.5 6.5 10 3 15.2 4.1c4.3.9 6.4 4 5 7.8-1.6 4.4-7.9 6.8-11 4.7-1.9-1.3-.8-3.1 1.5-2.8 2.2.3 2 4.5-1 6.5l-2 1"/>',
   multi:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.7 2.7L16 9.5"/>',
   back:'<path d="m14.5 5-7 7 7 7"/>',
@@ -55,6 +59,9 @@ let filter = "all";
 let boardSeen = false;
 let mode = "idle";
 let selected = new Set();
+let focused = null;
+let connection = null;
+let lastFlowEdit = null;
 let edit = null;
 let modal = null;
 let trigger = null;
@@ -93,7 +100,7 @@ function save() {
   }).catch(error => {
     if (ticket===saveTicket) {
       persisted=false;status("更改未保存");
-      toast(error.conflict?"Agent 已更新画板。请先下载当前画板副本，再刷新。":"暂时无法保存。可在设置中下载画板数据。");
+      toast(error.conflict?"画板已有更新。请先导出当前更改，再刷新。":"保存失败。可在设置中导出画板。");
     }
   });
 }
@@ -126,7 +133,7 @@ function bridgeStorage(token) {
       return response.status===304?null:checked(response);
     },
     adopt(result){generation=result.generation;},
-    async config(board,permission){return checked(await request("/api/mcp?board="+board+"&permission="+permission));}
+    async config(board,permission,arrange){return checked(await request("/api/mcp?board="+board+"&permission="+permission+"&arrange="+Number(arrange)));}
   };
 }
 
@@ -144,7 +151,6 @@ function cleanupAssets() {
 }
 
 const shot=(label,large=false)=>'<div class="sample-shot'+(large?' large':'')+'"><span aria-hidden="true"></span><span>✓ '+esc(label)+"</span></div>";
-const wave=()=>'<div class="wave" aria-hidden="true">'+[11,17,24,19,10,23,15,7,17,24,15,21,25,14,8,18,22,12,16,8].map(n=>'<i style="--height:'+n+'px"></i>').join("")+"</div>";
 
 function renderList() {
   const value=$("search").value.trim().normalize("NFKC").toLocaleLowerCase();
@@ -153,67 +159,147 @@ function renderList() {
     if (filter==="note"&&!isNote(item) || filter==="later"&&!item.later) return false;
     return !value || [item.title,C.contentText(current(),item)].some(part=>part.normalize("NFKC").toLocaleLowerCase().includes(value));
   }).slice().sort((a,b)=>(b.updated||0)-(a.updated||0) || Number(isNote(b))-Number(isNote(a)));
-  $("note-count").textContent=all.length+" 张卡 · "+all.filter(item=>item.later).length+" 张稍后看";
+  $("note-count").textContent=all.length+" 张卡片";
   for (const button of document.querySelectorAll("[data-filter]")) button.setAttribute("aria-pressed",button.dataset.filter===filter);
   $("note-list").innerHTML=matches.length ? matches.map(item=>{
     const description=M.short(C.contentText(current(),item) || kindName(item),88);
     return '<button class="list-item" data-act="open-card"'+idAttr(item.id)+'><span class="list-icon" data-kind="'+item.kind+'">'+svg(item.kind)+'</span><span class="list-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(description)+'</small></span><span class="list-end">'+esc(item.anchor || (item.updated ? time(item.updated) : kindName(item)))+svg("right")+"</span></button>";
-  }).join("") : '<div class="empty"><h2>'+(value?"找不到匹配的记录":"这里还没有内容")+"</h2><p>"+
-    (value?"换个词，或清空搜索。":"写一条笔记，或导入一张图片、一段录音。")+"</p>"+(value?btn("clear-search","清空搜索"):btn("new","写第一条笔记","primary"))+"</div>";
+  }).join("") : '<div class="empty"><h2>'+(value?"未找到卡片":"暂无卡片")+"</h2><p>"+
+    (value?"试试其他关键词。":"新建笔记或导入文件。")+"</p>"+(value?btn("clear-search","清空搜索"):"")+"</div>";
 }
 
 function renderBoard() {
   if (view!=="board") return;
-  stage.innerHTML=current().cards.map(item=>{
-    const {x,y,width}=current().layout[item.id];
-    let preview=item.kind==="audio"?wave():item.sampleStatus?shot(item.sampleStatus):
-      item.kind==="image"&&item.assetId?'<img class="thumb" src="'+esc(asset(item))+'" alt="">':
-      item.kind==="custom"?customPreview(item,true):
-      '<span class="card-short">'+esc(isNote(item)?item.body?.slice(0,540):M.short(item.body||item.url||item.filename,103))+"</span>";
-    return '<button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(item.id)+' style="left:'+x+'px;top:'+y+'px;width:'+width+
-      'px"><span class="card-label">'+svg(item.kind)+esc(kindName(item))+(item.later?'<span class="later-label">稍后看</span>':"")+
-      '</span>'+(item.inline?"":'<strong>'+esc(item.title)+'</strong>')+preview+
-      (item.kind==="summary"?'<span class="source-count">'+(item.refs?.length||0)+' 条出处</span>':"")+
-      '<span class="card-check" aria-hidden="true">'+svg("check")+"</span></button>";
-  }).join("");
+  const flow=current().flow, items=new Map(current().cards.map(item=>[item.id,item]));
+  const inputs=new Map();
+  for(const edge of flow.links)inputs.set(edge.to,(inputs.get(edge.to)||0)+1);
+  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.links.length?" · "+flow.links.length+" 条连线":"");
+  $("flow-cards").innerHTML=flow.order.length?flow.order.map(id=>{
+    const item=items.get(id);
+    const count=inputs.get(id);
+    const image=item.kind==="image"&&(item.assetId||item.sampleStatus)
+      ? (item.assetId?'<img class="thumb" src="'+esc(asset(item))+'" alt="">':shot(item.sampleStatus)):"";
+    const body=item.body||item.filename||item.url||"";
+    const firstLine=body.split(/\r?\n/,1)[0];
+    const description=item.inline&&M.short(firstLine,32)===item.title?body.slice(firstLine.length).trim():body;
+    const preview=item.kind==="custom"?customPreview(item,true):
+      description?'<span class="card-short">'+esc(M.short(description,105))+"</span>":"";
+    return '<article class="flow-card"'+idAttr(id)+' data-kind="'+item.kind+'"><button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(id)+
+      '><span class="card-content"><span class="card-label">'+svg(item.kind)+esc(kindName(item))+
+      (item.later?'<span class="later-label">稍后看</span>':"")+(count?'<span class="card-dependency">'+count+" 张前置卡片</span>":"")+
+      '</span><strong>'+esc(item.title)+'</strong>'+preview+'</span>'+image+
+      '<span class="card-check" aria-hidden="true">'+svg("check")+'</span></button>'+
+      '<button type="button" class="flow-handle" data-handle data-act="card-actions"'+idAttr(id)+
+      ' aria-label="'+esc(item.title+"的操作")+'">'+svg("handle")+'</button></article>';
+  }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>添加文字或导入文件。</p></div>';
   selectionUI();
+}
+
+function drawLinks() {
+  if(view!=="board")return;
+  const tiles=new Map([...stage.querySelectorAll(".flow-card")].map(tile=>[tile.dataset.id,tile]));
+  const paths=current().flow.links.map(({from,to},i)=>{
+    const first=tiles.get(from), next=tiles.get(to);
+    if(!first||!next)return "";
+    const y=first.offsetTop+(first.offsetHeight/2), end=next.offsetTop+(next.offsetHeight/2);
+    const x=next.offsetLeft-1, lane=7+(i%4)*4;
+    const active=focused===from||focused===to?" active":"";
+    return '<path class="flow-edge'+active+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'" d="M'+x+' '+y+'H'+lane+'V'+end+'H'+x+
+      'm-5 -3 5 3 -5 3"/>';
+  });
+  $("flow-lines").innerHTML=paths.join("");
 }
 
 function selectionUI() {
   for (const item of stage.querySelectorAll(".card")) {
-    if (mode==="idle") item.removeAttribute("aria-pressed");
+    const selecting=mode==="multi"||mode==="lasso";
+    if (!selecting) item.removeAttribute("aria-pressed");
     else item.setAttribute("aria-pressed",selected.has(item.dataset.id));
+    const tile=item.closest(".flow-card"), id=item.dataset.id;
+    tile.classList.toggle("is-focused",focused===id);
+    tile.classList.toggle("link-start",mode==="link"&&(connection?.from===id||connection?.to===id));
+    const handle=tile.querySelector("[data-handle]");
+    handle.disabled=selecting;
+    handle.innerHTML=svg(mode==="link"?"connect":"handle");
+    const name=item.querySelector("strong")?.textContent||"卡片";
+    handle.setAttribute("aria-label",mode==="link"?"从「"+name+"」连线":name+"的操作");
   }
-  for (const name of ["lasso","multi"]) {
-    document.querySelector('.board-bar [data-act="'+name+'"]').setAttribute("aria-pressed",mode===name);
+  for (const name of ["lasso","multi","link-mode"]) {
+    document.querySelector('.board-bar [data-act="'+name+'"]').setAttribute("aria-pressed",mode===(name==="link-mode"?"link":name));
   }
-  $("selection").textContent=selected.size ? "选中了 "+selected.size+" 张卡" : "还没选中卡片";
-  $("organize").disabled=selected.size===0;
+  const message=mode==="link"?(connection?.to?"为「"+card(connection.to)?.title+"」选择前置卡片。":connection?
+    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"依次点两张卡片，或拖动连线手柄。"):
+    selected.size?"已选 "+selected.size+" 张卡片":mode==="lasso"?"在卡片外画一圈。":mode==="multi"?"点选卡片。":"";
+  $("selection").textContent=message;
+  $("selection").hidden=!message;
+  $("organize").disabled=selected.size===0||mode==="link";
   board.dataset.mode=mode;
-  $("board-hint").textContent=mode==="lasso"?"沿卡片外围画一圈":mode==="multi"?"点卡片选中，再点一次取消":
-    current().cards.length?"":"点「添加」或直接粘贴，把资料放上画板。";
+  drawLinks();
 }
 
-const gestures=createSagerGestures(board,stage,$("ink-path"),{
+const gestures=createSagerGestures(board,stage,$("ink-path"),$("drop-line"),{
   mode:()=>mode,
-  zoomStatus(percent){$("zoom-value").textContent=percent+"%";},
-  armLasso(){mode="lasso";selectionUI();},
-  cancelArm(){mode="idle";selectionUI();},
-  select(ids){selected=new Set(ids);selectionUI();if(!ids.length)toast("圈里没有卡片中心，试试画大一点。");},
-  activate:activateCard,
-  hold(id){show("cardActions",{id});},
-  swipe(id,direction){if(direction==="left")toggleLater(id);else selectCard(id);},
-  move(id,x,y){const position=current().layout[id];if(position){Object.assign(position,{x,y});save();}}
+  select(ids){selected=new Set(ids);selectionUI();if(!ids.length)toast("未选中卡片，请画大一点。");},
+  link(from,to){commitLink(from,to);},
+  reorder(id,before){changeFlow(flow=>F.reorder(flow,id,before),"已调整顺序");}
 });
+new ResizeObserver(drawLinks).observe(stage);
 
-function clearSelection() { selected.clear(); mode="idle"; gestures.clear(); }
+function clearSelection() { selected.clear(); mode="idle"; connection=null; gestures.clear(); }
 
 function activateCard(id) {
   if(view!=="board"||sheet.open)return;
-  if(mode==="idle")openCard(id);
+  if(mode==="link")chooseConnection(id);
+  else if(mode==="idle"){focused=id;selectionUI();openCard(id);}
   else {
     if(selected.has(id))selected.delete(id);else selected.add(id);
     gestures.clear();selectionUI();
+  }
+}
+
+function chooseConnection(id){
+  if(!card(id))return;
+  if(connection?.to)commitLink(id,connection.to);
+  else if(connection)commitLink(connection.from,id);
+  else {connection={from:id};focused=id;selectionUI();}
+}
+
+function changeFlow(apply,note){
+  const flow=current().flow;
+  const previous={rev:flow.rev,order:flow.order.slice(),links:flow.links.slice()};
+  try{
+    if(!apply(flow))return false;
+    lastFlowEdit={board:model.current,revision:flow.rev,previous};
+    refreshBehind();save();toast(note);
+    return true;
+  }catch(error){toast(error.message);return false;}
+}
+
+function commitLink(from,to){
+  if(connection?.replace&&connection.from!==from&&connection.to!==to){
+    toast("请从已选卡片继续连线");
+    return;
+  }
+  if(changeFlow(flow=>F.connect(flow,from,to,connection?.replace),"已保存连线")){
+    connection=null;
+    focused=to;
+    selectionUI();
+  }
+}
+
+function beginLink(id,replace,incoming=false){
+  if(!card(id))return;
+  close();screen("board");clearSelection();
+  mode="link";connection=incoming?{to:id,replace}:{from:id,replace};
+  focusBoard(id);
+}
+
+function shiftCard(id,direction){
+  const order=current().flow.order, index=order.indexOf(id);
+  if(index<0||index+direction<0||index+direction>=order.length)return;
+  const before=direction<0?order[index-1]:order[index+2]||null;
+  if(changeFlow(flow=>F.reorder(flow,id,before),"已调整顺序")){
+    close();focusBoard(id);
   }
 }
 
@@ -227,7 +313,7 @@ function toggleLater(id) {
   if(!item)return;
   item.later=!item.later;
   close();refreshBehind();save();
-  toast(item.later?"已放进「稍后看」":"已从「稍后看」移除");
+  toast(item.later?"已添加到「稍后看」":"已从「稍后看」移除");
 }
 
 function screen(name) {
@@ -245,13 +331,16 @@ function screen(name) {
   if(view==="notes") renderList();
   if(view==="board"){
     renderBoard();
-    if(!boardSeen){gestures.fit();boardSeen=true;}
+    if(!boardSeen){board.scrollTop=0;boardSeen=true;}
   }
 }
 
 function focusBoard(id) {
-  const element=Array.from(stage.querySelectorAll(".card")).find(item=>item.dataset.id===id);
-  gestures.scrollTo(element);
+  const tile=[...stage.querySelectorAll(".flow-card")].find(item=>item.dataset.id===id);
+  if(!tile)return;
+  focused=id;selectionUI();
+  board.scrollTop=Math.max(0,tile.offsetTop-(board.clientHeight-tile.offsetHeight)/2);
+  tile.querySelector(".card").focus({preventScroll:true});
 }
 
 function draftSnapshot() {
@@ -283,10 +372,10 @@ function renderReferences() {
   $("references").innerHTML=initial.length?initial.map(ref=>{
     const item=card(ref.id);
     const control=!item||item.rev!==ref.rev
-      ?'<span class="ref-preview">出处缺失或已更新</span>':reference(item,"preview");
+      ?'<span class="ref-preview">来源已删除或更新</span>':reference(item,"preview");
     const remove='<button type="button" class="icon-button" aria-label="移除附件" data-act="remove-ref"'+idAttr(ref.id)+'>'+svg("close")+"</button>";
     return '<div class="ref-line">'+control+remove+"</div>";
-  }).join(""):'<p class="help">可以把图片、录音、链接或已有笔记加到这里。</p>';
+  }).join(""):'<p class="help">暂无附件。</p>';
 }
 
 function saveEditor() {
@@ -314,14 +403,14 @@ function doSwitch(value) {
   edit=null; close(); screen("board"); save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"查看卡片",attach:"添加附件",boardAdd:"添加到画板",activity:"最近操作",delete:"删除这条笔记？",unsaved:"这次改动还没保存",agent:"连接其他 AI",bridgeConfig:"本机 MCP",typeImport:"添加卡片类型",custom:"自定义卡片",cardActions:"卡片操作",gestureGuide:"画板手势"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView};
+const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",sortMenu:"排序"};
+const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
   const pos=sheet.scrollTop;
   stopMedia();
-  $("sheet-title").textContent=titles[modal.type];
+  $("sheet-title").textContent=modal.type==="custom"&&!modal.data.id?"添加卡片":titles[modal.type];
   $("sheet-back").hidden=!modal.parent;
   $("sheet-body").innerHTML=renderers[modal.type](modal.data);
   sheet.scrollTop=keep?pos:0;
@@ -349,60 +438,63 @@ function back() {
 }
 
 function settingsView() {
-  return '<label class="field">工作区<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(model.current===id?" selected":"")+">"+esc(title)+"</option>").join("")+
-    '</select></label><p class="help">'+(bridgeToken?"这个画板与本机 MCP 共用数据库。":persisted?"画板和原件保存在当前浏览器。":"本次会话可以下载画板数据。")+
-    "</p>"+row(bridgeToken?btn("bridge-config","本机 MCP"):btn("agent","连接其他 AI"),btn("activity","最近操作"))+
-    row(btn("export-board","下载画板数据"),btn("type-import","添加卡片类型"))+
-    (model.current!=="P"?row(btn("personal","打开我的画板","primary")):"");
+  return '<label class="field">当前画板<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===model.current?" selected":"")+'>'+esc(title)+"</option>").join("")+
+    "</select></label>"+sub(bridgeToken?"画板保存在本机。":persisted?"画板保存在当前浏览器。":"此浏览器暂时无法保存画板。")+
+    row(bridgeToken?btn("bridge-config","连接 AI"):btn("agent","AI 连接演示"),btn("activity","操作记录"))+
+    row(btn("export-board","导出画板"),btn("type-import","导入卡片类型"),btn("gesture-guide","操作说明"));
 }
 function boardAddView(){
-  const types=Object.values(current().types).map(spec=>btn("use-type",spec.label+" · v"+spec.version,"secondary",idAttr(C.typeKey(spec)))).join("");
-  return row(btn("quick-text","放一段文字","primary"),btn("import","导入文件"))+
-    '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","添加卡片类型"));
+  const specs=Object.values(current().types);
+  const types=specs.map(spec=>{
+    const name=specs.some(other=>other!==spec&&other.label===spec.label)?spec.label+" · 第 "+spec.version+" 版":spec.label;
+    return btn("use-type",name,"secondary",idAttr(C.typeKey(spec)));
+  }).join("");
+  return row(btn("quick-text","添加文字","primary"),btn("import","导入文件"))+
+    '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","导入类型"));
 }
-function bridgeConfigView({permission="read",value="",error=""}) {
-  return sub("将下面的配置加入 Cursor 或其他本机 MCP 客户端。当前开放「"+names[model.current]+"」。")+
-    '<label class="field">授予权限<select id="bridge-permission">'+Object.entries(permissions).map(([id,title])=>'<option value="'+id+'"'+(id===permission?" selected":"")+">"+esc(title)+"</option>").join("")+
-    '</select></label><label class="field">MCP 配置<textarea readonly id="bridge-value">'+esc(value)+'</textarea></label>'+
+function bridgeConfigView({permission="read",arrange=false,value="",error=""}) {
+  return sub("将这份 MCP 配置复制到 Cursor 等本机客户端，即可访问「"+names[model.current]+"」。")+
+    '<label class="field">卡片权限<select id="bridge-permission">'+Object.entries(permissions).map(([id,title])=>'<option value="'+id+'"'+(id===permission?" selected":"")+'>'+esc(title)+"</option>").join("")+
+    '</select></label><label class="check-field"><input type="checkbox" id="bridge-arrange"'+(arrange?' checked':"")+'>允许调整顺序和连线</label>'+
+    '<label class="field">MCP 配置<textarea readonly id="bridge-value">'+esc(value)+'</textarea></label>'+
     '<p class="message" role="status">'+esc(error)+'</p>'+row(btn("copy-config","复制配置"));
 }
-async function configureBridge(permission){
+async function configureBridge(permission,arrange=false){
   const scope=model.current;
   const parent=modal?.type==="bridgeConfig"?modal.parent:modal;
-  show("bridgeConfig",{permission},parent);
+  show("bridgeConfig",{permission,arrange},parent);
   const active=modal;
   try{
-    const config=await storage.config(scope,permission);
+    const config=await storage.config(scope,permission,arrange);
     if(active===modal){active.data.value=JSON.stringify(config,null,2);$("bridge-value").value=active.data.value;}
   }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
 }
 function typeImportView(){
-  return sub("添加一份 JSON 类型定义。选好字段后，所有卡片都由画板显示。")+
-    '<form id="type-form"><label class="field">JSON 文件（可选）<input name="manifest" type="file" accept=".json,application/json"></label>'+
-    '<label class="field">或粘贴类型 JSON<textarea name="definition" maxlength="6500" placeholder=\'{"id":"local.demo","version":1,"label":"示例","fields":[{"key":"text","label":"内容","type":"text"}]}\'></textarea></label>'+
-    error+'<button class="primary" type="submit">添加类型</button></form>';
+  return '<form id="type-form"><label class="field">JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>'+
+    '<label class="field">或粘贴 JSON<textarea name="definition" maxlength="6500"></textarea></label>'+
+    error+'<button class="primary" type="submit">导入</button></form>';
 }
 function customView({key,id}){
   const item=card(id), spec=current().types[key];
-  if(!spec)return sub("这个卡片类型暂时不可用。");
+  if(!spec)return sub("这个卡片类型不可用。");
   const fields=spec.fields.map(field=>{
     const name=' name="'+field.key+'"', value=item?.values?.[field.key];
     const label='<label class="field">'+esc(field.label);
     if(field.type==="flag")return '<label class="check-field"><input type="checkbox"'+name+(value?" checked":"")+">"+esc(field.label)+"</label>";
     if(field.type==="media"){
       const items=current().cards.filter(node=>C.mediaKinds.has(node.kind));
-      return label+'<select'+name+'><option value="">选择画板上的原件</option>'+
+      return label+'<select'+name+'><option value="">选择附件</option>'+
         items.map(node=>'<option value="'+esc(node.id)+'"'+(value?.id===node.id?" selected":"")+">"+esc(node.title)+"</option>").join("")+"</select></label>";
     }
     const type=field.type==="number"?'type="number" step="any"':field.type==="url"?'inputmode="url" maxlength="1200"':'maxlength="1000"';
     return label+'<input '+type+name+' value="'+esc(value)+'"></label>';
   }).join("");
-  return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">卡片标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
-    fields+error+'<button class="primary" type="submit">保存卡片</button></form>';
+  return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
+    fields+error+'<button class="primary" type="submit">保存</button></form>';
 }
 function customPreview(item, compact){
   const spec=current().types[item.type];
-  if(!spec)return sub("可导入此卡片的类型定义："+item.type);
+  if(!spec)return sub("请导入卡片类型 "+item.type);
   const lines=spec.fields.filter(field=>Object.hasOwn(item.values||{},field.key)).slice(0,compact?4:8).map(field=>{
     const value=item.values[field.key];
     let display=esc(value);
@@ -412,93 +504,143 @@ function customPreview(item, compact){
     if(field.type==="url"&&!compact)display=sourceLink(value);
     if(field.type==="media"){
       const source=card(value.id);
-      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview")):"原件已更新";
+      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview")):"来源已更新";
     }
     return compact?'<span><b>'+esc(field.label)+'</b> '+display+'</span>':'<div><dt>'+esc(field.label)+'</dt><dd>'+display+'</dd></div>';
   }).join("");
   return compact?'<span class="card-fields">'+lines+'</span>':'<dl class="detail-fields">'+lines+'</dl>';
 }
 function guideView(){
-  return '<dl class="detail-fields"><div><dt>移动和缩放</dt><dd>拖动空白平移。双指捏合缩放，也可双击空白放大。</dd></div>'+
-    '<div><dt>聚焦一张卡</dt><dd>单击查看，双击居中放大。按住拖动可摆放卡片。</dd></div>'+
-    '<div><dt>圈住几张卡</dt><dd>按住空白画圈，也可从下方点「圈选」或「多选」。选好后点「汇总选区」。</dd></div>'+
-    '<div><dt>快速整理</dt><dd>按住卡片后左划，放进或移出「稍后看」。按住后右划，加入当前选区。按住原处松手也能打开操作。</dd></div></dl>';
+  return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
+    '<div><dt>调整顺序</dt><dd>拖动卡片右侧的手柄，或点手柄后选择「上移」或「下移」。</dd></div>'+
+    '<div><dt>连接卡片</dt><dd>点「连线」后依次选两张卡片，或拖动手柄连到另一张卡片。</dd></div>'+
+    '<div><dt>生成摘要</dt><dd>圈选或多选卡片后，点「生成摘要」。</dd></div></dl>';
+}
+function outlineItems({query="",related=false}){
+  const flow=current().flow, index=new Map(current().cards.map(item=>[item.id,item]));
+  const before=new Map(), available=new Set([focused]);
+  for(const {from,to} of flow.links){
+    if(!before.has(to))before.set(to,[]);
+    before.get(to).push(from);
+    if(from===focused)available.add(to);
+    if(to===focused)available.add(from);
+  }
+  const q=query.trim().normalize("NFKC").toLowerCase();
+  const matches=flow.order.filter(id=>(!related||available.has(id))&&index.get(id).title.normalize("NFKC").toLowerCase().includes(q));
+  if(!matches.length)return sub(q?"未找到卡片。":"暂无卡片。");
+  return matches.map(id=>{
+    const item=index.get(id), sources=before.get(id)||[];
+    const hint=sources.length===1?"前置 · "+index.get(sources[0]).title:sources.length>1?sources.length+" 张前置卡片":kindName(item);
+    return '<button type="button" class="outline-item" data-act="locate-card"'+idAttr(id)+
+      (id===focused?' aria-current="location"':"")+"><span>"+svg(item.kind)+"</span><span><strong>"+esc(item.title)+
+      "</strong><small>"+esc(hint)+"</small></span>"+svg("right")+"</button>";
+  }).join("");
+}
+function outlineView(data){
+  return '<label class="sr-only" for="outline-search">搜索大纲</label><input id="outline-search" type="search" placeholder="搜索大纲" maxlength="120" value="'+esc(data.query)+'">'+
+    (focused&&card(focused)?row(btn("outline-all","全部","secondary",' aria-pressed="'+!data.related+'"'),
+      btn("outline-related","关联卡片","secondary",' aria-pressed="'+!!data.related+'"')):"")+
+    '<div class="outline-list" id="outline-items">'+outlineItems(data)+"</div>";
+}
+function relationsView({id}){
+  const item=card(id);
+  if(!item)return sub("卡片已删除。");
+  const links=current().flow.links;
+  const groups=[["前置卡片",links.filter(edge=>edge.to===id),"from"],["后续卡片",links.filter(edge=>edge.from===id),"to"]];
+  const entries=groups.map(([label,edges,other])=>edges.length?'<h3 class="sheet-subheading">'+label+"</h3>"+
+    edges.map(edge=>{
+      const target=card(edge[other]), attrs=' data-from="'+esc(edge.from)+'" data-to="'+esc(edge.to)+'"';
+      return '<div class="relation-item">'+reference(target,"locate-card")+row(
+        btn("replace-link","更换","plain",attrs+(other==="from"?' data-incoming="true"':"")),
+        btn("remove-link","移除连线","plain",attrs))+"</div>";
+    }).join(""):"").join("");
+  return '<h3>'+esc(item.title)+"</h3>"+(entries||sub("暂无关联卡片。"))+row(btn("add-link","添加连线","primary",idAttr(id)));
+}
+function canUndoFlow(){
+  return lastFlowEdit?.board===model.current&&lastFlowEdit.revision===current().flow.rev;
+}
+function sortMenuView(){
+  return sub("按连线排序，前置卡片排在后续卡片之前。")+
+    row(btn("auto-sort","自动排序","primary"),canUndoFlow()?btn("undo-flow","撤销上次调整"):"")+
+    sub("也可以拖动卡片右侧的手柄来调整顺序。");
 }
 function cardActionsView({id}){
   const item=card(id);
-  if(!item)return sub("这张卡已删掉。");
-  return '<h3>'+esc(item.title)+'</h3>'+row(btn("later",item.later?"移出稍后看":"放进稍后看","secondary",idAttr(id)),btn("select-card","加入选区","primary",idAttr(id)))+
-    row(btn("preview","查看卡片","secondary",idAttr(id)));
+  if(!item)return sub("卡片已删除。");
+  const order=current().flow.order, index=order.indexOf(id);
+  return '<h3>'+esc(item.title)+'</h3>'+
+    row(index>0?btn("move-up","上移","secondary",idAttr(id)):"",index<order.length-1?btn("move-down","下移","secondary",idAttr(id)):"")+
+    row(btn("relations","关联卡片","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
 }
 function importView({kind="file"}) {
-  const tabs=row(btn("import-kind","本机文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
+  const tabs=row(btn("import-kind","文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
   const field=kind==="link"?'<label class="field">网页地址<input name="url" inputmode="url" maxlength="1200" placeholder="https://"></label>':
     '<label class="field">选择文件<input name="file" type="file"></label>';
-  return tabs+'<form id="import-form" data-kind="'+kind+'">'+field+'<label class="field">文件名或标题（可选）<input name="title" maxlength="70"></label>'+
-    '<label class="field">备注（可选）<textarea name="body" maxlength="2400" placeholder="给这份材料留一段可搜索的文字"></textarea></label>'+
-    error+'<button class="primary" type="submit">'+(modal.data.toEditor?"添加到这条笔记":"保存文件")+"</button></form>";
+  return tabs+'<form id="import-form" data-kind="'+kind+'">'+field+'<label class="field">标题（选填）<input name="title" maxlength="70"></label>'+
+    '<label class="field">备注（选填）<textarea name="body" maxlength="2400" placeholder="输入备注"></textarea></label>'+
+    error+'<button class="primary" type="submit">'+(modal.data.toEditor?"添加附件":"导入")+"</button></form>";
 }
 function attachView() {
   const choice=current().cards.filter(item=>item.id!==edit.id&&!edit.refs.some(ref=>ref.id===item.id));
-  return row(btn("attach-import","导入新文件","primary"))+sub("也可以引用这张画板上已有的资料。")+
+  return row(btn("attach-import","导入新文件","primary"))+sub("或从画板选择")+
     choice.map(item=>reference(item,"use-reference")).join("");
 }
 function sourceLink(url) {
-  return /^https?:\/\//i.test(url)?'<a class="secondary source-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">打开网页</a>':"";
+  return /^https?:\/\//i.test(url)?'<a class="secondary source-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">打开链接</a>':"";
 }
 function previewView({id}) {
   const item=card(id);
-  if(!item)return sub("这条记录已删除。");
+  if(!item)return sub("卡片已删除。");
   let media="", controls="", sources="";
   if(item.kind==="audio")media='<audio class="audio-view" controls preload="metadata" src="'+esc(asset(item))+'"></audio><p class="message media-message" role="status"></p>';
   else if(item.kind==="video")media='<video class="video-view" controls playsinline preload="metadata" src="'+esc(asset(item))+'"></video><p class="message media-message" role="status"></p>';
   else if(item.kind==="image")media=item.assetId?'<img class="media-view" alt="'+esc(item.title)+'" src="'+esc(asset(item))+'">':shot(item.sampleStatus,true);
   else if(item.url)media='<p class="codebox">'+esc(item.url)+"</p>"+row(sourceLink(item.url));
   if(isNote(item)){
-    controls=row(btn("precise-edit","精修文字","secondary",idAttr(id)),btn("locate-card","在画板上查看","secondary",idAttr(id)));
-    if(item.refs?.length)sources='<h3 class="sheet-subheading">出处</h3>'+item.refs.map(ref=>{
+    controls=btn("edit-note","编辑","primary",idAttr(id));
+    if(item.refs?.length)sources='<h3 class="sheet-subheading">来源</h3>'+item.refs.map(ref=>{
       const source=card(ref.id);
-      return source?.rev===ref.rev?reference(source,"preview"):sub("出处缺失或已更新 · "+ref.id+"@"+ref.rev);
+      return source?.rev===ref.rev?reference(source,"preview"):sub("来源已删除或更新 · "+ref.id+"@"+ref.rev);
     }).join("");
   }else if(item.kind==="custom"){
     media=customPreview(item,false);
-    controls=row(btn("edit-custom","编辑字段","secondary",idAttr(id)),btn("locate-card","在画板上查看","secondary",idAttr(id)));
+    controls=btn("edit-custom","编辑","primary",idAttr(id));
   }
-  return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 原录音位置 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+  return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
-    (item.kind==="audio"&&item.sample?sub("这是可播放的示例片段。"):"")+sources+controls;
+    sources+row(controls,btn("relations","关联卡片","secondary",idAttr(id)),btn("locate-card","在画板中查看","secondary",idAttr(id)));
 }
 function activityView() {
   const entries=current().activity;
-  if(!entries.length)return sub("新建、编辑和删除笔记后，可以在这里查看记录。");
+  if(!entries.length)return sub("暂无操作记录。");
   return entries.slice(0,18).map(item=>{
     const entry=card(item.node);
     const canUndo=!item.undone&&!item.reversal&&(item.removed?!entry:entry?.rev===item.rev);
-    const note=item.undone?" · 已撤销":!canUndo&&!item.reversal?" · 此项已变化":"";
+    const note=item.undone?" · 已撤销":!canUndo&&!item.reversal?" · 卡片已更新":"";
     return '<article class="ledger-item"><strong>'+esc(item.title)+'</strong><p class="subline">'+esc(time(item.at)+" · "+item.node+note)+'</p>'+
       row(entry?btn("preview","查看","secondary",idAttr(item.node)):"",canUndo?btn("undo",item.removed?"恢复":"撤销","secondary",idAttr(item.id)):"")+"</article>";
   }).join("");
 }
-function deleteView({id}) {return sub("你可以在「最近操作」恢复这条笔记。")+row(btn("close","取消"),btn("delete-now","删除","primary",idAttr(id)));}
-function unsavedView(){return sub("返回会丢失本次编辑。")+row(btn("close","继续编辑","primary"),btn("leave-now","放弃这次改动"));}
+function deleteView({id}) {return sub("可在「操作记录」中恢复。")+row(btn("close","取消"),btn("delete-now","删除","primary",idAttr(id)));}
+function unsavedView(){return sub("放弃本次更改？")+row(btn("close","继续编辑","primary"),btn("leave-now","放弃更改"));}
 
 function agentView() {
-  if(!granted)return sub("这是浏览器里的连接演示。它只访问当前工作区，刷新后要重新授权。")+
-    '<form id="authorize"><label class="field">给谁使用<select name="client"><option>Cursor</option><option>ChatGPT</option><option>自建 AI</option></select></label>'+
-    '<label class="field">这次允许<select name="level">'+Object.entries(permissions).map(([id,text])=>'<option value="'+id+'">'+esc(text)+"</option>").join("")+
-    '</select></label><button class="primary" type="submit">允许访问「'+esc(names[model.current])+'」</button></form>';
+  if(!granted)return sub("模拟连接当前画板。")+
+    '<form id="authorize"><label class="field">客户端<select name="client"><option>Cursor</option><option>ChatGPT</option><option>自建 AI</option></select></label>'+
+    '<label class="field">卡片权限<select name="level">'+Object.entries(permissions).map(([id,text])=>'<option value="'+id+'">'+esc(text)+"</option>").join("")+
+    '</select></label><button class="primary" type="submit">连接「'+esc(names[model.current])+'」</button></form>';
   const hits=agent.hits.map(hit=>reference(hit.card,"agent-open")).join("");
   const outcome=agent.command?'<pre class="codebox">'+esc(agent.command+"\n"+agent.output)+"</pre>":"";
   const target=agent.target&&card(agent.target.id);
   const canEdit=granted.level==="edit"&&target?.owner===granted.id;
-  const write=granted.level==="read"?sub("你只允许它读。断开后，可以重新选择是否允许写。"):
-    '<form id="agent-write"><label class="field">要写到笔记里的内容<textarea name="text" maxlength="700">'+esc(agent.text)+'</textarea></label>'+
-    sub(agent.refs.length?"已附上 "+agent.refs.length+" 条来源。":"打开一条原件即可附上它。")+row(canEdit?btn("agent-edit","更新这条笔记"):"",
-    '<button class="primary" type="submit">写成新笔记</button>')+"</form>";
-  return sub(granted.client+" · "+permissions[granted.level])+row(btn("agent-outline","看有哪些笔记"),btn("revoke","断开连接"))+
-    '<form id="agent-find"><label class="field">搜索标题或正文<input name="query" maxlength="80" value="'+esc(agent.query)+'"></label><button class="secondary" type="submit">搜索</button></form>'+
-    outcome+hits+write+(agent.written&&card(agent.written)?row(btn("agent-result","打开已写入的笔记")):"");
+  const write=granted.level==="read"?sub("当前为只读。"):
+    '<form id="agent-write"><label class="field">卡片内容<textarea name="text" maxlength="700">'+esc(agent.text)+'</textarea></label>'+
+    sub(agent.refs.length?"已附上 "+agent.refs.length+" 条来源。":"可从搜索结果添加来源。")+row(canEdit?btn("agent-edit","保存更改"):"",
+    '<button class="primary" type="submit">添加卡片</button>')+"</form>";
+  return sub(granted.client+" · "+permissions[granted.level])+row(btn("agent-outline","读取大纲"),btn("revoke","断开连接"))+
+    '<form id="agent-find"><label class="field">搜索卡片<input name="query" maxlength="80" value="'+esc(agent.query)+'"></label><button class="secondary" type="submit">搜索</button></form>'+
+    outcome+hits+write+(agent.written&&card(agent.written)?row(btn("agent-result","查看已添加卡片")):"");
 }
 
 function writeAgent(asEdit=false) {
@@ -509,12 +651,12 @@ function writeAgent(asEdit=false) {
   agent.command=(target?"edit "+target.id+"@"+target.rev+" ":"add note ")+JSON.stringify(M.short(input,75));
   try {
     if(!asEdit&&signature===agent.request&&card(agent.written)) {
-      agent.output="这条笔记已经写入。";renderModal(false,true);return;
+      agent.output="已添加这张卡片。";renderModal(false,true);return;
     }
     const result=M.writeFromAgent(current(),granted,input,agent.refs,target);
     if(!asEdit)agent.request=signature;
     agent.written=result.id; agent.target={id:result.id,rev:result.rev};
-    agent.output="已写入 "+result.id+"@"+result.rev+"。现在可以搜到这条笔记。";
+    agent.output="已写入 "+result.id+"@"+result.rev+"。";
     agent.hits=[];save();refreshBehind();
   } catch(e){agent.output=e.message;}
   renderModal(false,true);
@@ -573,9 +715,9 @@ function addText(value) {
     const body=C.text(value,18000,"文字");
     if(!body)return;
     const title=M.short(body.split(/\r?\n/)[0],32);
-    const item=M.append(current(),{kind:"note",title,body,inline:true},"把文字放上画板");
+    const item=M.append(current(),{kind:"note",title,body,inline:true},"添加文字");
     $("quick-body").value="";$("quick-text").hidden=true;
-    placed(item);toast("文字已放上画板");
+    placed(item);toast("已添加文字");
   }catch(error){toast(error.message);}
 }
 
@@ -583,9 +725,9 @@ function summarizeSelection() {
   const ids=[...selected].filter(id=>card(id));
   if(!ids.length||view!=="board"||sheet.open)return;
   const summary=M.draftNote(current(),ids,model.current);
-  const item=M.append(current(),{...summary,kind:"summary"},"生成一张汇总卡");
+  const item=M.append(current(),{...summary,kind:"summary"},"生成摘要");
   placed(item);
-  toast("汇总已放上画板 · "+ids.length+" 条出处");
+  toast("已生成摘要 · "+ids.length+" 条来源");
 }
 
 function toggleField(id, key) {
@@ -613,21 +755,58 @@ function act(name,node) {
       }
       break;
     }
-    case "agent-arrival": node.hidden=true;focusBoard(id);openCard(id);break;
+    case "agent-arrival":
+      node.hidden=true;
+      if(id){focusBoard(id);openCard(id);}
+      else show("outline");
+      break;
     case "gesture-guide": show("gestureGuide");break;
-    case "personal": switchBook("P");break;
+    case "outline": show("outline");break;
+    case "outline-all":
+    case "outline-related":
+      modal.data.related=name==="outline-related";renderModal(false,true);break;
+    case "sort-menu": show("sortMenu");break;
+    case "auto-sort":
+      if(!changeFlow(F.arrange,"已按依赖关系排序"))toast("当前顺序符合依赖关系");
+      close();if(focused)focusBoard(focused);
+      break;
+    case "undo-flow":
+      if(canUndoFlow()){
+        const flow=current().flow,{previous}=lastFlowEdit;
+        Object.assign(flow,{order:previous.order,links:previous.links,rev:flow.rev+1});
+        lastFlowEdit=null;close();refreshBehind();save();toast("已撤销");
+      }
+      break;
     case "new": setEditor();break;
     case "open-card": openCard(id);break;
     case "clear-search": $("search").value="";renderList();break;
     case "filter": filter=node.dataset.filter;renderList();break;
     case "close": close();break;
     case "back": back();break;
-    case "fit": gestures.fit();break;
+    case "link-mode":
+      if(mode==="link")clearSelection();
+      else{clearSelection();mode="link";}
+      selectionUI();break;
     case "lasso":
     case "multi":
       if(mode===name)clearSelection();
-      else {mode=name;gestures.clear();}
+      else {mode=name;connection=null;gestures.clear();}
       selectionUI();break;
+    case "card-actions":
+      if(mode==="link")chooseConnection(id);
+      else show("cardActions",{id});
+      break;
+    case "relations": if(card(id))show("relations",{id},modal);break;
+    case "add-link": beginLink(id);break;
+    case "replace-link": {
+      const {from,to,incoming}=node.dataset;
+      beginLink(incoming?to:from,{from,to},Boolean(incoming));break;
+    }
+    case "remove-link":
+      if(changeFlow(flow=>F.disconnect(flow,node.dataset.from,node.dataset.to),"已移除连线"))renderModal(false,true);
+      break;
+    case "move-up": shiftCard(id,-1);break;
+    case "move-down": shiftCard(id,1);break;
     case "add-to-board": show("boardAdd");break;
     case "quick-text":
       close();$("quick-text").hidden=false;$("quick-body").focus();break;
@@ -639,7 +818,7 @@ function act(name,node) {
     case "use-type": show("custom",{key:id},modal);break;
     case "edit-custom": if(card(id))show("custom",{key:card(id).type,id},modal);break;
     case "custom-toggle": toggleField(id,node.dataset.field);break;
-    case "precise-edit": if(card(id)&&isNote(card(id)))setEditor(card(id));break;
+    case "edit-note": if(card(id)&&isNote(card(id)))setEditor(card(id));break;
     case "locate-card": close();screen("board");focusBoard(id);break;
     case "export-board": downloadBoard();break;
     case "leave-editor":
@@ -654,7 +833,7 @@ function act(name,node) {
     case "confirm-delete": show("delete",{id});break;
     case "delete-now": {
       const from=edit?.from||"board";
-      M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除。可以在「最近操作」恢复。");break;
+      M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除，可在「操作记录」恢复");break;
     }
     case "download-note": downloadNote();break;
     case "download-asset": downloadAsset(card(id));break;
@@ -676,7 +855,7 @@ function act(name,node) {
     case "agent": show("agent",{},modal);break;
     case "agent-outline":
       agent.command="outline 8";
-      agent.output=M.projection(current().cards.slice(0,8).map(item=>item.id+"  "+item.title))||"还没有笔记。";
+      agent.output=M.projection(current().flow.order.slice(0,8).map(id=>id+"  "+card(id).title))||"暂无卡片。";
       agent.hits=[];renderModal(false,true);break;
     case "agent-open": {
       const item=card(id);
@@ -692,12 +871,14 @@ function act(name,node) {
   }
 }
 
-const quickActions=new Set(["notes","board","organize","fit"]);
+const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi"]);
 let touchAction=null;
-let touchCommit=null;
+let touchCommit=0;
 document.addEventListener("pointerdown",event=>{
-  const button=event.target.closest("button[data-act]");
-  if(event.pointerType==="touch"&&event.isPrimary&&quickActions.has(button?.dataset.act)&&!button.disabled){
+  touchCommit=0;
+  const button=event.target.closest("button[data-act],button.card");
+  if(event.pointerType==="touch"&&event.isPrimary&&button&&!button.disabled&&
+      (quickActions.has(button.dataset.act)||button.classList.contains("card"))){
     touchAction={button,id:event.pointerId,x:event.clientX,y:event.clientY};
   }
 });
@@ -705,20 +886,31 @@ document.addEventListener("pointercancel",event=>{if(touchAction?.id===event.poi
 document.addEventListener("pointerup",event=>{
   if(touchAction?.id!==event.pointerId)return;
   const start=touchAction;touchAction=null;
-  if(start.button.disabled||Math.hypot(start.x-event.clientX,start.y-event.clientY)>=9)return;
-  touchCommit={button:start.button,at:performance.now()};
-  act(start.button.dataset.act,start.button);
+  if(!start.button.isConnected||start.button.disabled||Math.hypot(start.x-event.clientX,start.y-event.clientY)>=9)return;
+  touchCommit=performance.now();
+  if(start.button.classList.contains("card"))activateCard(start.button.dataset.id);
+  else act(start.button.dataset.act,start.button);
 });
+document.addEventListener("click",event=>{
+  if(event.detail&&touchCommit&&performance.now()-touchCommit<450){
+    // A touch can synthesize a second click after an action opened a sheet underneath it.
+    touchCommit=0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+},true);
 document.addEventListener("click", event=>{
   const button=event.target.closest("[data-act]");
   if(button){
-    if(!(event.detail&&touchCommit?.button===button&&performance.now()-touchCommit.at<400))act(button.dataset.act,button);
+    if(event.detail&&button.hasAttribute("data-handle")&&gestures.ignoreClick())return;
+    act(button.dataset.act,button);
     return;
   }
-  if(event.detail===0){
-    const item=event.target.closest(".card");
-    if(item)activateCard(item.dataset.id);
-  }
+  const item=event.target.closest(".card");
+  if(item&&(!event.detail||!gestures.ignoreClick()))activateCard(item.dataset.id);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&view==="board"&&!sheet.open&&mode!=="idle"){clearSelection();selectionUI();}
 });
 
 $("quick-text").addEventListener("submit",event=>{event.preventDefault();addText($("quick-body").value);});
@@ -732,10 +924,12 @@ $("search").addEventListener("input",renderList);
 $("notebook").addEventListener("change",event=>switchBook(event.target.value));
 sheet.addEventListener("change",event=>{
   if(event.target.id==="modal-notebook")switchBook(event.target.value);
-  if(event.target.id==="bridge-permission")configureBridge(event.target.value);
+  if(event.target.id==="bridge-permission"||event.target.id==="bridge-arrange"){
+    configureBridge($("bridge-permission").value,$("bridge-arrange").checked);
+  }
 });
 sheet.addEventListener("cancel",event=>{event.preventDefault();back();});
-const mediaUnavailable="当前浏览器暂时无法播放，可以下载原文件打开。";
+const mediaUnavailable="无法播放。请下载原文件。";
 const isPlayer=node=>node.matches?.(".audio-view,.video-view");
 sheet.addEventListener("stalled",event=>{
   if(isPlayer(event.target)&&!event.target.readyState)event.target.nextElementSibling.textContent=mediaUnavailable;
@@ -749,10 +943,14 @@ sheet.addEventListener("error",event=>{
   const message=document.createElement("p");
   message.className="message";
   message.setAttribute("role","status");
-  message.textContent="这个浏览器无法打开该文件。笔记和文件仍然保存在这里。";
+  message.textContent="无法预览。请下载原文件。";
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
+  if(event.target.id==="outline-search"&&modal?.type==="outline"){
+    modal.data.query=event.target.value;
+    $("outline-items").innerHTML=outlineItems(modal.data);
+  }
   if(event.target.form?.id==="agent-write")agent.text=event.target.value;
   if(event.target.form?.id==="agent-find")agent.query=event.target.value;
 });
@@ -765,7 +963,7 @@ function fileAsDataURL(file) {
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
     reader.onload=()=>resolve(String(reader.result));
-    reader.onerror=()=>reject(new Error("读取文件失败，请重新选一次。"));
+    reader.onerror=()=>reject(new Error("无法读取文件，请重新选择。"));
     reader.onabort=()=>reject(new Error("读取已取消。"));
     reader.readAsDataURL(file);
   });
@@ -783,9 +981,9 @@ sheet.addEventListener("submit",async event=>{
       const json=file?.size?await file.text():String(values.get("definition")||"");
       if(modal!==active||current()!==scope)return;
       let raw;
-      try{raw=JSON.parse(json);}catch{throw new Error("无法读取类型 JSON，请检查格式。");}
+      try{raw=JSON.parse(json);}catch{throw new Error("JSON 格式无效。");}
       const spec=C.installType(scope,raw);
-      save();show("boardAdd");toast("已添加「"+spec.label+"」类型");
+      save();show("boardAdd");toast("已导入「"+spec.label+"」");
     }catch(error){if(modal===active)$("form-error").textContent=error.message;}
   }else if(form.id==="custom-form"){
     try{
@@ -797,13 +995,13 @@ sheet.addEventListener("submit",async event=>{
         if(field.type==="number")return [[field.key,Number(value)]];
         if(field.type==="media"){
           const item=card(value);
-          if(!item)throw new Error("该原件已删除。");
+          if(!item)throw new Error("附件已删除。");
           return [[field.key,{id:item.id,rev:item.rev}]];
         }
         return [[field.key,value]];
       }));
       const existing=card(id);
-      if(id&&!existing)throw new Error("这张卡已被删除。");
+      if(id&&!existing)throw new Error("卡片已删除。");
       placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing));
     }catch(error){$("form-error").textContent=error.message;}
   }else if(form.id==="import-form"){
@@ -835,7 +1033,7 @@ sheet.addEventListener("submit",async event=>{
     agent.hits=M.search(current(),agent.query);
     agent.command="find "+JSON.stringify(agent.query)+" 8";
     const summary=M.projection(agent.hits.map(hit=>hit.card.id+" "+hit.excerpt));
-    agent.output=agent.hits.length?"找到 "+agent.hits.length+" 条 · "+encoder.encode(summary).length+" 字节":"没有匹配项，换个词试试。";
+    agent.output=agent.hits.length?"找到 "+agent.hits.length+" 条 · "+encoder.encode(summary).length+" 字节":"未找到卡片。";
     renderModal(false,true);
   }else if(form.id==="agent-write")writeAgent();
 });
@@ -876,16 +1074,17 @@ async function updateFromBridge() {
     const latest=await storage.check();
     if(!latest||!canRefresh()||ticket!==saveTicket)return;
     const prior=new Map(current().cards.map(item=>[item.id,item.rev]));
+    const flowVersion=current().flow.rev;
     latest.state.current=model.current;
     model=M.restore(latest.state);
     storage.adopt(latest);
     for(const id of selected)if(!card(id))selected.delete(id);
     refreshBehind();
     const incoming=current().cards.findLast(item=>item.owner&&prior.get(item.id)!==item.rev);
-    if(incoming){
+    if(incoming||current().flow.rev!==flowVersion){
       const button=$("recent-agent");
-      button.dataset.id=incoming.id;button.hidden=false;
-      toast("Agent 改动了画板");
+      button.dataset.id=incoming?.id||"";button.hidden=false;
+      toast("画板已更新");
     }
   }catch{}finally{checkingBridge=false;}
 }

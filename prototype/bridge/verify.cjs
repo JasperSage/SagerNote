@@ -7,7 +7,11 @@ const path=require("node:path");
 const {spawn}=require("node:child_process");
 const {once}=require("node:events");
 const {createInterface}=require("node:readline");
+const {DatabaseSync}=require("node:sqlite");
 const M=require("../iphone/model.js");
+const F=require("../../core/flow.js");
+const D=require("../../core/commands.js");
+const {Store}=require("./store.cjs");
 
 const entry=path.join(__dirname,"bridge.cjs");
 
@@ -59,7 +63,7 @@ function verifyMigration(){
   value.version=1;
   const old=board.cards[0];
   Object.assign(old,board.layout[old.id],{dataUrl:"data:audio/wav;base64,UklGRg=="});
-  delete board.layout; delete board.assets; delete board.types;
+  delete board.layout; delete board.assets; delete board.types; delete board.flow;
   M.restore(value);
   assert.equal(value.version,2);
   assert.deepEqual(board.layout.e_12,{x:18,y:55,width:172});
@@ -67,6 +71,28 @@ function verifyMigration(){
   assert.equal(board.assets.e_12.dataUrl,"data:audio/wav;base64,UklGRg==");
   assert.equal(board.cards.find(item=>item.id==="n_10").refs[0].id,"e_12");
   assert.equal(Object.hasOwn(board.cards[0],"x"),false);
+  assert.ok(board.flow.links.some(edge=>edge.from==="e_12"&&edge.to==="n_10"));
+  const ordered=board.flow.order.slice();
+  assert.throws(()=>F.reorder(board.flow,"e_12",null),/前置/);
+  assert.deepEqual(board.flow.order,ordered);
+}
+
+function verifyLegacyDatabase(db){
+  const seeded=new Store(db), {state,generation}=seeded.load();
+  seeded.close();
+  const raw=new DatabaseSync(db);
+  for(const board of Object.values(state.boards))delete board.flow;
+  raw.prepare("UPDATE snapshot SET document=?").run(JSON.stringify(state));
+  raw.exec("DROP TABLE canvas_flow");
+  raw.close();
+  const migrated=new Store(db);
+  try{
+    assert.equal(migrated.generation(),generation+1);
+    const first=migrated.read("A",D.parse("outline 2"));
+    assert.deepEqual(first.cards.map(card=>card.id),["e_12@1","e_13@1"]);
+    assert.equal(first.next_offset,2);
+    assert.ok(migrated.read("A",D.parse("open n_10@1")).before.includes("e_12"));
+  }finally{migrated.close();}
 }
 
 async function browserFlow(url){
@@ -78,38 +104,53 @@ async function browserFlow(url){
     await page.goto(url);
     await page.locator("#board-screen").waitFor({state:"visible"});
     await page.locator("#bottom-nav").getByRole("button",{name:"设置"}).tap();
-    await sheet.getByRole("button",{name:"本机 MCP"}).tap();
-    await sheet.getByLabel("授予权限").selectOption("edit");
-    await page.waitForFunction(()=>document.querySelector("#bridge-value").value.includes('"edit"'));
+    await sheet.getByRole("button",{name:"连接 AI"}).tap();
+    await sheet.getByLabel("卡片权限").selectOption("edit");
+    await sheet.getByLabel("允许调整顺序和连线").check();
+    await page.waitForFunction(()=>document.querySelector("#bridge-value").value.includes('"--arrange"'));
     const {command,args}=JSON.parse(await sheet.getByLabel("MCP 配置").inputValue()).mcpServers.sagernote;
     assert.equal(args[args.indexOf("--board")+1],"A");
     client=await connect(command,args);
+    assert.ok(client.list.includes("sager_arrange"));
     await sheet.getByRole("button",{name:"关闭"}).tap();
     const write='add {"kind":"summary","title":"MCP 当场写入","text":"画板读到这条证据。","refs":["e_12@1"]}';
     const item=await client.call("sager_write",write,"web-first");
-    await page.getByRole("button",{name:"查看 Agent 写入"}).tap();
+    await page.getByRole("button",{name:"查看 AI 更新"}).tap();
     assert.match(await sheet.innerText(),/MCP 当场写入/);
     await sheet.getByRole("button",{name:/01:42/}).tap();
     assert.match(await sheet.innerText(),/我得回列表看有没有交上去/);
     await sheet.getByRole("button",{name:"关闭"}).tap();
     const edit='edit '+item.id+'@1 {"text":"画板读到更新后的证据。"}';
     await client.call("sager_write",edit,"web-second");
-    await page.getByRole("button",{name:"查看 Agent 写入"}).tap();
+    await page.getByRole("button",{name:"查看 AI 更新"}).tap();
     assert.match(await sheet.innerText(),/更新后的证据/);
     await sheet.getByRole("button",{name:"关闭"}).tap();
+    const {flow_rev,seq}=await client.call("sager_read","outline 8");
+    const linked=await client.call("sager_arrange","link e_12 e_13 @"+flow_rev,"new-link");
+    await assert.rejects(client.call("sager_arrange","sort @"+flow_rev,"stale-flow"),/顺序或连线已更新/);
+    await assert.rejects(client.call("sager_arrange","link e_13 e_12 @"+linked.flow_rev,"cycle"),/循环/);
+    const changed=await client.call("sager_arrange","sort @"+linked.flow_rev,"sort");
+    assert.equal(changed.seq,seq);
+    assert.equal((await client.call("sager_read","open e_13@1")).before[0],"e_12");
+    await page.locator('.flow-edge[data-from="e_12"][data-to="e_13"]').waitFor({state:"attached"});
+    const rows=await page.locator(".flow-card").evaluateAll(cards=>cards.map(card=>card.dataset.id));
+    assert.ok(rows.indexOf("n_11")<rows.indexOf("e_13"));
+    await client.call("sager_arrange","unlink e_12 e_13 @"+changed.flow_rev,"remove-link");
+    await page.locator('.flow-edge[data-from="e_12"][data-to="e_13"]').waitFor({state:"detached"});
     await page.getByRole("button",{name:"添加",exact:true}).tap();
-    await sheet.getByRole("button",{name:"放一段文字"}).tap();
+    await sheet.getByRole("button",{name:"添加文字"}).tap();
     await page.locator("#quick-body").fill("屏幕端盖章测试");
-    await page.getByRole("button",{name:"放上画板"}).tap();
+    await page.locator("#quick-text").getByRole("button",{name:"添加",exact:true}).tap();
     await page.waitForFunction(()=>[...document.querySelectorAll(".storage-label")].some(node=>node.textContent==="已保存到本机画板"));
     assert.equal((await client.call("sager_read",'find "盖章" 5')).cards.length,1);
-    console.log("PASS browser + MCP: copy scoped config, add, open source, edit, and immediately search a browser write");
+    console.log("PASS browser + MCP: add/edit with sources, authorize and arrange links and order, refresh in browser, and immediately search browser writes");
   }finally{if(client)await client.close();await browser.close();}
 }
 
 async function main(){
   verifyMigration();
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
+  verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));
   const db=path.join(temp,"canvas.sqlite");
   const server=localProcess(["serve","--db",db,"--port","0"]);
   const clients=[];
@@ -132,6 +173,7 @@ async function main(){
     }
     const reader=await open("P","read","reader"), writer=await open("P","edit","cursor");
     assert.deepEqual(reader.list,["sager_read"]);
+    assert.deepEqual(writer.list,["sager_read","sager_write"]);
     await assert.rejects(reader.call("sager_write",'add {}',"denied"),/unavailable/);
     await assert.rejects(reader.call("sager_read","open e_12@1"),/找不到/);
     assert.equal((await writer.call("sager_read","type sager.observation@1")).type.fields.length,3);
@@ -144,9 +186,9 @@ async function main(){
     const edit='edit '+first.id+'@1 {"values":{"finding":"通道疏通","verified":true}}';
     const next=await writer.call("sager_write",edit,"update");
     assert.equal(next.rev,2);
-    await assert.rejects(writer.call("sager_write",edit,"stale"),/版本已变化/);
+    await assert.rejects(writer.call("sager_write",edit,"stale"),/卡片已更新/);
     const other=await open("P","edit","vendor");
-    await assert.rejects(other.call("sager_write",edit.replace("@1","@2"),"owned"),/只能修改/);
+    await assert.rejects(other.call("sager_write",edit.replace("@1","@2"),"owned"),/只能编辑/);
     const still=await reader.call("sager_read",'find "堆放" 5');
     assert.equal(still.cards.length,0);
     assert.equal((await reader.call("sager_read",'find "疏通" 5')).cards[0].id,first.id+"@2");

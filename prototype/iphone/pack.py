@@ -13,9 +13,9 @@ def packed_html():
     for name in ("sample-a.wav", "sample-b.wav"):
         encoded = base64.b64encode((HERE / name).read_bytes()).decode("ascii")
         samples[name] = "data:audio/wav;base64," + encoded
-    core = HERE.parent.parent / "core" / "canvas.js"
+    core = HERE.parent.parent / "core"
     parts = ["window.SagerSamples=" + json.dumps(samples, separators=(",", ":"))]
-    for source in (core, HERE / "model.js", HERE / "gestures.js", HERE / "prototype.js"):
+    for source in (core / "canvas.js", core / "flow.js", HERE / "model.js", HERE / "gestures.js", HERE / "prototype.js"):
         parts.append(source.read_text(encoding="utf-8").rstrip())
     script = ";\n".join(parts) + "\n"
     if "</script" in script.lower():

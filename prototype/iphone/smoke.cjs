@@ -20,11 +20,13 @@ const say = text => console.log("  PASS " + text);
 async function close(p) { await button(p,"关闭","#sheet").tap(); }
 async function switchTo(p, id) {
   await nav(p,"设置");
-  await p.locator("#modal-notebook").selectOption(id);
+  const selector=p.locator("#modal-notebook");
+  if(await selector.inputValue()===id)await close(p);
+  else await selector.selectOption(id);
 }
 async function openNote(p,name){
   await list(p).getByRole("button",{name}).tap();
-  await button(p,"精修文字","#sheet").tap();
+  await button(p,"编辑","#sheet").tap();
 }
 async function ready(p) { await p.locator("#app").waitFor({state:"visible"}); }
 async function capture(p,name) {
@@ -45,12 +47,12 @@ async function noteFlow(p,tag) {
   await p.getByLabel("标题",{exact:true}).fill("研发周记");
   await p.getByLabel("正文",{exact:true}).fill("检查提交状态时需要保留原话。");
   await button(p,"返回","#editor-screen").tap();
-  assert.equal(await p.locator("#sheet-title").innerText(),"这次改动还没保存");
+  assert.equal(await p.locator("#sheet-title").innerText(),"更改尚未保存");
   await button(p,"继续编辑","#sheet").tap();
-  await button(p,"保存笔记","#editor-screen").tap();
+  await button(p,"保存","#editor-screen").tap();
   await openNote(p,/研发周记/);
   await p.getByLabel("正文",{exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
-  await button(p,"保存笔记","#editor-screen").tap();
+  await button(p,"保存","#editor-screen").tap();
   await p.locator("#search").fill("更新版本");
   assert.equal(await list(p).locator(".list-item").count(),1);
   await p.locator("#search").fill("");
@@ -63,7 +65,7 @@ async function noteFlow(p,tag) {
   await button(p,"删除","#sheet").tap();
   assert.equal(await list(p).locator(".list-item").count(),0);
   await nav(p,"设置");
-  await button(p,"最近操作","#sheet").tap();
+  await button(p,"操作记录","#sheet").tap();
   await button(p,"恢复","#sheet").tap();
   await close(p);
   assert.equal(await list(p).locator(".list-item").count(),1);
@@ -76,12 +78,12 @@ async function attach(p,type,name,data) {
   if (type==="link") {
     await button(p,"网页链接","#sheet").tap();
     await p.getByLabel("网页地址").fill("javascript:alert(1)");
-    await button(p,"添加到这条笔记","#sheet").tap();
+    await button(p,"添加附件","#sheet").tap();
     assert.match(await p.locator("#form-error").innerText(),/只保存普通网页/);
     await p.getByLabel("网页地址").fill("https://example.org/check");
   } else await p.locator('input[type="file"]').setInputFiles(data);
-  await p.getByLabel("文件名或标题（可选）").fill(name);
-  await button(p,"添加到这条笔记","#sheet").tap();
+  await p.getByLabel("标题（选填）").fill(name);
+  await button(p,"添加附件","#sheet").tap();
 }
 
 async function verifyOriginal(p,name,contents) {
@@ -97,7 +99,7 @@ async function audioReady(p,engine) {
     document.querySelector(".media-message")?.textContent);
   if(await p.locator("audio").evaluate(el=>el.readyState>=1))return true;
   assert.ok(engine==="WebKit"&&process.platform==="win32","The audio fallback is expected only for this Windows WebKit build");
-  assert.match(await p.locator(".media-message").innerText(),/可以下载原文件/);
+  assert.match(await p.locator(".media-message").innerText(),/下载原文件/);
   return false;
 }
 
@@ -109,7 +111,7 @@ async function mediaFlow(p,engine,tag) {
   await attach(p,"audio","现场录音",source);
   await attach(p,"link","参考网页");
   assert.equal(await p.locator("#references button.ref-preview").count(),3);
-  await button(p,"保存笔记","#editor-screen").tap();
+  await button(p,"保存","#editor-screen").tap();
   await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
   await p.reload();
   await ready(p);
@@ -130,7 +132,7 @@ async function mediaFlow(p,engine,tag) {
   await verifyOriginal(p,"sample-a.wav",audio);
   await close(p);
   await button(p,"参考网页","#references").tap();
-  assert.equal(await shown(p).getByRole("link",{name:"打开网页"}).getAttribute("href"),"https://example.org/check");
+  assert.equal(await shown(p).getByRole("link",{name:"打开链接"}).getAttribute("href"),"https://example.org/check");
   await close(p);
   await capture(p,tag+"-editor");
   await button(p,"返回","#editor-screen").tap();
@@ -165,109 +167,131 @@ async function rawTouch(context,p,engine) {
 
 async function boardFlow(p,context,engine,tag) {
   await switchTo(p,"A");
-  await nav(p,"画板");
-  const bounds=await p.locator("#board").boundingBox();
-  const s=Number(await p.locator("#board").getAttribute("data-scale"));
-  const pos=(x,y,id=1)=>[bounds.x+x*s,bounds.y+y*s,id];
+  const board=p.locator("#board"), cards=board.locator(".flow-card");
+  const order=()=>cards.evaluateAll(rows=>rows.map(row=>row.dataset.id));
+  const tile=id=>board.locator('.flow-card[data-id="'+id+'"]');
+  const edge=(from,to)=>board.locator('.flow-edge[data-from="'+from+'"][data-to="'+to+'"]');
   const touch=await rawTouch(context,p,engine);
-  try {
-    const before=await p.locator("#stage").getAttribute("style");
-    await touch.send("touchStart",[pos(8,192)]);
-    await touch.send("touchMove",[pos(46,202)]);
+  async function drag(from,to){
+    const first=await from.boundingBox(), end=await to.boundingBox();
+    const x=first.x+first.width/2,y=first.y+first.height/2;
+    const tx=end.x+end.width/2, ty=end.y+Math.min(10,end.height/4);
+    await touch.send("touchStart",[[x,y,1]]);
+    for(const fraction of [.25,.5,.75,1])await touch.send("touchMove",[[x+(tx-x)*fraction,y+(ty-y)*fraction,1]]);
     await touch.send("touchEnd",[]);
-    assert.notEqual(await p.locator("#stage").getAttribute("style"),before);
-    await button(p,"回到起始视野","#board").tap();
-
-    await touch.send("touchStart",[pos(8,160)]);
-    await p.waitForTimeout(392);
-    await touch.send("touchMove",[pos(15,172,1)]);
-    await touch.send("touchStart",[pos(15,172,1),pos(137,172,2)]);
-    await touch.send("touchMove",[pos(10,147,1),pos(192,220,2)]);
-    await touch.send("touchEnd",[]);
-    assert.ok(Number(await p.locator("#board").getAttribute("data-scale"))>s);
-    assert.equal(await p.locator(".card[aria-pressed=true]").count(),0);
-    assert.equal(await p.locator("#ink-path").getAttribute("d"),"");
-    await button(p,"回到起始视野","#board").tap();
-
-    const points=[[8,48],[30,39],[125,34],[241,41],[335,49],[351,74],[350,162],[340,212],[231,210],[144,188],[48,187],[10,163],[8,48]];
-    await touch.send("touchStart",[pos(...points[0])]);
-    await p.waitForTimeout(392);
-    for(const xy of points.slice(1)) await touch.send("touchMove",[pos(...xy)]);
-    await touch.send("touchEnd",[]);
-    assert.deepEqual(await p.locator(".card[aria-pressed=true]").evaluateAll(cards=>cards.map(card=>card.dataset.id).sort()),["e_12","e_13"]);
+  }
+  try{
+    assert.equal(await board.evaluate(el=>getComputedStyle(el).touchAction),"pan-y");
+    assert.equal(await board.evaluate(el=>{el.scrollLeft=500;return el.scrollLeft;}),0);
+    assert.equal(await edge("e_12","n_10").count(),1);
+    assert.ok(await board.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await capture(p,tag+"-board");
-    await button(p,"汇总选区","#board-screen").tap();
-    await p.locator('.card[data-kind="summary"]').waitFor({state:"visible"});
-    assert.equal(await p.locator("#editor-screen").isHidden(),true);
-  } finally {await touch.close();}
-  say("画板：平移、双指缩放打断圈选、长按圈中两张卡、松手后可立即操作");
 
-  await p.locator('.card[data-kind="summary"]').tap();
-  assert.match(await shown(p).locator(".read-copy").innerText(),/仍想确认/);
-  assert.equal(await shown(p).locator(".ref-preview").count(),2);
-  await capture(p,tag+"-summary");
-  await button(p,"精修文字","#sheet").tap();
-  await p.getByLabel("标题",{exact:true}).fill("提交反馈观察");
-  await p.getByLabel("正文",{exact:true}).fill("用户提交后仍要验证。下次确认提示语。");
-  await button(p,"保存笔记","#editor-screen").tap();
-  await nav(p,"列表");
-  await p.locator("#search").fill("提交反馈观察");
-  await p.getByRole("button",{name:/提交反馈观察/}).tap();
-  await shown(p).getByRole("button",{name:/01:42/}).tap();
-  assert.match(await shown(p).innerText(),/我得回列表看有没有交上去/);
-  if(!await audioReady(p,engine))await verifyOriginal(p,"sample-a.wav",await fs.readFile(path.join(here,"sample-a.wav")));
-  await close(p);
-  await p.locator("#search").fill("");
-  say("汇总：选区一键生成汇总卡，精修后从列表重开并回查带时间的原件");
-  await nav(p,"画板");
-  await button(p,"回到起始视野","#board").tap();
-  const moving = p.locator('.card[data-id="e_12"]');
-  const left = await moving.evaluate(el=>el.style.left);
-  const box = await moving.boundingBox();
-  const boardBox = await p.locator("#board").boundingBox();
-  assert.ok(box.y >= boardBox.y && box.y + box.height <= boardBox.y + boardBox.height,"Reset must make this sample card visible again");
-  const moveTouch = await rawTouch(context,p,engine);
-  try {
-    const x=box.x+box.width/2, y=box.y+box.height/2;
-    await moveTouch.send("touchStart",[[x,y,1]]);
-    await p.waitForFunction(()=>document.querySelector("#board").dataset.gesture==="move");
-    for(const off of [8,17,27])await moveTouch.send("touchMove",[[x+off,y+off*.55,1]]);
-    await p.waitForFunction(previous=>document.querySelector('.card[data-id="e_12"]').style.left!==previous,left);
-    await moveTouch.send("touchEnd",[]);
-    assert.notEqual(await moving.evaluate(el=>el.style.left),left);
-  }finally{await moveTouch.close();}
-  await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
-  await p.reload();
-  await ready(p);
-  await nav(p,"画板");
-  assert.notEqual(await moving.evaluate(el=>el.style.left),left);
-  await nav(p,"列表");
-  say("长按拖卡：移动后的坐标刷新可恢复");
+    await button(p,"圈选","#board-screen").tap();
+    const bounds=await board.boundingBox();
+    const top=(await tile("e_12").boundingBox()).y-3;
+    const bottom=(await tile("e_13").boundingBox());
+    const y2=bottom.y+bottom.height+3, left=bounds.x+5,right=bounds.x+bounds.width-8;
+    const points=[[left,top],[right,top],[right,y2],[left,y2],[left,top]];
+    await touch.send("touchStart",[[...points[0],1]]);
+    for(const xy of points.slice(1))await touch.send("touchMove",[[...xy,1]]);
+    await touch.send("touchEnd",[]);
+    assert.deepEqual(await board.locator(".card[aria-pressed=true]").evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),["e_12","e_13"]);
+    await button(p,"生成摘要","#board-screen").tap();
+    await board.locator('.card[data-kind="summary"]').waitFor();
+    assert.equal(await p.locator("#editor-screen").isHidden(),true);
+    await board.locator('.card[data-kind="summary"]').tap();
+    assert.match(await shown(p).locator(".read-copy").innerText(),/仍想确认/);
+    assert.equal(await shown(p).locator(".ref-preview").count(),2);
+    await capture(p,tag+"-summary");
+    await button(p,"编辑","#sheet").tap();
+    await p.getByLabel("标题",{exact:true}).fill("提交反馈观察");
+    await p.getByLabel("正文",{exact:true}).fill("用户提交后仍要验证。下次确认提示语。");
+    await button(p,"保存","#editor-screen").tap();
+    await nav(p,"列表");
+    await p.locator("#search").fill("提交反馈观察");
+    await list(p).getByRole("button",{name:/提交反馈观察/}).tap();
+    await shown(p).getByRole("button",{name:/01:42/}).tap();
+    assert.match(await shown(p).innerText(),/我得回列表看有没有交上去/);
+    if(!await audioReady(p,engine))await verifyOriginal(p,"sample-a.wav",await fs.readFile(path.join(here,"sample-a.wav")));
+    await close(p);
+    await p.locator("#search").fill("");
+    await nav(p,"画板");
+    say("摘要与编辑：圈选生成，编辑后可从列表打开并回听来源");
+
+    await button(p,"大纲","#board-screen").tap();
+    await p.getByLabel("搜索大纲").fill("提纲");
+    assert.equal(await shown(p).locator(".outline-item").count(),1);
+    await shown(p).getByRole("button",{name:/访谈提纲/}).tap();
+    assert.equal(await tile("l_11").getAttribute("class"),"flow-card is-focused");
+    await button(p,"大纲","#board-screen").tap();
+    await capture(p,tag+"-outline");
+    await close(p);
+
+    await board.evaluate(el=>{el.scrollTop=0;});
+    await drag(tile("l_11").locator("[data-handle]"),tile("n_11"));
+    assert.ok((await order()).indexOf("l_11")<(await order()).indexOf("n_11"));
+
+    await button(p,"连线","#board-screen").tap();
+    assert.equal(await board.getAttribute("data-mode"),"link");
+    await drag(tile("l_11").locator("[data-handle]"),tile("n_11"));
+    assert.equal(await edge("l_11","n_11").count(),1);
+    await p.waitForTimeout(180);
+    await tile("n_11").locator(".card").tap();
+    await tile("l_11").locator(".card").tap();
+    assert.match(await p.locator("#toast").innerText(),/形成循环/);
+    assert.equal(await edge("n_11","l_11").count(),0);
+    await button(p,"连线","#board-screen").tap();
+
+    await tile("l_11").locator(".card").tap();
+    await button(p,"关联卡片","#sheet").tap();
+    await button(p,"更换","#sheet").tap();
+    await tile("e_13").locator(".card").tap();
+    assert.equal(await edge("l_11","e_13").count(),1);
+    assert.equal(await edge("l_11","n_11").count(),0);
+    await button(p,"连线","#board-screen").tap();
+
+    await tile("n_11").locator("[data-handle]").tap();
+    await button(p,"下移","#sheet").tap();
+    assert.ok((await order()).indexOf("n_11")>(await order()).indexOf("e_13"));
+    await button(p,"排序","#board-screen").tap();
+    await button(p,"自动排序","#sheet").tap();
+    assert.ok((await order()).indexOf("n_11")<(await order()).indexOf("e_13"));
+
+    const ordered=await order();
+    await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
+    await p.reload();
+    await ready(p);
+    assert.deepEqual(await order(),ordered);
+    assert.equal(await edge("l_11","e_13").count(),1);
+    await nav(p,"列表");
+    say("纵向画板：大纲定位、拖动排序、拖动连线、更换终点、循环检查、自动排序、刷新恢复");
+  } finally{await touch.close();}
 }
 
 async function agentFlow(p,tag) {
   await nav(p,"设置");
-  await button(p,"连接其他 AI","#sheet").tap();
-  await button(p,"允许访问「访谈示例」","#sheet").tap();
-  assert.match(await shown(p).innerText(),/只能读/);
+  await button(p,"AI 连接演示","#sheet").tap();
+  await button(p,"连接「访谈示例」","#sheet").tap();
+  assert.match(await shown(p).innerText(),/只读/);
   assert.equal(await p.locator("#agent-write").count(),0);
-  await button(p,"看有哪些笔记","#sheet").tap();
+  await button(p,"读取大纲","#sheet").tap();
   assert.match(await p.locator(".codebox").innerText(),/outline 8/);
   await button(p,"断开连接","#sheet").tap();
-  await p.getByLabel("这次允许").selectOption("edit");
-  await button(p,"允许访问「访谈示例」","#sheet").tap();
-  await shown(p).getByLabel("搜索标题或正文").fill("结果页");
+  await p.getByLabel("卡片权限").selectOption("edit");
+  await button(p,"连接「访谈示例」","#sheet").tap();
+  await shown(p).getByLabel("搜索卡片").fill("结果页");
   await button(p,"搜索","#sheet").tap();
   await shown(p).getByRole("button",{name:/提交结果页/}).tap();
   assert.match(await shown(p).innerText(),/已提交/);
   await button(p,"返回上一级","#sheet").tap();
-  await p.getByLabel("要写到笔记里的内容").fill("访谈找到了提交反馈证据。");
-  await button(p,"写成新笔记","#sheet").tap();
-  assert.match(await p.locator(".codebox").innerText(),/现在可以搜到/);
-  await button(p,"写成新笔记","#sheet").tap();
-  assert.match(await p.locator(".codebox").innerText(),/已经写入/);
-  await p.getByLabel("要写到笔记里的内容").fill("访谈更新了反馈证据。");
-  await button(p,"更新这条笔记","#sheet").tap();
+  await p.getByLabel("卡片内容").fill("访谈找到了提交反馈证据。");
+  await button(p,"添加卡片","#sheet").tap();
+  assert.match(await p.locator(".codebox").innerText(),/已写入/);
+  await button(p,"添加卡片","#sheet").tap();
+  assert.match(await p.locator(".codebox").innerText(),/已添加/);
+  await p.getByLabel("卡片内容").fill("访谈更新了反馈证据。");
+  await button(p,"保存更改","#sheet").tap();
   assert.match(await p.locator(".codebox").innerText(),/@2/);
   await capture(p,tag+"-agent");
   await button(p,"断开连接","#sheet").tap();
@@ -280,58 +304,18 @@ async function agentFlow(p,tag) {
   await switchTo(p,"P");
   await nav(p,"列表");
   assert.equal(await list(p).locator(".list-item").count(),4);
-  assert.equal(await list(p).getByRole("button",{name:/AI 笔记/}).count(),0);
+  assert.equal(await list(p).getByRole("button",{name:/AI 建议/}).count(),0);
   say("工作区：示例和自己的笔记分开，切换回来后写入与附件各自保留");
 }
 
-async function canvasFlow(p,context,engine,tag) {
-  await switchTo(p,"B");
+async function canvasFlow(p,engine,tag) {
   const board=p.locator("#board");
-  const sample=board.locator('.card[data-id="e_22"]');
-  const touch=await rawTouch(context,p,engine);
-  try{
-    async function at(point) {
-      await touch.send("touchStart",[[...point,1]]);
-      await touch.send("touchEnd",[]);
-    }
-    const bounds=await board.boundingBox();
-    const blank=[bounds.x+55,bounds.y+24];
-    const scale=await board.getAttribute("data-scale");
-    await at(blank);await at(blank);
-    assert.ok(Number(await board.getAttribute("data-scale"))>Number(scale));
-    assert.equal(await shown(p).isHidden(),true);
-    await button(p,"回到起始视野","#board").tap();
-
-    const box=await sample.boundingBox();
-    const center=[box.x+box.width/2,box.y+box.height/2];
-    await at(center);await at(center);
-    assert.ok(Number(await board.getAttribute("data-scale"))>Number(scale));
-    assert.equal(await shown(p).isHidden(),true);
-    await button(p,"回到起始视野","#board").tap();
-
-    const before=await sample.evaluate(el=>el.style.left);
-    for(const [direction,dx] of [["left",-89],["right",89]]){
-      await touch.send("touchStart",[[...center,1]]);
-      await p.waitForFunction(()=>document.querySelector("#board").dataset.gesture==="move");
-      await touch.send("touchMove",[[center[0]+dx/3,center[1],1]]);
-      await touch.send("touchMove",[[center[0]+dx,center[1],1]]);
-      await p.waitForFunction(dir=>document.querySelector("#board").dataset.swipe===dir,direction);
-      await touch.send("touchEnd",[]);
-    }
-    assert.match(await sample.innerText(),/稍后看/);
-    assert.equal(await sample.getAttribute("aria-pressed"),"true");
-    assert.equal(await sample.evaluate(el=>el.style.left),before);
-  } finally{await touch.close();}
-  await nav(p,"列表");
-  await button(p,"稍后看","#notes-screen").tap();
-  assert.equal(await list(p).locator(".list-item").count(),1);
-  say("手势：双击空白缩放、双击卡片聚焦，长按左划稍后看、右划加入选区");
-
   await switchTo(p,"P");
+  await nav(p,"画板");
   await button(p,"添加","#board-screen").tap();
-  await button(p,"放一段文字","#sheet").tap();
+  await button(p,"添加文字","#sheet").tap();
   await p.locator("#quick-body").fill("现场文字第一行\n下一次在这里回访。");
-  await button(p,"放上画板","#quick-text").tap();
+  await button(p,"添加","#quick-text").tap();
   const inline=board.getByRole("button",{name:/下一次在这里回访/});
   await inline.waitFor({state:"visible"});
   assert.equal(await p.locator("#editor-screen").isHidden(),true);
@@ -343,14 +327,14 @@ async function canvasFlow(p,context,engine,tag) {
     Object.defineProperty(paste,"clipboardData",{value:{getData:()=>"贴到画板的复诊要点"}});
     document.querySelector("#board").dispatchEvent(paste);
   });
-  await board.getByRole("button",{name:/贴到画板的复诊要点/}).waitFor();
+  await board.locator(".card").filter({hasText:"贴到画板的复诊要点"}).waitFor();
   await capture(p,tag+"-text");
 
   await button(p,"添加","#board-screen").tap();
   await button(p,"导入文件","#sheet").tap();
   await shown(p).locator('input[type="file"]').setInputFiles({name:"preview.mp4",mimeType:"video/mp4",buffer:clip});
-  await shown(p).getByLabel("文件名或标题（可选）").fill("现场视频");
-  await button(p,"保存文件","#sheet").tap();
+  await shown(p).getByLabel("标题（选填）").fill("现场视频");
+  await button(p,"导入","#sheet").tap();
   const videoTile=board.locator('.card[data-kind="video"]');
   await videoTile.tap();
   await p.waitForFunction(()=>document.querySelector("video")?.readyState>=1||document.querySelector(".media-message")?.textContent);
@@ -364,16 +348,16 @@ async function canvasFlow(p,context,engine,tag) {
   say("视频：导入后在画板打开，"+(playable?"实际播放并校验原件下载":"在 Windows WebKit 用字节一致的原件下载"));
 
   await button(p,"添加","#board-screen").tap();
-  await button(p,"添加卡片类型","#sheet").tap();
-  await shown(p).getByLabel("JSON 文件（可选）").setInputFiles(path.join(here,"../../examples/site-visit-card.json"));
-  await button(p,"添加类型","#sheet").tap();
-  await button(p,"现场记录卡 · v1","#sheet").tap();
-  await shown(p).getByLabel("卡片标题").fill("车站现场记录");
+  await button(p,"导入类型","#sheet").tap();
+  await shown(p).getByLabel("JSON 文件").setInputFiles(path.join(here,"../../examples/site-visit-card.json"));
+  await button(p,"导入","#sheet").tap();
+  await button(p,"现场记录卡","#sheet").tap();
+  await shown(p).getByLabel("标题").fill("车站现场记录");
   await shown(p).getByLabel("观察",{exact:true}).fill("入口路牌挡住了指示");
   await shown(p).getByLabel("优先级").fill("2");
   await shown(p).getByLabel("参考地址").fill("https://example.org/location");
   await shown(p).getByLabel("现场照片").selectOption({label:"工单截图"});
-  await button(p,"保存卡片","#sheet").tap();
+  await button(p,"保存","#sheet").tap();
   const custom=board.locator('.card[data-kind="custom"]');
   assert.match(await custom.innerText(),/入口路牌挡住了指示/);
   await capture(p,tag+"-custom");
@@ -385,7 +369,7 @@ async function canvasFlow(p,context,engine,tag) {
   await close(p);
   await nav(p,"设置");
   const download=p.waitForEvent("download");
-  await button(p,"下载画板数据","#sheet").tap();
+  await button(p,"导出画板","#sheet").tap();
   const bundle=JSON.parse(await fs.readFile(await (await download).path(),"utf8"));
   assert.equal(bundle.version,2);
   const item=bundle.board.cards.find(item=>item.title==="车站现场记录");
@@ -393,6 +377,7 @@ async function canvasFlow(p,context,engine,tag) {
   assert.equal(item.values.score,2);
   assert.equal(item.type,"local.site-visit@1");
   assert.deepEqual(Object.keys(bundle.board.layout[item.id]).sort(),["width","x","y"]);
+  assert.ok(bundle.board.flow.order.includes(item.id));
   assert.equal(Object.hasOwn(item,"x"),false);
   assert.equal(bundle.board.cards.filter(item=>item.assetId).length,Object.keys(bundle.board.assets).length);
   await close(p);
@@ -426,7 +411,7 @@ async function suite(browser,engine,url,transport) {
     await mediaFlow(p,engine,tag);
     await boardFlow(p,context,engine,tag);
     await agentFlow(p,tag);
-    await canvasFlow(p,context,engine,tag);
+    await canvasFlow(p,engine,tag);
     assert.deepEqual(errors,[]);
     console.log(engine+" ✓ "+transport+" · canvas and notes workflows complete");
   }catch(e){await capture(p,engine.toLowerCase()+"-"+transport+"-failure");throw e;}
@@ -456,7 +441,7 @@ async function main() {
         await suite(browser,name,addr,"http");
         const disabled=await browser.newPage({javaScriptEnabled:false});
         await disabled.goto(pathToFileURL(entry).href);
-        assert.match(await disabled.locator("#startup").innerText(),/当前预览未执行 JavaScript/);
+        assert.match(await disabled.locator("#startup").innerText(),/此预览未运行 JavaScript/);
         await disabled.close();
       }finally{await browser.close();}
     }

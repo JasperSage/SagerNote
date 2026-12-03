@@ -1,29 +1,22 @@
-# SagerNote Canvas DSL v2 与 MCP
+# Canvas DSL 与 MCP
 
-本机桥接以 MCP stdio 提供 `sager_read` 和 `sager_write`。两项工具都接收 `command`，写工具还要 `request_id`。只读连接只收到读取工具。Cursor 等本机客户端从设置复制配置。 [本机桥接说明](../../prototype/bridge/README.md) · [MCP 工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+本机桥接以 MCP stdio 提供读取、内容写入和调整关系三类工具。连接绑定当前画板。客户端输出的文字是内容，实际权限由连接配置决定。 [MCP 工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [本机接入](../../prototype/bridge/README.md)
+
+| 工具 | 操作 |
+| --- | --- |
+| `sager_read` | `outline [N] [OFFSET]` 按画板顺序分页，带 `flow_rev`。`find "关键词" [N]` 搜索内容和字段。`open ID[@REV] [OFFSET]` 返回正文、来源与前置、后续卡片 ID。`type NAME@V` 读取卡片类型。 |
+| `sager_write` | `add {…}` 创建卡片。`edit ID@REV {…}` 编辑本连接创建且未被用户接管的卡片。 |
+| `sager_arrange` | `link FROM TO @FLOW_REV` 添加依赖。`unlink FROM TO @FLOW_REV` 移除连线。`sort @FLOW_REV` 按依赖排序。单独授权后才开放。 |
 
 ```text
 outline 8
-find "提交" 5
 open e_12@1
-type sager.observation@1
-add {"kind":"summary","title":"核对提交反馈","text":"受访者回到列表确认。","refs":["e_12@1","e_13@1"]}
-edit n_001@1 {"text":"后续验证提示是否明显。"}
+link e_12 n_11 @1
+sort @2
 ```
 
-| 动作 | 语义 |
-| --- | --- |
-| `outline [N]` | 返回标题、内容序号、部分卡片和类型 ID。 |
-| `find "查询" [N]` | 在授权画板内搜标题、正文和字段，返回版本化引用和短片段。 |
-| `open ID[@REV] [OFFSET]` | 展开卡片、字段、出处和文本片段。每页至多 2,400 UTF‑8 字节，附 `next_offset`。 |
-| `type NAMESPACE.NAME@V` | 读取类型的字段键、显示名和字段类型。 |
-| `add {…}` | 新增 `note`、`summary`、`link` 或 `custom`。自定义卡提供 `type` 与 `values`，媒体字段用 `{"id":"e_12","rev":1}` 引用已有原件。 |
-| `edit ID@REV {…}` | 编辑当前连接创建、还由连接持有的卡。更新 `values` 时传完整字段对象。版本变更时重新读取。 |
+连线方向是 `FROM → TO`。顺序版本过期时重新读取大纲。写操作要求 `request_id`，重试沿用原 ID。内容写入使用原有的卡片版本校验。`open` 每页正文最多 2,400 UTF‑8 字节，带续读位置；大纲也可分页。
 
-写指令最多 8 KiB，显式 `refs` 最多八个 `id@rev`。新操作用新的请求 ID，重试沿用旧 ID。相同 ID 和命令返回原结果。模型看到的卡片文字仍是资料。权限由本机配置决定。
+客户端可以分析标题、正文和来源后提出连线。画板的「自动排序」使用已保存的关系。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。
 
-## 接入范围
-
-当前浏览器和 stdio 进程共享 SQLite，连接绑定一张画板和客户端 ID。下一阶段，ChatGPT 网页等托管客户端通过远程 MCP 和 OAuth 使用指定画板。脚本端 HTTP 令牌供授权读写，内置模型 API Key 供调用模型服务，两种凭据独立。远程接口和客户端审批待联调。
-
-[Canvas 数据和索引](data-design.md) · [配置与限制](../../prototype/bridge/README.md)
+[Canvas 数据与一致性](data-design.md)
