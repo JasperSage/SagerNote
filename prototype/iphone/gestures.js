@@ -24,8 +24,8 @@ function createSagerGestures(board, stage, inkPath, options) {
   }
 
   function fit() {
-    base = board.clientWidth / 360 || 1;
-    view = { x: 0, y: 0, scale: base };
+    base = Math.min(1.3, board.clientWidth / 360) || 1;
+    view = { x: Math.max(0,(board.clientWidth-360*base)/2), y: 0, scale: base };
     paint(null);
     showView();
   }
@@ -78,7 +78,7 @@ function createSagerGestures(board, stage, inkPath, options) {
   }
 
   function start(e) {
-    if (e.button !== 0 || e.target.closest("[data-action]") || points.size >= 2) return;
+    if (e.button !== 0 || e.target.closest("[data-act]") || points.size >= 2) return;
     const position = boardPoint(e);
     points.set(e.pointerId, position);
     if (points.size === 2) {
@@ -95,7 +95,11 @@ function createSagerGestures(board, stage, inkPath, options) {
     }
 
     const mode = options.mode();
-    const card = e.target.closest(".card");
+    // Mobile engines can retarget a near miss to a button. Keep the actual blank area draggable.
+    const candidate = e.target.closest(".card");
+    const rect = candidate?.getBoundingClientRect();
+    const card = rect && e.clientX >= rect.left && e.clientX <= rect.right &&
+      e.clientY >= rect.top && e.clientY <= rect.bottom ? candidate : null;
     touch = { pointer: e.pointerId, origin: position, card, kind: "press", mode };
     if (mode !== "idle") return;
     timer = window.setTimeout(() => {
@@ -230,7 +234,7 @@ function createSagerGestures(board, stage, inkPath, options) {
     if (e.pointerType === "mouse" && touch?.kind === "press" && points.has(e.pointerId)) end(e, true);
   });
   new ResizeObserver(() => {
-    const next = board.clientWidth / 360;
+    const next = Math.min(1.3, board.clientWidth / 360);
     if (!next || Math.abs(next-base) < .001) return;
     view.scale *= next/base;
     base = next;

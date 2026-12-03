@@ -42,13 +42,17 @@
         card("e_" + uid + "3", "image", t.picture, "页面显示「" + t.status + "」。", 207, 95, 134,
           { sampleStatus: t.status }),
         card("n_" + uid + "1", "note", "现场速记", t.note, 26, 225, 168),
-        card("l_" + uid + "1", "link", t.linkTitle, "本次访谈的任务说明与提问顺序。", 209, 300, 130)
+        card("l_" + uid + "1", "link", t.linkTitle, "本次访谈的任务说明与提问顺序。", 209, 300, 130),
+        card("n_" + uid + "0", "note", t.title + "：访谈记录", t.finding + "\n\n下次访谈问问：" + t.question, 18, 393, 311,
+          { refs: [{ id: "e_" + uid + "2", rev: 1 }, { id: "e_" + uid + "3", rev: 1 }] })
       ]
     };
   }
 
+  function personal() { return { title: "我的笔记", next: 1, activity: [], cards: [] }; }
+
   function fresh() {
-    return { version: 1, current: "A", boards: { A: seed("A"), B: seed("B") }, savedRecipe: false };
+    return { version: 1, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() }, savedRecipe: false };
   }
 
   function getCard(board, id) {
@@ -66,21 +70,6 @@
     return chars.length > max ? chars.slice(0, max).join("") + "…" : chars.join("");
   };
 
-  function composeDraft(board, example, ids) {
-    const selected = ids.map(id => getCard(board, id)).filter(Boolean);
-    const refs = selected.filter(card => card.body?.trim()).map(card => ({ id: card.id, rev: card.rev }));
-    const t = topics[example];
-    const audio = selected.find(card => card.sample === t.file);
-    const shot = selected.find(card => card.sampleStatus === t.status);
-    const sufficient = Boolean(audio && shot) || refs.length >= 2;
-    const first = locateCards(board, refs)[0];
-    return {
-      selected: selected.map(card => ({ id: card.id, rev: card.rev, title: card.title })), refs, sufficient,
-      body: audio && shot ? t.finding : first ? "可核对的摘录：「" + short(first.body, 82) + "」" : "",
-      question: audio && shot ? t.question : "还需要哪段原话或页面，才能核对这组材料？"
-    };
-  }
-
   function log(board, label, card, prior = null) {
     const event = { id: "a_" + board.next++, title: label, node: card.id, rev: card.rev, at: Date.now(), prior };
     board.activity.unshift(event);
@@ -89,24 +78,13 @@
   }
 
   function append(board, values, label = null) {
-    const occupied = board.cards.map(card => card.y);
-    const nextY = Math.max(382, ...occupied.map(y => y + (y >= 380 ? 126 : 0)));
+    const nextY = board.cards.length ? Math.max(63, ...board.cards.map(card => card.y + (card.kind === "audio" || card.kind === "image" ? 150 : 116))) : 63;
     const card = {
-      id: "n_" + String(board.next++).padStart(3, "0"), x: 19, y: nextY, width: 311, rev: 1, ...values
+      id: "n_" + String(board.next++).padStart(3, "0"), x: 19, y: nextY, width: 311, rev: 1, updated: Date.now(), ...values
     };
     board.cards.push(card);
     if (label) log(board, label, card);
     return card;
-  }
-
-  function appendFinding(board, draft, doubt) {
-    if (locateCards(board, draft.selected).length !== draft.selected.length) {
-      throw new Error("选区内容已有变化，请重新提炼。");
-    }
-    return append(board, {
-      kind: "result", title: doubt ? "待追问" : "已采纳发现", body: doubt ? draft.question : draft.body,
-      refs: draft.refs, by: "我", outcome: doubt ? "question" : "accepted"
-    }, doubt ? "留下一个待追问" : "采纳一条发现");
   }
 
   function writeFromAgent(board, grant, content, refs, target = null) {
@@ -121,6 +99,7 @@
       if (card.rev !== target.rev) throw new Error("卡片已更新，请重新打开后编辑。");
       const prior = { body: card.body, refs: card.refs, owner: card.owner, taken: card.taken };
       card.body = content;
+      card.updated = Date.now();
       if (refs.length) card.refs = refs;
       card.rev++;
       log(board, grant.client + " 修改一张卡", card, prior);
@@ -144,12 +123,64 @@
   function undo(board, entryId) {
     const entry = board.activity.find(item => item.id === entryId);
     if (!entry || entry.undone || entry.reversal) throw new Error("这项操作已结束。");
+    if (entry.removed) {
+      if (getCard(board,entry.node)) throw new Error("已有同一条记录。");
+      board.cards.push(entry.removed);
+      entry.undone = true;
+      log(board, "恢复一条记录", entry.removed).reversal = true;
+      return;
+    }
     const card = getCard(board, entry.node);
     if (!card || card.rev !== entry.rev) throw new Error("卡片已有更新，撤销会覆盖新内容。");
     if (entry.prior) Object.assign(card, entry.prior, { rev: card.rev + 1 });
     else board.cards.splice(board.cards.indexOf(card), 1);
     entry.undone = true;
     log(board, "我撤销了一次写入", card).reversal = true;
+  }
+
+  function restore(existing) {
+    if (!existing?.boards?.A || !existing?.boards?.B || existing.version !== 1) return fresh();
+    existing.boards.P ||= personal();
+    if (!existing.boards[existing.current]) existing.current = "A";
+    return existing;
+  }
+
+  function draftNote(board, ids, example) {
+    const cards = ids.map(id => getCard(board,id)).filter(Boolean);
+    const topic = topics[example];
+    const known = topic && cards.some(card => card.sample === topic.file) &&
+      cards.some(card => card.sampleStatus === topic.status);
+    const sources = cards.map(card => ({ id: card.id, rev: card.rev }));
+    let body;
+    if (known) body = topic.finding + "\n\n原话\n「" + topic.quote + "」\n\n下次确认\n" + topic.question;
+    else body = cards.map(card => card.title + (card.body ? "\n" + short(card.body,600) : "")).join("\n\n");
+    return { title: known ? topic.title + "：待确认的发现" : (cards[0]?.title || "笔记") + (cards.length > 1 ? "等资料" : "的笔记"), body, refs: sources };
+  }
+
+  function saveNote(board, editor) {
+    const title = editor.title.trim() || "无标题笔记";
+    const body = editor.body.trim();
+    if (!editor.id && !editor.title.trim() && !body && !editor.refs.length) throw new Error("写点东西再保存。");
+    const record = { title, body, refs: editor.refs.slice() };
+    if (!editor.id) return append(board, { kind: "note", ...record }, "新建笔记");
+    const card = getCard(board,editor.id);
+    if (!card || card.rev !== editor.rev) throw new Error("这条笔记刚被改过。请重新打开。");
+    if (card.title === title && card.body === body && JSON.stringify(card.refs || []) === JSON.stringify(record.refs)) return card;
+    const prior = { title: card.title, body: card.body, refs: card.refs, owner: card.owner, taken: card.taken, updated: card.updated };
+    Object.assign(card, record, { updated: Date.now(), rev: card.rev + 1 });
+    if (card.owner) {
+      card.owner = null;
+      card.taken = true;
+    }
+    log(board,"编辑笔记",card,prior);
+    return card;
+  }
+
+  function removeCard(board, id) {
+    const card = getCard(board,id);
+    if (!card) return;
+    log(board,"删除一条记录",card).removed = card;
+    board.cards.splice(board.cards.indexOf(card),1);
   }
 
   function capture(fields, kind) {
@@ -242,7 +273,7 @@
   }
 
   window.SagerModel = {
-    topics, recipe, fresh, getCard, locateCards, short, composeDraft, append, capture, appendFinding,
+    topics, recipe, fresh, restore, getCard, locateCards, short, draftNote, saveNote, removeCard, append, capture,
     writeFromAgent, takeCard, undo, search, projection, storage
   };
 })();

@@ -1,22 +1,24 @@
 # SagerNote 开发接手摘要
 
-2026-12-02 · 移动端 Web 验证
+2026-12-03 · 笔记与画板 Web MVP
 
-## 当前状态
+## 从这里打开
 
-[移动端 Web](../prototype/iphone/index.html) 可直接离线打开。画布已接通采集、手势、出处核对和 Agent 模拟写回。材料与活动在浏览器允许时保存到本机。已完成 [移动端交互规范](product/mobile-web.md)、[产品交互](product/design.md)、[Agent 协议](product/agent-protocol.md)、[数据与索引](product/data-design.md) 和 [评审稿](product/SagerNote-Design-Review.pdf)。实际模型、MCP / HTTP、媒体索引和原生 iOS 工程待集成。
+下载或复制 [独立 HTML](../prototype/iphone/index.html)，用浏览器打开。一个文件包含界面、脚本和示例录音。旧版单独复制 HTML 会缺少四个文件，已复现。GitHub 源文件页用于查看源码，曾检查的 Pages 地址返回 404。手机文件预览若不运行脚本，按 [同局域网运行说明](../prototype/iphone/README.md) 打开本地网址。
 
-## 已定主线
+## 当前产品形态
 
-- **同一画布，两条路径。** iPhone 圈选素材后，用户核对出处再采纳。也可授权当前板，请外部 Agent 检索、直接写回。写入者、引用、版本与活动可见。用户可撤销和接管。
-- **手机交互优先。** 点卡查看详情。长按空白圈选，拖空白平移。第二指取消进行中的手势并开始缩放。多选提供点按入口。长按卡片移动只改坐标。
-- **五条短指令。** `outline`、`find`、`open`、`add`、`edit`。MCP 与 HTTP 共用命令处理。模型 API Key 与外部访问令牌分开。SQLite FTS5 按中文双字词增量维护，预算内提要、命中片段和按 ID 续读分开。
-- **先可用，再接平台。** Web 使用固定规则做提炼、模拟 Agent 授权与调用，保存真实导入文件。首发仍以公开访谈样例验证查证据、写回、复用方子。
+- **笔记**是首页。可以新建、编辑、搜索、删除恢复、导出 Markdown，添加图片、录音、网页和已有笔记的引用。
+- **画板**展示同一批记录。有平移、缩放、长按移卡、长按空白圈选与点按多选。选中资料后点「整理成笔记」，生成可编辑草稿，保存后从列表打开仍带出处。
+- **设置**有工作区、最近操作和「连接其他 AI」。默认只读，明确授权后才可写。Web 版整理与外部连接使用本地模拟。真实模型与网络工具仍属于后续集成。
+- **文件和存储**。独立入口由 `prototype/iphone/pack.py` 从源码生成。用户直接打开成品。浏览器存储按访问地址和浏览器隔离。用户附件在当前环境内保存。修改 UI 时更新 [交互与验收说明](product/mobile-web.md)，用 `prototype/iphone/smoke.cjs` 复跑。
 
-## 下一阶段
+Chromium 与 Windows WebKit 的手机视口都通过六条流程。Chromium 已实际播放录音。Windows WebKit 内嵌录音无法播放时会提示并提供经校验的原件下载。
 
-1. 先在真实 iPhone Safari 验证圈选、双指、边缘手势、VoiceOver 和文件选择。Web 交互文档记录了入口和需验收的状态。
-2. 逐项迁移到 SwiftUI、SQLite 和沙盒文件。先用样例跑通采集、定位原话与杀进程恢复，再接真实本地转写和模型。
-3. 用 SQLite 验证约束共享命令核。先以 Mac 本地桥接 Cursor 和本机 HTTP，再联调获准的 ChatGPT 远程 MCP / OAuth。
+## 下一步
 
-[Web 运行说明](../prototype/iphone/README.md) · [Agent 上下文验证](../spikes/agent-context/README.md) · [证据链验证](../spikes/evidence-store/README.md)
+1. 用真实 iPhone 验证 Safari 打开、系统文件访问、边缘手势、软键盘与 VoiceOver。Web 的双引擎检查用于迁移前回归。
+2. 用 SwiftUI 和 SQLite 迁移笔记、画板以及原件定位。保留稳定 ID、内容版本和引用，布局改动独立保存。
+3. 以 [数据设计](product/data-design.md) 和 [AI 接入协议](product/agent-protocol.md) 为准，先接 Mac 本机 MCP / HTTP，再联调 ChatGPT 远程授权。
+
+[交互和复现记录](product/mobile-web.md) · [离线打开与回归测试](../prototype/iphone/README.md) · [索引和权限验证](../spikes/agent-context/README.md)
