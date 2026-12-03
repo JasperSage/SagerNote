@@ -11,6 +11,7 @@ const {DatabaseSync}=require("node:sqlite");
 const M=require("../../packages/canvas/model.js");
 const F=require("../../packages/canvas/flow.js");
 const D=require("../../packages/canvas/commands.js");
+const L=require("../../packages/canvas/library.js");
 const {Store}=require("./store.cjs");
 
 const entry=path.join(__dirname,"bridge.cjs");
@@ -50,7 +51,8 @@ async function connect(command,args) {
     const list=(await rpc("tools/list")).result.tools.map(tool=>tool.name);
     return {rpc,list,close,
       async call(name,command,id){
-        const response=await rpc("tools/call",{name,arguments:{command,...(id?{request_id:id}:{})}});
+        const args=typeof command==="object"?command:{command,...(id?{request_id:id}:{})};
+        const response=await rpc("tools/call",{name,arguments:args});
         if(response.result?.isError)throw new Error(response.result.content[0].text);
         if(response.error)throw new Error(response.error.message);
         return response.result.structuredContent;
@@ -81,6 +83,7 @@ function verifyLegacyDatabase(db){
   const seeded=new Store(db), {state,generation}=seeded.load();
   seeded.close();
   const raw=new DatabaseSync(db);
+  delete state.library;
   for(const board of Object.values(state.boards))delete board.flow;
   raw.prepare("UPDATE snapshot SET document=?").run(JSON.stringify(state));
   raw.exec("DROP TABLE canvas_flow");
@@ -95,6 +98,77 @@ function verifyLegacyDatabase(db){
   }finally{migrated.close();}
 }
 
+function verifyRecovery(db){
+  const store=new Store(db), {state,generation}=store.load();
+  const folder=L.create(state,{kind:"folder",name:"可恢复的资料"});
+  assert.equal(store.replace(generation,state).generation,generation+1);
+  L.create(state,{kind:"canvas",name:"下一份",parent:folder.id});
+  assert.equal(store.replace(generation+1,state).generation,generation+2);
+  store.close();
+  const raw=new DatabaseSync(db);
+  raw.prepare("UPDATE snapshot SET document=? WHERE id=1").run("null");
+  raw.close();
+  const repaired=new Store(db);
+  try{
+    const recovered=repaired.load();
+    assert.ok(recovered.state.library.entries[folder.id]);
+    assert.equal(repaired.sql("SELECT document FROM damaged_snapshot WHERE id=1").get().document,"null");
+    assert.equal(repaired.generation(),generation+3);
+    assert.ok(repaired.checkpoints().length<=3);
+    assert.throws(()=>repaired.replace(repaired.generation(),null),/缺少资料库内容/);
+  }finally{repaired.close();}
+}
+
+async function verifyLibraryScopes(open,stateURL,headers){
+  const snapshot=await (await fetch(stateURL,{headers})).json();
+  const {state}=snapshot;
+  const folder=L.create(state,{kind:"folder",name:"项目甲"});
+  const other=L.create(state,{kind:"folder",name:"项目乙"});
+  const foreign=L.create(state,{kind:"document",name:"未授权访谈",parent:other.id});
+  const foreignNote=M.getCard(state.boards[foreign.id],foreign.primary);
+  foreignNote.body="首发访谈的外部内容不能泄露";
+  const binary=Buffer.alloc(24650,66);
+  const file=L.create(state,{kind:"file",name:"现场资料",parent:folder.id,
+    asset:{kind:"file",title:"现场资料",filename:"source.bin",dataUrl:"data:application/octet-stream;base64,"+binary.toString("base64")}});
+  assert.equal((await fetch(stateURL,{method:"PUT",headers,body:JSON.stringify(snapshot)})).status,200);
+  const wide=await open(["--library"],"read","research");
+  const reader=await open(["--folder",folder.id],"read","folder-reader");
+  const assistant=await open(["--folder",folder.id,"--assets","--manage"],"edit","folder-editor");
+  assert.deepEqual(reader.list,["sager_library","sager_read"]);
+  const catalogue=await reader.call("sager_library",{});
+  assert.deepEqual(catalogue.items.map(item=>item.id).sort(),[folder.id,file.id].sort());
+  assert.ok((await wide.call("sager_library",{})).items.some(item=>item.id===foreign.id));
+  assert.equal((await reader.call("sager_library",{query:"外部内容"})).hits.length,0);
+  assert.ok((await wide.call("sager_library",{query:"外部内容"})).hits.some(item=>item.board_id===foreign.id));
+  await assert.rejects(reader.call("sager_read",{board_id:foreign.id,command:"outline"}),/获准/);
+  await assert.rejects(reader.call("sager_read",{board_id:file.id,command:"asset "+file.primary+"@1"}),/原件.*权限/);
+  const bytes=[];let offset=0;
+  do{
+    const chunk=await assistant.call("sager_read",{board_id:file.id,command:`asset ${file.primary}@1 ${offset}`});
+    assert.equal(chunk.total_bytes,binary.length);bytes.push(Buffer.from(chunk.data_base64,"base64"));offset=chunk.next_offset;
+  }while(offset!==null);
+  assert.deepEqual(Buffer.concat(bytes),binary);
+  const create={op:"create",kind:"document",name:"首发访谈",tags:["结论"],text:"## 访谈\n\n需要复核首发访谈的证据。",
+    library_rev:catalogue.library_rev,request_id:"new-doc"};
+  const doc=await assistant.call("sager_organize",create);
+  assert.deepEqual(await assistant.call("sager_organize",create),doc);
+  await assert.rejects(assistant.call("sager_organize",{...create,request_id:"new-stale"}),/目录已更新/);
+  await assert.rejects(assistant.call("sager_organize",{op:"update",id:doc.id,parent_id:other.id,
+    library_rev:doc.library_rev,request_id:"out-of-scope"}),/范围/);
+  const context=await assistant.call("sager_read",{board_id:doc.id,command:"context 8"});
+  assert.equal(context.cards[0].ref,doc.primary_id+"@1");
+  assert.match(context.cards[0].excerpt,/复核首发访谈/);
+  await assistant.call("sager_write",{board_id:doc.id,command:`edit ${doc.primary_id}@1 {"text":"确认首发访谈内容。"}`,request_id:"write-doc"});
+  assert.ok((await reader.call("sager_library",{query:"确认首发",tag:"结论"})).hits.some(item=>item.board_id===doc.id));
+  const latest=await (await fetch(stateURL,{headers})).json();
+  L.archive(latest.state,doc.id);
+  assert.equal((await fetch(stateURL,{method:"PUT",headers,body:JSON.stringify(latest)})).status,200);
+  await assert.rejects(assistant.call("sager_read",{board_id:doc.id,command:"outline"}),/获准/);
+  const history=await (await fetch(new URL("/api/checkpoints",stateURL),{headers})).json();
+  assert.ok(history.items.length>0&&history.items.length<=3);
+  console.log("PASS library MCP: folder scopes, tagged cross-resource search, paged originals, context, management revisions, and trash privacy");
+}
+
 async function browserFlow(url){
   const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
   const browser=await chromium.launch(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{});
@@ -105,6 +179,9 @@ async function browserFlow(url){
     await page.locator("#board-screen").waitFor({state:"visible"});
     await page.locator("#bottom-nav").getByRole("button",{name:"设置"}).tap();
     await sheet.getByRole("button",{name:"连接 AI"}).tap();
+    await sheet.getByLabel("访问范围").selectOption("library");
+    await page.waitForFunction(()=>document.querySelector("#bridge-value").value.includes('"--library"'));
+    await sheet.getByLabel("访问范围").selectOption("board");
     await sheet.getByLabel("卡片权限").selectOption("edit");
     await sheet.getByLabel("允许调整顺序和连线").check();
     await page.waitForFunction(()=>document.querySelector("#bridge-value").value.includes('"--arrange"'));
@@ -151,6 +228,7 @@ async function main(){
   verifyMigration();
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
   verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));
+  verifyRecovery(path.join(temp,"recovery.sqlite"));
   const db=path.join(temp,"canvas.sqlite");
   const server=localProcess(["serve","--db",db,"--port","0"]);
   const clients=[];
@@ -216,6 +294,10 @@ async function main(){
     const markdown="    keep indentation\n\n## 下一步\n\n- [ ] 回查来源\n";
     const markdownCard=await writer.call("sager_write","add "+JSON.stringify({kind:"note",title:"Markdown 原文",text:markdown}),"markdown");
     assert.equal((await reader.call("sager_read","open "+markdownCard.id+"@1")).text,markdown);
+    await verifyLibraryScopes(async(scope,permission,client)=>{
+      const connection=await connect(process.execPath,[entry,"mcp","--db",db,...scope,"--permission",permission,"--client",client]);
+      clients.push(connection);return connection;
+    },stateURL,headers);
     console.log("PASS migration, real MCP stdio, scoped read/edit, retry, immediate FTS, byte paging, and conflict-safe shared state");
     if(process.argv.includes("--browser"))await browserFlow(url);
   }finally{

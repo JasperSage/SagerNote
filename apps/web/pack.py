@@ -28,8 +28,8 @@ def packed_html():
     markdown_dist = (vendor / "markdown-it.umd.min.js").read_text(encoding="utf-8")
     # The standalone file has no adjacent source map. Preserve the distribution and its notice.
     parts.append("/*\n" + license_text + "\n*/\n" + markdown_dist.split("\n//# sourceMappingURL=", 1)[0].rstrip())
-    for source in (CANVAS / "canvas.js", CANVAS / "flow.js", CANVAS / "model.js", CANVAS / "insight.js",
-                   HERE / "storage.js", HERE / "gestures.js", HERE / "elements.js", HERE / "markdown.js", HERE / "writing.js",
+    for source in (CANVAS / "canvas.js", CANVAS / "flow.js", CANVAS / "library.js", CANVAS / "model.js", CANVAS / "insight.js",
+                   HERE / "storage.js", HERE / "gestures.js", HERE / "elements.js", HERE / "markdown.js", HERE / "writing.js", HERE / "library.js",
                    HERE / "export-pdf.js", HERE / "outline.js", HERE / "prototype.js"):
         parts.append(source.read_text(encoding="utf-8").rstrip())
     script = ";\n".join(parts) + "\n"

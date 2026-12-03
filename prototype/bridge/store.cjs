@@ -5,9 +5,13 @@ const C=require("../../packages/canvas/canvas.js");
 const D=require("../../packages/canvas/commands.js");
 const F=require("../../packages/canvas/flow.js");
 const M=require("../../packages/canvas/model.js");
+const L=require("../../packages/canvas/library.js");
 
 const schema = [
   "CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER, document TEXT)",
+  "CREATE TABLE IF NOT EXISTS library_catalog (id INTEGER PRIMARY KEY CHECK(id=1), document TEXT)",
+  "CREATE TABLE IF NOT EXISTS checkpoints (generation INTEGER PRIMARY KEY, saved_at INTEGER, document TEXT)",
+  "CREATE TABLE IF NOT EXISTS damaged_snapshot (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER, document TEXT)",
   "CREATE TABLE IF NOT EXISTS canvases (id TEXT PRIMARY KEY, title TEXT, seq INTEGER, types TEXT)",
   "CREATE TABLE IF NOT EXISTS canvas_flow (board TEXT PRIMARY KEY, document TEXT)",
   "CREATE TABLE IF NOT EXISTS nodes (rowid INTEGER PRIMARY KEY, board TEXT, id TEXT, title TEXT, payload TEXT, plain TEXT, UNIQUE(board,id))",
@@ -15,66 +19,27 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS receipts (board TEXT, client TEXT, request_id TEXT, command TEXT, response TEXT, PRIMARY KEY(board,client,request_id))"
 ].join(";\n");
 
-function checkBoard(board){
-  if(!board || typeof board.title!=="string" || !Array.isArray(board.cards) || !Array.isArray(board.activity) ||
-      !board.layout || !board.assets || !board.types || !Number.isSafeInteger(board.next) || board.next<1) throw new Error("画板数据格式无效。");
-  const ids=new Set();
-  for(const item of board.cards){
-    if(!item || typeof item.id!=="string" || !C.idPattern.test(item.id) || ids.has(item.id) ||
-        !Number.isSafeInteger(item.rev) || item.rev<1 || typeof item.title!=="string" ||
-        !["note","result","summary","image","audio","video","file","link","custom"].includes(item.kind)){
-      throw new Error("画板中有格式无效或重复的卡片。");
-    }
-    ids.add(item.id);
-    const position=board.layout[item.id];
-    if(!position || ![position.x,position.y,position.width].every(Number.isFinite) || position.width<10 ||
-        ![position.x,position.y].every(value=>Math.abs(value)<=1e9)) throw new Error("画板中有无效的位置。");
-  }
-  for(const [key,type] of Object.entries(board.types)){
-    if(C.typeKey(C.manifest(type))!==key)throw new Error("画板中有无效的类型。");
-  }
-  for(const item of board.cards){
-    if(item.kind==="custom"&&Object.hasOwn(board.types,item.type))C.customValues(board,item.type,item.values,{allowStaleMedia:true});
-  }
-  F.ensure(board);
-  F.validate(board);
-}
-
-function checkState(state) {
-  if(state?.version!==C.version || !state.boards?.A || !state.boards?.B || !state.boards?.P ||
-      !Object.hasOwn(state.boards,state.current))throw new Error("当前画板数据格式无效。");
-  for(const [id,board] of Object.entries(state.boards)){
-    if(!C.idPattern.test(id))throw new Error("画板 ID 无效。");
-    checkBoard(board);
-  }
-}
-
 const cardRef = item => item.id+"@"+item.rev;
+const historyLimit=3;
+const assetChunk=24576;
 function lens(item) {
-  const { id, rev, kind, title, refs, type, values, anchor }=item;
-  return { id, rev, kind, title, refs, type, values, anchor };
+  const { id, rev, kind, title, refs, type, values, anchor, assetId, filename }=item;
+  return { id, rev, kind, title, refs, type, values, anchor, assetId, filename };
 }
 
 class Store {
   constructor(path, seed) {
     this.db=new DatabaseSync(path);
-    this.db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;");
+    this.db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
     this.db.exec(schema);
     this.transaction(true,()=>{
-      const existing=this.sql("SELECT 1 FROM snapshot").get();
+      const existing=this.sql("SELECT generation, document FROM snapshot WHERE id=1").get();
       if(existing && seed)throw new Error("请为导入选择一个新数据库文件。");
-      if(existing){
-        if(!this.sql("SELECT 1 FROM canvas_flow LIMIT 1").get()){
-          const snapshot=this.load();
-          this.save(snapshot.generation+1,M.restore(snapshot.state));
-        }
-        return;
-      }
-      const state=M.fresh();
-      if(seed){
-        if(seed.format!=="sagernote.canvas" || seed.version!==C.version)throw new Error("需要第 2 版画板导出文件。");
-        checkBoard(seed.board);
-        state.boards.P=seed.board; state.current="P";
+      if(existing){this.upgrade(existing);return;}
+      const backup=seed?L.unpack(seed):null;
+      const state=backup?.kind==="library"?backup.state:M.fresh();
+      if(backup?.kind==="canvas"){
+        state.boards.P=backup.board;state.library.entries.P.name=backup.board.title;state.current="P";
       }
       this.save(1,state);
     });
@@ -82,6 +47,30 @@ class Store {
 
   sql(query) {return this.db.prepare(query);}
   close(){this.db.close();}
+
+  upgrade(existing){
+    let source, state, recovered=false;
+    try{
+      source=JSON.parse(existing.document);
+      if(source==null)throw new Error("本机资料库记录为空。");
+      state=M.restore(source);
+    }
+    catch(error){
+      if(error.code==="SAGER_VERSION")throw error;
+      for(const checkpoint of this.sql("SELECT document FROM checkpoints ORDER BY generation DESC").all()){
+        try{const prior=JSON.parse(checkpoint.document);if(prior!=null){state=M.restore(prior);recovered=true;break;}}
+        catch{ /* Try the next checkpoint. */ }
+      }
+      if(!state)throw error;
+    }
+    const files=Object.keys(state.boards).length;
+    const flows=this.sql("SELECT COUNT(*) AS count FROM canvas_flow").get().count;
+    const catalog=this.sql("SELECT 1 FROM library_catalog WHERE id=1").get();
+    if(recovered||flows!==files||!catalog||existing.document!==JSON.stringify(state)){
+      if(recovered)this.sql("INSERT OR REPLACE INTO damaged_snapshot VALUES(1,?,?)").run(existing.generation,existing.document);
+      this.save(existing.generation+1,state,{checkpoint:!recovered});
+    }
+  }
 
   transaction(write, run) {
     this.db.exec(write?"BEGIN IMMEDIATE":"BEGIN");
@@ -104,12 +93,17 @@ class Store {
     return {generation,state:JSON.parse(document)};
   }
 
-  save(generation,state) {
-    checkState(state);
+  save(generation,state,{checkpoint=true}={}) {
+    L.check(state);
+    if(checkpoint){
+      this.sql("INSERT OR REPLACE INTO checkpoints SELECT generation, ?, document FROM snapshot WHERE id=1").run(Date.now());
+      this.sql("DELETE FROM checkpoints WHERE generation NOT IN (SELECT generation FROM checkpoints ORDER BY generation DESC LIMIT ?)").run(historyLimit);
+    }
     for(const [id,board] of Object.entries(state.boards)){
       this.index(id,board);
       this.sql("INSERT OR REPLACE INTO canvas_flow VALUES(?,?)").run(id,JSON.stringify(board.flow));
     }
+    this.sql("INSERT OR REPLACE INTO library_catalog VALUES(1,?)").run(JSON.stringify(state.library));
     this.sql("INSERT OR REPLACE INTO snapshot VALUES (1,?,?)").run(generation,JSON.stringify(state));
   }
 
@@ -117,8 +111,61 @@ class Store {
     return this.transaction(true,()=>{
       const current=this.generation();
       if(expected!==current)return {conflict:true,generation:current};
-      this.save(current+1,state);
+      if(state==null)throw new Error("保存请求缺少资料库内容。");
+      this.save(current+1,M.restore(state));
       return {generation:current+1};
+    });
+  }
+
+  checkpoints(){
+    return this.sql("SELECT generation,saved_at AS savedAt FROM checkpoints ORDER BY generation DESC").all();
+  }
+
+  checkpoint(id){
+    const item=this.sql("SELECT document FROM checkpoints WHERE generation=?").get(id);
+    if(!item)throw new Error("这个恢复点已不可用。");
+    return M.restore(JSON.parse(item.document));
+  }
+
+  catalogState(){
+    return {library:JSON.parse(this.sql("SELECT document FROM library_catalog WHERE id=1").get().document)};
+  }
+
+  authorize(grant,id,state=this.catalogState()){
+    if(!L.validId(id)||!L.allowed(state,grant,id)||L.entry(state,id).kind==="folder")throw new Error("找不到获准访问的资料。");
+    return id;
+  }
+
+  catalog(grant,{query="",tag="",offset=0,limit=12}={}){
+    query=C.text(query,120,"搜索词");tag=C.text(tag,32,"标签");
+    if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>20)throw new Error("目录分页参数无效。");
+    return this.transaction(false,()=>{
+      const state=this.catalogState(), clean=value=>value.normalize("NFKC").toLowerCase();
+      const q=clean(query), chosen=clean(tag);
+      const allowed=Object.values(L.entries(state)).filter(item=>L.allowed(state,grant,item.id)&&
+        (!chosen||item.tags?.some(value=>clean(value)===chosen)));
+      const describe=item=>{
+        const trail=L.lineage(state,item.id).filter(node=>L.allowed(state,grant,node.id));
+        return {id:item.id,kind:item.kind,name:item.name,parent_id:trail.at(-2)?.id||null,
+          path:trail.map(node=>node.name).join(" / "),tags:item.tags||[],primary_id:item.primary};
+      };
+      const matches=allowed.filter(item=>!q||clean([item.name,...(item.tags||[])].join(" ")).includes(q))
+        .sort((a,b)=>Number(b.kind==="folder")-Number(a.kind==="folder")||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+      const items=matches.slice(offset,offset+limit).map(describe);
+      const queryTerms=D.queryTerms(query);
+      const scopes=allowed.filter(item=>item.kind!=="folder").map(item=>item.id);
+      let hits=[], nextHit=null;
+      if(queryTerms&&scopes.length){
+        const indexed=this.sql("SELECT n.board,n.payload,n.plain FROM search JOIN nodes n ON search.rowid=n.rowid "+
+          "WHERE search MATCH ? AND n.board IN (SELECT value FROM json_each(?)) ORDER BY rank,n.rowid DESC LIMIT ? OFFSET ?")
+          .all(queryTerms,JSON.stringify(scopes),limit+1,offset);
+        hits=D.compactRows(indexed.slice(0,limit).map(row=>{
+          const item=JSON.parse(row.payload);
+          return {board_id:row.board,ref:cardRef(item),kind:item.kind,title:D.pageText(item.title,0,90).text,excerpt:D.excerpt(row.plain,query)};
+        }),2800);
+        if(indexed.length>hits.length)nextHit=offset+hits.length;
+      }
+      return {library_rev:state.library.rev,items,hits,next_offset:offset+items.length<matches.length?offset+items.length:null,next_hit_offset:nextHit};
     });
   }
 
@@ -148,11 +195,13 @@ class Store {
     if(changed)this.sql("INSERT OR REPLACE INTO canvases VALUES(?,?,?,?)").run(id,board.title,(current?.seq||0)+1,encodedTypes);
   }
 
-  read(board, command) {
+  read(board, command, grant={board}) {
     return this.transaction(false,()=>{
+      this.authorize(grant,board);
       const meta=this.sql("SELECT title,seq,types FROM canvases WHERE id=?").get(board);
       if(!meta)throw new Error("找不到获准访问的画板。");
       const types=JSON.parse(meta.types), result={v:2,board,seq:meta.seq,index_seq:meta.seq};
+      if(command.op==="context")return {...result,...this.context(board,command)};
       if(command.op==="outline"){
         const flow=this.flow(board);
         const count=flow.order.length, offset=command.offset;
@@ -178,11 +227,15 @@ class Store {
           return {id:cardRef(item),kind:item.kind,title:D.pageText(item.title,0,84).text,excerpt:D.excerpt(row.plain,command.query)};
         }))};
       }
-      if(command.op!=="open")throw new Error("请使用读取指令。");
+      if(!["open","asset"].includes(command.op))throw new Error("请使用读取指令。");
       const row=this.sql("SELECT payload,plain FROM nodes WHERE board=? AND id=?").get(board,command.ref.id);
       if(!row)throw new Error("找不到此卡片。");
       const item=JSON.parse(row.payload);
       if(command.ref.rev!==null && item.rev!==command.ref.rev)throw new Error("卡片版本已变化。请重新打开："+cardRef(item));
+      if(command.op==="asset"){
+        if(!grant.assets)throw new Error("此连接没有读取原件的权限。");
+        return {...result,...this.asset(board,item,command.offset)};
+      }
       const flow=this.flow(board);
       const before=flow.links.filter(edge=>edge.to===item.id).map(edge=>edge.from);
       const after=flow.links.filter(edge=>edge.from===item.id).map(edge=>edge.to);
@@ -191,11 +244,37 @@ class Store {
     });
   }
 
+  context(board,{limit,offset}){
+    const flow=this.flow(board);
+    const lookup=this.sql("SELECT payload,plain FROM nodes WHERE board=? AND id=?");
+    const cards=D.compactRows(flow.order.slice(offset,offset+limit).map(id=>{
+      const row=lookup.get(board,id), item=JSON.parse(row.payload);
+      return {ref:cardRef(item),kind:item.kind,title:D.pageText(item.title,0,110).text,
+        excerpt:D.pageText(row.plain,0,300).text,refs:item.refs?.slice(0,8).map(cardRef),has_asset:Boolean(item.assetId)};
+    }),5200);
+    const included=new Set(cards.map(item=>item.ref.split("@")[0]));
+    const links=D.compactRows(flow.links.filter(({from,to})=>included.has(from)||included.has(to)),1500);
+    return {flow_rev:flow.rev,count:flow.order.length,cards,links,next_offset:offset+cards.length<flow.order.length?offset+cards.length:null};
+  }
+
+  asset(board,item,offset){
+    if(!L.validId(item.assetId))throw new Error("此卡没有已保存的原件。");
+    const path=`$.boards."${board}".assets."${item.assetId}".dataUrl`;
+    const url=this.sql("SELECT json_extract(document,?) AS url FROM snapshot WHERE id=1").get(path)?.url;
+    const match=/^data:([^,]*?);base64,([\s\S]+)$/.exec(url||"");
+    if(!match)throw new Error("此卡没有可读的原件。");
+    const bytes=Buffer.from(match[2],"base64");
+    if(offset>bytes.length)throw new Error("原件位置超出范围。");
+    const end=Math.min(offset+assetChunk,bytes.length);
+    return {ref:cardRef(item),filename:item.filename||"附件",media_type:match[1].split(";")[0],
+      total_bytes:bytes.length,offset,data_base64:bytes.subarray(offset,end).toString("base64"),next_offset:end<bytes.length?end:null};
+  }
+
   flow(board){
     return JSON.parse(this.sql("SELECT document FROM canvas_flow WHERE board=?").get(board).document);
   }
 
-  write(grant, command, requestId, raw) {
+  write(grant, command, requestId, raw, target=grant.board) {
     const arrange=D.flowOp(command.op);
     if(arrange?!grant.arrange:grant.permission==="read"||(command.op==="edit"&&grant.permission!=="edit")) {
       throw new Error("此连接没有所需权限。");
@@ -203,13 +282,14 @@ class Store {
     if(!arrange&&!["add","edit"].includes(command.op))throw new Error("请使用写入指令。");
     if(typeof requestId!=="string" || !/^[a-zA-Z0-9._-]{1,100}$/.test(requestId))throw new Error("写操作需要唯一的 request_id。");
     return this.transaction(true,()=>{
+      const id=this.authorize(grant,target);
       const receipt=this.sql("SELECT command,response FROM receipts WHERE board=? AND client=? AND request_id=?")
-        .get(grant.board,grant.client,requestId);
+        .get(id,grant.client,requestId);
       if(receipt){
         if(receipt.command!==raw)throw new Error("同一个 request_id 已用于另一条命令。");
         return JSON.parse(receipt.response);
       }
-      const {state,generation}=this.load(), board=state.boards[grant.board];
+      const {state,generation}=this.load(), board=state.boards[id];
       if(!board)throw new Error("找不到获准访问的画板。");
       let item;
       if(arrange){
@@ -224,9 +304,48 @@ class Store {
         item=this.writeCard(board,grant,command);
         this.save(generation+1,state);
       }
-      const {seq}=this.sql("SELECT seq FROM canvases WHERE id=?").get(grant.board);
-      const result={v:2,board:grant.board,...(item?{id:item.id,rev:item.rev}:{}),seq,index_seq:seq,flow_rev:board.flow.rev};
-      this.sql("INSERT INTO receipts VALUES(?,?,?,?,?)").run(grant.board,grant.client,requestId,raw,JSON.stringify(result));
+      const {seq}=this.sql("SELECT seq FROM canvases WHERE id=?").get(id);
+      const result={v:2,board:id,...(item?{id:item.id,rev:item.rev}:{}),seq,index_seq:seq,flow_rev:board.flow.rev};
+      this.sql("INSERT INTO receipts VALUES(?,?,?,?,?)").run(id,grant.client,requestId,raw,JSON.stringify(result));
+      return result;
+    });
+  }
+
+  organize(grant,args){
+    const {op,id,kind,name,tags,text,parent_id,library_rev,request_id}=args||{};
+    if(!grant.manage||grant.scope==="board"||grant.permission==="read"||
+      !["create","update"].includes(op)||(op==="update"&&grant.permission!=="edit"))throw new Error("此连接没有管理目录的权限。");
+    if(!Number.isSafeInteger(library_rev)||library_rev<1||typeof request_id!=="string"||!/^[a-zA-Z0-9._-]{1,100}$/.test(request_id)){
+      throw new Error("请提供目录版本和唯一的 request_id。");
+    }
+    if(op==="create"&&!["folder","canvas","document"].includes(kind))throw new Error("可创建文件夹、画板或文档。");
+    if(text!==undefined&&(op!=="create"||kind!=="document"))throw new Error("正文只能用于新建文档。");
+    const scopeKey="@"+grant.scope+":"+(grant.folder||""), raw=JSON.stringify({op,id,kind,name,tags,text,parent_id,library_rev});
+    return this.transaction(true,()=>{
+      const {state,generation}=this.load();
+      if(grant.scope==="folder"&&!L.allowed(state,grant,grant.folder))throw new Error("这个授权文件夹已不可用。");
+      if(op==="update"&&(!L.allowed(state,grant,id)||id===grant.folder))throw new Error("找不到获准管理的资料。");
+      const destination=parent_id===undefined&&op==="create"?grant.folder||null:parent_id;
+      if(destination!==undefined&&((destination===null&&grant.scope!=="library")||
+        (destination!==null&&(!L.allowed(state,grant,destination)||L.entry(state,destination).kind!=="folder")))){
+        throw new Error("目标文件夹不在授权范围内。");
+      }
+      const receipt=this.sql("SELECT command,response FROM receipts WHERE board=? AND client=? AND request_id=?").get(scopeKey,grant.client,request_id);
+      if(receipt){
+        if(receipt.command!==raw)throw new Error("同一个 request_id 已用于另一项操作。");
+        const prior=JSON.parse(receipt.response);
+        if(!L.allowed(state,grant,prior.id))throw new Error("该条目已离开授权范围。");
+        return prior;
+      }
+      if(state.library.rev!==library_rev)throw new Error("目录已更新，请重新读取资料库。");
+      const item=op==="create"?L.create(state,{name,kind,tags,parent:destination}):L.update(state,id,{name,tags,parent:destination});
+      if(op==="create"&&kind==="document"){
+        const note=M.getCard(state.boards[item.id],item.primary);
+        Object.assign(note,{owner:grant.client,by:grant.client,body:C.bodyText(text??"")});
+      }
+      if(state.library.rev!==library_rev)this.save(generation+1,state);
+      const result={id:item.id,kind:item.kind,name:item.name,primary_id:item.primary,library_rev:state.library.rev};
+      this.sql("INSERT INTO receipts VALUES(?,?,?,?,?)").run(scopeKey,grant.client,request_id,raw,JSON.stringify(result));
       return result;
     });
   }

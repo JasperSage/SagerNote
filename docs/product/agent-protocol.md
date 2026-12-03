@@ -1,24 +1,26 @@
 # Canvas DSL 与 MCP
 
-本机桥接以 MCP stdio 提供读取、内容写入和调整关系三类工具。连接绑定当前画板。客户端输出的文字是内容，实际权限由连接配置决定。 [MCP 工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [本机接入](../../prototype/bridge/README.md)
+本机桥接以 MCP stdio 提供目录、内容与关系工具。连接可授权一份资料、一个文件夹或整个资料库。多资料范围调用 `sager_read`、`sager_write` 和 `sager_arrange` 时传入 `board_id`。实际权限由连接配置决定。 [MCP 工具规范](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [本机接入](../../prototype/bridge/README.md)
 
 | 工具 | 操作 |
 | --- | --- |
-| `sager_read` | `outline [N] [OFFSET]` 按画板顺序分页，带 `flow_rev`。`find "关键词" [N]` 搜索内容和字段。`open ID[@REV] [OFFSET]` 返回正文、来源与前置、后续卡片 ID。`type NAME@V` 读取卡片类型。 |
+| `sager_library` | 文件夹和全库范围的目录。接收 `query`、`tag`、`limit` 和 `offset`，返回名字、路径、资料 ID、主卡和检索命中。目录与命中分别返回下一页位置。 |
+| `sager_read` | `outline [N] [OFFSET]` 看顺序；`context [N] [OFFSET]` 取摘录、引用和连线；`find "关键词" [N]` 检索；`open ID[@REV] [OFFSET]` 展开正文；`type NAME@V` 读取类型。授权原件后可调用 `asset ID@REV [BYTE_OFFSET]` 分页取 Base64。 |
 | `sager_write` | `add {…}` 创建卡片。`edit ID@REV {…}` 编辑本连接创建且未被用户接管的卡片。 |
 | `sager_arrange` | `link FROM TO @FLOW_REV` 添加依赖。`unlink FROM TO @FLOW_REV` 移除连线。`sort @FLOW_REV` 按依赖排序。单独授权后才开放。 |
+| `sager_organize` | 单独授权后用 `create` 新建文件夹、画板或文档，用 `update` 修改名称、标签和 `parent_id`。要求 `library_rev` 与 `request_id`。`add` 可新建，`edit` 还可整理现有目录。 |
 
 ```text
-outline 8
+context 8
 open e_12@1
 link e_12 n_11 @1
 sort @2
 ```
 
-连线方向是 `FROM → TO`。顺序版本过期时重新读取大纲。写操作要求 `request_id`，重试沿用原 ID。内容写入使用原有的卡片版本校验。`open` 每页正文最多 2,400 UTF‑8 字节，带续读位置；大纲也可分页。
+连线方向是 `FROM → TO`。顺序版本过期时重新读取大纲。写操作要求 `request_id`，重试沿用原 ID。内容写入使用卡片版本校验，目录写入使用 `library_rev`。`open` 每页正文最多 2,400 UTF‑8 字节，`asset` 每页最多 24,576 字节。有续读需求时沿用对应命令返回的 `next_offset`。
 
 客户端可以分析标题、正文和来源后提出连线。画板的「自动排序」使用已保存的关系。已安装的自定义类型可用 `add {"kind":"custom","title":"…","type":"local.decision@1","values":{…}}` 写入。
 
 外部 Agent 也可通过文件交换。大纲的「用 AI 分析 → 导出给 AI」提供短摘录、`basis` 和返回 Schema。把文件交给 Agent，导回分析 JSON，核对来源后采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON，Agent 可更新值，或提升类型版本、调整字段与预览。导入后的更新仍需用户采用。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
 
-[Canvas 数据与一致性](data-design.md)
+[Canvas 数据与一致性](data-design.md) · [可随仓库交接的 SagerNote Skill](../../.agents/skills/sagernote/SKILL.md)

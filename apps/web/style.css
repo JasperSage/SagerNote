@@ -26,12 +26,11 @@ a { color:var(--accent) }
 .app { display:grid; grid-template-columns:230px minmax(0,1fr); height:var(--app-height,100dvh); min-height:375px }
 .sidebar { display:flex; position:relative; flex-direction:column; padding:24px 16px; border-right:1px solid var(--line); background:var(--side) }
 .wordmark { display:flex; align-items:center; gap:8px; font:650 24px/1 var(--heading); letter-spacing:-.8px; color:var(--text) }
+.side-label.library-side { align-self:stretch; justify-content:flex-start; margin:24px 0 3px }
 .mark { width:31px; height:31px; flex:none; color:var(--accent) }
 .mark .refraction { stroke:var(--cyan) }
 .side-label { margin:34px 0 5px 3px; color:var(--muted); font-size:11px }
-.select-notebook { min-height:44px; padding:0 5px 0 31px; width:100%; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--accent) }
-.notebook-icon { position:absolute; left:24px; top:117px; color:var(--muted) }
-.notebook-icon .ico { width:16px; height:16px }
+.select-notebook { min-height:44px; padding:0 8px; width:100%; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--accent) }
 .side-nav { margin-top:16px; display:grid; gap:3px }
 .side-nav button { display:flex; align-items:center; gap:9px; min-height:44px; padding:4px 10px; text-align:left; border-radius:8px }
 .side-nav button[aria-current="page"] { background:var(--accent-soft); color:var(--accent); font-weight:650 }
@@ -42,9 +41,13 @@ a { color:var(--accent) }
 .topbar { min-height:58px; flex:none; display:flex; align-items:center; padding:6px 21px; gap:8px; border-bottom:1px solid var(--line); background:var(--canvas) }
 .topbar .wordmark { display:none; font-size:23px }
 .topbar .mark { width:25px; height:25px }
+.notebook-button { min-width:0 }
+.notebook-label { display:grid; gap:1px; min-width:0; line-height:1.25; color:var(--text) }
+#active-book { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:10px }
 .notebook-button { display:inline-flex; min-height:44px; align-items:center; gap:7px; text-align:left; color:var(--accent); font-size:12px }
 .notebook-button .ico { width:15px; height:15px; flex-basis:15px }
 .settings-button { margin-left:auto }
+.storage-problem { flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; padding:2px 9px; border-bottom:1px solid var(--line); background:var(--raised); color:var(--danger); font-size:12px }
 .icon-button { display:inline-flex; min-width:44px; min-height:44px; align-items:center; justify-content:center; border-radius:8px; color:var(--accent) }
 .page { width:min(100%,920px); margin:0 auto; padding:26px 36px 20px; flex:1; min-height:0; overflow:auto }
 .page-heading,.board-heading { display:flex; align-items:center; justify-content:space-between; gap:9px }
@@ -222,6 +225,21 @@ a { color:var(--accent) }
 .outline-item strong,.outline-item small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .outline-item small { color:var(--muted); font-size:11px }
 .sheet:has(.insight-views) { width:min(100%,660px) }
+.sheet:has(.library-items) { width:min(100%,650px) }
+.library-path { display:flex; align-items:center; flex-wrap:wrap; gap:2px; min-width:0 }
+.library-path button { justify-content:flex-start; max-width:100%; white-space:nowrap; overflow:hidden;text-overflow:ellipsis }
+.library-path button+button::before,.library-crumb::before { content:"/"; color:var(--muted); margin-right:4px }
+.library-crumb { color:var(--muted); font-size:13px }
+.library-search { margin-top:2px }
+.library-items { display:grid; gap:5px }
+.library-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; align-items:center; border:1px solid var(--line); border-radius:9px; background:var(--surface) }
+.library-row:has([aria-current]) { border-color:var(--focus) }
+.library-item { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:52px; padding:4px 8px; text-align:left; min-width:0 }
+.library-icon { display:grid; place-items:center; width:32px; height:32px; color:var(--accent); background:var(--accent-soft); border-radius:7px }
+.library-label { min-width:0 }
+.library-label strong,.library-label small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.library-label small { color:var(--muted); font-size:11px }
+.library-footer { border-top:1px solid var(--line); padding-top:4px }
 .outline-toolbar,.insight-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0 }
 .outline-toolbar>span { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .insight-views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; background:var(--side); border:1px solid var(--line); border-radius:10px }

@@ -4,6 +4,7 @@
 
 | Schema | 验证对象 |
 | --- | --- |
+| [library.v1](library.v1.schema.json) | 完整资料库备份，包含目录、标签、原文件与每份资料的 Canvas 内容。 |
 | [canvas.v2](canvas.v2.schema.json) | 画板包及保存的变更历史。加载时注册同目录的 schema 供相对引用解析。 |
 | [element.v1](element.v1.schema.json) | 类型声明、实例值和可选的 `{id,rev}` 更新目标。顶层 `$defs.cardType` 也可单独导入。 |
 | [insight.v1](insight.v1.schema.json) | 基于一个上下文快照的要点、主题和来源引用。 |
@@ -21,3 +22,11 @@
 `basis` 由 `画板槽位:flow.rev:摘要` 组成。摘要使用 FNV-1a 更新 UTF-16 代码单元。依次输入紧凑 JSON 的 `board.title`，以及 `flow.order` 顺序下各卡的 `[id,rev,title,正文前100个UTF-16单元,type或null]`。从 `2166136261` 开始，按每个单元异或后乘 `16777619` 并对 2³² 取模，输出 8 位小写十六进制。它用来检测版本变化，权限仍由宿主检查。
 
 在任意端导入 [旧版类型示例](../../examples/site-visit-card.json) 和 [实例示例](../../examples/decision-element.json) 后，卡片字段、预览顺序、挂载位置和旧引用应该一致。
+
+## 目录与备份
+
+`sagernote.library@1` 包含导出时间、目录和按资料 ID 索引的内容。`library.entries` 的 `kind` 包括 `folder`、`canvas`、`document` 和 `file`。文件夹形成无环的父子关系。标签可以跨目录使用。`primary` 连接到文档正文或文件原件。回收状态通过 `trashedAt` 表达，资料和子树保留在可恢复区域。
+
+目录写入校验 `library.rev`。卡片的 `rev` 和依赖的 `flow.rev` 独立。资料改名、换文件夹或打标签时，资料 ID 保持稳定。恢复副本会为库条目分配新 ID，原有卡片 ID、卡片内容、连线和附件继续随各自资料保存。附件随备份以 Base64 载入。
+
+旧版 A/B/P 快照从原 ID 建目录，旧版 Canvas 辅助包可以单独导入。新的主版本先识别再决定迁移，未知版本提示升级。结构校验之外，导入器检查目录循环、主卡位置、类型和值等关系。

@@ -19,9 +19,8 @@
   <div id="app" class="app" hidden>
     <aside class="sidebar" aria-label="侧边栏">
       <div class="wordmark" data-brand></div>
-      <p class="side-label">工作区</p>
-      <div class="notebook-icon" aria-hidden="true" data-icon="book"></div>
-      <label class="sr-only" for="notebook">切换工作区</label>
+      <button class="side-label library-side plain" data-act="library"><span data-icon="folder"></span>资料库</button>
+      <label class="sr-only" for="notebook">切换资料</label>
       <select id="notebook" class="select-notebook">
         <option value="A">访谈示例</option>
         <option value="B">阅读示例</option>
@@ -37,9 +36,10 @@
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
         <div class="wordmark" data-brand></div>
-        <button class="notebook-button" data-act="settings" aria-label="画板设置"><span data-icon="book"></span><span id="active-book">访谈示例</span><span data-icon="chevron"></span></button>
+        <button class="notebook-button" data-act="library" aria-label="资料库"><span data-icon="folder"></span><span class="notebook-label"><strong>资料库</strong><small id="active-book">访谈示例</small></span><span data-icon="chevron"></span></button>
         <button class="icon-button settings-button" data-act="settings" aria-label="设置"><span data-icon="settings"></span></button>
       </header>
+      <div id="storage-problem" class="storage-problem" hidden><span id="storage-problem-message" role="status"></span><button class="plain" data-act="export-library">导出备份</button></div>
 
       <section class="notes page" id="notes-screen" hidden aria-labelledby="notes-title">
         <div class="page-heading">

@@ -28,10 +28,11 @@ def main():
 
     exported = json.loads(subprocess.check_output(["node", str(HERE / "verify.cjs"), "--fixtures"], encoding="utf-8"))
     validator("canvas.v2.schema.json").validate(exported["portable"])
+    validator("library.v1.schema.json").validate(exported["libraryBackup"])
     validator("insight.v1.schema.json").validate(exported["insight"])
     validator("element.v1.schema.json").validate(load(ROOT / "examples/decision-element.json"))
     validator("element.v1.schema.json", "#/$defs/cardType").validate(load(ROOT / "examples/site-visit-card.json"))
-    print("PASS Draft 2020-12, old and new card fixtures, snapshot, themes and analysis")
+    print("PASS Draft 2020-12, old and new card fixtures, library backups, themes and analysis")
 
 
 if __name__ == "__main__":

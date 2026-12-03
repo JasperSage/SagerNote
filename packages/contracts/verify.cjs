@@ -2,6 +2,7 @@
 
 const assert=require("node:assert/strict");
 const C=require("../canvas/canvas.js");
+const L=require("../canvas/library.js");
 const M=require("../canvas/model.js");
 const I=require("../canvas/insight.js");
 const F=require("../canvas/flow.js");
@@ -45,6 +46,33 @@ assert.equal(I.exportContext(board,"A").cards.length,28);
 assert.ok(I.exportContext(board,"A").total>60);
 F.validate(board);
 
+const library=M.fresh();
+delete library.library;
+M.restore(library);
+assert.equal(L.entry(library,"A").name,"访谈示例");
+const folder=L.create(library,{kind:"folder",name:"用户访谈",tags:["研究","研究"]});
+const nested=L.create(library,{kind:"folder",name:"第一期",parent:folder.id});
+assert.throws(()=>L.update(library,folder.id,{parent:nested.id}),/下级/);
+const doc=L.create(library,{kind:"document",name:"阅读反馈",parent:nested.id});
+const docBoard=library.boards[doc.id];
+M.saveNote(docBoard,{id:doc.primary,rev:1,title:doc.name,body:"    源码\n\n## 反馈",refs:[]});
+const attached=L.create(library,{kind:"file",name:"样例原件",parent:folder.id,asset:{kind:"file",title:"样例",filename:"check.txt",dataUrl:"data:text/plain;base64,aGVsbG8="}});
+assert.deepEqual(L.lineage(library,doc.id).map(item=>item.name),["用户访谈","第一期","阅读反馈"]);
+assert.deepEqual(L.entry(library,folder.id).tags,["研究"]);
+assert.equal(L.allowed(library,{scope:"folder",folder:folder.id},doc.id),true);
+assert.equal(L.allowed(library,{scope:"folder",folder:nested.id},attached.id),false);
+L.archive(library,folder.id);
+assert.equal(L.visible(library,doc.id),false);
+L.recover(library,folder.id);
+assert.equal(L.visible(library,doc.id),true);
+const libraryBackup=L.pack(library);
+assert.throws(()=>L.unpack({...libraryBackup,version:2}),/更新版本/);
+const restored=M.fresh(), copy=L.merge(restored,L.unpack(structuredClone(libraryBackup)));
+const restoredFile=Object.values(L.entries(restored)).find(item=>item.name==="样例原件");
+assert.notEqual(restoredFile.id,attached.id);
+assert.equal(L.lineage(restored,restoredFile.id)[0].id,copy.id);
+assert.equal(restored.boards[restoredFile.id].assets.n_001.dataUrl,"data:text/plain;base64,aGVsbG8=");
+
 function luminance(hex) {
   const channels=hex.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
   const [r,g,b]=channels.map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
@@ -57,5 +85,5 @@ for(const [fore,back,min] of pairs){
   assert.ok((numbers[0]+.05)/(numbers[1]+.05)>=min,`${fore} on ${back} contrast`);
 }
 
-if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight}));
-else console.log("PASS card schemas, versioned updates and undo, evidence, compact context, projection and theme contrast");
+if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,libraryBackup}));
+else console.log("PASS cards, compact context, contrast, library hierarchy, backwards migration and copy-on-restore");

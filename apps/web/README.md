@@ -4,6 +4,8 @@
 
 `markdown.js` 为阅读页、画板正文和编辑器预览提供统一渲染规则。`writing.js` 管编辑／预览切换、光标和格式按钮。构建产物包含固定版本的 Markdown 解析器及其许可证。 [浏览器依赖](vendor/README.md)
 
+`library.js` 负责目录交互与备份预览，领域规则在 `packages/canvas/library.js`。`storage.js` 在 IndexedDB 同事务内保存代数和恢复点。 [资料库契约](../../packages/contracts/README.md)
+
 在仓库根目录运行下面的命令。构建产物保留在 [独立 HTML](../../prototype/iphone/index.html)，下载后可以直接打开。完整浏览器测试需要 Playwright 和对应浏览器。
 
 ```sh

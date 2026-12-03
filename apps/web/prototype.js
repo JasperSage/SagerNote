@@ -10,7 +10,6 @@ const board = $("board");
 const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
 const storage = bridgeToken ? bridgeStorage(bridgeToken) : createSagerStorage();
-const names = { A:"访谈示例", B:"阅读示例", P:"我的画板" };
 const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
 const permissions = { read:"只读", add:"读取和添加卡片", edit:"读取、添加和编辑自己的卡片" };
 const icons = {
@@ -23,6 +22,8 @@ const icons = {
   sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  more:'<path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/>',
   settings:'<path d="M4 8h3m4 0h9M4 16h9m4 0h3"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',
   cloud:'<path d="M7 17a4 4 0 0 1-1-7.9 6 6 0 0 1 11.7 2.1A3 3 0 1 1 17 17H7z"/>',
@@ -91,19 +92,24 @@ function toast(text) {
 
 function status(text) {
   for (const label of document.querySelectorAll(".storage-label")) label.textContent=text;
+  const warning=/未保存|未开启/.test(text);
+  $("storage-problem").hidden=!warning;
+  $("storage-problem-message").textContent=warning?text:"";
 }
 
 function save() {
-  if (!persisted) return;
+  if (!persisted) return Promise.resolve(false);
   const ticket = ++saveTicket;
   status("保存中");
-  storage.save(model).then(() => {
+  return storage.save(model).then(() => {
     if (ticket===saveTicket) status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
+    return true;
   }).catch(error => {
     if (ticket===saveTicket) {
       persisted=false;status("更改未保存");
-      toast(error.conflict?"画板已有更新。请先导出当前更改，再刷新。":"保存失败。可在设置中导出画板。");
+      toast(error.conflict?"资料库已在别处更新。请先导出当前资料库，再刷新。":"保存失败。可在资料库中导出备份。");
     }
+    return false;
   });
 }
 
@@ -135,7 +141,9 @@ function bridgeStorage(token) {
       return response.status===304?null:checked(response);
     },
     adopt(result){generation=result.generation;},
-    async config(board,permission,arrange){return checked(await request("/api/mcp?board="+board+"&permission="+permission+"&arrange="+Number(arrange)));}
+    async config(grant){return checked(await request("/api/mcp?"+new URLSearchParams(grant)));},
+    async checkpoints(){return (await checked(await request("/api/checkpoints"))).items;},
+    async checkpoint(id){return (await checked(await request("/api/checkpoints?generation="+id))).state;}
   };
 }
 
@@ -365,8 +373,7 @@ function screen(name) {
   if(view!=="board")$("quick-text").hidden=true;
   for(const id of ["notes","board","editor"]) $(id+"-screen").hidden=id!==view;
   $("bottom-nav").hidden=view==="editor";
-  $("active-book").textContent=names[model.current];
-  $("notebook").value=model.current;
+  refreshLibraryMenu();
   for(const button of document.querySelectorAll("[data-nav]")) {
     if(button.dataset.nav===view) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -403,7 +410,9 @@ function setEditor(record={},from=view,message="") {
   noteMode("write");
   edit.original=record.id?draftSnapshot():JSON.stringify(["","",[]]);
   $("editor-status").textContent=message;
-  $("editor-footer").innerHTML=record.id?row(btn("download-note","导出 Markdown"),btn("confirm-delete","删除笔记","plain danger",idAttr(record.id))):"";
+  const main=L.entry(model,model.current);
+  const remove=main?.primary===record.id?"":btn("confirm-delete","删除笔记","plain danger",idAttr(record.id));
+  $("editor-footer").innerHTML=record.id?row(btn("download-note","导出 Markdown"),remove):"";
   renderReferences();
   const input=record.id?$("edit-body"):$("edit-title");
   input.setSelectionRange(0,0);
@@ -429,6 +438,11 @@ function renderReferences() {
 function saveEditor() {
   try {
     const record=M.saveNote(current(),{...edit,title:$("edit-title").value,body:$("edit-body").value});
+    const active=L.entry(model,model.current);
+    if(active.kind==="document"&&active.primary===record.id){
+      L.update(model,active.id,{name:record.title});
+      edit.reader ||= {parent:null,scrollTop:0};
+    }
     clearSelection();
     finishEditor(record);
     save();
@@ -452,20 +466,31 @@ function finishEditor(savedItem=null,next=null){
   }
 }
 
-function switchBook(value) {
-  if(!model.boards[value]||value===model.current)return;
-  if(dirty()) { $("notebook").value=model.current; show("unsaved",{action:"book",book:value});return; }
-  doSwitch(value);
+function switchBook(value,options={}) {
+  if(!Object.hasOwn(model.boards,value)||!L.visible(model,value))return;
+  if(value===model.current&&!options.open&&!options.editDocument)return;
+  if(dirty()) { $("notebook").value=model.current; show("unsaved",{action:"book",book:value,options});return; }
+  doSwitch(value,options);
 }
-function doSwitch(value) {
-  model.current=value; clearSelection(); boardSeen=false; expandedText=false; granted=null; agent=agentState(); filter="all";
+function doSwitch(value,{open=true,editDocument=false,persist=true}={}) {
+  model.current=value; clearSelection(); boardSeen=false; expandedText=false; focused=null; granted=null; agent=agentState(); filter="all";
+  lastFlowEdit=null;
   $("recent-agent").hidden=true;
   $("search").value="";
-  edit=null; close(); screen("board"); save();
+  edit=null; close(); screen("board");
+  if(open)openPrimary(editDocument);
+  if(persist)save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
+function openPrimary(editDocument=false){
+  const item=L.entry(model,model.current), primary=card(item?.primary);
+  if(!primary)return;
+  if(item.kind==="document"&&editDocument)setEditor(primary,"board");
+  else openCard(primary.id);
+}
+
+const titles={settings:"设置",library:"资料库",libraryForm:"资料设置",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,library:libraryView,libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -506,8 +531,9 @@ function back() {
 }
 
 function settingsView() {
-  return '<label class="field">当前画板<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===model.current?" selected":"")+'>'+esc(title)+"</option>").join("")+
+  return '<label class="field">当前资料<select id="modal-notebook">'+libraryOptions()+
     "</select></label>"+sub(bridgeToken?"画板保存在本机。":persisted?"画板保存在当前浏览器。":"此浏览器暂时无法保存画板。")+
+    row(btn("library","资料库"),btn("library-backup","备份与恢复"))+
     row(bridgeToken?btn("bridge-config","连接 AI"):btn("agent","AI 连接演示"),btn("activity","操作记录"))+
     row(btn("export-board","导出画板"),btn("type-import","导入卡片 JSON"),btn("gesture-guide","操作说明"));
 }
@@ -520,20 +546,30 @@ function boardAddView(){
   return row(btn("quick-text","添加文字","primary"),btn("new","新建笔记"),btn("import","导入文件"))+
     '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","导入类型"));
 }
-function bridgeConfigView({permission="read",arrange=false,value="",error=""}) {
-  return sub("将这份 MCP 配置复制到 Cursor 等本机客户端，即可访问「"+names[model.current]+"」。")+
-    '<label class="field">卡片权限<select id="bridge-permission">'+Object.entries(permissions).map(([id,title])=>'<option value="'+id+'"'+(id===permission?" selected":"")+'>'+esc(title)+"</option>").join("")+
+function bridgeConfigView({scope="board",permission="read",arrange=false,assets=false,manage=false,value="",error=""}) {
+  const item=L.entry(model,model.current), folder=L.entry(model,item?.parent);
+  const ranges={board:"当前资料 · "+item.name,...(folder?{folder:"当前文件夹 · "+folder.name}:{}),library:"整个资料库"};
+  const choices=(options,selected)=>Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+
+    (selected===id?" selected":"")+'>'+esc(label)+'</option>').join("");
+  return sub("复制到本机 MCP 客户端。先选 AI 可以访问的资料和权限。")+
+    '<label class="field">访问范围<select id="bridge-scope">'+choices(ranges,scope)+'</select></label>'+
+    '<label class="field">卡片权限<select id="bridge-permission">'+choices(permissions,permission)+
     '</select></label><label class="check-field"><input type="checkbox" id="bridge-arrange"'+(arrange?' checked':"")+'>允许调整顺序和连线</label>'+
+    '<label class="check-field"><input type="checkbox" id="bridge-assets"'+(assets?' checked':"")+'>允许读取原文件</label>'+
+    (scope!=="board"&&permission!=="read"?'<label class="check-field"><input type="checkbox" id="bridge-manage"'+(manage?' checked':"")+'>允许新建和整理目录</label>':"")+
     '<label class="field">MCP 配置<textarea readonly id="bridge-value">'+esc(value)+'</textarea></label>'+
     '<p class="message" role="status">'+esc(error)+'</p>'+row(btn("copy-config","复制配置"));
 }
-async function configureBridge(permission,arrange=false){
-  const scope=model.current;
+async function configureBridge({permission="read",scope="board",arrange=false,assets=false,manage=false}={}){
+  const request=scope==="library"?{library:1}:scope==="folder"?{folder:L.entry(model,model.current).parent}:{board:model.current};
+  manage=manage&&scope!=="board"&&permission!=="read";
   const parent=modal?.type==="bridgeConfig"?modal.parent:modal;
-  show("bridgeConfig",{permission,arrange},parent);
+  const alreadyOpen=modal?.type==="bridgeConfig", scroll=sheet.scrollTop;
+  show("bridgeConfig",{scope,permission,arrange,assets,manage},parent);
+  if(alreadyOpen)sheet.scrollTop=scroll;
   const active=modal;
   try{
-    const config=await storage.config(scope,permission,arrange);
+    const config=await storage.config({...request,permission,arrange:Number(arrange),assets:Number(assets),manage:Number(manage)});
     if(active===modal){active.data.value=JSON.stringify(config,null,2);$("bridge-value").value=active.data.value;}
   }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
 }
@@ -654,7 +690,7 @@ function agentView() {
   if(!granted)return sub("模拟连接当前画板。")+
     '<form id="authorize"><label class="field">客户端<select name="client"><option>Cursor</option><option>ChatGPT</option><option>自建 AI</option></select></label>'+
     '<label class="field">卡片权限<select name="level">'+Object.entries(permissions).map(([id,text])=>'<option value="'+id+'">'+esc(text)+"</option>").join("")+
-    '</select></label><button class="primary" type="submit">连接「'+esc(names[model.current])+'」</button></form>';
+    '</select></label><button class="primary" type="submit">连接「'+esc(L.entry(model,model.current).name)+'」</button></form>';
   const hits=agent.hits.map(hit=>reference(hit.card,"agent-open")).join("");
   const outcome=agent.command?'<pre class="codebox">'+esc(agent.command+"\n"+agent.output)+"</pre>":"";
   const target=agent.target&&card(agent.target.id);
@@ -726,12 +762,16 @@ function downloadAsset(item) {
 async function downloadBoard() {
   const board=structuredClone(current());
   try {
-    for(const file of Object.values(board.assets)){
-      if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
-      delete file.blob;
-    }
+    await portableAssets(board);
     download(new Blob([JSON.stringify(C.canvasSnapshot(board))],{type:"application/json"}),"sagernote.canvas.json");
   }catch{toast("画板暂时无法导出，请重试。");}
+}
+
+async function portableAssets(board){
+  for(const file of Object.values(board.assets)){
+    if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
+    delete file.blob;
+  }
 }
 
 function placed(item) {
@@ -760,6 +800,7 @@ function summarizeSelection() {
 }
 
 function act(name,node) {
+  if(libraryAction(name,node))return;
   const id=node.dataset.id;
   switch(name) {
     case "notes":
@@ -769,7 +810,7 @@ function act(name,node) {
       else screen(name);
       break;
     case "settings": show("settings");break;
-    case "bridge-config": configureBridge("read");break;
+    case "bridge-config": configureBridge();break;
     case "copy-config":{
       const value=$("bridge-value");
       if(value?.value){
@@ -894,13 +935,15 @@ function act(name,node) {
       else finishEditor();
       break;
     case "leave-now":
-      if(modal.data.action==="book")doSwitch(modal.data.book);
+      if(modal.data.action==="book")doSwitch(modal.data.book,modal.data.options);
+      else if(modal.data.action==="archive")archiveLibraryItem(modal.data.id);
       else if(modal.data.action==="navigate")finishEditor(null,modal.data.next);
       else finishEditor();
       break;
     case "save-note": saveEditor();break;
     case "confirm-delete": show("delete",{id});break;
     case "delete-now": {
+      if(L.entry(model,model.current).primary===id)break;
       const from=edit?.from||"board";
       M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除，可在「操作记录」恢复");break;
     }
@@ -995,8 +1038,9 @@ $("search").addEventListener("input",renderList);
 $("notebook").addEventListener("change",event=>switchBook(event.target.value));
 sheet.addEventListener("change",event=>{
   if(event.target.id==="modal-notebook")switchBook(event.target.value);
-  if(event.target.id==="bridge-permission"||event.target.id==="bridge-arrange"){
-    configureBridge($("bridge-permission").value,$("bridge-arrange").checked);
+  if(["bridge-permission","bridge-scope","bridge-arrange","bridge-assets","bridge-manage"].includes(event.target.id)){
+    configureBridge({permission:$("bridge-permission").value,scope:$("bridge-scope").value,arrange:$("bridge-arrange").checked,
+      assets:$("bridge-assets").checked,manage:$("bridge-manage")?.checked});
   }
 });
 sheet.addEventListener("cancel",event=>{event.preventDefault();back();});
@@ -1018,6 +1062,10 @@ sheet.addEventListener("error",event=>{
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
+  if(event.target.id==="library-search"&&modal?.type==="library"){
+    modal.data.query=event.target.value;
+    $("library-items").innerHTML=libraryItems(modal.data);
+  }
   if(event.target.id==="outline-search"&&modal?.type==="outline"){
     modal.data.query=event.target.value;
     $("outline-items").innerHTML=outlineItems(modal.data);
@@ -1052,7 +1100,9 @@ sheet.addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.target;
   const values=new FormData(form);
-  if(form.id==="type-form"||form.id==="insight-form"){
+  if(form.id==="library-form"||form.id==="library-restore-form"){
+    await submitLibrary(form,values);
+  }else if(form.id==="type-form"||form.id==="insight-form"){
     const active=modal, scope=current();
     try{
       const raw=await importJSON(values);
@@ -1140,18 +1190,23 @@ document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.datase
 
 (async()=>{
   try {
-    const value=await Promise.race([storage.load(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timeout")),1300))]);
-    model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");if(!value)save();
-  }catch{status("本次会话");}
+    const value=await storage.load();
+    model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
+    if(!value||storage.recovered?.()){
+      if(value)toast("已打开最近可读取的恢复点。");
+      save();
+    }
+  }catch(error){status("本地资料库未开启");toast(error.code==="SAGER_VERSION"?error.message:"无法打开本地资料库。可在备份与恢复中查看备份。");}
   $("startup").hidden=true;
   $("app").hidden=false;
   screen("board");
+  openPrimary();
   if(bridgeToken)window.setInterval(updateFromBridge,1600);
 })();
 
 let checkingBridge=false;
 function canRefresh() {
-  return persisted&&!storage.busy()&&!sheet.open&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
+  return persisted&&!storage.busy()&&(!sheet.open||modal?.type==="library")&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
 }
 async function updateFromBridge() {
   if(checkingBridge||!canRefresh())return;
@@ -1162,11 +1217,18 @@ async function updateFromBridge() {
     if(!latest||!canRefresh()||ticket!==saveTicket)return;
     const prior=new Map(current().cards.map(item=>[item.id,item.rev]));
     const flowVersion=current().flow.rev;
-    latest.state.current=model.current;
+    const priorId=model.current, libraryRev=model.library.rev;
+    if(L.visible(latest.state,priorId))latest.state.current=priorId;
     model=M.restore(latest.state);
     storage.adopt(latest);
+    if(priorId!==model.current){clearSelection();boardSeen=false;expandedText=false;focused=null;screen("board");}
     for(const id of selected)if(!card(id))selected.delete(id);
     refreshBehind();
+    refreshLibraryMenu();
+    if(modal?.type==="library"&&libraryRev!==model.library.rev){
+      if(modal.data.folder&&!L.visible(model,modal.data.folder)){modal.data.folder=null;renderModal(false,true);}
+      else $("library-items").innerHTML=libraryItems(modal.data);
+    }
     const incoming=current().cards.findLast(item=>item.owner&&prior.get(item.id)!==item.rev);
     if(incoming||current().flow.rev!==flowVersion){
       const button=$("recent-agent");

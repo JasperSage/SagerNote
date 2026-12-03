@@ -29,10 +29,10 @@ function parse(command) {
   if (typeof command !== "string" || Buffer.byteLength(command,"utf8")>8192) throw new Error("命令需要是 8 KiB 以内的短字符串。");
   const line=command.trim();
   let match;
-  if ((match=/^outline(?: (\d+)(?: (\d+))?)?$/.exec(line))) {
-    const offset=Number(match[2]||0);
+  if ((match=/^(outline|context)(?: (\d+)(?: (\d+))?)?$/.exec(line))) {
+    const offset=Number(match[3]||0);
     if(!Number.isSafeInteger(offset))throw new Error("大纲位置超出范围。");
-    return {op:"outline",limit:limit(match[1]),offset};
+    return {op:match[1],limit:limit(match[2]),offset};
   }
   if ((match=/^(link|unlink) (\S+) (\S+) @(\d+)$/.exec(line))&&C.idPattern.test(match[2])&&C.idPattern.test(match[3])) {
     return {op:match[1],from:match[2],to:match[3],flowRev:flowVersion(match[4])};
@@ -48,10 +48,15 @@ function parse(command) {
     if (!Number.isSafeInteger(offset) || offset>30000) throw new Error("续读位置超出范围。");
     return {op:"open",ref:parseRef(match[1],false),offset};
   }
+  if ((match=/^asset (\S+)(?: (\d+))?$/.exec(line))) {
+    const offset=Number(match[2]||0);
+    if(!Number.isSafeInteger(offset))throw new Error("原件位置超出范围。");
+    return {op:"asset",ref:parseRef(match[1]),offset};
+  }
   if ((match=/^type ([a-z][a-z0-9.-]{1,63}@[1-9]\d*)$/.exec(line))) return {op:"type",key:match[1]};
   if ((match=/^add (\{[\s\S]*\})$/.exec(line))) return {op:"add",value:JSON.parse(match[1])};
   if ((match=/^edit (\S+) (\{[\s\S]*\})$/.exec(line))) return {op:"edit",ref:parseRef(match[1]),value:JSON.parse(match[2])};
-  throw new Error("可用指令为 outline、find、open、type、add、edit、link、unlink 和 sort。");
+  throw new Error("可用指令为 outline、context、find、open、asset、type、add、edit、link、unlink 和 sort。");
 }
 
 function toPatch(board, input, previous) {

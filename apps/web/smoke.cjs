@@ -655,6 +655,125 @@ async function markdownFlow(p,tag) {
   say("Markdown：画板一键展开，单次打开阅读，固定编辑入口，原文和预览来回切换，安全渲染与原样保存");
 }
 
+async function libraryFlow(p,tag){
+  const root=shown(p), action=name=>button(p,name,"#sheet");
+  const open=()=>button(p,"资料库",".topbar").tap();
+  const rowFor=name=>root.locator(".library-item").filter({hasText:name});
+  const search=p.locator("#library-search");
+  async function create(label,name){
+    await action(label).tap();
+    await root.getByLabel("名称",{exact:true}).fill(name);
+    await action("创建").tap();
+  }
+  await open();
+  await create("新建文件夹","客户研究");
+  await create("新建文件夹","一季度");
+  await create("新建文档","访谈结论");
+  await p.getByRole("textbox",{name:"正文",exact:true}).fill("## 结论\n\n复核访谈原件与发布记录。");
+  await button(p,"保存","#editor-screen").tap();
+  await root.locator(".read-copy h2").waitFor();
+  assert.match(await root.innerText(),/复核访谈原件/);
+  await close(p);
+  await open();
+  await create("新建画板","迭代路线");
+  assert.equal(await p.locator("#active-book").innerText(),"迭代路线");
+  await button(p,"添加","#board-screen").tap();
+  await action("添加文字").tap();
+  await p.locator("#quick-body").fill("路线卡片内容已保存");
+  await button(p,"添加","#quick-text").tap();
+  await open();
+  await action("添加文件").tap();
+  const binary=Buffer.from("record,case\n001,test\n");
+  await root.getByLabel("原文件").setInputFiles({name:"采访附件.csv",mimeType:"text/csv",buffer:binary});
+  await action("创建").tap();
+  await action("下载原文件").waitFor();
+  await verifyOriginal(p,"采访附件.csv",binary);
+  await close(p);
+
+  await open();
+  await capture(p,tag+"-library-folder");
+  await action("管理「访谈结论」").tap();
+  await root.getByLabel("标签（选填）").fill("研究证据");
+  await root.getByLabel("文件夹").selectOption({label:"客户研究"});
+  await action("保存").tap();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),1);
+  await action("管理「访谈结论」").tap();
+  await action("移到回收站").tap();
+  await action("移到回收站").tap();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),0);
+  await action("回收站").tap();
+  assert.equal(await rowFor("访谈结论").count(),1);
+  await action("恢复").tap();
+  await action("资料库").tap();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),1);
+  await capture(p,tag+"-library-search");
+  await action("备份与恢复").tap();
+  await capture(p,tag+"-library-backup");
+  const pending=p.waitForEvent("download");
+  await action("导出资料库").tap();
+  const file=await pending, backup=await fs.readFile(await file.path());
+  const bundle=JSON.parse(backup);
+  assert.equal(bundle.format,"sagernote.library");
+  const attachment=Object.values(bundle.state.library.entries).find(item=>item.name==="采访附件.csv");
+  assert.deepEqual(Buffer.from(bundle.state.boards[attachment.id].assets[attachment.primary].dataUrl.split(",")[1],"base64"),binary);
+  await root.getByLabel("备份或画板包").setInputFiles({name:"library.sager.json",mimeType:"application/json",buffer:backup});
+  await action("预览恢复").tap();
+  await action("恢复到新文件夹").tap();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),2);
+  assert.match(await root.locator("#library-items").innerText(),/恢复的资料库/);
+  await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
+  await p.reload();await ready(p);
+  await action("下载原文件").waitFor();
+  await close(p);await open();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),2);
+  say("资料库：多层目录、独立画板与 Markdown 文档、原件、标签、移动、回收恢复、完整备份和刷新验证");
+  await close(p);
+}
+
+async function localRecoveryFlow(p,context){
+  const top=page=>button(page,"资料库",".topbar").tap();
+  async function folderForm(page,name){
+    await top(page);
+    await button(page,"新建文件夹","#sheet").tap();
+    await shown(page).getByLabel("名称",{exact:true}).fill(name);
+  }
+  const second=await context.newPage();
+  await second.goto(p.url());await ready(second);
+  try{
+    await close(second);
+    await folderForm(second,"过期页面的更改");
+    await folderForm(p,"并发写入依旧安全");
+    await button(p,"创建","#sheet").tap();
+    await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
+    await button(second,"创建","#sheet").tap();
+    await second.waitForFunction(()=>document.querySelector(".storage-label").textContent==="更改未保存");
+  }finally{await second.close();}
+  await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open("sagernote-mobile-web",1);
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result, tx=db.transaction("boards","readwrite");
+      tx.objectStore("boards").put(null,"current");
+      tx.oncomplete=()=>{db.close();resolve();};
+      tx.onerror=()=>reject(tx.error);
+    };
+  }));
+  await p.reload();await ready(p);
+  assert.match(await p.locator("#toast").textContent(),/恢复点/);
+  assert.match(await p.locator("#active-book").innerText(),/采访附件\.csv/);
+  await close(p);await top(p);
+  await p.locator("#library-search").fill("研究证据");
+  assert.equal(await shown(p).locator(".library-item").filter({hasText:"访谈结论"}).count(),2);
+  assert.equal(await shown(p).locator(".library-item").filter({hasText:"过期页面的更改"}).count(),0);
+  await close(p);
+  say("本地存储：两个页面并发保存，阻止旧页面覆盖，当前记录损坏后自动打开最近有效恢复点");
+}
+
 async function suite(browser,engine,url,transport) {
   const context=await browser.newContext({...devices["iPhone 13"],acceptDownloads:true,reducedMotion:"reduce"});
   const p=await context.newPage();
@@ -681,6 +800,8 @@ async function suite(browser,engine,url,transport) {
     await analysisFlow(p,tag);
     await elementFlow(p,tag);
     await markdownFlow(p,tag);
+    await libraryFlow(p,tag);
+    await localRecoveryFlow(p,context);
     assert.deepEqual(errors,[]);
     console.log(engine+" ✓ "+transport+" · canvas and notes workflows complete");
   }catch(e){await capture(p,engine.toLowerCase()+"-"+transport+"-failure");throw e;}

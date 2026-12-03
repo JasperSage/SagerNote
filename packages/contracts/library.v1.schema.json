@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SagerNote 资料库备份 v1",
+  "type": "object",
+  "required": ["format", "version", "savedAt", "state"],
+  "properties": {
+    "format": {"const": "sagernote.library"},
+    "version": {"const": 1},
+    "savedAt": {"type": "string", "format": "date-time"},
+    "state": {
+      "type": "object", "required": ["version", "current", "boards", "library"],
+      "properties": {
+        "version": {"const": 2}, "current": {"$ref": "canvas.v2.schema.json#/$defs/id"},
+        "boards": {"type": "object", "propertyNames": {"$ref": "canvas.v2.schema.json#/$defs/id"},
+          "additionalProperties": {"$ref": "canvas.v2.schema.json#/$defs/board"}},
+        "library": {"$ref": "#/$defs/library"}
+      }
+    }
+  },
+  "$defs": {
+    "library": {
+      "type": "object", "required": ["version", "rev", "entries"],
+      "properties": {
+        "version": {"const": 1}, "rev": {"$ref": "canvas.v2.schema.json#/$defs/revision"},
+        "entries": {"type": "object", "propertyNames": {"$ref": "canvas.v2.schema.json#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/entry"}}
+      }
+    },
+    "entry": {
+      "type": "object", "required": ["id", "kind", "name", "parent"],
+      "properties": {
+        "id": {"$ref": "canvas.v2.schema.json#/$defs/id"}, "name": {"type": "string", "minLength": 1, "maxLength": 90},
+        "kind": {"enum": ["folder", "canvas", "document", "file"]},
+        "parent": {"anyOf": [{"type": "null"}, {"$ref": "canvas.v2.schema.json#/$defs/id"}]},
+        "tags": {"type": "array", "uniqueItems": true, "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 32}},
+        "primary": {"$ref": "canvas.v2.schema.json#/$defs/id"}, "trashedAt": {"type": "integer", "minimum": 1}
+      },
+      "if": {"properties": {"kind": {"enum": ["document", "file"]}}},
+      "then": {"required": ["primary"]}
+    }
+  }
+}

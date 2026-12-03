@@ -3,6 +3,7 @@
 (() => {
   const C = typeof module === "object" && module.exports ? require("./canvas.js") : window.SagerCanvas;
   const F = typeof module === "object" && module.exports ? require("./flow.js") : window.SagerFlow;
+  const L = typeof module === "object" && module.exports ? require("./library.js") : window.SagerLibrary;
   const topics = {
     A: {
       title: "表单提交", time: "01:42", duration: "03:18", file: "sample-a.wav",
@@ -61,7 +62,7 @@
   function personal() { return prepare({ title: "我的画板", next: 1, activity: [], cards: [] }); }
 
   function fresh() {
-    return { version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } };
+    return L.migrate({ version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } });
   }
 
   function getCard(board, id) {
@@ -159,12 +160,7 @@
   }
 
   function restore(existing) {
-    if (!existing?.boards?.A || !existing?.boards?.B || ![1,C.version].includes(existing.version)) return fresh();
-    existing.boards.P ||= personal();
-    if (!Object.hasOwn(existing.boards,existing.current)) existing.current = "A";
-    for (const board of Object.values(existing.boards)) prepare(board);
-    existing.version = C.version;
-    return existing;
+    return existing==null?fresh():L.migrate(existing);
   }
 
   function draftNote(board, ids, example) {

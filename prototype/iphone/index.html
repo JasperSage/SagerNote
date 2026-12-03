@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0C0D15">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJM0VALHdfRQ6FSiPlytL5huOB9U4aHAP5AWoun1Sak='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pcqhCyLEbkCMFPVH1HsgUpwFzDXVRYbSOufgK8OBSp8='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   --canvas:#0C0D15;
@@ -59,12 +59,11 @@ a { color:var(--accent) }
 .app { display:grid; grid-template-columns:230px minmax(0,1fr); height:var(--app-height,100dvh); min-height:375px }
 .sidebar { display:flex; position:relative; flex-direction:column; padding:24px 16px; border-right:1px solid var(--line); background:var(--side) }
 .wordmark { display:flex; align-items:center; gap:8px; font:650 24px/1 var(--heading); letter-spacing:-.8px; color:var(--text) }
+.side-label.library-side { align-self:stretch; justify-content:flex-start; margin:24px 0 3px }
 .mark { width:31px; height:31px; flex:none; color:var(--accent) }
 .mark .refraction { stroke:var(--cyan) }
 .side-label { margin:34px 0 5px 3px; color:var(--muted); font-size:11px }
-.select-notebook { min-height:44px; padding:0 5px 0 31px; width:100%; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--accent) }
-.notebook-icon { position:absolute; left:24px; top:117px; color:var(--muted) }
-.notebook-icon .ico { width:16px; height:16px }
+.select-notebook { min-height:44px; padding:0 8px; width:100%; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--accent) }
 .side-nav { margin-top:16px; display:grid; gap:3px }
 .side-nav button { display:flex; align-items:center; gap:9px; min-height:44px; padding:4px 10px; text-align:left; border-radius:8px }
 .side-nav button[aria-current="page"] { background:var(--accent-soft); color:var(--accent); font-weight:650 }
@@ -75,9 +74,13 @@ a { color:var(--accent) }
 .topbar { min-height:58px; flex:none; display:flex; align-items:center; padding:6px 21px; gap:8px; border-bottom:1px solid var(--line); background:var(--canvas) }
 .topbar .wordmark { display:none; font-size:23px }
 .topbar .mark { width:25px; height:25px }
+.notebook-button { min-width:0 }
+.notebook-label { display:grid; gap:1px; min-width:0; line-height:1.25; color:var(--text) }
+#active-book { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:10px }
 .notebook-button { display:inline-flex; min-height:44px; align-items:center; gap:7px; text-align:left; color:var(--accent); font-size:12px }
 .notebook-button .ico { width:15px; height:15px; flex-basis:15px }
 .settings-button { margin-left:auto }
+.storage-problem { flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; padding:2px 9px; border-bottom:1px solid var(--line); background:var(--raised); color:var(--danger); font-size:12px }
 .icon-button { display:inline-flex; min-width:44px; min-height:44px; align-items:center; justify-content:center; border-radius:8px; color:var(--accent) }
 .page { width:min(100%,920px); margin:0 auto; padding:26px 36px 20px; flex:1; min-height:0; overflow:auto }
 .page-heading,.board-heading { display:flex; align-items:center; justify-content:space-between; gap:9px }
@@ -255,6 +258,21 @@ a { color:var(--accent) }
 .outline-item strong,.outline-item small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .outline-item small { color:var(--muted); font-size:11px }
 .sheet:has(.insight-views) { width:min(100%,660px) }
+.sheet:has(.library-items) { width:min(100%,650px) }
+.library-path { display:flex; align-items:center; flex-wrap:wrap; gap:2px; min-width:0 }
+.library-path button { justify-content:flex-start; max-width:100%; white-space:nowrap; overflow:hidden;text-overflow:ellipsis }
+.library-path button+button::before,.library-crumb::before { content:"/"; color:var(--muted); margin-right:4px }
+.library-crumb { color:var(--muted); font-size:13px }
+.library-search { margin-top:2px }
+.library-items { display:grid; gap:5px }
+.library-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; align-items:center; border:1px solid var(--line); border-radius:9px; background:var(--surface) }
+.library-row:has([aria-current]) { border-color:var(--focus) }
+.library-item { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:8px; min-height:52px; padding:4px 8px; text-align:left; min-width:0 }
+.library-icon { display:grid; place-items:center; width:32px; height:32px; color:var(--accent); background:var(--accent-soft); border-radius:7px }
+.library-label { min-width:0 }
+.library-label strong,.library-label small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.library-label small { color:var(--muted); font-size:11px }
+.library-footer { border-top:1px solid var(--line); padding-top:4px }
 .outline-toolbar,.insight-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0 }
 .outline-toolbar>span { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .insight-views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; background:var(--side); border:1px solid var(--line); border-radius:10px }
@@ -396,9 +414,8 @@ a { color:var(--accent) }
   <div id="app" class="app" hidden>
     <aside class="sidebar" aria-label="侧边栏">
       <div class="wordmark" data-brand></div>
-      <p class="side-label">工作区</p>
-      <div class="notebook-icon" aria-hidden="true" data-icon="book"></div>
-      <label class="sr-only" for="notebook">切换工作区</label>
+      <button class="side-label library-side plain" data-act="library"><span data-icon="folder"></span>资料库</button>
+      <label class="sr-only" for="notebook">切换资料</label>
       <select id="notebook" class="select-notebook">
         <option value="A">访谈示例</option>
         <option value="B">阅读示例</option>
@@ -414,9 +431,10 @@ a { color:var(--accent) }
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
         <div class="wordmark" data-brand></div>
-        <button class="notebook-button" data-act="settings" aria-label="画板设置"><span data-icon="book"></span><span id="active-book">访谈示例</span><span data-icon="chevron"></span></button>
+        <button class="notebook-button" data-act="library" aria-label="资料库"><span data-icon="folder"></span><span class="notebook-label"><strong>资料库</strong><small id="active-book">访谈示例</small></span><span data-icon="chevron"></span></button>
         <button class="icon-button settings-button" data-act="settings" aria-label="设置"><span data-icon="settings"></span></button>
       </header>
+      <div id="storage-problem" class="storage-problem" hidden><span id="storage-problem-message" role="status"></span><button class="plain" data-act="export-library">导出备份</button></div>
 
       <section class="notes page" id="notes-screen" hidden aria-labelledby="notes-title">
         <div class="page-heading">
@@ -907,8 +925,269 @@ OTHER DEALINGS IN THE SOFTWARE.
 "use strict";
 
 (() => {
+  const common=typeof module==="object"&&module.exports;
+  const C=common?require("./canvas.js"):window.SagerCanvas;
+  const F=common?require("./flow.js"):window.SagerFlow;
+  const version=1;
+  const kinds=new Set(["folder","canvas","document","file"]);
+  const cardKinds=new Set(["note","result","summary","image","audio","video","file","link","custom"]);
+  const legacy={A:"访谈示例",B:"阅读示例",P:"我的画板"};
+  const own=(record,key)=>record&&Object.hasOwn(record,key)?record[key]:null;
+  const record=value=>value&&typeof value==="object"&&!Array.isArray(value);
+  const validId=id=>typeof id==="string"&&C.idPattern.test(id)&&!["constructor","prototype","__proto__"].includes(id);
+  const entries=state=>state.library.entries;
+  const entry=(state,id)=>own(entries(state),id);
+
+  function unsupported(message){
+    const error=new Error(message);
+    error.code="SAGER_VERSION";
+    throw error;
+  }
+
+  function nameOf(value){
+    const name=C.text(value,90,"名称");
+    if(!name)throw new Error("请填写名称。");
+    return name;
+  }
+
+  function tagsOf(values){
+    if(!Array.isArray(values)||values.length>12)throw new Error("标签最多 12 个。");
+    return [...new Set(values.map(value=>C.text(value,32,"标签")).filter(Boolean))];
+  }
+
+  function lineage(state,id){
+    const chain=[], seen=new Set();
+    let node=entry(state,id);
+    while(node&&!seen.has(node.id)){
+      chain.push(node);seen.add(node.id);
+      node=entry(state,node.parent);
+    }
+    return chain.reverse();
+  }
+
+  const visible=(state,id)=>Boolean(entry(state,id))&&lineage(state,id).every(item=>!item.trashedAt);
+  const inside=(state,id,folder)=>folder===null||lineage(state,id).some(item=>item.id===folder);
+
+  function allowed(state,grant,id){
+    if(!visible(state,id))return false;
+    if(grant.scope==="library")return true;
+    if(grant.scope==="folder")return entry(state,grant.folder)?.kind==="folder"&&visible(state,grant.folder)&&inside(state,id,grant.folder);
+    return id===grant.board;
+  }
+
+  function checkBoard(board){
+    if(!record(board)||typeof board.title!=="string"||!Array.isArray(board.cards)||!Array.isArray(board.activity)||
+      !record(board.layout)||!record(board.assets)||!record(board.types)||!Number.isSafeInteger(board.next)||board.next<1){
+      throw new Error("画板数据格式无效。");
+    }
+    const ids=new Set();
+    for(const item of board.cards){
+      if(!record(item)||!validId(item.id)||ids.has(item.id)||!Number.isSafeInteger(item.rev)||item.rev<1||
+        typeof item.title!=="string"||!cardKinds.has(item.kind)||(item.body!=null&&typeof item.body!=="string")){
+        throw new Error("画板中有格式无效或重复的卡片。");
+      }
+      ids.add(item.id);
+      const position=own(board.layout,item.id);
+      if(!position||![position.x,position.y,position.width].every(Number.isFinite)||position.width<10||
+        ![position.x,position.y].every(value=>Math.abs(value)<=1e9))throw new Error("画板中有无效的位置。");
+    }
+    for(const [key,type] of Object.entries(board.types)){
+      if(C.typeKey(C.manifest(type))!==key)throw new Error("画板中有无效的类型。");
+    }
+    for(const item of board.cards){
+      if(item.kind==="custom"&&Object.hasOwn(board.types,item.type))C.customValues(board,item.type,item.values,{allowStaleMedia:true});
+    }
+    for(const [id,asset] of Object.entries(board.assets)){
+      if(!validId(id)||!record(asset)|| (asset.dataUrl!=null&&(typeof asset.dataUrl!=="string"||
+        !/^data:[^,\r\n]*;base64,[A-Za-z0-9+/]*={0,2}$/i.test(asset.dataUrl))))throw new Error("画板中有无效的附件数据。");
+    }
+    F.validate(board);
+  }
+
+  function check(state){
+    if(!record(state)||state.version!==C.version||!record(state.boards)||!record(state.library)||
+      state.library.version!==version||!Number.isSafeInteger(state.library.rev)||state.library.rev<1||!record(entries(state))){
+      throw new Error("资料库数据格式无效。");
+    }
+    const verified=new Set();
+    for(const [id,item] of Object.entries(entries(state))){
+      if(!validId(id)||!record(item)||item.id!==id||!kinds.has(item.kind)||!nameOf(item.name)||
+          (item.parent!==null&&entry(state,item.parent)?.kind!=="folder")||
+          (item.trashedAt!=null&&(!Number.isSafeInteger(item.trashedAt)||item.trashedAt<1)))throw new Error("资料库中有无效条目。");
+      tagsOf(item.tags||[]);
+      const board=own(state.boards,id);
+      if(item.kind==="folder"?board:!board)throw new Error("资料库目录和内容对不上。");
+      if(board){
+        checkBoard(board);
+        if(["document","file"].includes(item.kind)&&!board.cards.some(card=>card.id===item.primary)){
+          throw new Error("资料库条目缺少正文或原件。");
+        }
+      }
+      const ancestry=new Set();
+      let cursor=item;
+      while(cursor&&!verified.has(cursor.id)){
+        if(ancestry.has(cursor.id))throw new Error("文件夹之间形成了循环。");
+        ancestry.add(cursor.id);
+        cursor=entry(state,cursor.parent);
+      }
+      for(const ancestor of ancestry)verified.add(ancestor);
+    }
+    if(Object.keys(state.boards).some(id=>!entry(state,id))||!own(state.boards,state.current)||!visible(state,state.current)){
+      throw new Error("找不到当前打开的资料。");
+    }
+    return state;
+  }
+
+  function prepare(board){
+    if(!record(board)||!Array.isArray(board.cards)||!Array.isArray(board.activity))throw new Error("无法读取画板内容。");
+    C.migrateBoard(board);F.ensure(board);
+    return board;
+  }
+
+  function blank(title,initial){
+    const cards=[], assets={};
+    if(initial){
+      const {blob,dataUrl,filename,...fields}=initial;
+      const item={...fields,rev:1,id:"n_001"};
+      if(filename)item.filename=filename;
+      if(blob||dataUrl){item.assetId=item.id;assets[item.id]={filename,blob,dataUrl};}
+      cards.push(item);
+    }
+    return prepare({title,next:initial?2:1,activity:[],cards,assets});
+  }
+
+  function migrate(state){
+    if(state?.version>C.version||state?.library?.version>version)unsupported("资料库由更新版本创建，请升级 SagerNote。");
+    if(!record(state)||![1,C.version].includes(state.version)||!record(state.boards))throw new Error("无法读取本地资料库。");
+    if(!state.library){
+      if(!Object.keys(state.boards).length)throw new Error("资料库内没有可读取的画板。");
+      if(!own(state.boards,"P")&&own(state.boards,"A")&&own(state.boards,"B"))state.boards.P=blank(legacy.P);
+      state.library={version,rev:1,entries:Object.fromEntries(Object.entries(state.boards).map(([id,board])=>
+        [id,{id,kind:"canvas",name:legacy[id]||board.title,parent:null,tags:[]}]))};
+      if(!own(state.boards,state.current))state.current=Object.keys(state.boards)[0];
+    }
+    state.version=C.version;
+    for(const board of Object.values(state.boards))prepare(board);
+    return check(state);
+  }
+
+  function unique(entries){
+    let id;
+    do{id="r_"+Array.from(globalThis.crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,"0")).join("");}
+    while(Object.hasOwn(entries,id));
+    return id;
+  }
+
+  function folder(state,id){
+    if(id!==null&&(entry(state,id)?.kind!=="folder"||!visible(state,id)))throw new Error("这个文件夹已不可用。");
+    return id;
+  }
+
+  function create(state,{kind,name,parent=null,tags=[],asset,canvas}){
+    if(!kinds.has(kind))throw new Error("请选一种资料类型。");
+    name=nameOf(name);parent=folder(state,parent);tags=tagsOf(tags);
+    if(kind==="file"&&!asset)throw new Error("请选择原文件。");
+    const id=unique(entries(state)), item={id,kind,name,parent,tags};
+    if(kind!=="folder"){
+      const initial=kind==="document"?{kind:"note",title:name,body:""}:asset;
+      const board=canvas?prepare(canvas):blank(name,initial);
+      checkBoard(board);
+      if(initial)item.primary="n_001";
+      state.boards[id]=board;
+    }
+    entries(state)[id]=item;
+    state.library.rev++;
+    return item;
+  }
+
+  function update(state,id,{name,parent,tags}){
+    const item=entry(state,id);
+    if(!visible(state,id))throw new Error("这个资料已不可用。");
+    const nextParent=parent===undefined?item.parent:folder(state,parent);
+    if(nextParent&&inside(state,nextParent,id))throw new Error("无法移动到自己的下级文件夹。");
+    const nextName=name===undefined?item.name:nameOf(name), nextTags=tags===undefined?item.tags:tagsOf(tags);
+    if(item.name!==nextName||item.parent!==nextParent||JSON.stringify(item.tags)!==JSON.stringify(nextTags)){
+      Object.assign(item,{name:nextName,parent:nextParent,tags:nextTags});
+      if(own(state.boards,id))state.boards[id].title=nextName;
+      state.library.rev++;
+    }
+    return item;
+  }
+
+  function fallback(state){
+    if(own(state.boards,state.current)&&visible(state,state.current))return state.current;
+    state.current=Object.keys(state.boards).find(id=>visible(state,id))||create(state,{kind:"canvas",name:"我的画板"}).id;
+    return state.current;
+  }
+
+  function archive(state,id){
+    if(!visible(state,id))throw new Error("这个资料已不可用。");
+    entry(state,id).trashedAt=Date.now();state.library.rev++;
+    fallback(state);
+  }
+
+  function recover(state,id){
+    const item=entry(state,id);
+    if(!item?.trashedAt)throw new Error("没有可恢复的条目。");
+    if(item.parent&&!visible(state,item.parent))item.parent=null;
+    delete item.trashedAt;state.library.rev++;
+    return item;
+  }
+
+  function pack(state){
+    return {format:"sagernote.library",version,savedAt:new Date().toISOString(),state};
+  }
+
+  function unpack(raw){
+    if(raw?.format==="sagernote.library"){
+      if(raw.version>version)unsupported("备份来自更新版本，请升级 SagerNote。");
+      if(raw.version!==version)throw new Error("无法识别这份资料库备份。");
+      return {kind:"library",state:migrate(raw.state)};
+    }
+    if(raw?.format==="sagernote.canvas"){
+      if(raw.version>C.version)unsupported("画板包来自更新版本，请升级 SagerNote。");
+      if([1,C.version].includes(raw.version)){
+        const board=prepare(raw.board);checkBoard(board);
+        return {kind:"canvas",board};
+      }
+    }
+    throw new Error("请选择 SagerNote 资料库备份或画板包。");
+  }
+
+  function merge(state,backup,parent=null){
+    if(backup.kind==="canvas")return create(state,{kind:"canvas",name:backup.board.title,parent,canvas:backup.board});
+    const source=check(backup.state), destination=folder(state,parent);
+    const pending={...entries(state)}, boards={...state.boards};
+    const root={id:unique(pending),kind:"folder",name:"恢复的资料库",parent:destination,tags:[]};
+    pending[root.id]=root;
+    const map=new Map();
+    for(const old of Object.values(entries(source))){
+      const id=unique(pending);map.set(old.id,id);
+      pending[id]={...old,id,tags:[...(old.tags||[])]};
+    }
+    for(const old of Object.values(entries(source))){
+      const id=map.get(old.id), oldBoard=own(source.boards,old.id);
+      pending[id].parent=map.get(old.parent)||root.id;
+      if(!oldBoard)continue;
+      const board=structuredClone(oldBoard);
+      if(board.insight?.basis?.startsWith(old.id+":"))board.insight.basis=id+board.insight.basis.slice(old.id.length);
+      boards[id]=board;
+    }
+    const next={...state,boards,library:{...state.library,entries:pending,rev:state.library.rev+1}};
+    check(next);Object.assign(state,next);
+    return root;
+  }
+
+  const api={version,kinds,validId,entries,entry,lineage,visible,inside,allowed,check,checkBoard,migrate,create,update,fallback,archive,recover,pack,unpack,merge};
+  if(common)module.exports=api;
+  else window.SagerLibrary=api;
+})();;
+"use strict";
+
+(() => {
   const C = typeof module === "object" && module.exports ? require("./canvas.js") : window.SagerCanvas;
   const F = typeof module === "object" && module.exports ? require("./flow.js") : window.SagerFlow;
+  const L = typeof module === "object" && module.exports ? require("./library.js") : window.SagerLibrary;
   const topics = {
     A: {
       title: "表单提交", time: "01:42", duration: "03:18", file: "sample-a.wav",
@@ -967,7 +1246,7 @@ OTHER DEALINGS IN THE SOFTWARE.
   function personal() { return prepare({ title: "我的画板", next: 1, activity: [], cards: [] }); }
 
   function fresh() {
-    return { version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } };
+    return L.migrate({ version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } });
   }
 
   function getCard(board, id) {
@@ -1065,12 +1344,7 @@ OTHER DEALINGS IN THE SOFTWARE.
   }
 
   function restore(existing) {
-    if (!existing?.boards?.A || !existing?.boards?.B || ![1,C.version].includes(existing.version)) return fresh();
-    existing.boards.P ||= personal();
-    if (!Object.hasOwn(existing.boards,existing.current)) existing.current = "A";
-    for (const board of Object.values(existing.boards)) prepare(board);
-    existing.version = C.version;
-    return existing;
+    return existing==null?fresh():L.migrate(existing);
   }
 
   function draftNote(board, ids, example) {
@@ -1301,36 +1575,87 @@ OTHER DEALINGS IN THE SOFTWARE.
 "use strict";
 
 function createSagerStorage() {
-  let ready;
+  const historyKeys=["recovery:0","recovery:1","recovery:2"];
+  let ready, generation=0, queue=Promise.resolve(), recovered=false;
+
   function open() {
-    if (ready) return ready;
-    ready = new Promise((resolve, reject) => {
-      const request = indexedDB.open("sagernote-mobile-web", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("boards");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error("本地画板存储暂不可用。"));
-    }).catch(error => { ready = null; throw error; });
+    if(ready)return ready;
+    ready=new Promise((resolve,reject)=>{
+      const request=indexedDB.open("sagernote-mobile-web",1);
+      request.onupgradeneeded=()=>request.result.createObjectStore("boards");
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+      request.onblocked=()=>reject(new Error("本地资料库存储暂不可用。"));
+    }).catch(error=>{ready=null;throw error;});
     return ready;
   }
+
+  async function read(keys) {
+    const db=await open();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("boards"), docs=keys.map(key=>tx.objectStore("boards").get(key));
+      tx.oncomplete=()=>resolve(docs.map(item=>item.result));
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
+  }
+
+  async function history() {
+    return (await read(historyKeys)).filter(Boolean).sort((a,b)=>b.generation-a.generation);
+  }
+
+  async function commit(state) {
+    const db=await open();
+    await new Promise((resolve,reject)=>{
+      let tx;
+      try{tx=db.transaction("boards","readwrite",{durability:"strict"});}
+      catch{tx=db.transaction("boards","readwrite");}
+      const store=tx.objectStore("boards"), previous=store.get("current"), meta=store.get("current:meta");
+      let reason;
+      meta.onsuccess=()=>{
+        const before=meta.result;
+        if((before?.generation??0)!==generation){
+          reason=Object.assign(new Error("这个资料库已在另一处更新。"),{conflict:true});
+          tx.abort();return;
+        }
+        if(previous.result!==undefined){
+          const previousKey=recovered?"recovery:damaged":historyKeys[generation%historyKeys.length];
+          store.put({generation,savedAt:before?.savedAt??Date.now(),state:previous.result},previousKey);
+        }
+        store.put(state,"current");
+        store.put({generation:generation+1,savedAt:Date.now()},"current:meta");
+      };
+      tx.oncomplete=()=>{generation++;recovered=false;resolve();};
+      tx.onabort=tx.onerror=()=>reject(reason||tx.error);
+    });
+  }
+
   return {
-    async load() {
-      const connection = await open();
-      return new Promise((resolve, reject) => {
-        const result = connection.transaction("boards").objectStore("boards").get("current");
-        result.onsuccess = () => resolve(result.result);
-        result.onerror = () => reject(result.error);
-      });
+    async load(){
+      const [state,meta]=await read(["current","current:meta"]);
+      generation=meta?.generation??0;
+      if(state===undefined)return;
+      try{
+        if(state===null)throw new Error("本地资料库记录为空。");
+        return M.restore(state);
+      }
+      catch(error){
+        if(error.code==="SAGER_VERSION")throw error;
+        for(const prior of await history()){
+          try{if(prior.state!=null){const restored=M.restore(prior.state);recovered=true;return restored;}}
+          catch{ /* Try the next saved snapshot. */ }
+        }
+        throw error;
+      }
     },
-    async save(model) {
-      const connection = await open();
-      return new Promise((resolve, reject) => {
-        const tx = connection.transaction("boards", "readwrite");
-        tx.objectStore("boards").put(model, "current");
-        tx.oncomplete = () => resolve();
-        tx.onabort = tx.onerror = () => reject(tx.error);
-      });
-    }
+    save(state){
+      const snapshot=structuredClone(state);
+      const next=queue.then(()=>commit(snapshot));
+      queue=next.catch(()=>{});
+      return next;
+    },
+    async checkpoints(){return (await history()).map(({generation,savedAt})=>({generation,savedAt}));},
+    async checkpoint(id){return (await history()).find(item=>item.generation===id)?.state;},
+    recovered:()=>recovered
   };
 };
 "use strict";
@@ -1756,6 +2081,203 @@ function formatNote(action){
 };
 "use strict";
 
+const L=window.SagerLibrary;
+const libraryKinds={folder:"文件夹",canvas:"画板",document:"文档",file:"文件"};
+const libraryIcons={folder:"folder",canvas:"board",document:"note",file:"file"};
+
+function libraryItems({folder=null,query="",trash=false}){
+  const needle=query.trim().normalize("NFKC").toLowerCase();
+  const items=Object.values(L.entries(model)).filter(item=>{
+    if(trash)return Boolean(item.trashedAt);
+    if(!L.visible(model,item.id))return false;
+    if(!needle)return item.parent===folder;
+    return [item.name,...(item.tags||[]),...L.lineage(model,item.id).slice(0,-1).map(node=>node.name)]
+      .some(value=>value.normalize("NFKC").toLowerCase().includes(needle));
+  }).sort((a,b)=>Number(b.kind==="folder")-Number(a.kind==="folder")||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+  if(!items.length)return sub(trash?"回收站为空。":needle?"没有符合搜索的资料。":"这个文件夹还没有资料。");
+  return items.map(item=>{
+    const location=needle?L.lineage(model,item.id).slice(0,-1).map(node=>node.name).join(" / "):"";
+    const details=[libraryKinds[item.kind],...(item.tags||[]),location].filter(Boolean).join(" · ");
+    const icon=svg(libraryIcons[item.kind]);
+    const label=`<span class="library-icon">${icon}</span><span class="library-label"><strong>${esc(item.name)}</strong><small>${esc(details)}</small></span>`;
+    const main=trash?`<span class="library-item">${label}</span>`:
+      `<button type="button" class="library-item" data-act="library-open"${idAttr(item.id)}${item.id===model.current?' aria-current="location"':''}>${label}${svg("right")}</button>`;
+    const extra=trash?btn("library-recover","恢复","plain",idAttr(item.id)):
+      `<button type="button" class="icon-button" data-act="library-manage"${idAttr(item.id)} aria-label="${esc("管理「"+item.name+"」")}">${svg("more")}</button>`;
+    return `<div class="library-row">${main}${extra}</div>`;
+  }).join("");
+}
+
+function libraryView(data){
+  const {folder=null,trash=false}=data;
+  const trail=L.lineage(model,folder);
+  const breadcrumb=btn("library-folder","资料库","plain")+(trash?'<span class="library-crumb">回收站</span>':trail.map(item=>
+    btn("library-folder",M.short(item.name,20),"plain",idAttr(item.id))).join(""));
+  const tools=trash?"":row(btn("library-create","新建画板","primary",' data-kind="canvas"'),
+    btn("library-create","新建文档","secondary",' data-kind="document"'),btn("library-create","新建文件夹","secondary",' data-kind="folder"'),
+    btn("library-create","添加文件","secondary",' data-kind="file"'))+
+    '<label class="search library-search"><span>'+svg("search")+'</span><span class="sr-only">搜索资料库</span>'+
+    `<input type="search" id="library-search" maxlength="120" placeholder="搜名称、文件夹或标签" value="${esc(data.query)}"></label>`;
+  return `<nav class="library-path" aria-label="资料路径">${breadcrumb}</nav>${tools}`+
+    `<div id="library-items" class="library-items">${libraryItems(data)}</div>`+
+    (!trash?'<div class="library-footer">'+row(btn("library-trash","回收站","plain"),btn("library-backup","备份与恢复","plain"))+"</div>":"");
+}
+
+function libraryForm({id,kind,folder=null}){
+  const item=L.entry(model,id), type=item?.kind||kind;
+  const name='<label class="field">名称'+(type==="file"&&!item?"（选填）":"")+
+    `<input name="name" maxlength="90" value="${esc(item?.name)}" ${type==="file"&&!item?"":"required"}></label>`;
+  const contents=type==="file"&&!item?'<label class="field">原文件<input name="file" type="file" required></label>':"";
+  const available=Object.values(L.entries(model)).filter(node=>node.kind==="folder"&&L.visible(model,node.id)&&(!item||!L.inside(model,node.id,id)));
+  const path=available.map(node=>`<option value="${esc(node.id)}"${node.id===(item?.parent??folder)?" selected":""}>${
+    esc(L.lineage(model,node.id).map(part=>part.name).join(" / "))}</option>`).join("");
+  const destination='<label class="field">文件夹<select name="parent"><option value="">资料库</option>'+path+"</select></label>";
+  const tags='<label class="field">标签（选填）<input name="tags" maxlength="395" placeholder="用逗号分开" value="'+esc(item?.tags?.join("，"))+'"></label>';
+  return '<form id="library-form">'+contents+name+destination+tags+error+
+    `<button type="submit" class="primary">${item?"保存":"创建"}</button></form>`+
+    (item?row(btn("library-archive","移到回收站","plain danger",idAttr(id))):"");
+}
+
+function libraryArchiveView({id}){
+  const item=L.entry(model,id);
+  return sub(item?.kind==="folder"?"这个文件夹及其下的资料可在回收站恢复。":"可在回收站恢复「"+(item?.name||"")+"」。")+
+    row(btn("back","取消"),btn("library-archive-now","移到回收站","primary",idAttr(id)));
+}
+
+function libraryBackupView({items=[],message=""}){
+  const checkpoints=items.map(item=>btn("library-checkpoint",new Date(item.savedAt).toLocaleString(),"ref-preview",` data-generation="${item.generation}"`)).join("");
+  return sub(bridgeToken?"资料库存储在本机。将备份文件另存到其他磁盘可以跨设备恢复。":
+    "资料库存储在当前浏览器和地址下。清除站点数据前请导出备份。")+row(btn("export-library","导出资料库","primary"),
+    ...(!bridgeToken&&navigator.storage?.persist?[btn("persist-library","申请持久存储","plain")]:[]))+
+    '<form id="library-restore-form"><label class="field">备份或画板包<input name="file" type="file" accept=".json,application/json" required></label>'+
+    error+'<button class="secondary" type="submit">预览恢复</button></form>'+
+    '<h3 class="sheet-subheading">本机恢复点</h3>'+(checkpoints||sub(message||"暂无恢复点。"));
+}
+
+function libraryRestoreView({backup}){
+  const counts=backup.kind==="canvas"?"1 张画板 · "+backup.board.cards.length+" 张卡片":
+    Object.entries(libraryKinds).map(([kind,label])=>Object.values(L.entries(backup.state)).filter(item=>item.kind===kind).length+" 个"+label).join(" · ");
+  return sub(counts)+sub(backup.kind==="canvas"?"导入一张新画板。":"从备份恢复到新的文件夹，原资料会留在原处。")+
+    error+row(btn("library-restore-now",backup.kind==="canvas"?"导入画板":"恢复到新文件夹","primary"));
+}
+
+function openLibrary(folder=L.entry(model,model.current)?.parent??null){
+  show("library",{folder,query:""});
+}
+
+function refreshLibraryMenu(){
+  const active=L.entry(model,model.current);
+  $("active-book").textContent=active?.name||current().title;
+  const selector=$("notebook");
+  selector.innerHTML=libraryOptions();selector.value=model.current;
+}
+
+function libraryOptions(){
+  return Object.keys(model.boards).filter(id=>L.visible(model,id)).map(id=>{
+    const text=L.lineage(model,id).map(item=>item.name).join(" / ");
+    return `<option value="${esc(id)}" ${model.current===id?"selected":""}>${esc(text)}</option>`;
+  }).join("");
+}
+
+async function fillCheckpoints(){
+  const active=modal;
+  try{active.data.items=await storage.checkpoints();}
+  catch{active.data.message="无法读取恢复点。可以导入已另存的备份。";}
+  if(modal===active)renderModal(false,true);
+}
+
+async function saveLibraryChange(message){
+  if(await save())toast(message);
+  else toast("更改还在当前页面。请先导出资料库备份。");
+}
+
+async function exportLibrary(){
+  const snapshot=structuredClone(model);
+  try{
+    for(const board of Object.values(snapshot.boards))await portableAssets(board);
+    download(new Blob([JSON.stringify(L.pack(snapshot))],{type:"application/json"}),"SagerNote-资料库-"+new Date().toISOString().slice(0,10)+".sager.json");
+  }catch{toast("资料库暂时无法导出，请重试。");}
+}
+
+async function submitLibrary(form,values){
+  const active=modal;
+  const submit=form.querySelector('[type="submit"]');submit.disabled=true;
+  try{
+    if(form.id==="library-restore-form"){
+      const file=values.get("file");
+      if(!file?.size)throw new Error("请选择备份文件。");
+      const backup=L.unpack(JSON.parse(await file.text()));
+      if(modal===active)show("libraryRestore",{backup,folder:active.data.folder},active);
+      return;
+    }
+    let asset;
+    if(!active.data.id&&active.data.kind==="file"){
+      asset=M.capture(new FormData(form),"file");
+      asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;
+    }
+    if(modal!==active)return;
+    const name=String(values.get("name")||asset?.title||""), parent=String(values.get("parent")||"")||null;
+    const tags=String(values.get("tags")||"").split(/[,，\n]/).map(value=>value.trim()).filter(Boolean);
+    const item=active.data.id?L.update(model,active.data.id,{name,parent,tags}):L.create(model,{kind:active.data.kind,name,parent,tags,asset});
+    refreshLibraryMenu();
+    if(!active.data.id&&item.kind!=="folder"){
+      switchBook(item.id,{editDocument:item.kind==="document",persist:false});
+    }else openLibrary(item.kind==="folder"&&!active.data.id?item.id:parent);
+    await saveLibraryChange(active.data.id?"已更新资料":"已创建「"+M.short(item.name,24)+"」");
+  }catch(error){if(modal===active)$("form-error").textContent=error.message;}
+  finally{submit.disabled=false;}
+}
+
+function archiveLibraryItem(id){
+  const prior=model.current, parent=L.entry(model,id)?.parent??null;
+  L.archive(model,id);
+  if(model.current!==prior)doSwitch(model.current,{open:false,persist:false});
+  refreshLibraryMenu();openLibrary(parent&&L.visible(model,parent)?parent:null);
+  saveLibraryChange("已移到回收站");
+}
+
+function libraryAction(name,node){
+  const id=node.dataset.id;
+  try{
+    switch(name){
+      case "library": openLibrary();return true;
+      case "library-folder": openLibrary(id||null);return true;
+      case "library-open":
+        if(L.entry(model,id)?.kind==="folder")openLibrary(id);
+        else switchBook(id,{open:true});
+        return true;
+      case "library-create": show("libraryForm",{kind:node.dataset.kind,folder:modal.data.folder},modal);return true;
+      case "library-manage": show("libraryForm",{id},modal);return true;
+      case "library-trash": show("library",{trash:true},modal);return true;
+      case "library-archive": show("libraryArchive",{id},modal);return true;
+      case "library-archive-now":
+        if(dirty()&&L.inside(model,model.current,id))show("unsaved",{action:"archive",id},modal);
+        else archiveLibraryItem(id);
+        return true;
+      case "library-recover":
+        L.recover(model,id);refreshLibraryMenu();renderModal(false,true);saveLibraryChange("已恢复资料");return true;
+      case "library-backup": show("libraryBackup",{folder:modal?.data.folder??null},modal);fillCheckpoints();return true;
+      case "export-library": exportLibrary();return true;
+      case "persist-library":
+        navigator.storage.persist().then(value=>toast(value?"浏览器已授予持久存储。":"浏览器未授予持久存储，请保留备份。"),()=>toast("当前浏览器无法申请持久存储。"));
+        return true;
+      case "library-checkpoint":{
+        const active=modal;
+        storage.checkpoint(Number(node.dataset.generation)).then(state=>{
+          if(modal===active&&state)show("libraryRestore",{backup:{kind:"library",state:M.restore(state)},folder:active.data.folder},active);
+        }).catch(error=>toast(error.message));
+        return true;
+      }
+      case "library-restore-now":{
+        const item=L.merge(model,modal.data.backup,modal.data.folder);
+        refreshLibraryMenu();openLibrary(item.kind==="folder"?item.id:item.parent);saveLibraryChange("已恢复资料");return true;
+      }
+    }
+  }catch(error){toast(error.message);return true;}
+  return false;
+};
+"use strict";
+
 async function buildSagerPdf(title,report,excerpt) {
   // Use installed CJK fonts for the page image and preserve the text for PDF readers.
   const canvas=document.createElement("canvas");
@@ -2026,7 +2548,6 @@ const board = $("board");
 const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
 const storage = bridgeToken ? bridgeStorage(bridgeToken) : createSagerStorage();
-const names = { A:"访谈示例", B:"阅读示例", P:"我的画板" };
 const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
 const permissions = { read:"只读", add:"读取和添加卡片", edit:"读取、添加和编辑自己的卡片" };
 const icons = {
@@ -2039,6 +2560,8 @@ const icons = {
   sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  more:'<path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/>',
   settings:'<path d="M4 8h3m4 0h9M4 16h9m4 0h3"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',
   cloud:'<path d="M7 17a4 4 0 0 1-1-7.9 6 6 0 0 1 11.7 2.1A3 3 0 1 1 17 17H7z"/>',
@@ -2107,19 +2630,24 @@ function toast(text) {
 
 function status(text) {
   for (const label of document.querySelectorAll(".storage-label")) label.textContent=text;
+  const warning=/未保存|未开启/.test(text);
+  $("storage-problem").hidden=!warning;
+  $("storage-problem-message").textContent=warning?text:"";
 }
 
 function save() {
-  if (!persisted) return;
+  if (!persisted) return Promise.resolve(false);
   const ticket = ++saveTicket;
   status("保存中");
-  storage.save(model).then(() => {
+  return storage.save(model).then(() => {
     if (ticket===saveTicket) status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
+    return true;
   }).catch(error => {
     if (ticket===saveTicket) {
       persisted=false;status("更改未保存");
-      toast(error.conflict?"画板已有更新。请先导出当前更改，再刷新。":"保存失败。可在设置中导出画板。");
+      toast(error.conflict?"资料库已在别处更新。请先导出当前资料库，再刷新。":"保存失败。可在资料库中导出备份。");
     }
+    return false;
   });
 }
 
@@ -2151,7 +2679,9 @@ function bridgeStorage(token) {
       return response.status===304?null:checked(response);
     },
     adopt(result){generation=result.generation;},
-    async config(board,permission,arrange){return checked(await request("/api/mcp?board="+board+"&permission="+permission+"&arrange="+Number(arrange)));}
+    async config(grant){return checked(await request("/api/mcp?"+new URLSearchParams(grant)));},
+    async checkpoints(){return (await checked(await request("/api/checkpoints"))).items;},
+    async checkpoint(id){return (await checked(await request("/api/checkpoints?generation="+id))).state;}
   };
 }
 
@@ -2381,8 +2911,7 @@ function screen(name) {
   if(view!=="board")$("quick-text").hidden=true;
   for(const id of ["notes","board","editor"]) $(id+"-screen").hidden=id!==view;
   $("bottom-nav").hidden=view==="editor";
-  $("active-book").textContent=names[model.current];
-  $("notebook").value=model.current;
+  refreshLibraryMenu();
   for(const button of document.querySelectorAll("[data-nav]")) {
     if(button.dataset.nav===view) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -2419,7 +2948,9 @@ function setEditor(record={},from=view,message="") {
   noteMode("write");
   edit.original=record.id?draftSnapshot():JSON.stringify(["","",[]]);
   $("editor-status").textContent=message;
-  $("editor-footer").innerHTML=record.id?row(btn("download-note","导出 Markdown"),btn("confirm-delete","删除笔记","plain danger",idAttr(record.id))):"";
+  const main=L.entry(model,model.current);
+  const remove=main?.primary===record.id?"":btn("confirm-delete","删除笔记","plain danger",idAttr(record.id));
+  $("editor-footer").innerHTML=record.id?row(btn("download-note","导出 Markdown"),remove):"";
   renderReferences();
   const input=record.id?$("edit-body"):$("edit-title");
   input.setSelectionRange(0,0);
@@ -2445,6 +2976,11 @@ function renderReferences() {
 function saveEditor() {
   try {
     const record=M.saveNote(current(),{...edit,title:$("edit-title").value,body:$("edit-body").value});
+    const active=L.entry(model,model.current);
+    if(active.kind==="document"&&active.primary===record.id){
+      L.update(model,active.id,{name:record.title});
+      edit.reader ||= {parent:null,scrollTop:0};
+    }
     clearSelection();
     finishEditor(record);
     save();
@@ -2468,20 +3004,31 @@ function finishEditor(savedItem=null,next=null){
   }
 }
 
-function switchBook(value) {
-  if(!model.boards[value]||value===model.current)return;
-  if(dirty()) { $("notebook").value=model.current; show("unsaved",{action:"book",book:value});return; }
-  doSwitch(value);
+function switchBook(value,options={}) {
+  if(!Object.hasOwn(model.boards,value)||!L.visible(model,value))return;
+  if(value===model.current&&!options.open&&!options.editDocument)return;
+  if(dirty()) { $("notebook").value=model.current; show("unsaved",{action:"book",book:value,options});return; }
+  doSwitch(value,options);
 }
-function doSwitch(value) {
-  model.current=value; clearSelection(); boardSeen=false; expandedText=false; granted=null; agent=agentState(); filter="all";
+function doSwitch(value,{open=true,editDocument=false,persist=true}={}) {
+  model.current=value; clearSelection(); boardSeen=false; expandedText=false; focused=null; granted=null; agent=agentState(); filter="all";
+  lastFlowEdit=null;
   $("recent-agent").hidden=true;
   $("search").value="";
-  edit=null; close(); screen("board"); save();
+  edit=null; close(); screen("board");
+  if(open)openPrimary(editDocument);
+  if(persist)save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
+function openPrimary(editDocument=false){
+  const item=L.entry(model,model.current), primary=card(item?.primary);
+  if(!primary)return;
+  if(item.kind==="document"&&editDocument)setEditor(primary,"board");
+  else openCard(primary.id);
+}
+
+const titles={settings:"设置",library:"资料库",libraryForm:"资料设置",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,library:libraryView,libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -2522,8 +3069,9 @@ function back() {
 }
 
 function settingsView() {
-  return '<label class="field">当前画板<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(id===model.current?" selected":"")+'>'+esc(title)+"</option>").join("")+
+  return '<label class="field">当前资料<select id="modal-notebook">'+libraryOptions()+
     "</select></label>"+sub(bridgeToken?"画板保存在本机。":persisted?"画板保存在当前浏览器。":"此浏览器暂时无法保存画板。")+
+    row(btn("library","资料库"),btn("library-backup","备份与恢复"))+
     row(bridgeToken?btn("bridge-config","连接 AI"):btn("agent","AI 连接演示"),btn("activity","操作记录"))+
     row(btn("export-board","导出画板"),btn("type-import","导入卡片 JSON"),btn("gesture-guide","操作说明"));
 }
@@ -2536,20 +3084,30 @@ function boardAddView(){
   return row(btn("quick-text","添加文字","primary"),btn("new","新建笔记"),btn("import","导入文件"))+
     '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","导入类型"));
 }
-function bridgeConfigView({permission="read",arrange=false,value="",error=""}) {
-  return sub("将这份 MCP 配置复制到 Cursor 等本机客户端，即可访问「"+names[model.current]+"」。")+
-    '<label class="field">卡片权限<select id="bridge-permission">'+Object.entries(permissions).map(([id,title])=>'<option value="'+id+'"'+(id===permission?" selected":"")+'>'+esc(title)+"</option>").join("")+
+function bridgeConfigView({scope="board",permission="read",arrange=false,assets=false,manage=false,value="",error=""}) {
+  const item=L.entry(model,model.current), folder=L.entry(model,item?.parent);
+  const ranges={board:"当前资料 · "+item.name,...(folder?{folder:"当前文件夹 · "+folder.name}:{}),library:"整个资料库"};
+  const choices=(options,selected)=>Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+
+    (selected===id?" selected":"")+'>'+esc(label)+'</option>').join("");
+  return sub("复制到本机 MCP 客户端。先选 AI 可以访问的资料和权限。")+
+    '<label class="field">访问范围<select id="bridge-scope">'+choices(ranges,scope)+'</select></label>'+
+    '<label class="field">卡片权限<select id="bridge-permission">'+choices(permissions,permission)+
     '</select></label><label class="check-field"><input type="checkbox" id="bridge-arrange"'+(arrange?' checked':"")+'>允许调整顺序和连线</label>'+
+    '<label class="check-field"><input type="checkbox" id="bridge-assets"'+(assets?' checked':"")+'>允许读取原文件</label>'+
+    (scope!=="board"&&permission!=="read"?'<label class="check-field"><input type="checkbox" id="bridge-manage"'+(manage?' checked':"")+'>允许新建和整理目录</label>':"")+
     '<label class="field">MCP 配置<textarea readonly id="bridge-value">'+esc(value)+'</textarea></label>'+
     '<p class="message" role="status">'+esc(error)+'</p>'+row(btn("copy-config","复制配置"));
 }
-async function configureBridge(permission,arrange=false){
-  const scope=model.current;
+async function configureBridge({permission="read",scope="board",arrange=false,assets=false,manage=false}={}){
+  const request=scope==="library"?{library:1}:scope==="folder"?{folder:L.entry(model,model.current).parent}:{board:model.current};
+  manage=manage&&scope!=="board"&&permission!=="read";
   const parent=modal?.type==="bridgeConfig"?modal.parent:modal;
-  show("bridgeConfig",{permission,arrange},parent);
+  const alreadyOpen=modal?.type==="bridgeConfig", scroll=sheet.scrollTop;
+  show("bridgeConfig",{scope,permission,arrange,assets,manage},parent);
+  if(alreadyOpen)sheet.scrollTop=scroll;
   const active=modal;
   try{
-    const config=await storage.config(scope,permission,arrange);
+    const config=await storage.config({...request,permission,arrange:Number(arrange),assets:Number(assets),manage:Number(manage)});
     if(active===modal){active.data.value=JSON.stringify(config,null,2);$("bridge-value").value=active.data.value;}
   }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
 }
@@ -2670,7 +3228,7 @@ function agentView() {
   if(!granted)return sub("模拟连接当前画板。")+
     '<form id="authorize"><label class="field">客户端<select name="client"><option>Cursor</option><option>ChatGPT</option><option>自建 AI</option></select></label>'+
     '<label class="field">卡片权限<select name="level">'+Object.entries(permissions).map(([id,text])=>'<option value="'+id+'">'+esc(text)+"</option>").join("")+
-    '</select></label><button class="primary" type="submit">连接「'+esc(names[model.current])+'」</button></form>';
+    '</select></label><button class="primary" type="submit">连接「'+esc(L.entry(model,model.current).name)+'」</button></form>';
   const hits=agent.hits.map(hit=>reference(hit.card,"agent-open")).join("");
   const outcome=agent.command?'<pre class="codebox">'+esc(agent.command+"\n"+agent.output)+"</pre>":"";
   const target=agent.target&&card(agent.target.id);
@@ -2742,12 +3300,16 @@ function downloadAsset(item) {
 async function downloadBoard() {
   const board=structuredClone(current());
   try {
-    for(const file of Object.values(board.assets)){
-      if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
-      delete file.blob;
-    }
+    await portableAssets(board);
     download(new Blob([JSON.stringify(C.canvasSnapshot(board))],{type:"application/json"}),"sagernote.canvas.json");
   }catch{toast("画板暂时无法导出，请重试。");}
+}
+
+async function portableAssets(board){
+  for(const file of Object.values(board.assets)){
+    if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
+    delete file.blob;
+  }
 }
 
 function placed(item) {
@@ -2776,6 +3338,7 @@ function summarizeSelection() {
 }
 
 function act(name,node) {
+  if(libraryAction(name,node))return;
   const id=node.dataset.id;
   switch(name) {
     case "notes":
@@ -2785,7 +3348,7 @@ function act(name,node) {
       else screen(name);
       break;
     case "settings": show("settings");break;
-    case "bridge-config": configureBridge("read");break;
+    case "bridge-config": configureBridge();break;
     case "copy-config":{
       const value=$("bridge-value");
       if(value?.value){
@@ -2910,13 +3473,15 @@ function act(name,node) {
       else finishEditor();
       break;
     case "leave-now":
-      if(modal.data.action==="book")doSwitch(modal.data.book);
+      if(modal.data.action==="book")doSwitch(modal.data.book,modal.data.options);
+      else if(modal.data.action==="archive")archiveLibraryItem(modal.data.id);
       else if(modal.data.action==="navigate")finishEditor(null,modal.data.next);
       else finishEditor();
       break;
     case "save-note": saveEditor();break;
     case "confirm-delete": show("delete",{id});break;
     case "delete-now": {
+      if(L.entry(model,model.current).primary===id)break;
       const from=edit?.from||"board";
       M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除，可在「操作记录」恢复");break;
     }
@@ -3011,8 +3576,9 @@ $("search").addEventListener("input",renderList);
 $("notebook").addEventListener("change",event=>switchBook(event.target.value));
 sheet.addEventListener("change",event=>{
   if(event.target.id==="modal-notebook")switchBook(event.target.value);
-  if(event.target.id==="bridge-permission"||event.target.id==="bridge-arrange"){
-    configureBridge($("bridge-permission").value,$("bridge-arrange").checked);
+  if(["bridge-permission","bridge-scope","bridge-arrange","bridge-assets","bridge-manage"].includes(event.target.id)){
+    configureBridge({permission:$("bridge-permission").value,scope:$("bridge-scope").value,arrange:$("bridge-arrange").checked,
+      assets:$("bridge-assets").checked,manage:$("bridge-manage")?.checked});
   }
 });
 sheet.addEventListener("cancel",event=>{event.preventDefault();back();});
@@ -3034,6 +3600,10 @@ sheet.addEventListener("error",event=>{
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
+  if(event.target.id==="library-search"&&modal?.type==="library"){
+    modal.data.query=event.target.value;
+    $("library-items").innerHTML=libraryItems(modal.data);
+  }
   if(event.target.id==="outline-search"&&modal?.type==="outline"){
     modal.data.query=event.target.value;
     $("outline-items").innerHTML=outlineItems(modal.data);
@@ -3068,7 +3638,9 @@ sheet.addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.target;
   const values=new FormData(form);
-  if(form.id==="type-form"||form.id==="insight-form"){
+  if(form.id==="library-form"||form.id==="library-restore-form"){
+    await submitLibrary(form,values);
+  }else if(form.id==="type-form"||form.id==="insight-form"){
     const active=modal, scope=current();
     try{
       const raw=await importJSON(values);
@@ -3156,18 +3728,23 @@ document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.datase
 
 (async()=>{
   try {
-    const value=await Promise.race([storage.load(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timeout")),1300))]);
-    model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");if(!value)save();
-  }catch{status("本次会话");}
+    const value=await storage.load();
+    model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
+    if(!value||storage.recovered?.()){
+      if(value)toast("已打开最近可读取的恢复点。");
+      save();
+    }
+  }catch(error){status("本地资料库未开启");toast(error.code==="SAGER_VERSION"?error.message:"无法打开本地资料库。可在备份与恢复中查看备份。");}
   $("startup").hidden=true;
   $("app").hidden=false;
   screen("board");
+  openPrimary();
   if(bridgeToken)window.setInterval(updateFromBridge,1600);
 })();
 
 let checkingBridge=false;
 function canRefresh() {
-  return persisted&&!storage.busy()&&!sheet.open&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
+  return persisted&&!storage.busy()&&(!sheet.open||modal?.type==="library")&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
 }
 async function updateFromBridge() {
   if(checkingBridge||!canRefresh())return;
@@ -3178,11 +3755,18 @@ async function updateFromBridge() {
     if(!latest||!canRefresh()||ticket!==saveTicket)return;
     const prior=new Map(current().cards.map(item=>[item.id,item.rev]));
     const flowVersion=current().flow.rev;
-    latest.state.current=model.current;
+    const priorId=model.current, libraryRev=model.library.rev;
+    if(L.visible(latest.state,priorId))latest.state.current=priorId;
     model=M.restore(latest.state);
     storage.adopt(latest);
+    if(priorId!==model.current){clearSelection();boardSeen=false;expandedText=false;focused=null;screen("board");}
     for(const id of selected)if(!card(id))selected.delete(id);
     refreshBehind();
+    refreshLibraryMenu();
+    if(modal?.type==="library"&&libraryRev!==model.library.rev){
+      if(modal.data.folder&&!L.visible(model,modal.data.folder)){modal.data.folder=null;renderModal(false,true);}
+      else $("library-items").innerHTML=libraryItems(modal.data);
+    }
     const incoming=current().cards.findLast(item=>item.owner&&prior.get(item.id)!==item.rev);
     if(incoming||current().flow.rev!==flowVersion){
       const button=$("recent-agent");
