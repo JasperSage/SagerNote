@@ -152,7 +152,8 @@ async function rawTouch(context,p,engine) {
           const el=document.querySelector("#board");
           const pointer=(name,[x,y,id=1])=>{
             const hit=name==="pointerdown"?document.elementFromPoint(x,y):el;
-            hit?.dispatchEvent(new PointerEvent(name,{bubbles:true,pointerType:"touch",pointerId:id,button:0,clientX:x,clientY:y,isPrimary:id===1}));
+            // Keep synthetic touches separate from WebKit's real mouse pointer.
+            hit?.dispatchEvent(new PointerEvent(name,{bubbles:true,pointerType:"touch",pointerId:id+407,button:0,clientX:x,clientY:y,isPrimary:id===1}));
           };
           if(type==="touchStart") for(const item of points) {if(!before.some(old=>old[2]===item[2])) pointer("pointerdown",item);}
           else if(type==="touchMove") for(const item of points) pointer("pointermove",item);
@@ -172,22 +173,37 @@ async function boardFlow(p,context,engine,tag) {
   const tile=id=>board.locator('.flow-card[data-id="'+id+'"]');
   const edge=(from,to)=>board.locator('.flow-edge[data-from="'+from+'"][data-to="'+to+'"]');
   const touch=await rawTouch(context,p,engine);
-  async function drag(from,to){
+  const selected=()=>board.locator(".card[aria-pressed=true]").evaluateAll(nodes=>nodes.map(node=>node.dataset.id));
+  async function pointOf(target){
+    const rect=await target.boundingBox();
+    return [rect.x+rect.width/2,rect.y+rect.height/2,1];
+  }
+  async function drag(from,to,hold=false){
     const first=await from.boundingBox(), end=await to.boundingBox();
     const x=first.x+first.width/2,y=first.y+first.height/2;
     const tx=end.x+end.width/2, ty=end.y+Math.min(10,end.height/4);
     await touch.send("touchStart",[[x,y,1]]);
+    if(hold)await p.waitForFunction(()=>document.querySelector("#board").dataset.gesture==="hold");
     for(const fraction of [.25,.5,.75,1])await touch.send("touchMove",[[x+(tx-x)*fraction,y+(ty-y)*fraction,1]]);
+    if(hold){
+      assert.equal(await board.getAttribute("data-gesture"),"order");
+      assert.equal(await p.locator("#drop-line").isVisible(),true);
+      assert.ok(await board.locator(".is-dragging").evaluate(el=>el.style.getPropertyValue("--drag-y")));
+    }else{
+      assert.equal(await board.getAttribute("data-gesture"),"link");
+      await to.and(board.locator(".is-link-target")).waitFor({state:"visible"});
+      assert.match(await p.locator("#ink-path").getAttribute("d"),/C/);
+      await capture(p,tag+"-link-drag");
+    }
     await touch.send("touchEnd",[]);
   }
   try{
-    assert.equal(await board.evaluate(el=>getComputedStyle(el).touchAction),"pan-y");
     assert.equal(await board.evaluate(el=>{el.scrollLeft=500;return el.scrollLeft;}),0);
     assert.equal(await edge("e_12","n_10").count(),1);
     assert.ok(await board.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await capture(p,tag+"-board");
 
-    await button(p,"圈选","#board-screen").tap();
+    assert.equal(await board.getAttribute("data-mode"),"idle");
     const bounds=await board.boundingBox();
     const top=(await tile("e_12").boundingBox()).y-3;
     const bottom=(await tile("e_13").boundingBox());
@@ -195,8 +211,10 @@ async function boardFlow(p,context,engine,tag) {
     const points=[[left,top],[right,top],[right,y2],[left,y2],[left,top]];
     await touch.send("touchStart",[[...points[0],1]]);
     for(const xy of points.slice(1))await touch.send("touchMove",[[...xy,1]]);
+    assert.equal(await board.getAttribute("data-gesture"),"lasso");
     await touch.send("touchEnd",[]);
-    assert.deepEqual(await board.locator(".card[aria-pressed=true]").evaluateAll(nodes=>nodes.map(node=>node.dataset.id)),["e_12","e_13"]);
+    assert.deepEqual(await selected(),["e_12","e_13"]);
+    await capture(p,tag+"-lasso");
     await button(p,"生成摘要","#board-screen").tap();
     await board.locator('.card[data-kind="summary"]').waitFor();
     assert.equal(await p.locator("#editor-screen").isHidden(),true);
@@ -229,29 +247,75 @@ async function boardFlow(p,context,engine,tag) {
     await close(p);
 
     await board.evaluate(el=>{el.scrollTop=0;});
-    await drag(tile("l_11").locator("[data-handle]"),tile("n_11"));
+    const unchanged=await order();
+    const [sx,sy]=await pointOf(tile("e_13").locator(".card"));
+    await touch.send("touchStart",[[sx,sy,1]]);
+    await touch.send("touchMove",[[sx,sy-25,1]]);
+    await p.waitForTimeout(520);
+    assert.equal(await board.getAttribute("data-gesture"),"scroll");
+    assert.equal(await board.locator(".is-held").count(),0);
+    await touch.send("touchMove",[[sx,sy-95,1]]);
+    await touch.send("touchEnd",[]);
+    assert.ok(await board.evaluate(el=>el.scrollTop>0));
+    assert.deepEqual(await order(),unchanged);
+    assert.deepEqual(await selected(),[]);
+
+    await board.evaluate(el=>{el.scrollTop=0;});
+    const holdPoint=await pointOf(tile("l_11").locator(".card"));
+    await touch.send("touchStart",[holdPoint]);
+    await touch.send("touchStart",[holdPoint,[holdPoint[0]+18,holdPoint[1]+22,2]]);
+    await p.waitForTimeout(520);
+    assert.equal(await board.locator(".is-held").count(),0);
+    await touch.send("touchEnd",[]);
+    assert.ok(await shown(p).isHidden());
+
+    await p.emulateMedia({reducedMotion:"no-preference"});
+    await touch.send("touchStart",[holdPoint]);
+    await p.waitForTimeout(310);
+    assert.equal(await board.locator(".is-held").count(),0);
+    await p.waitForFunction(()=>document.querySelector("#board").dataset.gesture==="hold");
+    assert.equal(await tile("l_11").locator(".drag-hint").isVisible(),true);
+    assert.equal(await tile("l_11").evaluate(el=>getComputedStyle(el).animationName),"card-lift");
+    await capture(p,tag+"-hold");
+    await touch.send("touchEnd",[]);
+    await p.emulateMedia({reducedMotion:"reduce"});
+    assert.ok(await shown(p).isHidden());
+    assert.equal(await board.locator(".is-held").count(),0);
+    assert.deepEqual(await order(),unchanged);
+
+    await drag(tile("l_11").locator(".card"),tile("n_11"),true);
     assert.ok((await order()).indexOf("l_11")<(await order()).indexOf("n_11"));
 
-    await button(p,"连线","#board-screen").tap();
-    assert.equal(await board.getAttribute("data-mode"),"link");
-    await drag(tile("l_11").locator("[data-handle]"),tile("n_11"));
+    await drag(tile("l_11").locator("[data-link-port]"),tile("n_11"));
     assert.equal(await edge("l_11","n_11").count(),1);
-    await p.waitForTimeout(180);
-    await tile("n_11").locator(".card").tap();
+    await tile("n_11").locator("[data-link-port]").tap();
+    assert.equal(await board.getAttribute("data-mode"),"link");
     await tile("l_11").locator(".card").tap();
     assert.match(await p.locator("#toast").innerText(),/形成循环/);
     assert.equal(await edge("n_11","l_11").count(),0);
     await button(p,"连线","#board-screen").tap();
 
-    await tile("l_11").locator(".card").tap();
-    await button(p,"关联卡片","#sheet").tap();
-    await button(p,"更换","#sheet").tap();
+    await tile("n_11").locator(".edge-junction").tap();
+    assert.equal(await p.locator("#sheet-title").innerText(),"连线详情");
+    await capture(p,tag+"-edge");
+    await button(p,"更换终点","#sheet").tap();
     await tile("e_13").locator(".card").tap();
     assert.equal(await edge("l_11","e_13").count(),1);
     assert.equal(await edge("l_11","n_11").count(),0);
     await button(p,"连线","#board-screen").tap();
 
-    await tile("n_11").locator("[data-handle]").tap();
+    await tile("n_10").locator(".edge-junction").tap();
+    assert.equal(await p.locator("#sheet-title").innerText(),"前置连线");
+    await shown(p).getByRole("button",{name:"表单提交访谈",exact:true}).tap();
+    await button(p,"移除连线","#sheet").tap();
+    assert.equal(await edge("e_12","n_10").count(),0);
+    await close(p);
+    await button(p,"排序","#board-screen").tap();
+    await button(p,"撤销上次调整","#sheet").tap();
+    assert.equal(await edge("e_12","n_10").count(),1);
+
+    await tile("n_11").locator(".card").tap();
+    await button(p,"卡片操作","#sheet").tap();
     await button(p,"下移","#sheet").tap();
     assert.ok((await order()).indexOf("n_11")>(await order()).indexOf("e_13"));
     await button(p,"排序","#board-screen").tap();
@@ -265,7 +329,7 @@ async function boardFlow(p,context,engine,tag) {
     assert.deepEqual(await order(),ordered);
     assert.equal(await edge("l_11","e_13").count(),1);
     await nav(p,"列表");
-    say("纵向画板：大纲定位、拖动排序、拖动连线、更换终点、循环检查、自动排序、刷新恢复");
+    say("画板手势：直接圈选、直划滚动、长按反馈与拖动、连线图标与改线、撤销和刷新恢复");
   } finally{await touch.close();}
 }
 

@@ -4,7 +4,7 @@
 
 ## 直接试
 
-下载 [单文件 Web](prototype/iphone/index.html)，用浏览器打开。先从「大纲」定位卡片，再点「连线」或拖动手柄调整顺序。 [手机打开方式](prototype/iphone/README.md)
+下载 [单文件 Web](prototype/iphone/index.html)，用浏览器打开。在画板上直接画圈选卡片，按住卡片半秒再拖动排序。卡片右边的图标可以发起连线。 [手机打开方式](prototype/iphone/README.md)
 
 在「添加」里导入一份 JSON 可以复用自定义字段。 [现场记录卡示例](examples/site-visit-card.json)
 

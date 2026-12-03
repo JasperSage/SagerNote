@@ -1,15 +1,28 @@
 "use strict";
 
+const SAGER_HOLD_MS=500;
+const SAGER_TAP_SLOP=8;
+
 function createSagerGestures(board,stage,ink,guide,actions){
-  let drag=null, suppress=0, scrollFrame=0;
+  let drag=null, suppress=0, scrollFrame=0, coastFrame=0;
   const tiles=()=>[...stage.querySelectorAll(".flow-card")];
-  const local=(x,y)=>{
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function local(x,y){
     const bounds=stage.getBoundingClientRect();
     return [x-bounds.left,y-bounds.top];
-  };
+  }
 
   function draw(points,close=false){
     ink.setAttribute("d",points.length>1?points.map(([x,y],i)=>(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join(" ")+(close?" Z":""):"");
+  }
+
+  function enclosesArea(points){
+    let area=0;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      area+=points[j][0]*points[i][1]-points[i][0]*points[j][1];
+    }
+    return points.length>=4&&Math.abs(area)>=1000;
   }
 
   function inside(points,x,y){
@@ -21,22 +34,42 @@ function createSagerGestures(board,stage,ink,guide,actions){
     return found;
   }
 
+  function capturePointer(id){
+    try{board.setPointerCapture(id);}catch{}
+  }
+
   function start(event){
     if(event.button!==0)return;
-    if(!drag)suppress=0;
+    cancelAnimationFrame(coastFrame);
     if(drag){
-      if(drag.kind==="lasso")clear();
+      if(event.pointerId!==drag.id){
+        clear();
+        suppress=performance.now()+300;
+      }
       return;
     }
-    const handle=event.target.closest("[data-handle]");
-    const mode=actions.mode();
-    if(!handle&&mode!=="lasso")return;
-    if(!handle&&event.target.closest("[data-act]"))return;
+    if(!event.isPrimary)return;
+    suppress=0;
+    const port=event.target.closest("[data-link-port]");
+    if(!port&&event.target.closest("[data-act]"))return;
+    draw([]);
+    const card=port||event.target.closest(".card"), mode=actions.mode();
     drag={
-      id:event.pointerId, kind:handle?(mode==="link"?"link":"order"):"lasso",
-      tile:handle?.closest(".flow-card"), x:event.clientX, y:event.clientY
+      id:event.pointerId, kind:port?"link":"press", mode, tile:card?.closest(".flow-card"),
+      x:event.clientX, y:event.clientY, lastY:event.clientY, lastTime:performance.now(), velocity:0, scrollTop:board.scrollTop,
+      points:[local(event.clientX,event.clientY)]
     };
-    if(!handle)drag.points=[local(drag.x,drag.y)];
+    if(!port&&drag.tile&&mode!=="lasso"&&mode!=="link"){
+      const press=drag;
+      press.holdTimer=setTimeout(()=>{
+        if(drag!==press||drag.kind!=="press")return;
+        drag.kind="order";
+        board.dataset.gesture="hold";
+        drag.tile.classList.add("is-held");
+        actions.lift(drag.tile.dataset.id);
+        capturePointer(drag.id);
+      },SAGER_HOLD_MS);
+    }
   }
 
   function drawDrag(x,y){
@@ -47,12 +80,21 @@ function createSagerGestures(board,stage,ink,guide,actions){
       return;
     }
     if(drag.kind==="link"){
-      const box=drag.tile.getBoundingClientRect();
-      const [sx,sy]=local(box.right-24,box.top+box.height/2);
+      const box=drag.tile.querySelector("[data-link-port]").getBoundingClientRect();
+      const [sx,sy]=local(box.left+box.width/2,box.top+box.height/2);
       const [ex,ey]=local(x,y);
-      ink.setAttribute("d","M"+sx+" "+sy+" C"+sx+" "+((sy+ey)/2)+" "+ex+" "+((sy+ey)/2)+" "+ex+" "+ey);
+      const middle=(sy+ey)/2;
+      ink.setAttribute("d","M"+sx+" "+sy+" C"+sx+" "+middle+" "+ex+" "+middle+" "+ex+" "+ey);
+      const hit=document.elementFromPoint(x,y)?.closest(".flow-card");
+      const target=hit!==drag.tile&&stage.contains(hit)?hit:null;
+      if(target!==drag.target){
+        drag.target?.classList.remove("is-link-target");
+        drag.target=target;
+        drag.target?.classList.add("is-link-target");
+      }
       return;
     }
+    drag.tile.style.setProperty("--drag-y",(y-drag.y+board.scrollTop-drag.scrollTop)+"px");
     const others=tiles().filter(tile=>tile!==drag.tile);
     const next=others.find(tile=>{
       const rect=tile.getBoundingClientRect();
@@ -61,13 +103,36 @@ function createSagerGestures(board,stage,ink,guide,actions){
     drag.before=next?.dataset.id||null;
     const box=next?.getBoundingClientRect()||others.at(-1)?.getBoundingClientRect();
     if(box){
-      guide.style.top=local(x,next?box.top-6:box.bottom+6)[1]+"px";
+      guide.style.top=local(x,next?box.top-5:box.bottom+5)[1]+"px";
       guide.hidden=false;
     }
   }
 
+  function scrollWithFinger(y){
+    const now=performance.now(), elapsed=now-drag.lastTime, delta=drag.lastY-y;
+    board.scrollTop+=delta;
+    const speed=Math.max(-2.6,Math.min(2.6,delta/Math.max(8,elapsed)));
+    drag.velocity=elapsed>95?0:drag.velocity*.3+speed*.7;
+    drag.lastY=y;
+    drag.lastTime=now;
+  }
+
+  function coast(speed){
+    if(reducedMotion.matches||Math.abs(speed)<.08)return;
+    let previous=performance.now(), offset=board.scrollTop;
+    function frame(now){
+      const elapsed=Math.min(now-previous,32);
+      previous=now;
+      offset+=speed*elapsed;
+      board.scrollTop=offset;
+      speed*=Math.exp(-elapsed/140);
+      if(Math.abs(speed)>.06&&Math.abs(board.scrollTop-offset)<2)coastFrame=requestAnimationFrame(frame);
+    }
+    coastFrame=requestAnimationFrame(frame);
+  }
+
   function scrollNearEdge(){
-    if(!drag?.active||drag.kind==="lasso")return;
+    if(!drag?.active||!["link","order"].includes(drag.kind))return;
     const rect=board.getBoundingClientRect(), margin=36;
     const delta=drag.lastY<rect.top+margin?-8:drag.lastY>rect.bottom-margin?8:0;
     if(delta){
@@ -80,22 +145,38 @@ function createSagerGestures(board,stage,ink,guide,actions){
   function move(event){
     if(!drag||event.pointerId!==drag.id)return;
     if(!drag.active){
-      if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
+      const dx=Math.abs(event.clientX-drag.x), dy=Math.abs(event.clientY-drag.y);
+      if(Math.hypot(dx,dy)<SAGER_TAP_SLOP)return;
+      clearTimeout(drag.holdTimer);
+      if(drag.kind==="press"){
+        // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
+        if(drag.mode!=="lasso"&&dx<13&&dy<19)return;
+        drag.kind=drag.mode==="link"||(drag.mode!=="lasso"&&dx<dy*.66)?"scroll":"lasso";
+      }
       drag.active=true;
       board.dataset.gesture=drag.kind;
-      drag.tile?.classList.add("is-dragging");
-      try{board.setPointerCapture(event.pointerId);}catch{}
-      scrollFrame=requestAnimationFrame(scrollNearEdge);
+      if(drag.kind==="order")drag.tile.classList.add("is-dragging");
+      capturePointer(drag.id);
+      if(drag.kind==="order"||drag.kind==="link")scrollFrame=requestAnimationFrame(scrollNearEdge);
     }
-    drag.lastX=event.clientX;drag.lastY=event.clientY;
-    drawDrag(drag.lastX,drag.lastY);
+    if(drag.kind==="scroll")scrollWithFinger(event.clientY);
+    else{
+      drag.lastX=event.clientX;drag.lastY=event.clientY;
+      drawDrag(drag.lastX,drag.lastY);
+    }
   }
 
   function clear(){
     cancelAnimationFrame(scrollFrame);
-    if(drag&&board.hasPointerCapture?.(drag.id))board.releasePointerCapture(drag.id);
-    drag?.tile?.classList.remove("is-dragging");
+    cancelAnimationFrame(coastFrame);
+    clearTimeout(drag?.holdTimer);
+    const previous=drag;
     drag=null;
+    if(previous&&board.hasPointerCapture?.(previous.id))board.releasePointerCapture(previous.id);
+    previous?.tile?.classList.remove("is-held","is-dragging");
+    previous?.tile?.style.removeProperty("--drag-y");
+    previous?.target?.classList.remove("is-link-target");
+    if(previous?.kind==="order")actions.lift(null);
     guide.hidden=true;
     delete board.dataset.gesture;
     draw([]);
@@ -105,19 +186,23 @@ function createSagerGestures(board,stage,ink,guide,actions){
     if(!drag||event.pointerId!==drag.id)return;
     const action=drag;
     clear();
+    if(action.active||action.kind==="order"||Math.hypot(event.clientX-action.x,event.clientY-action.y)>=SAGER_TAP_SLOP){
+      suppress=performance.now()+250;
+    }
     if(!action.active||cancelled)return;
-    suppress=performance.now()+170;
-    if(action.kind==="link"){
+    if(action.kind==="scroll"){
+      if(performance.now()-action.lastTime<90)coast(action.velocity);
+    }else if(action.kind==="link"){
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".flow-card");
-      if(target&&stage.contains(target))actions.link(action.tile.dataset.id,target.dataset.id);
+      if(target&&target!==action.tile&&stage.contains(target))actions.link(action.tile.dataset.id,target.dataset.id);
     }else if(action.kind==="order")actions.reorder(action.tile.dataset.id,action.before);
-    else if(action.points.length>3){
-      draw(action.points,true);
-      const ids=tiles().filter(tile=>{
+    else if(enclosesArea(action.points)){
+      const picked=tiles().filter(tile=>{
         const bounds=tile.getBoundingClientRect();
         return inside(action.points,...local(bounds.left+bounds.width/2,bounds.top+bounds.height/2));
       }).map(tile=>tile.dataset.id);
-      actions.select(ids);
+      if(picked.length)draw(action.points,true);
+      actions.select(picked,action.mode==="lasso");
     }
   }
 
@@ -125,6 +210,11 @@ function createSagerGestures(board,stage,ink,guide,actions){
   board.addEventListener("pointermove",move);
   board.addEventListener("pointerup",event=>stop(event));
   board.addEventListener("pointercancel",event=>stop(event,true));
+  board.addEventListener("lostpointercapture",event=>{if(event.target===board)stop(event,true);});
+  board.addEventListener("pointerleave",event=>{
+    if(drag&&!drag.active&&drag.kind!=="order"&&event.pointerType==="mouse")stop(event,true);
+  });
+  board.addEventListener("wheel",()=>cancelAnimationFrame(coastFrame),{passive:true});
   board.addEventListener("contextmenu",event=>{if(event.target.closest(".flow-card"))event.preventDefault();});
   return {clear,busy:()=>!!drag,ignoreClick:()=>performance.now()<suppress};
 }

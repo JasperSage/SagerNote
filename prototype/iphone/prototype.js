@@ -20,7 +20,6 @@ const icons = {
   board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zm7 5h3v3h-3z"/>',
   outline:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
-  handle:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
   settings:'<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="#f9f8f2"/><circle cx="15" cy="16" r="2" fill="#f9f8f2"/>',
@@ -62,6 +61,7 @@ let selected = new Set();
 let focused = null;
 let connection = null;
 let lastFlowEdit = null;
+let linkedFlash = null;
 let edit = null;
 let modal = null;
 let trigger = null;
@@ -189,8 +189,11 @@ function renderBoard() {
       (item.later?'<span class="later-label">稍后看</span>':"")+(count?'<span class="card-dependency">'+count+" 张前置卡片</span>":"")+
       '</span><strong>'+esc(item.title)+'</strong>'+preview+'</span>'+image+
       '<span class="card-check" aria-hidden="true">'+svg("check")+'</span></button>'+
-      '<button type="button" class="flow-handle" data-handle data-act="card-actions"'+idAttr(id)+
-      ' aria-label="'+esc(item.title+"的操作")+'">'+svg("handle")+'</button></article>';
+      '<button type="button" class="flow-port" data-link-port data-act="connect-from"'+idAttr(id)+
+      ' aria-label="'+esc("从「"+item.title+"」连线")+'">'+svg("connect")+'</button>'+
+      (count?'<button type="button" class="edge-junction" data-act="incoming-links"'+idAttr(id)+
+        ' aria-label="'+esc("查看「"+item.title+"」的前置连线")+'"><span>'+svg("connect")+'</span></button>':"")+
+      '<span class="drag-hint" aria-hidden="true">可拖动</span></article>';
   }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>添加文字或导入文件。</p></div>';
   selectionUI();
 }
@@ -204,7 +207,9 @@ function drawLinks() {
     const y=first.offsetTop+(first.offsetHeight/2), end=next.offsetTop+(next.offsetHeight/2);
     const x=next.offsetLeft-1, lane=7+(i%4)*4;
     const active=focused===from||focused===to?" active":"";
-    return '<path class="flow-edge'+active+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'" d="M'+x+' '+y+'H'+lane+'V'+end+'H'+x+
+    const flash=linkedFlash?.board===model.current&&linkedFlash.from===from&&linkedFlash.to===to&&
+      performance.now()<linkedFlash.until?" just-linked":"";
+    return '<path class="flow-edge'+active+flash+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'" d="M'+x+' '+y+'H'+lane+'V'+end+'H'+x+
       'm-5 -3 5 3 -5 3"/>';
   });
   $("flow-lines").innerHTML=paths.join("");
@@ -218,17 +223,13 @@ function selectionUI() {
     const tile=item.closest(".flow-card"), id=item.dataset.id;
     tile.classList.toggle("is-focused",focused===id);
     tile.classList.toggle("link-start",mode==="link"&&(connection?.from===id||connection?.to===id));
-    const handle=tile.querySelector("[data-handle]");
-    handle.disabled=selecting;
-    handle.innerHTML=svg(mode==="link"?"connect":"handle");
-    const name=item.querySelector("strong")?.textContent||"卡片";
-    handle.setAttribute("aria-label",mode==="link"?"从「"+name+"」连线":name+"的操作");
+    tile.querySelector("[data-link-port]").setAttribute("aria-pressed",mode==="link"&&connection?.from===id);
   }
   for (const name of ["lasso","multi","link-mode"]) {
     document.querySelector('.board-bar [data-act="'+name+'"]').setAttribute("aria-pressed",mode===(name==="link-mode"?"link":name));
   }
   const message=mode==="link"?(connection?.to?"为「"+card(connection.to)?.title+"」选择前置卡片。":connection?
-    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"依次点两张卡片，或拖动连线手柄。"):
+    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"点两张卡片，或从连线图标拖到另一张卡片。"):
     selected.size?"已选 "+selected.size+" 张卡片":mode==="lasso"?"在卡片外画一圈。":mode==="multi"?"点选卡片。":"";
   $("selection").textContent=message;
   $("selection").hidden=!message;
@@ -239,7 +240,11 @@ function selectionUI() {
 
 const gestures=createSagerGestures(board,stage,$("ink-path"),$("drop-line"),{
   mode:()=>mode,
-  select(ids){selected=new Set(ids);selectionUI();if(!ids.length)toast("未选中卡片，请画大一点。");},
+  select(ids,explicit){
+    if(ids.length){selected=new Set(ids);mode="multi";selectionUI();}
+    else if(explicit)toast("未选中卡片，请画大一点。");
+  },
+  lift(id){$("gesture-feedback").textContent=id?"已选中「"+card(id)?.title+"」。拖动卡片调整顺序。":"";},
   link(from,to){commitLink(from,to);},
   reorder(id,before){changeFlow(flow=>F.reorder(flow,id,before),"已调整顺序");}
 });
@@ -283,6 +288,7 @@ function commitLink(from,to){
   if(changeFlow(flow=>F.connect(flow,from,to,connection?.replace),"已保存连线")){
     connection=null;
     focused=to;
+    linkedFlash={board:model.current,from,to,until:performance.now()+500};
     selectionUI();
   }
 }
@@ -292,6 +298,13 @@ function beginLink(id,replace,incoming=false){
   close();screen("board");clearSelection();
   mode="link";connection=incoming?{to:id,replace}:{from:id,replace};
   focusBoard(id);
+}
+
+function showIncomingLinks(id){
+  if(!card(id))return;
+  const links=current().flow.links.filter(edge=>edge.to===id);
+  if(links.length===1)show("edge",links[0]);
+  else if(links.length)show("incomingLinks",{id});
 }
 
 function shiftCard(id,direction){
@@ -403,8 +416,8 @@ function doSwitch(value) {
   edit=null; close(); screen("board"); save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",sortMenu:"排序"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,sortMenu:sortMenuView};
+const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -512,9 +525,9 @@ function customPreview(item, compact){
 }
 function guideView(){
   return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
-    '<div><dt>调整顺序</dt><dd>拖动卡片右侧的手柄，或点手柄后选择「上移」或「下移」。</dd></div>'+
-    '<div><dt>连接卡片</dt><dd>点「连线」后依次选两张卡片，或拖动手柄连到另一张卡片。</dd></div>'+
-    '<div><dt>生成摘要</dt><dd>圈选或多选卡片后，点「生成摘要」。</dd></div></dl>';
+    '<div><dt>直接圈选</dt><dd>在画板上横向或斜向起笔，绕住要选的卡片。也可以点「圈选」。</dd></div>'+
+    '<div><dt>调整顺序</dt><dd>按住卡片半秒，等卡片抬起后上下拖动。</dd></div>'+
+    '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
 }
 function outlineItems({query="",related=false}){
   const flow=current().flow, index=new Map(current().cards.map(item=>[item.id,item]));
@@ -556,13 +569,32 @@ function relationsView({id}){
     }).join(""):"").join("");
   return '<h3>'+esc(item.title)+"</h3>"+(entries||sub("暂无关联卡片。"))+row(btn("add-link","添加连线","primary",idAttr(id)));
 }
+function incomingLinksView({id}){
+  const target=card(id);
+  if(!target)return sub("卡片已删除。");
+  const edges=current().flow.links.filter(edge=>edge.to===id);
+  return '<h3>'+esc(target.title)+'</h3><div class="outline-list">'+edges.map(edge=>{
+    const source=card(edge.from);
+    return '<button type="button" class="ref-preview" data-act="edge-details" data-from="'+esc(edge.from)+'" data-to="'+esc(id)+'">'+
+      svg("connect")+'<span>'+esc(source.title)+'</span>'+svg("right")+'</button>';
+  }).join("")+'</div>'+(edges.length?"":sub("暂无前置连线。"));
+}
+function edgeView({from,to}){
+  if(!current().flow.links.some(edge=>edge.from===from&&edge.to===to))return sub("连线已移除。");
+  const attrs=' data-from="'+esc(from)+'" data-to="'+esc(to)+'"';
+  return '<h3 class="sheet-subheading">起点</h3>'+reference(card(from),"locate-card")+
+    '<h3 class="sheet-subheading">终点</h3>'+reference(card(to),"locate-card")+row(
+      btn("replace-link","更换起点","secondary",attrs+' data-incoming="true"'),
+      btn("replace-link","更换终点","secondary",attrs),
+      btn("remove-link","移除连线","plain danger",attrs));
+}
 function canUndoFlow(){
   return lastFlowEdit?.board===model.current&&lastFlowEdit.revision===current().flow.rev;
 }
 function sortMenuView(){
   return sub("按连线排序，前置卡片排在后续卡片之前。")+
     row(btn("auto-sort","自动排序","primary"),canUndoFlow()?btn("undo-flow","撤销上次调整"):"")+
-    sub("也可以拖动卡片右侧的手柄来调整顺序。");
+    sub("也可以按住卡片半秒，再拖动调整顺序。");
 }
 function cardActionsView({id}){
   const item=card(id);
@@ -570,7 +602,7 @@ function cardActionsView({id}){
   const order=current().flow.order, index=order.indexOf(id);
   return '<h3>'+esc(item.title)+'</h3>'+
     row(index>0?btn("move-up","上移","secondary",idAttr(id)):"",index<order.length-1?btn("move-down","下移","secondary",idAttr(id)):"")+
-    row(btn("relations","关联卡片","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
+    row(btn("locate-card","在画板中查看","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
 }
 function importView({kind="file"}) {
   const tabs=row(btn("import-kind","文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
@@ -609,7 +641,7 @@ function previewView({id}) {
   return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
-    sources+row(controls,btn("relations","关联卡片","secondary",idAttr(id)),btn("locate-card","在画板中查看","secondary",idAttr(id)));
+    sources+row(controls,btn("relations","关联卡片","secondary",idAttr(id)),btn("card-actions","卡片操作","secondary",idAttr(id)));
 }
 function activityView() {
   const entries=current().activity;
@@ -793,9 +825,16 @@ function act(name,node) {
       else {mode=name;connection=null;gestures.clear();}
       selectionUI();break;
     case "card-actions":
-      if(mode==="link")chooseConnection(id);
-      else show("cardActions",{id});
+      if(card(id))show("cardActions",{id},modal);
       break;
+    case "connect-from":
+      if(mode==="link"&&connection){
+        if(connection.from===id||connection.to===id){clearSelection();selectionUI();}
+        else chooseConnection(id);
+      }else beginLink(id);
+      break;
+    case "incoming-links": showIncomingLinks(id);break;
+    case "edge-details": show("edge",{from:node.dataset.from,to:node.dataset.to},modal);break;
     case "relations": if(card(id))show("relations",{id},modal);break;
     case "add-link": beginLink(id);break;
     case "replace-link": {
@@ -803,7 +842,10 @@ function act(name,node) {
       beginLink(incoming?to:from,{from,to},Boolean(incoming));break;
     }
     case "remove-link":
-      if(changeFlow(flow=>F.disconnect(flow,node.dataset.from,node.dataset.to),"已移除连线"))renderModal(false,true);
+      if(changeFlow(flow=>F.disconnect(flow,node.dataset.from,node.dataset.to),"已移除连线")){
+        if(modal?.type==="edge")back();
+        else renderModal(false,true);
+      }
       break;
     case "move-up": shiftCard(id,-1);break;
     case "move-down": shiftCard(id,1);break;
@@ -871,11 +913,12 @@ function act(name,node) {
   }
 }
 
-const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi"]);
+const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi","connect-from","incoming-links"]);
 let touchAction=null;
 let touchCommit=0;
 document.addEventListener("pointerdown",event=>{
   touchCommit=0;
+  if(event.pointerType==="touch"&&!event.isPrimary&&board.contains(event.target)){touchAction=null;return;}
   const button=event.target.closest("button[data-act],button.card");
   if(event.pointerType==="touch"&&event.isPrimary&&button&&!button.disabled&&
       (quickActions.has(button.dataset.act)||button.classList.contains("card"))){
@@ -887,6 +930,7 @@ document.addEventListener("pointerup",event=>{
   if(touchAction?.id!==event.pointerId)return;
   const start=touchAction;touchAction=null;
   if(!start.button.isConnected||start.button.disabled||Math.hypot(start.x-event.clientX,start.y-event.clientY)>=9)return;
+  if(board.contains(start.button)&&gestures.ignoreClick())return;
   touchCommit=performance.now();
   if(start.button.classList.contains("card"))activateCard(start.button.dataset.id);
   else act(start.button.dataset.act,start.button);
@@ -902,7 +946,7 @@ document.addEventListener("click",event=>{
 document.addEventListener("click", event=>{
   const button=event.target.closest("[data-act]");
   if(button){
-    if(event.detail&&button.hasAttribute("data-handle")&&gestures.ignoreClick())return;
+    if(event.detail&&board.contains(button)&&gestures.ignoreClick())return;
     act(button.dataset.act,button);
     return;
   }

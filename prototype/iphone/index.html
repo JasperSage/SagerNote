@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6ef">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-60ZgC3NZ22KvCDlRzQdN7EbQCoiZbCcHZhgxvsVIIaQ='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mRDaVezmpCNg+3Q7yQHiWP9XHSFqbsTCsMQyN8HmiBc='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme: light;
@@ -94,18 +94,23 @@ a { color:var(--deep) }
 .board-heading h1 { font-size:32px }
 .agent-arrival { align-self:flex-start; margin-bottom:6px }
 .board { flex:1; min-height:150px; min-width:0; position:relative; overflow-x:hidden; overflow-y:auto; overscroll-behavior-x:none;
-  touch-action:pan-y; user-select:none; border:1px solid #c9d4c7; border-radius:11px; background:#edf0e7 }
-.board[data-mode="lasso"],.board[data-mode="lasso"] .card { touch-action:none; cursor:crosshair }
-.stage { position:relative; width:100%; min-height:100%; padding:12px 10px 18px 32px }
+  touch-action:none; user-select:none; -webkit-touch-callout:none; border:1px solid #c9d4c7; border-radius:11px; background:#edf0e7 }
+.board[data-mode="lasso"],.board[data-mode="lasso"] .card { cursor:crosshair }
+.stage { position:relative; width:100%; min-height:100%; padding:12px 10px 18px 46px }
 .flow-cards { display:grid; gap:10px }
 .flow-card { position:relative; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) 44px; border:1px solid #cad8c9;
   border-radius:9px; background:var(--panel); box-shadow:0 1px 3px #243a2b0c }
 .flow-card[data-kind="note"] { background:#fcf7ea; border-color:#ded7c4 }
 .flow-card[data-kind="summary"],.flow-card[data-kind="result"] { background:#e7f0e4; border-color:#b8cdb7 }
 .flow-card:has(.card[aria-pressed="true"]),.flow-card.is-focused,.flow-card.link-start { border-color:#598462; box-shadow:0 0 0 1px #598462 }
-.flow-card.is-dragging { background:#f3f7eb; box-shadow:0 4px 9px #17392030 }
+.flow-card.is-held,.flow-card.is-dragging { z-index:2; border-color:#4e7e59; background:#f3f7eb; box-shadow:0 4px 12px #17392038 }
+.flow-card.is-held:not(.is-dragging) { animation:card-lift 170ms ease-out both }
+.flow-card.is-dragging { transform:translateY(calc(var(--drag-y,0px) - 2px)) }
+.flow-card.is-held .card,.flow-card.is-dragging .card { cursor:grabbing }
+.flow-card.is-link-target { border-color:#4f805a; box-shadow:0 0 0 2px #5b8e6290; background:#edf5eb }
+@keyframes card-lift { from { transform:translateY(0) } to { transform:translateY(-2px) } }
 .card { cursor:pointer; position:relative; display:flex; align-items:center; gap:8px; min-width:0; min-height:72px; padding:6px 5px 7px 9px;
-  text-align:left; border-radius:9px 0 0 9px; touch-action:pan-y; -webkit-tap-highlight-color:transparent }
+  text-align:left; border-radius:9px 0 0 9px; -webkit-tap-highlight-color:transparent }
 .card:active { background:#e0ecdf; }
 .card-content { flex:1; min-width:0 }
 .card-label { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--quiet); white-space:nowrap }
@@ -120,10 +125,16 @@ a { color:var(--deep) }
 .card-fields b { color:var(--deep); font-weight:600 }
 .card-check { display:none; position:absolute; width:20px; height:20px; right:3px; top:4px; place-items:center; border-radius:50%; background:var(--deep); color:var(--panel) }
 .card[aria-pressed="true"] .card-check { display:grid }
-.flow-handle { width:44px; min-height:44px; display:grid; place-items:center; color:#54705b; border-radius:0 9px 9px 0; touch-action:none; cursor:grab }
-.flow-handle:disabled { visibility:hidden }
-.flow-card.is-dragging .flow-handle { cursor:grabbing }
-.board[data-mode="link"] .flow-handle { color:var(--deep); background:#dcebdc; cursor:crosshair }
+.flow-port,.edge-junction { width:44px; min-height:44px; display:grid; place-items:center; color:#42694e }
+.flow-port { border-radius:0 9px 9px 0 }
+.board[data-mode="link"] .flow-port,.flow-port:active { color:var(--deep); background:#dcebdc }
+.edge-junction { position:absolute; left:-46px; height:44px; top:50%; transform:translateY(-50%); border-radius:8px }
+.edge-junction span { display:grid; place-items:center; width:25px; height:25px; border:1px solid #a7c0aa; border-radius:50%; background:var(--panel) }
+.edge-junction .ico { width:15px; height:15px; flex-basis:15px }
+.edge-junction:active span { background:#dcebdc }
+.drag-hint { display:none; position:absolute; right:5px; top:50%; transform:translateY(-50%); border-radius:5px; padding:3px; background:var(--deep); color:var(--panel); font-size:10px; pointer-events:none }
+.flow-card.is-held .flow-port,.flow-card.is-dragging .flow-port { visibility:hidden }
+.flow-card.is-held .drag-hint,.flow-card.is-dragging .drag-hint { display:block }
 .thumb,.card .sample-shot { display:block; flex:none; width:50px; height:43px; object-fit:cover; border-radius:5px; background:#edf1e9 }
 .card .sample-shot { display:grid; align-content:center; min-height:0; padding:4px; margin:0; gap:4px }
 .card .sample-shot span:last-child { font-size:8px; padding:0 2px; white-space:nowrap }
@@ -132,7 +143,9 @@ a { color:var(--deep) }
 .flow-lines { overflow:hidden }
 .flow-edge { stroke:#71907a; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; fill:none }
 .flow-edge.active { stroke:#335d41; stroke-width:2.4 }
-.drop-line { position:absolute; z-index:4; height:2px; left:32px; right:10px; background:#4c815a; pointer-events:none }
+.flow-edge.just-linked { animation:line-saved 450ms ease-out }
+@keyframes line-saved { from { stroke:#377443; stroke-width:4 } to { stroke:#335d41; stroke-width:2.4 } }
+.drop-line { position:absolute; z-index:4; height:2px; left:46px; right:10px; background:#4c815a; pointer-events:none }
 .sample-shot { display:grid; gap:5px; border:1px solid #d5dfd4; min-height:51px; background:#eef3ed; margin-top:6px; padding:7px; border-radius:6px }
 .sample-shot span:first-child { width:75%; height:3px; border-radius:3px; background:#c9d9cd }
 .sample-shot span:last-child { justify-self:start; color:#3c6348; font-size:10px; border-radius:4px; padding:1px 5px; background:#e0eadc }
@@ -142,6 +155,8 @@ a { color:var(--deep) }
 .quick-text textarea { width:100%; min-height:54px; max-height:96px; resize:vertical; font-size:16px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px }
 .ink { z-index:4 }
 .ink path { vector-effect:non-scaling-stroke; stroke:#50785a; stroke-width:1.8; stroke-dasharray:5 3; stroke-linecap:round; stroke-linejoin:round; fill:#698c5325 }
+.ink path:not([d$=" Z"]),.board[data-gesture="link"] .ink path { fill:none }
+.board[data-gesture="link"] .ink path { stroke:#3d8051; stroke-width:2.4 }
 .board-bar { padding:7px 0 0; flex:none }
 .board-bar p { color:var(--quiet); font-size:11px; margin-bottom:5px }
 .tool { flex:0 0 auto; flex-direction:column; gap:2px; padding:4px 5px; min-width:44px }
@@ -238,6 +253,7 @@ a { color:var(--deep) }
   .new-note { padding-inline:6px }
 }
 @media (prefers-reduced-motion:reduce) {
+  .flow-card.is-held:not(.is-dragging),.flow-edge.just-linked { animation:none }
   .sheet[open] { animation:none }
   .primary,.secondary,.quiet,.plain { transition:none }
 }
@@ -316,6 +332,7 @@ a { color:var(--deep) }
           <button class="icon-button" data-act="close-text" type="button" aria-label="关闭输入"><span data-icon="close"></span></button>
         </form>
         <div class="board-bar">
+          <p id="gesture-feedback" class="sr-only" role="status"></p>
           <p id="selection" role="status" hidden></p>
           <div class="actions">
             <button class="quiet tool" data-act="add-to-board"><span data-icon="plus"></span>添加</button>
@@ -960,16 +977,29 @@ a { color:var(--deep) }
 })();;
 "use strict";
 
+const SAGER_HOLD_MS=500;
+const SAGER_TAP_SLOP=8;
+
 function createSagerGestures(board,stage,ink,guide,actions){
-  let drag=null, suppress=0, scrollFrame=0;
+  let drag=null, suppress=0, scrollFrame=0, coastFrame=0;
   const tiles=()=>[...stage.querySelectorAll(".flow-card")];
-  const local=(x,y)=>{
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function local(x,y){
     const bounds=stage.getBoundingClientRect();
     return [x-bounds.left,y-bounds.top];
-  };
+  }
 
   function draw(points,close=false){
     ink.setAttribute("d",points.length>1?points.map(([x,y],i)=>(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join(" ")+(close?" Z":""):"");
+  }
+
+  function enclosesArea(points){
+    let area=0;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      area+=points[j][0]*points[i][1]-points[i][0]*points[j][1];
+    }
+    return points.length>=4&&Math.abs(area)>=1000;
   }
 
   function inside(points,x,y){
@@ -981,22 +1011,42 @@ function createSagerGestures(board,stage,ink,guide,actions){
     return found;
   }
 
+  function capturePointer(id){
+    try{board.setPointerCapture(id);}catch{}
+  }
+
   function start(event){
     if(event.button!==0)return;
-    if(!drag)suppress=0;
+    cancelAnimationFrame(coastFrame);
     if(drag){
-      if(drag.kind==="lasso")clear();
+      if(event.pointerId!==drag.id){
+        clear();
+        suppress=performance.now()+300;
+      }
       return;
     }
-    const handle=event.target.closest("[data-handle]");
-    const mode=actions.mode();
-    if(!handle&&mode!=="lasso")return;
-    if(!handle&&event.target.closest("[data-act]"))return;
+    if(!event.isPrimary)return;
+    suppress=0;
+    const port=event.target.closest("[data-link-port]");
+    if(!port&&event.target.closest("[data-act]"))return;
+    draw([]);
+    const card=port||event.target.closest(".card"), mode=actions.mode();
     drag={
-      id:event.pointerId, kind:handle?(mode==="link"?"link":"order"):"lasso",
-      tile:handle?.closest(".flow-card"), x:event.clientX, y:event.clientY
+      id:event.pointerId, kind:port?"link":"press", mode, tile:card?.closest(".flow-card"),
+      x:event.clientX, y:event.clientY, lastY:event.clientY, lastTime:performance.now(), velocity:0, scrollTop:board.scrollTop,
+      points:[local(event.clientX,event.clientY)]
     };
-    if(!handle)drag.points=[local(drag.x,drag.y)];
+    if(!port&&drag.tile&&mode!=="lasso"&&mode!=="link"){
+      const press=drag;
+      press.holdTimer=setTimeout(()=>{
+        if(drag!==press||drag.kind!=="press")return;
+        drag.kind="order";
+        board.dataset.gesture="hold";
+        drag.tile.classList.add("is-held");
+        actions.lift(drag.tile.dataset.id);
+        capturePointer(drag.id);
+      },SAGER_HOLD_MS);
+    }
   }
 
   function drawDrag(x,y){
@@ -1007,12 +1057,21 @@ function createSagerGestures(board,stage,ink,guide,actions){
       return;
     }
     if(drag.kind==="link"){
-      const box=drag.tile.getBoundingClientRect();
-      const [sx,sy]=local(box.right-24,box.top+box.height/2);
+      const box=drag.tile.querySelector("[data-link-port]").getBoundingClientRect();
+      const [sx,sy]=local(box.left+box.width/2,box.top+box.height/2);
       const [ex,ey]=local(x,y);
-      ink.setAttribute("d","M"+sx+" "+sy+" C"+sx+" "+((sy+ey)/2)+" "+ex+" "+((sy+ey)/2)+" "+ex+" "+ey);
+      const middle=(sy+ey)/2;
+      ink.setAttribute("d","M"+sx+" "+sy+" C"+sx+" "+middle+" "+ex+" "+middle+" "+ex+" "+ey);
+      const hit=document.elementFromPoint(x,y)?.closest(".flow-card");
+      const target=hit!==drag.tile&&stage.contains(hit)?hit:null;
+      if(target!==drag.target){
+        drag.target?.classList.remove("is-link-target");
+        drag.target=target;
+        drag.target?.classList.add("is-link-target");
+      }
       return;
     }
+    drag.tile.style.setProperty("--drag-y",(y-drag.y+board.scrollTop-drag.scrollTop)+"px");
     const others=tiles().filter(tile=>tile!==drag.tile);
     const next=others.find(tile=>{
       const rect=tile.getBoundingClientRect();
@@ -1021,13 +1080,36 @@ function createSagerGestures(board,stage,ink,guide,actions){
     drag.before=next?.dataset.id||null;
     const box=next?.getBoundingClientRect()||others.at(-1)?.getBoundingClientRect();
     if(box){
-      guide.style.top=local(x,next?box.top-6:box.bottom+6)[1]+"px";
+      guide.style.top=local(x,next?box.top-5:box.bottom+5)[1]+"px";
       guide.hidden=false;
     }
   }
 
+  function scrollWithFinger(y){
+    const now=performance.now(), elapsed=now-drag.lastTime, delta=drag.lastY-y;
+    board.scrollTop+=delta;
+    const speed=Math.max(-2.6,Math.min(2.6,delta/Math.max(8,elapsed)));
+    drag.velocity=elapsed>95?0:drag.velocity*.3+speed*.7;
+    drag.lastY=y;
+    drag.lastTime=now;
+  }
+
+  function coast(speed){
+    if(reducedMotion.matches||Math.abs(speed)<.08)return;
+    let previous=performance.now(), offset=board.scrollTop;
+    function frame(now){
+      const elapsed=Math.min(now-previous,32);
+      previous=now;
+      offset+=speed*elapsed;
+      board.scrollTop=offset;
+      speed*=Math.exp(-elapsed/140);
+      if(Math.abs(speed)>.06&&Math.abs(board.scrollTop-offset)<2)coastFrame=requestAnimationFrame(frame);
+    }
+    coastFrame=requestAnimationFrame(frame);
+  }
+
   function scrollNearEdge(){
-    if(!drag?.active||drag.kind==="lasso")return;
+    if(!drag?.active||!["link","order"].includes(drag.kind))return;
     const rect=board.getBoundingClientRect(), margin=36;
     const delta=drag.lastY<rect.top+margin?-8:drag.lastY>rect.bottom-margin?8:0;
     if(delta){
@@ -1040,22 +1122,38 @@ function createSagerGestures(board,stage,ink,guide,actions){
   function move(event){
     if(!drag||event.pointerId!==drag.id)return;
     if(!drag.active){
-      if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
+      const dx=Math.abs(event.clientX-drag.x), dy=Math.abs(event.clientY-drag.y);
+      if(Math.hypot(dx,dy)<SAGER_TAP_SLOP)return;
+      clearTimeout(drag.holdTimer);
+      if(drag.kind==="press"){
+        // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
+        if(drag.mode!=="lasso"&&dx<13&&dy<19)return;
+        drag.kind=drag.mode==="link"||(drag.mode!=="lasso"&&dx<dy*.66)?"scroll":"lasso";
+      }
       drag.active=true;
       board.dataset.gesture=drag.kind;
-      drag.tile?.classList.add("is-dragging");
-      try{board.setPointerCapture(event.pointerId);}catch{}
-      scrollFrame=requestAnimationFrame(scrollNearEdge);
+      if(drag.kind==="order")drag.tile.classList.add("is-dragging");
+      capturePointer(drag.id);
+      if(drag.kind==="order"||drag.kind==="link")scrollFrame=requestAnimationFrame(scrollNearEdge);
     }
-    drag.lastX=event.clientX;drag.lastY=event.clientY;
-    drawDrag(drag.lastX,drag.lastY);
+    if(drag.kind==="scroll")scrollWithFinger(event.clientY);
+    else{
+      drag.lastX=event.clientX;drag.lastY=event.clientY;
+      drawDrag(drag.lastX,drag.lastY);
+    }
   }
 
   function clear(){
     cancelAnimationFrame(scrollFrame);
-    if(drag&&board.hasPointerCapture?.(drag.id))board.releasePointerCapture(drag.id);
-    drag?.tile?.classList.remove("is-dragging");
+    cancelAnimationFrame(coastFrame);
+    clearTimeout(drag?.holdTimer);
+    const previous=drag;
     drag=null;
+    if(previous&&board.hasPointerCapture?.(previous.id))board.releasePointerCapture(previous.id);
+    previous?.tile?.classList.remove("is-held","is-dragging");
+    previous?.tile?.style.removeProperty("--drag-y");
+    previous?.target?.classList.remove("is-link-target");
+    if(previous?.kind==="order")actions.lift(null);
     guide.hidden=true;
     delete board.dataset.gesture;
     draw([]);
@@ -1065,19 +1163,23 @@ function createSagerGestures(board,stage,ink,guide,actions){
     if(!drag||event.pointerId!==drag.id)return;
     const action=drag;
     clear();
+    if(action.active||action.kind==="order"||Math.hypot(event.clientX-action.x,event.clientY-action.y)>=SAGER_TAP_SLOP){
+      suppress=performance.now()+250;
+    }
     if(!action.active||cancelled)return;
-    suppress=performance.now()+170;
-    if(action.kind==="link"){
+    if(action.kind==="scroll"){
+      if(performance.now()-action.lastTime<90)coast(action.velocity);
+    }else if(action.kind==="link"){
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(".flow-card");
-      if(target&&stage.contains(target))actions.link(action.tile.dataset.id,target.dataset.id);
+      if(target&&target!==action.tile&&stage.contains(target))actions.link(action.tile.dataset.id,target.dataset.id);
     }else if(action.kind==="order")actions.reorder(action.tile.dataset.id,action.before);
-    else if(action.points.length>3){
-      draw(action.points,true);
-      const ids=tiles().filter(tile=>{
+    else if(enclosesArea(action.points)){
+      const picked=tiles().filter(tile=>{
         const bounds=tile.getBoundingClientRect();
         return inside(action.points,...local(bounds.left+bounds.width/2,bounds.top+bounds.height/2));
       }).map(tile=>tile.dataset.id);
-      actions.select(ids);
+      if(picked.length)draw(action.points,true);
+      actions.select(picked,action.mode==="lasso");
     }
   }
 
@@ -1085,6 +1187,11 @@ function createSagerGestures(board,stage,ink,guide,actions){
   board.addEventListener("pointermove",move);
   board.addEventListener("pointerup",event=>stop(event));
   board.addEventListener("pointercancel",event=>stop(event,true));
+  board.addEventListener("lostpointercapture",event=>{if(event.target===board)stop(event,true);});
+  board.addEventListener("pointerleave",event=>{
+    if(drag&&!drag.active&&drag.kind!=="order"&&event.pointerType==="mouse")stop(event,true);
+  });
+  board.addEventListener("wheel",()=>cancelAnimationFrame(coastFrame),{passive:true});
   board.addEventListener("contextmenu",event=>{if(event.target.closest(".flow-card"))event.preventDefault();});
   return {clear,busy:()=>!!drag,ignoreClick:()=>performance.now()<suppress};
 };
@@ -1110,7 +1217,6 @@ const icons = {
   board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zm7 5h3v3h-3z"/>',
   outline:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
-  handle:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
   book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
   settings:'<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="#f9f8f2"/><circle cx="15" cy="16" r="2" fill="#f9f8f2"/>',
@@ -1152,6 +1258,7 @@ let selected = new Set();
 let focused = null;
 let connection = null;
 let lastFlowEdit = null;
+let linkedFlash = null;
 let edit = null;
 let modal = null;
 let trigger = null;
@@ -1279,8 +1386,11 @@ function renderBoard() {
       (item.later?'<span class="later-label">稍后看</span>':"")+(count?'<span class="card-dependency">'+count+" 张前置卡片</span>":"")+
       '</span><strong>'+esc(item.title)+'</strong>'+preview+'</span>'+image+
       '<span class="card-check" aria-hidden="true">'+svg("check")+'</span></button>'+
-      '<button type="button" class="flow-handle" data-handle data-act="card-actions"'+idAttr(id)+
-      ' aria-label="'+esc(item.title+"的操作")+'">'+svg("handle")+'</button></article>';
+      '<button type="button" class="flow-port" data-link-port data-act="connect-from"'+idAttr(id)+
+      ' aria-label="'+esc("从「"+item.title+"」连线")+'">'+svg("connect")+'</button>'+
+      (count?'<button type="button" class="edge-junction" data-act="incoming-links"'+idAttr(id)+
+        ' aria-label="'+esc("查看「"+item.title+"」的前置连线")+'"><span>'+svg("connect")+'</span></button>':"")+
+      '<span class="drag-hint" aria-hidden="true">可拖动</span></article>';
   }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>添加文字或导入文件。</p></div>';
   selectionUI();
 }
@@ -1294,7 +1404,9 @@ function drawLinks() {
     const y=first.offsetTop+(first.offsetHeight/2), end=next.offsetTop+(next.offsetHeight/2);
     const x=next.offsetLeft-1, lane=7+(i%4)*4;
     const active=focused===from||focused===to?" active":"";
-    return '<path class="flow-edge'+active+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'" d="M'+x+' '+y+'H'+lane+'V'+end+'H'+x+
+    const flash=linkedFlash?.board===model.current&&linkedFlash.from===from&&linkedFlash.to===to&&
+      performance.now()<linkedFlash.until?" just-linked":"";
+    return '<path class="flow-edge'+active+flash+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'" d="M'+x+' '+y+'H'+lane+'V'+end+'H'+x+
       'm-5 -3 5 3 -5 3"/>';
   });
   $("flow-lines").innerHTML=paths.join("");
@@ -1308,17 +1420,13 @@ function selectionUI() {
     const tile=item.closest(".flow-card"), id=item.dataset.id;
     tile.classList.toggle("is-focused",focused===id);
     tile.classList.toggle("link-start",mode==="link"&&(connection?.from===id||connection?.to===id));
-    const handle=tile.querySelector("[data-handle]");
-    handle.disabled=selecting;
-    handle.innerHTML=svg(mode==="link"?"connect":"handle");
-    const name=item.querySelector("strong")?.textContent||"卡片";
-    handle.setAttribute("aria-label",mode==="link"?"从「"+name+"」连线":name+"的操作");
+    tile.querySelector("[data-link-port]").setAttribute("aria-pressed",mode==="link"&&connection?.from===id);
   }
   for (const name of ["lasso","multi","link-mode"]) {
     document.querySelector('.board-bar [data-act="'+name+'"]').setAttribute("aria-pressed",mode===(name==="link-mode"?"link":name));
   }
   const message=mode==="link"?(connection?.to?"为「"+card(connection.to)?.title+"」选择前置卡片。":connection?
-    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"依次点两张卡片，或拖动连线手柄。"):
+    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"点两张卡片，或从连线图标拖到另一张卡片。"):
     selected.size?"已选 "+selected.size+" 张卡片":mode==="lasso"?"在卡片外画一圈。":mode==="multi"?"点选卡片。":"";
   $("selection").textContent=message;
   $("selection").hidden=!message;
@@ -1329,7 +1437,11 @@ function selectionUI() {
 
 const gestures=createSagerGestures(board,stage,$("ink-path"),$("drop-line"),{
   mode:()=>mode,
-  select(ids){selected=new Set(ids);selectionUI();if(!ids.length)toast("未选中卡片，请画大一点。");},
+  select(ids,explicit){
+    if(ids.length){selected=new Set(ids);mode="multi";selectionUI();}
+    else if(explicit)toast("未选中卡片，请画大一点。");
+  },
+  lift(id){$("gesture-feedback").textContent=id?"已选中「"+card(id)?.title+"」。拖动卡片调整顺序。":"";},
   link(from,to){commitLink(from,to);},
   reorder(id,before){changeFlow(flow=>F.reorder(flow,id,before),"已调整顺序");}
 });
@@ -1373,6 +1485,7 @@ function commitLink(from,to){
   if(changeFlow(flow=>F.connect(flow,from,to,connection?.replace),"已保存连线")){
     connection=null;
     focused=to;
+    linkedFlash={board:model.current,from,to,until:performance.now()+500};
     selectionUI();
   }
 }
@@ -1382,6 +1495,13 @@ function beginLink(id,replace,incoming=false){
   close();screen("board");clearSelection();
   mode="link";connection=incoming?{to:id,replace}:{from:id,replace};
   focusBoard(id);
+}
+
+function showIncomingLinks(id){
+  if(!card(id))return;
+  const links=current().flow.links.filter(edge=>edge.to===id);
+  if(links.length===1)show("edge",links[0]);
+  else if(links.length)show("incomingLinks",{id});
 }
 
 function shiftCard(id,direction){
@@ -1493,8 +1613,8 @@ function doSwitch(value) {
   edit=null; close(); screen("board"); save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",sortMenu:"排序"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,sortMenu:sortMenuView};
+const titles={settings:"设置",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片类型",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -1602,9 +1722,9 @@ function customPreview(item, compact){
 }
 function guideView(){
   return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
-    '<div><dt>调整顺序</dt><dd>拖动卡片右侧的手柄，或点手柄后选择「上移」或「下移」。</dd></div>'+
-    '<div><dt>连接卡片</dt><dd>点「连线」后依次选两张卡片，或拖动手柄连到另一张卡片。</dd></div>'+
-    '<div><dt>生成摘要</dt><dd>圈选或多选卡片后，点「生成摘要」。</dd></div></dl>';
+    '<div><dt>直接圈选</dt><dd>在画板上横向或斜向起笔，绕住要选的卡片。也可以点「圈选」。</dd></div>'+
+    '<div><dt>调整顺序</dt><dd>按住卡片半秒，等卡片抬起后上下拖动。</dd></div>'+
+    '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
 }
 function outlineItems({query="",related=false}){
   const flow=current().flow, index=new Map(current().cards.map(item=>[item.id,item]));
@@ -1646,13 +1766,32 @@ function relationsView({id}){
     }).join(""):"").join("");
   return '<h3>'+esc(item.title)+"</h3>"+(entries||sub("暂无关联卡片。"))+row(btn("add-link","添加连线","primary",idAttr(id)));
 }
+function incomingLinksView({id}){
+  const target=card(id);
+  if(!target)return sub("卡片已删除。");
+  const edges=current().flow.links.filter(edge=>edge.to===id);
+  return '<h3>'+esc(target.title)+'</h3><div class="outline-list">'+edges.map(edge=>{
+    const source=card(edge.from);
+    return '<button type="button" class="ref-preview" data-act="edge-details" data-from="'+esc(edge.from)+'" data-to="'+esc(id)+'">'+
+      svg("connect")+'<span>'+esc(source.title)+'</span>'+svg("right")+'</button>';
+  }).join("")+'</div>'+(edges.length?"":sub("暂无前置连线。"));
+}
+function edgeView({from,to}){
+  if(!current().flow.links.some(edge=>edge.from===from&&edge.to===to))return sub("连线已移除。");
+  const attrs=' data-from="'+esc(from)+'" data-to="'+esc(to)+'"';
+  return '<h3 class="sheet-subheading">起点</h3>'+reference(card(from),"locate-card")+
+    '<h3 class="sheet-subheading">终点</h3>'+reference(card(to),"locate-card")+row(
+      btn("replace-link","更换起点","secondary",attrs+' data-incoming="true"'),
+      btn("replace-link","更换终点","secondary",attrs),
+      btn("remove-link","移除连线","plain danger",attrs));
+}
 function canUndoFlow(){
   return lastFlowEdit?.board===model.current&&lastFlowEdit.revision===current().flow.rev;
 }
 function sortMenuView(){
   return sub("按连线排序，前置卡片排在后续卡片之前。")+
     row(btn("auto-sort","自动排序","primary"),canUndoFlow()?btn("undo-flow","撤销上次调整"):"")+
-    sub("也可以拖动卡片右侧的手柄来调整顺序。");
+    sub("也可以按住卡片半秒，再拖动调整顺序。");
 }
 function cardActionsView({id}){
   const item=card(id);
@@ -1660,7 +1799,7 @@ function cardActionsView({id}){
   const order=current().flow.order, index=order.indexOf(id);
   return '<h3>'+esc(item.title)+'</h3>'+
     row(index>0?btn("move-up","上移","secondary",idAttr(id)):"",index<order.length-1?btn("move-down","下移","secondary",idAttr(id)):"")+
-    row(btn("relations","关联卡片","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
+    row(btn("locate-card","在画板中查看","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
 }
 function importView({kind="file"}) {
   const tabs=row(btn("import-kind","文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
@@ -1699,7 +1838,7 @@ function previewView({id}) {
   return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
-    sources+row(controls,btn("relations","关联卡片","secondary",idAttr(id)),btn("locate-card","在画板中查看","secondary",idAttr(id)));
+    sources+row(controls,btn("relations","关联卡片","secondary",idAttr(id)),btn("card-actions","卡片操作","secondary",idAttr(id)));
 }
 function activityView() {
   const entries=current().activity;
@@ -1883,9 +2022,16 @@ function act(name,node) {
       else {mode=name;connection=null;gestures.clear();}
       selectionUI();break;
     case "card-actions":
-      if(mode==="link")chooseConnection(id);
-      else show("cardActions",{id});
+      if(card(id))show("cardActions",{id},modal);
       break;
+    case "connect-from":
+      if(mode==="link"&&connection){
+        if(connection.from===id||connection.to===id){clearSelection();selectionUI();}
+        else chooseConnection(id);
+      }else beginLink(id);
+      break;
+    case "incoming-links": showIncomingLinks(id);break;
+    case "edge-details": show("edge",{from:node.dataset.from,to:node.dataset.to},modal);break;
     case "relations": if(card(id))show("relations",{id},modal);break;
     case "add-link": beginLink(id);break;
     case "replace-link": {
@@ -1893,7 +2039,10 @@ function act(name,node) {
       beginLink(incoming?to:from,{from,to},Boolean(incoming));break;
     }
     case "remove-link":
-      if(changeFlow(flow=>F.disconnect(flow,node.dataset.from,node.dataset.to),"已移除连线"))renderModal(false,true);
+      if(changeFlow(flow=>F.disconnect(flow,node.dataset.from,node.dataset.to),"已移除连线")){
+        if(modal?.type==="edge")back();
+        else renderModal(false,true);
+      }
       break;
     case "move-up": shiftCard(id,-1);break;
     case "move-down": shiftCard(id,1);break;
@@ -1961,11 +2110,12 @@ function act(name,node) {
   }
 }
 
-const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi"]);
+const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi","connect-from","incoming-links"]);
 let touchAction=null;
 let touchCommit=0;
 document.addEventListener("pointerdown",event=>{
   touchCommit=0;
+  if(event.pointerType==="touch"&&!event.isPrimary&&board.contains(event.target)){touchAction=null;return;}
   const button=event.target.closest("button[data-act],button.card");
   if(event.pointerType==="touch"&&event.isPrimary&&button&&!button.disabled&&
       (quickActions.has(button.dataset.act)||button.classList.contains("card"))){
@@ -1977,6 +2127,7 @@ document.addEventListener("pointerup",event=>{
   if(touchAction?.id!==event.pointerId)return;
   const start=touchAction;touchAction=null;
   if(!start.button.isConnected||start.button.disabled||Math.hypot(start.x-event.clientX,start.y-event.clientY)>=9)return;
+  if(board.contains(start.button)&&gestures.ignoreClick())return;
   touchCommit=performance.now();
   if(start.button.classList.contains("card"))activateCard(start.button.dataset.id);
   else act(start.button.dataset.act,start.button);
@@ -1992,7 +2143,7 @@ document.addEventListener("click",event=>{
 document.addEventListener("click", event=>{
   const button=event.target.closest("[data-act]");
   if(button){
-    if(event.detail&&button.hasAttribute("data-handle")&&gestures.ignoreClick())return;
+    if(event.detail&&board.contains(button)&&gestures.ignoreClick())return;
     act(button.dataset.act,button);
     return;
   }
