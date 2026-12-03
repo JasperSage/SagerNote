@@ -1,45 +1,21 @@
-# SagerNote 笔记与画板 MVP
+# SagerNote 画板 Web 验收
 
-[直接打开移动端 Web 成品](../../prototype/iphone/index.html) · [下载、真机预览与回归测试](../../prototype/iphone/README.md)
+[独立 HTML 成品](../../prototype/iphone/index.html) · [手机打开方法](../../prototype/iphone/README.md)
 
-![新版笔记列表、正文编辑器、画板圈选及 AI 授权演示](figures/iphone-prototype.webp)
+![画板圈选、汇总、画板文字与自定义卡](figures/iphone-prototype.webp)
 
-## 上一版为什么可能打不开
+打开「画板」，长按空白圈住录音和截图，再点「汇总选区」。汇总卡可直接打开原件。需要改字时点「精修文字」。「添加」里有文字、文件和自定义类型，「列表」可以按标题、正文或字段找卡。
 
-| 实测结果 | 结论 |
-| --- | --- |
-| 将旧 `index.html` 单独复制到新目录后打开 | Chromium 报告 CSS 和三个 JavaScript 文件找不到，页面停在「载入样例」。只拿了 HTML 时可以稳定复现。 |
-| 打开 GitHub 源文件链接和 Pages 地址 | GitHub 的文件页显示源码。Raw 地址以 `text/plain` 返回。此次检查的 Pages 地址返回 404。 |
-| 手机或聊天 App 里点开本地链接 | 实际出错设备和打开方式未知。只读预览可能不运行脚本。新版页面在脚本不可用时给出明确提示。 |
+## 浏览器检查
 
-新版 `index.html` 内嵌 CSS、脚本和两段示例录音。文件可以单独移动到另一台电脑。手机优先用浏览器访问同一局域网的临时网址。 [GitHub Pages 说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- 独立 HTML 与本地 HTTP 都能启动画板。旧版只拷贝 HTML 时会找不到样式和脚本，当前版本已内嵌依赖。
+- 回归覆盖双击聚焦、双指缩放、圈选、长按拖动和左右划，也保住搜索、Markdown 导出、删除恢复与附件原件。
+- Chromium 和 Windows WebKit 都跑完独立 HTML 和本地 HTTP 回归。Chromium 实际播放导入的录音与视频。Windows WebKit 的相同文件以下载方式打开，验证与原件字节一致。iPhone Safari 真机手势、系统键盘及文件共享待验。
+- 本机桥接检查从 UI 复制配置启动独立的 MCP stdio 进程，验证回写在画板出现，以及网页新内容立即可搜。
 
-## 两个视图用同一份内容
-
-- **笔记**是首页。可以新建、继续修改、搜索、删掉后恢复。笔记有标题和正文，图片、录音、网页链接和已有笔记可作为附件及出处。
-- **画板**用来摆放同一批记录。拖空白平移、两指缩放、长按卡片移动。长按实际空白可圈选。第二根手指中断未完成的圈选。底部「多选」提供直接点按入口。
-- **整理成笔记**会在选中卡片后启用，点开后可以改标题和正文。新笔记保留出处，点开示例录音会显示原录音时间和对应片段。生成走浏览器本地规则。
-- **连接其他 AI**放在「设置」。默认只读。授权后可搜索、打开原件、写新笔记或编辑自己的笔记。授权绑定当前工作区，刷新或断开后重新授权。网页只模拟接入。
-
-```mermaid
-flowchart LR
-  A["笔记列表"] --> B["新建笔记或添加附件"]
-  A --> C["打开画板，圈选素材"]
-  C --> D["整理成可编辑笔记"]
-  B --> E["保存后可搜索"]
-  D --> E
-  E --> F["打开笔记，回查附件和出处"]
+```sh
+node prototype/iphone/smoke.cjs
+node prototype/bridge/verify.cjs --browser
 ```
 
-## 浏览器验收
-
-| 流程 | 验收点 |
-| --- | --- |
-| 写笔记 | 新建、修改、正文搜索、未保存提醒、Markdown 导出、删除与恢复 |
-| 带附件 | 导入图片、录音、链接，拒绝不支持的链接协议，刷新后重新查看。图片和录音可下载，字节与原文件一致 |
-| 用画板 | 平移、双指缩放打断圈选、圈两张卡、松手立即打开笔记草稿，长按移卡后刷新保留坐标 |
-| 回查原件 | 编辑选区草稿并保存，从笔记列表重新打开，能回到带时间的录音 |
-| AI 模拟读写 | 只读、重新授权写入、查找、附带引用、去重、编辑、断开 |
-| 工作区 | 「我的笔记」和示例隔离，切换后各自保留内容和附件 |
-
-Chromium 和 Windows WebKit 的六条流程均通过手机视口下的独立 HTML 和本地 HTTP 验收。Chromium 实际播放录音。Windows WebKit 无法在页面内加载内嵌 WAV，已验证播放提示和原文件下载。Chromium 使用多点触屏事件，WebKit 的画板连续动作使用 PointerEvent 注入，按钮使用触屏点按。现场手机 Safari、VoiceOver、系统文件共享和后台恢复仍需真机验收。 [Playwright 浏览器平台差异说明](https://playwright.dev/docs/browsers#webkit)
+[Playwright 平台与媒体差异](https://playwright.dev/docs/browsers#webkit) · [桥接回归](../../prototype/bridge/README.md)

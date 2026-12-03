@@ -1,6 +1,7 @@
 "use strict";
 
 (() => {
+  const C = typeof module === "object" && module.exports ? require("../../core/canvas.js") : window.SagerCanvas;
   const topics = {
     A: {
       title: "表单提交", time: "01:42", duration: "03:18", file: "sample-a.wav",
@@ -28,6 +29,7 @@
   const fileLimit = 12 * 1024 * 1024;
   const images = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif"]);
   const sounds = new Set(["wav", "mp3", "m4a", "aac", "ogg", "opus", "flac", "webm", "caf"]);
+  const videos = new Set(["mp4", "m4v", "mov", "webm", "ogv"]);
 
   function seed(example) {
     const t = topics[example];
@@ -35,7 +37,7 @@
     const card = (id, kind, title, body, x, y, width, extra = {}) => (
       { id, kind, title, body, x, y, width, rev: 1, ...extra }
     );
-    return {
+    return C.migrateBoard({
       title: t.title, next: 1, activity: [], cards: [
         card("e_" + uid + "2", "audio", t.source, t.quote, 18, 55, 172,
           { sample: t.file, anchor: t.time, duration: t.duration }),
@@ -46,13 +48,13 @@
         card("n_" + uid + "0", "note", t.title + "：访谈记录", t.finding + "\n\n下次访谈问问：" + t.question, 18, 393, 311,
           { refs: [{ id: "e_" + uid + "2", rev: 1 }, { id: "e_" + uid + "3", rev: 1 }] })
       ]
-    };
+    });
   }
 
-  function personal() { return { title: "我的笔记", next: 1, activity: [], cards: [] }; }
+  function personal() { return C.migrateBoard({ title: "我的画板", next: 1, activity: [], cards: [] }); }
 
   function fresh() {
-    return { version: 1, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() }, savedRecipe: false };
+    return { version: C.version, current: "A", boards: { A: seed("A"), B: seed("B"), P: personal() } };
   }
 
   function getCard(board, id) {
@@ -78,10 +80,19 @@
   }
 
   function append(board, values, label = null) {
-    const nextY = board.cards.length ? Math.max(63, ...board.cards.map(card => card.y + (card.kind === "audio" || card.kind === "image" ? 150 : 116))) : 63;
+    const nextY = board.cards.reduce((y,item) => Math.max(y, board.layout[item.id].y + 180),63);
+    const {blob,dataUrl,filename,...content} = values;
+    let id;
+    do {id="n_"+String(board.next++).padStart(3,"0");}
+    while(Object.hasOwn(board.layout,id));
     const card = {
-      id: "n_" + String(board.next++).padStart(3, "0"), x: 19, y: nextY, width: 311, rev: 1, updated: Date.now(), ...values
+      id, rev: 1, updated: Date.now(), ...content
     };
+    board.layout[card.id] = {x:19,y:nextY,width:311};
+    if (blob || dataUrl) {
+      board.assets[card.id] = {filename,blob,dataUrl};
+      Object.assign(card,{assetId:card.id,filename});
+    }
     board.cards.push(card);
     if (label) log(board, label, card);
     return card;
@@ -139,9 +150,11 @@
   }
 
   function restore(existing) {
-    if (!existing?.boards?.A || !existing?.boards?.B || existing.version !== 1) return fresh();
+    if (!existing?.boards?.A || !existing?.boards?.B || ![1,C.version].includes(existing.version)) return fresh();
     existing.boards.P ||= personal();
-    if (!existing.boards[existing.current]) existing.current = "A";
+    if (!Object.hasOwn(existing.boards,existing.current)) existing.current = "A";
+    for (const board of Object.values(existing.boards)) C.migrateBoard(board);
+    existing.version = C.version;
     return existing;
   }
 
@@ -153,8 +166,24 @@
     const sources = cards.map(card => ({ id: card.id, rev: card.rev }));
     let body;
     if (known) body = topic.finding + "\n\n原话\n「" + topic.quote + "」\n\n下次确认\n" + topic.question;
-    else body = cards.map(card => card.title + (card.body ? "\n" + short(card.body,600) : "")).join("\n\n");
+    else body = cards.map(card => {
+      const description=short(C.contentText(board,card),180);
+      return "• " + card.title + (description ? "\n" + description : "");
+    }).slice(0,28).join("\n\n");
     return { title: known ? topic.title + "：待确认的发现" : (cards[0]?.title || "笔记") + (cards.length > 1 ? "等资料" : "的笔记"), body, refs: sources };
+  }
+
+  function saveCustom(board, key, title, fields, prior) {
+    const values = C.customValues(board,key,fields);
+    const oldMedia = new Set(Object.values(prior?.values || {}).filter(value=>value && typeof value==="object").map(value=>value.id));
+    const refs = new Map((prior?.refs || []).filter(ref=>!oldMedia.has(ref.id)).map(ref=>[ref.id,ref]));
+    for(const ref of C.mediaRefs(board,values))refs.set(ref.id,ref);
+    const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,type:key,values,refs:[...refs.values()]};
+    if (!prior) return append(board,data,"添加自定义卡");
+    const previous = {title:prior.title,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
+    Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now(),owner:null});
+    log(board,"编辑自定义卡",prior,previous);
+    return prior;
   }
 
   function saveNote(board, editor) {
@@ -191,20 +220,15 @@
       return { kind, body, title: title || short(body, 22) };
     }
     if (kind === "link") {
-      let url;
-      try { url = new URL(String(fields.get("url") || "")); }
-      catch { throw new Error("请输入完整的 http 或 https 链接。"); }
-      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-        throw new Error("只保存普通网页链接。");
-      }
-      return { kind, body, title: title || url.hostname, url: url.href };
+      const url = C.webURL(String(fields.get("url") || ""));
+      return { kind, body, title: title || new URL(url).hostname, url };
     }
     const file = fields.get("file");
-    if (!(file instanceof File) || !file.size) throw new Error("先选择一张图片或一段音频。");
+    if (!(file instanceof File) || !file.size) throw new Error("先选择一个文件。");
     const ext = file.name.split(".").at(-1)?.toLowerCase();
     const media = images.has(ext) && (!file.type || file.type.startsWith("image/")) ? "image" :
-      sounds.has(ext) && (!file.type || /^(audio\/|video\/webm$|application\/octet-stream$)/.test(file.type)) ? "audio" : null;
-    if (!media) throw new Error("请选择常见图片或音频文件，例如 PNG、JPG、MP3 或 M4A。");
+      sounds.has(ext) && (!file.type || file.type.startsWith("audio/")) ? "audio" :
+      videos.has(ext) && (!file.type || file.type.startsWith("video/")) ? "video" : "file";
     if (file.size > fileLimit) throw new Error("请选择不超过 12 MB 的文件。");
     return { kind: media, title: title || short(file.name, 64), body, blob: file, filename: file.name };
   }
@@ -214,12 +238,13 @@
     const terms = clean(query.trim()).split(/\s+/u).filter(Boolean);
     if (!terms.length) return [];
     const matches = board.cards.filter(card => {
-      const value = clean([card.title, card.body, card.anchor].filter(Boolean).join(" "));
+      const value = clean([card.title, C.contentText(board,card)].filter(Boolean).join(" "));
       return terms.every(term => value.includes(term));
     }).slice(0, 8).map(card => {
-      const body = clean(card.body || "");
+      const content = C.contentText(board,card);
+      const body = clean(content);
       const firstHit = body.indexOf(terms[0]);
-      return { card, excerpt: short(card.body?.slice(Math.max(0, firstHit - 20)) || card.title, 54) };
+      return { card, excerpt: short(content.slice(Math.max(0, firstHit - 20)) || card.title, 54) };
     });
     const encoder = new TextEncoder();
     let bytes = 0;
@@ -272,8 +297,10 @@
     };
   }
 
-  window.SagerModel = {
-    topics, recipe, fresh, restore, getCard, locateCards, short, draftNote, saveNote, removeCard, append, capture,
-    writeFromAgent, takeCard, undo, search, projection, storage
+  const api = {
+    topics, recipe, fresh, restore, getCard, locateCards, short, draftNote, saveNote, saveCustom, removeCard, append, capture,
+    writeFromAgent, takeCard, undo, search, projection, storage, log
   };
+  if (typeof module === "object" && module.exports) module.exports=api;
+  else window.SagerModel = api;
 })();

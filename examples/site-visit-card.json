@@ -1,0 +1,12 @@
+{
+  "id": "local.site-visit",
+  "version": 1,
+  "label": "现场记录卡",
+  "fields": [
+    {"key": "finding", "label": "观察", "type": "text"},
+    {"key": "score", "label": "优先级", "type": "number"},
+    {"key": "verified", "label": "已核对", "type": "flag"},
+    {"key": "document", "label": "参考地址", "type": "url"},
+    {"key": "photo", "label": "现场照片", "type": "media"}
+  ]
+}

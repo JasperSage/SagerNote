@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f6ef">
-  <meta name="description" content="SagerNote 是一款可以直接打开的本地笔记和画板。">
+  <meta name="description" content="SagerNote 画板能放文字、原件和自定义卡片。圈住几张卡片就能存成带出处的汇总。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
-  <title>SagerNote · 笔记和画板</title>
+  <title>SagerNote · 画板</title>
   <style>__STYLES__</style>
 </head>
 <body>
   <a class="skip" href="#screen">跳到内容</a>
   <section class="startup" id="startup" role="status">
     <strong>SagerNote</strong>
-    <h1>正在打开笔记</h1>
+    <h1>正在打开画板</h1>
     <p>如果一直停在这里，请用浏览器打开这份 HTML。GitHub 文件页和只读预览可能只显示文件内容。</p>
     <noscript><p>当前预览未执行 JavaScript。请通过浏览器打开文件，或用运行说明中的本地网址。</p></noscript>
   </section>
@@ -26,11 +26,11 @@
       <select id="notebook" class="select-notebook">
         <option value="A">访谈示例</option>
         <option value="B">阅读示例</option>
-        <option value="P">我的笔记</option>
+        <option value="P">我的画板</option>
       </select>
       <nav class="side-nav" aria-label="视图">
-        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>笔记</button>
         <button data-act="board" data-nav="board"><span data-icon="board"></span>画板</button>
+        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>列表</button>
         <button data-act="settings"><span data-icon="settings"></span>设置</button>
       </nav>
       <p class="storage sidebar-storage"><span data-icon="cloud"></span><span class="storage-label"></span></p>
@@ -42,17 +42,17 @@
         <button class="icon-button settings-button" data-act="settings" aria-label="设置"><span data-icon="settings"></span></button>
       </header>
 
-      <section class="notes page" id="notes-screen" aria-labelledby="notes-title">
+      <section class="notes page" id="notes-screen" hidden aria-labelledby="notes-title">
         <div class="page-heading">
-          <div><h1 id="notes-title">笔记</h1><p id="note-count"></p></div>
+          <div><h1 id="notes-title">卡片列表</h1><p id="note-count"></p></div>
           <button class="primary new-note" data-act="new"><span data-icon="plus"></span>新建笔记</button>
         </div>
-        <label class="search"><span data-icon="search"></span><span class="sr-only">搜索笔记</span><input id="search" type="search" placeholder="搜索标题或正文" maxlength="120"></label>
+        <label class="search"><span data-icon="search"></span><span class="sr-only">搜索卡片</span><input id="search" type="search" placeholder="搜标题、内容或字段" maxlength="120"></label>
         <div class="list-header">
           <div class="filters" aria-label="筛选笔记和文件">
             <button data-act="filter" data-filter="all" aria-pressed="true">全部</button>
-            <button data-act="filter" data-filter="note" aria-pressed="false">笔记</button>
-            <button data-act="filter" data-filter="file" aria-pressed="false">文件</button>
+            <button data-act="filter" data-filter="note" aria-pressed="false">文字</button>
+            <button data-act="filter" data-filter="later" aria-pressed="false">稍后看</button>
           </div>
           <button class="plain imported" data-act="import"><span data-icon="paperclip"></span>导入文件</button>
         </div>
@@ -60,21 +60,29 @@
       </section>
 
       <section class="board-page" id="board-screen" hidden aria-labelledby="board-title">
-        <div class="board-heading"><div><h1 id="board-title">画板</h1><p>拖动空白处移动视野，长按空白圈选</p></div>
-        <button class="icon-button" data-act="activity" aria-label="查看记录"><span data-icon="clock"></span></button></div>
-        <section class="board" id="board" aria-label="笔记画板">
+        <div class="board-heading"><div><h1 id="board-title">画板</h1><p id="board-description">拖空白移动，长按空白画圈</p></div>
+        <div class="board-heading-actions"><button id="recent-agent" class="secondary" data-act="agent-arrival" hidden>查看 Agent 写入</button>
+        <button class="icon-button" data-act="gesture-guide" aria-label="查看手势"><span data-icon="help"></span></button></div></div>
+        <section class="board" id="board" aria-label="画板区域">
           <div class="board-hint" id="board-hint"></div>
           <div class="stage" id="stage"></div>
           <svg class="ink" aria-hidden="true"><path id="ink-path"></path></svg>
-          <button class="fit icon-button" data-act="fit" aria-label="回到起始视野" title="回到起始视野"><span data-icon="fit"></span></button>
+          <div class="swipe-hint" aria-hidden="true"><span>← 稍后看</span><span>放进选区 →</span></div>
+          <button class="fit" data-act="fit" aria-label="回到起始视野" title="回到起始视野"><span data-icon="fit"></span><span id="zoom-value">100%</span></button>
         </section>
+        <form id="quick-text" class="quick-text" hidden>
+          <label class="sr-only" for="quick-body">画板文字</label>
+          <textarea id="quick-body" name="body" rows="2" maxlength="18000" required placeholder="粘贴一段话，或写一句"></textarea>
+          <button class="primary" type="submit">放上画板</button>
+          <button class="icon-button" data-act="close-text" type="button" aria-label="收起文字输入"><span data-icon="close"></span></button>
+        </form>
         <div class="board-bar">
           <p id="selection" role="status">还没选中卡片</p>
           <div class="actions">
             <button class="quiet tool" data-act="add-to-board"><span data-icon="plus"></span>添加</button>
             <button class="quiet tool" data-act="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
             <button class="quiet tool" data-act="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
-            <button class="primary bundle" id="organize" data-act="organize" disabled>整理成笔记</button>
+            <button class="primary bundle" id="organize" data-act="organize" disabled>汇总选区</button>
           </div>
         </div>
       </section>
@@ -96,8 +104,8 @@
       </section>
 
       <nav id="bottom-nav" class="bottom-nav" aria-label="底部导航">
-        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>笔记</button>
         <button data-act="board" data-nav="board"><span data-icon="board"></span>画板</button>
+        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>列表</button>
         <button data-act="settings"><span data-icon="settings"></span>设置</button>
       </nav>
     </main>

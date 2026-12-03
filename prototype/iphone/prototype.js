@@ -1,14 +1,16 @@
 "use strict";
 
 const M = window.SagerModel;
+const C = window.SagerCanvas;
 const $ = name => document.getElementById(name);
 const sheet = $("sheet");
 const stage = $("stage");
 const board = $("board");
 const encoder = new TextEncoder();
-const storage = M.storage();
-const names = { A:"访谈示例", B:"阅读示例", P:"我的笔记" };
-const kinds = { note:"笔记", result:"AI 笔记", audio:"录音", image:"图片", link:"网页链接" };
+const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
+const storage = bridgeToken ? bridgeStorage(bridgeToken) : M.storage();
+const names = { A:"访谈示例", B:"阅读示例", P:"我的画板" };
+const kinds = { note:"文字", result:"AI 卡片", summary:"汇总", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡" };
 const permissions = { read:"只能读", add:"可以读和新建笔记", edit:"也可修改自己写的笔记" };
 const icons = {
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -30,10 +32,14 @@ const icons = {
   right:'<path d="m9 5 7 7-7 7"/>',
   check:'<path d="m5 12 4.5 4.5L19 7"/>',
   audio:'<path d="M3 11v2M7.5 8v8M12 4v16m4.5-12v8M21 10v4"/>',
+  video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h4"/>',
+  custom:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16m-9 0v10"/>',
+  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.55 2.55 0 1 1 3.2 2.5c-.7.3-.7 1.1-.7 1.5M12 16.7h.01"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 3.5 3.5 3-3 4.5 4.5"/><circle cx="15.8" cy="8" r=".8"/>',
   link:'<path d="m9.5 15 5-5m-8 9h0a4 4 0 0 1-2.8-6.8l3.3-3.3a4 4 0 0 1 5.6 0m-1.2 5.9a4 4 0 0 0 5.6 0l3.4-3.4a4 4 0 1 0-5.7-5.7l-1.5 1.5"/>'
 };
-const svg = name => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+"</svg>";
+const svg = name => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name==="summary"?"result":name]+"</svg>";
 const brand='<svg class="mark" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M12 28c-7-1-9-6-5-12 4-5 13-9 19-6 7 3 5 10 0 14-4 3-12 5-14 1-1-3 5-4 4-1-1 5-6 8-12 9"/><path d="M20 19c3-2 6-5 7-9m-8 10c3 0 6 1 8 2"/></svg><span>SagerNote</span>';
 const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn = (action, text, type="secondary", data="") => '<button type="button" class="'+type+'" data-act="'+action+'"'+data+'>'+esc(text)+"</button>";
@@ -44,7 +50,7 @@ const error = '<p class="message" id="form-error" role="status"></p>';
 const time = value => new Date(value).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
 
 let model = M.fresh();
-let view = "notes";
+let view = "board";
 let filter = "all";
 let boardSeen = false;
 let mode = "idle";
@@ -60,7 +66,8 @@ let toastTimer = 0;
 const urls = new Map();
 const current = () => model.boards[model.current];
 const card = id => M.getCard(current(),id);
-const isNote = item => item.kind === "note" || item.kind === "result";
+const isNote = item => ["note","result","summary"].includes(item.kind);
+const kindName = item => current().types[item.type]?.label || kinds[item.kind];
 
 function agentState() {
   return { client:"Cursor", level:"read", query:"", text:"", output:"", command:"", hits:[], refs:[], target:null, written:null, request:"" };
@@ -82,21 +89,57 @@ function save() {
   const ticket = ++saveTicket;
   status("保存中");
   storage.save(model).then(() => {
-    if (ticket===saveTicket) status("已保存在此浏览器");
-  }).catch(() => {
-    if (ticket===saveTicket) { persisted=false; status("本次会话"); toast("浏览器未能保存。重要文字可导出为 Markdown。"); }
+    if (ticket===saveTicket) status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
+  }).catch(error => {
+    if (ticket===saveTicket) {
+      persisted=false;status("更改未保存");
+      toast(error.conflict?"Agent 已更新画板。请先下载当前画板副本，再刷新。":"暂时无法保存。可在设置中下载画板数据。");
+    }
   });
 }
 
+function bridgeStorage(token) {
+  let generation=0, pending=0, queue=Promise.resolve();
+  function request(url,options={}) {
+    return fetch(url,{...options,headers:{"X-Sager-Session":token,"Content-Type":"application/json"},cache:"no-store"});
+  }
+  async function checked(response) {
+    if(response.ok)return response.json();
+    const error=new Error("无法同步本机画板。");
+    error.conflict=response.status===409;
+    throw error;
+  }
+  return {
+    async load(){const initial=await checked(await request("/api/state"));generation=initial.generation;return initial.state;},
+    save(state){
+      const snapshot=JSON.stringify(state);
+      pending++;
+      queue=queue.then(async()=>{
+        const result=await checked(await request("/api/state",{method:"PUT",body:'{"generation":'+generation+',"state":'+snapshot+'}'}));
+        generation=result.generation;
+      });
+      return queue.finally(()=>{pending--;});
+    },
+    busy:()=>pending>0,
+    async check(){
+      const response=await request("/api/state?after="+generation);
+      return response.status===304?null:checked(response);
+    },
+    adopt(result){generation=result.generation;},
+    async config(board,permission){return checked(await request("/api/mcp?board="+board+"&permission="+permission));}
+  };
+}
+
 function asset(item) {
-  if (item.dataUrl) return item.dataUrl;
-  if (!item.blob) return window.SagerSamples[item.sample] || "";
-  if (!urls.has(item.blob)) urls.set(item.blob,URL.createObjectURL(item.blob));
-  return urls.get(item.blob);
+  const file=current().assets[item.assetId];
+  if (file?.dataUrl) return file.dataUrl;
+  if (!file?.blob) return window.SagerSamples[item.sample] || "";
+  if (!urls.has(file.blob)) urls.set(file.blob,URL.createObjectURL(file.blob));
+  return urls.get(file.blob);
 }
 
 function cleanupAssets() {
-  const live=new Set(Object.values(model.boards).flatMap(workspace=>workspace.cards).map(item=>item.blob).filter(Boolean));
+  const live=new Set(Object.values(model.boards).flatMap(workspace=>Object.values(workspace.assets)).map(item=>item.blob).filter(Boolean));
   for (const [blob,url] of urls) if (!live.has(blob)) { URL.revokeObjectURL(url); urls.delete(blob); }
 }
 
@@ -107,14 +150,14 @@ function renderList() {
   const value=$("search").value.trim().normalize("NFKC").toLocaleLowerCase();
   const all=current().cards;
   const matches=all.filter(item=>{
-    if (filter==="note"&&!isNote(item) || filter==="file"&&isNote(item)) return false;
-    return !value || [item.title,item.body,item.url].filter(Boolean).some(part=>part.normalize("NFKC").toLocaleLowerCase().includes(value));
+    if (filter==="note"&&!isNote(item) || filter==="later"&&!item.later) return false;
+    return !value || [item.title,C.contentText(current(),item)].some(part=>part.normalize("NFKC").toLocaleLowerCase().includes(value));
   }).slice().sort((a,b)=>(b.updated||0)-(a.updated||0) || Number(isNote(b))-Number(isNote(a)));
-  $("note-count").textContent=all.filter(isNote).length+" 条笔记 · "+all.filter(item=>!isNote(item)).length+" 个文件或链接";
+  $("note-count").textContent=all.length+" 张卡 · "+all.filter(item=>item.later).length+" 张稍后看";
   for (const button of document.querySelectorAll("[data-filter]")) button.setAttribute("aria-pressed",button.dataset.filter===filter);
   $("note-list").innerHTML=matches.length ? matches.map(item=>{
-    const description=M.short(item.body || item.url || item.filename || kinds[item.kind],88);
-    return '<button class="list-item" data-act="open-card"'+idAttr(item.id)+'><span class="list-icon" data-kind="'+item.kind+'">'+svg(item.kind)+'</span><span class="list-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(description)+'</small></span><span class="list-end">'+esc(item.anchor || (item.updated ? time(item.updated) : kinds[item.kind]))+svg("right")+"</span></button>";
+    const description=M.short(C.contentText(current(),item) || kindName(item),88);
+    return '<button class="list-item" data-act="open-card"'+idAttr(item.id)+'><span class="list-icon" data-kind="'+item.kind+'">'+svg(item.kind)+'</span><span class="list-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(description)+'</small></span><span class="list-end">'+esc(item.anchor || (item.updated ? time(item.updated) : kindName(item)))+svg("right")+"</span></button>";
   }).join("") : '<div class="empty"><h2>'+(value?"找不到匹配的记录":"这里还没有内容")+"</h2><p>"+
     (value?"换个词，或清空搜索。":"写一条笔记，或导入一张图片、一段录音。")+"</p>"+(value?btn("clear-search","清空搜索"):btn("new","写第一条笔记","primary"))+"</div>";
 }
@@ -122,11 +165,15 @@ function renderList() {
 function renderBoard() {
   if (view!=="board") return;
   stage.innerHTML=current().cards.map(item=>{
+    const {x,y,width}=current().layout[item.id];
     let preview=item.kind==="audio"?wave():item.sampleStatus?shot(item.sampleStatus):
-      item.kind==="image"&&(item.blob||item.dataUrl)?'<img class="thumb" src="'+esc(asset(item))+'" alt="">':
-      '<span class="card-short">'+esc(M.short(item.body||item.url,103))+"</span>";
-    return '<button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(item.id)+' style="left:'+item.x+'px;top:'+item.y+'px;width:'+item.width+
-      'px"><span class="card-label">'+svg(item.kind)+esc(kinds[item.kind])+'</span><strong>'+esc(item.title)+'</strong>'+preview+
+      item.kind==="image"&&item.assetId?'<img class="thumb" src="'+esc(asset(item))+'" alt="">':
+      item.kind==="custom"?customPreview(item,true):
+      '<span class="card-short">'+esc(isNote(item)?item.body?.slice(0,540):M.short(item.body||item.url||item.filename,103))+"</span>";
+    return '<button type="button" class="card" data-kind="'+item.kind+'"'+idAttr(item.id)+' style="left:'+x+'px;top:'+y+'px;width:'+width+
+      'px"><span class="card-label">'+svg(item.kind)+esc(kindName(item))+(item.later?'<span class="later-label">稍后看</span>':"")+
+      '</span>'+(item.inline?"":'<strong>'+esc(item.title)+'</strong>')+preview+
+      (item.kind==="summary"?'<span class="source-count">'+(item.refs?.length||0)+' 条出处</span>':"")+
       '<span class="card-check" aria-hidden="true">'+svg("check")+"</span></button>";
   }).join("");
   selectionUI();
@@ -144,21 +191,49 @@ function selectionUI() {
   $("organize").disabled=selected.size===0;
   board.dataset.mode=mode;
   $("board-hint").textContent=mode==="lasso"?"沿卡片外围画一圈":mode==="multi"?"点卡片选中，再点一次取消":
-    current().cards.length?"":"画板为空，点下方「添加」开始";
+    current().cards.length?"":"点「添加」或直接粘贴，把资料放上画板。";
 }
 
 const gestures=createSagerGestures(board,stage,$("ink-path"),{
   mode:()=>mode,
+  zoomStatus(percent){$("zoom-value").textContent=percent+"%";},
   armLasso(){mode="lasso";selectionUI();},
   cancelArm(){mode="idle";selectionUI();},
   select(ids){selected=new Set(ids);selectionUI();if(!ids.length)toast("圈里没有卡片中心，试试画大一点。");},
-  move(id,x,y){const item=card(id);if(item){Object.assign(item,{x,y});save();}}
+  activate:activateCard,
+  hold(id){show("cardActions",{id});},
+  swipe(id,direction){if(direction==="left")toggleLater(id);else selectCard(id);},
+  move(id,x,y){const position=current().layout[id];if(position){Object.assign(position,{x,y});save();}}
 });
 
 function clearSelection() { selected.clear(); mode="idle"; gestures.clear(); }
 
+function activateCard(id) {
+  if(view!=="board"||sheet.open)return;
+  if(mode==="idle")openCard(id);
+  else {
+    if(selected.has(id))selected.delete(id);else selected.add(id);
+    gestures.clear();selectionUI();
+  }
+}
+
+function selectCard(id) {
+  if(!card(id))return;
+  close();mode="multi";selected.add(id);gestures.clear();selectionUI();
+}
+
+function toggleLater(id) {
+  const item=card(id);
+  if(!item)return;
+  item.later=!item.later;
+  close();refreshBehind();save();
+  toast(item.later?"已放进「稍后看」":"已从「稍后看」移除");
+}
+
 function screen(name) {
+  if(name!==view)gestures.clear();
   view=name;
+  if(view!=="board")$("quick-text").hidden=true;
   for(const id of ["notes","board","editor"]) $(id+"-screen").hidden=id!==view;
   $("bottom-nav").hidden=view==="editor";
   $("active-book").textContent=names[model.current];
@@ -234,17 +309,18 @@ function switchBook(value) {
 }
 function doSwitch(value) {
   model.current=value; clearSelection(); boardSeen=false; granted=null; agent=agentState(); filter="all";
+  $("recent-agent").hidden=true;
   $("search").value="";
-  edit=null; close(); screen("notes"); save();
+  edit=null; close(); screen("board"); save();
 }
 
-const titles={settings:"设置",import:"导入文件",preview:"查看原件",attach:"添加附件",boardAdd:"添加到画板",activity:"最近操作",delete:"删除这条笔记？",unsaved:"这次改动还没保存",agent:"连接其他 AI"};
-const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView};
+const titles={settings:"设置",import:"导入文件",preview:"查看卡片",attach:"添加附件",boardAdd:"添加到画板",activity:"最近操作",delete:"删除这条笔记？",unsaved:"这次改动还没保存",agent:"连接其他 AI",bridgeConfig:"本机 MCP",typeImport:"添加卡片类型",custom:"自定义卡片",cardActions:"卡片操作",gestureGuide:"画板手势"};
+const renderers={settings:settingsView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView};
 
-function stopAudio() { sheet.querySelectorAll("audio").forEach(el=>el.pause()); }
+function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
   const pos=sheet.scrollTop;
-  stopAudio();
+  stopMedia();
   $("sheet-title").textContent=titles[modal.type];
   $("sheet-back").hidden=!modal.parent;
   $("sheet-body").innerHTML=renderers[modal.type](modal.data);
@@ -262,7 +338,7 @@ function show(type,data={},parent=null) {
 }
 function close() {
   if(!sheet.open)return;
-  stopAudio();modal=null;
+  stopMedia();modal=null;
   if(typeof sheet.close==="function")sheet.close();
   else sheet.removeAttribute("open");
   if(trigger?.isConnected)trigger.focus({preventScroll:true});
@@ -274,15 +350,90 @@ function back() {
 
 function settingsView() {
   return '<label class="field">工作区<select id="modal-notebook">'+Object.entries(names).map(([id,title])=>'<option value="'+id+'"'+(model.current===id?" selected":"")+">"+esc(title)+"</option>").join("")+
-    '</select></label><p class="help">'+(persisted?"笔记与导入文件保存在这个浏览器。打开方式换成其他网址时，使用的是另一份本地记录。":"这个浏览器暂未开放本地保存。重要文字可导出为 Markdown。")+
-    "</p>"+row(btn("agent","连接其他 AI"),btn("activity","最近操作"))+
-    (model.current!=="P"?row(btn("personal","打开我的笔记","primary")):"");
+    '</select></label><p class="help">'+(bridgeToken?"这个画板与本机 MCP 共用数据库。":persisted?"画板和原件保存在当前浏览器。":"本次会话可以下载画板数据。")+
+    "</p>"+row(bridgeToken?btn("bridge-config","本机 MCP"):btn("agent","连接其他 AI"),btn("activity","最近操作"))+
+    row(btn("export-board","下载画板数据"),btn("type-import","添加卡片类型"))+
+    (model.current!=="P"?row(btn("personal","打开我的画板","primary")):"");
 }
-function boardAddView(){return row(btn("new","新建笔记","primary"),btn("import","导入文件"));}
+function boardAddView(){
+  const types=Object.values(current().types).map(spec=>btn("use-type",spec.label+" · v"+spec.version,"secondary",idAttr(C.typeKey(spec)))).join("");
+  return row(btn("quick-text","放一段文字","primary"),btn("import","导入文件"))+
+    '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","添加卡片类型"));
+}
+function bridgeConfigView({permission="read",value="",error=""}) {
+  return sub("将下面的配置加入 Cursor 或其他本机 MCP 客户端。当前开放「"+names[model.current]+"」。")+
+    '<label class="field">授予权限<select id="bridge-permission">'+Object.entries(permissions).map(([id,title])=>'<option value="'+id+'"'+(id===permission?" selected":"")+">"+esc(title)+"</option>").join("")+
+    '</select></label><label class="field">MCP 配置<textarea readonly id="bridge-value">'+esc(value)+'</textarea></label>'+
+    '<p class="message" role="status">'+esc(error)+'</p>'+row(btn("copy-config","复制配置"));
+}
+async function configureBridge(permission){
+  const scope=model.current;
+  const parent=modal?.type==="bridgeConfig"?modal.parent:modal;
+  show("bridgeConfig",{permission},parent);
+  const active=modal;
+  try{
+    const config=await storage.config(scope,permission);
+    if(active===modal){active.data.value=JSON.stringify(config,null,2);$("bridge-value").value=active.data.value;}
+  }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
+}
+function typeImportView(){
+  return sub("添加一份 JSON 类型定义。选好字段后，所有卡片都由画板显示。")+
+    '<form id="type-form"><label class="field">JSON 文件（可选）<input name="manifest" type="file" accept=".json,application/json"></label>'+
+    '<label class="field">或粘贴类型 JSON<textarea name="definition" maxlength="6500" placeholder=\'{"id":"local.demo","version":1,"label":"示例","fields":[{"key":"text","label":"内容","type":"text"}]}\'></textarea></label>'+
+    error+'<button class="primary" type="submit">添加类型</button></form>';
+}
+function customView({key,id}){
+  const item=card(id), spec=current().types[key];
+  if(!spec)return sub("这个卡片类型暂时不可用。");
+  const fields=spec.fields.map(field=>{
+    const name=' name="'+field.key+'"', value=item?.values?.[field.key];
+    const label='<label class="field">'+esc(field.label);
+    if(field.type==="flag")return '<label class="check-field"><input type="checkbox"'+name+(value?" checked":"")+">"+esc(field.label)+"</label>";
+    if(field.type==="media"){
+      const items=current().cards.filter(node=>C.mediaKinds.has(node.kind));
+      return label+'<select'+name+'><option value="">选择画板上的原件</option>'+
+        items.map(node=>'<option value="'+esc(node.id)+'"'+(value?.id===node.id?" selected":"")+">"+esc(node.title)+"</option>").join("")+"</select></label>";
+    }
+    const type=field.type==="number"?'type="number" step="any"':field.type==="url"?'inputmode="url" maxlength="1200"':'maxlength="1000"';
+    return label+'<input '+type+name+' value="'+esc(value)+'"></label>';
+  }).join("");
+  return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">卡片标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
+    fields+error+'<button class="primary" type="submit">保存卡片</button></form>';
+}
+function customPreview(item, compact){
+  const spec=current().types[item.type];
+  if(!spec)return sub("可导入此卡片的类型定义："+item.type);
+  const lines=spec.fields.filter(field=>Object.hasOwn(item.values||{},field.key)).slice(0,compact?4:8).map(field=>{
+    const value=item.values[field.key];
+    let display=esc(value);
+    if(field.type==="flag"){
+      display=compact?(value?"已勾选":"未勾选"):btn("custom-toggle",value?"取消勾选":"勾选","secondary",idAttr(item.id)+' data-field="'+field.key+'"');
+    }
+    if(field.type==="url"&&!compact)display=sourceLink(value);
+    if(field.type==="media"){
+      const source=card(value.id);
+      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview")):"原件已更新";
+    }
+    return compact?'<span><b>'+esc(field.label)+'</b> '+display+'</span>':'<div><dt>'+esc(field.label)+'</dt><dd>'+display+'</dd></div>';
+  }).join("");
+  return compact?'<span class="card-fields">'+lines+'</span>':'<dl class="detail-fields">'+lines+'</dl>';
+}
+function guideView(){
+  return '<dl class="detail-fields"><div><dt>移动和缩放</dt><dd>拖动空白平移。双指捏合缩放，也可双击空白放大。</dd></div>'+
+    '<div><dt>聚焦一张卡</dt><dd>单击查看，双击居中放大。按住拖动可摆放卡片。</dd></div>'+
+    '<div><dt>圈住几张卡</dt><dd>按住空白画圈，也可从下方点「圈选」或「多选」。选好后点「汇总选区」。</dd></div>'+
+    '<div><dt>快速整理</dt><dd>按住卡片后左划，放进或移出「稍后看」。按住后右划，加入当前选区。按住原处松手也能打开操作。</dd></div></dl>';
+}
+function cardActionsView({id}){
+  const item=card(id);
+  if(!item)return sub("这张卡已删掉。");
+  return '<h3>'+esc(item.title)+'</h3>'+row(btn("later",item.later?"移出稍后看":"放进稍后看","secondary",idAttr(id)),btn("select-card","加入选区","primary",idAttr(id)))+
+    row(btn("preview","查看卡片","secondary",idAttr(id)));
+}
 function importView({kind="file"}) {
-  const tabs=row(btn("import-kind","图片 / 录音","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
+  const tabs=row(btn("import-kind","本机文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
   const field=kind==="link"?'<label class="field">网页地址<input name="url" inputmode="url" maxlength="1200" placeholder="https://"></label>':
-    '<label class="field">选择图片或音频<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,audio/*,.m4a"></label>';
+    '<label class="field">选择文件<input name="file" type="file"></label>';
   return tabs+'<form id="import-form" data-kind="'+kind+'">'+field+'<label class="field">文件名或标题（可选）<input name="title" maxlength="70"></label>'+
     '<label class="field">备注（可选）<textarea name="body" maxlength="2400" placeholder="给这份材料留一段可搜索的文字"></textarea></label>'+
     error+'<button class="primary" type="submit">'+(modal.data.toEditor?"添加到这条笔记":"保存文件")+"</button></form>";
@@ -292,18 +443,31 @@ function attachView() {
   return row(btn("attach-import","导入新文件","primary"))+sub("也可以引用这张画板上已有的资料。")+
     choice.map(item=>reference(item,"use-reference")).join("");
 }
+function sourceLink(url) {
+  return /^https?:\/\//i.test(url)?'<a class="secondary source-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">打开网页</a>':"";
+}
 function previewView({id}) {
   const item=card(id);
   if(!item)return sub("这条记录已删除。");
-  let media="";
+  let media="", controls="", sources="";
   if(item.kind==="audio")media='<audio class="audio-view" controls preload="metadata" src="'+esc(asset(item))+'"></audio><p class="message media-message" role="status"></p>';
-  else if(item.kind==="image")media=(item.blob||item.dataUrl)?'<img class="media-view" alt="'+esc(item.title)+'" src="'+esc(asset(item))+'">':shot(item.sampleStatus,true);
-  else if(item.url)media='<p class="codebox">'+esc(item.url)+"</p>"+
-    (/^https?:\/\//i.test(item.url)?row('<a class="secondary source-link" target="_blank" rel="noopener noreferrer" href="'+esc(item.url)+'">打开网页</a>'):"");
-  return '<p class="subline">'+esc(kinds[item.kind]+(item.anchor?" · 原录音位置 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
-    (item.blob||item.dataUrl||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
+  else if(item.kind==="video")media='<video class="video-view" controls playsinline preload="metadata" src="'+esc(asset(item))+'"></video><p class="message media-message" role="status"></p>';
+  else if(item.kind==="image")media=item.assetId?'<img class="media-view" alt="'+esc(item.title)+'" src="'+esc(asset(item))+'">':shot(item.sampleStatus,true);
+  else if(item.url)media='<p class="codebox">'+esc(item.url)+"</p>"+row(sourceLink(item.url));
+  if(isNote(item)){
+    controls=row(btn("precise-edit","精修文字","secondary",idAttr(id)),btn("locate-card","在画板上查看","secondary",idAttr(id)));
+    if(item.refs?.length)sources='<h3 class="sheet-subheading">出处</h3>'+item.refs.map(ref=>{
+      const source=card(ref.id);
+      return source?.rev===ref.rev?reference(source,"preview"):sub("出处缺失或已更新 · "+ref.id+"@"+ref.rev);
+    }).join("");
+  }else if(item.kind==="custom"){
+    media=customPreview(item,false);
+    controls=row(btn("edit-custom","编辑字段","secondary",idAttr(id)),btn("locate-card","在画板上查看","secondary",idAttr(id)));
+  }
+  return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 原录音位置 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+    (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
-    (item.kind==="audio"&&item.sample?sub("这是可播放的示例片段。"):"");
+    (item.kind==="audio"&&item.sample?sub("这是可播放的示例片段。"):"")+sources+controls;
 }
 function activityView() {
   const entries=current().activity;
@@ -359,8 +523,7 @@ function writeAgent(asEdit=false) {
 function openCard(id) {
   const item=card(id);
   if(!item)return;
-  if(isNote(item))setEditor(item);
-  else show("preview",{id},modal);
+  show("preview",{id},modal);
 }
 function refreshBehind() {
   if(view==="notes")renderList();
@@ -382,11 +545,57 @@ function downloadNote() {
 
 function downloadAsset(item) {
   if(!item)return;
-  if(item.blob){download(item.blob,item.filename);return;}
+  const file=current().assets[item.assetId];
+  if(file?.blob){download(file.blob,item.filename);return;}
   const parts=/^data:([^,]*?);base64,([\s\S]+)$/.exec(asset(item));
   if(!parts)return;
   const bytes=Uint8Array.from(atob(parts[2]),char=>char.charCodeAt(0));
   download(new Blob([bytes],{type:parts[1]}),item.filename||item.sample);
+}
+
+async function downloadBoard() {
+  const board=structuredClone(current());
+  try {
+    for(const file of Object.values(board.assets)){
+      if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
+      delete file.blob;
+    }
+    download(new Blob([JSON.stringify(C.canvasSnapshot(board))],{type:"application/json"}),"sagernote.canvas.json");
+  }catch{toast("画板暂时无法导出，请重试。");}
+}
+
+function placed(item) {
+  clearSelection();close();screen("board");focusBoard(item.id);save();
+}
+
+function addText(value) {
+  try{
+    const body=C.text(value,18000,"文字");
+    if(!body)return;
+    const title=M.short(body.split(/\r?\n/)[0],32);
+    const item=M.append(current(),{kind:"note",title,body,inline:true},"把文字放上画板");
+    $("quick-body").value="";$("quick-text").hidden=true;
+    placed(item);toast("文字已放上画板");
+  }catch(error){toast(error.message);}
+}
+
+function summarizeSelection() {
+  const ids=[...selected].filter(id=>card(id));
+  if(!ids.length||view!=="board"||sheet.open)return;
+  const summary=M.draftNote(current(),ids,model.current);
+  const item=M.append(current(),{...summary,kind:"summary"},"生成一张汇总卡");
+  placed(item);
+  toast("汇总已放上画板 · "+ids.length+" 条出处");
+}
+
+function toggleField(id, key) {
+  const item=card(id);
+  const field=current().types[item?.type]?.fields.find(field=>field.key===key);
+  if(field?.type!=="flag")return;
+  try{
+    M.saveCustom(current(),item.type,item.title,{...item.values,[key]:!item.values[key]},item);
+    save();refreshBehind();renderModal(false,true);
+  }catch(error){toast(error.message);}
 }
 
 function act(name,node) {
@@ -395,6 +604,17 @@ function act(name,node) {
     case "notes":
     case "board": screen(name);break;
     case "settings": show("settings");break;
+    case "bridge-config": configureBridge("read");break;
+    case "copy-config":{
+      const value=$("bridge-value");
+      if(value?.value){
+        value.select();
+        if(navigator.clipboard)navigator.clipboard.writeText(value.value).then(()=>toast("已复制配置"),()=>value.select());
+      }
+      break;
+    }
+    case "agent-arrival": node.hidden=true;focusBoard(id);openCard(id);break;
+    case "gesture-guide": show("gestureGuide");break;
     case "personal": switchBook("P");break;
     case "new": setEditor();break;
     case "open-card": openCard(id);break;
@@ -409,9 +629,19 @@ function act(name,node) {
       else {mode=name;gestures.clear();}
       selectionUI();break;
     case "add-to-board": show("boardAdd");break;
-    case "organize":
-      if(selected.size&&view==="board"&&!sheet.open)setEditor(M.draftNote(current(),Array.from(selected),model.current),"board","已生成草稿，可编辑再保存");
-      break;
+    case "quick-text":
+      close();$("quick-text").hidden=false;$("quick-body").focus();break;
+    case "close-text": $("quick-text").hidden=true;break;
+    case "organize": summarizeSelection();break;
+    case "select-card": selectCard(id);break;
+    case "later": toggleLater(id);break;
+    case "type-import": show("typeImport",{},modal);break;
+    case "use-type": show("custom",{key:id},modal);break;
+    case "edit-custom": if(card(id))show("custom",{key:card(id).type,id},modal);break;
+    case "custom-toggle": toggleField(id,node.dataset.field);break;
+    case "precise-edit": if(card(id)&&isNote(card(id)))setEditor(card(id));break;
+    case "locate-card": close();screen("board");focusBoard(id);break;
+    case "export-board": downloadBoard();break;
     case "leave-editor":
       if(dirty())show("unsaved",{action:"leave"});
       else {const from=edit.from;edit=null;screen(from);}
@@ -422,7 +652,10 @@ function act(name,node) {
       break;
     case "save-note": saveEditor();break;
     case "confirm-delete": show("delete",{id});break;
-    case "delete-now": M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen("notes");toast("已删除。可以在「最近操作」恢复。");break;
+    case "delete-now": {
+      const from=edit?.from||"board";
+      M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除。可以在「最近操作」恢复。");break;
+    }
     case "download-note": downloadNote();break;
     case "download-asset": downloadAsset(card(id));break;
     case "import": show("import",{kind:"file",toEditor:false},modal);break;
@@ -459,41 +692,60 @@ function act(name,node) {
   }
 }
 
+const quickActions=new Set(["notes","board","organize","fit"]);
+let touchAction=null;
+let touchCommit=null;
+document.addEventListener("pointerdown",event=>{
+  const button=event.target.closest("button[data-act]");
+  if(event.pointerType==="touch"&&event.isPrimary&&quickActions.has(button?.dataset.act)&&!button.disabled){
+    touchAction={button,id:event.pointerId,x:event.clientX,y:event.clientY};
+  }
+});
+document.addEventListener("pointercancel",event=>{if(touchAction?.id===event.pointerId)touchAction=null;});
+document.addEventListener("pointerup",event=>{
+  if(touchAction?.id!==event.pointerId)return;
+  const start=touchAction;touchAction=null;
+  if(start.button.disabled||Math.hypot(start.x-event.clientX,start.y-event.clientY)>=9)return;
+  touchCommit={button:start.button,at:performance.now()};
+  act(start.button.dataset.act,start.button);
+});
 document.addEventListener("click", event=>{
   const button=event.target.closest("[data-act]");
-  if(button){act(button.dataset.act,button);return;}
-  const item=event.target.closest(".card");
-  if(!item||gestures.ignoredTap())return;
-  const id=item.dataset.id;
-  if(mode==="idle")openCard(id);
-  else {if(selected.has(id))selected.delete(id);else selected.add(id);gestures.clear();selectionUI();}
+  if(button){
+    if(!(event.detail&&touchCommit?.button===button&&performance.now()-touchCommit.at<400))act(button.dataset.act,button);
+    return;
+  }
+  if(event.detail===0){
+    const item=event.target.closest(".card");
+    if(item)activateCard(item.dataset.id);
+  }
 });
 
-const organize=$("organize");
-let touch=null;
-organize.addEventListener("pointerdown",event=>{
-  if(event.pointerType==="touch"&&event.isPrimary)touch={id:event.pointerId,x:event.clientX,y:event.clientY};
-});
-organize.addEventListener("pointercancel",()=>{touch=null;});
-organize.addEventListener("pointerup",event=>{
-  const start=touch;touch=null;
-  if(start?.id===event.pointerId&&Math.hypot(start.x-event.clientX,start.y-event.clientY)<9)act("organize",organize);
+$("quick-text").addEventListener("submit",event=>{event.preventDefault();addText($("quick-body").value);});
+document.addEventListener("paste",event=>{
+  if(view!=="board"||sheet.open||event.target.closest("input,textarea,[contenteditable]"))return;
+  const value=event.clipboardData?.getData("text/plain");
+  if(value?.trim()){event.preventDefault();addText(value);}
 });
 
 $("search").addEventListener("input",renderList);
 $("notebook").addEventListener("change",event=>switchBook(event.target.value));
-sheet.addEventListener("change",event=>{if(event.target.id==="modal-notebook")switchBook(event.target.value);});
+sheet.addEventListener("change",event=>{
+  if(event.target.id==="modal-notebook")switchBook(event.target.value);
+  if(event.target.id==="bridge-permission")configureBridge(event.target.value);
+});
 sheet.addEventListener("cancel",event=>{event.preventDefault();back();});
-const audioUnavailable="录音暂时无法播放，可以下载原文件打开。";
+const mediaUnavailable="当前浏览器暂时无法播放，可以下载原文件打开。";
+const isPlayer=node=>node.matches?.(".audio-view,.video-view");
 sheet.addEventListener("stalled",event=>{
-  if(event.target.matches?.(".audio-view")&&!event.target.readyState)event.target.nextElementSibling.textContent=audioUnavailable;
+  if(isPlayer(event.target)&&!event.target.readyState)event.target.nextElementSibling.textContent=mediaUnavailable;
 },true);
 sheet.addEventListener("loadedmetadata",event=>{
-  if(event.target.matches?.(".audio-view"))event.target.nextElementSibling.textContent="";
+  if(isPlayer(event.target))event.target.nextElementSibling.textContent="";
 },true);
 sheet.addEventListener("error",event=>{
-  if(event.target.matches?.(".audio-view")){event.target.nextElementSibling.textContent=audioUnavailable;return;}
-  if(!event.target.matches?.(".media-view,.audio-view"))return;
+  if(isPlayer(event.target)){event.target.nextElementSibling.textContent=mediaUnavailable;return;}
+  if(!event.target.matches?.(".media-view"))return;
   const message=document.createElement("p");
   message.className="message";
   message.setAttribute("role","status");
@@ -523,7 +775,38 @@ sheet.addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.target;
   const values=new FormData(form);
-  if(form.id==="import-form"){
+  if(form.id==="type-form"){
+    const active=modal, scope=current();
+    try{
+      const file=values.get("manifest");
+      if(file?.size>6500)throw new Error("类型文件太大，最多 6.5 KB。");
+      const json=file?.size?await file.text():String(values.get("definition")||"");
+      if(modal!==active||current()!==scope)return;
+      let raw;
+      try{raw=JSON.parse(json);}catch{throw new Error("无法读取类型 JSON，请检查格式。");}
+      const spec=C.installType(scope,raw);
+      save();show("boardAdd");toast("已添加「"+spec.label+"」类型");
+    }catch(error){if(modal===active)$("form-error").textContent=error.message;}
+  }else if(form.id==="custom-form"){
+    try{
+      const {key,id}=modal.data;
+      const fields=Object.fromEntries(current().types[key].fields.flatMap(field=>{
+        if(field.type==="flag")return [[field.key,values.has(field.key)]];
+        const value=values.get(field.key);
+        if(!value)return [];
+        if(field.type==="number")return [[field.key,Number(value)]];
+        if(field.type==="media"){
+          const item=card(value);
+          if(!item)throw new Error("该原件已删除。");
+          return [[field.key,{id:item.id,rev:item.rev}]];
+        }
+        return [[field.key,value]];
+      }));
+      const existing=card(id);
+      if(id&&!existing)throw new Error("这张卡已被删除。");
+      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing));
+    }catch(error){$("form-error").textContent=error.message;}
+  }else if(form.id==="import-form"){
     const scope=current();
     const active=modal;
     const attachmentEditor=active.data.toEditor?edit:null;
@@ -573,9 +856,36 @@ document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.datase
 (async()=>{
   try {
     const value=await Promise.race([storage.load(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timeout")),1300))]);
-    model=M.restore(value);persisted=true;status("已保存在此浏览器");if(!value)save();
+    model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");if(!value)save();
   }catch{status("本次会话");}
   $("startup").hidden=true;
   $("app").hidden=false;
-  screen("notes");
+  screen("board");
+  if(bridgeToken)window.setInterval(updateFromBridge,1600);
 })();
+
+let checkingBridge=false;
+function canRefresh() {
+  return persisted&&!storage.busy()&&!sheet.open&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
+}
+async function updateFromBridge() {
+  if(checkingBridge||!canRefresh())return;
+  checkingBridge=true;
+  const ticket=saveTicket;
+  try{
+    const latest=await storage.check();
+    if(!latest||!canRefresh()||ticket!==saveTicket)return;
+    const prior=new Map(current().cards.map(item=>[item.id,item.rev]));
+    latest.state.current=model.current;
+    model=M.restore(latest.state);
+    storage.adopt(latest);
+    for(const id of selected)if(!card(id))selected.delete(id);
+    refreshBehind();
+    const incoming=current().cards.findLast(item=>item.owner&&prior.get(item.id)!==item.rev);
+    if(incoming){
+      const button=$("recent-agent");
+      button.dataset.id=incoming.id;button.hidden=false;
+      toast("Agent 改动了画板");
+    }
+  }catch{}finally{checkingBridge=false;}
+}

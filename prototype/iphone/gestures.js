@@ -5,7 +5,7 @@ function createSagerGestures(board, stage, inkPath, options) {
   let touch = null;
   let pinch = null;
   let timer = 0;
-  let blockedUntil = 0;
+  let tap = null;
   let base = 1;
   let view = { x: 0, y: 0, scale: 1 };
 
@@ -14,6 +14,7 @@ function createSagerGestures(board, stage, inkPath, options) {
     board.style.setProperty("--grid-x", (view.x % 17) + "px");
     board.style.setProperty("--grid-y", (view.y % 17) + "px");
     board.dataset.scale = view.scale.toFixed(3);
+    options.zoomStatus(Math.round(view.scale / base * 100));
   }
 
   function paint(path, close = false) {
@@ -43,14 +44,11 @@ function createSagerGestures(board, stage, inkPath, options) {
     window.clearTimeout(timer);
   }
 
-  function blockTap() {
-    blockedUntil = performance.now() + 260;
-  }
-
   function resetTouch(restore = false) {
     stopTimer();
     if (touch?.card) {
       touch.card.classList.remove("is-dragging");
+      delete board.dataset.swipe;
       if (restore && touch.before) {
         touch.card.style.left = touch.before.x + "px";
         touch.card.style.top = touch.before.y + "px";
@@ -82,6 +80,7 @@ function createSagerGestures(board, stage, inkPath, options) {
     const position = boardPoint(e);
     points.set(e.pointerId, position);
     if (points.size === 2) {
+      cancelTap();
       const automatic = touch?.kind === "lasso" && touch.mode === "idle";
       resetTouch(true);
       if (automatic) options.cancelArm();
@@ -90,7 +89,6 @@ function createSagerGestures(board, stage, inkPath, options) {
       pinch = { gap: g.gap, scale: view.scale, worldX: (g.x-view.x)/view.scale, worldY: (g.y-view.y)/view.scale };
       board.dataset.gesture = "pinch";
       for (const id of points.keys()) capture(id);
-      blockTap();
       return;
     }
 
@@ -101,9 +99,10 @@ function createSagerGestures(board, stage, inkPath, options) {
     const card = rect && e.clientX >= rect.left && e.clientX <= rect.right &&
       e.clientY >= rect.top && e.clientY <= rect.bottom ? candidate : null;
     touch = { pointer: e.pointerId, origin: position, card, kind: "press", mode };
-    if (mode !== "idle") return;
+    if (mode !== "idle" && !(card && mode === "multi")) return;
     timer = window.setTimeout(() => {
       if (!touch || touch.kind !== "press" || points.size !== 1) return;
+      cancelTap();
       if (card) {
         touch.kind = "move";
         touch.before = { x: Number.parseFloat(card.style.left), y: Number.parseFloat(card.style.top) };
@@ -116,7 +115,6 @@ function createSagerGestures(board, stage, inkPath, options) {
         paint(null);
       }
       capture(e.pointerId);
-      blockTap();
     }, 360);
   }
 
@@ -130,13 +128,13 @@ function createSagerGestures(board, stage, inkPath, options) {
       const scale = Math.max(base * .58, Math.min(base * 2.65, pinch.scale * g.gap / pinch.gap));
       view = { x: g.x-pinch.worldX*scale, y: g.y-pinch.worldY*scale, scale };
       showView();
-      blockTap();
       return;
     }
     if (!touch || touch.pointer !== e.pointerId) return;
     const dx = now[0] - touch.origin[0];
     const dy = now[1] - touch.origin[1];
     if (touch.kind === "press" && Math.hypot(dx, dy) >= 7) {
+      cancelTap();
       stopTimer();
       if (touch.mode === "lasso") {
         touch.kind = "lasso";
@@ -150,27 +148,28 @@ function createSagerGestures(board, stage, inkPath, options) {
         touch.kind = "cancelled";
       }
       capture(e.pointerId);
-      blockTap();
     }
     if (touch.kind === "pan") {
       view.x = touch.before.x + dx;
       view.y = touch.before.y + dy;
       showView();
     } else if (touch.kind === "move") {
-      touch.card.style.left = Math.round(touch.before.x + dx / view.scale) + "px";
-      touch.card.style.top = Math.round(touch.before.y + dy / view.scale) + "px";
+      if (Math.abs(dy) > 20) touch.moveOnly = true;
+      touch.swipe = e.pointerType === "touch" && !touch.moveOnly && Math.abs(dx) >= 68
+        ? (dx < 0 ? "left" : "right") : "";
+      board.dataset.swipe = touch.swipe;
+      touch.card.style.left = Math.round(touch.before.x + (touch.swipe ? 0 : dx) / view.scale) + "px";
+      touch.card.style.top = Math.round(touch.before.y + (touch.swipe ? 0 : dy) / view.scale) + "px";
     } else if (touch.kind === "lasso" && distance(touch.path.at(-1), now) > 2) {
       touch.path.push(now);
       paint(touch.path);
     }
-    if (touch.kind !== "press") blockTap();
   }
 
   function end(e, cancelled = false) {
     if (!points.has(e.pointerId)) return;
     points.delete(e.pointerId);
     if (pinch) {
-      blockTap();
       if (!points.size) {
         pinch = null;
         delete board.dataset.gesture;
@@ -181,16 +180,17 @@ function createSagerGestures(board, stage, inkPath, options) {
     const finished = touch;
     resetTouch(cancelled);
     if (cancelled) {
+      cancelTap();
       paint(null);
-      blockTap();
       return;
     }
     if (finished.kind === "move") {
-      blockTap();
-      if (finished.card.style.left !== finished.before.x + "px" || finished.card.style.top !== finished.before.y + "px") {
+      if (finished.swipe) options.swipe(finished.card.dataset.id,finished.swipe);
+      else if (finished.card.style.left !== finished.before.x + "px" || finished.card.style.top !== finished.before.y + "px") {
         options.move(finished.card.dataset.id, parseFloat(finished.card.style.left), parseFloat(finished.card.style.top));
-      }
+      } else options.hold(finished.card.dataset.id);
     }
+    if (finished.kind === "press") handleTap(finished);
     if (finished.kind === "lasso" && finished.path.length > 3) {
       const rect = board.getBoundingClientRect();
       const hits = Array.from(stage.querySelectorAll(".card")).filter(card => {
@@ -199,8 +199,47 @@ function createSagerGestures(board, stage, inkPath, options) {
       }).map(card => card.dataset.id);
       paint(finished.path, true);
       options.select(hits);
-      blockTap();
     }
+    if (finished.kind === "lasso" && finished.mode === "idle" && finished.path.length <= 3) options.cancelArm();
+  }
+
+  function cancelTap() {
+    if(tap) window.clearTimeout(tap.timer);
+    tap = null;
+  }
+
+  function handleTap(press) {
+    const id = press.card?.dataset.id;
+    if(press.mode!=="idle") {
+      cancelTap();
+      if(id)options.activate(id);
+      return;
+    }
+    if(tap && tap.id === id && distance(tap.point,press.origin) < 32) {
+      cancelTap();
+      if(press.card) {
+        const r=board.getBoundingClientRect(), c=press.card.getBoundingClientRect();
+        zoomAt([c.left+c.width/2-r.left,c.top+c.height/2-r.top],true);
+      } else zoomAt(press.origin,false);
+      return;
+    }
+    cancelTap();
+    tap = { id, point:press.origin, timer:window.setTimeout(()=>{
+      cancelTap();
+      if(id)options.activate(id);
+    },250) };
+  }
+
+  function zoomAt(point,center) {
+    const [x,y]=point;
+    const scale = view.scale >= base*1.48 ? base : Math.min(base*2.65,view.scale*1.55);
+    view = {
+      x:(center?board.clientWidth/2:x)-(x-view.x)*scale/view.scale,
+      y:(center?board.clientHeight/2:y)-(y-view.y)*scale/view.scale,
+      scale
+    };
+    paint(null);
+    showView();
   }
 
   function scrollTo(card) {
@@ -242,5 +281,5 @@ function createSagerGestures(board, stage, inkPath, options) {
     showView();
   }).observe(board);
   fit();
-  return { fit, scrollTo, enclose, clear: () => paint(null), ignoredTap: () => performance.now() < blockedUntil };
+  return { fit, scrollTo, enclose, clear: () => { cancelTap(); paint(null); }, busy: () => points.size > 0 || !!tap };
 }
