@@ -1,0 +1,3 @@
+# Preserve the npm distribution and its license byte-for-byte.
+markdown-it.umd.min.js -text
+markdown-it.LICENSE -text

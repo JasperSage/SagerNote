@@ -45,14 +45,16 @@ async function noteFlow(p,tag) {
   assert.equal(await list(p).locator(".list-item").count(),0);
   await button(p,"新建笔记","#notes-screen").tap();
   await p.getByLabel("标题",{exact:true}).fill("研发周记");
-  await p.getByLabel("正文",{exact:true}).fill("检查提交状态时需要保留原话。");
+  await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。");
   await button(p,"返回","#editor-screen").tap();
   assert.equal(await p.locator("#sheet-title").innerText(),"更改尚未保存");
   await button(p,"继续编辑","#sheet").tap();
   await button(p,"保存","#editor-screen").tap();
   await openNote(p,/研发周记/);
-  await p.getByLabel("正文",{exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
+  await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
   await button(p,"保存","#editor-screen").tap();
+  assert.match(await shown(p).locator(".read-copy").innerText(),/更新版本/);
+  await close(p);
   await p.locator("#search").fill("更新版本");
   assert.equal(await list(p).locator(".list-item").count(),1);
   await p.locator("#search").fill("");
@@ -136,6 +138,7 @@ async function mediaFlow(p,engine,tag) {
   await close(p);
   await capture(p,tag+"-editor");
   await button(p,"返回","#editor-screen").tap();
+  await close(p);
   say("附件：导入图片、音频和链接，拦截不支持的地址，刷新后重开原文件。"+
     (playable?"录音实际播放，下载字节一致":"Windows WebKit 显示播放提示，下载录音与原始文件字节一致"));
 }
@@ -224,8 +227,9 @@ async function boardFlow(p,context,engine,tag) {
     await capture(p,tag+"-summary");
     await button(p,"编辑","#sheet").tap();
     await p.getByLabel("标题",{exact:true}).fill("提交反馈观察");
-    await p.getByLabel("正文",{exact:true}).fill("用户提交后仍要验证。下次确认提示语。");
+    await p.getByRole("textbox",{name:"正文",exact:true}).fill("用户提交后仍要验证。下次确认提示语。");
     await button(p,"保存","#editor-screen").tap();
+    await close(p);
     await nav(p,"列表");
     await p.locator("#search").fill("提交反馈观察");
     await list(p).getByRole("button",{name:/提交反馈观察/}).tap();
@@ -570,6 +574,87 @@ async function elementFlow(p,tag) {
   say("自定义元素：导入、预览、主题字段渲染、导出给 Agent、升版更新、阻止旧版本覆盖和刷新保留");
 }
 
+async function markdownFlow(p,tag) {
+  await switchTo(p,"P");
+  await nav(p,"画板");
+  const title="客户访谈笔记", editor=p.locator("#editor-screen"), reader=shown(p);
+  const boardButton=label=>button(p,label,"#board-screen"), editButton=label=>button(p,label,"#editor-screen");
+  const note=p.locator('.flow-card').filter({has:p.getByText(title,{exact:true})});
+  const text=editor.getByLabel("正文",{exact:true});
+  const raw=["    第一段代码", "", "## 行动清单", "", "- [x] 保留原始反馈", "- [ ] 核对来源", "",
+    "| 阶段 | 要点 |", "| --- | --- |", "| 一 | 逐步核实 |", "", "> 记录原话。", "", "`context` 与粗体词。", "",
+    "[规范](https://example.org/spec) [屏蔽地址](javascript:alert(1))", "", "![参考图](https://example.org/picture.png)", "",
+    '<span data-md-raw="true">原始标签</span>', "", Array.from({length:12},(_,i)=>`第 ${i+1} 段。`).join("\n\n"), ""].join("\n");
+  await boardButton("添加").tap();
+  await button(p,"新建笔记","#sheet").tap();
+  await p.getByLabel("标题",{exact:true}).fill(title);
+  await text.fill(raw);
+  await text.evaluate(el=>{
+    const start=el.value.indexOf("粗体词");
+    el.setSelectionRange(start,start+3);
+  });
+  await editButton("粗体").tap();
+  const formatted=raw.replace("粗体词","**粗体词**");
+  assert.equal(await text.inputValue(),formatted);
+  const selection=()=>text.evaluate(el=>[el.selectionStart,el.selectionEnd]);
+  const caret=await selection();
+  await capture(p,tag+"-markdown-editor");
+  await editButton("预览").tap();
+  assert.ok(await text.isHidden());
+  const preview=p.locator("#draft-body");
+  assert.equal(await preview.locator("h2").innerText(),"行动清单");
+  assert.equal(await preview.locator("strong").innerText(),"粗体词");
+  assert.equal(await preview.locator("pre code").innerText(),"第一段代码\n");
+  assert.equal(await preview.locator("input[type=checkbox][disabled]").count(),2);
+  assert.equal(await preview.locator("input:checked").count(),1);
+  assert.equal(await preview.locator("td").count(),2);
+  assert.equal(await preview.getByRole("link",{name:"规范"}).getAttribute("rel"),"noopener noreferrer");
+  assert.equal(await preview.getByRole("link",{name:"屏蔽地址"}).count(),0);
+  assert.equal(await preview.locator("[data-md-raw],img").count(),0);
+  assert.match(await preview.innerText(),/原始标签/);
+  await capture(p,tag+"-markdown-preview");
+  await editButton("编辑").tap();
+  assert.equal(await text.inputValue(),formatted);
+  assert.deepEqual(await selection(),caret);
+  await editButton("预览").tap();
+  await editButton("保存").tap();
+  assert.ok(await editor.isHidden());
+  await note.locator(".card").tap();
+  await reader.locator(".read-copy strong").waitFor();
+  assert.equal(await p.locator("#sheet-title").innerText(),title);
+  assert.ok(await editor.isHidden());
+  await capture(p,tag+"-markdown-reader");
+
+  await reader.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  const sticky=await reader.evaluate(el=>[el.scrollTop,el.querySelector("#reader-edit").getBoundingClientRect().top-el.getBoundingClientRect().top]);
+  assert.ok(sticky[0]>100&&sticky[1]>=0&&sticky[1]<42);
+  await button(p,"编辑","#sheet").tap();
+  await text.waitFor();
+  assert.equal(await text.inputValue(),formatted);
+  await text.fill(formatted+"\n**改好的句子**\n");
+  await editButton("保存").tap();
+  assert.match(await reader.locator(".read-copy").innerText(),/改好的句子/);
+  assert.ok(await editor.isHidden());
+  await close(p);
+
+  await boardButton("展开全部文字").tap();
+  assert.match(await note.locator(".board-note-text").innerText(),/改好的句子/);
+  assert.ok(await p.locator(".board-note-text").count()>1);
+  assert.ok(await reader.isHidden());
+  assert.equal(await p.locator("#board").evaluate(el=>el.scrollWidth-el.clientWidth),0);
+  await capture(p,tag+"-expanded-notes");
+  await boardButton("收起全部文字").tap();
+  assert.equal(await p.locator(".board-note-text").count(),0);
+  await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
+  await p.reload();
+  await ready(p);
+  await nav(p,"列表");
+  await list(p).getByRole("button",{name:new RegExp(title)}).tap();
+  assert.match(await reader.locator(".read-copy").innerText(),/改好的句子/);
+  await close(p);
+  say("Markdown：画板一键展开，单次打开阅读，固定编辑入口，原文和预览来回切换，安全渲染与原样保存");
+}
+
 async function suite(browser,engine,url,transport) {
   const context=await browser.newContext({...devices["iPhone 13"],acceptDownloads:true,reducedMotion:"reduce"});
   const p=await context.newPage();
@@ -595,6 +680,7 @@ async function suite(browser,engine,url,transport) {
     await canvasFlow(p,engine,tag);
     await analysisFlow(p,tag);
     await elementFlow(p,tag);
+    await markdownFlow(p,tag);
     assert.deepEqual(errors,[]);
     console.log(engine+" ✓ "+transport+" · canvas and notes workflows complete");
   }catch(e){await capture(p,engine.toLowerCase()+"-"+transport+"-failure");throw e;}

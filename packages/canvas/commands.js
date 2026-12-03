@@ -64,7 +64,7 @@ function toPatch(board, input, previous) {
   if (!["note","summary","link","custom"].includes(kind)) throw new Error("kind 须为 note、summary、link 或 custom。");
   const next = { kind };
   next.title = Object.hasOwn(input,"title") ? C.text(input.title,90,"标题") : previous?.title || "";
-  next.body = Object.hasOwn(input,"text") ? C.text(input.text,18000,"文字") : previous?.body || "";
+  next.body = Object.hasOwn(input,"text") ? C.bodyText(input.text,18000,"文字") : previous?.body || "";
   if (!next.title) throw new Error("请填写卡片标题。");
   if (kind==="link") next.url=Object.hasOwn(input,"url")?C.webURL(input.url):previous?.url||C.webURL(input.url);
   if (kind==="custom") {

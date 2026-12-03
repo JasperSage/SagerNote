@@ -52,11 +52,12 @@ function createSagerGestures(board,stage,ink,guide,actions){
     if(!event.isPrimary)return;
     suppress=0;
     const port=event.target.closest("[data-link-port]");
-    if(!port&&event.target.closest("[data-act]"))return;
+    const reading=Boolean(event.target.closest(".board-note-text")), mode=actions.mode();
+    if((!port&&event.target.closest("[data-act]"))||(reading&&event.pointerType!=="touch"&&mode!=="lasso"))return;
     draw([]);
-    const card=port||event.target.closest(".card"), mode=actions.mode();
+    const card=port||event.target.closest(".card");
     drag={
-      id:event.pointerId, kind:port?"link":"press", mode, tile:card?.closest(".flow-card"),
+      id:event.pointerId, kind:port?"link":"press", mode, reading, tile:card?.closest(".flow-card"),
       x:event.clientX, y:event.clientY, lastY:event.clientY, lastTime:performance.now(), velocity:0, scrollTop:board.scrollTop,
       points:[local(event.clientX,event.clientY)]
     };
@@ -154,7 +155,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
       if(drag.kind==="press"){
         // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
         if(drag.mode!=="lasso"&&dx<13&&dy<19)return;
-        drag.kind=drag.mode==="link"||(drag.mode!=="lasso"&&dx<dy*.66)?"scroll":"lasso";
+        drag.kind=drag.mode==="link"||(drag.mode!=="lasso"&&(drag.reading||dx<dy*.66))?"scroll":"lasso";
       }
       drag.active=true;
       board.dataset.gesture=drag.kind;
@@ -202,7 +203,8 @@ function createSagerGestures(board,stage,ink,guide,actions){
     else if(enclosesArea(action.points)){
       const picked=tiles().filter(tile=>{
         const bounds=tile.getBoundingClientRect();
-        return inside(action.points,...local(bounds.left+bounds.width/2,bounds.top+bounds.height/2));
+        const header=tile.querySelector(".card").getBoundingClientRect();
+        return inside(action.points,...local(bounds.left+bounds.width/2,header.top+header.height/2));
       }).map(tile=>tile.dataset.id);
       if(picked.length)draw(action.points,true);
       actions.select(picked,action.mode==="lasso");
@@ -218,6 +220,6 @@ function createSagerGestures(board,stage,ink,guide,actions){
     if(drag&&!drag.active&&drag.kind!=="order"&&event.pointerType==="mouse")stop(event,true);
   });
   board.addEventListener("wheel",()=>cancelAnimationFrame(coastFrame),{passive:true});
-  board.addEventListener("contextmenu",event=>{if(event.target.closest(".flow-card"))event.preventDefault();});
+  board.addEventListener("contextmenu",event=>{if(event.target.closest(".card"))event.preventDefault();});
   return {clear,busy:()=>!!drag,ignoreClick:()=>performance.now()<suppress};
 }

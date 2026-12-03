@@ -4,7 +4,7 @@
 
 | 数据 | 保存内容 |
 | --- | --- |
-| Cards | 卡片 ID、内容版本、文字、类型和字段。 |
+| Cards | 卡片 ID、内容版本、正文原文、类型和字段。文字卡片的正文允许 Markdown。 |
 | Assets 与 Refs | 原文件和引用。引用带卡片的 ID 与内容版本，录音可带时间。 |
 | Types | 自定义卡片的版本化字段声明、预览字段顺序与主题色。 |
 | Flow | `order` 存纵向浏览顺序，`links` 存 `{from,to}`，`rev` 跟踪顺序和连线变更。 |
@@ -12,6 +12,8 @@
 | Insight | 用户已采用的要点和主题。提交时核对 `basis` 和来源版本，内容或关系更新后可从当前 Canvas 重算本地视图。 |
 
 旧画板取原来的纵向坐标作为初始顺序，已保存的来源可以成为初始连线。原有引用仍按内容版本读取。连线表示依赖，删掉一条连线时仍可从详情查看原有来源。删除并恢复卡片时，恢复还可用且能通过循环检查的连线。
+
+`cards.body` 保留文字卡片的 Markdown 原文和缩进。编辑、MCP 和持久化继续使用同一个字符串字段，HTML 在客户端按需生成。原始 HTML 当文字显示，链接限 HTTP、HTTPS 与电子邮件，Markdown 图片显示标签，原件由附件机制管理。 [Markdown-it 渲染安全选项](https://github.com/markdown-it/markdown-it/blob/master/docs/safety.md)
 
 ```mermaid
 flowchart LR

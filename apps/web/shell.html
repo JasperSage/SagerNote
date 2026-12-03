@@ -62,6 +62,7 @@
         <div class="board-heading">
           <div><h1 id="board-title">画板</h1><p id="board-description"></p></div>
           <div class="board-heading-actions">
+            <button id="expand-text" class="plain expand-text" data-act="expand-text" type="button" aria-controls="flow-cards" aria-expanded="false" aria-label="展开全部文字" hidden><span data-icon="expand"></span><span id="expand-text-label">展开文字</span></button>
             <button class="secondary outline-trigger" data-act="outline"><span data-icon="outline"></span>大纲</button>
             <button class="icon-button" data-act="sort-menu" aria-label="排序" title="排序"><span data-icon="sort"></span></button>
           </div>
@@ -77,7 +78,7 @@
         </section>
         <form id="quick-text" class="quick-text" hidden>
           <label class="sr-only" for="quick-body">文字</label>
-          <textarea id="quick-body" name="body" rows="2" maxlength="18000" required placeholder="输入或粘贴文字"></textarea>
+          <textarea id="quick-body" name="body" rows="2" maxlength="18000" required placeholder="输入或粘贴 Markdown"></textarea>
           <button class="primary" type="submit">添加</button>
           <button class="icon-button" data-act="close-text" type="button" aria-label="关闭输入"><span data-icon="close"></span></button>
         </form>
@@ -96,13 +97,31 @@
 
       <section class="editor page" id="editor-screen" hidden aria-label="编辑笔记">
         <div class="editor-top"><button class="plain" data-act="leave-editor"><span data-icon="back"></span>返回</button>
-          <span id="editor-status" class="editor-status" role="status"></span>
+          <div class="writing-modes" role="group" aria-label="正文视图">
+            <button type="button" data-act="note-mode" data-note-mode="write" aria-controls="write-note" aria-pressed="true">编辑</button>
+            <button type="button" data-act="note-mode" data-note-mode="preview" aria-controls="preview-note" aria-pressed="false">预览</button>
+          </div>
           <button class="primary" data-act="save-note">保存</button>
         </div>
-        <label class="sr-only" for="edit-title">标题</label>
-        <input class="edit-title" id="edit-title" maxlength="90" placeholder="无标题笔记">
-        <label class="sr-only" for="edit-body">正文</label>
-        <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="输入正文"></textarea>
+        <p id="editor-status" class="editor-status" role="status"></p>
+        <div id="write-note">
+          <label class="sr-only" for="edit-title">标题</label>
+          <input class="edit-title" id="edit-title" maxlength="90" placeholder="无标题笔记">
+          <div class="format-bar" role="group" aria-label="Markdown 工具">
+            <button type="button" data-act="format-note" data-format="heading">小标题</button>
+            <button type="button" data-act="format-note" data-format="bold">粗体</button>
+            <button type="button" data-act="format-note" data-format="list">列表</button>
+            <button type="button" data-act="format-note" data-format="task">待办</button>
+            <button type="button" data-act="format-note" data-format="link">链接</button>
+            <button type="button" data-act="format-note" data-format="code">代码</button>
+          </div>
+          <label class="sr-only" for="edit-body">正文</label>
+          <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="输入正文，支持 Markdown"></textarea>
+        </div>
+        <article id="preview-note" class="note-draft" aria-labelledby="draft-title" hidden>
+          <h2 id="draft-title"></h2>
+          <div id="draft-body" class="markdown"></div>
+        </article>
         <div class="refs">
           <div class="refs-head"><h2>附件和来源</h2><button class="plain" data-act="attach"><span data-icon="paperclip"></span>添加附件</button></div>
           <div class="references" id="references"></div>
@@ -122,6 +141,7 @@
     <div class="sheet-head">
       <button id="sheet-back" class="icon-button" data-act="back" aria-label="返回上一级" hidden><span data-icon="back"></span></button>
       <h2 id="sheet-title" tabindex="-1"></h2>
+      <button id="reader-edit" class="secondary" data-act="edit-note" type="button" hidden>编辑</button>
       <button class="icon-button" data-act="close" aria-label="关闭"><span data-icon="close"></span></button>
     </div>
     <div id="sheet-body" class="sheet-body"></div>

@@ -23,8 +23,14 @@ def packed_html():
     }
     parts = ["window.SagerSamples=" + json.dumps(samples, separators=(",", ":")),
              "window.SagerSchemas=" + json.dumps(contracts, separators=(",", ":"))]
+    vendor = HERE / "vendor"
+    license_text = (vendor / "markdown-it.LICENSE").read_text(encoding="utf-8").strip()
+    markdown_dist = (vendor / "markdown-it.umd.min.js").read_text(encoding="utf-8")
+    # The standalone file has no adjacent source map. Preserve the distribution and its notice.
+    parts.append("/*\n" + license_text + "\n*/\n" + markdown_dist.split("\n//# sourceMappingURL=", 1)[0].rstrip())
     for source in (CANVAS / "canvas.js", CANVAS / "flow.js", CANVAS / "model.js", CANVAS / "insight.js",
-                   HERE / "storage.js", HERE / "gestures.js", HERE / "elements.js", HERE / "export-pdf.js", HERE / "outline.js", HERE / "prototype.js"):
+                   HERE / "storage.js", HERE / "gestures.js", HERE / "elements.js", HERE / "markdown.js", HERE / "writing.js",
+                   HERE / "export-pdf.js", HERE / "outline.js", HERE / "prototype.js"):
         parts.append(source.read_text(encoding="utf-8").rstrip())
     script = ";\n".join(parts) + "\n"
     if "</script" in script.lower():

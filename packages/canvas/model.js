@@ -197,7 +197,7 @@
 
   function saveNote(board, editor) {
     const title = editor.title.trim() || "无标题笔记";
-    const body = editor.body.trim();
+    const body = C.bodyText(editor.body);
     if (!editor.id && !editor.title.trim() && !body && !editor.refs.length) throw new Error("请填写标题或正文。");
     const record = { title, body, refs: editor.refs.slice() };
     if (!editor.id) return append(board, { kind: "note", ...record }, "新建笔记");

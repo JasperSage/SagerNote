@@ -20,6 +20,10 @@
     return value.trim();
   }
 
+  function bodyText(value,limit=18000,label="正文") {
+    return text(value,limit,label)?value:"";
+  }
+
   function webURL(value) {
     let url;
     try { url = new URL(text(value, 1200, "网址")); }
@@ -191,7 +195,7 @@
     return { format:"sagernote.canvas", version, board };
   }
 
-  const api = { version, idPattern, mediaKinds, text, webURL, manifest, typeKey, migrateBoard,
+  const api = { version, idPattern, mediaKinds, text, bodyText, webURL, manifest, typeKey, migrateBoard,
     installType, customValues, mediaRefs, prepareElement, contentText, canvasSnapshot };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.SagerCanvas = api;

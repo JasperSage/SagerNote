@@ -213,6 +213,9 @@ async function main(){
       loaded+=chunk.text; offset=chunk.next_offset;
     }while(offset!==null);
     assert.equal(loaded,text);
+    const markdown="    keep indentation\n\n## 下一步\n\n- [ ] 回查来源\n";
+    const markdownCard=await writer.call("sager_write","add "+JSON.stringify({kind:"note",title:"Markdown 原文",text:markdown}),"markdown");
+    assert.equal((await reader.call("sager_read","open "+markdownCard.id+"@1")).text,markdown);
     console.log("PASS migration, real MCP stdio, scoped read/edit, retry, immediate FTS, byte paging, and conflict-safe shared state");
     if(process.argv.includes("--browser"))await browserFlow(url);
   }finally{
