@@ -61,7 +61,7 @@ function outlineView(data) {
   const active=data.view||"key";
   const header=`<div class="outline-toolbar"><span>${esc(current().title)}</span>${btn("outline-pdf","导出 PDF","plain")}</div>`+
     `<nav class="insight-views" aria-label="大纲视图">${Object.entries(outlineViews).map(([key,name])=>
-      btn("outline-tab",name,"quiet",` data-view="${key}" aria-pressed="${active===key}"`)).join("")}</nav>`;
+      btn("outline-tab",name,"plain",` data-view="${key}" aria-pressed="${active===key}"`)).join("")}</nav>`;
   if(active==="list")return header+'<label class="sr-only" for="outline-search">搜索大纲</label>'+
     '<input id="outline-search" type="search" placeholder="搜索大纲" maxlength="120" value="'+esc(data.query)+'">'+
     (focused&&card(focused)?row(btn("outline-all","全部","secondary",' aria-pressed="'+!data.related+'"'),

@@ -3,6 +3,7 @@
 const L=window.SagerLibrary;
 const libraryKinds={folder:"文件夹",canvas:"画板",document:"文档",file:"文件"};
 const libraryIcons={folder:"folder",canvas:"board",document:"note",file:"file"};
+let libraryFolder, libraryQuery="";
 
 function libraryItems({folder=null,query="",trash=false}){
   const needle=query.trim().normalize("NFKC").toLowerCase();
@@ -20,41 +21,61 @@ function libraryItems({folder=null,query="",trash=false}){
     const icon=svg(libraryIcons[item.kind]);
     const label=`<span class="library-icon">${icon}</span><span class="library-label"><strong>${esc(item.name)}</strong><small>${esc(details)}</small></span>`;
     const main=trash?`<span class="library-item">${label}</span>`:
-      `<button type="button" class="library-item" data-act="library-open"${idAttr(item.id)}${item.id===model.current?' aria-current="location"':''}>${label}${svg("right")}</button>`;
+      `<button type="button" class="library-item" data-act="library-open"${idAttr(item.id)}${item.id===model.current?' aria-current="location"':''}>${label}</button>`;
     const extra=trash?btn("library-recover","恢复","plain",idAttr(item.id)):
       `<button type="button" class="icon-button" data-act="library-manage"${idAttr(item.id)} aria-label="${esc("管理「"+item.name+"」")}">${svg("more")}</button>`;
     return `<div class="library-row">${main}${extra}</div>`;
   }).join("");
 }
 
-function libraryView(data){
-  const {folder=null,trash=false}=data;
-  const trail=L.lineage(model,folder);
-  const breadcrumb=btn("library-folder","资料库","plain")+(trash?'<span class="library-crumb">回收站</span>':trail.map(item=>
-    btn("library-folder",M.short(item.name,20),"plain",idAttr(item.id))).join(""));
-  const tools=trash?"":row(btn("library-create","新建画板","primary",' data-kind="canvas"'),
-    btn("library-create","新建文档","secondary",' data-kind="document"'),btn("library-create","新建文件夹","secondary",' data-kind="folder"'),
-    btn("library-create","添加文件","secondary",' data-kind="file"'))+
-    '<label class="search library-search"><span>'+svg("search")+'</span><span class="sr-only">搜索资料库</span>'+
-    `<input type="search" id="library-search" maxlength="120" placeholder="搜名称、文件夹或标签" value="${esc(data.query)}"></label>`;
-  return `<nav class="library-path" aria-label="资料路径">${breadcrumb}</nav>${tools}`+
-    `<div id="library-items" class="library-items">${libraryItems(data)}</div>`+
-    (!trash?'<div class="library-footer">'+row(btn("library-trash","回收站","plain"),btn("library-backup","备份与恢复","plain"))+"</div>":"");
+function renderLibrary(){
+  if(libraryFolder===undefined)libraryFolder=L.entry(model,model.current)?.parent??null;
+  if(libraryFolder&&!L.visible(model,libraryFolder))libraryFolder=null;
+  const trail=L.lineage(model,libraryFolder);
+  const item=trail.at(-1);
+  $("library-title").textContent=item?.name||"资料库";
+  $("library-path").innerHTML=item?btn("library-folder","资料库","plain")+trail.slice(0,-1).map(folder=>
+    btn("library-folder",M.short(folder.name,20),"plain",idAttr(folder.id))).join(""):"";
+  $("library-search").value=libraryQuery;
+  renderLibraryItems();
 }
 
-function libraryForm({id,kind,folder=null}){
+function renderLibraryItems(){
+  $("library-items").innerHTML=libraryItems({folder:libraryFolder,query:libraryQuery});
+}
+
+function libraryMenuView(){
+  return menu(
+    libraryFolder?menuItem("library-manage","当前文件夹",idAttr(libraryFolder)):"",
+    menuItem("library-trash","回收站"),menuItem("library-backup","备份与恢复"),menuItem("settings","设置"));
+}
+
+function libraryManageView({id}){
+  const item=L.entry(model,id);
+  return sub(item.name)+menu(
+    menuItem("library-edit","重命名",' data-field="name"'),
+    menuItem("library-edit","标签",' data-field="tags"'),
+    menuItem("library-edit","移动到…",' data-field="parent"'),
+    btn("library-archive","移到回收站","menu-item danger",idAttr(id)));
+}
+
+function libraryForm({id,kind,folder=null,field}){
   const item=L.entry(model,id), type=item?.kind||kind;
-  const name='<label class="field">名称'+(type==="file"&&!item?"（选填）":"")+
-    `<input name="name" maxlength="90" value="${esc(item?.name)}" ${type==="file"&&!item?"":"required"}></label>`;
-  const contents=type==="file"&&!item?'<label class="field">原文件<input name="file" type="file" required></label>':"";
-  const available=Object.values(L.entries(model)).filter(node=>node.kind==="folder"&&L.visible(model,node.id)&&(!item||!L.inside(model,node.id,id)));
-  const path=available.map(node=>`<option value="${esc(node.id)}"${node.id===(item?.parent??folder)?" selected":""}>${
-    esc(L.lineage(model,node.id).map(part=>part.name).join(" / "))}</option>`).join("");
-  const destination='<label class="field">文件夹<select name="parent"><option value="">资料库</option>'+path+"</select></label>";
-  const tags='<label class="field">标签（选填）<input name="tags" maxlength="395" placeholder="用逗号分开" value="'+esc(item?.tags?.join("，"))+'"></label>';
-  return '<form id="library-form">'+contents+name+destination+tags+error+
-    `<button type="submit" class="primary">${item?"保存":"创建"}</button></form>`+
-    (item?row(btn("library-archive","移到回收站","plain danger",idAttr(id))):"");
+  let fields;
+  if(field==="parent"){
+    const available=Object.values(L.entries(model)).filter(node=>node.kind==="folder"&&L.visible(model,node.id)&&!L.inside(model,node.id,id));
+    const path=available.map(node=>`<option value="${esc(node.id)}"${node.id===item.parent?" selected":""}>${
+      esc(L.lineage(model,node.id).map(part=>part.name).join(" / "))}</option>`).join("");
+    fields='<label class="field">文件夹<select name="parent"><option value="">资料库</option>'+path+"</select></label>";
+  }else if(field==="tags"){
+    fields='<label class="field">标签<input name="tags" maxlength="395" placeholder="用逗号分开" value="'+esc(item.tags?.join("，"))+'"></label>';
+  }else if(type==="file"&&!item){
+    fields='<label class="field">文件<input name="file" type="file" required></label>';
+  }else{
+    fields=`<label class="field">名称<input name="name" maxlength="90" value="${esc(item?.name)}" required></label>`;
+  }
+  return '<form id="library-form">'+fields+error+
+    `<button type="submit" class="primary">${item?field==="parent"?"移动":"保存":type==="file"?"导入":"创建"}</button></form>`;
 }
 
 function libraryArchiveView({id}){
@@ -80,22 +101,10 @@ function libraryRestoreView({backup}){
     error+row(btn("library-restore-now",backup.kind==="canvas"?"导入画板":"恢复到新文件夹","primary"));
 }
 
-function openLibrary(folder=L.entry(model,model.current)?.parent??null){
-  show("library",{folder,query:""});
-}
-
-function refreshLibraryMenu(){
-  const active=L.entry(model,model.current);
-  $("active-book").textContent=active?.name||current().title;
-  const selector=$("notebook");
-  selector.innerHTML=libraryOptions();selector.value=model.current;
-}
-
-function libraryOptions(){
-  return Object.keys(model.boards).filter(id=>L.visible(model,id)).map(id=>{
-    const text=L.lineage(model,id).map(item=>item.name).join(" / ");
-    return `<option value="${esc(id)}" ${model.current===id?"selected":""}>${esc(text)}</option>`;
-  }).join("");
+function openLibrary(folder=libraryFolder===undefined?L.entry(model,model.current)?.parent??null:libraryFolder){
+  if(folder!==libraryFolder)libraryQuery="";
+  libraryFolder=folder;
+  close();screen("library");
 }
 
 async function fillCheckpoints(){
@@ -135,14 +144,17 @@ async function submitLibrary(form,values){
       asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;
     }
     if(modal!==active)return;
-    const name=String(values.get("name")||asset?.title||""), parent=String(values.get("parent")||"")||null;
+    const {id,kind,field,folder}=active.data;
+    const name=String(values.get("name")||asset?.title||"");
     const tags=String(values.get("tags")||"").split(/[,，\n]/).map(value=>value.trim()).filter(Boolean);
-    const item=active.data.id?L.update(model,active.data.id,{name,parent,tags}):L.create(model,{kind:active.data.kind,name,parent,tags,asset});
-    refreshLibraryMenu();
-    if(!active.data.id&&item.kind!=="folder"){
+    const change=field==="tags"?{tags}:field==="parent"?{parent:String(values.get("parent")||"")||null}:{name};
+    const item=id?L.update(model,id,change):L.create(model,{kind,name,parent:folder,asset});
+    if(!id&&item.kind!=="folder"){
+      if(view==="library")libraryFolder=item.parent;
       switchBook(item.id,{editDocument:item.kind==="document",persist:false});
-    }else openLibrary(item.kind==="folder"&&!active.data.id?item.id:parent);
-    await saveLibraryChange(active.data.id?"已更新资料":"已创建「"+M.short(item.name,24)+"」");
+    }else if(!id)openLibrary(item.id);
+    else {close();refreshBehind();}
+    await saveLibraryChange(id?"已保存":"已创建「"+M.short(item.name,24)+"」");
   }catch(error){if(modal===active)$("form-error").textContent=error.message;}
   finally{submit.disabled=false;}
 }
@@ -151,7 +163,8 @@ function archiveLibraryItem(id){
   const prior=model.current, parent=L.entry(model,id)?.parent??null;
   L.archive(model,id);
   if(model.current!==prior)doSwitch(model.current,{open:false,persist:false});
-  refreshLibraryMenu();openLibrary(parent&&L.visible(model,parent)?parent:null);
+  if(libraryFolder&&!L.visible(model,libraryFolder))libraryFolder=parent&&L.visible(model,parent)?parent:null;
+  openLibrary();
   saveLibraryChange("已移到回收站");
 }
 
@@ -159,23 +172,28 @@ function libraryAction(name,node){
   const id=node.dataset.id;
   try{
     switch(name){
-      case "library": openLibrary();return true;
+      case "library":
+        if(dirty())show("unsaved",{action:"navigate",next:"library"});
+        else openLibrary();
+        return true;
+      case "library-menu": show("libraryMenu");return true;
       case "library-folder": openLibrary(id||null);return true;
       case "library-open":
         if(L.entry(model,id)?.kind==="folder")openLibrary(id);
         else switchBook(id,{open:true});
         return true;
       case "library-create": show("libraryForm",{kind:node.dataset.kind,folder:modal.data.folder},modal);return true;
-      case "library-manage": show("libraryForm",{id},modal);return true;
-      case "library-trash": show("library",{trash:true},modal);return true;
+      case "library-manage": show("libraryManage",{id},modal);return true;
+      case "library-edit": show("libraryForm",{id:modal.data.id,field:node.dataset.field},modal);return true;
+      case "library-trash": show("libraryTrash",{},modal);return true;
       case "library-archive": show("libraryArchive",{id},modal);return true;
       case "library-archive-now":
         if(dirty()&&L.inside(model,model.current,id))show("unsaved",{action:"archive",id},modal);
         else archiveLibraryItem(id);
         return true;
       case "library-recover":
-        L.recover(model,id);refreshLibraryMenu();renderModal(false,true);saveLibraryChange("已恢复资料");return true;
-      case "library-backup": show("libraryBackup",{folder:modal?.data.folder??null},modal);fillCheckpoints();return true;
+        L.recover(model,id);refreshBehind();renderModal(false,true);saveLibraryChange("已恢复资料");return true;
+      case "library-backup": show("libraryBackup",{folder:libraryFolder??null},modal);fillCheckpoints();return true;
       case "export-library": exportLibrary();return true;
       case "persist-library":
         navigator.storage.persist().then(value=>toast(value?"浏览器已授予持久存储。":"浏览器未授予持久存储，请保留备份。"),()=>toast("当前浏览器无法申请持久存储。"));
@@ -189,7 +207,7 @@ function libraryAction(name,node){
       }
       case "library-restore-now":{
         const item=L.merge(model,modal.data.backup,modal.data.folder);
-        refreshLibraryMenu();openLibrary(item.kind==="folder"?item.id:item.parent);saveLibraryChange("已恢复资料");return true;
+        openLibrary(item.kind==="folder"?item.id:item.parent);saveLibraryChange("已恢复资料");return true;
       }
     }
   }catch(error){toast(error.message);return true;}

@@ -5,6 +5,7 @@
 | Schema | 验证对象 |
 | --- | --- |
 | [library.v1](library.v1.schema.json) | 完整资料库备份，包含目录、标签、原文件与每份资料的 Canvas 内容。 |
+| [selection-edit.v1](selection-edit.v1.schema.json) | Agent 对选区的修改，含画板和卡片版本，可以附带顺序或连线。 |
 | [canvas.v2](canvas.v2.schema.json) | 画板包及保存的变更历史。加载时注册同目录的 schema 供相对引用解析。 |
 | [element.v1](element.v1.schema.json) | 类型声明、实例值和可选的 `{id,rev}` 更新目标。顶层 `$defs.cardType` 也可单独导入。 |
 | [insight.v1](insight.v1.schema.json) | 基于一个上下文快照的要点、主题和来源引用。 |

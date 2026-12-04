@@ -163,21 +163,6 @@
     return existing==null?fresh():L.migrate(existing);
   }
 
-  function draftNote(board, ids, example) {
-    const cards = ids.map(id => getCard(board,id)).filter(Boolean);
-    const topic = topics[example];
-    const known = topic && cards.some(card => card.sample === topic.file) &&
-      cards.some(card => card.sampleStatus === topic.status);
-    const sources = cards.map(card => ({ id: card.id, rev: card.rev }));
-    let body;
-    if (known) body = topic.finding + "\n\n原话\n「" + topic.quote + "」\n\n下次确认\n" + topic.question;
-    else body = cards.map(card => {
-      const description=short(C.contentText(board,card),180);
-      return "• " + card.title + (description ? "\n" + description : "");
-    }).slice(0,28).join("\n\n");
-    return { title: (known ? topic.title : cards[0]?.title || "笔记") + "摘要", body, refs: sources };
-  }
-
   function saveCustom(board, key, title, fields, prior) {
     const values = C.customValues(board,key,fields);
     const oldMedia = new Set(Object.values(prior?.values || {}).map(value=>value?.id).filter(Boolean));
@@ -268,7 +253,7 @@
   }
 
   const api = {
-    topics, recipe, fresh, restore, getCard, locateCards, short, draftNote, saveNote, saveCustom, removeCard, append, capture,
+    topics, recipe, fresh, restore, getCard, locateCards, short, saveNote, saveCustom, removeCard, append, capture,
     writeFromAgent, takeCard, undo, search, projection, log
   };
   if (typeof module === "object" && module.exports) module.exports=api;

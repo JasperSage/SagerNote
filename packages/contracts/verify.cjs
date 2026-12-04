@@ -6,6 +6,7 @@ const L=require("../canvas/library.js");
 const M=require("../canvas/model.js");
 const I=require("../canvas/insight.js");
 const F=require("../canvas/flow.js");
+const S=require("../canvas/selection.js");
 const fixture=require("../../examples/decision-element.json");
 const theme=require("../design-tokens/prism.json").color;
 
@@ -73,6 +74,25 @@ assert.notEqual(restoredFile.id,attached.id);
 assert.equal(L.lineage(restored,restoredFile.id)[0].id,copy.id);
 assert.equal(restored.boards[restoredFile.id].assets.n_001.dataUrl,"data:text/plain;base64,aGVsbG8=");
 
+const selectionState=M.fresh(), selectionBoard=selectionState.boards.A;
+C.installType(selectionBoard,spec);
+const selectedCard=M.saveCustom(selectionBoard,key,title,values);
+const request=S.requestFor(selectionState,"A",new Set(["n_10",selectedCard.id]),"更新文字和决策");
+const selectionEdit={format:"sagernote.selection-edit",version:1,board_id:"A",
+  changes:[{id:"n_10",rev:1,text:"## 下一步\n\n复核原话。\n"},{id:selectedCard.id,rev:1,values:{status:"已决定"}}]};
+assert.deepEqual(S.context(selectionState,request,{limit:1}).cards.map(item=>item.id),["n_10"]);
+assert.equal(S.context(selectionState,request,{limit:1}).next_offset,1);
+const untouched=JSON.stringify(selectionBoard);
+assert.throws(()=>S.plan(selectionState,request,{...selectionEdit,changes:[...selectionEdit.changes,{id:"e_13",rev:1,title:"范围外"}]}),/未选中/);
+assert.equal(JSON.stringify(selectionBoard),untouched);
+const result=S.apply(selectionState,request,selectionEdit);
+assert.equal(result.changed.length,2);
+assert.equal(M.getCard(selectionBoard,"n_10").body,selectionEdit.changes[0].text);
+assert.equal(M.getCard(selectionBoard,"n_10").refs.length,2);
+assert.equal(selectedCard.values.status,"已决定");
+assert.deepEqual(selectedCard.values.criteria,values.criteria);
+assert.throws(()=>S.apply(selectionState,request,selectionEdit),/卡片已更新/);
+
 function luminance(hex) {
   const channels=hex.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
   const [r,g,b]=channels.map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
@@ -85,5 +105,5 @@ for(const [fore,back,min] of pairs){
   assert.ok((numbers[0]+.05)/(numbers[1]+.05)>=min,`${fore} on ${back} contrast`);
 }
 
-if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,libraryBackup}));
-else console.log("PASS cards, compact context, contrast, library hierarchy, backwards migration and copy-on-restore");
+if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,libraryBackup,selectionEdit}));
+else console.log("PASS cards, selection patches, compact context, contrast, library hierarchy and migration");

@@ -12,6 +12,7 @@ const M=require("../../packages/canvas/model.js");
 const F=require("../../packages/canvas/flow.js");
 const D=require("../../packages/canvas/commands.js");
 const L=require("../../packages/canvas/library.js");
+const S=require("../../packages/canvas/selection.js");
 const {Store}=require("./store.cjs");
 
 const entry=path.join(__dirname,"bridge.cjs");
@@ -169,6 +170,60 @@ async function verifyLibraryScopes(open,stateURL,headers){
   console.log("PASS library MCP: folder scopes, tagged cross-resource search, paged originals, context, management revisions, and trash privacy");
 }
 
+async function verifySelections({url,headers,stateURL,reader,writer,outside,arranger}){
+  const endpoint=new URL("/api/selection",url);
+  const getState=async()=>await (await fetch(stateURL,{headers})).json();
+  const saveState=async value=>assert.equal((await fetch(stateURL,{method:"PUT",headers,body:JSON.stringify(value)})).status,200);
+  const basis=await getState();
+  const board=basis.state.boards.P;
+  const first=M.append(board,{kind:"note",title:"选中的第一张",body:"保留原文"});
+  const second=M.append(board,{kind:"note",title:"选中的第二张",body:"统一术语"});
+  const third=M.append(board,{kind:"note",title:"未选中的卡片",body:"维持原样"});
+  await saveState(basis);
+  const request=S.requestFor(basis.state,"P",new Set([first.id,second.id]),"调换顺序并统一术语");
+  async function create(input=request){
+    const response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(input)});
+    assert.equal(response.status,200);
+    return (await response.json()).id;
+  }
+  const task_id=await create();
+  const read={op:"read",task_id};
+  assert.equal((await fetch(endpoint+"?id="+task_id)).status,403);
+  await assert.rejects(reader.call("sager_selection",read),/unavailable/);
+  await assert.rejects(outside.call("sager_selection",read),/获准访问/);
+  const context=await writer.call("sager_selection",read);
+  assert.deepEqual(context.cards.map(item=>item.id),[first.id,second.id]);
+  assert.equal(context.prompt,request.prompt);
+  const patch={format:"sagernote.selection-edit",version:1,board_id:"P",
+    changes:[{id:first.id,rev:1,text:"术语已统一。"}],
+    flow:{rev:request.flow_rev,order:[second.id,first.id],links:[{from:second.id,to:first.id}]}};
+  const apply={op:"apply",task_id,patch};
+  await assert.rejects(writer.call("sager_selection",apply),/没有调整/);
+  await assert.rejects(arranger.call("sager_selection",{...apply,patch:{...patch,changes:[...patch.changes,{id:third.id,rev:1,title:"越界"}]}}),/未选中/);
+  assert.equal((await writer.call("sager_read","open "+first.id+"@1")).text,"保留原文");
+  const cancelled=await create();
+  assert.equal((await (await fetch(endpoint+"?id="+cancelled,{method:"DELETE",headers})).json()).status,"closed");
+  await assert.rejects(writer.call("sager_selection",{...read,task_id:cancelled}),/请求已取消/);
+  const result=await arranger.call("sager_selection",apply);
+  assert.deepEqual(result.changed,[{id:first.id,rev:2}]);
+  assert.deepEqual(await arranger.call("sager_selection",apply),result);
+  await assert.rejects(arranger.call("sager_selection",{...apply,patch:{...patch,changes:[]}}),/已.*写入/);
+  const confirmed=await (await fetch(endpoint+"?id="+task_id,{headers})).json();
+  assert.equal(confirmed.status,"applied");
+  assert.equal((await writer.call("sager_read","open "+first.id+"@2")).text,"术语已统一。");
+  assert.equal((await writer.call("sager_read","open "+third.id+"@1")).text,"维持原样");
+  const current=await getState();
+  const currentBoard=current.state.boards.P;
+  assert.deepEqual(currentBoard.flow.order.slice(-3),[second.id,first.id,third.id]);
+  const stale=await create(S.requestFor(current.state,"P",new Set([second.id]),"改成行动项"));
+  M.saveNote(currentBoard,{id:second.id,rev:1,body:"用户刚修改。",title:second.title,refs:[]});
+  await saveState(current);
+  await assert.rejects(arranger.call("sager_selection",{op:"apply",task_id:stale,patch:{...patch,flow:undefined,
+    changes:[{id:second.id,rev:1,text:"覆盖新内容"}]}}),/卡片已更新/);
+  assert.equal((await writer.call("sager_read","open "+second.id+"@2")).text,"用户刚修改。");
+  console.log("PASS selection MCP: scoped originals, allowed flow, atomic rejection, replay, cancellation and stale versions");
+}
+
 async function browserFlow(url){
   const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
   const browser=await chromium.launch(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{});
@@ -177,8 +232,9 @@ async function browserFlow(url){
     const page=await browser.newPage({...devices["iPhone 13"]}), sheet=page.locator("#sheet");
     await page.goto(url);
     await page.locator("#board-screen").waitFor({state:"visible"});
-    await page.locator("#bottom-nav").getByRole("button",{name:"设置"}).tap();
-    await sheet.getByRole("button",{name:"连接 AI"}).tap();
+    await page.getByRole("button",{name:"画板菜单"}).tap();
+    await sheet.getByRole("button",{name:"设置",exact:true}).tap();
+    await sheet.getByRole("button",{name:"连接 Agent"}).tap();
     await sheet.getByLabel("访问范围").selectOption("library");
     await page.waitForFunction(()=>document.querySelector("#bridge-value").value.includes('"--library"'));
     await sheet.getByLabel("访问范围").selectOption("board");
@@ -192,14 +248,14 @@ async function browserFlow(url){
     await sheet.getByRole("button",{name:"关闭"}).tap();
     const write='add {"kind":"summary","title":"MCP 当场写入","text":"画板读到这条证据。","refs":["e_12@1"]}';
     const item=await client.call("sager_write",write,"web-first");
-    await page.getByRole("button",{name:"查看 AI 更新"}).tap();
+    await page.getByRole("button",{name:"查看更新"}).tap();
     assert.match(await sheet.innerText(),/MCP 当场写入/);
     await sheet.getByRole("button",{name:/01:42/}).tap();
     assert.match(await sheet.innerText(),/我得回列表看有没有交上去/);
     await sheet.getByRole("button",{name:"关闭"}).tap();
     const edit='edit '+item.id+'@1 {"text":"画板读到更新后的证据。"}';
     await client.call("sager_write",edit,"web-second");
-    await page.getByRole("button",{name:"查看 AI 更新"}).tap();
+    await page.getByRole("button",{name:"查看更新"}).tap();
     assert.match(await sheet.innerText(),/更新后的证据/);
     await sheet.getByRole("button",{name:"关闭"}).tap();
     const {flow_rev,seq}=await client.call("sager_read","outline 8");
@@ -214,13 +270,33 @@ async function browserFlow(url){
     assert.ok(rows.indexOf("n_11")<rows.indexOf("e_13"));
     await client.call("sager_arrange","unlink e_12 e_13 @"+changed.flow_rev,"remove-link");
     await page.locator('.flow-edge[data-from="e_12"][data-to="e_13"]').waitFor({state:"detached"});
-    await page.getByRole("button",{name:"添加",exact:true}).tap();
-    await sheet.getByRole("button",{name:"添加文字"}).tap();
+    await page.locator("#bottom-nav").getByRole("button",{name:"新建",exact:true}).tap();
+    await sheet.getByRole("button",{name:"文字卡片"}).tap();
     await page.locator("#quick-body").fill("屏幕端盖章测试");
     await page.locator("#quick-text").getByRole("button",{name:"添加",exact:true}).tap();
     await page.waitForFunction(()=>[...document.querySelectorAll(".storage-label")].some(node=>node.textContent==="已保存到本机画板"));
     assert.equal((await client.call("sager_read",'find "盖章" 5')).cards.length,1);
     console.log("PASS browser + MCP: add/edit with sources, authorize and arrange links and order, refresh in browser, and immediately search browser writes");
+    await page.getByRole("button",{name:"画板菜单"}).tap();
+    await sheet.getByRole("button",{name:"选择卡片"}).tap();
+    await page.locator('.card[data-id="n_10"]').tap();
+    await page.locator("#agent-selection").tap();
+    await sheet.getByLabel("想改什么？").fill("把访谈结论改成可执行的下一步。");
+    await sheet.getByRole("button",{name:"发送给 Agent"}).tap();
+    await sheet.getByLabel("Agent 指令").waitFor();
+    const task_id=(await sheet.getByLabel("Agent 指令").inputValue()).match(/sel_[a-f0-9]{36}/)[0];
+    const task=await client.call("sager_selection",{op:"read",task_id});
+    assert.match(task.prompt,/可执行的下一步/);
+    assert.deepEqual(task.cards.map(card=>card.id),["n_10"]);
+    await client.call("sager_selection",{op:"apply",task_id,patch:{
+      format:"sagernote.selection-edit",version:1,board_id:task.board_id,
+      changes:[{id:"n_10",rev:task.cards[0].rev,text:"## 下一步\n\n复测提交状态提示。"}]}});
+    await sheet.getByText("Agent 已保存修改。",{exact:true}).waitFor();
+    await sheet.getByRole("button",{name:"回到画板"}).tap();
+    await page.locator('.card[data-id="n_10"]').tap();
+    assert.match(await sheet.locator(".read-copy").innerText(),/复测提交状态提示/);
+    assert.ok((await sheet.locator(".reader-sources .ref-preview").count())>0);
+    console.log("PASS selection handoff from phone UI to local MCP and back to the original card");
   }finally{if(client)await client.close();await browser.close();}
 }
 
@@ -251,7 +327,7 @@ async function main(){
     }
     const reader=await open("P","read","reader"), writer=await open("P","edit","cursor");
     assert.deepEqual(reader.list,["sager_read"]);
-    assert.deepEqual(writer.list,["sager_read","sager_write"]);
+    assert.deepEqual(writer.list,["sager_read","sager_write","sager_selection"]);
     await assert.rejects(reader.call("sager_write",'add {}',"denied"),/unavailable/);
     await assert.rejects(reader.call("sager_read","open e_12@1"),/找不到/);
     assert.equal((await writer.call("sager_read","type sager.observation@1")).type.fields.length,3);
@@ -298,6 +374,10 @@ async function main(){
       const connection=await connect(process.execPath,[entry,"mcp","--db",db,...scope,"--permission",permission,"--client",client]);
       clients.push(connection);return connection;
     },stateURL,headers);
+    const outside=await open("A","edit","other-board");
+    const arranger=await connect(process.execPath,[entry,"mcp","--db",db,"--board","P","--permission","edit","--client","arranger","--arrange"]);
+    clients.push(arranger);
+    await verifySelections({url,headers,stateURL,reader,writer,outside,arranger});
     console.log("PASS migration, real MCP stdio, scoped read/edit, retry, immediate FTS, byte paging, and conflict-safe shared state");
     if(process.argv.includes("--browser"))await browserFlow(url);
   }finally{

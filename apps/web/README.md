@@ -6,6 +6,8 @@
 
 `library.js` 负责目录交互与备份预览，领域规则在 `packages/canvas/library.js`。`storage.js` 在 IndexedDB 同事务内保存代数和恢复点。 [资料库契约](../../packages/contracts/README.md)
 
+`agent-selection.js` 管选区指令、导入差异预览和本机请求状态。共享的 `packages/canvas/selection.js` 校验选区与版本，并用同一套规则在 Web 和桥接上应用修改。
+
 在仓库根目录运行下面的命令。构建产物保留在 [独立 HTML](../../prototype/iphone/index.html)，下载后可以直接打开。完整浏览器测试需要 Playwright 和对应浏览器。
 
 ```sh

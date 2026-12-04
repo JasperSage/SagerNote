@@ -19,32 +19,32 @@
   <div id="app" class="app" hidden>
     <aside class="sidebar" aria-label="侧边栏">
       <div class="wordmark" data-brand></div>
-      <button class="side-label library-side plain" data-act="library"><span data-icon="folder"></span>资料库</button>
-      <label class="sr-only" for="notebook">切换资料</label>
-      <select id="notebook" class="select-notebook">
-        <option value="A">访谈示例</option>
-        <option value="B">阅读示例</option>
-        <option value="P">我的画板</option>
-      </select>
-      <nav class="side-nav" aria-label="视图">
+      <nav class="side-nav" aria-label="主导航">
         <button data-act="board" data-nav="board"><span data-icon="board"></span>画板</button>
-        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>列表</button>
-        <button data-act="settings"><span data-icon="settings"></span>设置</button>
+        <button data-act="library" data-nav="library"><span data-icon="folder"></span>资料库</button>
       </nav>
+      <button class="primary side-create" data-act="create-menu"><span data-icon="plus"></span>新建</button>
       <p class="storage sidebar-storage"><span data-icon="cloud"></span><span class="storage-label"></span></p>
     </aside>
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
         <div class="wordmark" data-brand></div>
-        <button class="notebook-button" data-act="library" aria-label="资料库"><span data-icon="folder"></span><span class="notebook-label"><strong>资料库</strong><small id="active-book">访谈示例</small></span><span data-icon="chevron"></span></button>
-        <button class="icon-button settings-button" data-act="settings" aria-label="设置"><span data-icon="settings"></span></button>
       </header>
       <div id="storage-problem" class="storage-problem" hidden><span id="storage-problem-message" role="status"></span><button class="plain" data-act="export-library">导出备份</button></div>
+
+      <section class="library page" id="library-screen" hidden aria-labelledby="library-title">
+        <div class="page-heading">
+          <div><h1 id="library-title">资料库</h1><nav id="library-path" class="library-path" aria-label="资料路径"></nav></div>
+          <button class="icon-button" data-act="library-menu" aria-label="资料库菜单"><span data-icon="more"></span></button>
+        </div>
+        <label class="search library-search"><span data-icon="search"></span><span class="sr-only">搜索资料库</span><input type="search" id="library-search" maxlength="120" placeholder="搜资料或标签"></label>
+        <div id="library-items" class="library-items"></div>
+      </section>
 
       <section class="notes page" id="notes-screen" hidden aria-labelledby="notes-title">
         <div class="page-heading">
           <div><h1 id="notes-title">卡片列表</h1><p id="note-count"></p></div>
-          <button class="primary new-note" data-act="new"><span data-icon="plus"></span>新建笔记</button>
+          <button class="icon-button" data-act="board-menu" aria-label="画板菜单"><span data-icon="more"></span></button>
         </div>
         <label class="search"><span data-icon="search"></span><span class="sr-only">搜索卡片</span><input id="search" type="search" placeholder="搜索卡片" maxlength="120"></label>
         <div class="list-header">
@@ -53,21 +53,19 @@
             <button data-act="filter" data-filter="note" aria-pressed="false">笔记</button>
             <button data-act="filter" data-filter="later" aria-pressed="false">稍后看</button>
           </div>
-          <button class="plain imported" data-act="import"><span data-icon="paperclip"></span>导入文件</button>
         </div>
         <div id="note-list" class="note-list"></div>
       </section>
 
       <section class="board-page" id="board-screen" hidden aria-labelledby="board-title">
         <div class="board-heading">
-          <div><h1 id="board-title">画板</h1><p id="board-description"></p></div>
+          <div class="board-heading-copy"><h1 id="board-title">画板</h1><p id="board-description"></p></div>
           <div class="board-heading-actions">
-            <button id="expand-text" class="plain expand-text" data-act="expand-text" type="button" aria-controls="flow-cards" aria-expanded="false" aria-label="展开全部文字" hidden><span data-icon="expand"></span><span id="expand-text-label">展开文字</span></button>
-            <button class="secondary outline-trigger" data-act="outline"><span data-icon="outline"></span>大纲</button>
-            <button class="icon-button" data-act="sort-menu" aria-label="排序" title="排序"><span data-icon="sort"></span></button>
+            <button class="plain outline-trigger" data-act="outline">大纲</button>
+            <button class="icon-button" data-act="board-menu" aria-label="画板菜单"><span data-icon="more"></span></button>
           </div>
         </div>
-        <button id="recent-agent" class="secondary agent-arrival" data-act="agent-arrival" hidden>查看 AI 更新</button>
+        <button id="recent-agent" class="plain agent-arrival" data-act="agent-arrival" hidden>查看更新<span data-icon="right"></span></button>
         <section class="board" id="board" tabindex="0" aria-label="画板">
           <div class="stage" id="stage">
             <svg class="flow-lines" aria-hidden="true"><g id="flow-lines"></g></svg>
@@ -82,16 +80,10 @@
           <button class="primary" type="submit">添加</button>
           <button class="icon-button" data-act="close-text" type="button" aria-label="关闭输入"><span data-icon="close"></span></button>
         </form>
-        <div class="board-bar">
-          <p id="gesture-feedback" class="sr-only" role="status"></p>
-          <p id="selection" role="status" hidden></p>
-          <div class="actions">
-            <button class="quiet tool" data-act="add-to-board"><span data-icon="plus"></span>添加</button>
-            <button class="quiet tool" data-act="link-mode" aria-pressed="false"><span data-icon="connect"></span>连线</button>
-            <button class="quiet tool" data-act="lasso" aria-pressed="false"><span data-icon="lasso"></span>圈选</button>
-            <button class="quiet tool" data-act="multi" aria-pressed="false"><span data-icon="multi"></span>多选</button>
-            <button class="primary bundle" id="organize" data-act="organize" disabled>生成摘要</button>
-          </div>
+        <p id="gesture-feedback" class="sr-only" role="status"></p>
+        <div class="selection-bar" id="selection-bar" hidden>
+          <div class="selection-status"><p id="selection" role="status"></p><button class="icon-button" data-act="clear-selection" aria-label="退出选择或连线"><span data-icon="close"></span></button></div>
+          <button class="primary" id="agent-selection" data-act="agent-selection" hidden>交给 Agent<span data-icon="send"></span></button>
         </div>
       </section>
 
@@ -129,11 +121,13 @@
         <div id="editor-footer" class="editor-footer"></div>
       </section>
 
-      <nav id="bottom-nav" class="bottom-nav" aria-label="底部导航">
-        <button data-act="board" data-nav="board"><span data-icon="board"></span>画板</button>
-        <button data-act="notes" data-nav="notes"><span data-icon="note"></span>列表</button>
-        <button data-act="settings"><span data-icon="settings"></span>设置</button>
-      </nav>
+      <div id="bottom-nav" class="bottom-nav">
+        <nav aria-label="主导航">
+          <button data-act="board" data-nav="board"><span data-icon="board"></span>画板</button>
+          <button data-act="library" data-nav="library"><span data-icon="folder"></span>资料库</button>
+        </nav>
+        <button class="new-trigger primary" data-act="create-menu"><span data-icon="plus"></span>新建</button>
+      </div>
     </main>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -142,6 +136,7 @@
       <button id="sheet-back" class="icon-button" data-act="back" aria-label="返回上一级" hidden><span data-icon="back"></span></button>
       <h2 id="sheet-title" tabindex="-1"></h2>
       <button id="reader-edit" class="secondary" data-act="edit-note" type="button" hidden>编辑</button>
+      <button id="reader-menu" class="icon-button" data-act="card-actions" type="button" aria-label="卡片菜单" hidden><span data-icon="more"></span></button>
       <button class="icon-button" data-act="close" aria-label="关闭"><span data-icon="close"></span></button>
     </div>
     <div id="sheet-body" class="sheet-body"></div>

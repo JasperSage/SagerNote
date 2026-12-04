@@ -11,27 +11,19 @@ const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
 const storage = bridgeToken ? bridgeStorage(bridgeToken) : createSagerStorage();
 const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
-const permissions = { read:"只读", add:"读取和添加卡片", edit:"读取、添加和编辑自己的卡片" };
+const permissions = { read:"只读", add:"可添加卡片", edit:"可编辑卡片" };
 const icons = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   note:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4h5"/>',
   result:'<path d="M12 3v5m-2.5-2.5h5M6 9 3 12l3 3m12-6 3 3-3 3M7 20h10"/>',
   board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zm7 5h3v3h-3z"/>',
-  outline:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-  expand:'<path d="M4 5h16M4 19h16M12 8v8m-3-5 3-3 3 3m-6 2 3 3 3-3"/>',
-  sort:'<path d="M8 4v15m-4-4 4 4 4-4m4 5V5m-4 4 4-4 4 4"/>',
   connect:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 9v4a2 2 0 0 0 2 2h7l2 1"/>',
-  book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 16h14M9 8h6"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   more:'<path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/>',
-  settings:'<path d="M4 8h3m4 0h9M4 16h9m4 0h3"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>',
-  chevron:'<path d="m6 9 6 6 6-6"/>',
   cloud:'<path d="M7 17a4 4 0 0 1-1-7.9 6 6 0 0 1 11.7 2.1A3 3 0 1 1 17 17H7z"/>',
   search:'<circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.2 4.2"/>',
   paperclip:'<path d="M19 11.8 11 20a4.2 4.2 0 1 1-6-6l9.3-9.3a2.8 2.8 0 0 1 4 4l-9 9a1.1 1.1 0 0 1-1.6-1.6l8-8"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
-  lasso:'<path d="M10.5 19C5 18.5 2.5 15 3.4 11.1 4.5 6.5 10 3 15.2 4.1c4.3.9 6.4 4 5 7.8-1.6 4.4-7.9 6.8-11 4.7-1.9-1.3-.8-3.1 1.5-2.8 2.2.3 2 4.5-1 6.5l-2 1"/>',
-  multi:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.7 2.7L16 9.5"/>',
   back:'<path d="m14.5 5-7 7 7 7"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   right:'<path d="m9 5 7 7-7 7"/>',
@@ -40,7 +32,6 @@ const icons = {
   video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h4"/>',
   custom:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16m-9 0v10"/>',
-  help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.55 2.55 0 1 1 3.2 2.5c-.7.3-.7 1.1-.7 1.5M12 16.7h.01"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 3.5 3.5 3-3 4.5 4.5"/><circle cx="15.8" cy="8" r=".8"/>',
   link:'<path d="m9.5 15 5-5m-8 9h0a4 4 0 0 1-2.8-6.8l3.3-3.3a4 4 0 0 1 5.6 0m-1.2 5.9a4 4 0 0 0 5.6 0l3.4-3.4a4 4 0 1 0-5.7-5.7l-1.5 1.5"/>'
 };
@@ -49,6 +40,8 @@ const brand='<svg class="mark" viewBox="0 0 36 36" fill="none" stroke="currentCo
 const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const btn = (action, text, type="secondary", data="") => '<button type="button" class="'+type+'" data-act="'+action+'"'+data+'>'+esc(text)+"</button>";
 const row = (...actions) => '<div class="actions">'+actions.join("")+"</div>";
+const menu = (...items) => '<div class="menu-list">'+items.join("")+"</div>";
+const menuItem = (action,label,data="") => btn(action,label,"menu-item",data);
 const idAttr = id => ' data-id="'+esc(id)+'"';
 const sub = text => '<p class="help">'+esc(text)+"</p>";
 const error = '<p class="message" id="form-error" role="status"></p>';
@@ -142,6 +135,14 @@ function bridgeStorage(token) {
     },
     adopt(result){generation=result.generation;},
     async config(grant){return checked(await request("/api/mcp?"+new URLSearchParams(grant)));},
+    async startSelection(value){
+      await queue;
+      const response=await request("/api/selection",{method:"POST",body:JSON.stringify(value)});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"暂时无法新建 Agent 请求。");
+      return result;
+    },
+    async selection(id,cancel=false){return checked(await request("/api/selection?id="+encodeURIComponent(id),{method:cancel?"DELETE":"GET"}));},
     async checkpoints(){return (await checked(await request("/api/checkpoints"))).items;},
     async checkpoint(id){return (await checked(await request("/api/checkpoints?generation="+id))).state;}
   };
@@ -183,14 +184,9 @@ function renderBoard() {
   const flow=current().flow, items=new Map(current().cards.map(item=>[item.id,item]));
   const inputs=new Map();
   for(const edge of flow.links)inputs.set(edge.to,(inputs.get(edge.to)||0)+1);
-  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.links.length?" · "+flow.links.length+" 条连线":"");
-  const hasText=current().cards.some(item=>isNote(item)&&item.body?.trim());
-  const expand=$("expand-text");
-  if(!hasText)expandedText=false;
-  expand.hidden=!hasText;
-  expand.setAttribute("aria-expanded",String(expandedText));
-  expand.setAttribute("aria-label",expandedText?"收起全部文字":"展开全部文字");
-  $("expand-text-label").textContent=expandedText?"收起文字":"展开文字";
+  $("board-title").textContent=L.entry(model,model.current)?.name||current().title;
+  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.order.length?" · 画圈可选中":"");
+  if(!hasBoardText())expandedText=false;
   $("flow-cards").innerHTML=flow.order.length?flow.order.map(id=>{
     const item=items.get(id);
     const count=inputs.get(id);
@@ -255,7 +251,7 @@ function drawLinks() {
 
 function selectionUI() {
   for (const item of stage.querySelectorAll(".card")) {
-    const selecting=mode==="multi"||mode==="lasso";
+    const selecting=mode==="multi";
     if (!selecting) item.removeAttribute("aria-pressed");
     else item.setAttribute("aria-pressed",selected.has(item.dataset.id));
     const tile=item.closest(".flow-card"), id=item.dataset.id;
@@ -263,24 +259,20 @@ function selectionUI() {
     tile.classList.toggle("link-start",mode==="link"&&(connection?.from===id||connection?.to===id));
     tile.querySelector("[data-link-port]").setAttribute("aria-pressed",mode==="link"&&connection?.from===id);
   }
-  for (const name of ["lasso","multi","link-mode"]) {
-    document.querySelector('.board-bar [data-act="'+name+'"]').setAttribute("aria-pressed",mode===(name==="link-mode"?"link":name));
-  }
-  const message=mode==="link"?(connection?.to?"为「"+card(connection.to)?.title+"」选择前置卡片。":connection?
-    "已选「"+card(connection.from)?.title+"」，选择要连接的卡片。":"点两张卡片，或从连线图标拖到另一张卡片。"):
-    selected.size?"已选 "+selected.size+" 张卡片":mode==="lasso"?"在卡片外画一圈。":mode==="multi"?"点选卡片。":"";
+  const message=mode==="link"?(connection?.to?"选择前置卡片":connection?"选择连线终点":"选两张卡片连线"):
+    selected.size?"已选 "+selected.size+" 张":mode==="multi"?"点选卡片":"";
   $("selection").textContent=message;
-  $("selection").hidden=!message;
-  $("organize").disabled=selected.size===0||mode==="link";
+  $("selection-bar").hidden=!message;
+  $("agent-selection").hidden=selected.size===0||mode==="link";
   board.dataset.mode=mode;
   drawLinks();
 }
 
 const gestures=createSagerGestures(board,stage,$("ink-path"),$("drop-line"),{
   mode:()=>mode,
-  select(ids,explicit){
+  select(ids){
     if(ids.length){selected=new Set(ids);mode="multi";selectionUI();}
-    else if(explicit)toast("未选中卡片，请画大一点。");
+    else toast("没圈到卡片");
   },
   lift(id){$("gesture-feedback").textContent=id?"已选中「"+card(id)?.title+"」。拖动卡片调整顺序。":"";},
   link(from,to){commitLink(from,to);},
@@ -296,7 +288,9 @@ function activateCard(id) {
   else if(mode==="idle"){focused=id;selectionUI();openCard(id);}
   else {
     if(selected.has(id))selected.delete(id);else selected.add(id);
-    gestures.clear();selectionUI();
+    if(!selected.size)clearSelection();
+    else gestures.clear();
+    selectionUI();
   }
 }
 
@@ -324,7 +318,7 @@ function commitLink(from,to){
     return;
   }
   if(changeFlow(flow=>F.connect(flow,from,to,connection?.replace),"已保存连线")){
-    connection=null;
+    mode="idle";connection=null;
     focused=to;
     linkedFlash={board:model.current,from,to,until:performance.now()+500};
     selectionUI();
@@ -356,7 +350,7 @@ function shiftCard(id,direction){
 
 function selectCard(id) {
   if(!card(id))return;
-  close();mode="multi";selected.add(id);gestures.clear();selectionUI();
+  close();screen("board");clearSelection();mode="multi";selected.add(id);selectionUI();
 }
 
 function toggleLater(id) {
@@ -371,14 +365,15 @@ function screen(name) {
   if(name!==view)gestures.clear();
   view=name;
   if(view!=="board")$("quick-text").hidden=true;
-  for(const id of ["notes","board","editor"]) $(id+"-screen").hidden=id!==view;
+  for(const id of ["notes","board","editor","library"]) $(id+"-screen").hidden=id!==view;
   $("bottom-nav").hidden=view==="editor";
-  refreshLibraryMenu();
+  document.querySelector(".side-create").hidden=view==="editor";
   for(const button of document.querySelectorAll("[data-nav]")) {
-    if(button.dataset.nav===view) button.setAttribute("aria-current","page");
+    if(button.dataset.nav===(view==="notes"?"board":view)) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   }
   if(view==="notes") renderList();
+  if(view==="library") renderLibrary();
   if(view==="board"){
     renderBoard();
     if(!boardSeen){board.scrollTop=0;boardSeen=true;}
@@ -469,7 +464,7 @@ function finishEditor(savedItem=null,next=null){
 function switchBook(value,options={}) {
   if(!Object.hasOwn(model.boards,value)||!L.visible(model,value))return;
   if(value===model.current&&!options.open&&!options.editDocument)return;
-  if(dirty()) { $("notebook").value=model.current; show("unsaved",{action:"book",book:value,options});return; }
+  if(dirty()) { show("unsaved",{action:"book",book:value,options});return; }
   doSwitch(value,options);
 }
 function doSwitch(value,{open=true,editDocument=false,persist=true}={}) {
@@ -489,8 +484,14 @@ function openPrimary(editDocument=false){
   else openCard(primary.id);
 }
 
-const titles={settings:"设置",library:"资料库",libraryForm:"资料设置",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",import:"导入文件",preview:"卡片详情",attach:"添加附件",boardAdd:"添加卡片",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",agent:"AI 连接演示",bridgeConfig:"连接 AI",typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片操作",gestureGuide:"操作说明",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"关联卡片",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
-const renderers={settings:settingsView,library:libraryView,libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,import:importView,preview:previewView,attach:attachView,boardAdd:boardAddView,activity:activityView,delete:deleteView,unsaved:unsavedView,agent:agentView,bridgeConfig:bridgeConfigView,typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
+const titles={settings:"设置",libraryMenu:"资料库",libraryManage:"资料操作",libraryTrash:"回收站",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",
+  import:"导入文件",preview:"卡片详情",attach:"添加附件",createMenu:"新建",cardTypes:"卡片类型",boardMenu:"画板菜单",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",
+  agent:"Agent 演示",bridgeConfig:"连接 Agent",selectionPrompt:"交给 Agent",selectionImport:"导入修改",selectionReview:"预览修改",selectionSent:"Agent 请求",
+  typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片菜单",gestureGuide:"手势",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"连线",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,libraryMenu:libraryMenuView,libraryManage:libraryManageView,libraryTrash:()=>libraryItems({trash:true}),libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,
+  import:importView,preview:previewView,attach:attachView,createMenu:createMenuView,cardTypes:cardTypesView,boardMenu:boardMenuView,activity:activityView,delete:deleteView,unsaved:unsavedView,
+  agent:agentView,bridgeConfig:bridgeConfigView,selectionPrompt:selectionPromptView,selectionImport:selectionImportView,selectionReview:selectionReviewView,selectionSent:selectionSentView,
+  typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
@@ -501,7 +502,13 @@ function renderModal(focus=true,keep=false) {
   const readerEdit=$("reader-edit");
   readerEdit.hidden=!note||view==="editor";
   readerEdit.dataset.id=note?.id||"";
-  $("sheet-title").textContent=note?.title||(modal.type==="custom"&&!modal.data.id?"添加卡片":titles[modal.type]);
+  const readerMenu=$("reader-menu");
+  readerMenu.hidden=!record||view==="editor";
+  readerMenu.dataset.id=record?.id||"";
+  const {kind,field}=modal.data;
+  const formTitle=modal.type==="libraryForm"?(field?{name:"重命名",tags:"标签",parent:"移动到"}[field]:
+    kind==="file"?"导入文件":"新建"+libraryKinds[kind]):null;
+  $("sheet-title").textContent=note?.title||formTitle||(modal.type==="custom"&&!modal.data.id?"添加卡片":titles[modal.type]);
   $("sheet-back").hidden=!modal.parent;
   $("sheet-body").innerHTML=renderers[modal.type](modal.data);
   sheet.scrollTop=keep?pos:0;
@@ -531,27 +538,42 @@ function back() {
 }
 
 function settingsView() {
-  return '<label class="field">当前资料<select id="modal-notebook">'+libraryOptions()+
-    "</select></label>"+sub(bridgeToken?"画板保存在本机。":persisted?"画板保存在当前浏览器。":"此浏览器暂时无法保存画板。")+
-    row(btn("library","资料库"),btn("library-backup","备份与恢复"))+
-    row(bridgeToken?btn("bridge-config","连接 AI"):btn("agent","AI 连接演示"),btn("activity","操作记录"))+
-    row(btn("export-board","导出画板"),btn("type-import","导入卡片 JSON"),btn("gesture-guide","操作说明"));
+  return sub(bridgeToken?"资料保存在本机。":persisted?"资料保存在此浏览器。":"此浏览器暂时无法保存资料。")+menu(
+    bridgeToken?menuItem("bridge-config","连接 Agent"):menuItem("agent","Agent 演示"),
+    menuItem("activity","操作记录"),menuItem("type-import","导入卡片 JSON"),menuItem("gesture-guide","手势"));
 }
-function boardAddView(){
+function createMenuView({folder}){
+  const onBoard=view!=="library"&&L.entry(model,model.current).kind==="canvas";
+  const heading=name=>'<h3 class="group-label">'+esc(name)+'</h3>';
+  const cards=onBoard?heading("添加到「"+current().title+"」")+menu(
+    view==="board"?menuItem("quick-text","文字卡片"):"",menuItem("new","写笔记"),
+    menuItem("import","导入到画板"),menuItem("card-types","卡片类型…")):"";
+  const location=L.entry(model,folder)?.name||"资料库";
+  return cards+heading("保存到「"+location+"」")+menu(...[["canvas","画板"],["document","文档"],["folder","文件夹"],["file","导入文件"]]
+    .map(([kind,label])=>menuItem("library-create",label,' data-kind="'+kind+'"')));
+}
+function cardTypesView(){
   const specs=Object.values(current().types);
   const types=specs.map(spec=>{
     const name=specs.some(other=>other!==spec&&other.label===spec.label)?spec.label+" · 第 "+spec.version+" 版":spec.label;
-    return btn("use-type",name,"secondary",idAttr(C.typeKey(spec)));
-  }).join("");
-  return row(btn("quick-text","添加文字","primary"),btn("new","新建笔记"),btn("import","导入文件"))+
-    '<h3 class="sheet-subheading">卡片类型</h3>'+row(types,btn("type-import","导入类型"));
+    return menuItem("use-type",name,idAttr(C.typeKey(spec)));
+  });
+  return menu(...types,menuItem("type-import","导入卡片 JSON"));
+}
+const hasBoardText=()=>current().cards.some(item=>isNote(item)&&item.body?.trim());
+function boardMenuView(){
+  return menu(view==="notes"?menuItem("board","返回画板"):menuItem("notes","卡片列表"),
+    hasBoardText()&&view==="board"?menuItem("expand-text",expandedText?"收起文字":"展开文字",' aria-controls="flow-cards" aria-expanded="'+expandedText+'"'):"",
+    menuItem("multi","选择卡片"),menuItem("sort-menu","排序"),
+    agentRequests[model.current]?menuItem("agent-selection","Agent 请求"):"",
+    menuItem("export-board","导出画板"),menuItem("settings","设置"));
 }
 function bridgeConfigView({scope="board",permission="read",arrange=false,assets=false,manage=false,value="",error=""}) {
   const item=L.entry(model,model.current), folder=L.entry(model,item?.parent);
   const ranges={board:"当前资料 · "+item.name,...(folder?{folder:"当前文件夹 · "+folder.name}:{}),library:"整个资料库"};
   const choices=(options,selected)=>Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+
     (selected===id?" selected":"")+'>'+esc(label)+'</option>').join("");
-  return sub("复制到本机 MCP 客户端。先选 AI 可以访问的资料和权限。")+
+  return sub("把配置复制到本机 MCP 客户端。「可编辑卡片」可以处理你发出的修改请求。")+
     '<label class="field">访问范围<select id="bridge-scope">'+choices(ranges,scope)+'</select></label>'+
     '<label class="field">卡片权限<select id="bridge-permission">'+choices(permissions,permission)+
     '</select></label><label class="check-field"><input type="checkbox" id="bridge-arrange"'+(arrange?' checked':"")+'>允许调整顺序和连线</label>'+
@@ -575,7 +597,7 @@ async function configureBridge({permission="read",scope="board",arrange=false,as
 }
 function guideView(){
   return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
-    '<div><dt>直接圈选</dt><dd>在画板上横向或斜向起笔，绕住要选的卡片。也可以点「圈选」。</dd></div>'+
+    '<div><dt>选择卡片</dt><dd>从侧边画一圈，选中后点「交给 Agent」。也可以从画板菜单开始点选。</dd></div>'+
     '<div><dt>调整顺序</dt><dd>按住卡片，等进度条走完或出现「可拖动」，再上下拖动。</dd></div>'+
     '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
 }
@@ -616,17 +638,17 @@ function canUndoFlow(){
   return lastFlowEdit?.board===model.current&&lastFlowEdit.revision===current().flow.rev;
 }
 function sortMenuView(){
-  return sub("按连线排序，前置卡片排在后续卡片之前。")+
-    row(btn("auto-sort","自动排序","primary"),canUndoFlow()?btn("undo-flow","撤销上次调整"):"")+
-    sub("也可以按住卡片，等它抬起后拖动。");
+  return menu(menuItem("auto-sort","按连线排序"),canUndoFlow()?menuItem("undo-flow","撤销上次调整"):"")+
+    sub("按住卡片也可以拖动排序。");
 }
 function cardActionsView({id}){
   const item=card(id);
   if(!item)return sub("卡片已删除。");
   const order=current().flow.order, index=order.indexOf(id);
-  return '<h3>'+esc(item.title)+'</h3>'+
-    row(index>0?btn("move-up","上移","secondary",idAttr(id)):"",index<order.length-1?btn("move-down","下移","secondary",idAttr(id)):"")+
-    row(btn("locate-card","在画板中查看","secondary",idAttr(id)),btn("later",item.later?"移出稍后看":"稍后看","secondary",idAttr(id)));
+  return sub(item.title)+menu(
+    menuItem("agent-card","交给 Agent",idAttr(id)),menuItem("relations","连线",idAttr(id)),
+    menuItem("locate-card","在画板中查看",idAttr(id)),menuItem("later",item.later?"取消稍后看":"稍后看",idAttr(id)),
+    index>0?menuItem("move-up","上移",idAttr(id)):"",index<order.length-1?menuItem("move-down","下移",idAttr(id)):"");
 }
 function importView({kind="file"}) {
   const tabs=row(btn("import-kind","文件","secondary",' data-kind="file" aria-pressed="'+(kind==="file")+'"'),btn("import-kind","网页链接","secondary",' data-kind="link" aria-pressed="'+(kind==="link")+'"'));
@@ -647,7 +669,6 @@ function sourceLink(url) {
 function previewView({id}) {
   const item=card(id);
   if(!item)return sub("卡片已删除。");
-  const actions=[btn("relations","关联卡片","secondary",idAttr(id)),btn("card-actions","卡片操作","secondary",idAttr(id))];
   if(isNote(item)){
     const sources=(item.refs||[]).map(ref=>{
       const source=card(ref.id);
@@ -655,8 +676,7 @@ function previewView({id}) {
     });
     return '<p class="reader-kind">'+svg(item.kind)+esc(kindName(item))+'</p><article aria-label="正文" class="read-copy markdown">'+
       (item.body?.trim()?Markdown.cardBody(item):sub("没有正文。"))+'</article>'+
-      (sources.length?'<section class="reader-sources"><h3 class="sheet-subheading">附件和来源</h3>'+sources.join("")+"</section>":"")+
-      '<div class="reader-actions">'+row(...actions)+"</div>";
+      (sources.length?'<section class="reader-sources"><h3 class="sheet-subheading">附件和来源</h3>'+sources.join("")+"</section>":"");
   }
   let media="", controls="";
   if(item.kind==="audio")media='<audio class="audio-view" controls preload="metadata" src="'+esc(asset(item))+'"></audio><p class="message media-message" role="status"></p>';
@@ -670,7 +690,7 @@ function previewView({id}) {
   return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
-    row(controls,...actions);
+    (controls?row(controls):"");
 }
 function activityView() {
   const entries=current().activity;
@@ -731,6 +751,7 @@ function openCard(id) {
 function refreshBehind() {
   if(view==="notes")renderList();
   else if(view==="board")renderBoard();
+  else if(view==="library")renderLibrary();
   else if(edit)renderReferences();
 }
 function download(blob,filename) {
@@ -790,15 +811,6 @@ function addText(value) {
   }catch(error){toast(error.message);}
 }
 
-function summarizeSelection() {
-  const ids=[...selected].filter(id=>card(id));
-  if(!ids.length||view!=="board"||sheet.open)return;
-  const summary=M.draftNote(current(),ids,model.current);
-  const item=M.append(current(),{...summary,kind:"summary"},"生成摘要");
-  placed(item);
-  toast("已生成摘要 · "+ids.length+" 条来源");
-}
-
 function act(name,node) {
   if(libraryAction(name,node))return;
   const id=node.dataset.id;
@@ -807,9 +819,14 @@ function act(name,node) {
     case "board":
       if(dirty())show("unsaved",{action:"navigate",next:name});
       else if(view==="editor")finishEditor(null,name);
-      else screen(name);
+      else {close();screen(name);}
       break;
-    case "settings": show("settings");break;
+    case "settings": show("settings",{},modal);break;
+    case "board-menu": show("boardMenu");break;
+    case "create-menu":
+      show("createMenu",{folder:view==="library"?libraryFolder??null:L.entry(model,model.current).parent});
+      break;
+    case "card-types": show("cardTypes",{},modal);break;
     case "bridge-config": configureBridge();break;
     case "copy-config":{
       const value=$("bridge-value");
@@ -824,8 +841,8 @@ function act(name,node) {
       if(id){focusBoard(id);openCard(id);}
       else show("outline");
       break;
-    case "gesture-guide": show("gestureGuide");break;
-    case "expand-text": toggleBoardText();break;
+    case "gesture-guide": show("gestureGuide",{},modal);break;
+    case "expand-text": close();toggleBoardText();break;
     case "outline": show("outline");break;
     case "outline-tab":{
       const selectedView=node.dataset.view;
@@ -847,7 +864,7 @@ function act(name,node) {
     case "outline-all":
     case "outline-related":
       modal.data.related=name==="outline-related";renderModal(false,true);break;
-    case "sort-menu": show("sortMenu");break;
+    case "sort-menu": show("sortMenu",{},modal);break;
     case "auto-sort":
       if(!changeFlow(F.arrange,"已按依赖关系排序"))toast("当前顺序符合依赖关系");
       close();if(focused)focusBoard(focused);
@@ -865,15 +882,9 @@ function act(name,node) {
     case "filter": filter=node.dataset.filter;renderList();break;
     case "close": close();break;
     case "back": back();break;
-    case "link-mode":
-      if(mode==="link")clearSelection();
-      else{clearSelection();mode="link";}
-      selectionUI();break;
-    case "lasso":
     case "multi":
-      if(mode===name)clearSelection();
-      else {mode=name;connection=null;gestures.clear();}
-      selectionUI();break;
+      close();screen("board");clearSelection();mode="multi";selectionUI();break;
+    case "clear-selection": clearSelection();selectionUI();break;
     case "card-actions":
       if(card(id))show("cardActions",{id},modal);
       break;
@@ -899,12 +910,19 @@ function act(name,node) {
       break;
     case "move-up": shiftCard(id,-1);break;
     case "move-down": shiftCard(id,1);break;
-    case "add-to-board": show("boardAdd");break;
     case "quick-text":
       close();$("quick-text").hidden=false;$("quick-body").focus();break;
     case "close-text": $("quick-text").hidden=true;break;
-    case "organize": summarizeSelection();break;
-    case "select-card": selectCard(id);break;
+    case "agent-card": selectCard(id);openSelection();break;
+    case "agent-selection": openSelection();break;
+    case "selection-copy":{
+      const active=modal, field=$("selection-copy");
+      copySelection(field.value,field).then(copied=>markCopied(active,copied));
+      break;
+    }
+    case "selection-apply": applySelection();break;
+    case "selection-cancel": cancelSelectionRequest();break;
+    case "selection-done": close();screen("board");break;
     case "later": toggleLater(id);break;
     case "type-import": show("typeImport",{},modal);break;
     case "element-schema": jsonDownload(window.SagerSchemas.element,"sagernote.element.schema.json");break;
@@ -983,7 +1001,7 @@ function act(name,node) {
   }
 }
 
-const quickActions=new Set(["notes","board","organize","link-mode","lasso","multi","connect-from","incoming-links"]);
+const quickActions=new Set(["board","notes","agent-selection","connect-from","incoming-links"]);
 let touchAction=null;
 let touchCommit=0;
 document.addEventListener("pointerdown",event=>{
@@ -1035,9 +1053,8 @@ document.addEventListener("paste",event=>{
 });
 
 $("search").addEventListener("input",renderList);
-$("notebook").addEventListener("change",event=>switchBook(event.target.value));
+$("library-search").addEventListener("input",event=>{libraryQuery=event.target.value;renderLibraryItems();});
 sheet.addEventListener("change",event=>{
-  if(event.target.id==="modal-notebook")switchBook(event.target.value);
   if(["bridge-permission","bridge-scope","bridge-arrange","bridge-assets","bridge-manage"].includes(event.target.id)){
     configureBridge({permission:$("bridge-permission").value,scope:$("bridge-scope").value,arrange:$("bridge-arrange").checked,
       assets:$("bridge-assets").checked,manage:$("bridge-manage")?.checked});
@@ -1062,10 +1079,6 @@ sheet.addEventListener("error",event=>{
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
-  if(event.target.id==="library-search"&&modal?.type==="library"){
-    modal.data.query=event.target.value;
-    $("library-items").innerHTML=libraryItems(modal.data);
-  }
   if(event.target.id==="outline-search"&&modal?.type==="outline"){
     modal.data.query=event.target.value;
     $("outline-items").innerHTML=outlineItems(modal.data);
@@ -1102,6 +1115,8 @@ sheet.addEventListener("submit",async event=>{
   const values=new FormData(form);
   if(form.id==="library-form"||form.id==="library-restore-form"){
     await submitLibrary(form,values);
+  }else if(form.id==="selection-prompt"||form.id==="selection-import"){
+    await submitSelection(form,values);
   }else if(form.id==="type-form"||form.id==="insight-form"){
     const active=modal, scope=current();
     try{
@@ -1116,7 +1131,7 @@ sheet.addEventListener("submit",async event=>{
         return;
       }
       const spec=C.installType(scope,raw);
-      save();show("boardAdd");toast("已导入「"+spec.label+"」");
+      save();show("cardTypes");toast("已导入「"+spec.label+"」");
     }catch(error){if(modal===active)$("form-error").textContent=error.message;}
   }else if(form.id==="custom-form"){
     try{
@@ -1201,12 +1216,12 @@ document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.datase
   $("app").hidden=false;
   screen("board");
   openPrimary();
-  if(bridgeToken)window.setInterval(updateFromBridge,1600);
+  if(bridgeToken)window.setInterval(()=>{updateFromBridge();pollSelection();},1600);
 })();
 
 let checkingBridge=false;
 function canRefresh() {
-  return persisted&&!storage.busy()&&(!sheet.open||modal?.type==="library")&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
+  return persisted&&!storage.busy()&&(!sheet.open||modal?.type==="selectionSent")&&view!=="editor"&&$("quick-text").hidden&&!gestures.busy();
 }
 async function updateFromBridge() {
   if(checkingBridge||!canRefresh())return;
@@ -1217,19 +1232,14 @@ async function updateFromBridge() {
     if(!latest||!canRefresh()||ticket!==saveTicket)return;
     const prior=new Map(current().cards.map(item=>[item.id,item.rev]));
     const flowVersion=current().flow.rev;
-    const priorId=model.current, libraryRev=model.library.rev;
+    const priorId=model.current;
     if(L.visible(latest.state,priorId))latest.state.current=priorId;
     model=M.restore(latest.state);
     storage.adopt(latest);
     if(priorId!==model.current){clearSelection();boardSeen=false;expandedText=false;focused=null;screen("board");}
     for(const id of selected)if(!card(id))selected.delete(id);
     refreshBehind();
-    refreshLibraryMenu();
-    if(modal?.type==="library"&&libraryRev!==model.library.rev){
-      if(modal.data.folder&&!L.visible(model,modal.data.folder)){modal.data.folder=null;renderModal(false,true);}
-      else $("library-items").innerHTML=libraryItems(modal.data);
-    }
-    const incoming=current().cards.findLast(item=>item.owner&&prior.get(item.id)!==item.rev);
+    const incoming=current().cards.findLast(item=>prior.get(item.id)!==item.rev);
     if(incoming||current().flow.rev!==flowVersion){
       const button=$("recent-agent");
       button.dataset.id=incoming?.id||"";button.hidden=false;

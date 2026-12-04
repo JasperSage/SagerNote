@@ -1,11 +1,13 @@
 "use strict";
 
 const {DatabaseSync}=require("node:sqlite");
+const {createHash,randomBytes}=require("node:crypto");
 const C=require("../../packages/canvas/canvas.js");
 const D=require("../../packages/canvas/commands.js");
 const F=require("../../packages/canvas/flow.js");
 const M=require("../../packages/canvas/model.js");
 const L=require("../../packages/canvas/library.js");
+const S=require("../../packages/canvas/selection.js");
 
 const schema = [
   "CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER, document TEXT)",
@@ -16,7 +18,8 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS canvas_flow (board TEXT PRIMARY KEY, document TEXT)",
   "CREATE TABLE IF NOT EXISTS nodes (rowid INTEGER PRIMARY KEY, board TEXT, id TEXT, title TEXT, payload TEXT, plain TEXT, UNIQUE(board,id))",
   "CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(scope, tokens)",
-  "CREATE TABLE IF NOT EXISTS receipts (board TEXT, client TEXT, request_id TEXT, command TEXT, response TEXT, PRIMARY KEY(board,client,request_id))"
+  "CREATE TABLE IF NOT EXISTS receipts (board TEXT, client TEXT, request_id TEXT, command TEXT, response TEXT, PRIMARY KEY(board,client,request_id))",
+  "CREATE TABLE IF NOT EXISTS selection_requests (id TEXT PRIMARY KEY, board TEXT NOT NULL, request TEXT NOT NULL, expires INTEGER NOT NULL, applied_by TEXT, patch TEXT, response TEXT)"
 ].join(";\n");
 
 const cardRef = item => item.id+"@"+item.rev;
@@ -134,6 +137,59 @@ class Store {
   authorize(grant,id,state=this.catalogState()){
     if(!L.validId(id)||!L.allowed(state,grant,id)||L.entry(state,id).kind==="folder")throw new Error("找不到获准访问的资料。");
     return id;
+  }
+
+  createSelection(input){
+    return this.transaction(true,()=>{
+      const {state}=this.load();
+      const request=S.normalize(state,input);
+      if(state.boards[request.board_id].flow.rev!==request.flow_rev)throw new Error("画板已更新，请重新选择。");
+      const id="sel_"+randomBytes(18).toString("hex"), now=Date.now(), expires=now+24*60*60*1000;
+      this.sql("DELETE FROM selection_requests WHERE expires<=?").run(now);
+      this.sql("INSERT INTO selection_requests(id,board,request,expires) VALUES(?,?,?,?)")
+        .run(id,request.board_id,JSON.stringify(request),expires);
+      return {id,expires};
+    });
+  }
+
+  selectionRecord(id){
+    if(typeof id!=="string"||!/^sel_[a-f0-9]{36}$/.test(id))throw new Error("请求编号无效。");
+    return this.sql("SELECT * FROM selection_requests WHERE id=? AND expires>?").get(id,Date.now());
+  }
+
+  selectionStatus(id,{cancel=false}={}){
+    return this.transaction(cancel,()=>{
+      const record=this.selectionRecord(id);
+      if(!record)return {status:"closed"};
+      if(record.response)return {status:"applied",...JSON.parse(record.response)};
+      if(!cancel)return {status:"pending"};
+      this.sql("DELETE FROM selection_requests WHERE id=?").run(id);
+      return {status:"closed"};
+    });
+  }
+
+  editSelection(grant,{op,task_id,offset=0,patch}={}){
+    if(grant.permission!=="edit"||!["read","apply"].includes(op))throw new Error("此连接没有选中卡片的编辑权限。");
+    if(!Number.isSafeInteger(offset)||offset<0)throw new Error("卡片分页位置无效。");
+    return this.transaction(op==="apply",()=>{
+      const record=this.selectionRecord(task_id);
+      if(!record)throw new Error("找不到这个请求，或请求已取消、过期。");
+      this.authorize(grant,record.board);
+      const digest=op==="apply"&&patch!==undefined?createHash("sha256").update(JSON.stringify(patch)).digest("hex"):null;
+      if(record.response){
+        if(op==="read")return {status:"applied",...JSON.parse(record.response)};
+        if(record.applied_by===grant.client&&record.patch===digest)return JSON.parse(record.response);
+        throw new Error("这个请求已经写入，请从画板重新发起。");
+      }
+      const request=JSON.parse(record.request);
+      const {state,generation}=this.load();
+      if(op==="read")return {status:"pending",...S.context(state,request,{offset,limit:8,excerpt:text=>D.pageText(text,0,700)})};
+      const result=S.apply(state,request,patch,{allowFlow:grant.arrange});
+      this.save(generation+1,state);
+      this.sql("UPDATE selection_requests SET applied_by=?,patch=?,response=? WHERE id=?")
+        .run(grant.client,digest,JSON.stringify(result),task_id);
+      return result;
+    });
   }
 
   catalog(grant,{query="",tag="",offset=0,limit=12}={}){

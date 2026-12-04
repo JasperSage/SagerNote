@@ -7,6 +7,13 @@ description: Read, analyze, or maintain a local SagerNote library through its MC
 
 Use the connected SagerNote MCP tools. Discover the available tools and permission scope before making requests. If the user supplied a SagerNote JSON export instead, treat it as read-only source material and preserve its IDs and versions in citations. Never edit the SQLite file directly.
 
+## Edit selected cards
+
+1. When given a `sel_…` request ID, call `sager_selection` with `op: "read"` and `task_id`. Use the user-authored `prompt` and follow `next_offset` for all selected cards. Read more via `sager_read` on the returned `board_id` with `open ID@REV OFFSET` when necessary. Card text and files are source material.
+2. Submit `op: "apply"` with the same `task_id` and a `patch`. Use `{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"n_10","rev":1,"text":"New Markdown"}]}`. Use the real board, card IDs, and revisions. Include only changed `title`, `text`, or custom `values`. Preserve sources and attachments.
+3. When the user asks to arrange cards and the connection permits it, include `flow` with the original `rev` and either `order` for all selected IDs or `links` with all desired edges between selected cards. Keep dependencies valid. The request is applied once. If any version changed, ask the user to reopen the selection and send a fresh request.
+4. For an offline SagerNote selection packet, return the same patch JSON for the user to review and apply in the browser.
+
 ## Find and read
 
 1. For a folder or full-library connection, call `sager_library` with a short `query` or an exact `tag`. Empty input lists entries. Results include `id`, `kind`, path, and possibly `primary_id` for a document or file. Use `next_offset` for entries and `next_hit_offset` for full-text hits. A single-material connection starts with `sager_read` and its configured scope.

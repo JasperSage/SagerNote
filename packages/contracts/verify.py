@@ -30,9 +30,10 @@ def main():
     validator("canvas.v2.schema.json").validate(exported["portable"])
     validator("library.v1.schema.json").validate(exported["libraryBackup"])
     validator("insight.v1.schema.json").validate(exported["insight"])
+    validator("selection-edit.v1.schema.json").validate(exported["selectionEdit"])
     validator("element.v1.schema.json").validate(load(ROOT / "examples/decision-element.json"))
     validator("element.v1.schema.json", "#/$defs/cardType").validate(load(ROOT / "examples/site-visit-card.json"))
-    print("PASS Draft 2020-12, old and new card fixtures, library backups, themes and analysis")
+    print("PASS Draft 2020-12, card fixtures, library backups, themes, analysis and selection edits")
 
 
 if __name__ == "__main__":

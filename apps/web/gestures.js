@@ -53,7 +53,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
     suppress=0;
     const port=event.target.closest("[data-link-port]");
     const reading=Boolean(event.target.closest(".board-note-text")), mode=actions.mode();
-    if((!port&&event.target.closest("[data-act]"))||(reading&&event.pointerType!=="touch"&&mode!=="lasso"))return;
+    if((!port&&event.target.closest("[data-act]"))||(reading&&event.pointerType!=="touch"))return;
     draw([]);
     const card=port||event.target.closest(".card");
     drag={
@@ -61,7 +61,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
       x:event.clientX, y:event.clientY, lastY:event.clientY, lastTime:performance.now(), velocity:0, scrollTop:board.scrollTop,
       points:[local(event.clientX,event.clientY)]
     };
-    if(!port&&drag.tile&&mode!=="lasso"&&mode!=="link"){
+    if(!port&&drag.tile&&mode!=="link"){
       const press=drag;
       press.tile.classList.add("is-pressing");
       press.holdTimer=setTimeout(()=>{
@@ -154,8 +154,8 @@ function createSagerGestures(board,stage,ink,guide,actions){
       drag.tile?.classList.remove("is-pressing");
       if(drag.kind==="press"){
         // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
-        if(drag.mode!=="lasso"&&dx<13&&dy<19)return;
-        drag.kind=drag.mode==="link"||(drag.mode!=="lasso"&&(drag.reading||dx<dy*.66))?"scroll":"lasso";
+        if(dx<13&&dy<19)return;
+        drag.kind=drag.mode==="link"||drag.reading||dx<dy*.66?"scroll":"lasso";
       }
       drag.active=true;
       board.dataset.gesture=drag.kind;
@@ -207,7 +207,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
         return inside(action.points,...local(bounds.left+bounds.width/2,header.top+header.height/2));
       }).map(tile=>tile.dataset.id);
       if(picked.length)draw(action.points,true);
-      actions.select(picked,action.mode==="lasso");
+      actions.select(picked);
     }
   }
 
