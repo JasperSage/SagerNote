@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="632" viewBox="0 0 1112 632" role="img" aria-labelledby="title desc">
+  <title id="title">SagerNote 建议布局：资料库、纵向画板和流程中的当前卡</title>
+  <desc id="desc">三幅手机线框图。资料库保留当前目录，画板有引用和前置步骤，流程视图一次读一张卡和它的相邻步骤，能点读来源和返回。</desc>
+  <defs>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#f3f2fa;font-size:16px}
+      .device{fill:#151621;stroke:#45445c}.panel{fill:#1e2030;stroke:#3a3c53}.quiet{fill:#b9b8c9;font-size:14px}.large{font-weight:650;font-size:26px}.head{font-weight:600;font-size:18px}.bright{fill:#c5b9ff}.ink{fill:#211b38;font-weight:650}.line{stroke:#444256;fill:none}.accent{stroke:#a794ef;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.selected{fill:#29243d;stroke:#a794ef}
+    </style>
+    <g id="frame"><rect class="device" width="344" height="592" rx="19"/></g>
+    <g id="boardIcon" stroke="#b6adcb" fill="none" stroke-width="1.8"><rect x="1" y="2" width="18" height="16" rx="3"/><path d="M5 7h10M5 12h7"/></g>
+    <g id="docIcon" stroke="#b6adcb" fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="M4 2h8l4 4v13H4zM12 2v5h4M7 11h6M7 15h5"/></g>
+    <g id="audioIcon" stroke="#b6adcb" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 9v3M6 6v9M10 2v17M14 5v11M18 8v5"/></g>
+    <g id="folderIcon" stroke="#b6adcb" fill="none" stroke-width="1.8"><path d="M1 5q0-2 2-2h5l3 3h6q2 0 2 2v8q0 2-2 2H3q-2 0-2-2z"/></g>
+    <g id="port"><rect x="-15" y="-15" width="30" height="30" fill="none"/><g stroke="#c5b9ff" stroke-width="1.6" fill="none"><circle cx="-5" cy="-4" r="2.3"/><circle cx="5" cy="4" r="2.3"/><path d="M-5-1v2q0 3 3 3h4"/></g></g>
+    <g id="nav"><path class="line" d="M0 524h344"/><use href="#boardIcon" x="26" y="546"/><use href="#folderIcon" x="106" y="546"/><text x="52" y="563" class="quiet">画板</text><text x="133" y="563" class="quiet">资料库</text><rect x="235" y="536" width="92" height="43" rx="10" fill="#b8a8fa"/></g>
+  </defs>
+  <rect width="1112" height="632" rx="16" fill="#0e0f17"/>
+  <g transform="translate(18 20)">
+    <use href="#frame"/>
+    <text x="20" y="39" class="quiet">‹ 客户研究</text><text x="291" y="40" class="quiet">路径</text>
+    <text x="20" y="82" class="large">一季度</text>
+    <rect class="panel" x="18" y="105" width="308" height="44" rx="9"/>
+    <circle cx="38" cy="125" r="6" stroke="#b9b8c9" fill="none"/><path d="m42 130 5 5" class="line"/>
+    <text x="56" y="133" class="quiet">搜索整个资料库</text>
+    <use href="#boardIcon" x="23" y="183"/><text x="56" y="193" class="head">提交体验</text><text x="56" y="219" class="quiet">画板 · 5 张卡片</text><text x="297" y="204">···</text>
+    <path class="line" d="M20 241h304"/>
+    <use href="#docIcon" x="23" y="266"/><text x="56" y="277" class="head">研究计划</text><text x="56" y="302" class="quiet">文档</text><text x="297" y="286">···</text>
+    <path class="line" d="M20 324h304"/>
+    <use href="#audioIcon" x="23" y="349"/><text x="56" y="361" class="head">提交过程.m4a</text><text x="56" y="386" class="quiet">录音原件</text><text x="297" y="369">···</text>
+    <use href="#nav"/><text x="252" y="563" class="ink">＋ 新建</text><path d="M109 577h52" class="accent"/>
+  </g>
+  <g transform="translate(384 20)">
+    <use href="#frame"/>
+    <text x="20" y="39" class="quiet">‹ 一季度</text><text x="248" y="39" class="bright">概览</text><text x="304" y="39">···</text>
+    <text x="20" y="82" class="large">提交体验</text>
+    <text x="20" y="114" class="quiet">5 张卡片</text>
+    <path d="M36 159H23v115h13" class="accent"/>
+    <rect class="panel" x="35" y="132" width="291" height="91" rx="10"/>
+    <text x="51" y="159" class="quiet">步骤</text><text x="51" y="190" class="head">复核提交提示</text><use href="#port" x="303" y="176"/>
+    <rect class="selected" x="35" y="238" width="291" height="118" rx="10"/>
+    <text x="51" y="265" class="quiet">笔记</text><text x="51" y="295" class="head">形成访谈结论</text><text x="51" y="325" class="bright">1 个前置步骤 · 2 个来源</text><use href="#port" x="303" y="280"/>
+    <rect class="panel" x="35" y="371" width="291" height="101" rx="10"/>
+    <text x="51" y="400" class="quiet">录音 · 01:42</text><text x="51" y="431" class="head">用户如何确认已提交</text><use href="#port" x="303" y="417"/>
+    <use href="#nav"/><text x="252" y="563" class="ink">＋ 添加</text><path d="M29 577h52" class="accent"/>
+  </g>
+  <g transform="translate(750 20)">
+    <use href="#frame"/>
+    <text x="20" y="39" class="quiet">‹ 提交体验</text><text x="20" y="82" class="large">流程</text>
+    <text x="20" y="116" class="quiet">前置步骤</text>
+    <rect class="panel" x="20" y="130" width="304" height="46" rx="8"/><text x="34" y="159">复核提交提示</text>
+    <path d="M169 180v18m-4-5 4 5 4-5" class="accent"/>
+    <rect class="selected" x="20" y="205" width="304" height="89" rx="9"/>
+    <text x="34" y="232" class="quiet">当前卡片</text><text x="34" y="265" class="head">形成访谈结论</text><text x="268" y="265" class="bright">阅读</text>
+    <path d="M169 297v18m-4-5 4 5 4-5" class="accent"/>
+    <text x="20" y="342" class="quiet">后续步骤</text>
+    <rect class="panel" x="20" y="354" width="304" height="45" rx="8"/><text x="34" y="383">验证改版效果</text>
+    <path class="line" d="M20 428h304"/>
+    <text x="20" y="459" class="head">引用来源</text>
+    <text x="20" y="494" class="bright">01:42 · 用户如何确认已提交</text><text x="306" y="494">›</text>
+    <path class="line" d="M20 511h304"/>
+    <text x="20" y="543" class="bright">图片 · 提交结果页</text><text x="306" y="543">›</text>
+  </g>
+</svg>

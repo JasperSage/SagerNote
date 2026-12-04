@@ -32,6 +32,7 @@ cd SagerNote
 | 内容 | 入口 |
 | --- | --- |
 | 当前进展、验收和下一步 | [接手摘要](docs/HANDOFF.md) |
+| 当前体验问题、优先级与下一版手机布局 | [产品体验评审与走查实拍](docs/product/ux-review-2026-12-04.md) |
 | 多端目录、共享与平台职责 | [跨平台架构](docs/architecture.md) |
 | 文件夹、标签、备份和回收 | [本地资料库](docs/product/library.md) |
 | 纵向画板、Prism 主题和要点设计 | [画板产品设计](docs/product/design.md) · [主题与信息阅读](docs/product/prism.md) |

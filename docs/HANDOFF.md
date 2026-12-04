@@ -1,6 +1,8 @@
 # SagerNote 开发接手摘要
 
-2026-12-04 · 圈选交给 Agent 与移动导航
+2026-12-04 · 产品体验评审与下一版手机布局
+
+[体验评审](product/ux-review-2026-12-04.md)记录了当前 Web 版本的复现场景、优先级和验收。下一批优先修复快速草稿跨画板、文档改名回退、来源改名后失去入口、附件引用意外生成前置线、Agent 请求无法接续。建议布局和交互改动均待实现。 [现版实拍](product/figures/ux-review-mobile.jpg) · [建议布局](product/figures/ux-mobile-proposal.svg)
 
 - [独立 Web](../prototype/iphone/index.html) 可直接打开。源码在 [`apps/web`](../apps/web/README.md)，原生工程入口在 `apps/ios`、`apps/android`、`apps/macos`。主题和 Schema 供各端共用。 [目录与职责](architecture.md)
 - 手机底部固定「画板」「资料库」和「新建」。资料库是独立页面，资料和当前文件夹的「…」放重命名、移动、标签和回收。原有 `A/B/P` 资料沿用 ID。归档格式为 `sagernote.library@1`，旧画板包也能导入。
