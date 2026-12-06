@@ -183,7 +183,8 @@ class Store {
       }
       const request=JSON.parse(record.request);
       const {state,generation}=this.load();
-      if(op==="read")return {status:"pending",...S.context(state,request,{offset,limit:8,excerpt:text=>D.pageText(text,0,700)})};
+      if(op==="read")return {status:"pending",...S.context(state,request,{offset,limit:8,excerpt:text=>D.pageText(text,0,700),
+        canReadBoard:ref=>ref.library_id===state.library.id&&L.allowed(state,grant,ref.board_id)})};
       const result=S.apply(state,request,patch,{allowFlow:grant.arrange});
       this.save(generation+1,state);
       this.sql("UPDATE selection_requests SET applied_by=?,patch=?,response=? WHERE id=?")
@@ -257,7 +258,7 @@ class Store {
       const meta=this.sql("SELECT title,seq,types FROM canvases WHERE id=?").get(board);
       if(!meta)throw new Error("找不到获准访问的画板。");
       const types=JSON.parse(meta.types), result={v:2,board,seq:meta.seq,index_seq:meta.seq};
-      if(command.op==="context")return {...result,...this.context(board,command)};
+      if(command.op==="context")return {...result,...this.context(board,command,grant)};
       if(command.op==="outline"){
         const flow=this.flow(board);
         const count=flow.order.length, offset=command.offset;
@@ -296,17 +297,24 @@ class Store {
       const before=flow.links.filter(edge=>edge.to===item.id).map(edge=>edge.from);
       const after=flow.links.filter(edge=>edge.from===item.id).map(edge=>edge.to);
       return {...result,...item,flow_rev:flow.rev,before:before.slice(0,20),after:after.slice(0,20),
-        refs:item.refs?.slice(0,20).map(cardRef),...D.pageText(row.plain,command.offset,2400)};
+        ...this.exposedRefs(item,grant,20),...D.pageText(row.plain,command.offset,2400)};
     });
   }
 
-  context(board,{limit,offset}){
+  exposedRefs(item,grant,limit){
+    const refs=(item.refs||[]).slice(0,limit), catalog=this.catalogState();
+    return {refs:refs.filter(ref=>!ref.board_id).map(cardRef),external_refs:refs.filter(ref=>ref.board_id).map(ref=>
+      ref.library_id===catalog.library.id&&L.allowed(catalog,grant,ref.board_id)?
+        {board_id:ref.board_id,ref:ref.target_id+"@"+ref.rev}:{unavailable:true})};
+  }
+
+  context(board,{limit,offset},grant){
     const flow=this.flow(board);
     const lookup=this.sql("SELECT payload,plain FROM nodes WHERE board=? AND id=?");
     const cards=D.compactRows(flow.order.slice(offset,offset+limit).map(id=>{
       const row=lookup.get(board,id), item=JSON.parse(row.payload);
       return {ref:cardRef(item),kind:item.kind,title:D.pageText(item.title,0,110).text,
-        excerpt:D.pageText(row.plain,0,300).text,refs:item.refs?.slice(0,8).map(cardRef),has_asset:Boolean(item.assetId)};
+        excerpt:D.pageText(row.plain,0,300).text,...this.exposedRefs(item,grant,8),has_asset:Boolean(item.assetId)};
     }),5200);
     const included=new Set(cards.map(item=>item.ref.split("@")[0]));
     const links=D.compactRows(flow.links.filter(({from,to})=>included.has(from)||included.has(to)),1500);
@@ -357,7 +365,11 @@ class Store {
         else changed=F.disconnect(flow,command.from,command.to);
         if(changed)this.save(generation+1,state);
       }else{
-        item=this.writeCard(board,grant,command);
+        item=this.writeCard(board,grant,command,state,id);
+        const resource=L.entry(state,id);
+        if(resource.kind==="document"&&resource.primary===item.id&&resource.name!==item.title){
+          L.update(state,id,{name:item.title});
+        }
         this.save(generation+1,state);
       }
       const {seq}=this.sql("SELECT seq FROM canvases WHERE id=?").get(id);
@@ -406,13 +418,32 @@ class Store {
     });
   }
 
-  writeCard(board,grant,command){
+  writeCard(board,grant,command,state,boardId){
     const prior=command.op==="edit"?M.getCard(board,command.ref.id):null;
     if(command.op==="edit"){
       if(!prior||prior.owner!==grant.client)throw new Error("只能编辑此连接创建的卡片。");
       if(prior.rev!==command.ref.rev)throw new Error("卡片已更新。请重新打开。");
     }
-    const data=D.toPatch(board,command.value,prior);
+    const resolveExternal=input=>{
+      if(!input||typeof input!=="object"||Array.isArray(input)||
+        Object.keys(input).some(key=>!["board_id","id","rev"].includes(key))||
+        !L.validId(input.board_id)||input.board_id===boardId||!L.validId(input.id)||
+        !Number.isSafeInteger(input.rev)||input.rev<1||!L.allowed(state,grant,input.board_id)){
+        throw new Error("跨资料来源不可用或未获授权。");
+      }
+      const sourceBoard=state.boards[input.board_id];
+      const source=sourceBoard&&M.getCard(sourceBoard,input.id);
+      if(!source||source.rev!==input.rev)throw new Error("跨资料来源已更新或不存在。");
+      const previous=prior?.refs?.find(ref=>ref.board_id===input.board_id&&ref.target_id===input.id&&ref.rev===input.rev);
+      let id=previous?.id;
+      if(!id){
+        do{id="xref_"+randomBytes(12).toString("hex");}
+        while(M.getCard(board,id)||prior?.refs?.some(ref=>ref.id===id));
+      }
+      return {id,target_id:source.id,rev:source.rev,board_id:input.board_id,library_id:state.library.id,title:source.title,
+        ...(source.anchor?{anchor:source.anchor}:{}),...(source.assetId?{assetId:source.assetId}:{})};
+    };
+    const data=D.toPatch(board,command.value,prior,{resolveExternal});
     if(!prior)return M.append(board,{...data,owner:grant.client,by:grant.client},grant.client+" 添加了卡片");
     const previous=Object.fromEntries(Object.keys(data).map(key=>[key,prior[key]]));
     Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now()});

@@ -24,12 +24,14 @@ sort @2
 
 ## 用户发起的原卡编辑
 
-「交给 Agent」会生成一个带卡片 ID 和版本的本机请求。用户把简短指令发给已连接的 Agent，Agent 用 `sager_selection({op:"read",task_id})` 读取要求和选中卡片，沿 `next_offset` 继续取选区。较长正文可用 `sager_read` 按版本续读。正文和附件是资料，`prompt` 来自用户。
+「交给 Agent」会生成带卡片 ID 和版本的本机请求。`targets` 列出可修改的卡片，其他选中卡片仅供参考。Agent 用 `sager_selection({op:"read",task_id})` 读取要求并沿 `next_offset` 继续取选区。较长正文可用 `sager_read` 按版本续读。正文和附件是资料，`prompt` 来自用户。
 
-调用 `sager_selection({op:"apply",task_id,patch})` 一次性提交 [修改契约](../../packages/contracts/selection-edit.v1.schema.json)。每条更改带 `id`、`rev` 以及实际更改的 `title`、`text` 或 `values`。在有排列权限时，可以附上带版本的 `flow.order` 或 `flow.links`。顺序重排只交换区内卡片的位置，连线只替换区内连线。
+调用 `sager_selection({op:"apply",task_id,patch})` 一次性提交 [修改契约](../../packages/contracts/selection-edit.v1.schema.json)。每条更改带 `id`、`rev` 和实际更改的字段。在有排列权限时，可以附上带版本的 `flow.order` 或 `flow.links`。排序和连线操作只作用于 `targets`。
 
 提交时同时核对资料权限、原选区和版本，冲突时整批回退。请求可取消，24 小时后过期。同一连接以相同请求和修改重试，会得到原结果。直接打开单文件时，用户可把复制的 Prompt 交给任何 Agent，再粘贴同样格式的修改 JSON，预览后应用。
 
-外部 Agent 也可通过文件交换。大纲的「用 AI 分析 → 导出给 AI」提供短摘录、`basis` 和返回 Schema。把文件交给 Agent，导回分析 JSON，核对来源后采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON，Agent 可更新值，或提升类型版本、调整字段与预览。导入后的更新仍需用户采用。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
+外部 Agent 也可通过文件交换。大纲的「用 AI 分析 → 导出给 AI」每批提供最多 28 张卡片的短摘录、`basis` 和返回 Schema。多批汇总使用共同的 `aggregate_basis`，导回后核对来源再采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
+
+读取结果中的 `external_refs` 为获准访问的跨资料引用提供目标资料 ID 和版本。超出授权范围的引用显示为不可用。`sager_write` 的 `refs` 可混合同资料内的 `"n_001@1"` 和跨资料的 `{"board_id":"资料ID","id":"卡片ID","rev":1}`。跨资料来源必须在连接授权范围内，且版本有效。
 
 [Canvas 数据与一致性](data-design.md) · [可随仓库交接的 SagerNote Skill](../../.agents/skills/sagernote/SKILL.md)

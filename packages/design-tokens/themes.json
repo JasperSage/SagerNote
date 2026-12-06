@@ -1,0 +1,50 @@
+{
+  "default": "cloud",
+  "themes": [
+    {
+      "id": "cloud",
+      "name": "云白",
+      "mode": "light",
+      "color": {
+        "canvas": "#F5F7FB", "surface": "#FFFFFF", "side": "#F7F9FC", "raised": "#EDF2F8",
+        "hover": "#E4EBF5", "line": "#DCE4EF", "control": "#94A5B8", "text": "#172438",
+        "muted": "#52647B", "accent": "#2855A0", "accent-strong": "#2F62B5", "accent-soft": "#E8F0FD",
+        "on-accent": "#FFFFFF", "focus": "#2F62B5", "cyan": "#006977", "cyan-soft": "#DDF3F3",
+        "mint": "#176843", "mint-soft": "#E1F3E9", "amber": "#855000", "amber-soft": "#FFF0D4",
+        "danger": "#B43349", "edge": "#7187A1", "board-start": "#F0F5FC", "board-end": "#E8F2F7",
+        "board-dot": "#768FA425", "shadow": "#1F3A5C14", "shadow-lift": "#1F3A5C45", "backdrop": "#17253C78",
+        "ink-fill": "#2F62B526", "target-ring": "#26939F50"
+      }
+    },
+    {
+      "id": "sage",
+      "name": "森绿",
+      "mode": "light",
+      "color": {
+        "canvas": "#F4F7F3", "surface": "#FFFFFF", "side": "#F0F5F0", "raised": "#EAF1EA",
+        "hover": "#E0EAE1", "line": "#D9E4D9", "control": "#91A699", "text": "#1C3026",
+        "muted": "#52685A", "accent": "#286447", "accent-strong": "#28684A", "accent-soft": "#E0F0E3",
+        "on-accent": "#FFFFFF", "focus": "#28684A", "cyan": "#066B75", "cyan-soft": "#DFF1F0",
+        "mint": "#256642", "mint-soft": "#E0F1E4", "amber": "#82540A", "amber-soft": "#FFF0D7",
+        "danger": "#B23C49", "edge": "#788E7C", "board-start": "#F0F6EF", "board-end": "#E8F3EE",
+        "board-dot": "#68887324", "shadow": "#1E3A2B12", "shadow-lift": "#1E3A2B3D", "backdrop": "#1B302578",
+        "ink-fill": "#28684A26", "target-ring": "#268C8050"
+      }
+    },
+    {
+      "id": "night",
+      "name": "深海",
+      "mode": "dark",
+      "color": {
+        "canvas": "#101824", "surface": "#1B2735", "side": "#141E2B", "raised": "#27384A",
+        "hover": "#304457", "line": "#394D62", "control": "#8094AA", "text": "#F2F6FB",
+        "muted": "#BBC9D8", "accent": "#AFD0FF", "accent-strong": "#91BFFF", "accent-soft": "#223D5A",
+        "on-accent": "#102238", "focus": "#A7CCFF", "cyan": "#91E0E1", "cyan-soft": "#193D43",
+        "mint": "#A1E0C0", "mint-soft": "#203D35", "amber": "#F2D19B", "amber-soft": "#493824",
+        "danger": "#FFB2B7", "edge": "#8A9FB8", "board-start": "#17283B", "board-end": "#102832",
+        "board-dot": "#A3C8DA24", "shadow": "#050A1238", "shadow-lift": "#050A1288", "backdrop": "#050A12B8",
+        "ink-fill": "#91BFFF30", "target-ring": "#91E0E150"
+      }
+    }
+  ]
+}

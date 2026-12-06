@@ -24,31 +24,18 @@
   }
 
   function contextCards(index,order) {
-    // Keep derived notes and their evidence in a small packet even on a long board.
-    const included=new Set();
-    for(const id of order){
-      const item=index.get(id);
-      if(!["summary","result"].includes(item.kind)||included.size>=8)continue;
-      included.add(id);
-      for(const source of item.refs||[]){
-        if(included.size>=12)break;
-        if(index.get(source.id)?.rev===source.rev)included.add(source.id);
-      }
-    }
-    for(const id of order){
-      if(included.size>=contextLimit)break;
-      included.add(id);
-    }
-    return order.filter(id=>included.has(id)).map(id=>index.get(id));
+    return order.slice(0,contextLimit).map(id=>index.get(id));
   }
 
-  function exportContext(board,key) {
+  function exportContext(board,key,{offset=0}={}) {
     const index=new Map(board.cards.map(item=>[item.id,item]));
-    const included=contextCards(index,board.flow.order);
+    if(!Number.isSafeInteger(offset)||offset<0||offset>=Math.max(1,board.cards.length))throw new Error("请选择有效的起始卡片。");
+    const included=offset?board.flow.order.slice(offset,offset+contextLimit).map(id=>index.get(id)):contextCards(index,board.flow.order);
     const ids=new Set(included.map(item=>item.id));
-    return {format:"sagernote.context",version:1,basis:basis(board,key),title:board.title,total:board.cards.length,
+    return {format:"sagernote.context",version:1,basis:basis(board,key)+(offset?"~"+offset:""),
+      aggregate_basis:basis(board,key)+"~all",title:board.title,total:board.cards.length,offset,
       cards:included.map(item=>({ref:ref(item),kind:item.kind,title:item.title,
-        text:M.short(C.contentText(board,item),180),sources:(item.refs||[]).filter(source=>ids.has(source.id)&&index.get(source.id).rev===source.rev).map(ref)})),
+        text:M.short(C.contentText(board,item),180),sources:(item.refs||[]).filter(source=>!source.board_id&&ids.has(source.id)&&index.get(source.id).rev===source.rev).map(ref)})),
       links:board.flow.links.filter(edge=>ids.has(edge.from)&&ids.has(edge.to)).map(edge=>[edge.from,edge.to])};
   }
 
@@ -58,9 +45,12 @@
     if(!only(data,["format","version","basis","takeaways","branches"])||data.format!=="sagernote.insight"||data.version!==1){
       throw new Error("请导入第 1 版 SagerNote 分析 JSON。");
     }
-    if(data.basis!==basis(board,key))throw new Error("画板内容或顺序已更新，请重新导出给 AI。");
+    const aggregate=typeof data.basis==="string"&&data.basis.endsWith("~all");
+    const match=typeof data.basis==="string"&&data.basis.match(/~(\d+)$/);
+    const offset=match?Number(match[1]):0;
+    if(data.basis!==basis(board,key)+(aggregate?"~all":offset?"~"+offset:""))throw new Error("画板内容或顺序已更新，请重新导出给 AI。");
     const index=new Map(board.cards.map(item=>[item.id,item]));
-    const live=new Set(contextCards(index,board.flow.order).map(ref));
+    const live=new Set((aggregate?board.flow.order.map(id=>index.get(id)):offset?board.flow.order.slice(offset,offset+contextLimit).map(id=>index.get(id)):contextCards(index,board.flow.order)).map(ref));
     const list=(values,limit,label)=>{
       if(!Array.isArray(values)||!values.length||values.length>limit)throw new Error(label+"需要 1–"+limit+" 项。");
       return values;
@@ -96,16 +86,23 @@
     const featured=[...new Set([...candidates,...cited,...fallback,...order])].slice(0,3);
     const takeaways=featured.map(item=>({title:item.title,
       text:M.short(C.contentText(board,item).split(/\n\s*\n/u)[0],165)||"打开卡片查看内容。",
-      sources:[ref(item),...(item.refs||[]).filter(source=>index.get(source.id)?.rev===source.rev).slice(0,3).map(ref)]}));
+      sources:[ref(item),...(item.refs||[]).filter(source=>!source.board_id&&index.get(source.id)?.rev===source.rev).slice(0,3).map(ref)]}));
     const groups=[["发现与记录",new Set(["summary","result","note","custom"])],
       ["原始材料",new Set(["image","audio","video","file"])],["相关网页",new Set(["link"])]];
-    const branches=groups.map(([title,kinds])=>({title,sources:order.filter(item=>kinds.has(item.kind)).slice(0,8).map(ref)})).filter(group=>group.sources.length);
+    const branches=groups.map(([title,kinds])=>({title,sources:order.filter(item=>kinds.has(item.kind)).map(ref)})).filter(group=>group.sources.length);
     let adopted=null;
     if(board.insight){
       try{adopted=validate(board,key,board.insight);}catch{/* Keep stale analysis out of the live projection. */}
     }
+    if(!adopted&&board.insight){
+      const old=board.insight;
+      const safe=(list,withText)=>Array.isArray(list)&&list.length>0&&list.length<=(withText?3:6)&&list.every(item=>
+        item&&typeof item.title==="string"&&(!withText||typeof item.text==="string")&&Array.isArray(item.sources)&&item.sources.every(id=>typeof id==="string"));
+      if(typeof old.basis==="string"&&safe(old.takeaways,true)&&safe(old.branches,false))adopted=old;
+    }
+    const stale=Boolean(adopted&&adopted.basis!==basis(board,key)&&!adopted.basis.startsWith(basis(board,key)+"~"));
     const flow=order.filter(item=>previous.has(item.id)).map(item=>({to:item,from:previous.get(item.id).map(id=>index.get(id))}));
-    return {title:board.title,order,index,flow,mode:adopted?"ai":board.insight?"stale":"local",takeaways:adopted?.takeaways||takeaways,branches:adopted?.branches||branches};
+    return {title:board.title,order,index,flow,mode:stale?"stale":adopted?"ai":board.insight?"stale":"local",takeaways:adopted?.takeaways||takeaways,branches:adopted?.branches||branches};
   }
 
   const api={exportContext,validate,project,ref};

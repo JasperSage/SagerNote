@@ -3,7 +3,7 @@
 const L=window.SagerLibrary;
 const libraryKinds={folder:"文件夹",canvas:"画板",document:"文档",file:"文件"};
 const libraryIcons={folder:"folder",canvas:"board",document:"note",file:"file"};
-let libraryFolder, libraryQuery="";
+let libraryFolder, libraryQuery="", libraryScope="all";
 
 function libraryItems({folder=null,query="",trash=false}){
   const needle=query.trim().normalize("NFKC").toLowerCase();
@@ -11,11 +11,11 @@ function libraryItems({folder=null,query="",trash=false}){
     if(trash)return Boolean(item.trashedAt);
     if(!L.visible(model,item.id))return false;
     if(!needle)return item.parent===folder;
+    if(libraryScope==="folder"&&folder&&!L.inside(model,item.id,folder))return false;
     return [item.name,...(item.tags||[]),...L.lineage(model,item.id).slice(0,-1).map(node=>node.name)]
       .some(value=>value.normalize("NFKC").toLowerCase().includes(needle));
   }).sort((a,b)=>Number(b.kind==="folder")-Number(a.kind==="folder")||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
-  if(!items.length)return sub(trash?"回收站为空。":needle?"没有符合搜索的资料。":"这个文件夹还没有资料。");
-  return items.map(item=>{
+  const rows=items.map(item=>{
     const location=needle?L.lineage(model,item.id).slice(0,-1).map(node=>node.name).join(" / "):"";
     const details=[libraryKinds[item.kind],...(item.tags||[]),location].filter(Boolean).join(" · ");
     const icon=svg(libraryIcons[item.kind]);
@@ -26,6 +26,25 @@ function libraryItems({folder=null,query="",trash=false}){
       `<button type="button" class="icon-button" data-act="library-manage"${idAttr(item.id)} aria-label="${esc("管理「"+item.name+"」")}">${svg("more")}</button>`;
     return `<div class="library-row">${main}${extra}</div>`;
   }).join("");
+  if(!needle)return rows||sub(trash?"回收站为空。":"这个文件夹还没有资料。");
+  const matches=Object.values(L.entries(model)).flatMap(item=>{
+    if(!L.visible(model,item.id)||!model.boards[item.id]||
+       (libraryScope==="folder"&&folder&&!L.inside(model,item.id,folder)))return [];
+    const board=model.boards[item.id], location=L.lineage(model,item.id).map(node=>node.name).join(" / ");
+    return board.cards.filter(card=>{
+      const text=[card.title,C.contentText(board,card)].join(" ").normalize("NFKC").toLowerCase();
+      return text.includes(needle);
+    }).map(card=>{
+      const content=C.contentText(board,card)||card.title;
+      const position=content.normalize("NFKC").toLowerCase().indexOf(needle);
+      const start=Math.max(0,position-25);
+      const snippet=(start?"…":"")+M.short(content.slice(start),95);
+      return '<div class="library-row"><button class="library-item" data-act="library-open-card"'+idAttr(item.id)+
+        ' data-card="'+esc(card.id)+'"><span class="library-icon">'+svg(card.kind)+'</span><span class="library-label"><strong>'+
+        esc(card.title)+'</strong><small>'+esc(location+" · "+snippet)+'</small></span></button></div>';
+    });
+  }).join("");
+  return rows+matches||sub("没有符合搜索的资料。");
 }
 
 function renderLibrary(){
@@ -34,14 +53,22 @@ function renderLibrary(){
   const trail=L.lineage(model,libraryFolder);
   const item=trail.at(-1);
   $("library-title").textContent=item?.name||"资料库";
-  $("library-path").innerHTML=item?btn("library-folder","资料库","plain")+trail.slice(0,-1).map(folder=>
-    btn("library-folder",M.short(folder.name,20),"plain",idAttr(folder.id))).join(""):"";
+  const parent=trail.at(-2);
+  $("library-path").innerHTML=item?btn("library-folder",parent?.name||"资料库","plain",parent?idAttr(parent.id):"")+
+    (trail.length>1?btn("library-path","路径","plain"):""):"";
   $("library-search").value=libraryQuery;
   renderLibraryItems();
 }
 
 function renderLibraryItems(){
   $("library-items").innerHTML=libraryItems({folder:libraryFolder,query:libraryQuery});
+  $("library-scope").hidden=!libraryFolder||!libraryQuery.trim();
+  for(const button of $("library-scope").querySelectorAll("button"))button.setAttribute("aria-pressed",button.dataset.scope===libraryScope);
+}
+
+function libraryPathView(){
+  return menu(menuItem("library-folder","资料库"),...L.lineage(model,libraryFolder).map(item=>
+    menuItem("library-folder",item.name,idAttr(item.id))));
 }
 
 function libraryMenuView(){
@@ -178,9 +205,17 @@ function libraryAction(name,node){
         return true;
       case "library-menu": show("libraryMenu");return true;
       case "library-folder": openLibrary(id||null);return true;
+      case "library-path": show("libraryPath");return true;
+      case "library-scope": libraryScope=node.dataset.scope;renderLibraryItems();return true;
+      case "library-open-card":
+        if(!L.visible(model,id)||!model.boards[id])return true;
+        doSwitch(id,{open:false});
+        focusBoard(node.dataset.card);
+        show("preview",{id:node.dataset.card,returnToLibrary:true});
+        return true;
       case "library-open":
         if(L.entry(model,id)?.kind==="folder")openLibrary(id);
-        else switchBook(id,{open:true});
+        else switchBook(id,{open:true,returnToLibrary:["document","file"].includes(L.entry(model,id)?.kind)});
         return true;
       case "library-create": show("libraryForm",{kind:node.dataset.kind,folder:modal.data.folder},modal);return true;
       case "library-manage": show("libraryManage",{id},modal);return true;

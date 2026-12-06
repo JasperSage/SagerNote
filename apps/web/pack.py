@@ -13,6 +13,11 @@ CONTRACTS = ROOT / "packages" / "contracts"
 
 
 def packed_html():
+    design = ROOT / "packages" / "design-tokens"
+    theme_config = json.loads((design / "themes.json").read_text(encoding="utf-8"))
+    prism = json.loads((design / "prism.json").read_text(encoding="utf-8"))
+    themes = theme_config["themes"] + [{"id": prism["theme"], "name": "棱镜", "mode": "dark", "color": prism["color"]}]
+    default_theme = next(theme for theme in themes if theme["id"] == theme_config["default"])
     samples = {}
     for name in ("sample-a.wav", "sample-b.wav"):
         encoded = base64.b64encode((ARTIFACT / name).read_bytes()).decode("ascii")
@@ -21,7 +26,8 @@ def packed_html():
         "element": json.loads((CONTRACTS / "element.v1.schema.json").read_text(encoding="utf-8")),
         "insight": json.loads((CONTRACTS / "insight.v1.schema.json").read_text(encoding="utf-8")),
     }
-    parts = ["window.SagerSamples=" + json.dumps(samples, separators=(",", ":")),
+    parts = ["window.SagerThemes=" + json.dumps({"default": default_theme["id"], "themes": themes}, ensure_ascii=False, separators=(",", ":")),
+             "window.SagerSamples=" + json.dumps(samples, separators=(",", ":")),
              "window.SagerSchemas=" + json.dumps(contracts, separators=(",", ":"))]
     vendor = HERE / "vendor"
     license_text = (vendor / "markdown-it.LICENSE").read_text(encoding="utf-8").strip()
@@ -37,10 +43,13 @@ def packed_html():
         raise ValueError("An inline script must not contain an HTML end tag.")
     sha = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")
     template = (HERE / "shell.html").read_text(encoding="utf-8")
-    colors = json.loads((ROOT / "packages/design-tokens/prism.json").read_text(encoding="utf-8"))["color"]
-    declarations = "\n".join(f"  --{key}:{value};" for key, value in colors.items())
-    css = ":root {\n" + declarations + "\n}\n" + (HERE / "style.css").read_text(encoding="utf-8")
-    return (template.replace("__SCRIPT_HASH__", sha).replace("__THEME_COLOR__", colors["canvas"])
+    def declarations(theme):
+        colors = "\n".join(f"  --{key}:{value};" for key, value in theme["color"].items())
+        return f"  color-scheme:{theme['mode']};\n" + colors
+    css = ":root {\n" + declarations(default_theme) + "\n}\n"
+    css += "".join(f":root[data-theme=\"{theme['id']}\"] {{\n{declarations(theme)}\n}}\n" for theme in themes)
+    css += (HERE / "style.css").read_text(encoding="utf-8")
+    return (template.replace("__SCRIPT_HASH__", sha).replace("__THEME_COLOR__", default_theme["color"]["canvas"])
             .replace("__STYLES__", css).replace("__SCRIPT__", script))
 
 

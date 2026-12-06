@@ -2,7 +2,7 @@
 
 function createSagerStorage() {
   const historyKeys=["recovery:0","recovery:1","recovery:2"];
-  let ready, generation=0, queue=Promise.resolve(), recovered=false;
+  let ready, generation=0, queue=Promise.resolve(), recovered=false, migrated=false;
 
   function open() {
     if(ready)return ready;
@@ -27,6 +27,17 @@ function createSagerStorage() {
 
   async function history() {
     return (await read(historyKeys)).filter(Boolean).sort((a,b)=>b.generation-a.generation);
+  }
+
+  async function uiWrite(key,value) {
+    const db=await open();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("boards","readwrite"), store=tx.objectStore("boards");
+      if(value===undefined)store.delete("ui:"+key);
+      else store.put(value,"ui:"+key);
+      tx.oncomplete=resolve;
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
   }
 
   async function commit(state) {
@@ -62,6 +73,7 @@ function createSagerStorage() {
       if(state===undefined)return;
       try{
         if(state===null)throw new Error("本地资料库记录为空。");
+        migrated=!state.library?.id;
         return M.restore(state);
       }
       catch(error){
@@ -81,6 +93,28 @@ function createSagerStorage() {
     },
     async checkpoints(){return (await history()).map(({generation,savedAt})=>({generation,savedAt}));},
     async checkpoint(id){return (await history()).find(item=>item.generation===id)?.state;},
-    recovered:()=>recovered
+    async readUI(key){await queue;return (await read(["ui:"+key]))[0];},
+    async listUI(prefix){
+      await queue;
+      const db=await open();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction("boards"), result=[], cursor=tx.objectStore("boards").openCursor();
+        cursor.onsuccess=()=>{
+          const item=cursor.result;
+          if(!item)return;
+          if(typeof item.key==="string"&&item.key.startsWith("ui:"+prefix))result.push(item.value);
+          item.continue();
+        };
+        tx.oncomplete=()=>resolve(result);
+        tx.onabort=tx.onerror=()=>reject(tx.error);
+      });
+    },
+    writeUI(key,value){
+      const next=queue.then(()=>uiWrite(key,value));
+      queue=next.catch(()=>{});
+      return next;
+    },
+    recovered:()=>recovered,
+    migrated:()=>migrated
   };
 }

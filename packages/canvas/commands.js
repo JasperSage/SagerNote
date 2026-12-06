@@ -59,7 +59,7 @@ function parse(command) {
   throw new Error("可用指令为 outline、context、find、open、asset、type、add、edit、link、unlink 和 sort。");
 }
 
-function toPatch(board, input, previous) {
+function toPatch(board, input, previous, {resolveExternal}={}) {
   const allowed=new Set(["title","text","refs","values",...(previous?[]:["kind","type"]),
     ...((previous?.kind||input.kind)==="link"?["url"]:[])]);
   for (const key of Object.keys(input)) {
@@ -80,13 +80,19 @@ function toPatch(board, input, previous) {
   if (Object.hasOwn(input,"refs") && (!Array.isArray(provided) || provided.length>8)) {
     throw new Error("refs 须是至多 8 个 id@rev 的列表。");
   }
-  const refs = provided ? provided.map(ref=>parseRef(ref)) : previous?.refs || [];
+  const refs = provided ? provided.map(ref=>{
+    if(typeof ref==="string")return parseRef(ref);
+    if(!resolveExternal)throw new Error("跨资料来源需要获准的资料库连接。");
+    return resolveExternal(ref);
+  }) : previous?.refs || [];
   const sources=new Map();
-  for (const ref of [...refs,...C.mediaRefs(board,next.values)]) {
+  if(!provided)for(const ref of refs)sources.set((ref.board_id||"")+":"+ref.id,ref);
+  for (const ref of [...(provided?refs:[]),...C.mediaRefs(board,next.values)]) {
+    if(ref.board_id){sources.set(ref.board_id+":"+ref.target_id,ref);continue;}
     if (previous?.id===ref.id || !board.cards.some(item=>item.id===ref.id && item.rev===ref.rev)) {
       throw new Error("出处已修改或无权读取，请重新打开这张原件。");
     }
-    sources.set(ref.id,ref);
+    sources.set(":"+ref.id,ref);
   }
   next.refs = [...sources.values()];
   if ((kind==="note" || kind==="summary") && !next.body && !next.refs.length) throw new Error("请填写文字或引用原件。");

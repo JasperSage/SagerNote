@@ -8,7 +8,8 @@ const I=require("../canvas/insight.js");
 const F=require("../canvas/flow.js");
 const S=require("../canvas/selection.js");
 const fixture=require("../../examples/decision-element.json");
-const theme=require("../design-tokens/prism.json").color;
+const prism=require("../design-tokens/prism.json");
+const themeConfig=require("../design-tokens/themes.json");
 
 const board=M.fresh().boards.A;
 const initial=JSON.stringify(board);
@@ -45,6 +46,14 @@ assert.equal(I.project(board,"A").mode,"stale");
 for(let i=0;i<60;i++)M.append(board,{kind:"note",title:`长画板第 ${i} 条`,body:"资料"});
 assert.equal(I.exportContext(board,"A").cards.length,28);
 assert.ok(I.exportContext(board,"A").total>60);
+const page=I.exportContext(board,"A",{offset:28});
+assert.equal(page.cards[0].ref,board.flow.order[28]+"@"+M.getCard(board,board.flow.order[28]).rev);
+assert.equal(I.validate(board,"A",{...insight,basis:page.basis,
+  takeaways:[{title:"后段",text:"后续内容",sources:[page.cards[0].ref]}],
+  branches:[{title:"主题",sources:[page.cards[0].ref]}]}).basis,page.basis);
+assert.equal(I.validate(board,"A",{...insight,basis:page.aggregate_basis,
+  takeaways:[{title:"汇总",text:"跨批次",sources:[packet.cards[0].ref,page.cards[0].ref]}],
+  branches:[{title:"主题",sources:[page.cards[0].ref]}]}).basis,page.aggregate_basis);
 F.validate(board);
 
 const library=M.fresh();
@@ -58,7 +67,11 @@ const doc=L.create(library,{kind:"document",name:"阅读反馈",parent:nested.id
 const docBoard=library.boards[doc.id];
 M.saveNote(docBoard,{id:doc.primary,rev:1,title:doc.name,body:"    源码\n\n## 反馈",refs:[]});
 const attached=L.create(library,{kind:"file",name:"样例原件",parent:folder.id,asset:{kind:"file",title:"样例",filename:"check.txt",dataUrl:"data:text/plain;base64,aGVsbG8="}});
-assert.deepEqual(L.lineage(library,doc.id).map(item=>item.name),["用户访谈","第一期","阅读反馈"]);
+docBoard.cards[0].refs=[{id:"xref_sample",target_id:attached.primary,rev:1,board_id:attached.id,library_id:library.library.id,title:"样例"}];
+L.update(library,doc.id,{name:"更新后的文档"});
+assert.equal(docBoard.cards[0].title,"更新后的文档");
+assert.equal(docBoard.title,"更新后的文档");
+assert.deepEqual(L.lineage(library,doc.id).map(item=>item.name),["用户访谈","第一期","更新后的文档"]);
 assert.deepEqual(L.entry(library,folder.id).tags,["研究"]);
 assert.equal(L.allowed(library,{scope:"folder",folder:folder.id},doc.id),true);
 assert.equal(L.allowed(library,{scope:"folder",folder:nested.id},attached.id),false);
@@ -70,17 +83,37 @@ const libraryBackup=L.pack(library);
 assert.throws(()=>L.unpack({...libraryBackup,version:2}),/更新版本/);
 const restored=M.fresh(), copy=L.merge(restored,L.unpack(structuredClone(libraryBackup)));
 const restoredFile=Object.values(L.entries(restored)).find(item=>item.name==="样例原件");
+const restoredDoc=Object.values(L.entries(restored)).find(item=>item.name==="更新后的文档");
 assert.notEqual(restoredFile.id,attached.id);
 assert.equal(L.lineage(restored,restoredFile.id)[0].id,copy.id);
 assert.equal(restored.boards[restoredFile.id].assets.n_001.dataUrl,"data:text/plain;base64,aGVsbG8=");
+assert.equal(restored.boards[restoredDoc.id].cards[0].refs[0].board_id,restoredFile.id);
+assert.equal(restored.boards[restoredDoc.id].cards[0].refs[0].library_id,restored.library.id);
+
+const independent=M.fresh().boards.P;
+const evidence=M.append(independent,{kind:"image",title:"原件",body:""});
+const newNote=M.saveNote(independent,{title:"先引用",body:"内容",refs:[{id:evidence.id,rev:evidence.rev}]});
+const later=M.saveNote(independent,{title:"后引用",body:"内容",refs:[]});
+M.saveNote(independent,{id:later.id,rev:later.rev,title:later.title,body:later.body,refs:[{id:evidence.id,rev:evidence.rev}]});
+assert.deepEqual(independent.flow.links,[]);
+F.connect(independent.flow,evidence.id,newNote.id);
+assert.equal(independent.flow.links.length,1);
+const orderCheck={rev:1,order:["conclusion","unrelated","evidence","later"],links:[]};
+F.connect(orderCheck,"evidence","conclusion");
+assert.deepEqual(orderCheck.order,["unrelated","evidence","conclusion","later"]);
+assert.throws(()=>F.connect(orderCheck,"conclusion","evidence"),/循环/);
 
 const selectionState=M.fresh(), selectionBoard=selectionState.boards.A;
 C.installType(selectionBoard,spec);
 const selectedCard=M.saveCustom(selectionBoard,key,title,values);
 const request=S.requestFor(selectionState,"A",new Set(["n_10",selectedCard.id]),"更新文字和决策");
+const restricted=S.normalize(selectionState,{...request,targets:["n_10"]});
 const selectionEdit={format:"sagernote.selection-edit",version:1,board_id:"A",
   changes:[{id:"n_10",rev:1,text:"## 下一步\n\n复核原话。\n"},{id:selectedCard.id,rev:1,values:{status:"已决定"}}]};
 assert.deepEqual(S.context(selectionState,request,{limit:1}).cards.map(item=>item.id),["n_10"]);
+assert.ok(Object.hasOwn(S.context(selectionState,request,{offset:1,limit:1}).types,key));
+assert.throws(()=>S.plan(selectionState,restricted,{format:"sagernote.selection-edit",version:1,board_id:"A",
+  changes:[{id:selectedCard.id,rev:1,title:"越界"}]}),/仅参考/);
 assert.equal(S.context(selectionState,request,{limit:1}).next_offset,1);
 const untouched=JSON.stringify(selectionBoard);
 assert.throws(()=>S.plan(selectionState,request,{...selectionEdit,changes:[...selectionEdit.changes,{id:"e_13",rev:1,title:"范围外"}]}),/未选中/);
@@ -98,11 +131,20 @@ function luminance(hex) {
   const [r,g,b]=channels.map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
   return r*.2126+g*.7152+b*.0722;
 }
-const pairs=[["text","canvas",4.5],["muted","surface",4.5],["text","accent-soft",4.5],
-  ["on-accent","accent-strong",4.5],["cyan","cyan-soft",4.5],["focus","surface",3]];
-for(const [fore,back,min] of pairs){
-  const numbers=[luminance(theme[fore]),luminance(theme[back])].sort((a,b)=>b-a);
-  assert.ok((numbers[0]+.05)/(numbers[1]+.05)>=min,`${fore} on ${back} contrast`);
+const pairs=[["text","canvas",4.5],["text","surface",4.5],["muted","surface",4.5],["muted","raised",4.5],
+  ["accent","surface",4.5],["text","accent-soft",4.5],["on-accent","accent-strong",4.5],
+  ["on-accent","accent",4.5],["cyan","cyan-soft",4.5],["mint","mint-soft",4.5],
+  ["amber","amber-soft",4.5],["focus","surface",3]];
+const palettes=[...themeConfig.themes,{id:prism.theme,mode:"dark",color:prism.color}];
+assert.equal(new Set(palettes.map(theme=>theme.id)).size,palettes.length);
+assert.ok(palettes.some(theme=>theme.id===themeConfig.default));
+for(const theme of palettes){
+  assert.deepEqual(Object.keys(theme.color).sort(),Object.keys(prism.color).sort(),theme.id+" tokens");
+  for(const value of Object.values(theme.color))assert.match(value,/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/);
+  for(const [fore,back,min] of pairs){
+    const numbers=[luminance(theme.color[fore]),luminance(theme.color[back])].sort((a,b)=>b-a);
+    assert.ok((numbers[0]+.05)/(numbers[1]+.05)>=min,`${theme.id}: ${fore} on ${back} contrast`);
+  }
 }
 
 if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,libraryBackup,selectionEdit}));

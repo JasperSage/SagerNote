@@ -72,6 +72,10 @@
     }
     for(const item of board.cards){
       if(item.kind==="custom"&&Object.hasOwn(board.types,item.type))C.customValues(board,item.type,item.values,{allowStaleMedia:true});
+      for(const ref of item.refs||[]){
+        if(ref.board_id&&(!validId(ref.id)||ids.has(ref.id)||!validId(ref.board_id)||!validId(ref.library_id)||!validId(ref.target_id)||
+          !Number.isSafeInteger(ref.rev)||ref.rev<1))throw new Error("跨资料来源格式无效。");
+      }
     }
     for(const [id,asset] of Object.entries(board.assets)){
       if(!validId(id)||!record(asset)|| (asset.dataUrl!=null&&(typeof asset.dataUrl!=="string"||
@@ -85,6 +89,7 @@
       state.library.version!==version||!Number.isSafeInteger(state.library.rev)||state.library.rev<1||!record(entries(state))){
       throw new Error("资料库数据格式无效。");
     }
+    if(state.library.id!=null&&!validId(state.library.id))throw new Error("资料库标识无效。");
     const verified=new Set();
     for(const [id,item] of Object.entries(entries(state))){
       if(!validId(id)||!record(item)||item.id!==id||!kinds.has(item.kind)||!nameOf(item.name)||
@@ -143,7 +148,13 @@
       if(!own(state.boards,state.current))state.current=Object.keys(state.boards)[0];
     }
     state.version=C.version;
-    for(const board of Object.values(state.boards))prepare(board);
+    if(!state.library.id)state.library.id=unique({});
+    for(const [id,board] of Object.entries(state.boards)){
+      prepare(board);
+      const item=entry(state,id);
+      if(item)board.title=item.name;
+      if(["document","file"].includes(item?.kind))syncPrimaryTitle(board,item);
+    }
     return check(state);
   }
 
@@ -159,13 +170,22 @@
     return id;
   }
 
+  function syncPrimaryTitle(board,item){
+    const primary=board.cards.find(card=>card.id===item.primary);
+    if(primary&&primary.title!==item.name){
+      primary.title=item.name;
+      primary.rev++;
+      primary.updated=Date.now();
+    }
+  }
+
   function create(state,{kind,name,parent=null,tags=[],asset,canvas}){
     if(!kinds.has(kind))throw new Error("请选一种资料类型。");
     name=nameOf(name);parent=folder(state,parent);tags=tagsOf(tags);
     if(kind==="file"&&!asset)throw new Error("请选择原文件。");
     const id=unique(entries(state)), item={id,kind,name,parent,tags};
     if(kind!=="folder"){
-      const initial=kind==="document"?{kind:"note",title:name,body:""}:asset;
+      const initial=kind==="document"?{kind:"note",title:name,body:""}:asset?{...asset,title:name}:asset;
       const board=canvas?prepare(canvas):blank(name,initial);
       checkBoard(board);
       if(initial)item.primary="n_001";
@@ -185,6 +205,7 @@
     if(item.name!==nextName||item.parent!==nextParent||JSON.stringify(item.tags)!==JSON.stringify(nextTags)){
       Object.assign(item,{name:nextName,parent:nextParent,tags:nextTags});
       if(own(state.boards,id))state.boards[id].title=nextName;
+      if(["document","file"].includes(item.kind))syncPrimaryTitle(state.boards[id],item);
       state.library.rev++;
     }
     return item;
@@ -246,6 +267,15 @@
       pending[id].parent=map.get(old.parent)||root.id;
       if(!oldBoard)continue;
       const board=structuredClone(oldBoard);
+      function remapReferences(value){
+        if(!value||typeof value!=="object")return;
+        if(value.library_id===source.library.id&&map.has(value.board_id)){
+          value.library_id=state.library.id;
+          value.board_id=map.get(value.board_id);
+        }
+        for(const child of Object.values(value))remapReferences(child);
+      }
+      remapReferences(board);
       if(board.insight?.basis?.startsWith(old.id+":"))board.insight.basis=id+board.insight.basis.slice(old.id.length);
       boards[id]=board;
     }

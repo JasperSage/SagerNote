@@ -2,7 +2,6 @@
 
 (() => {
   function sortIds(order, links) {
-    const depth=new Map(order.map(id=>[id,0]));
     const pending=new Map(order.map(id=>[id,0]));
     const children=new Map(order.map(id=>[id,[]]));
     for(const {from,to} of links){
@@ -10,17 +9,44 @@
       children.get(from).push(to);
       pending.set(to,pending.get(to)+1);
     }
-    const ready=order.filter(id=>pending.get(id)===0);
-    for(let i=0;i<ready.length;i++){
-      const id=ready[i];
+    const ready=order.filter(id=>pending.get(id)===0), sorted=[];
+    const position=new Map(order.map((id,index)=>[id,index]));
+    function addReady(id){
+      ready.push(id);
+      let index=ready.length-1;
+      while(index>0){
+        const parent=Math.floor((index-1)/2);
+        if(position.get(ready[parent])<position.get(id))break;
+        ready[index]=ready[parent];
+        index=parent;
+      }
+      ready[index]=id;
+    }
+    function takeReady(){
+      const first=ready[0], last=ready.pop();
+      if(ready.length){
+        let index=0;
+        while(index*2+1<ready.length){
+          let child=index*2+1;
+          if(child+1<ready.length&&position.get(ready[child+1])<position.get(ready[child]))child++;
+          if(position.get(last)<position.get(ready[child]))break;
+          ready[index]=ready[child];
+          index=child;
+        }
+        ready[index]=last;
+      }
+      return first;
+    }
+    while(ready.length){
+      const id=takeReady();
+      sorted.push(id);
       for(const child of children.get(id)){
-        depth.set(child,Math.max(depth.get(child),depth.get(id)+1));
         pending.set(child,pending.get(child)-1);
-        if(pending.get(child)===0)ready.push(child);
+        if(pending.get(child)===0)addReady(child);
       }
     }
-    if(ready.length!==order.length)throw new Error("这条连线会形成循环。");
-    return order.slice().sort((a,b)=>depth.get(a)-depth.get(b));
+    if(sorted.length!==order.length)throw new Error("这条连线会形成循环。");
+    return sorted;
   }
 
   function followsLinks(order,links) {
@@ -38,7 +64,7 @@
     const distinct=new Set();
     const links=board.cards.flatMap(card=>(card.refs||[]).flatMap(ref=>{
       const key=ref.id+">"+card.id;
-      if(ref.id===card.id||!ids.has(ref.id)||distinct.has(key))return [];
+      if(ref.board_id||ref.id===card.id||!ids.has(ref.id)||distinct.has(key))return [];
       distinct.add(key);
       return [{from:ref.id,to:card.id}];
     }));
@@ -65,8 +91,6 @@
 
   function insert(board, item) {
     const flow=board.flow;
-    const sources=new Set((item.refs||[]).map(ref=>ref.id));
-    flow.links.push(...flow.order.filter(id=>sources.has(id)).map(id=>({from:id,to:item.id})));
     flow.order.push(item.id);
     flow.rev++;
   }

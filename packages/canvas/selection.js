@@ -32,7 +32,8 @@
 
   function requestFor(state,board_id,ids,prompt=""){
     const board=state.boards[board_id], index=new Map(board.cards.map(item=>[item.id,item]));
-    return {board_id,flow_rev:board.flow.rev,refs:board.flow.order.filter(id=>ids.has(id)).map(id=>refOf(index.get(id))),prompt};
+    const refs=board.flow.order.filter(id=>ids.has(id)).map(id=>refOf(index.get(id)));
+    return {board_id,flow_rev:board.flow.rev,refs,targets:refs.map(ref=>ref.id),prompt};
   }
 
   function normalize(state,input){
@@ -41,21 +42,29 @@
     if(!prompt)throw new Error("写下你想改什么。");
     const request={board_id,flow_rev,refs,prompt};
     const {items}=scope(state,request);
-    return {...request,refs:[...items.values()].map(refOf)};
+    const targets=input.targets??[...items.keys()];
+    if(!Array.isArray(targets)||!targets.length||new Set(targets).size!==targets.length||targets.some(id=>!items.has(id))){
+      throw new Error("请选择至少一张可修改的卡片。");
+    }
+    return {...request,refs:[...items.values()].map(refOf),targets:[...targets]};
   }
 
-  function context(state,request,{offset=0,limit,excerpt}={}){
+  function context(state,request,{offset=0,limit,excerpt,canReadBoard}={}){
     const {board,items}=scope(state,request);
     const all=[...items.values()];
     const cards=all.slice(offset,limit===undefined?undefined:offset+limit).map(item=>{
-      const {id,rev,kind,title,body,refs,filename,url,type,values}=item;
+      const {id,rev,kind,title,body,filename,url,type,values}=item;
+      const refs=(item.refs||[]).map(ref=>ref.board_id&&canReadBoard&&!canReadBoard(ref)?{unavailable:true}:ref);
       const text=body||"";
       const snippet=excerpt?excerpt(text):null;
       return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),refs,filename,url,type,values};
     });
     const next=offset+cards.length;
+    const types=Object.fromEntries([...new Set(cards.map(item=>item.type).filter(Boolean))]
+      .filter(key=>board.types[key]).map(key=>[key,board.types[key]]));
     return {format:"sagernote.selection",version:1,board_id:request.board_id,board_title:board.title,
       prompt:request.prompt,flow_rev:request.flow_rev,card_count:all.length,cards,
+      targets:request.targets??[...items.keys()],types,
       ...(offset===0?{links:board.flow.links.filter(({from,to})=>items.has(from)&&items.has(to))}:{}),
       next_offset:next<all.length?next:null};
   }
@@ -87,6 +96,8 @@
 
   function plan(state,request,patch,{allowFlow=true}={}){
     const {board,items}=scope(state,request);
+    const targetIds=new Set(request.targets??items.keys());
+    if(!targetIds.size||[...targetIds].some(id=>!items.has(id)))throw new Error("修改范围无效。");
     if(!only(patch,["format","version","board_id","changes","flow"])||patch.format!==patchFormat||patch.version!==1||patch.board_id!==request.board_id||
       (Object.hasOwn(patch,"changes")&&!Array.isArray(patch.changes))){
       throw new Error("请选择本次请求的修改 JSON。");
@@ -101,6 +112,7 @@
       }
       const item=items.get(change.id);
       if(!item||change.rev!==item.rev||seen.has(item.id))throw new Error("修改包含未选中的卡片、重复卡片或旧版本。");
+      if(!targetIds.has(change.id))throw new Error("仅参考的卡片不能修改。");
       seen.add(item.id);
       const data={};
       if(Object.hasOwn(change,"title")){
@@ -128,7 +140,7 @@
     let flow=null;
     if(Object.hasOwn(patch,"flow")){
       if(!allowFlow)throw new Error("此连接没有调整顺序和连线的权限。");
-      flow=planFlow(board,items,request,patch.flow);
+      flow=planFlow(board,new Map([...items].filter(([id])=>targetIds.has(id))),request,patch.flow);
     }
     if(!edits.length&&!flow)throw new Error("没有可应用的更改。");
     return {board,edits,flow};

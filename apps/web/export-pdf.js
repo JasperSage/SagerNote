@@ -74,7 +74,7 @@ async function buildSagerPdf(title,report,excerpt) {
 
   startPage();
   await paragraph(title,{size:49,weight:700,step:62,gap:12});
-  await paragraph((report.mode==="ai"?"AI 要点":"本地要点")+"  ·  "+report.order.length+" 张卡片",{size:21,color:muted});
+  await paragraph((report.mode==="ai"?"AI 要点":report.mode==="stale"?"旧版本 AI 要点":"本地要点")+"  ·  "+report.order.length+" 张卡片",{size:21,color:muted});
   await section("关键要点");
   if(!report.takeaways.length)await paragraph("画板里暂无卡片。",{color:muted});
   for(const item of report.takeaways){

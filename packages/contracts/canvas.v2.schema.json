@@ -12,7 +12,10 @@
     "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "ref": {
       "type": "object", "required": ["id", "rev"],
-      "properties": {"id": {"$ref": "#/$defs/id"}, "rev": {"$ref": "#/$defs/revision"}}
+      "properties": {"id": {"$ref": "#/$defs/id"}, "rev": {"$ref": "#/$defs/revision"},
+        "title": {"type": "string"}, "anchor": {"type": "string"}, "assetId": {"$ref": "#/$defs/id"},
+        "library_id": {"$ref": "#/$defs/id"}, "board_id": {"$ref": "#/$defs/id"}, "target_id": {"$ref": "#/$defs/id"}},
+      "dependentRequired": {"board_id": ["library_id", "target_id"]}
     },
     "board": {
       "type": "object", "required": ["title", "next", "cards", "types", "assets", "layout", "flow", "activity"],

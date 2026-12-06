@@ -22,6 +22,7 @@
       "type": "object", "required": ["version", "rev", "entries"],
       "properties": {
         "version": {"const": 1}, "rev": {"$ref": "canvas.v2.schema.json#/$defs/revision"},
+        "id": {"$ref": "canvas.v2.schema.json#/$defs/id"},
         "entries": {"type": "object", "propertyNames": {"$ref": "canvas.v2.schema.json#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/entry"}}
       }
     },

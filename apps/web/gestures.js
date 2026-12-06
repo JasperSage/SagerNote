@@ -59,6 +59,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
     drag={
       id:event.pointerId, kind:port?"link":"press", mode, reading, tile:card?.closest(".flow-card"),
       x:event.clientX, y:event.clientY, lastY:event.clientY, lastTime:performance.now(), velocity:0, scrollTop:board.scrollTop,
+      edgeStart:!port&&!reading&&(event.clientX-board.getBoundingClientRect().left<44||board.getBoundingClientRect().right-event.clientX<12),
       points:[local(event.clientX,event.clientY)]
     };
     if(!port&&drag.tile&&mode!=="link"){
@@ -135,7 +136,7 @@ function createSagerGestures(board,stage,ink,guide,actions){
   }
 
   function scrollNearEdge(){
-    if(!drag?.active||!["link","order"].includes(drag.kind))return;
+    if(!drag?.active||!["link","order","lasso"].includes(drag.kind))return;
     const rect=board.getBoundingClientRect(), margin=36;
     const delta=drag.lastY<rect.top+margin?-8:drag.lastY>rect.bottom-margin?8:0;
     if(delta){
@@ -155,13 +156,13 @@ function createSagerGestures(board,stage,ink,guide,actions){
       if(drag.kind==="press"){
         // Wait for a clear vertical swipe before locking scrolling. A sideways start draws a selection.
         if(dx<13&&dy<19)return;
-        drag.kind=drag.mode==="link"||drag.reading||dx<dy*.66?"scroll":"lasso";
+        drag.kind=drag.mode==="link"||drag.reading?"scroll":drag.edgeStart?"lasso":dx<dy*.66?"scroll":"lasso";
       }
       drag.active=true;
       board.dataset.gesture=drag.kind;
       if(drag.kind==="order")drag.tile.classList.add("is-dragging");
       capturePointer(drag.id);
-      if(drag.kind==="order"||drag.kind==="link")scrollFrame=requestAnimationFrame(scrollNearEdge);
+      if(drag.kind==="order"||drag.kind==="link"||drag.kind==="lasso")scrollFrame=requestAnimationFrame(scrollNearEdge);
     }
     if(drag.kind==="scroll")scrollWithFinger(event.clientY);
     else{

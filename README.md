@@ -6,13 +6,15 @@
 
 下载 [单文件 Web](prototype/iphone/index.html)，用浏览器打开。画圈选卡片，按住卡片等进度条走完再拖动。卡片右边的图标可以发起连线。 [手机打开方式](prototype/iphone/README.md)
 
-手机底部「资料库」浏览文件夹，旁边「新建」可以建画板、Markdown 文档或导入原文件。「备份与恢复」能把整个库另存为一个带原件的文件。 [资料库使用说明](docs/product/library.md)
+手机底部「资料库」浏览文件夹并新建资料。回到画板后，「添加」可以写文字、加文件或写笔记。笔记能引用资料库中的文档和原件。「备份与恢复」能把整个库另存为一个带原件的文件。 [资料库使用说明](docs/product/library.md)
 
-圈选后点「交给 Agent」并写明修改要求，Agent 可以直接写回原卡。单文件页面也能复制指令、粘贴修改并预览应用。 [圈选与编辑流程](docs/product/design.md)
+从画板边缘画圈，点「交给 Agent」并写明修改要求。取消勾选的卡片仅供参考。Agent 可以直接写回获准修改的原卡。单文件页面可复制指令、粘贴修改并预览应用，画板菜单可找回此前的请求。 [圈选与编辑流程](docs/product/design.md)
 
 点文字卡片直接读正文，也可以在画板展开全部文字。阅读页顶部能进入编辑，编辑器可切换 Markdown 原文与排版预览。 [阅读与编辑截图](docs/product/figures/markdown-reading.webp)
 
-「新建 → 卡片类型…」支持导入 JSON 字段定义或完整卡片。大纲的「用 AI 分析」可以把带版本的摘录交给 Agent，再导回带来源的分析。 [决策卡示例](examples/decision-element.json) · [样例 PDF](docs/product/figures/outline-example.pdf)
+在「画板菜单 → 设置 → 外观」可切换云白、森绿、深海和棱镜四套主题。 [手机主题预览](docs/product/figures/themes-mobile.jpg)
+
+「添加 → 卡片类型…」支持导入 JSON 字段定义或完整卡片。大纲的「用 AI 分析」可以分批导出带版本的摘录，交给 Agent 汇总后导回带来源的分析。 [决策卡示例](examples/decision-element.json) · [样例 PDF](docs/product/figures/outline-example.pdf)
 
 ## 与本机 Agent 共用画板
 
@@ -33,6 +35,7 @@ cd SagerNote
 | --- | --- |
 | 当前进展、验收和下一步 | [接手摘要](docs/HANDOFF.md) |
 | 当前体验问题、优先级与下一版手机布局 | [产品体验评审与走查实拍](docs/product/ux-review-2026-12-04.md) |
+| 评审后的实现、验证与待判断事项 | [实现记录](docs/product/review-implementation.md) |
 | 多端目录、共享与平台职责 | [跨平台架构](docs/architecture.md) |
 | 文件夹、标签、备份和回收 | [本地资料库](docs/product/library.md) |
 | 纵向画板、Prism 主题和要点设计 | [画板产品设计](docs/product/design.md) · [主题与信息阅读](docs/product/prism.md) |

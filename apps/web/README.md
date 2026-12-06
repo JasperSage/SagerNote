@@ -8,11 +8,14 @@
 
 `agent-selection.js` 管选区指令、导入差异预览和本机请求状态。共享的 `packages/canvas/selection.js` 校验选区与版本，并用同一套规则在 Web 和桥接上应用修改。
 
+主题色值来自 `packages/design-tokens/themes.json` 与 `prism.json`，打包时嵌入单文件。外观选择保存在浏览器本地，页面使用系统字体。
+
 在仓库根目录运行下面的命令。构建产物保留在 [独立 HTML](../../prototype/iphone/index.html)，下载后可以直接打开。完整浏览器测试需要 Playwright 和对应浏览器。
 
 ```sh
 python apps/web/pack.py
 node apps/web/smoke.cjs
+node apps/web/review-smoke.cjs
 ```
 
 [手机打开方式](../../prototype/iphone/README.md) · [跨端目录和契约](../../docs/architecture.md)

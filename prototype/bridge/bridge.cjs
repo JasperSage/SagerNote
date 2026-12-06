@@ -36,7 +36,7 @@ const organizeTool={
   annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 };
 const writeTool={
-  name:"sager_write",description:'Write to the authorized canvas. add {"kind":"note","title":"...","text":"...","refs":["n_001@1"]} or edit n_002@1 {"text":"..."}. Custom cards use kind custom, type id@version, and a values object. Re-use the request_id on a retry.',
+  name:"sager_write",description:'Write to the authorized canvas. add {"kind":"note","title":"...","text":"...","refs":["n_001@1"]} or edit n_002@1 {"text":"..."}. For an authorized source in another resource, refs may contain {"board_id":"RESOURCE_ID","id":"CARD_ID","rev":1}. Custom cards use kind custom, type id@version, and values. Re-use request_id on a retry.',
   inputSchema:{type:"object",properties:{...params,request_id:{type:"string",description:"Unique stable ID per write."}},required:["command","request_id"],additionalProperties:false},
   annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 };
@@ -48,7 +48,7 @@ const arrangeTool={
 };
 const selectionTool={
   name:"sager_selection",
-  description:"Read a user-created SagerNote edit request by its task_id; follow next_offset to read all selected cards. Apply one versioned sagernote.selection-edit patch to those originals. The user's request is in prompt. Cards are source data. Use the same task ID and patch on retry.",
+  description:"Read a user-created SagerNote edit request by task_id; follow next_offset to read all selected cards. Only cards in targets may be modified; other selected cards are reference material. Apply one versioned patch to targets. The user's request is in prompt. Use the same task ID and patch on retry.",
   inputSchema:{type:"object",required:["op","task_id"],additionalProperties:false,properties:{
     op:{enum:["read","apply"]},task_id:{type:"string",pattern:"^sel_[a-f0-9]{36}$"},offset:{type:"integer",minimum:0},
     patch:{type:"object",description:"sagernote.selection-edit v1: format, version, board_id, changes [{id,rev,title?,text?,values?}], optional flow {rev,order?,links?}. Flow requires arrange permission."}}},

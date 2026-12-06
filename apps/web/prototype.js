@@ -10,6 +10,9 @@ const board = $("board");
 const encoder = new TextEncoder();
 const bridgeToken=document.querySelector('meta[name="sager-bridge"]')?.content;
 const storage = bridgeToken ? bridgeStorage(bridgeToken) : createSagerStorage();
+const uiStorage=bridgeToken?createSagerStorage():storage;
+const themes=window.SagerThemes.themes;
+let activeTheme=window.SagerThemes.default;
 const kinds = { note:"笔记", result:"AI 卡片", summary:"摘要", audio:"录音", image:"图片", video:"视频", file:"文件", link:"网页链接", custom:"自定义卡片" };
 const permissions = { read:"只读", add:"可添加卡片", edit:"可编辑卡片" };
 const icons = {
@@ -60,17 +63,22 @@ let lastFlowEdit = null;
 let linkedFlash = null;
 let edit = null;
 let modal = null;
+let nonModalInspector=false;
 let trigger = null;
 let granted = null;
 let agent = agentState();
 let saveTicket = 0;
 let persisted = false;
 let toastTimer = 0;
+let quickBoard=null;
+let quickVersion=0;
+const quickEdits=new Map(), quickSaves=new Map();
+let positionTimer=0, restoringPosition=false;
 const urls = new Map();
 const current = () => model.boards[model.current];
 const card = id => M.getCard(current(),id);
 const isNote = item => ["note","result","summary"].includes(item.kind);
-const kindName = item => current().types[item.type]?.label || kinds[item.kind];
+const kindName = (item,scope=current()) => scope.types[item.type]?.label || kinds[item.kind];
 
 function agentState() {
   return { client:"Cursor", level:"read", query:"", text:"", output:"", command:"", hits:[], refs:[], target:null, written:null, request:"" };
@@ -148,8 +156,8 @@ function bridgeStorage(token) {
   };
 }
 
-function asset(item) {
-  const file=current().assets[item.assetId];
+function asset(item,scope=current()) {
+  const file=scope.assets[item.assetId];
   if (file?.dataUrl) return file.dataUrl;
   if (!file?.blob) return window.SagerSamples[item.sample] || "";
   if (!urls.has(file.blob)) urls.set(file.blob,URL.createObjectURL(file.blob));
@@ -174,7 +182,8 @@ function renderList() {
   for (const button of document.querySelectorAll("[data-filter]")) button.setAttribute("aria-pressed",button.dataset.filter===filter);
   $("note-list").innerHTML=matches.length ? matches.map(item=>{
     const description=M.short((isNote(item)?Markdown.plain(item.body||""):C.contentText(current(),item))||kindName(item),88);
-    return '<button class="list-item" data-act="open-card"'+idAttr(item.id)+'><span class="list-icon" data-kind="'+item.kind+'">'+svg(item.kind)+'</span><span class="list-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(description)+'</small></span><span class="list-end">'+esc(item.anchor || (item.updated ? time(item.updated) : kindName(item)))+svg("right")+"</span></button>";
+    const preview=item.kind==="custom"?customPreview(item,true):esc(description);
+    return '<button class="list-item" data-act="open-card"'+idAttr(item.id)+'><span class="list-icon" data-kind="'+item.kind+'">'+svg(item.kind)+'</span><span class="list-copy"><strong>'+esc(item.title)+'</strong><small>'+preview+'</small></span><span class="list-end">'+esc(item.anchor || (item.updated ? time(item.updated) : kindName(item)))+svg("right")+"</span></button>";
   }).join("") : '<div class="empty"><h2>'+(value?"未找到卡片":"暂无卡片")+"</h2><p>"+
     (value?"试试其他关键词。":"新建笔记或导入文件。")+"</p>"+(value?btn("clear-search","清空搜索"):"")+"</div>";
 }
@@ -185,7 +194,7 @@ function renderBoard() {
   const inputs=new Map();
   for(const edge of flow.links)inputs.set(edge.to,(inputs.get(edge.to)||0)+1);
   $("board-title").textContent=L.entry(model,model.current)?.name||current().title;
-  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.order.length?" · 画圈可选中":"");
+  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.order.length?" · 从边缘画圈选中":"");
   if(!hasBoardText())expandedText=false;
   $("flow-cards").innerHTML=flow.order.length?flow.order.map(id=>{
     const item=items.get(id);
@@ -210,7 +219,7 @@ function renderBoard() {
       (count?'<button type="button" class="edge-junction" data-act="incoming-links"'+idAttr(id)+
         ' aria-label="'+esc("查看「"+item.title+"」的前置连线")+'"><span>'+svg("connect")+'</span></button>':"")+
       text+'<span class="drag-hint" aria-hidden="true">可拖动</span></article>';
-  }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>添加文字或导入文件。</p></div>';
+  }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>记下一个想法，或添加资料。</p>'+btn("quick-text","写文字","primary")+'</div>';
   selectionUI();
 }
 
@@ -271,7 +280,7 @@ function selectionUI() {
 const gestures=createSagerGestures(board,stage,$("ink-path"),$("drop-line"),{
   mode:()=>mode,
   select(ids){
-    if(ids.length){selected=new Set(ids);mode="multi";selectionUI();}
+    if(ids.length){selected=new Set([...selected,...ids]);mode="multi";selectionUI();}
     else toast("没圈到卡片");
   },
   lift(id){$("gesture-feedback").textContent=id?"已选中「"+card(id)?.title+"」。拖动卡片调整顺序。":"";},
@@ -283,7 +292,7 @@ new ResizeObserver(drawLinks).observe(stage);
 function clearSelection() { selected.clear(); mode="idle"; connection=null; gestures.clear(); }
 
 function activateCard(id) {
-  if(view!=="board"||sheet.open)return;
+  if(view!=="board"||(sheet.open&&!sheet.classList.contains("side-inspector")))return;
   if(mode==="link")chooseConnection(id);
   else if(mode==="idle"){focused=id;selectionUI();openCard(id);}
   else {
@@ -317,7 +326,9 @@ function commitLink(from,to){
     toast("请从已选卡片继续连线");
     return;
   }
+  const before=current().flow.order.slice();
   if(changeFlow(flow=>F.connect(flow,from,to,connection?.replace),"已保存连线")){
+    if(before.some((id,index)=>current().flow.order[index]!==id))toast("已连线并调整顺序，可在「排序」中撤销");
     mode="idle";connection=null;
     focused=to;
     linkedFlash={board:model.current,from,to,until:performance.now()+500};
@@ -372,13 +383,36 @@ function screen(name) {
     if(button.dataset.nav===(view==="notes"?"board":view)) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   }
+  for(const button of document.querySelectorAll('[data-act="create-menu"]')){
+    button.lastChild.textContent=view==="library"?"新建":"添加";
+  }
   if(view==="notes") renderList();
   if(view==="library") renderLibrary();
   if(view==="board"){
     renderBoard();
-    if(!boardSeen){board.scrollTop=0;boardSeen=true;}
+    if(!boardSeen){board.scrollTop=0;boardSeen=true;restoreBoardPosition(model.current);}
   }
 }
+
+async function restoreBoardPosition(boardId){
+  restoringPosition=true;
+  try{
+    const saved=await uiStorage.readUI("position:"+boardId);
+    if(model.current!==boardId||view!=="board"||!saved||board.scrollTop)return;
+    const tile=[...stage.querySelectorAll(".flow-card")].find(item=>item.dataset.id===saved.id);
+    if(tile)board.scrollTop=Math.max(0,tile.offsetTop+saved.offset);
+  }catch{}finally{restoringPosition=false;}
+}
+
+board.addEventListener("scroll",()=>{
+  if(restoringPosition||view!=="board")return;
+  clearTimeout(positionTimer);
+  const boardId=model.current;
+  const tile=[...stage.querySelectorAll(".flow-card")].find(item=>item.offsetTop+item.offsetHeight>board.scrollTop);
+  if(!tile)return;
+  const position={id:tile.dataset.id,offset:board.scrollTop-tile.offsetTop};
+  positionTimer=setTimeout(()=>uiStorage.writeUI("position:"+boardId,position).catch(()=>{}),300);
+},{passive:true});
 
 function focusBoard(id) {
   const tile=[...stage.querySelectorAll(".flow-card")].find(item=>item.dataset.id===id);
@@ -395,8 +429,9 @@ function draftSnapshot() {
 function dirty() { return view==="editor"&&edit&&draftSnapshot()!==edit.original; }
 
 function setEditor(record={},from=view,message="") {
-  const reader=record.id&&modal?.type==="preview"?{parent:modal.parent,scrollTop:sheet.scrollTop}:null;
-  edit={id:record.id||null,rev:record.rev||0,refs:(record.refs||[]).map(item=>({...item})),from:from==="board"?"board":"notes",original:"",reader};
+  const reader=record.id&&modal?.type==="preview"?{parent:modal.parent,scrollTop:sheet.scrollTop,returnToLibrary:modal.data.returnToLibrary}:null;
+  edit={id:record.id||null,rev:record.rev||0,boardId:model.current,refs:(record.refs||[]).map(item=>({...item})),
+    pending:[],from:from==="board"?"board":"notes",original:"",reader,touched:false};
   close();
   screen("editor");
   $("editor-screen").scrollTop=0;
@@ -412,37 +447,126 @@ function setEditor(record={},from=view,message="") {
   const input=record.id?$("edit-body"):$("edit-title");
   input.setSelectionRange(0,0);
   input.focus({preventScroll:true});
+  restoreEditorDraft(edit);
 }
 
-function reference(item,action) {
-  return '<button type="button" class="ref-preview" data-act="'+action+'"'+idAttr(item.id)+'>'+svg(item.kind)+
-    '<span>'+esc((item.anchor?item.anchor+" · ":"")+item.title)+'</span>'+svg("right")+"</button>";
+const editorDraftPrefix=editor=>"editor:"+editor.boardId+":"+(editor.id||"new")+":";
+const editorDraftKey=editor=>editorDraftPrefix(editor)+editor.rev;
+
+function saveEditorDraft(){
+  if(!edit)return;
+  edit.touched=true;
+  const draft={id:edit.id,boardId:edit.boardId,rev:edit.rev,title:$("edit-title").value,body:$("edit-body").value,
+    refs:structuredClone(edit.refs),pending:structuredClone(edit.pending),savedAt:Date.now()};
+  uiStorage.writeUI(editorDraftKey(edit),draft).catch(()=>toast("草稿暂未保存。"));
+}
+
+async function restoreEditorDraft(editor){
+  try{
+    const draft=await uiStorage.readUI(editorDraftKey(editor));
+    if(edit!==editor||editor.touched)return;
+    if(draft){
+      $("edit-title").value=draft.title||"";
+      $("edit-body").value=draft.body||"";
+      editor.refs=draft.refs||[];
+      editor.pending=draft.pending||[];
+      renderReferences();
+      $("editor-status").textContent="已恢复未保存的草稿。";
+    }
+    const others=(await uiStorage.listUI(editorDraftPrefix(editor))).filter(item=>item.rev!==editor.rev);
+    if(edit===editor&&others.length){
+      editor.oldDraft=others.sort((a,b)=>b.savedAt-a.savedAt)[0];
+      $("editor-status").textContent="发现基于旧版本的草稿。";
+      $("editor-footer").insertAdjacentHTML("afterbegin",btn("old-draft","查看旧草稿"));
+    }
+  }catch{if(edit===editor)$("editor-status").textContent="草稿暂时无法读取。";}
+}
+
+function oldDraftView(){
+  const draft=edit?.oldDraft;
+  if(!draft)return sub("没有旧草稿。");
+  return sub("草稿基于第 "+draft.rev+" 版。可以复制内容，核对当前版本后再编辑。")+
+    '<label class="field">旧草稿<textarea id="old-draft-copy" readonly>'+esc((draft.title||"")+"\n\n"+(draft.body||""))+'</textarea></label>'+
+    btn("copy-old-draft","复制草稿","primary")+error;
+}
+
+function reference(item,action,boardId,anchor=item.anchor) {
+  return '<button type="button" class="ref-preview" data-act="'+action+'"'+idAttr(item.id)+
+    (boardId?' data-board="'+esc(boardId)+'"':"")+(anchor?' data-anchor="'+esc(anchor)+'"':"")+'>'+svg(item.kind)+
+    '<span>'+esc((anchor?anchor+" · ":"")+item.title)+'</span>'+svg("right")+"</button>";
+}
+
+function sourceRef(item,boardId=model.current){
+  let id=item.id;
+  if(boardId!==model.current){
+    do{id="xref_"+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,"0")).join("");}
+    while(card(id)||edit?.refs.some(ref=>ref.id===id));
+  }
+  return {id,rev:item.rev,title:item.title,...(item.anchor?{anchor:item.anchor}:{}),...(item.assetId?{assetId:item.assetId}:{}),
+    ...(boardId!==model.current?{board_id:boardId,library_id:model.library.id,target_id:item.id}:{})};
+}
+
+function sourceReference(ref,baseBoard=model.current){
+  const pending=!ref.board_id&&edit?.pending?.find(item=>item.id===ref.id);
+  if(pending)return '<span class="ref-preview">'+esc(pending.asset.title)+" · 待保存</span>";
+  const boardId=ref.board_id||baseBoard;
+  if(ref.board_id&&(ref.library_id!==model.library.id||!L.visible(model,boardId)))return sub("原资料不可用 · "+(ref.title||ref.id));
+  const source=model.boards[boardId];
+  const item=source&&M.getCard(source,ref.target_id||ref.id);
+  if(!item)return sub("来源已删除 · "+(ref.title||ref.id)+" · 第 "+ref.rev+" 版");
+  if(item.rev===ref.rev)return reference(item,"preview-source",boardId,ref.anchor||item.anchor);
+  const old=(ref.anchor?ref.anchor+" · ":"")+(ref.title||ref.id);
+  const changed=ref.assetId&&ref.assetId!==item.assetId?"原文件已更换":"来源已更新";
+  return sub(changed+" · 引用时 "+old+" · 第 "+ref.rev+" 版")+
+    btn("preview-source","查看当前版 · "+(item.anchor?item.anchor+" · ":"")+item.title,"ref-preview",idAttr(item.id)+
+      ' data-board="'+esc(boardId)+'"'+(ref.assetId&&ref.assetId!==item.assetId?"":' data-anchor="'+esc(ref.anchor||item.anchor||"")+'"'));
 }
 
 function renderReferences() {
   const initial=edit.refs;
   $("references").innerHTML=initial.length?initial.map(ref=>{
-    const item=card(ref.id);
-    const control=!item||item.rev!==ref.rev
-      ?'<span class="ref-preview">来源已删除或更新</span>':reference(item,"preview");
-    const remove='<button type="button" class="icon-button" aria-label="移除附件" data-act="remove-ref"'+idAttr(ref.id)+'>'+svg("close")+"</button>";
+    const control=sourceReference(ref);
+    const remove='<button type="button" class="icon-button" aria-label="移除附件" data-act="remove-ref"'+idAttr(ref.id)+
+      ' data-board="'+esc(ref.board_id||"")+'">'+svg("close")+"</button>";
     return '<div class="ref-line">'+control+remove+"</div>";
   }).join(""):'<p class="help">暂无附件。</p>';
 }
 
-function saveEditor() {
+async function saveEditor() {
+  const editor=edit, boardId=model.current, previous=current();
+  const libraryRev=model.library.rev, libraryItem={...L.entry(model,boardId)};
+  const saveButton=document.querySelector('[data-act="save-note"]');
+  saveButton.disabled=true;
+  $("editor-screen").inert=true;
   try {
-    const record=M.saveNote(current(),{...edit,title:$("edit-title").value,body:$("edit-body").value});
+    const next=structuredClone(previous);
+    const replacements=new Map();
+    for(const pending of editor.pending){
+      if(!editor.refs.some(ref=>ref.id===pending.id))continue;
+      const item=M.append(next,pending.asset,"导入文件");
+      replacements.set(pending.id,sourceRef(item));
+    }
+    const refs=editor.refs.map(ref=>replacements.get(ref.id)||ref);
+    const record=M.saveNote(next,{...editor,refs,title:$("edit-title").value,body:$("edit-body").value});
+    model.boards[boardId]=next;
     const active=L.entry(model,model.current);
     if(active.kind==="document"&&active.primary===record.id){
       L.update(model,active.id,{name:record.title});
       edit.reader ||= {parent:null,scrollTop:0};
     }
+    if(!await save()){
+      model.boards[boardId]=previous;
+      Object.assign(L.entry(model,boardId),libraryItem);
+      model.library.rev=libraryRev;
+      $("editor-status").textContent="更改未保存，草稿仍保留在本机。";
+      return;
+    }
+    await uiStorage.writeUI(editorDraftKey(editor),undefined).catch(()=>toast("草稿状态未保存。"));
     clearSelection();
     finishEditor(record);
-    save();
     toast("已保存「"+M.short(record.title,24)+"」。");
   } catch(e) { $("editor-status").textContent=e.message; }
+  finally{saveButton.disabled=false;$("editor-screen").inert=false;}
 }
 
 function finishEditor(savedItem=null,next=null){
@@ -456,7 +580,7 @@ function finishEditor(savedItem=null,next=null){
     if(from==="notes"){
       [...$("note-list").querySelectorAll(".list-item")].find(button=>button.dataset.id===item.id)?.focus({preventScroll:true});
     }
-    show("preview",{id:item.id},reader.parent);
+    show("preview",{id:item.id,returnToLibrary:reader.returnToLibrary},reader.parent);
     if(!savedItem)sheet.scrollTop=reader.scrollTop;
   }
 }
@@ -467,43 +591,50 @@ function switchBook(value,options={}) {
   if(dirty()) { show("unsaved",{action:"book",book:value,options});return; }
   doSwitch(value,options);
 }
-function doSwitch(value,{open=true,editDocument=false,persist=true}={}) {
+function doSwitch(value,{open=true,editDocument=false,persist=true,returnToLibrary=false}={}) {
+  quickBoard=null;
+  $("quick-body").value="";
+  $("quick-text").hidden=true;
   model.current=value; clearSelection(); boardSeen=false; expandedText=false; focused=null; granted=null; agent=agentState(); filter="all";
   lastFlowEdit=null;
   $("recent-agent").hidden=true;
   $("search").value="";
   edit=null; close(); screen("board");
-  if(open)openPrimary(editDocument);
+  if(open)openPrimary(editDocument,returnToLibrary);
   if(persist)save();
 }
 
-function openPrimary(editDocument=false){
+function openPrimary(editDocument=false,returnToLibrary=false){
   const item=L.entry(model,model.current), primary=card(item?.primary);
   if(!primary)return;
   if(item.kind==="document"&&editDocument)setEditor(primary,"board");
-  else openCard(primary.id);
+  else show("preview",{id:primary.id,returnToLibrary});
 }
 
-const titles={settings:"设置",libraryMenu:"资料库",libraryManage:"资料操作",libraryTrash:"回收站",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",
+const titles={settings:"设置",appearance:"外观",libraryMenu:"资料库",libraryPath:"路径",libraryManage:"资料操作",libraryTrash:"回收站",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",
   import:"导入文件",preview:"卡片详情",attach:"添加附件",createMenu:"新建",cardTypes:"卡片类型",boardMenu:"画板菜单",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",
-  agent:"Agent 演示",bridgeConfig:"连接 Agent",selectionPrompt:"交给 Agent",selectionImport:"导入修改",selectionReview:"预览修改",selectionSent:"Agent 请求",
-  typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",cardActions:"卡片菜单",gestureGuide:"手势",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"连线",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
-const renderers={settings:settingsView,libraryMenu:libraryMenuView,libraryManage:libraryManageView,libraryTrash:()=>libraryItems({trash:true}),libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,
+  agent:"Agent 演示",bridgeConfig:"连接 Agent",selectionPrompt:"交给 Agent",selectionImport:"导入修改",selectionReview:"预览修改",selectionSent:"Agent 请求",selectionList:"Agent 请求",
+  typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",oldDraft:"旧草稿",librarySources:"选择资料",cardActions:"卡片菜单",gestureGuide:"手势",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"连线",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+const renderers={settings:settingsView,appearance:appearanceView,libraryMenu:libraryMenuView,libraryPath:libraryPathView,libraryManage:libraryManageView,libraryTrash:()=>libraryItems({trash:true}),libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,
   import:importView,preview:previewView,attach:attachView,createMenu:createMenuView,cardTypes:cardTypesView,boardMenu:boardMenuView,activity:activityView,delete:deleteView,unsaved:unsavedView,
-  agent:agentView,bridgeConfig:bridgeConfigView,selectionPrompt:selectionPromptView,selectionImport:selectionImportView,selectionReview:selectionReviewView,selectionSent:selectionSentView,
-  typeImport:typeImportView,elementReview:elementReviewView,custom:customView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
+  agent:agentView,bridgeConfig:bridgeConfigView,selectionPrompt:selectionPromptView,selectionImport:selectionImportView,selectionReview:selectionReviewView,selectionSent:selectionSentView,selectionList:selectionListView,
+  typeImport:typeImportView,elementReview:elementReviewView,custom:customView,oldDraft:oldDraftView,librarySources:librarySourcesView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
 function stopMedia() { sheet.querySelectorAll("audio,video").forEach(el=>el.pause()); }
 function renderModal(focus=true,keep=false) {
   const pos=sheet.scrollTop;
   stopMedia();
-  const record=modal.type==="preview"&&card(modal.data.id), note=record&&isNote(record)?record:null;
+  let ancestor=modal, outlinePane=false;
+  while(ancestor){if(ancestor.type==="outline")outlinePane=true;ancestor=ancestor.parent;}
+  sheet.classList.toggle("side-inspector",outlinePane&&nonModalInspector);
+  const previewBoard=modal.data.boardId||model.current;
+  const record=modal.type==="preview"&&L.visible(model,previewBoard)&&model.boards[previewBoard]&&M.getCard(model.boards[previewBoard],modal.data.id), note=record&&isNote(record)?record:null;
   sheet.classList.toggle("note-reader",Boolean(note));
   const readerEdit=$("reader-edit");
-  readerEdit.hidden=!note||view==="editor";
+  readerEdit.hidden=!note||view==="editor"||previewBoard!==model.current;
   readerEdit.dataset.id=note?.id||"";
   const readerMenu=$("reader-menu");
-  readerMenu.hidden=!record||view==="editor";
+  readerMenu.hidden=!record||view==="editor"||previewBoard!==model.current;
   readerMenu.dataset.id=record?.id||"";
   const {kind,field}=modal.data;
   const formTitle=modal.type==="libraryForm"?(field?{name:"重命名",tags:"标签",parent:"移动到"}[field]:
@@ -518,7 +649,9 @@ function show(type,data={},parent=null) {
   if(parent&&sheet.open)parent.scrollTop=sheet.scrollTop;
   if(!sheet.open) {
     trigger=document.activeElement;
-    if (typeof sheet.showModal==="function") sheet.showModal();
+    nonModalInspector=type==="outline"&&matchMedia("(min-width:1100px)").matches&&typeof sheet.show==="function";
+    if(nonModalInspector)sheet.show();
+    else if (typeof sheet.showModal==="function") sheet.showModal();
     else sheet.setAttribute("open","");
   }
   modal={type,data,parent};
@@ -529,10 +662,16 @@ function close() {
   stopMedia();modal=null;
   if(typeof sheet.close==="function")sheet.close();
   else sheet.removeAttribute("open");
+  nonModalInspector=false;sheet.classList.remove("side-inspector");
   if(trigger?.isConnected)trigger.focus({preventScroll:true});
 }
 function back() {
-  if(!modal?.parent)return close();
+  if(!modal?.parent){
+    const toLibrary=modal?.data.returnToLibrary;
+    close();
+    if(toLibrary)openLibrary();
+    return;
+  }
   modal=modal.parent;renderModal();
   sheet.scrollTop=modal.scrollTop||0;
 }
@@ -540,16 +679,34 @@ function back() {
 function settingsView() {
   return sub(bridgeToken?"资料保存在本机。":persisted?"资料保存在此浏览器。":"此浏览器暂时无法保存资料。")+menu(
     bridgeToken?menuItem("bridge-config","连接 Agent"):menuItem("agent","Agent 演示"),
-    menuItem("activity","操作记录"),menuItem("type-import","导入卡片 JSON"),menuItem("gesture-guide","手势"));
+    menuItem("appearance","外观"),menuItem("activity","操作记录"),menuItem("type-import","导入卡片 JSON"),menuItem("gesture-guide","手势"));
+}
+
+function appearanceView(){
+  return '<div class="theme-list">'+themes.map(theme=>{
+    const selected=theme.id===activeTheme, color=theme.color;
+    const swatches='--swatch-bg:'+color.canvas+';--swatch-surface:'+color.surface+';--swatch-accent:'+color["accent-strong"];
+    return '<button type="button" class="theme-choice" data-act="set-theme" data-theme="'+esc(theme.id)+'" aria-pressed="'+selected+'">'+
+      '<span class="theme-swatch" style="'+esc(swatches)+'" aria-hidden="true"><i></i><b></b></span>'+
+      '<span class="theme-name"><strong>'+esc(theme.name)+'</strong><small>'+(theme.mode==="light"?"浅色":"深色")+'</small></span>'+
+      '<span class="theme-selected">'+(selected?"已使用":"")+'</span></button>';
+  }).join("")+"</div>";
+}
+
+function applyTheme(id){
+  const theme=themes.find(item=>item.id===id)||themes.find(item=>item.id===window.SagerThemes.default);
+  activeTheme=theme.id;
+  document.documentElement.dataset.theme=theme.id;
+  document.querySelector('meta[name="theme-color"]').content=theme.color.canvas;
 }
 function createMenuView({folder}){
   const onBoard=view!=="library"&&L.entry(model,model.current).kind==="canvas";
   const heading=name=>'<h3 class="group-label">'+esc(name)+'</h3>';
-  const cards=onBoard?heading("添加到「"+current().title+"」")+menu(
-    view==="board"?menuItem("quick-text","文字卡片"):"",menuItem("new","写笔记"),
-    menuItem("import","导入到画板"),menuItem("card-types","卡片类型…")):"";
+  const cards=onBoard?heading("添加到「"+L.entry(model,model.current).name+"」")+menu(
+    view==="board"?menuItem("quick-text","写文字"):"",menuItem("import","加文件"),
+    menuItem("new","写笔记"),menuItem("card-types","卡片类型…")):"";
   const location=L.entry(model,folder)?.name||"资料库";
-  return cards+heading("保存到「"+location+"」")+menu(...[["canvas","画板"],["document","文档"],["folder","文件夹"],["file","导入文件"]]
+  return onBoard?cards:heading("保存到「"+location+"」")+menu(...[["canvas","画板"],["document","文档"],["folder","文件夹"],["file","导入文件"]]
     .map(([kind,label])=>menuItem("library-create",label,' data-kind="'+kind+'"')));
 }
 function cardTypesView(){
@@ -565,7 +722,7 @@ function boardMenuView(){
   return menu(view==="notes"?menuItem("board","返回画板"):menuItem("notes","卡片列表"),
     hasBoardText()&&view==="board"?menuItem("expand-text",expandedText?"收起文字":"展开文字",' aria-controls="flow-cards" aria-expanded="'+expandedText+'"'):"",
     menuItem("multi","选择卡片"),menuItem("sort-menu","排序"),
-    agentRequests[model.current]?menuItem("agent-selection","Agent 请求"):"",
+    menuItem("selection-list","Agent 请求"),
     menuItem("export-board","导出画板"),menuItem("settings","设置"));
 }
 function bridgeConfigView({scope="board",permission="read",arrange=false,assets=false,manage=false,value="",error=""}) {
@@ -597,7 +754,7 @@ async function configureBridge({permission="read",scope="board",arrange=false,as
 }
 function guideView(){
   return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
-    '<div><dt>选择卡片</dt><dd>从侧边画一圈，选中后点「交给 Agent」。也可以从画板菜单开始点选。</dd></div>'+
+    '<div><dt>选择卡片</dt><dd>从画板边缘画圈，选中后点「交给 Agent」。也可以从画板菜单开始点选。</dd></div>'+
     '<div><dt>调整顺序</dt><dd>按住卡片，等进度条走完或出现「可拖动」，再上下拖动。</dd></div>'+
     '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
 }
@@ -659,36 +816,41 @@ function importView({kind="file"}) {
     error+'<button class="primary" type="submit">'+(modal.data.toEditor?"添加附件":"导入")+"</button></form>";
 }
 function attachView() {
-  const choice=current().cards.filter(item=>item.id!==edit.id&&!edit.refs.some(ref=>ref.id===item.id));
-  return row(btn("attach-import","导入新文件","primary"))+sub("或从画板选择")+
+  const choice=current().cards.filter(item=>item.id!==edit.id&&!edit.refs.some(ref=>!ref.board_id&&ref.id===item.id));
+  return row(btn("attach-import","导入新文件","primary"),btn("library-sources","从资料库选择"))+sub("或从画板选择")+
     choice.map(item=>reference(item,"use-reference")).join("");
+}
+function librarySourcesView(){
+  const items=Object.values(L.entries(model)).filter(item=>["file","document"].includes(item.kind)&&item.id!==model.current&&L.visible(model,item.id));
+  if(!items.length)return sub("资料库还没有文档或原文件。");
+  return items.map(item=>menuItem("use-library-reference",L.lineage(model,item.id).map(part=>part.name).join(" / "),idAttr(item.id))).join("");
 }
 function sourceLink(url) {
   return /^https?:\/\//i.test(url)?'<a class="secondary source-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">打开链接</a>':"";
 }
-function previewView({id}) {
-  const item=card(id);
+function previewView({id,boardId=model.current,anchor=""}) {
+  const scope=L.visible(model,boardId)&&model.boards[boardId];
+  const item=scope&&M.getCard(scope,id);
   if(!item)return sub("卡片已删除。");
   if(isNote(item)){
     const sources=(item.refs||[]).map(ref=>{
-      const source=card(ref.id);
-      return source?.rev===ref.rev?reference(source,"preview"):sub("来源已删除或更新 · "+ref.id+"@"+ref.rev);
+      return sourceReference(ref,boardId);
     });
-    return '<p class="reader-kind">'+svg(item.kind)+esc(kindName(item))+'</p><article aria-label="正文" class="read-copy markdown">'+
+    return '<p class="reader-kind">'+svg(item.kind)+esc(kindName(item,scope))+'</p><h3 class="reader-full-title">'+esc(item.title)+'</h3><article aria-label="正文" class="read-copy markdown">'+
       (item.body?.trim()?Markdown.cardBody(item):sub("没有正文。"))+'</article>'+
       (sources.length?'<section class="reader-sources"><h3 class="sheet-subheading">附件和来源</h3>'+sources.join("")+"</section>":"");
   }
   let media="", controls="";
-  if(item.kind==="audio")media='<audio class="audio-view" controls preload="metadata" src="'+esc(asset(item))+'"></audio><p class="message media-message" role="status"></p>';
-  else if(item.kind==="video")media='<video class="video-view" controls playsinline preload="metadata" src="'+esc(asset(item))+'"></video><p class="message media-message" role="status"></p>';
-  else if(item.kind==="image")media=item.assetId?'<img class="media-view" alt="'+esc(item.title)+'" src="'+esc(asset(item))+'">':shot(item.sampleStatus,true);
+  if(item.kind==="audio")media='<audio class="audio-view" controls preload="metadata" data-anchor="'+esc(anchor)+'" src="'+esc(asset(item,scope))+'"></audio><p class="message media-message" role="status"></p>';
+  else if(item.kind==="video")media='<video class="video-view" controls playsinline preload="metadata" data-anchor="'+esc(anchor)+'" src="'+esc(asset(item,scope))+'"></video><p class="message media-message" role="status"></p>';
+  else if(item.kind==="image")media=item.assetId?'<img class="media-view" alt="'+esc(item.title)+'" src="'+esc(asset(item,scope))+'">':shot(item.sampleStatus,true);
   else if(item.url)media='<p class="codebox">'+esc(item.url)+"</p>"+row(sourceLink(item.url));
   if(item.kind==="custom"){
-    media=customPreview(item,false);
-    controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
+    media=customPreview(item,false,scope.types[item.type],boardId===model.current,scope,boardId);
+    if(boardId===model.current)controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
   }
-  return '<p class="subline">'+esc(kindName(item)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
-    (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id))):"")+
+  return '<p class="subline">'+esc(kindName(item,scope)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+    (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id)+' data-board="'+esc(boardId)+'"')):"")+
     (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
     (controls?row(controls):"");
 }
@@ -770,11 +932,11 @@ function downloadNote() {
   download(new Blob(["# "+title+"\n\n"+$("edit-body").value+"\n"],{type:"text/markdown;charset=utf-8"}),filename);
 }
 
-function downloadAsset(item) {
+function downloadAsset(item,scope=current()) {
   if(!item)return;
-  const file=current().assets[item.assetId];
+  const file=scope.assets[item.assetId];
   if(file?.blob){download(file.blob,item.filename);return;}
-  const parts=/^data:([^,]*?);base64,([\s\S]+)$/.exec(asset(item));
+  const parts=/^data:([^,]*?);base64,([\s\S]+)$/.exec(asset(item,scope));
   if(!parts)return;
   const bytes=Uint8Array.from(atob(parts[2]),char=>char.charCodeAt(0));
   download(new Blob([bytes],{type:parts[1]}),item.filename||item.sample);
@@ -796,18 +958,45 @@ async function portableAssets(board){
 }
 
 function placed(item) {
-  clearSelection();close();screen("board");focusBoard(item.id);save();
+  clearSelection();close();screen("board");focusBoard(item.id);return save();
 }
 
-function addText(value) {
+async function openQuickText(){
+  const target=model.current;
+  quickBoard=target;
+  const version=++quickVersion;
+  $("quick-body").value="";
+  $("quick-text").hidden=false;
+  $("quick-body").disabled=true;
   try{
+    if(quickSaves.has(target))await quickSaves.get(target);
+    const draft=await uiStorage.readUI("quick:"+target);
+    if(quickBoard!==target||quickVersion!==version)return;
+    $("quick-body").value=typeof draft==="string"?draft:"";
+  }catch{toast("无法读取草稿。");}
+  finally{
+    if(quickBoard===target&&quickVersion===version){$("quick-body").disabled=false;$("quick-body").focus();}
+  }
+}
+
+function addText(value,fromQuick=false) {
+  try{
+    if(fromQuick&&quickBoard!==model.current)throw new Error("画板已切换，请重新打开文字输入。");
     const body=C.bodyText(value,18000,"文字");
     if(!body)return;
     const first=body.trimStart().split(/\r?\n/,1)[0];
     const title=M.short(Markdown.plain(first)||Markdown.plain(body),32)||"无标题笔记";
     const item=M.append(current(),{kind:"note",title,body,inline:true},"添加文字");
-    $("quick-body").value="";$("quick-text").hidden=true;
-    placed(item);toast("已添加文字");
+    const target=model.current, version=quickEdits.get(model.current)||0;
+    if(fromQuick){$("quick-body").value="";$("quick-text").hidden=true;}
+    const saving=placed(item).then(async saved=>{
+      if(saved&&fromQuick&&(quickEdits.get(target)||0)===version)await uiStorage.writeUI("quick:"+target,undefined);
+    }).catch(()=>toast("草稿状态未保存。"));
+    if(fromQuick){
+      quickSaves.set(target,saving);
+      saving.finally(()=>{if(quickSaves.get(target)===saving)quickSaves.delete(target);});
+    }
+    toast("已添加文字");
   }catch(error){toast(error.message);}
 }
 
@@ -822,6 +1011,13 @@ function act(name,node) {
       else {close();screen(name);}
       break;
     case "settings": show("settings",{},modal);break;
+    case "appearance": show("appearance",{},modal);break;
+    case "set-theme":
+      applyTheme(node.dataset.theme);
+      uiStorage.writeUI("appearance",activeTheme).catch(()=>toast("外观设置暂未保存。"));
+      renderModal(false,true);
+      sheet.querySelector('[data-theme="'+activeTheme+'"]')?.focus({preventScroll:true});
+      break;
     case "board-menu": show("boardMenu");break;
     case "create-menu":
       show("createMenu",{folder:view==="library"?libraryFolder??null:L.entry(model,model.current).parent});
@@ -851,7 +1047,18 @@ function act(name,node) {
       sheet.querySelector('[data-view="'+selectedView+'"]').focus({preventScroll:true});
       break;
     }
-    case "outline-more": modal.data.limit=(modal.data.limit||12)+12;renderModal(false,true);break;
+    case "outline-map-more":{
+      const before=(modal.data.mapLimit||8);
+      modal.data.mapLimit=before+8;renderModal(false,true);
+      sheet.querySelectorAll(".mind-branch .outline-source")[before]?.focus({preventScroll:true});
+      break;
+    }
+    case "flow-focus":
+      modal.data.flowFocus=id;renderModal(false,true);
+      $("workflow-focus")?.focus({preventScroll:true});break;
+    case "outline-preview":
+      if(card(id))show("preview",{id},modal);
+      break;
     case "outline-ai": show("outlineAi",{},modal);break;
     case "outline-context": outlineContext();break;
     case "outline-pdf": outlinePdf(node);break;
@@ -863,7 +1070,8 @@ function act(name,node) {
       break;
     case "outline-all":
     case "outline-related":
-      modal.data.related=name==="outline-related";renderModal(false,true);break;
+      modal.data.related=name==="outline-related";renderModal(false,true);
+      sheet.querySelector('[data-act="'+name+'"]')?.focus({preventScroll:true});break;
     case "sort-menu": show("sortMenu",{},modal);break;
     case "auto-sort":
       if(!changeFlow(F.arrange,"已按依赖关系排序"))toast("当前顺序符合依赖关系");
@@ -880,7 +1088,10 @@ function act(name,node) {
     case "open-card": openCard(id);break;
     case "clear-search": $("search").value="";renderList();break;
     case "filter": filter=node.dataset.filter;renderList();break;
-    case "close": close();break;
+    case "close":
+      if(modal?.data.returnToLibrary||["outline","preview"].includes(modal?.parent?.type))back();
+      else close();
+      break;
     case "back": back();break;
     case "multi":
       close();screen("board");clearSelection();mode="multi";selectionUI();break;
@@ -911,10 +1122,16 @@ function act(name,node) {
     case "move-up": shiftCard(id,-1);break;
     case "move-down": shiftCard(id,1);break;
     case "quick-text":
-      close();$("quick-text").hidden=false;$("quick-body").focus();break;
+      close();openQuickText();break;
     case "close-text": $("quick-text").hidden=true;break;
+    case "clear-quick":
+      if(quickBoard){quickVersion++;quickEdits.set(quickBoard,(quickEdits.get(quickBoard)||0)+1);$("quick-body").value="";
+        uiStorage.writeUI("quick:"+quickBoard,undefined).catch(()=>toast("草稿状态未保存。"));}
+      $("quick-body").focus();break;
     case "agent-card": selectCard(id);openSelection();break;
     case "agent-selection": openSelection();break;
+    case "selection-list": openAgentRequests();break;
+    case "selection-resume": resumeSelection(id);break;
     case "selection-copy":{
       const active=modal, field=$("selection-copy");
       copySelection(field.value,field).then(copied=>markCopied(active,copied));
@@ -922,6 +1139,7 @@ function act(name,node) {
     }
     case "selection-apply": applySelection();break;
     case "selection-cancel": cancelSelectionRequest();break;
+    case "selection-local-cancel": cancelLocalSelection();break;
     case "selection-done": close();screen("board");break;
     case "later": toggleLater(id);break;
     case "type-import": show("typeImport",{},modal);break;
@@ -953,12 +1171,18 @@ function act(name,node) {
       else finishEditor();
       break;
     case "leave-now":
+      if(edit)uiStorage.writeUI(editorDraftKey(edit),undefined).catch(()=>toast("草稿状态未保存。"));
       if(modal.data.action==="book")doSwitch(modal.data.book,modal.data.options);
       else if(modal.data.action==="archive")archiveLibraryItem(modal.data.id);
       else if(modal.data.action==="navigate")finishEditor(null,modal.data.next);
       else finishEditor();
       break;
     case "save-note": saveEditor();break;
+    case "old-draft": show("oldDraft");break;
+    case "copy-old-draft":{
+      const active=modal, field=$("old-draft-copy");
+      copySelection(field.value,field).then(copied=>markCopied(active,copied));break;
+    }
     case "confirm-delete": show("delete",{id});break;
     case "delete-now": {
       if(L.entry(model,model.current).primary===id)break;
@@ -966,15 +1190,31 @@ function act(name,node) {
       M.removeCard(current(),id);cleanupAssets();edit=null;close();save();screen(from);toast("已删除，可在「操作记录」恢复");break;
     }
     case "download-note": downloadNote();break;
-    case "download-asset": downloadAsset(card(id));break;
+    case "download-asset":{
+      const scope=model.boards[node.dataset.board||model.current];
+      if(scope&&L.visible(model,node.dataset.board||model.current))downloadAsset(M.getCard(scope,id),scope);
+      break;
+    }
     case "import": show("import",{kind:"file",toEditor:false},modal);break;
     case "import-kind": modal.data.kind=node.dataset.kind;renderModal();break;
     case "attach": show("attach");break;
     case "attach-import": show("import",{kind:"file",toEditor:true},modal);break;
+    case "library-sources": show("librarySources",{},modal);break;
+    case "use-library-reference":{
+      const resource=L.entry(model,id), source=L.visible(model,id)&&model.boards[id];
+      const item=source&&M.getCard(source,resource.primary);
+      if(item&&!edit.refs.some(ref=>ref.board_id===id&&(ref.target_id||ref.id)===item.id))edit.refs.push(sourceRef(item,id));
+      close();renderReferences();saveEditorDraft();break;
+    }
     case "use-reference":
-      if(card(id))edit.refs.push({id,rev:card(id).rev});
-      close();renderReferences();break;
-    case "remove-ref": edit.refs=edit.refs.filter(ref=>ref.id!==id);renderReferences();break;
+      if(card(id))edit.refs.push(sourceRef(card(id)));
+      close();renderReferences();saveEditorDraft();break;
+    case "remove-ref": edit.refs=edit.refs.filter(ref=>ref.id!==id||(ref.board_id||"")!==node.dataset.board);renderReferences();saveEditorDraft();break;
+    case "preview-source":{
+      const boardId=node.dataset.board||model.current;
+      if(L.visible(model,boardId)&&model.boards[boardId]&&M.getCard(model.boards[boardId],id))show("preview",{id,boardId,anchor:node.dataset.anchor||""},modal);
+      break;
+    }
     case "preview": show("preview",{id},modal);break;
     case "activity": show("activity",{},modal);break;
     case "undo":
@@ -1042,10 +1282,21 @@ document.addEventListener("click", event=>{
   if(item&&(!event.detail||!gestures.ignoreClick()))activateCard(item.dataset.id);
 });
 document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&sheet.open&&sheet.classList.contains("side-inspector")){event.preventDefault();back();return;}
   if(event.key==="Escape"&&view==="board"&&!sheet.open&&mode!=="idle"){clearSelection();selectionUI();}
 });
 
-$("quick-text").addEventListener("submit",event=>{event.preventDefault();addText($("quick-body").value);});
+$("quick-text").addEventListener("submit",event=>{event.preventDefault();addText($("quick-body").value,true);});
+$("quick-body").addEventListener("input",()=>{
+  quickVersion++;
+  if(quickBoard){
+    quickEdits.set(quickBoard,(quickEdits.get(quickBoard)||0)+1);
+    uiStorage.writeUI("quick:"+quickBoard,$("quick-body").value).catch(()=>toast("草稿暂未保存。"));
+  }
+});
+$("editor-screen").addEventListener("input",event=>{
+  if(event.target.id==="edit-title"||event.target.id==="edit-body")saveEditorDraft();
+});
 document.addEventListener("paste",event=>{
   if(view!=="board"||sheet.open||event.target.closest("input,textarea,[contenteditable]"))return;
   const value=event.clipboardData?.getData("text/plain");
@@ -1055,6 +1306,13 @@ document.addEventListener("paste",event=>{
 $("search").addEventListener("input",renderList);
 $("library-search").addEventListener("input",event=>{libraryQuery=event.target.value;renderLibraryItems();});
 sheet.addEventListener("change",event=>{
+  if(event.target.id==="workflow-focus"&&modal?.type==="outline"){
+    modal.data.flowFocus=event.target.value;renderModal(false,true);$("workflow-focus")?.focus({preventScroll:true});
+  }
+  if(event.target.name==="targets"&&event.target.form?.id==="selection-prompt"){
+    const count=event.target.form.querySelectorAll('input[name="targets"]:checked').length;
+    event.target.closest("details").querySelector("summary").textContent="可修改 "+count+" 张";
+  }
   if(["bridge-permission","bridge-scope","bridge-arrange","bridge-assets","bridge-manage"].includes(event.target.id)){
     configureBridge({permission:$("bridge-permission").value,scope:$("bridge-scope").value,arrange:$("bridge-arrange").checked,
       assets:$("bridge-assets").checked,manage:$("bridge-manage")?.checked});
@@ -1067,7 +1325,14 @@ sheet.addEventListener("stalled",event=>{
   if(isPlayer(event.target)&&!event.target.readyState)event.target.nextElementSibling.textContent=mediaUnavailable;
 },true);
 sheet.addEventListener("loadedmetadata",event=>{
-  if(isPlayer(event.target))event.target.nextElementSibling.textContent="";
+  if(isPlayer(event.target)){
+    event.target.nextElementSibling.textContent="";
+    const parts=(event.target.dataset.anchor||"").split(":");
+    if(parts.length>1&&parts.every(part=>/^\d+$/.test(part))){
+      const seconds=parts.reduce((sum,part)=>sum*60+Number(part),0);
+      if(seconds<event.target.duration)event.target.currentTime=seconds;
+    }
+  }
 },true);
 sheet.addEventListener("error",event=>{
   if(isPlayer(event.target)){event.target.nextElementSibling.textContent=mediaUnavailable;return;}
@@ -1079,6 +1344,10 @@ sheet.addEventListener("error",event=>{
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
+  if(event.target.form?.id==="selection-import"&&modal?.data.id){
+    const item=agentRequests[modal.data.id];
+    if(item){modal.data.draft=event.target.value;rememberAgentRequest({...item,draft:event.target.value}).catch(()=>toast("修改内容暂未保存。"));}
+  }
   if(event.target.id==="outline-search"&&modal?.type==="outline"){
     modal.data.query=event.target.value;
     $("outline-items").innerHTML=outlineItems(modal.data);
@@ -1170,8 +1439,14 @@ sheet.addEventListener("submit",async event=>{
         delete asset.blob;
       }
       if(modal!==active||current()!==scope||(attachmentEditor&&edit!==attachmentEditor))return;
+      if(attachmentEditor){
+        const id="draft_"+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,"0")).join("");
+        attachmentEditor.pending.push({id,asset});
+        attachmentEditor.refs.push({id,rev:1,title:asset.title});
+        close();renderReferences();saveEditorDraft();toast("附件将在保存笔记时添加。");
+        return;
+      }
       const item=M.append(scope,asset,"导入文件");
-      if(attachmentEditor) attachmentEditor.refs.push({id:item.id,rev:item.rev});
       close();save();refreshBehind();
       if(view==="board")focusBoard(item.id);
       toast("已添加「"+M.short(item.title,25)+"」。");
@@ -1207,7 +1482,10 @@ document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.datase
   try {
     const value=await storage.load();
     model=M.restore(value);persisted=true;status(bridgeToken?"已保存到本机画板":"已保存在此浏览器");
-    if(!value||storage.recovered?.()){
+    if(!value&&L.visible(model,"P"))model.current="P";
+    await restoreAgentRequests();
+    applyTheme(await uiStorage.readUI("appearance"));
+    if(!value||storage.recovered?.()||storage.migrated?.()){
       if(value)toast("已打开最近可读取的恢复点。");
       save();
     }

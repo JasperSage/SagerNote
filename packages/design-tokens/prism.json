@@ -22,6 +22,14 @@
     "amber": "#F8CF90",
     "amber-soft": "#3E3022",
     "danger": "#FFA9AF",
-    "edge": "#6B779B"
+    "edge": "#6B779B",
+    "board-start": "#1C1834",
+    "board-end": "#111B28",
+    "board-dot": "#A4ABDA22",
+    "shadow": "#05051238",
+    "shadow-lift": "#05051288",
+    "backdrop": "#050612B8",
+    "ink-fill": "#AC9AFF2C",
+    "target-ring": "#7BE3F250"
   }
 }

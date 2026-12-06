@@ -32,7 +32,7 @@ function customView({key,id}){
   return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
     fields+error+'<button class="primary" type="submit">保存</button></form>';
 }
-function customPreview(item, compact, spec=current().types[item.type], interactive=true){
+function customPreview(item, compact, spec=current().types[item.type], interactive=true,scope=current(),boardId=model.current){
   if(!spec)return sub("请导入卡片类型 "+item.type);
   const fields=compact&&spec.presentation?.preview?spec.presentation.preview.map(key=>spec.fields.find(field=>field.key===key)):spec.fields;
   const lines=fields.filter(field=>field&&Object.hasOwn(item.values||{},field.key)).slice(0,compact?4:8).map(field=>{
@@ -44,8 +44,8 @@ function customPreview(item, compact, spec=current().types[item.type], interacti
     }
     if(field.type==="url"&&!compact)display=sourceLink(value);
     if(field.type==="media"){
-      const source=card(value.id);
-      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview")):"来源已更新";
+      const source=M.getCard(scope,value.id);
+      display=source?.rev===value.rev?(compact?esc(source.title):reference(source,"preview-source",boardId)):"来源已更新";
     }
     return compact?'<span><b>'+esc(field.label)+'</b> '+display+'</span>':'<div><dt>'+esc(field.label)+'</dt><dd>'+display+'</dd></div>';
   }).join("");

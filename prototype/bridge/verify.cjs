@@ -17,6 +17,35 @@ const {Store}=require("./store.cjs");
 
 const entry=path.join(__dirname,"bridge.cjs");
 
+function verifyCrossResourcePermissions(){
+  const store=new Store(":memory:");
+  try{
+    const state=store.load().state;
+    const source=L.create(state,{kind:"file",name:"受限原件",asset:{kind:"file",title:"原件",filename:"source.txt",dataUrl:"data:text/plain;base64,aGVsbG8="}});
+    const note=M.append(state.boards.P,{kind:"note",title:"引用",body:"核对来源",
+      refs:[{id:"xref_test",target_id:source.primary,rev:1,board_id:source.id,library_id:state.library.id,title:"原件"}]});
+    store.save(2,state);
+    const boardGrant={scope:"board",board:"P",permission:"edit",client:"test"};
+    const fullGrant={scope:"library",permission:"edit",client:"test"};
+    const command={op:"open",ref:{id:note.id,rev:note.rev},offset:0};
+    assert.deepEqual(store.read("P",command,boardGrant).external_refs,[{unavailable:true}]);
+    assert.equal(store.read("P",command,fullGrant).external_refs[0].board_id,source.id);
+    const request=S.requestFor(state,"P",new Set([note.id]),"核对笔记");
+    const receipt=store.createSelection(request);
+    assert.deepEqual(store.editSelection(boardGrant,{op:"read",task_id:receipt.id}).cards[0].refs,[{unavailable:true}]);
+    assert.equal(store.editSelection(fullGrant,{op:"read",task_id:receipt.id}).cards[0].refs[0].board_id,source.id);
+    const writeCommand={op:"add",value:{kind:"note",title:"跨资料引用",text:"核对原件",
+      refs:[{board_id:source.id,id:source.primary,rev:1}]}};
+    assert.throws(()=>store.write(boardGrant,writeCommand,"denied-cross",JSON.stringify(writeCommand),"P"),/未获授权/);
+    const created=store.write(fullGrant,writeCommand,"allowed-cross",JSON.stringify(writeCommand),"P");
+    const opened=store.read("P",{op:"open",ref:{id:created.id,rev:created.rev},offset:0},fullGrant);
+    assert.equal(opened.external_refs[0].ref,source.primary+"@1");
+    const saved=store.load().state.boards.P.cards.find(item=>item.id===created.id);
+    assert.match(saved.refs[0].id,/^xref_/);
+    assert.equal(saved.refs[0].target_id,source.primary);
+  }finally{store.close();}
+}
+
 function localProcess(args){
   return spawn(process.execPath,[entry,...args],{stdio:["pipe","pipe","inherit"],windowsHide:true});
 }
@@ -161,6 +190,11 @@ async function verifyLibraryScopes(open,stateURL,headers){
   assert.match(context.cards[0].excerpt,/复核首发访谈/);
   await assistant.call("sager_write",{board_id:doc.id,command:`edit ${doc.primary_id}@1 {"text":"确认首发访谈内容。"}`,request_id:"write-doc"});
   assert.ok((await reader.call("sager_library",{query:"确认首发",tag:"结论"})).hits.some(item=>item.board_id===doc.id));
+  const external=source=>`edit ${doc.primary_id}@2 `+JSON.stringify({refs:[{board_id:source.id,id:source.primary,rev:1}]});
+  await assert.rejects(assistant.call("sager_write",{board_id:doc.id,command:external(foreign),request_id:"foreign-ref"}),/未获授权/);
+  await assistant.call("sager_write",{board_id:doc.id,command:external(file),request_id:"allowed-ref"});
+  const cited=await reader.call("sager_read",{board_id:doc.id,command:`open ${doc.primary_id}@3`});
+  assert.equal(cited.external_refs[0].board_id,file.id);
   const latest=await (await fetch(stateURL,{headers})).json();
   L.archive(latest.state,doc.id);
   assert.equal((await fetch(stateURL,{method:"PUT",headers,body:JSON.stringify(latest)})).status,200);
@@ -253,6 +287,7 @@ async function browserFlow(url){
     await sheet.getByRole("button",{name:/01:42/}).tap();
     assert.match(await sheet.innerText(),/我得回列表看有没有交上去/);
     await sheet.getByRole("button",{name:"关闭"}).tap();
+    await sheet.getByRole("button",{name:"关闭"}).tap();
     const edit='edit '+item.id+'@1 {"text":"画板读到更新后的证据。"}';
     await client.call("sager_write",edit,"web-second");
     await page.getByRole("button",{name:"查看更新"}).tap();
@@ -267,11 +302,12 @@ async function browserFlow(url){
     assert.equal((await client.call("sager_read","open e_13@1")).before[0],"e_12");
     await page.locator('.flow-edge[data-from="e_12"][data-to="e_13"]').waitFor({state:"attached"});
     const rows=await page.locator(".flow-card").evaluateAll(cards=>cards.map(card=>card.dataset.id));
-    assert.ok(rows.indexOf("n_11")<rows.indexOf("e_13"));
+    assert.ok(rows.indexOf("e_12")<rows.indexOf("e_13"));
+    assert.ok(rows.indexOf("e_13")<rows.indexOf("n_11"));
     await client.call("sager_arrange","unlink e_12 e_13 @"+changed.flow_rev,"remove-link");
     await page.locator('.flow-edge[data-from="e_12"][data-to="e_13"]').waitFor({state:"detached"});
-    await page.locator("#bottom-nav").getByRole("button",{name:"新建",exact:true}).tap();
-    await sheet.getByRole("button",{name:"文字卡片"}).tap();
+    await page.locator("#bottom-nav").getByRole("button",{name:"添加",exact:true}).tap();
+    await sheet.getByRole("button",{name:"写文字"}).tap();
     await page.locator("#quick-body").fill("屏幕端盖章测试");
     await page.locator("#quick-text").getByRole("button",{name:"添加",exact:true}).tap();
     await page.waitForFunction(()=>[...document.querySelectorAll(".storage-label")].some(node=>node.textContent==="已保存到本机画板"));
@@ -282,7 +318,7 @@ async function browserFlow(url){
     await page.locator('.card[data-id="n_10"]').tap();
     await page.locator("#agent-selection").tap();
     await sheet.getByLabel("想改什么？").fill("把访谈结论改成可执行的下一步。");
-    await sheet.getByRole("button",{name:"发送给 Agent"}).tap();
+    await sheet.getByRole("button",{name:"生成请求"}).tap();
     await sheet.getByLabel("Agent 指令").waitFor();
     const task_id=(await sheet.getByLabel("Agent 指令").inputValue()).match(/sel_[a-f0-9]{36}/)[0];
     const task=await client.call("sager_selection",{op:"read",task_id});
@@ -291,7 +327,7 @@ async function browserFlow(url){
     await client.call("sager_selection",{op:"apply",task_id,patch:{
       format:"sagernote.selection-edit",version:1,board_id:task.board_id,
       changes:[{id:"n_10",rev:task.cards[0].rev,text:"## 下一步\n\n复测提交状态提示。"}]}});
-    await sheet.getByText("Agent 已保存修改。",{exact:true}).waitFor();
+    await sheet.getByText(/Agent 已保存修改。/).waitFor();
     await sheet.getByRole("button",{name:"回到画板"}).tap();
     await page.locator('.card[data-id="n_10"]').tap();
     assert.match(await sheet.locator(".read-copy").innerText(),/复测提交状态提示/);
@@ -301,6 +337,7 @@ async function browserFlow(url){
 }
 
 async function main(){
+  verifyCrossResourcePermissions();
   verifyMigration();
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
   verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));

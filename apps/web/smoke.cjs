@@ -28,19 +28,28 @@ async function nav(p,label){
   }else await bottom(p,label);
 }
 async function addCardMenu(p,label){
-  await bottom(p,"新建");
-  await button(p,label,"#sheet").tap();
+  const libraryItems=["画板","文档","文件夹","导入文件"];
+  if(libraryItems.includes(label)&&await p.locator("#library-screen").isHidden())await bottom(p,"资料库");
+  await bottom(p,await p.locator("#library-screen").isVisible()?"新建":"添加");
+  const names={"文字卡片":"写文字","导入到画板":"加文件"};
+  await button(p,names[label]||label,"#sheet").tap();
 }
 const list = p => p.locator("#note-list");
 const shown = p => p.locator("#sheet");
 const say = text => console.log("  PASS " + text);
 
-async function close(p) { await button(p,"关闭","#sheet").tap(); }
+async function close(p) {
+  while(await p.locator("#sheet").isVisible())await button(p,"关闭","#sheet").tap();
+}
 async function switchTo(p, id) {
   await nav(p,"资料库");
   const root=p.locator("#library-screen");
   const breadcrumb=root.locator("#library-path").getByRole("button",{name:"资料库"});
   if(await breadcrumb.isVisible())await breadcrumb.tap();
+  else if(await root.getByRole("button",{name:"路径",exact:true}).isVisible()){
+    await root.getByRole("button",{name:"路径",exact:true}).tap();
+    await shown(p).getByRole("button",{name:"资料库",exact:true}).tap();
+  }
   await root.locator("#library-search").fill("");
   await root.locator('[data-act="library-open"][data-id="'+id+'"]').tap();
 }
@@ -73,6 +82,7 @@ async function noteFlow(p,tag) {
   await openNote(p,/研发周记/);
   await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
   await button(p,"保存","#editor-screen").tap();
+  await p.waitForFunction(()=>document.querySelector("#sheet .read-copy")?.textContent.includes("更新版本。"));
   assert.match(await shown(p).locator(".read-copy").innerText(),/更新版本/);
   await close(p);
   await p.locator("#search").fill("更新版本");
@@ -132,7 +142,7 @@ async function mediaFlow(p,engine,tag) {
   await attach(p,"image","工单截图",{name:"issue.png",mimeType:"image/png",buffer:image});
   await attach(p,"audio","现场录音",source);
   await attach(p,"link","参考网页");
-  assert.equal(await p.locator("#references button.ref-preview").count(),3);
+  assert.equal(await p.locator("#references .ref-preview").count(),3);
   await button(p,"保存","#editor-screen").tap();
   await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
   await p.reload();
@@ -366,7 +376,8 @@ async function boardFlow(p,context,engine,tag) {
     assert.equal((await order()).indexOf("n_11"),priorIndex+1);
     await boardMenu(p,"排序");
     await button(p,"按连线排序","#sheet").tap();
-    assert.ok((await order()).indexOf("n_11")<(await order()).indexOf("e_13"));
+    assert.ok((await order()).indexOf("l_11")<(await order()).indexOf("e_13"));
+    assert.ok((await order()).indexOf("e_12")<(await order()).indexOf("n_10"));
 
     const ordered=await order();
     await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
@@ -508,17 +519,17 @@ async function analysisFlow(p,tag) {
   await sheetButton("思维导图").tap();
   assert.ok((await root.locator(".mind-branch").count())>=2);
   await capture(p,tag+"-mindmap");
-  await root.locator(".mind-map [data-act=locate-card]").first().tap();
-  assert.ok(await root.isHidden());
-  assert.equal(await p.locator(".board .flow-card.is-focused").count(),1);
-  await open();
+  await root.locator(".mind-map [data-act=outline-preview]").first().tap();
+  assert.ok(await root.isVisible());
+  await root.getByRole("button",{name:"返回上一级"}).tap();
+  assert.equal(await root.locator('[data-view="map"]').getAttribute("aria-pressed"),"true");
   await sheetButton("流程图").tap();
-  await root.locator(".workflow-arrow").first().waitFor({state:"visible"});
-  assert.ok(await root.locator(".workflow-output [data-id=n_10]").count()>0);
+  await root.locator("#workflow-focus").selectOption("n_10");
+  assert.ok(await root.locator(".workflow-focus [data-id=e_12]").count()>0);
   await capture(p,tag+"-workflow");
 
   const pdfDownload=p.waitForEvent("download");
-  await sheetButton("导出 PDF").tap();
+  await sheetButton("导出画板速览").tap();
   const pdf=await fs.readFile(await (await pdfDownload).path());
   assert.match(pdf.toString("latin1",0,1024),/^%PDF-1\.4\n[\s\S]*\/Type \/Pages \/Count [1-9]/);
   assert.ok(pdf.includes(Buffer.from("/ActualText <FEFF")),"the PDF must include its Unicode text layer");
@@ -559,7 +570,7 @@ async function analysisFlow(p,tag) {
   await p.locator("#quick-body").fill("这张卡会刷新分析依据。");
   await button(p,"添加","#quick-text").tap();
   await open();
-  assert.match(await root.innerText(),/画板已更新，当前显示本地要点/);
+  assert.match(await root.innerText(),/画板已更新，以下分析基于旧版本/);
   await close(p);
   say("多视图大纲：要点回查、思维导图、真实依赖流程、PDF 文件、AI JSON 预览采用、刷新和过期回退");
 }
@@ -651,6 +662,7 @@ async function markdownFlow(p,tag) {
   assert.deepEqual(await selection(),caret);
   await editButton("预览").tap();
   await editButton("保存").tap();
+  await editor.waitFor({state:"hidden"});
   assert.ok(await editor.isHidden());
   await note.locator(".card").tap();
   await reader.locator(".read-copy strong").waitFor();
@@ -666,6 +678,7 @@ async function markdownFlow(p,tag) {
   assert.equal(await text.inputValue(),formatted);
   await text.fill(formatted+"\n**改好的句子**\n");
   await editButton("保存").tap();
+  await p.waitForFunction(()=>document.querySelector("#sheet .read-copy")?.textContent.includes("改好的句子"));
   assert.match(await reader.locator(".read-copy").innerText(),/改好的句子/);
   assert.ok(await editor.isHidden());
   await close(p);
@@ -825,7 +838,8 @@ async function suite(browser,engine,url,transport) {
   try{
     await p.goto(url);
     await ready(p);
-    assert.equal(await p.locator("#board-title").innerText(),"访谈示例");
+    assert.equal(await p.locator("#board-title").innerText(),"我的画板");
+    await switchTo(p,"A");
     assert.equal(await p.locator("#board-screen").isVisible(),true);
     assert.equal(await p.locator("#startup").isHidden(),true);
     const tag=engine.toLowerCase()+"-"+transport;
