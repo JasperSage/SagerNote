@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android 清理中断暂存文件（CI 全通过；ANDROID-07 仍 partial）
+
+- [`ea8d55e`](https://github.com/JasperSage/SagerNote/commit/ea8d55e8533ded97022a6feb66957bbb9588afd2) 在成功加载后清理 sidecar staging 直接子级中已知 `asset-stage-*.tmp` 与 `bundle-stage-*.tmp`。只处理普通文件，不跟随链接或递归；非 SagerNote 文件保留。运行中存储锁仍串行保护写入。
+- Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 的 JVM 单测、APK、Android 35 Compose E2E、artifact 与预览 Release 全绿，产物 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`。repo-quality [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47934708894) 全通过。
+- 新增启动恢复测试：模拟强杀留下 asset/bundle 两种临时文件，确认它们被清理，同时保留用户命名的 `.tmp` 和 staging 子目录。结合 [#53 的快照引用 GC](https://github.com/JasperSage/SagerNote/actions/runs/47932889033)，已自动验收启动清理、恢复点保留和安全回收；真机 SAF、低空间/实际写入中断仍待验收。
+- 五端矩阵基线更新为 `ea8d55e`。下一步覆盖低存储与恢复失败路径、真实 SAF provider/音视频播放，再扩展共用 sidecar/bundle 契约到 Web、iOS、macOS、Windows。
+
 ## 2026-12-08 · Android sidecar 回收（CI 全通过；功能仍 partial）
 
 - Android 主线提交为 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。成功加载资料库后才尝试 GC；当前库与 `.bak1`—`.bak3` 都解析并收集引用后，才删除无引用的 SHA 文件。未知/损坏快照、非普通附件文件、符号链接和 staging 都会保留；GC 失败不会阻止用户打开资料库。

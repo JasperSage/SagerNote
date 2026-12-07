@@ -1,5 +1,12 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-08 · Android 中断暂存清理（CI 全通过；ANDROID-07 仍 partial）
+
+- 代码提交 [`ea8d55e`](https://github.com/JasperSage/SagerNote/commit/ea8d55e8533ded97022a6feb66957bbb9588afd2) 在成功加载资料库后清理 Android sidecar staging 中的 `asset-stage-*.tmp` 和 `bundle-stage-*.tmp`。只看 staging 目录的直接子文件，要求普通文件和精确前缀/后缀，不递归、不跟随符号链接、保留其他文件；清理失败不影响打开资料库。
+- Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 的 JVM 单测、APK 构建、Android 35 Compose E2E、artifact 和 main 预览 Release 全通过，发布 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`。repository-quality [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47934708894) 的敏感扫描、五端矩阵、Web pack、Node/Python 合同全通过。
+- 新增 JVM 测试模拟强杀后留下的两类 sidecar 临时文件，并确认 staging 下的普通用户文件和子目录内容仍保留。与 run #53 的恢复点安全 GC 联合形成 Android sidecar 暂存回收首个自动测试闭环。
+- 五端审计基线更新到 `ea8d55e`。Android sidecar 整体仍 `partial`；下一步是低存储/目录不可用时的原子恢复与真实 SAF provider/播放，之后逐端同步 Web、iOS、macOS、Windows。入口见[矩阵](platform-migration/coverage.json)、[Android进度](mobile-migration/progress.md)、[实施计划](mobile-migration/android-implementation.md)与[任务清单](mobile-migration/tasks.json)。
+
 ## 2026-12-08 · Android sidecar 安全回收（CI 全通过；功能仍 partial）
 
 - Android 代码提交 [`ab5808c`](https://github.com/JasperSage/SagerNote/commit/ab5808c7e9a05e5162b8e93cd53b750c21f347d9) 加入启动期 sidecar 回收；完整源码由 [`ecad070`](https://github.com/JasperSage/SagerNote/commit/ecad070f7450cb3819a85f54ddbfdd0dd2d39461) 修复同步截断后重新上传；测试夹具修复在 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。

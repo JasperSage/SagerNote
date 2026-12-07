@@ -8,6 +8,9 @@
 
 ## 最近主线和验收
 
+- Android sidecar staging 强杀后清理的代码基线为 [`ea8d55e`](https://github.com/JasperSage/SagerNote/commit/ea8d55e8533ded97022a6feb66957bbb9588afd2)。Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 全绿，发布 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`；repository-quality [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47934708894) 通过隐私和五端契约。GC 与 staging 两项仍属于 Android sidecar 部分验收；真机、低存储及其它四端未验收。
+- Android 启动清理只删除应用 staging 直接子级、已知前缀且 `.tmp` 结尾的普通文件；不递归/跟随链接，未知内容保留。实现和测试见 [JsonLibraryStore](../../apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt) 与 [JsonLibraryStoreTest](../../apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt)。
+
 - Android sidecar GC 的最新代码基线为 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。repository-quality [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47932889157) 与 Android [run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 全通过；#51 编译失败和 #52 测试夹具失败均记录并修复。#53 完成 JVM、APK、Android 35 Compose E2E 与 [android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)。Android 整体继续 `partial`，其他四端计划状态不变。
 - GC 仅在启动加载成功后、持有存储锁期间读取当前索引和三个恢复快照的 sidecar SHA 引用；未知/损坏快照时跳过整轮，且只清理专用目录的普通 SHA 命名文件，不触碰 staging 或链接。源码与两种恢复边界测试见 [Android 存储实现](../../apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt) 和 [JVM 测试](../../apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt)。
 
