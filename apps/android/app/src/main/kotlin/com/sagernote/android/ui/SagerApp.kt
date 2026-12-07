@@ -138,6 +138,16 @@ fun SagerApp(model: SagerViewModel) {
         backupDescription = null
     }
 
+    LaunchedEffect(state.boardId, openedCard?.stringOrNull("id")) {
+        val card = openedCard
+        val assetId = card?.stringOrNull("assetId")
+        if (card != null && assetId != null && state.boardId != null) {
+            model.openMediaPreview(state.boardId!!, assetId)
+        } else {
+            model.clearMediaPreview()
+        }
+    }
+
     BackHandler(enabled = state.boardId != null || folderId != null || showAgent || openedCard != null) {
         when {
             openedCard != null -> openedCard = null
@@ -299,6 +309,8 @@ fun SagerApp(model: SagerViewModel) {
             CardDialog(
                 card = card,
                 board = boardId?.let { state.library?.objectAtPath("boards", it) } ?: JsonObject(emptyMap()),
+                mediaAsset = state.mediaAssetFile?.takeIf { it.boardId == boardId && it.assetId == card.stringOrNull("assetId") },
+                mediaAssetError = state.mediaAssetError,
                 onClose = { openedCard = null },
                 onSave = { title, body -> boardId?.let { model.editCard(it, card.string("id"), card.number("rev"), title, body) } }
             )
@@ -595,7 +607,14 @@ private fun FlowCard(
 }
 
 @Composable
-private fun CardDialog(card: JsonObject, board: JsonObject, onClose: () -> Unit, onSave: (String, String) -> Unit) {
+private fun CardDialog(
+    card: JsonObject,
+    board: JsonObject,
+    mediaAsset: com.sagernote.android.data.LocalMediaAssetFile?,
+    mediaAssetError: String?,
+    onClose: () -> Unit,
+    onSave: (String, String) -> Unit
+) {
     val customView = CustomCardPresentation.describe(board, card)
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
     var preview by rememberSaveable(card.string("id")) { mutableStateOf(true) }
@@ -619,7 +638,7 @@ private fun CardDialog(card: JsonObject, board: JsonObject, onClose: () -> Unit,
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
                 } else {
-                    InlineMediaPreview(card = card, board = board)
+                    InlineMediaPreview(card = card, mediaAsset = mediaAsset, mediaError = mediaAssetError)
                     customView?.let { CustomCardFields(it) }
                     MarkdownPreview(body.text)
                     val extra = listOf("filename", "anchor", "duration", "url", "sampleStatus", "type").mapNotNull { key -> card.stringOrNull(key)?.let { key to it } }

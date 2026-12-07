@@ -23,47 +23,49 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.sagernote.android.data.MediaAssetImport
-import com.sagernote.android.data.MediaPreviewCache
+import com.sagernote.android.data.LocalMediaAssetFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import java.io.File
-import java.util.Base64
 
 @Composable
-internal fun InlineMediaPreview(card: JsonObject, board: JsonObject) {
-    val assetId = card.stringOrNull("assetId") ?: return
-    val asset = board.objectAtPath("assets", assetId)
-    val dataUrl = asset.stringOrNull("dataUrl") ?: return
+internal fun InlineMediaPreview(card: JsonObject, mediaAsset: LocalMediaAssetFile?, mediaError: String?) {
     val kind = card.string("kind")
+    val filename = card.string("filename")
+    val source = mediaAsset?.takeIf { it.assetId == card.stringOrNull("assetId") }
     Spacer(Modifier.height(10.dp))
+    if (source == null) {
+        Text(
+            mediaError ?: "正在读取原件…",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (mediaError == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+        )
+        return
+    }
     when (kind) {
-        "image" -> InlineImage(dataUrl, card.string("filename"))
-        "audio" -> InlineAudio(dataUrl)
-        "video" -> InlineVideo(dataUrl, card.string("filename"))
-        else -> Text("原件已保存在资料库备份中：${card.string("filename")}", style = MaterialTheme.typography.bodySmall)
+        "image" -> InlineImage(source.file, filename)
+        "audio" -> InlineAudio(source)
+        "video" -> InlineVideo(source, filename)
+        else -> Text("原件已保存在本机资料库：$filename", style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
-private fun InlineImage(dataUrl: String, filename: String) {
-    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, dataUrl) {
+private fun InlineImage(file: File, filename: String) {
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, file.absolutePath) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val bytes = Base64.getDecoder().decode(dataUrl.substringAfter(',', ""))
-                if (bytes.size > MediaAssetImport.MAX_BYTES) return@runCatching null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                BitmapFactory.decodeFile(file.absolutePath, bounds)
                 if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
                 val options = BitmapFactory.Options()
                 while (bounds.outWidth / options.inSampleSize > 1600 || bounds.outHeight / options.inSampleSize > 1600) {
                     options.inSampleSize *= 2
                 }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
+                BitmapFactory.decodeFile(file.absolutePath, options)?.asImageBitmap()
             }.getOrNull()
         }
     }
@@ -80,31 +82,25 @@ private fun InlineImage(dataUrl: String, filename: String) {
 }
 
 @Composable
-private fun InlineAudio(dataUrl: String) {
-    val context = LocalContext.current
-    val file by produceState<File?>(null, dataUrl) {
-        value = withContext(Dispatchers.IO) { MediaPreviewCache.create(context.cacheDir, dataUrl, ".audio") }
-    }
-    var ready by remember(file) { mutableStateOf(false) }
-    var playing by remember(file) { mutableStateOf(false) }
-    var failed by remember(file) { mutableStateOf(false) }
-    var player by remember(file) { mutableStateOf<MediaPlayer?>(null) }
-    DisposableEffect(file) {
-        val current = file?.let { source ->
-            runCatching {
-                MediaPlayer().apply {
-                    setDataSource(source.absolutePath)
-                    setOnPreparedListener { ready = true }
-                    setOnCompletionListener { playing = false }
-                    setOnErrorListener { _, _, _ -> failed = true; true }
-                    prepareAsync()
-                }
-            }.getOrElse { failed = true; null }
-        }
+private fun InlineAudio(asset: LocalMediaAssetFile) {
+    var ready by remember(asset.file) { mutableStateOf(false) }
+    var playing by remember(asset.file) { mutableStateOf(false) }
+    var failed by remember(asset.file) { mutableStateOf(false) }
+    var player by remember(asset.file) { mutableStateOf<MediaPlayer?>(null) }
+    DisposableEffect(asset.file) {
+        val current = runCatching {
+            MediaPlayer().apply {
+                setDataSource(asset.file.absolutePath)
+                setOnPreparedListener { ready = true }
+                setOnCompletionListener { playing = false }
+                setOnErrorListener { _, _, _ -> failed = true; true }
+                prepareAsync()
+            }
+        }.getOrElse { failed = true; null }
         player = current
         onDispose {
             current?.release()
-            file?.delete()
+            if (asset.temporary) asset.file.delete()
             player = null
         }
     }
@@ -122,21 +118,12 @@ private fun InlineAudio(dataUrl: String) {
 }
 
 @Composable
-private fun InlineVideo(dataUrl: String, filename: String) {
-    val context = LocalContext.current
-    val file by produceState<File?>(null, dataUrl) {
-        value = withContext(Dispatchers.IO) { MediaPreviewCache.create(context.cacheDir, dataUrl, safeExtension(filename)) }
-    }
-    val sourceFile = file
-    if (sourceFile == null) {
-        Text("无法准备视频预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return
-    }
-    var videoView by remember(sourceFile) { mutableStateOf<VideoView?>(null) }
+private fun InlineVideo(asset: LocalMediaAssetFile, filename: String) {
+    var videoView by remember(asset.file) { mutableStateOf<VideoView?>(null) }
     AndroidView(
         factory = { viewContext ->
             VideoView(viewContext).apply {
-                setVideoURI(Uri.fromFile(sourceFile))
+                setVideoURI(Uri.fromFile(asset.file))
                 val controls = MediaController(viewContext)
                 controls.setAnchorView(this)
                 setMediaController(controls)
@@ -145,28 +132,18 @@ private fun InlineVideo(dataUrl: String, filename: String) {
         },
         modifier = Modifier.fillMaxWidth().height(220.dp)
     )
-    DisposableEffect(sourceFile) {
+    DisposableEffect(asset.file) {
         onDispose {
             videoView?.stopPlayback()
-            sourceFile.delete()
+            if (asset.temporary) asset.file.delete()
         }
     }
-}
-
-private fun safeExtension(filename: String): String {
-    val extension = filename.substringAfterLast('.', "").takeIf { it.length in 1..8 && it.all { char -> char.isLetterOrDigit() } }
-    return extension?.let { ".$it" } ?: ".video"
+    Text(filename, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 private fun JsonObject.string(key: String): String = this[key].asTextOrNull().orEmpty()
 private fun JsonObject.stringOrNull(key: String): String? = this[key].asTextOrNull()
-private fun JsonObject.objectAtPath(vararg keys: String): JsonObject {
-    var value: kotlinx.serialization.json.JsonElement? = this
-    keys.forEach { key -> value = (value as? JsonObject)?.get(key) }
-    return value as? JsonObject ?: JsonObject(emptyMap())
-}
 private fun kotlinx.serialization.json.JsonElement?.asTextOrNull(): String? = when (this) {
     is kotlinx.serialization.json.JsonPrimitive -> if (isString) content else null
     else -> null
 }
-

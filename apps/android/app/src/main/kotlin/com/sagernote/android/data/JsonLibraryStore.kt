@@ -5,6 +5,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -22,9 +23,11 @@ data class LoadedLibrary(
     val migrationWarning: String? = null
 )
 
+data class LocalMediaAssetFile(val file: File, val temporary: Boolean, val boardId: String, val assetId: String)
+
 /**
  * Stores the library index atomically and media as private, content-addressed files.
- * The UI still receives hydrated data URLs until the lazy media API is implemented.
+ * Board state keeps only sidecar references; media bytes are opened and verified on demand.
  */
 class JsonLibraryStore(
     private val file: File,
@@ -44,11 +47,12 @@ class JsonLibraryStore(
             val primary = runCatching { readStored(file) }.getOrNull()
             if (primary != null) {
                 if (primary.hasInlineAssets) {
-                    val warning = runCatching { saveLocked(primary.state) }.fold(
-                        onSuccess = { null },
-                        onFailure = { "附件已安全打开，但旧格式迁移未完成；请检查本机可用空间后再次保存。" }
+                    return@synchronized runCatching { saveLocked(primary.state) }.fold(
+                        onSuccess = { LoadedLibrary(it) },
+                        onFailure = {
+                            LoadedLibrary(primary.state, migrationWarning = "附件已安全打开，但旧格式迁移未完成；请检查本机可用空间后再次保存。")
+                        }
                     )
-                    return@synchronized LoadedLibrary(primary.state, migrationWarning = warning)
                 }
                 return@synchronized LoadedLibrary(primary.state)
             }
@@ -60,8 +64,7 @@ class JsonLibraryStore(
         }
         require(!primaryExists) { "本机资料库和恢复点都无法读取。原文件仍保留在应用私有目录，请先导出目录中的副本再处理。" }
         val seed = LibraryDocument.parse(seedJson())
-        saveLocked(seed)
-        LoadedLibrary(seed)
+        LoadedLibrary(saveLocked(seed))
     }
 
     fun save(state: JsonObject) = synchronized(lock) {
@@ -73,12 +76,38 @@ class JsonLibraryStore(
         val normalized = LibraryDocument.normalize(state)
         installPreparedAssets(normalized, stagedAssets)
         saveLocked(normalized)
-        hydrateSidecars(normalized)
     }
 
-    fun export(state: JsonObject): String = LibraryDocument.backup(state)
+    fun export(state: JsonObject): String = synchronized(lock) {
+        require(estimatedMediaBytes(state) <= MAX_INLINE_BACKUP_MEDIA_BYTES) {
+            "JSON 备份最多包含 8 MiB 媒体原件；请改用 .sager.bundle 附件包。"
+        }
+        LibraryDocument.backup(hydrateSidecars(state))
+    }
 
-    private fun saveLocked(state: JsonObject) {
+    fun writeBundle(state: JsonObject, output: OutputStream) = synchronized(lock) {
+        LibraryBundle.write(state, output) { sha ->
+            File(assetsDirectory, sha).takeIf { isRegularFile(it) }
+        }
+    }
+
+    fun openMediaFile(state: JsonObject, boardId: String, assetId: String, cacheDir: File): LocalMediaAssetFile? = synchronized(lock) {
+        val board = state.objectOrEmpty("boards")[boardId] as? JsonObject ?: return@synchronized null
+        val asset = board.objectOrEmpty("assets")[assetId] as? JsonObject ?: return@synchronized null
+        if (asset.text("storage") == "sidecar") {
+            LocalMediaAssetFile(verifySidecar(asset), temporary = false, boardId = boardId, assetId = assetId)
+        } else {
+            val dataUrl = asset.text("dataUrl") ?: return@synchronized null
+            val filename = asset.text("filename").orEmpty()
+            val suffix = filename.substringAfterLast('.', "").takeIf { it.matches(Regex("^[A-Za-z0-9]{1,8}$")) }
+                ?.let { ".$it" } ?: ".media"
+            MediaPreviewCache.create(cacheDir, dataUrl, suffix)?.let {
+                LocalMediaAssetFile(it, temporary = true, boardId = boardId, assetId = assetId)
+            }
+        }
+    }
+
+    private fun saveLocked(state: JsonObject): JsonObject {
         val parent = file.parentFile ?: error("资料库保存位置无效。")
         if (!parent.exists() && !parent.mkdirs()) error("无法创建资料库目录。")
         val storedState = makeStorageState(LibraryDocument.normalize(state))
@@ -106,6 +135,7 @@ class JsonLibraryStore(
 
             moveIntoPlace(temp, file)
             syncDirectory(parent)
+            return storedState
         } finally {
             if (temp.exists()) temp.delete()
         }
@@ -120,7 +150,7 @@ class JsonLibraryStore(
                 val asset = rawAsset as? JsonObject ?: error("附件元数据格式无效。")
                 when {
                     asset.text("storage") == "sidecar" -> {
-                        verifySidecar(asset)
+                        verifySidecarReference(asset)
                         asset
                     }
                     asset.text("dataUrl") != null -> {
@@ -225,7 +255,16 @@ class JsonLibraryStore(
         val normalized = runCatching { LibraryDocument.parseBackup(raw, allowSidecarAssets = true) }
             .getOrElse { LibraryDocument.parse(raw) }
         val hasInlineAssets = normalized.hasInlineAssets()
-        return StoredRead(hydrateSidecars(normalized), hasInlineAssets)
+        verifySidecars(normalized)
+        return StoredRead(normalized, hasInlineAssets)
+    }
+
+    private fun verifySidecars(state: JsonObject) {
+        for (board in state.objectValues("boards")) {
+            for (asset in board.objectValues("assets")) {
+                if (asset.text("storage") == "sidecar") verifySidecarReference(asset)
+            }
+        }
     }
 
     private fun hydrateSidecars(state: JsonObject): JsonObject {
@@ -250,17 +289,38 @@ class JsonLibraryStore(
         return JsonObject(state + ("boards" to JsonObject(hydratedBoards)))
     }
 
+    private fun estimatedMediaBytes(state: JsonObject): Long {
+        var total = 0L
+        for (board in state.objectValues("boards")) {
+            for (asset in board.objectValues("assets")) {
+                val size = if (asset.text("storage") == "sidecar") {
+                    asset.long("byteSize") ?: error("侧车附件缺少字节数。")
+                } else {
+                    val dataUrl = asset.text("dataUrl") ?: continue
+                    val encoded = dataUrl.substringAfter(',', "")
+                    val padding = encoded.takeLast(2).count { it == '=' }
+                    (encoded.length.toLong() * 3 / 4 - padding).coerceAtLeast(0)
+                }
+                total += size
+                if (total > MAX_INLINE_BACKUP_MEDIA_BYTES) return total
+            }
+        }
+        return total
+    }
+
     private fun verifySidecar(asset: JsonObject): File {
+        val path = verifySidecarReference(asset)
+        require(sha256(path) == asset.text("sha256")) { "侧车附件校验失败：${asset.text("filename")}。" }
+        return path
+    }
+
+    private fun verifySidecarReference(asset: JsonObject): File {
         val sha = asset.text("sha256") ?: error("侧车附件缺少 SHA-256。")
         require(sha.matches(Regex("^[a-f0-9]{64}$"))) { "侧车附件摘要格式无效。" }
-        val size = asset.long("byteSize") ?: error("侧车附件缺少字节数。")
-        require(size in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
-        val mime = asset.text("mimeType") ?: error("侧车附件缺少 MIME 类型。")
-        require(MIME_PATTERN.matches(mime)) { "侧车附件 MIME 类型无效。" }
-        require(asset.text("filename")?.isNotBlank() == true) { "侧车附件缺少文件名。" }
-        require(asset["dataUrl"] == null) { "侧车附件不能同时包含内嵌数据。" }
+        verifySidecarMetadata(asset)
+        val size = asset.long("byteSize")!!
         val path = File(assetsDirectory, sha)
-        require(isRegularFile(path) && path.length() == size && sha256(path) == sha) { "侧车附件校验失败：${asset.text("filename")}." }
+        require(isRegularFile(path) && path.length() == size) { "侧车附件缺失或大小不符：${asset.text("filename")}。" }
         return path
     }
 
@@ -367,6 +427,7 @@ class JsonLibraryStore(
     }
 
     private companion object {
+        const val MAX_INLINE_BACKUP_MEDIA_BYTES = 8L * 1024 * 1024
         const val MAX_ENCODED_BYTES = ((MediaAssetImport.MAX_BYTES + 2) / 3) * 4
         val MIME_PATTERN = Regex("^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$", RegexOption.IGNORE_CASE)
     }

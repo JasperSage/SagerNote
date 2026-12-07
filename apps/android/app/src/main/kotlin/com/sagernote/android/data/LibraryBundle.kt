@@ -37,7 +37,7 @@ object LibraryBundle {
     private val assetPathPattern = Regex("^assets/[a-f0-9]{64}$")
     private val codec = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
-    private data class ExportAsset(val path: String, val sha256: String, val byteSize: Long)
+    private data class ExportAsset(val path: String, val sha256: String, val byteSize: Long, val sourceFile: File? = null)
     private data class StagedMember(val file: File, val byteSize: Long, val sha256: String)
 
     class PreparedImport internal constructor(
@@ -56,8 +56,9 @@ object LibraryBundle {
         return output.toByteArray()
     }
 
-    fun write(state: JsonObject, output: OutputStream) {
-        val backup = parseObject(LibraryDocument.backup(state))
+    fun write(state: JsonObject, output: OutputStream, resolveSidecar: ((String) -> File?)? = null) {
+        // On-device snapshots may reference sidecars; the portable inline JSON backup API rejects them.
+        val backup = parseObject(LibraryDocument.storageSnapshot(state))
         val libraryState = backup.objectAt("state")
         val exports = linkedMapOf<Pair<String, String>, ExportAsset>()
         val payloadPaths = mutableSetOf<String>()
@@ -71,7 +72,35 @@ object LibraryBundle {
             var assets = board.objectAt("assets")
             for ((assetId, assetElement) in assets) {
                 val asset = assetElement as? JsonObject ?: error("附件记录无效。")
-                if (asset["storage"].stringOrNull() == "sidecar") error("本机侧车原件不可用，请从完整备份恢复。")
+                if (asset["storage"].stringOrNull() == "sidecar") {
+                    val sha = asset["sha256"].stringOrNull() ?: error("侧车原件缺少 SHA-256。")
+                    val byteSize = asset["byteSize"].longOrNull() ?: error("侧车原件缺少字节数。")
+                    val mimeType = asset["mimeType"].stringOrNull() ?: error("侧车原件缺少 MIME 类型。")
+                    val filename = asset["filename"].stringOrNull() ?: error("侧车原件缺少文件名。")
+                    require(sha.matches(Regex("^[a-f0-9]{64}$")) && mimePattern.matches(mimeType) && filename.length in 1..255) {
+                        "侧车原件元数据无效。"
+                    }
+                    require(byteSize in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
+                    require(asset["dataUrl"] == null) { "侧车原件不能同时包含内嵌数据。" }
+                    val source = resolveSidecar?.invoke(sha) ?: error("本机侧车原件不可用，请从完整备份恢复。")
+                    require(Files.isRegularFile(source.toPath(), NOFOLLOW_LINKS) && source.length() == byteSize) {
+                        "侧车原件缺失或大小不符：$filename。"
+                    }
+                    val path = "assets/$sha"
+                    if (payloadPaths.add(path)) {
+                        totalBytes += byteSize
+                        require(totalBytes <= MAX_TOTAL_BYTES) { "Android 当前最多导出 32 MiB 附件。" }
+                    }
+                    descriptors += jsonObject(
+                        "boardId" to JsonPrimitive(boardId),
+                        "assetId" to JsonPrimitive(assetId),
+                        "sha256" to JsonPrimitive(sha),
+                        "byteSize" to JsonPrimitive(byteSize),
+                        "path" to JsonPrimitive(path)
+                    )
+                    exports[boardId to assetId] = ExportAsset(path, sha, byteSize, source)
+                    continue
+                }
                 val dataUrl = asset["dataUrl"].stringOrNull() ?: continue
                 val comma = dataUrl.indexOf(',')
                 require(comma > 0 && dataUrl.substring(0, comma).endsWith(";base64")) { "附件编码无效。" }
@@ -130,14 +159,34 @@ object LibraryBundle {
                 for ((assetId, assetElement) in board.objectAt("assets")) {
                     val export = exports[boardId to assetId] ?: continue
                     if (!written.add(export.path)) continue
-                    val dataUrl = (assetElement as JsonObject)["dataUrl"].stringOrNull() ?: error("附件原件在导出期间发生变化。")
-                    val encoded = dataUrl.substringAfter(',')
-                    require(encoded.length <= ((MediaAssetImport.MAX_BYTES + 2) / 3) * 4) { "附件原件在导出期间超过 8 MiB。" }
-                    val bytes = Base64.getDecoder().decode(encoded)
-                    require(bytes.size.toLong() == export.byteSize) { "附件原件在导出期间发生变化。" }
-                    require(sha256(bytes) == export.sha256) { "附件原件在导出期间发生变化。" }
                     zip.putNextEntry(ZipEntry(export.path))
-                    zip.write(bytes)
+                    val sourceFile = export.sourceFile
+                    if (sourceFile != null) {
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        var copied = 0L
+                        FileInputStream(sourceFile).use { input ->
+                            val buffer = ByteArray(16 * 1024)
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                copied += count
+                                require(copied <= export.byteSize && copied <= MediaAssetImport.MAX_BYTES) { "侧车原件在导出期间发生变化。" }
+                                digest.update(buffer, 0, count)
+                                zip.write(buffer, 0, count)
+                            }
+                        }
+                        require(copied == export.byteSize && digest.digest().joinToString("") { "%02x".format(it) } == export.sha256) {
+                            "侧车原件在导出期间发生变化。"
+                        }
+                    } else {
+                        val dataUrl = (assetElement as JsonObject)["dataUrl"].stringOrNull() ?: error("附件原件在导出期间发生变化。")
+                        val encoded = dataUrl.substringAfter(',')
+                        require(encoded.length <= ((MediaAssetImport.MAX_BYTES + 2) / 3) * 4) { "附件原件在导出期间超过 8 MiB。" }
+                        val bytes = Base64.getDecoder().decode(encoded)
+                        require(bytes.size.toLong() == export.byteSize) { "附件原件在导出期间发生变化。" }
+                        require(sha256(bytes) == export.sha256) { "附件原件在导出期间发生变化。" }
+                        zip.write(bytes)
+                    }
                     zip.closeEntry()
                 }
             }

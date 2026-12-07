@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android 媒体按需读取（Android CI 待验证）
+
+- Android worktree 加入 sidecar 延迟读取：资料库启动和普通保存只校验侧车元数据/文件长度；打开图片、音频或视频卡片时才校验 SHA-256 并打开私有原件，关闭时仅清理 legacy inline 格式生成的临时缓存。图片按最大显示尺寸采样解码。
+- `.sager.bundle` 导出从 content-addressed sidecar 逐文件流式写入 ZIP，并在写入时校验长度/摘要；`.sager.json` inline 备份的媒体合计上限为 8 MiB，超过时提示改用 bundle，避免低内存设备一次展开整库媒体。
+- 新增存储回归：重开后状态不含 Base64、按需打开读取原件、损坏附件在打开时拒绝、JSON 备份与 bundle 仍能往返、JSON 媒体限额提示。Android CI 尚未跑；本机没有 JDK/Android SDK，不把源码修改当成验收。
+- 若 Actions 失败，查看 Android workflow 的 JVM 编译/存储单测/APK/Android 35 Compose E2E job；修复后重新完整跑。还未解决： sidecar GC 与三代恢复点引用保护、低空间/强杀、真机 SAF provider、PDF/思维导图、无障碍、自定义元素编辑，以及 iOS/macOS/Windows/Web 对 sidecar bundle 的一致迁移。覆盖矩阵继续保持 Android partial、其余按当前各自证据登记。
+
 ## 2026-12-08 · bundle 文件式暂存与确认恢复（Android CI 全通过）
 
 - [`4569f12`](https://github.com/JasperSage/SagerNote/commit/4569f12c60d573f1f1b824f580b37ae65776a0e6) 将 `.sager.bundle` 导入改为逐项流式解压到应用私有 cache staging，校验路径、manifest、成员集、声明长度与 SHA-256；每项 8 MiB、附件合计 32 MiB、manifest 4 MiB、最多 4096 项。用户确认后，附件进入持久的 SHA-256 sidecar，再切换资料库索引；取消和进程遗留暂存会清理。

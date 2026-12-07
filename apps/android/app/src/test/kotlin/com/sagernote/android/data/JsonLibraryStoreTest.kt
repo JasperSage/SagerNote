@@ -78,12 +78,12 @@ class JsonLibraryStoreTest {
     }
 
     @Test
-    fun savesMediaAsVerifiedPrivateSidecarAndRehydratesItForTheUi() {
+    fun savesMediaAsPrivateSidecarAndOpensItOnlyWhenRequested() {
         val directory = Files.createTempDirectory("sagernote-sidecar-test").toFile()
         val file = directory.resolve("library.sager.json")
         val store = JsonLibraryStore(file) { fixture }
         val initial = store.load().state
-        val (withMedia, _) = LibraryDocument.addMedia(
+        val (withMedia, assetId) = LibraryDocument.addMedia(
             initial, initial.string("current"), "测试图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
         )
 
@@ -102,7 +102,47 @@ class JsonLibraryStoreTest {
         assertEquals(sha, assetFile.readBytes().sha256())
 
         val reopened = store.load().state
-        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(reopened).string("dataUrl"))
+        assertEquals("sidecar", firstAsset(reopened).string("storage"))
+        assertNull(firstAsset(reopened)["dataUrl"])
+        val opened = store.openMediaFile(reopened, reopened.string("current"), assetId, directory.resolve("cache"))
+        assertNotNull(opened)
+        assertFalse(opened!!.temporary)
+        assertEquals(listOf(0, 1, 2, 3, 4), opened.file.readBytes().map { it.toInt() })
+
+        val portableBackup = LibraryDocument.parseBackup(store.export(reopened))
+        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(portableBackup).string("dataUrl"))
+
+        val bundle = java.io.ByteArrayOutputStream()
+        store.writeBundle(reopened, bundle)
+        val roundTrip = LibraryDocument.parseBackup(LibraryBundle.import(ByteArrayInputStream(bundle.toByteArray())))
+        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(roundTrip).string("dataUrl"))
+    }
+
+    @Test
+    fun largeJsonMediaBackupDirectsTheUserToTheStreamingBundleFormat() {
+        val directory = Files.createTempDirectory("sagernote-json-backup-limit-test").toFile()
+        val store = JsonLibraryStore(directory.resolve("library.sager.json")) { fixture }
+        val state = store.load().state
+        val boardId = state.string("current")
+        val boards = state.objectAt("boards")
+        val board = boards[boardId] as JsonObject
+        val assets = (1..2).associate { index ->
+            "attachment$index" to JsonObject(mapOf(
+                "storage" to JsonPrimitive("sidecar"),
+                "filename" to JsonPrimitive("large$index.bin"),
+                "mimeType" to JsonPrimitive("application/octet-stream"),
+                "byteSize" to JsonPrimitive(5 * 1024 * 1024),
+                "sha256" to JsonPrimitive("%064x".format(index))
+            ))
+        }
+        val stateWithLargeMedia = JsonObject(state + ("boards" to JsonObject(
+            boards + (boardId to JsonObject(board + ("assets" to JsonObject(assets))))
+        )))
+
+        val result = runCatching { store.export(stateWithLargeMedia) }
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains(".sager.bundle"))
     }
 
     @Test
@@ -112,7 +152,7 @@ class JsonLibraryStoreTest {
         val store = JsonLibraryStore(file) { fixture }
         val original = store.load().state
         val dataUrl = "data:image/png;base64,AAECAwQ="
-        val withMedia = LibraryDocument.addMedia(original, original.string("current"), "封面", "image", "cover.png", dataUrl).first
+        val (withMedia, assetId) = LibraryDocument.addMedia(original, original.string("current"), "封面", "image", "cover.png", dataUrl)
         val packed = LibraryBundle.export(withMedia)
         val prepared = LibraryBundle.prepareImport(
             ByteArrayInputStream(packed), directory.resolve("bundle-imports")
@@ -123,7 +163,11 @@ class JsonLibraryStoreTest {
             assertFalse(prepared.state.toString().contains("data:image/png;base64"))
             val restored = store.restorePrepared(prepared.state, prepared.assetFiles)
 
-            assertEquals(dataUrl, firstAsset(restored).string("dataUrl"))
+            assertEquals("sidecar", firstAsset(restored).string("storage"))
+            assertNull(firstAsset(restored)["dataUrl"])
+            val opened = store.openMediaFile(restored, restored.string("current"), assetId, directory.resolve("cache"))
+            assertNotNull(opened)
+            assertEquals(listOf(0, 1, 2, 3, 4), opened!!.file.readBytes().map { it.toInt() })
             assertFalse(file.readText().contains("data:image/png;base64"))
             val diskState = LibraryDocument.parseBackup(file.readText(), allowSidecarAssets = true)
             assertTrue(File(directory, "${file.name}.assets/${firstAsset(diskState).string("sha256")}").isFile)
@@ -188,7 +232,8 @@ class JsonLibraryStoreTest {
         val loaded = store.load()
 
         assertNull(loaded.migrationWarning)
-        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(loaded.state).string("dataUrl"))
+        assertEquals("sidecar", firstAsset(loaded.state).string("storage"))
+        assertNull(firstAsset(loaded.state)["dataUrl"])
         assertEquals("sidecar", firstAsset(LibraryDocument.parseBackup(file.readText(), true)).string("storage"))
         assertEquals(legacy, File(directory, "${file.name}.bak1").readText())
     }
@@ -211,6 +256,26 @@ class JsonLibraryStoreTest {
 
         assertEquals("${file.name}.bak1", recovered.recoveredFrom)
         assertTrue(firstBoard(recovered.state).objectAt("assets").isEmpty())
+    }
+
+    @Test
+    fun openingMediaVerifiesItsContentAfterFastMetadataOnlyLibraryLoad() {
+        val directory = Files.createTempDirectory("sagernote-lazy-sidecar-verification-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val (withMedia, assetId) = LibraryDocument.addMedia(
+            initial, initial.string("current"), "图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
+        )
+        store.save(withMedia)
+        val persisted = LibraryDocument.parseBackup(file.readText(), allowSidecarAssets = true)
+        val sidecar = File(directory, "${file.name}.assets/${firstAsset(persisted).string("sha256")}")
+        sidecar.writeBytes(byteArrayOf(5, 4, 3, 2, 1)) // Same length: a startup size check alone cannot detect this.
+
+        val reopened = store.load().state
+        assertEquals("sidecar", firstAsset(reopened).string("storage"))
+        runCatching { store.openMediaFile(reopened, reopened.string("current"), assetId, directory.resolve("cache")) }
+            .onSuccess { error("Opening a damaged sidecar must verify and reject its content hash.") }
     }
 
     @Test

@@ -8,12 +8,14 @@ import com.sagernote.android.data.AgentConnectionSettings
 import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
 import com.sagernote.android.data.LibraryBundle
+import com.sagernote.android.data.LocalMediaAssetFile
 import com.sagernote.android.data.ImportedMedia
 import com.sagernote.android.data.MediaPreviewCache
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -34,7 +36,9 @@ data class SagerUiState(
     val agentPreview: String? = null,
     val agentResponse: String? = null,
     val agentBusy: Boolean = false,
-    val agentConnection: AgentConnectionSettings = AgentConnectionSettings()
+    val agentConnection: AgentConnectionSettings = AgentConnectionSettings(),
+    val mediaAssetFile: LocalMediaAssetFile? = null,
+    val mediaAssetError: String? = null
 )
 
 class SagerViewModel(application: Application) : AndroidViewModel(application) {
@@ -44,6 +48,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     private val agentConnectionStore = AgentConnectionStore(application)
     private val mutex = Mutex()
     private var agentJob: Job? = null
+    private val mediaRequestId = AtomicLong()
     private val mutableState = MutableStateFlow(SagerUiState(agentConnection = agentConnectionStore.settings()))
     val state: StateFlow<SagerUiState> = mutableState.asStateFlow()
 
@@ -189,9 +194,44 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     }.onFailure { showError(it) }.getOrNull()
 
     fun exportBundle(output: OutputStream): Boolean = runCatching {
-        LibraryBundle.write(mutableState.value.library ?: error("资料库尚未加载。"), output)
+        store.writeBundle(mutableState.value.library ?: error("资料库尚未加载。"), output)
         true
     }.onFailure { showError(it) }.getOrDefault(false)
+
+    fun openMediaPreview(boardId: String, assetId: String) {
+        val requestId = mediaRequestId.incrementAndGet()
+        val previous = mutableState.value.mediaAssetFile
+        if (previous?.temporary == true) previous.file.delete()
+        mutableState.value = mutableState.value.copy(mediaAssetFile = null, mediaAssetError = null)
+        viewModelScope.launch(Dispatchers.IO) {
+            val current = mutableState.value.library
+            if (current == null) {
+                if (requestId == mediaRequestId.get()) {
+                    mutableState.value = mutableState.value.copy(mediaAssetError = "资料库尚未加载。")
+                }
+                return@launch
+            }
+            val result = runCatching { store.openMediaFile(current, boardId, assetId, getApplication<Application>().cacheDir) }
+            val opened = result.getOrNull()
+            if (requestId != mediaRequestId.get()) {
+                if (opened?.temporary == true) opened.file.delete()
+                return@launch
+            }
+            mutableState.value = mutableState.value.copy(
+                mediaAssetFile = opened,
+                mediaAssetError = if (result.isFailure) "附件无法读取，原件可能已损坏。可以从备份恢复。"
+                    else if (opened == null) "找不到这个附件原件。" else null,
+                message = if (result.isFailure) "附件无法读取，原件可能已损坏。可以从备份恢复。" else mutableState.value.message
+            )
+        }
+    }
+
+    fun clearMediaPreview() {
+        mediaRequestId.incrementAndGet()
+        val current = mutableState.value.mediaAssetFile
+        if (current?.temporary == true) current.file.delete()
+        mutableState.value = mutableState.value.copy(mediaAssetFile = null, mediaAssetError = null)
+    }
 
     fun prepareBundleImport(input: InputStream): LibraryBundle.PreparedImport =
         LibraryBundle.prepareImport(input, File(getApplication<Application>().cacheDir, LibraryBundle.STAGING_ROOT))
@@ -215,10 +255,11 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             mutex.withLock {
                 runCatching { store.save(imported) }
-                    .onSuccess {
-                        val id = imported["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    .onSuccess { stored ->
+                        clearMediaPreview()
+                        val id = stored["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                         mutableState.value = mutableState.value.copy(
-                            library = imported,
+                            library = stored,
                             boardId = id,
                             loading = false,
                             recoveredFrom = null,
@@ -238,6 +279,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 mutex.withLock {
                     val restored = store.restorePrepared(prepared.state, prepared.assetFiles)
+                    clearMediaPreview()
                     val id = restored["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                     mutableState.value = mutableState.value.copy(
                         library = restored,
@@ -247,7 +289,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                         agentPreview = null,
                         agentResponse = null,
                         agentBusy = false,
-                        message = "已恢复备份。"
+                        message = "已恢复备份。",
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -278,8 +320,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 runCatching {
                     val (next, updateUi) = change(current)
-                    store.save(next)
-                    next to updateUi
+                    store.save(next) to updateUi
                 }.onSuccess { (next, updateUi) ->
                     val before = mutableState.value
                     mutableState.value = before.copy(library = next, recoveredFrom = null)
@@ -291,6 +332,11 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun showError(error: Throwable) {
         mutableState.value = mutableState.value.copy(message = error.message ?: "操作未完成，请重试。")
+    }
+
+    override fun onCleared() {
+        clearMediaPreview()
+        super.onCleared()
     }
 }
 

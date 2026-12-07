@@ -1,5 +1,12 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-08 · Android 媒体按需读取（CI 待验证）
+
+- 本轮已在本地工作树实现 Android sidecar 按需读取：索引态保留 sidecar 元数据，打开媒体卡片后在后台校验摘要并交给图片/音视频预览；图片按显示尺寸采样，普通启动/保存不再对全库 sidecar 逐字节哈希扫描。
+- `.sager.bundle` sidecar 导出改为逐文件流式 ZIP，并在导出时检查摘要；inline JSON 备份媒体合计限制 8 MiB，超出提示改用 bundle。新增了对应 JVM 用例，但此环境无 JDK/Android SDK，必须等本次 Android Actions 完整通过后才记验收。
+- 下一步先看这个代码提交对应的 Android JVM、APK、Android 35 Compose E2E 和 prerelease，再更新矩阵审计 SHA 与最终 run 链接。repo-quality 仍需确认敏感扫描和共享契约。ANDROID-07 继续 partial；后续首项是 sidecar GC 对当前快照和三代恢复点引用安全，其次低空间/强杀/真机 SAF。其它四平台尚未实现该 sidecar bundle 文件合同，不得标完成。
+- 具体变更、限额和可重跑命令见 [Android 执行计划](mobile-migration/android-implementation.md)、[任务清单](mobile-migration/tasks.json)、[移动端进度](mobile-migration/progress.md) 与 [Android README](../apps/android/README.md)。
+
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
 ## 2026-12-08 · Android bundle 文件式暂存（CI 通过，功能仍 partial）
