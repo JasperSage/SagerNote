@@ -28,8 +28,8 @@ data class LoadedLibrary(
  */
 class JsonLibraryStore(
     private val file: File,
-    private val seedJson: () -> String,
-    private val assetsDirectory: File = File(file.parentFile, "${file.name}.assets")
+    private val assetsDirectory: File = File(file.parentFile, "${file.name}.assets"),
+    private val seedJson: () -> String
 ) {
     private data class StoredRead(val state: JsonObject, val hasInlineAssets: Boolean)
     private data class StagedAsset(val path: File, val byteSize: Long, val sha256: String, val mimeType: String)

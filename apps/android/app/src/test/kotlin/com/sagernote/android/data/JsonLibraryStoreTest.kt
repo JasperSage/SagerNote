@@ -166,7 +166,7 @@ class JsonLibraryStoreTest {
         val file = directory.resolve("library.sager.json")
         val blockedAssetsPath = directory.resolve("assets-is-a-file")
         blockedAssetsPath.writeText("not a directory")
-        val store = JsonLibraryStore(file, { fixture }, blockedAssetsPath)
+        val store = JsonLibraryStore(file, blockedAssetsPath) { fixture }
         val state = store.load().state
         val before = file.readBytes().toList()
         val (withMedia, _) = LibraryDocument.addMedia(
@@ -190,7 +190,7 @@ class JsonLibraryStoreTest {
         file.writeText(legacy, Charsets.UTF_8)
         val blockedAssetsPath = directory.resolve("assets-is-a-file")
         blockedAssetsPath.writeText("not a directory")
-        val store = JsonLibraryStore(file, { fixture }, blockedAssetsPath)
+        val store = JsonLibraryStore(file, blockedAssetsPath) { fixture }
 
         val loaded = store.load()
 
