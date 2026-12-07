@@ -16,11 +16,12 @@
 - 「文件菜单」负责重命名、移动、导出和回收。「选择」和有历史时的「Agent 请求」放在画板上，设置从资料库进入。概览的四种视图分别用于读结论、查卡片、按主题浏览与核对依赖。Agent 可以建议视图，用户决定是否点开。 [概览和菜单](product/design.md)
 - 版本化的 Canvas、Element、Insight 契约在 `packages/contracts`。类型版本、卡片内容版本和关系版本独立。自定义卡片与 AI 分析都支持导入、预览和采用。旧数据可继续读取。
 - [本机 MCP](../prototype/bridge/README.md) 可授权一份资料、一个文件夹或全库，提供跨资料查找、版本化上下文、原件分页与目录整理。 [Agent Skill](../.agents/skills/sagernote/SKILL.md)
-- Android 已加入 Gradle 9.6.0 Wrapper、Kotlin/Compose 工程、Library JSON 解析/迁移、未知字段保留、本机原子快照和三代恢复点。Compose 主路径包括文件夹/画板、流程卡片、单步阅读、Markdown 编辑/预览、长按选区、系统分享 Agent 上下文、修改 JSON 预览写回、全库备份恢复。Android 单测及 Compose 模拟器测试已写，需看 GitHub Actions 的真实构建结果后才能标通过。
+- Android 已加入 Gradle 9.6.0 Wrapper、Kotlin/Compose 工程、Library JSON 解析/迁移、未知字段保留、本机原子快照和三代恢复点。Compose 主路径包括文件夹/画板、流程卡片、单步阅读、Markdown 编辑/预览、长按选区、系统分享 Agent 上下文、修改 JSON 预览写回、全库备份恢复。
+- Android CI 截至 2026-12-07 已通过：[`run 10`](https://github.com/JasperSage/SagerNote/actions/runs/47760718974) 在 Android 37.2 编译、JVM 数据/存储单测和 Android 35 模拟器上通过；3 条 Compose E2E 覆盖卡片阅读、Agent 选区与修改写回。成功的 `main` 推送已生成 [`android-preview-v0.1.10.1`](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.10.1)，包含 APK 和 SHA-256 文件。
 - Android 自动发布在 `.github/workflows/android.yml`：每次 `main` 推送经 Android 37.2 编译、JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease。当前 compile SDK 为 37.2、target SDK 为 36；Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
 - 当前执行环境没有 JDK、Gradle、Android SDK 或模拟器，不能声明本机编译、模拟器或真机已验收。使用 `apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug`、`connectedDebugAndroidTest` 和 `python packages/contracts/verify.py` 在合适环境验证。Windows 共享契约脚本要先把 Node 24 加入 PATH，避免系统 Node 缺少 Web Crypto。
-- 尚未接入原生 MCP server/API key；Agent 用系统分享进 Agent，用 selection-edit JSON 回传并由 rev 校验后写回。本轮只实现常见卡片和元数据展示，不等同完整媒体播放、自定义 Renderer、思维导图/PDF。真机权限、SAF 文件、TalkBack、大字和跨设备恢复待后续任务。
-- 原生顺序为 Android → iOS → macOS。托管 ChatGPT MCP、内置模型接入、媒体原件授权、思维导图/PDF 与跨端增量同步均按 Android 执行计划推进，不能在交接中误报已实现。
+- 尚未接入原生 MCP server/API key；Agent 用系统分享进 Agent，用 selection-edit JSON 回传并由 rev 校验后写回。Agent 入口在资料库/无选区画板使用填充色按钮，有选区时显示「交给 Agent」；修改预览用独立确认对话框。本轮只实现常见卡片和元数据展示，不等同完整媒体播放、自定义 Renderer、思维导图/PDF。真机权限、SAF 文件、TalkBack、大字和跨设备恢复待后续任务。
+- 当前 Android 只完成了可构建、数据安全基线和三条关键 E2E。继续时先按 [Android 执行计划](mobile-migration/android-implementation.md) 逐条审计 `ANDROID-05` 剩余编辑/媒体验收，再从依赖清单进入 `ANDROID-07`。原生 MCP/API Key、媒体 Renderer、PDF/思维导图与同步要单独做切片及测试。原生顺序仍为 Android → iOS → macOS，不得把计划项写成已实现。
 
 ```sh
 python apps/web/pack.py --check

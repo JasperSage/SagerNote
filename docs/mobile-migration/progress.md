@@ -58,3 +58,10 @@
 - 第九轮将 Agent 修改预览改为关闭键盘后的原生确认对话框，固定显示修改摘要、「返回修改」和「应用到画板」；阅读测试改为验证重复正文节点数量，Agent E2E 等待修改摘要后再确认。run `47759758791` 的 JVM、APK 与模拟器均成功；首页阅读和长按选择通过。Agent 修改也完成预览、确认、标题写回并重新打开详情，仅最后一条正文断言因为画板和详情各展示一次而匹配到 2 个节点。第十轮改为明确验证两个正文展示位置，并确认详情页仍打开。
 - README 中英文版已同步改为介绍 Android-first 主线，说明 Web 零构建试用、Agent 接入、当前本地数据边界、项目目录和 Windows/macOS/Linux 开发入口；不宣传尚未实现的 MCP/API Key 原生接入。
 - 本机没有 JDK、Gradle 或 Android SDK，因此原生编译及设备测试以 Actions 结果为准。Windows 本机已用 Node 24.22.3 运行 Web 打包一致性、JavaScript 契约、Python JSON Schema 与 32 项任务依赖检查，均通过；系统 Node 16 不支持仓库所需的 Web Crypto，不能用它跑共享契约。
+
+## 2026-12-07 · Android CI 第十轮通过
+
+- `main` 提交 `bb9b02e3e8a020265880592d09578667b3657a84` 对应 [GitHub Actions run 10](https://github.com/JasperSage/SagerNote/actions/runs/47760718974)，结论为 success。Android 37.2 编译、JVM 数据/存储单测、Debug APK 和 Android 35 模拟器 Compose E2E 全部通过；3 条 UI 路径覆盖资料库阅读、长按选择并交给 Agent、Agent 修改预览/确认/写回后重新打开卡片。
+- `main` 推送自动生成 [android-preview-v0.1.10.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.10.1)，含 `app-debug.apk` 与 `app-debug.apk.sha256`。该包是 Debug 签名预览版；真机、商店签名和系统媒体权限仍未验收。
+- Agent 确认步骤已移至固定的原生预览对话框，预览成功后自动收起键盘；资料库与无选区的画板显示填充色 Agent 入口，有选区时由「交给 Agent」作为唯一上下文操作。
+- 当前 Android 不是功能完备版：系统分享+JSON 往返已打通；原生 MCP/API Key、自定义 Schema Renderer、媒体原件/播放、PDF/思维导图和同步尚未实现。继续先读 Android 计划和任务依赖；建议下一步审计 `ANDROID-05` 与 `ANDROID-07` 的剩余验收，再按 `ANDROID-07` 媒体/自定义元素任务开始。

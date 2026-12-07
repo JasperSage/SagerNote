@@ -33,13 +33,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -246,7 +246,7 @@ private fun LibraryHome(
                     if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
                 },
                 actions = {
-                    OutlinedButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
+                    FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
                     Box {
                         TextButton(onClick = { menu = true }) { Text("•••") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -362,7 +362,9 @@ private fun BoardScreen(
                     }
                 },
                 navigationIcon = { TextButton(onClick = onBack) { Text("‹") } },
-                actions = { OutlinedButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent${if (selected.isEmpty()) "" else " · ${selected.size}"}") } },
+                actions = {
+                    if (selected.isEmpty()) FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent") }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
