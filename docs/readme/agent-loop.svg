@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 650" role="img" aria-labelledby="title desc">
+  <title id="title">SagerNote agent editing loop</title>
+  <desc id="desc">Select connected cards, ask an agent to change them, review the proposed edits, then apply or undo.</desc>
+  <defs>
+    <linearGradient id="prism" x1="0" x2="1">
+      <stop offset="0" stop-color="#2F62B5" />
+      <stop offset=".52" stop-color="#16838D" />
+      <stop offset="1" stop-color="#6D64C8" />
+    </linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M1 1 10 6 1 11" fill="none" stroke="#7187A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; fill: #172438; }
+      .muted { fill: #52647B; }
+      .label { font-size: 18px; font-weight: 650; letter-spacing: .02em; }
+      .title { font-size: 27px; font-weight: 700; }
+      .body { font-size: 19px; }
+      .small { font-size: 16px; }
+      .card { fill: #fff; stroke: #DCE4EF; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1500" height="650" rx="28" fill="#F5F7FB" />
+  <path d="M42 30h1416" stroke="url(#prism)" stroke-width="4" stroke-linecap="round" />
+
+  <text x="64" y="88" class="label" fill="#2855A0">01 · 选中上下文</text>
+  <text x="64" y="128" class="title">圈出相关卡片</text>
+  <rect x="64" y="156" width="480" height="388" rx="22" fill="#EDF3FC" stroke="#C9D8EF" stroke-width="2" />
+  <path d="M116 259v116m0 0 32 0m-32 0v112m0 0 32 0" fill="none" stroke="#7187A1" stroke-width="3" />
+  <path d="M138 180c22-20 334-18 354 8 18 25 18 214 0 238-20 24-329 24-352 0-22-24-22-222-2-246Z" fill="none" stroke="#2F62B5" stroke-width="3" stroke-dasharray="9 8" />
+  <rect x="148" y="188" width="350" height="104" rx="14" class="card" stroke="#2F62B5" />
+  <circle cx="172" cy="214" r="7" fill="#006977" />
+  <text x="190" y="220" class="small muted">录音 · 访谈录音</text>
+  <text x="172" y="252" class="body" font-weight="700">“我没找到提交后的记录。”</text>
+  <text x="172" y="278" class="small muted">00:42 · 原始资料</text>
+  <rect x="148" y="314" width="350" height="104" rx="14" class="card" stroke="#2F62B5" />
+  <circle cx="172" cy="340" r="7" fill="#855000" />
+  <text x="190" y="346" class="small muted">图片 · 提交结果页</text>
+  <text x="172" y="378" class="body" font-weight="700">页面显示「已提交」</text>
+  <text x="172" y="404" class="small muted">截图 · 可回到原卡</text>
+  <rect x="148" y="440" width="350" height="92" rx="14" class="card" />
+  <circle cx="172" cy="466" r="7" fill="#2855A0" />
+  <text x="190" y="472" class="small muted">笔记 · 现场速记</text>
+  <text x="172" y="506" class="body">完成任务后又去找记录。</text>
+  <text x="88" y="580" class="small muted">选择范围清楚，来源保留在上下文里</text>
+
+  <path d="M568 350h74" fill="none" stroke="#7187A1" stroke-width="3" marker-end="url(#arrow)" />
+
+  <text x="670" y="88" class="label" fill="#006977">02 · 交给 Agent</text>
+  <text x="670" y="128" class="title">直接说要改什么</text>
+  <path d="M670 176h354v282q0 18-18 18H688q-18 0-18-18Z" fill="#fff" stroke="#C9D8EF" stroke-width="2" />
+  <path d="M670 194q0-18 18-18h318q18 0 18 18v52H670Z" fill="#E8F0FD" />
+  <text x="696" y="218" class="label" fill="#2855A0">SagerNote · Agent 请求</text>
+  <text x="696" y="284" class="small muted">使用 2 张已选卡片</text>
+  <rect x="694" y="306" width="306" height="92" rx="12" fill="#F5F7FB" stroke="#DCE4EF" />
+  <text x="714" y="341" class="body">把问题和证据分开整理，</text>
+  <text x="714" y="371" class="body">保留原始来源，不要新增事实。</text>
+  <rect x="694" y="416" width="132" height="28" rx="14" fill="#DDF3F3" />
+  <text x="710" y="436" class="small" fill="#006977">MCP / JSON</text>
+  <text x="670" y="520" class="body" font-weight="650">Agent 按结构读取、提出修改</text>
+  <text x="670" y="552" class="small muted">只把选中卡片和关联交给 Agent</text>
+
+  <path d="M1050 350h72" fill="none" stroke="#7187A1" stroke-width="3" marker-end="url(#arrow)" />
+
+  <text x="1148" y="88" class="label" fill="#176843">03 · 核对后应用</text>
+  <text x="1148" y="128" class="title">看过再写回原卡</text>
+  <rect x="1148" y="168" width="292" height="220" rx="18" fill="#fff" stroke="#C8DDCE" stroke-width="2" />
+  <text x="1172" y="207" class="small muted">修改预览 · 现场速记</text>
+  <text x="1172" y="250" class="small muted">问题</text>
+  <text x="1172" y="278" class="body">找不到提交记录</text>
+  <path d="M1172 296h242" stroke="#DCE4EF" />
+  <text x="1172" y="328" class="small" fill="#176843">+ 补充证据来源：提交结果页</text>
+  <text x="1172" y="356" class="small" fill="#176843">+ 加入访谈录音时间点 00:42</text>
+  <rect x="1148" y="414" width="150" height="54" rx="14" fill="#2855A0" />
+  <text x="1183" y="448" font-size="18" font-weight="700" fill="#fff">应用修改</text>
+  <rect x="1310" y="414" width="130" height="54" rx="14" fill="#fff" stroke="#C9D8EF" stroke-width="2" />
+  <text x="1347" y="448" font-size="18" font-weight="650" fill="#2855A0">撤销</text>
+  <text x="1148" y="520" class="body" font-weight="650">本地保存 · 有据可查</text>
+  <text x="1148" y="552" class="small muted">校验修改范围与版本，再决定是否采用</text>
+</svg>

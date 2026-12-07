@@ -25,7 +25,7 @@ cd SagerNote
 | 修改 Agent 读写或分析 | [Agent 协议](product/agent-protocol.md) · [Agent Skill](../.agents/skills/sagernote/SKILL.md) | [选区规则](../packages/canvas/selection.js) · [分析规则](../packages/canvas/insight.js) · [MCP 验收](../prototype/bridge/README.md#验收) |
 | 开始 iOS、Android 或 macOS 开发 | [跨平台架构](architecture.md) · [迁移工作流](mobile-migration/README.md) | [任务清单](mobile-migration/tasks.json) · [iOS](../apps/ios/README.md) · [Android](../apps/android/README.md) · [macOS](../apps/macos/README.md) |
 | 开发 Android 原生主线 | [Android 执行计划](mobile-migration/android-implementation.md) · [接手摘要](HANDOFF.md) | [Compose 工程](../apps/android/README.md) · [Android CI](../.github/workflows/android.yml) · [进度](mobile-migration/progress.md) |
-| 更新 GitHub 项目首页 | [简体中文](../README.md) · [English](readme/en.md) | 两版一起更新功能描述、操作名称和入口。封面使用当前原型实拍，存于 [readme/cover.jpg](readme/cover.jpg)。 |
+| 更新 GitHub 项目首页 | [简体中文](../README.md) · [English](readme/en.md) | 两版一起更新功能事实、界面实拍和入口；图片与流程图放在 `docs/readme/`。界面设计先读 [AI 设计师工作规范](product/AI_DESIGNER_BRIEF.md)。 |
 
 ## 产物保存位置
 
@@ -34,6 +34,7 @@ cd SagerNote
 | [docs/HANDOFF.md](HANDOFF.md) | 当前可用能力、兼容重点、验收命令和接手顺序。 |
 | [docs/mobile-migration/](mobile-migration/README.md) | 当前开发计划、步骤、任务依赖、状态和重试记录。 |
 | [docs/product/](product/design.md) | 当前交互、主题、数据、Agent 协议及功能评审。 |
+| [AI 设计师工作规范](product/AI_DESIGNER_BRIEF.md) | 新 UI 任务的角色、产品事实、逐步工作流、自检与失败重试规则。 |
 | [docs/product/figures/](product/figures/) | 产品过程中的实拍、交互图和导出样例。证据在对应设计或进度记录中引用。 |
 | [docs/archive/](archive/README.md) | 概念稿、旧评审、调研、早期原型和 PDF 的归档入口。 |
 | [packages/contracts/](../packages/contracts/README.md) · [examples/](../examples/) | 跨端 Schema、行为基线和虚构测试数据。 |
