@@ -1,12 +1,11 @@
 # SagerNote 开发接手摘要
 
-## 2026-12-08 · Android 媒体按需读取（CI 待验证）
+## 2026-12-08 · Android 媒体按需读取（CI 已通过；功能仍 partial）
 
-- 本轮已在本地工作树实现 Android sidecar 按需读取：索引态保留 sidecar 元数据，打开媒体卡片后在后台校验摘要并交给图片/音视频预览；图片按显示尺寸采样，普通启动/保存不再对全库 sidecar 逐字节哈希扫描。
-- `.sager.bundle` sidecar 导出改为逐文件流式 ZIP，并在导出时检查摘要；inline JSON 备份媒体合计限制 8 MiB，超出提示改用 bundle。新增了对应 JVM 用例，但此环境无 JDK/Android SDK，必须等本次 Android Actions 完整通过后才记验收。
-- 首次 Android [run #49](https://github.com/JasperSage/SagerNote/actions/runs/47927221539) 中源码/APK编译通过，但 59 项 JVM 测试有 2 项失败：旧的测试 seed 已包含一个迁移后的 sidecar，而测试调用的兼容 `LibraryBundle.export` 只接受 inline。当前将这两条测试改为无附件 seed，确保测试输入与目标合同一致；下一个代码提交必须重跑全部 JVM、APK、Compose E2E 和 Release。
-- repository-quality [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47927221564) 的敏感扫描通过，矩阵步骤因一次 Git Data API blob 编码错误失败；矩阵已重传为有效 UTF-8，并由 [run #34](https://github.com/JasperSage/SagerNote/actions/runs/47927441682) 完成敏感扫描、覆盖矩阵、Web pack、Node/Python 契约检查。
-- 下一步先看这个代码提交对应的 Android JVM、APK、Android 35 Compose E2E 和 prerelease，再更新矩阵审计 SHA 与最终 run 链接。repo-quality 仍需确认敏感扫描和共享契约。ANDROID-07 继续 partial；后续首项是 sidecar GC 对当前快照和三代恢复点引用安全，其次低空间/强杀/真机 SAF。其它四平台尚未实现该 sidecar bundle 文件合同，不得标完成。
+- 代码提交 [`a434afc`](https://github.com/JasperSage/SagerNote/commit/a434afc02a897876470ec6725a48d0f338f7769d) 实现 Android sidecar 按需打开：资料库状态仅保留引用，卡片打开时在后台校验摘要并读取原件；图片按显示尺寸采样，普通启动/保存不再对全库逐字节哈希扫描。`.sager.bundle` sidecar 导出逐文件流式写入并检查摘要；inline JSON 备份媒体总量限制 8 MiB，超过提示改用 bundle。
+- Android [run #50](https://github.com/JasperSage/SagerNote/actions/runs/47927947990) 的 JVM 单测、APK 构建、Android 35 Compose E2E、artifact 上传和 main 预览 Release 全部通过。发布 [android-preview-v0.1.50.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.50.1)，APK SHA-256 `de60c034dfa0df82914fee1baba88690b9647e23927af05dc6bbc52a8679cf67`。repository-quality [run #35](https://github.com/JasperSage/SagerNote/actions/runs/47927947505) 的敏感扫描、五端矩阵、Web pack 和 Node/Python 共享契约通过。
+- run #49 的 2 个失败项是测试 fixture 把迁移后的 sidecar 送入只接受 inline 的 `LibraryBundle.export`；在 [`a434afc`](https://github.com/JasperSage/SagerNote/commit/a434afc02a897876470ec6725a48d0f338f7769d) 改用无附件 seed 后 run #50 全绿。矩阵审计 SHA 更新为该代码提交。本机无 JDK/Android SDK；原生证据来自 GitHub Actions。
+- ANDROID-07 仍为 partial：sidecar GC 与三代恢复点引用保护、低空间/强杀、真机 SAF provider/播放、删除 E2E、自定义元素编辑和真机验证未完成。其它四平台尚未实现该 sidecar bundle 文件合同，不标完成。接续先做 GC/恢复点保护，再覆盖低空间、中断与缺失附件，随后按共享合同迁移 Web、iOS、macOS、Windows。
 - 具体变更、限额和可重跑命令见 [Android 执行计划](mobile-migration/android-implementation.md)、[任务清单](mobile-migration/tasks.json)、[移动端进度](mobile-migration/progress.md) 与 [Android README](../apps/android/README.md)。
 
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
