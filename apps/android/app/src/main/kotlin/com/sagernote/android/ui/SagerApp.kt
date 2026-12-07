@@ -80,6 +80,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sagernote.android.domain.CustomCardPresentation
+import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -219,6 +221,7 @@ fun SagerApp(model: SagerViewModel) {
             val boardId = state.boardId
             CardDialog(
                 card = card,
+                board = boardId?.let { state.library?.objectAtPath("boards", it) } ?: JsonObject(emptyMap()),
                 onClose = { openedCard = null },
                 onSave = { title, body -> boardId?.let { model.editCard(it, card.string("id"), card.number("rev"), title, body) } }
             )
@@ -410,6 +413,7 @@ private fun BoardScreen(
                         val outgoing = links.filter { it.string("from") == id }.mapNotNull { it["to"].asTextOrNull() }
                         FlowCard(
                             card = card,
+                            customView = CustomCardPresentation.describe(board, card),
                             index = index,
                             selected = id in selected,
                             incomingNames = incoming.mapNotNull { cardMap[it]?.stringOrNull("title") },
@@ -434,6 +438,7 @@ private fun BoardScreen(
 @Composable
 private fun FlowCard(
     card: JsonObject,
+    customView: CustomCardView?,
     index: Int,
     selected: Boolean,
     incomingNames: List<String>,
@@ -471,7 +476,7 @@ private fun FlowCard(
         ) {
             Column(Modifier.padding(start = 16.dp, top = 13.dp, end = 12.dp, bottom = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(kindName(card.string("kind")), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Text(customView?.typeLabel ?: kindName(card.string("kind")), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     if (incomingNames.isNotEmpty() || outgoingNames.isNotEmpty()) {
                         Text("  ·  ${if (incomingNames.isNotEmpty()) "来自 ${incomingNames.take(2).joinToString("、")}" else "起点"}${if (outgoingNames.isNotEmpty()) "  →  ${outgoingNames.take(2).joinToString("、")}" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -486,6 +491,10 @@ private fun FlowCard(
                     }
                 }
                 Text(card.string("title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                customView?.preview?.forEach { field ->
+                    Spacer(Modifier.height(4.dp))
+                    Text("${field.label}  ${field.value}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 card.stringOrNull("body")?.takeIf { it.isNotBlank() }?.let {
                     Spacer(Modifier.height(5.dp))
                     Text(markdownExcerpt(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -501,7 +510,8 @@ private fun FlowCard(
 }
 
 @Composable
-private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, String) -> Unit) {
+private fun CardDialog(card: JsonObject, board: JsonObject, onClose: () -> Unit, onSave: (String, String) -> Unit) {
+    val customView = CustomCardPresentation.describe(board, card)
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
     var preview by rememberSaveable(card.string("id")) { mutableStateOf(true) }
     var title by rememberSaveable(card.string("id")) { mutableStateOf(card.string("title")) }
@@ -513,7 +523,7 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
         title = {
             Column {
                 Text(if (editing) "编辑卡片" else card.string("title"), fontWeight = FontWeight.SemiBold)
-                Text(kindName(card.string("kind")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(customView?.typeLabel ?: kindName(card.string("kind")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         text = {
@@ -524,6 +534,7 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
                 } else {
+                    customView?.let { CustomCardFields(it) }
                     MarkdownPreview(body.text)
                     val extra = listOf("filename", "anchor", "duration", "url", "sampleStatus", "type").mapNotNull { key -> card.stringOrNull(key)?.let { key to it } }
                     if (extra.isNotEmpty()) {
@@ -539,6 +550,23 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
         },
         dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
     )
+}
+
+@Composable
+private fun CustomCardFields(view: CustomCardView) {
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        view.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary) }
+        view.fields.forEach { field ->
+            Column {
+                Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(field.value, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (view.fields.isEmpty()) Text("暂无自定义字段。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable

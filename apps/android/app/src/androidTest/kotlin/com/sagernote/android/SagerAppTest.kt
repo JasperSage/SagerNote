@@ -20,6 +20,12 @@ import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sagernote.android.data.AgentConnectionStore
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +50,7 @@ class SagerAppTest {
                 "library.sager.json.bak2",
                 "library.sager.json.bak3"
             ).forEach { File(filesDir, it).delete() }
+            seedCustomCard(filesDir)
         }
     }).around(compose)
 
@@ -56,6 +63,20 @@ class SagerAppTest {
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").assertIsDisplayed()
         compose.onAllNodesWithText("我得回列表看有没有交上去。").assertCountEquals(2)
+    }
+
+    @Test
+    fun customCardUsesConfiguredPreviewAndRendersEveryDeclaredValue() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("提交结果决策")
+        compose.onNodeWithText("状态  待确认").assertIsDisplayed()
+        compose.onNodeWithText("判断依据  先展示提交状态").assertIsDisplayed()
+        compose.onNodeWithText("提交结果决策").performClick()
+        compose.onNodeWithText("负责人").assertIsDisplayed()
+        compose.onNodeWithText("研究团队").assertIsDisplayed()
+        compose.onNodeWithText("迁移附注").assertIsDisplayed()
+        compose.onNodeWithText("旧版导入字段").assertIsDisplayed()
     }
 
     @Test
@@ -146,5 +167,30 @@ class SagerAppTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun seedCustomCard(filesDir: File) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val envelope = context.assets.open("sagernote-library.v1.json").bufferedReader().use {
+            Json.parseToJsonElement(it.readText()).jsonObject
+        }
+        val state = envelope.getValue("state").jsonObject
+        val boards = state.getValue("boards").jsonObject
+        val board = boards.getValue("A").jsonObject
+        val type = Json.parseToJsonElement(
+            """{"id":"local.decision","version":1,"label":"决策卡","fields":[{"key":"status","label":"状态","type":"choice","options":["待确认","已决定"]},{"key":"criteria","label":"判断依据","type":"list"},{"key":"owner","label":"负责人","type":"text"}],"presentation":{"preview":["status","criteria"]}}"""
+        )
+        val card = Json.parseToJsonElement(
+            """{"id":"custom-decision","rev":1,"kind":"custom","type":"local.decision@1","title":"提交结果决策","values":{"status":"待确认","criteria":["先展示提交状态"],"owner":"研究团队","migration_note":"旧版导入字段"}}"""
+        )
+        val flow = board.getValue("flow").jsonObject
+        val customBoard = JsonObject(board + mapOf(
+            "cards" to JsonArray((board.getValue("cards") as JsonArray) + card),
+            "types" to JsonObject(board.getValue("types").jsonObject + ("local.decision@1" to type)),
+            "flow" to JsonObject(flow + ("order" to JsonArray((flow.getValue("order") as JsonArray) + JsonPrimitive("custom-decision"))))
+        ))
+        val updatedState = JsonObject(state + ("boards" to JsonObject(boards + ("A" to customBoard))))
+        val updatedEnvelope = JsonObject(envelope + ("state" to updatedState))
+        File(filesDir, "library.sager.json").writeText(Json.encodeToString(JsonObject.serializer(), updatedEnvelope))
     }
 }

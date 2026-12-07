@@ -8,13 +8,14 @@
 
 ## 最近主线和验收
 
-- 本轮代码已推送为 [`a33f201`](https://github.com/JasperSage/SagerNote/commit/a33f201c4dd4c44410ded492980b146b1cf3011c)：从 e92c4c1 提取 Windows/macOS 共用 Tauri host，加入 macOS target、app/dmg workflow、MCP 和恢复检查，并改进五端 Markdown 编辑体验。
+- 当前已推送基线是 [`9d9a575`](https://github.com/JasperSage/SagerNote/commit/9d9a57537d0dce8356b47ef9415350be3b56e3ca)：从 e92c4c1 提取 Windows/macOS 共用 Tauri host，加入 macOS target、app/dmg workflow、MCP 和恢复检查，并改进五端 Markdown 编辑体验；该提交也同步了第一轮 CI 证据。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
 - 仓库隐私和契约 [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47847194510) 通过。
-- iOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47847194405) 的 attempt 1 被取消且没有步骤日志；取消的单 job 已重试，attempt 2 当前排队。两次都没有源代码执行结果，因此不能算通过或源码失败。
-- macOS [run #1](https://github.com/JasperSage/SagerNote/actions/runs/47847194727) 的 attempt 1 同样被取消且没有步骤日志；单 job rerun 的 attempt 2 当前排队。macOS build、app/dmg、随包 MCP 与恢复仍未取得 runner 证据。
+- iOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47847194405) 的最近 attempt 3 在 `macos-15` 上排队约 15 分钟后取消，`runner_name` 为空且没有执行步骤；iOS 工程、单测仍未取得 runner 证据。
+- macOS [run #2](https://github.com/JasperSage/SagerNote/actions/runs/47852896906) 也在 `macos-15` 上排队约 15 分钟后取消，`runner_name` 为空且没有执行步骤。macOS build、app/dmg、随包 MCP 与恢复仍未取得 runner 证据。
+- 文档提交对应 Android [run #28](https://github.com/JasperSage/SagerNote/actions/runs/47852896727)、Windows [run #9](https://github.com/JasperSage/SagerNote/actions/runs/47852896809) 与隐私/契约 [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47852896670) 均通过。Windows run #9 包含完整安装包、浏览器/MCP、SQLite 恢复和随包 Agent 检查。
 - 共享 host 已在 Windows 本机通过 cargo check/test；Windows CI 也通过显式共享 crate 单测。Mac Tauri crate 在 Windows host 的检查不视为 macOS 构建。
 
 ## 本轮本地验证结果
@@ -27,15 +28,15 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #27 已在 GitHub 通过 JVM、APK 与 Android 35 模拟器闭环。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 1 被取消且无步骤日志，attempt 2 排队中，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #1 attempt 1 被取消且无步骤日志，attempt 2 排队中，仍未验收。 |
+| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #28 已在 GitHub 通过 JVM、APK 与 Android 35 模拟器闭环。当前新增自定义卡片测试等待下一次 Android CI。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 3 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #2 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
 
 ## 下一步
 
-1. 继续等待 iOS run #3 与 macOS run #1 的 attempt 2；如果失败，先读取实际日志再修代码；如果再次无日志取消，记录 runner 调度问题并保留 partial。
+1. 重跑 iOS 与 macOS 工作流；先确认 `macos-15` job 真正分配到 runner 并开始步骤。若仍在无步骤状态取消，保留 partial 并记录该 runner 的实际调度证据。
 2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI 结果、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真实设备与权限体验继续单独验收。
-3. 按 Android 计划推进媒体、自定义元素、PDF/思维导图、无障碍和发行安全；run #27 通过的是现有 MVP 闭环，不代表 Android 全功能完成。
+3. Android 正在实现 ANDROID-07 自定义卡片显示首片：按类型 schema 显示预览和详情，未知类型保留可读字段；当前工作区中的 JVM/Compose 测试待 CI 验证。继续完成 SAF、附件读取/播放和大文件边界，再推进 PDF/思维导图、无障碍和发行安全。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
