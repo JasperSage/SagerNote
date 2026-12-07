@@ -143,8 +143,22 @@ class JsonLibraryStore(
 
     /** Run only after a successful startup load, when no preview from an older process can be active. */
     private fun finishLoadLocked(loaded: LoadedLibrary): LoadedLibrary {
+        runCatching { cleanupAbandonedSidecarStagingLocked() }
         runCatching { collectUnreferencedSidecarsLocked() }
         return loaded
+    }
+
+    /** Removes only temporary files created by this store; it never recursively scans staging. */
+    private fun cleanupAbandonedSidecarStagingLocked() {
+        if (!Files.isDirectory(assetsDirectory.toPath(), NOFOLLOW_LINKS)) return
+        if (!Files.isDirectory(stagingDirectory.toPath(), NOFOLLOW_LINKS)) return
+        var removed = false
+        for (candidate in stagingDirectory.listFiles().orEmpty()) {
+            if (!isRegularFile(candidate) || !candidate.name.endsWith(".tmp")) continue
+            if (!candidate.name.startsWith("asset-stage-") && !candidate.name.startsWith("bundle-stage-")) continue
+            if (candidate.delete()) removed = true
+        }
+        if (removed) syncDirectory(stagingDirectory)
     }
 
     /**

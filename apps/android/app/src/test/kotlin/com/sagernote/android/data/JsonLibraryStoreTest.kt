@@ -340,6 +340,27 @@ class JsonLibraryStoreTest {
     }
 
     @Test
+    fun startupRemovesOnlyInterruptedSidecarTemporaryFiles() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-stage-cleanup-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixtureWithoutAssets() }
+        store.load()
+        val staging = File(directory, "${file.name}.assets/staging").apply { mkdirs() }
+        val assetTemp = File(staging, "asset-stage-interrupted.tmp").apply { writeText("partial asset") }
+        val bundleTemp = File(staging, "bundle-stage-interrupted.tmp").apply { writeText("partial bundle") }
+        val unrelated = File(staging, "user-export.tmp").apply { writeText("keep") }
+        val nested = File(staging, "nested").apply { mkdirs() }.resolve("bundle-stage-do-not-recurse.tmp")
+            .apply { writeText("keep nested file") }
+
+        store.load()
+
+        assertFalse(assetTemp.exists())
+        assertFalse(bundleTemp.exists())
+        assertTrue(unrelated.isFile)
+        assertTrue(nested.isFile)
+    }
+
+    @Test
     fun failedSidecarStagingLeavesTheCurrentSnapshotUntouched() {
         val directory = Files.createTempDirectory("sagernote-sidecar-failure-test").toFile()
         val file = directory.resolve("library.sager.json")
