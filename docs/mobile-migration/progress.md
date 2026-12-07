@@ -155,5 +155,5 @@
 - Android 新增 `LibraryBundle`、SAF 导入/导出入口与 JVM 测试：输出共享 `sagernote.bundle@1`，输入校验归档成员、路径、board/asset 对应、元数据、字节数和 SHA-256；成功后先走现有恢复确认，确认后由 `JsonLibraryStore` 原子替换并轮转最多三份可解析恢复点。
 - 兼容边界：每附件 8 MiB、附件合计 32 MiB；导入最多在内存中暂存这些原始字节，随后还原为 inline Base64。旧 `.sager.json` 仍支持 inline；sidecar-only JSON 会明确拒绝。应用私有 content-addressed sidecar、流式大文件、SAF bundle Compose E2E、低存储/进程中断和真机文件提供者仍未完成，ANDROID-07 保持 partial。
 - 测试新增共享 ZIP fixture、sidecar/inline 往返、哈希篡改、路径/额外成员、缺失 descriptor、0 字节读取进度、单项/清单大小上限。当前主机无 JDK/Android SDK，本地不能编译 Android；以 GitHub Android 单测、APK 和 Compose E2E 为后续验收条件。
-- 跨平台矩阵仅把 Android `sidecar_bundle_import_export` 从 planned 调为 partial；Web、iOS、macOS、Windows 仍为 planned。下一步先等待本提交的 Android/repository-quality/桌面 workflow 结果，再实现真正私有附件侧车存储并逐端复用同一合同。
+- 跨平台矩阵仅把 Android `sidecar_bundle_import_export` 从 planned 调为 partial；Web、iOS、macOS、Windows 仍为 planned。Android 代码路径会触发 Android workflow，文档/矩阵会触发 repository-quality；当前路径过滤不会因此构建 Windows/iOS/macOS。下一步先取得 Android 与 repository-quality 结果，再实现真正私有附件侧车存储并逐端复用同一合同。
 - 本地已通过敏感数据扫描、9×5 覆盖矩阵、Web standalone 打包、Node 24 共享行为合同、Python Draft 2020-12/ZIP 归档校验、任务/矩阵 JSON 解析和 `git diff --check`。本地 Android JVM/Compose 构建未执行（无 JDK/SDK）；这不是平台通过证据。
