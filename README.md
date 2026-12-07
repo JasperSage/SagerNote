@@ -1,47 +1,47 @@
-# SagerNote
+<h1 align="center">SagerNote</h1>
 
-**SagerNote** 是一张能连接卡片的笔记画板。把文字、录音、图像与文件放在一起。从「概览」先看带来源的要点，也可以查卡片、按主题浏览或沿着流程看前后关系。
+<p align="center"><strong>把零散资料整理成一份能回查的笔记。</strong></p>
 
-## 直接试
+<p align="center">
+  <a href="https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip"><strong>下载 Web 原型</strong></a>
+  · <a href="#上手教程">上手教程</a>
+  · <a href="docs/README.md">开发文档</a>
+  · <a href="docs/readme/en.md" lang="en">English</a>
+</p>
 
-下载 [单文件 Web](prototype/iphone/index.html)，用浏览器打开。画圈选卡片，按住卡片等进度条走完再拖动。卡片右边的图标可以发起连线。 [手机打开方式](prototype/iphone/README.md)
+<p align="center">
+  <a href="docs/product/mobile-web.md"><img src="docs/readme/cover.jpg" alt="SagerNote 的访谈画板，左边是连着原始资料的卡片，右边是手机上的依赖流程" width="880"></a>
+</p>
 
-手机底部「资料库」浏览文件夹并新建资料。回到画板后，「添加」可以写文字、加文件或写笔记。笔记能引用资料库中的文档和原件。「备份与恢复」能把整个库另存为一个带原件的文件。 [资料库使用说明](docs/product/library.md)
+访谈结束，把录音、截图和笔记放到同一张画板。写下发现，附上来源。下次回看，可以从结论直接打开那张截图或录音。
 
-从画板边缘画圈，或点「选择」逐张点选，再点「交给 Agent」并写明修改要求。取消勾选的卡片仅供参考。Agent 可以直接写回获准修改的原卡。单文件页面可复制指令、粘贴修改并预览应用。当前画板有记录时，可点「Agent 请求」找回。 [圈选与编辑流程](docs/product/design.md)
+- **把关系画清楚。** 纵向浏览卡片，拖动排顺序，用连线标出哪张卡必须先完成。概览可以读要点、找卡片、看主题和查前后依赖。
+- **把一小段工作交给 Agent。** 圈选几张卡，写下要改什么，指定哪些只供参考。确认改动后，把修改写回原卡。
+- **把资料带走。** 文件夹管理画板、Markdown 文档和原件。资料可在浏览器本地保存，也可导出含原件的整库备份。
 
-点文字卡片直接读正文，也可以在画板展开全部文字。阅读页顶部能进入编辑，编辑器可切换 Markdown 原文与排版预览。 [阅读与编辑截图](docs/product/figures/markdown-reading.webp)
+## 上手教程
 
-「文件菜单」提供重命名、移动、导出和回收。「资料库菜单 → 设置 → 外观」可切换云白、森绿、深海和棱镜四套主题。 [手机主题预览](docs/product/figures/themes-mobile.jpg)
+1. [下载 ZIP](https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip) 并解压，在桌面浏览器打开 `prototype/iphone/index.html`。示例已经内置。 [手机打开方式](prototype/iphone/README.md#手机预览)
+2. 进入「资料库 → 访谈示例」。点「概览 → 流程」，在「查看卡片」选择「表单提交：访谈记录」。点「引用来源」下的「提交结果页」看示例截图，返回后可以接着读同一条流程。
+3. 回到「资料库 → 我的画板」，用「添加 → 写文字」记下一条发现。点刚写好的卡片即可阅读，点「编辑」可修改 Markdown。
 
-「添加 → 卡片类型…」支持导入 JSON 字段定义或完整卡片。大纲的「用 AI 分析」可以分批导出带版本的摘录，交给 Agent 汇总后导回带来源的分析。 [决策卡示例](examples/decision-element.json) · [样例 PDF](docs/product/figures/outline-example.pdf)
+[更多画板用法](prototype/iphone/README.md) · [备份与恢复](docs/product/library.md#备份与恢复)
 
-## 与本机 Agent 共用画板
+## 和 Agent 一起改笔记
 
-在安装 Node.js 24 或更新版本的电脑上，从仓库根目录运行下面的命令。打开本机地址，在「资料库菜单 → 设置 → 连接 Agent」选择资料的访问范围，再复制客户端配置。 [本机 MCP 使用说明](prototype/bridge/README.md) · [SagerNote Skill](.agents/skills/sagernote/SKILL.md)
+| 方式 | 怎么用 |
+| --- | --- |
+| 文件交换 | 在画板点「选择」或从边缘画圈，点「交给 Agent」并复制指令。将 Agent 返回的 JSON 粘贴回页面，依次点「预览修改」「应用修改」。 |
+| 本机 MCP | 使用 Node.js 24+ 在仓库根目录运行下面的命令。打开终端给出的地址，从「资料库 → … → 设置 → 连接 Agent」选择权限，复制配置到支持 MCP 的客户端。 |
 
 ```sh
 node prototype/bridge/bridge.cjs serve
 ```
 
-## 换设备继续开发
+[本机 MCP 教程](prototype/bridge/README.md) · [Agent 使用说明](.agents/skills/sagernote/SKILL.md)
 
-```sh
-git clone https://github.com/JasperSage/SagerNote.git
-cd SagerNote
-```
+## 开发与反馈
 
-| 内容 | 入口 |
-| --- | --- |
-| 当前进展、验收和下一步 | [接手摘要](docs/HANDOFF.md) |
-| 原生迁移的功能优先级与执行循环 | [功能审计](docs/product/mobile-feature-audit.md) · [迁移工作流](docs/mobile-migration/README.md) · [逐项任务](docs/mobile-migration/tasks.json) |
-| 当前体验问题、优先级与下一版手机布局 | [产品体验评审与走查实拍](docs/product/ux-review-2026-12-04.md) |
-| 评审后的实现、验证与待判断事项 | [实现记录](docs/product/review-implementation.md) |
-| 多端目录、共享与平台职责 | [跨平台架构](docs/architecture.md) |
-| 文件夹、标签、备份和回收 | [本地资料库](docs/product/library.md) |
-| 纵向画板、Prism 主题和要点设计 | [画板产品设计](docs/product/design.md) · [主题与信息阅读](docs/product/prism.md) |
-| 数据模型、迁移和索引 | [Canvas 数据](docs/product/data-design.md) |
-| 自定义卡片、画板和分析 JSON | [JSON 契约](packages/contracts/README.md) |
-| 短指令与 MCP 工具 | [Canvas DSL 与 MCP](docs/product/agent-protocol.md) |
-| 截图和移动端验收 | [移动端 Web](docs/product/mobile-web.md) |
-| 早期设计沿革 | [早期 PDF](docs/product/SagerNote-Design-Review.pdf) · [GitHub 调研](docs/research/github-projects.md) · [早期 Agent 演示](prototype/agent/README.md) |
+Web 原型和本机 MCP 已可体验。原生版计划从 iOS 开始，Android 和 macOS 共用数据契约。换设备或交给另一个模型时，从开发文档按任务查找设计、源码和验收。 [文档索引](docs/README.md) · [开发计划与逐项验收](docs/mobile-migration/README.md)
+
+遇到问题时，可附上设备、浏览器和复现步骤。 [提交 Issue](https://github.com/JasperSage/SagerNote/issues/new)

@@ -6,7 +6,7 @@
 
 ## 早期产品计划
 
-[产品计划 Markdown](../docs/product/plan.md) 用于编辑和接手。Python 排版脚本保留了三页 PDF 的版式和文字。修改计划并需要同步阅读版时，更新脚本里的对应段落，重新生成 PDF，再检查三页的流程图、项目链接和页脚。
+[概念阶段计划](../docs/archive/concept-plan.md) 和三页 PDF 一起归档。Python 排版脚本保留了版式和文字。需要重制阅读版时，更新脚本里的对应段落，生成后检查三页的流程图、项目链接和页脚。当前开发顺序见 [移动端迁移工作流](../docs/mobile-migration/README.md)。
 
 ```sh
 python -m pip install reportlab==4.4.9

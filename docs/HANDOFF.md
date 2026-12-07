@@ -2,6 +2,8 @@
 
 2026-12-07 · 文件菜单、概览与原生迁移基线
 
+接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。原生开发先确认 [迁移进度](mobile-migration/progress.md) 中的环境和上次结果。
+
 [功能审计](product/mobile-feature-audit.md)列出 Web 已验证的闭环和原生首发缺口。[迁移工作流](mobile-migration/README.md)与[任务清单](mobile-migration/tasks.json)从 `BASE-01` 开始，逐项保留验收证据和重试记录。此前的草稿、跨资料引用和桌面并排阅读见[实现记录](product/review-implementation.md)。
 
 - 默认使用浅色「云白」，可在「设置 → 外观」切换「森绿」「深海」和原有「棱镜」。主题选择存于当前浏览器，字体使用平台系统字体。 [主题和截图](product/prism.md)
