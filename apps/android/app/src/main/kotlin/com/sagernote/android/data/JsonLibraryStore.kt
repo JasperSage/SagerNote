@@ -415,12 +415,15 @@ class JsonLibraryStore(
     }
 
     private fun ensureStorageDirectories() {
-        if (!assetsDirectory.exists() && !assetsDirectory.mkdirs()) error("无法创建本机附件目录。")
-        require(assetsDirectory.isDirectory) { "本机附件目录不可用。" }
-        if (!stagingDirectory.exists() && !stagingDirectory.mkdirs()) error("无法创建附件暂存目录。")
-        require(stagingDirectory.isDirectory) { "附件暂存目录不可用。" }
-        // Only remove abandoned files created by this store; no recursive cleanup of user data.
-        stagingDirectory.listFiles()?.filter { it.isFile && it.name.startsWith("asset-stage-") }?.forEach(File::delete)
+        if (!Files.exists(assetsDirectory.toPath(), NOFOLLOW_LINKS) && !assetsDirectory.mkdirs()) {
+            error("无法创建本机附件目录。")
+        }
+        require(Files.isDirectory(assetsDirectory.toPath(), NOFOLLOW_LINKS)) { "本机附件目录不可用。" }
+        if (!Files.exists(stagingDirectory.toPath(), NOFOLLOW_LINKS) && !stagingDirectory.mkdirs()) {
+            error("无法创建附件暂存目录。")
+        }
+        require(Files.isDirectory(stagingDirectory.toPath(), NOFOLLOW_LINKS)) { "附件暂存目录不可用。" }
+        cleanupAbandonedSidecarStagingLocked()
     }
 
     private fun moveIntoPlace(source: File, destination: File) {

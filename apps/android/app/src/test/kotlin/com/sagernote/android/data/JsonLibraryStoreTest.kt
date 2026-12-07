@@ -380,6 +380,41 @@ class JsonLibraryStoreTest {
     }
 
     @Test
+    fun rejectsSymlinkedPrivateAssetAndStagingDirectories() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-symlink-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val assets = directory.resolve("${file.name}.assets")
+        val outsideAssets = Files.createTempDirectory("sagernote-external-assets-test").toFile()
+        val assetMarker = outsideAssets.resolve("keep.txt").apply { writeText("keep asset target") }
+        Files.createSymbolicLink(assets.toPath(), outsideAssets.toPath())
+        val store = JsonLibraryStore(file, assets) { fixtureWithoutAssets() }
+        val original = store.load().state
+        val (withMedia, _) = LibraryDocument.addMedia(
+            original, original.string("current"), "图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
+        )
+        val before = file.readBytes().toList()
+
+        val assetPathSave = runCatching { store.save(withMedia) }
+
+        assertTrue(assetPathSave.isFailure)
+        assertEquals(before, file.readBytes().toList())
+        assertEquals("keep asset target", assetMarker.readText())
+        assertFalse(outsideAssets.resolve("staging").exists())
+
+        Files.delete(assets.toPath())
+        assertTrue(assets.mkdirs())
+        val outsideStaging = Files.createTempDirectory("sagernote-external-staging-test").toFile()
+        val stagingMarker = outsideStaging.resolve("keep.txt").apply { writeText("keep staging target") }
+        Files.createSymbolicLink(assets.resolve("staging").toPath(), outsideStaging.toPath())
+        val stagingPathSave = runCatching { store.save(withMedia) }
+
+        assertTrue(stagingPathSave.isFailure)
+        assertEquals(before, file.readBytes().toList())
+        assertEquals("keep staging target", stagingMarker.readText())
+        assertTrue(outsideAssets.resolve("keep.txt").isFile)
+    }
+
+    @Test
     fun failedLegacyMigrationKeepsTheOriginalReadableAndReportsTheProblem() {
         val directory = Files.createTempDirectory("sagernote-sidecar-migration-failure-test").toFile()
         val file = directory.resolve("library.sager.json")
