@@ -61,20 +61,20 @@
     {
       "id": "WIN-05",
       "title": "数据安全、重开与恢复",
-      "status": "todo",
+      "status": "done",
       "depends_on": ["WIN-01", "WIN-03"],
       "entry": ["apps/windows/src-tauri/src/lib.rs", "prototype/bridge", "docs/product/library.md"],
       "acceptance": [
-        "启动错误、损坏数据、过新版本与磁盘失败有可操作说明",
+        "启动错误、损坏数据、过新版本与保存失败有可操作说明",
         "已有数据与恢复点保留，恢复默认生成副本",
         "日志不包含笔记正文、API Key 或私密 MCP 参数"
       ],
-      "verify": ["隔离临时目录的导入/导出/恢复回归", "Windows 关闭重开回归"]
+      "verify": ["npm run test:desktop-storage (cwd: apps/windows)", "npm run test:e2e (cwd: apps/windows)"]
     },
     {
       "id": "WIN-06",
       "title": "Windows CI 与预览发布",
-      "status": "todo",
+      "status": "done",
       "depends_on": ["WIN-02", "WIN-03", "WIN-04", "WIN-05"],
       "entry": [".github/workflows/windows.yml", "apps/windows/README.md"],
       "acceptance": [

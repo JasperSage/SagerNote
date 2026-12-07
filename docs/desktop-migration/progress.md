@@ -21,7 +21,7 @@
 
 ## 待办顺序
 
-`WIN-01` → `WIN-02` → `WIN-03` → `WIN-04` → `WIN-05` → `WIN-06`。`WIN-01` 至 `WIN-03` 已通过本机隔离验收；当前进入 `WIN-04`：逐尺寸检查桌面布局、菜单、键盘操作和减少动态效果。独立 MCP 进程通过随包 Node 修改安装版使用的隔离 SQLite 后，打开中的桌面画板无需重启即可显示新卡片。GitHub Actions 与预览 Release 尚待推送后观察。
+`WIN-01` → `WIN-02` → `WIN-03` → `WIN-04` → `WIN-05` → `WIN-06`。`WIN-01` 至 `WIN-03` 已通过本机隔离验收；`WIN-05` 的关闭重开、恢复点、备份导入和损坏库诊断也已通过桌面专用集成检查。`WIN-06` 已由 GitHub Actions 完成构建、MCP 检查、SHA-256 和预览发布。继续推进 `WIN-04` 的实际原生窗口尺寸与系统级 125% DPI 人工复核。独立 MCP 进程写入安装版使用的隔离 SQLite 后，打开中的画板无需重启即可显示新卡片。
 
 ## 实际命令与结果
 
@@ -43,8 +43,9 @@
 | `npm run test:bundle`（针对已安装资源） | 通过，随包 Node 24.23.0 启动 stdio MCP；只读授权无写工具，编辑授权完成新增、编辑，并从同一临时库读回 |
 | 安装版 UI + 独立 stdio MCP | 通过，按应用生成的 Node/bridge/database 配置从另一个进程新增卡片；同一安装窗口刷新到 6 张卡片并显示「查看更新」，无需重启 |
 | `npm run test:desktop-layout`（Node 24.23.0 / Playwright Chromium） | 通过；实际 `SAGER_DESKTOP=1` 桥接页面在 1000×700、1366×768、1920×1080、125% device scale 下检查宽度与卡片；验证减少动态效果、Ctrl+K 快捷键和搜索按钮 |
+| `npm run test:desktop-storage`（Node 24.23.0 / 隔离 SQLite） | 通过；保存后关闭重开、读取前一代恢复点、导入完整 `.sager.json` 到新数据库，并确认损坏数据库启动失败且日志包含诊断 |
 | `.github/workflows/windows.yml` YAML 语法 | 通过 |
 
-首次 Windows GitHub Actions (#1) 的契约、浏览器/MCP E2E 和桌面布局步骤通过；Tauri 检查暴露干净 Runner 尚未创建 `resources` 目录。工作流已改为在 Rust 检查前生成资源，并明确 Rust 子项目/缓存路径，修复后的主干工作流仍待观察。
+首次 Windows GitHub Actions (#1) 的契约、浏览器/MCP E2E 和桌面布局步骤通过；Tauri 检查暴露干净 Runner 尚未创建 `resources` 目录。工作流已在 Rust 检查前生成资源，并明确 Rust 子项目/缓存路径。第二次运行成功：[`Windows run #2`](https://github.com/JasperSage/SagerNote/actions/runs/47799933652) 的共享契约、浏览器/MCP E2E、桌面布局、Tauri 检查、安装包构建、随包 MCP 验收和发布步骤全部通过，生成 [Windows 0.1.2 预览版](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.2-r1)。安装程序 `SagerNote_0.1.2_x64-setup.exe` 的 SHA-256 为 `7fe13ea7afbe1dbe2abd43b96b5581029a5cdd2973127e5b7eedf48360a38676`，Release 同时附带 `.sha256` 文件。此次新加的关闭重开集成测试会由下一次主干工作流正式纳入。
 
-仍未验收：Windows GitHub Actions 重跑、上传安装包和主干预览 Release；安装窗口的 1000×700、1366×768、1920×1080 多尺寸和操作系统 125% 缩放人工复核（当前自动化使用桌面实际桥接页和 1.25 device scale，原生窗口已目视检查默认尺寸）。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。
+仍未验收：安装版原生窗口在 1000×700、1366×768、1920×1080 的实际桌面尺寸检查，以及 Windows 显示设置中的系统级 125% DPI 人工复核（当前自动化检查真实桌面桥接页面的多种 CSS 视口，并以 `deviceScaleFactor=1.25` 验证缩放样式；原生窗口已目视检查默认尺寸）。本轮尝试重新打开 UI 自动化时，系统 C 盘无剩余空间，测试工具无法创建会话资源；未清理用户临时文件。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。

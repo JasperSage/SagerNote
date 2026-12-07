@@ -104,6 +104,10 @@ jobs:
         env:
           SAGER_BUILD_VERSION: 0.1.${{ github.run_number }}
 
+      - name: Verify Windows storage restart and restore
+        run: npm run test:desktop-storage
+        working-directory: apps/windows
+
       - name: Verify bundled Node and MCP access
         run: npm run test:bundle
         working-directory: apps/windows

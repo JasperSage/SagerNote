@@ -24,7 +24,7 @@ npm ci
 npm run build
 ```
 
-The build requires Node 24.23.0, a Windows C++ toolchain, and NSIS. The NSIS installer is written under `apps/windows/src-tauri/target/release/bundle/nsis/`. A local installer build and isolated install have been verified; a downloadable Windows preview Release is created only after the workflow succeeds on `main`.
+The build requires Node 24.23.0, a Windows C++ toolchain, and NSIS. The NSIS installer is written under `apps/windows/src-tauri/target/release/bundle/nsis/`. A local installer build and isolated install have been verified. [Windows preview releases](https://github.com/JasperSage/SagerNote/releases?q=windows-preview) include the installer and SHA-256 file; successful `main` builds publish the next preview automatically.
 
 ## Connect an Agent
 
@@ -39,6 +39,7 @@ npm run check
 npm run test
 npm run test:e2e
 npm run test:desktop-layout
+npm run test:desktop-storage
 npm run build
 npm run test:bundle
 ```

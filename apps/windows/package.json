@@ -10,6 +10,7 @@
     "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:e2e": "node scripts/run-web-tests.mjs",
     "test:desktop-layout": "node scripts/verify-desktop-layout.mjs",
+    "test:desktop-storage": "node scripts/verify-desktop-storage.mjs",
     "test:bundle": "node scripts/verify-bundled-mcp.mjs"
   },
   "devDependencies": {

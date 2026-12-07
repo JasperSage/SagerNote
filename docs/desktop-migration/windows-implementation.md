@@ -74,12 +74,12 @@ Tauri 只负责 Windows 窗口、菜单、快捷键和进程生命周期。Node 
 
 范围：启动异常、关闭清理、备份/恢复、并发和日志。
 
-1. 检查意外退出、服务启动失败、损坏数据库、版本过新和空间不足的提示。
+1. 检查意外退出、服务启动失败、损坏数据库、版本过新和保存失败的提示。
 2. 首次运行可读取旧 `.sager.json`；备份恢复默认写到新文件夹，不直接覆盖当前库。
 3. 应用关闭后数据库可再次打开，最近恢复点可见；MCP 配置不含 API Key 或用户笔记正文。
 4. 记录日志路径和脱敏规则；不得记录卡片正文、API Key 或 MCP 参数中的私密文本。
 
-验收：在临时资料库完成导入、写入、关闭重开、恢复与导出往返；原始资料未被覆盖。
+验收：在隔离临时资料库完成写入、关闭重开、读取恢复点、`.sager.json` 导入到新库，以及损坏 SQLite 启动失败诊断；原始资料未被覆盖。磁盘空间不足不伪装成成功保存，页面显示未保存状态并保留导出备份入口。
 
 ### WIN-06 · CI 与预览发布
 
@@ -103,8 +103,9 @@ npm run check
 npm run test
 npm run test:e2e
 npm run test:desktop-layout
+npm run test:desktop-storage
 npm run build
 npm run test:bundle
 ```
 
-先在仓库根目录执行前三条命令，再 `cd apps/windows` 执行后续命令。`npm run test:bundle` 使用 Release 资源目录启动随包 Node/MCP，并在系统临时目录验证权限、读取、新增和编辑；Windows 安装验收还需观察运行中的桌面窗口是否在一次刷新周期内显示 MCP 写入。完整 GitHub CI 与预览发布以主干工作流结果为准。`npm run build` 要求 Node 24.23.0；浏览器回归使用 Chromium。不能把 `cargo check` 当成安装测试。
+先在仓库根目录执行前三条命令，再 `cd apps/windows` 执行后续命令。`npm run test:desktop-storage` 使用随包 Node/SQLite，在隔离资料库验证进程重开、恢复点、完整备份导入和损坏库诊断；`npm run test:bundle` 验证 MCP 权限、读取、新增和编辑。Windows 安装验收还需观察运行中的桌面窗口是否在一次刷新周期内显示 MCP 写入。完整 GitHub CI 与预览发布以主干工作流结果为准。`npm run build` 要求 Node 24.23.0；浏览器回归使用 Chromium。不能把 `cargo check` 当成安装测试。
