@@ -35,3 +35,8 @@
 
 - run `47751672128` 的 API 配置和依赖检查均通过，但 Kotlin 编译在 Agent 修改预览路径发现 `associateBy` 保留了 `JsonElement` 值类型，后续把卡片当 `JsonObject` 更新。现将验证后的卡片显式转成 `JsonObject` 再建索引。
 - 当前修复集中在 JSON 数据边界，不改变 v1/v2 文件格式或 Agent 请求协议。单测、APK 和设备 E2E 仍待下次 CI 验证。
+
+## 2026-12-07 · Android CI 第四轮反馈
+
+- run `47752023668` 的 Kotlin 编译、JSON/存储单测与 APK 构建通过；模拟器启动失败，尚未执行 UI 用例。Android Emulator 37.3 在 runner 禁用了 KVM 加速后拒绝默认 TCG 软件模拟，日志反复提示 `emulator-5554` 不存在。
+- 已在模拟器步骤设置 `ANDROID_I_WANT_MY_TCG="yes"`，允许官方支持的 TCG 软件模拟。该设置只影响 CI 虚拟设备启动；下一轮检查启动时长及 Compose 测试实际结果。
