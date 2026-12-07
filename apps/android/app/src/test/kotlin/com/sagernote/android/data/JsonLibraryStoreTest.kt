@@ -45,7 +45,9 @@ class JsonLibraryStoreTest {
 
         val primaryBefore = file.readBytes().toList()
         val backupBefore = File(directory, "${file.name}.bak1").readBytes().toList()
-        val unavailableBackupTarget = File(directory, "${file.name}.bak2").apply { mkdirs() }
+        val unavailableBackupTarget = File(directory, "${file.name}.bak2")
+        assertTrue(unavailableBackupTarget.delete())
+        assertTrue(unavailableBackupTarget.mkdirs())
         val marker = unavailableBackupTarget.resolve("keep.txt").apply { writeText("do not replace") }
         val next = LibraryDocument.createFolder(current, "未能保存的版本")
 
