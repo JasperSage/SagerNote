@@ -5,8 +5,11 @@ final class CanvasFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let addBoard = app.buttons["新建画板"].firstMatch
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
+        let libraryMenu = app.buttons["新建或管理"]
+        XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
+        libraryMenu.tap()
+        let addBoard = app.buttons["新建画板"]
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 3))

@@ -12,7 +12,7 @@
 - Android Actions [run #24](https://github.com/JasperSage/SagerNote/actions/runs/47814991836) 通过：JVM 单测、Debug APK 构建和 Android 35 Compose 模拟器 E2E。
 - Windows Actions [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47814991693) 通过：Web/MCP E2E、桌面布局、Tauri 检查、安装程序和本机存储恢复；主干预览版由既有 workflow 发布。
 - 仓库隐私与共享契约 Actions [run #1](https://github.com/JasperSage/SagerNote/actions/runs/47814991731) 通过；它扫描当前提交，不代表历史从未有过秘密。
-- 正在实现 iOS 原生切片：SwiftUI 资料库、纵向关系画板、卡片阅读与 Markdown 编辑、AES-GCM 本地快照和 Keychain 密钥、备份导入/导出，以及用户配置的 HTTPS Agent。iOS 工程、单测、UI 测试和 macOS runner workflow 准备后再推送；在 iOS Actions 实际通过前仍标为 `partial`。
+- iOS 原生首轮切片已推送至 `ac6000d657f6d0e45118035706b8268d605683ed`：SwiftUI 资料库、纵向关系画板、卡片阅读与 Markdown 编辑、AES-GCM 本地快照和 Keychain 密钥、备份导入/导出，以及用户配置的 HTTPS Agent。旧版迁移保留卡片 ID、引用关系和未知字段；恢复只接受整库备份并二次确认。iOS Action 首轮排队中，UI 测试的初始创建路径已按实际首页菜单修正，等待下一次 macOS runner 构建；iOS 继续标为 `partial`。
 - macOS 仍没有应用工程；现有 Windows Tauri 构建通过不等于 macOS 构建或本机 MCP 已实现。
 
 ## 本轮已完成的本地检查

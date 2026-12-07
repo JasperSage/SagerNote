@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归 | 持续作为行为基准；每项改动都要核对原生端差异 |
 | Android | Kotlin / Jetpack Compose | 本地 Library/Canvas、备份恢复、卡片阅读编辑、模型 API 和选区写回；JVM 与模拟器 CI | 媒体原件与播放、自定义元素、思维导图/PDF、更多无障碍与大屏验收 |
-| iOS | SwiftUI + XcodeGen（`apps/ios`） | 本地资料库/加密恢复、关系画板、Markdown、HTTPS Agent；iOS CI 待首次运行 | 媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
+| iOS | SwiftUI + XcodeGen（`apps/ios`） | 初始工程、加密恢复、关系画板、Markdown、HTTPS Agent 已提交；macOS-runner 首次构建排队 | 媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
 | macOS | 当前仅有 `apps/macos/README.md` 与 Tauri 共用 Host 计划 | 暂无 macOS target | 提取共享 Tauri host、窗口/键盘/拖放、打包 Node/MCP、本地数据恢复、`.app`/`.dmg` CI |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | 安装包、Agent 读写、恢复、桌面布局；CI 自动发布预览版 | 原生窗口多尺寸和系统 DPI 人工验收；持续同步共用 Web 能力 |
 
