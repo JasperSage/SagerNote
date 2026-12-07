@@ -75,6 +75,14 @@ GC 在 `JsonLibraryStore.load()` 成功选定主文件、恢复点或首次初�
 
 写入 sidecar 前，附件根目录与 `staging/` 需分别通过 `Files.isDirectory(path, NOFOLLOW_LINKS)`；不存在时创建目录后仍进行同样检查。链接文件或链接目录会拒绝写入，避免用户附件跟随意外路径写到应用私有目录之外。staging 清理只检查直属普通文件，不递归、不删除符号链接。JVM 回归在 sidecar 根目录和 staging 各放置一个指向外部临时目录的链接，确认保存失败且当前快照/外部 marker 未改变。Android [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47936600790) 的 JVM、APK、Android 35 Compose E2E 与预览 Release 全通过；[android-preview-v0.1.55.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.55.1)，APK SHA-256 `f9e1bc0a54c99760287c278ca3e311bd30d8b0eac6cb284a520dc1c98380ed45`。真实设备文件提供者、低存储和恢复点仍待验收。
 
+#### 低空间下的恢复快照轮换（Android CI #57 通过）
+
+保存新快照时，主库和恢复点已校验为可读后，使用同目录移动依次轮换 `.bak2 → .bak3`、`.bak1 → .bak2`、主库 `→ .bak1`，再将已同步的临时新快照移为主库。减少对所有恢复点做整文件复制所需的额外可用空间；移动优先使用文件系统原子操作，并同步父目录后再提升新快照。若恢复目标不可用，保存失败并清理新快照临时文件，旧主库或最新恢复点仍可读取。
+
+JVM 回归先保存两版，再用非空目录阻塞 `.bak2`：第三次保存应失败，主库与 `.bak1` 字节不变、阻塞目录不变且 `.tmp` 清理；解除阻塞后重试成功。Android [run #56](https://github.com/JasperSage/SagerNote/actions/runs/47939161322) 只因测试夹具未移除已有 `.bak2` 文件而失败，未发布；夹具修正后的 [run #57](https://github.com/JasperSage/SagerNote/actions/runs/47939716818) JVM、APK、Android 35 Compose E2E 与预览发布全通过。版本 [android-preview-v0.1.57.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.57.1)，APK SHA-256 `3a9033ffd319ea21c2dd1b19fa74193af17cc5f15ca147b46101a1140d9c99a6`。
+
+此回归模拟的是恢复目标路径不可用，不是实际磁盘耗尽、设备掉电或闪存故障。真实设备低存储/强杀、SAF provider 与损坏恢复仍待单独验收；ANDROID-07 保持 partial。
+
 #### 进程中断后的 staging 清理（Android CI #54 通过）
 
 `JsonLibraryStore.load()` 成功选定可用快照后，会在安全 GC 前清理附件目录 `staging/` 的直接子文件，仅接受普通文件且文件名符合 `asset-stage-*.tmp` 或 `bundle-stage-*.tmp`。目录本身必须是非链接目录；未知文件、链接、子目录及其内容均保留，错误不阻断加载。JVM 测试模拟两个已知前缀的部分写入文件并确认用户文件不被删除。Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过，版本 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`。这仅覆盖可确定来源的应用临时文件；低空间恢复、系统 SAF 真实 provider 与真机强杀仍需单独验收。

@@ -1,5 +1,11 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android 恢复快照轮换减少额外空间（CI #57 通过）
+
+- [`be926e6`](https://github.com/JasperSage/SagerNote/commit/be926e6996878d0550426d383c975ed7009e7783) 将已验证的恢复快照用同目录移动轮换，避免每次保存复制所有有效快照而额外占用媒体库大小的空间；替换主库前同步恢复目录。
+- #56 暴露了新测试的夹具问题：`.bak2` 已存在，不能直接建同名目录；修正提交为 [`0eb5ee2`](https://github.com/JasperSage/SagerNote/commit/0eb5ee2d086fa20a4ddd6406066449c4f5f6eba1)。Android [run #57](https://github.com/JasperSage/SagerNote/actions/runs/47939716818) JVM、APK、Android 35 Compose E2E 和预览 Release 全通过；[android-preview-v0.1.57.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.57.1)，APK SHA-256 `3a9033ffd319ea21c2dd1b19fa74193af17cc5f15ca147b46101a1140d9c99a6`。repo-quality [run #46](https://github.com/JasperSage/SagerNote/actions/runs/47939716804) 全通过。
+- 故障回归通过非空 `.bak2` 目录阻断移动，验证当前主快照和 `.bak1` 字节不变且 `.tmp` 清理；移除阻塞后可正常重试。它验证失败路径保留，不等于真机低存储/物理断电验收；ANDROID-07 仍 partial。
+
 ## 2026-12-08 · Android 私有附件目录拒绝符号链接（CI 全通过；ANDROID-07 仍 partial）
 
 - [`12e5461`](https://github.com/JasperSage/SagerNote/commit/12e5461d6f488cb96d95ac1db3bce273d79411d7) 将写入前的 assets/staging 验证改为 `NOFOLLOW_LINKS`；若任一目录是符号链接则拒绝导入/恢复写入，不修改当前快照或外部目标。

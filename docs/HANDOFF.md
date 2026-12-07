@@ -1,5 +1,11 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-08 · Android 恢复快照轮换减少额外空间（CI #57 全通过）
+
+- 代码提交 [`be926e6`](https://github.com/JasperSage/SagerNote/commit/be926e6996878d0550426d383c975ed7009e7783) 将恢复快照轮换从逐份复制改为同目录移动，并在替换主库前同步目录，减少临时磁盘占用。测试夹具修正在 [`0eb5ee2`](https://github.com/JasperSage/SagerNote/commit/0eb5ee2d086fa20a4ddd6406066449c4f5f6eba1)。
+- Android [run #56](https://github.com/JasperSage/SagerNote/actions/runs/47939161322) 失败在测试夹具：它试图在现存 `.bak2` 文件上创建目录；未发布。#57 已通过 JVM、APK 和 Android 35 Compose E2E，预览版 [android-preview-v0.1.57.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.57.1)，APK SHA-256 `3a9033ffd319ea21c2dd1b19fa74193af17cc5f15ca147b46101a1140d9c99a6`；repository-quality [run #46](https://github.com/JasperSage/SagerNote/actions/runs/47939716804) 通过。
+- 新增故障回归模拟 `.bak2` 目标不可用：保存必须失败，当前主快照、`.bak1` 与阻塞目录不变，清除阻塞后可重试成功。该模拟未替代真实设备低存储和断电测试；Android sidecar/ANDROID-07 仍为 partial，继续验收真实 SAF、低空间和进程中断。
+
 ## 2026-12-08 · Android 私有附件目录防符号链接（CI 全通过；ANDROID-07 仍 partial）
 
 - 代码提交 [`12e5461`](https://github.com/JasperSage/SagerNote/commit/12e5461d6f488cb96d95ac1db3bce273d79411d7) 使用 `NOFOLLOW_LINKS` 检查 sidecar 和 staging 目录。目录链接会让附件保存失败，原资料库保留不变；创建 staging 和同步清理时不跟随链接。
