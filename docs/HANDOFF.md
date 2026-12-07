@@ -2,12 +2,13 @@
 
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
-## 2026-12-08 · Android bundle 文件式暂存（实现待 CI，功能仍 partial）
+## 2026-12-08 · Android bundle 文件式暂存（CI 通过，功能仍 partial）
 
-- 代码从 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062) 起继续。本轮把 `.sager.bundle` 导入改为 ZIP 流式解压到应用私有 cache staging，校验 manifest、成员集合、SHA-256、长度和路径后等待用户确认；确认后将原件复制到私有 SHA-256 sidecar，再原子切换 JSON 索引并保留最多三个有效恢复快照。取消、异常和进程重启会清理暂存文件。
-- 新增 store 单测覆盖 prepared bundle 的 sidecar 持久化、界面读回和无效暂存原件不替换当前索引。Android CI 尚待本轮主干提交验证；本机无 JDK/Android SDK。敏感数据扫描、Web 单文件一致性、五端矩阵与 Node 24/Python 合同检查通过。
+- 本轮提交 [`4569f12`](https://github.com/JasperSage/SagerNote/commit/4569f12c60d573f1f1b824f580b37ae65776a0e6) 将 `.sager.bundle` 导入改为 ZIP 流式解压到应用私有 cache staging，校验 manifest、成员集合、SHA-256、长度和路径后等待用户确认；确认后将原件复制到私有 SHA-256 sidecar，再原子切换 JSON 索引并保留最多三个有效恢复快照。取消、异常和进程重启会清理暂存文件。
+- Android [run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 的 JVM 单测、APK 构建、Android 35 Compose E2E、artifact 上传和 main 预览 Release 全部通过。产物 [android-preview-v0.1.48.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.48.1)，APK SHA-256 `f8915d616316a63243e40d96260ec91735bcc3f017a34b0cf663b96e36a90807`。测试覆盖 prepared bundle 持久化、确认前保持 file-backed、坏暂存附件不切换索引和取消/启动时 staging 清理。repository-quality [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47920382026) 的敏感数据扫描与共享契约/覆盖矩阵检查通过。
+- 本机无 JDK/Android SDK；本地敏感数据扫描、Web 单文件一致性、五端矩阵与 Node 24/Python 合同检查通过。Android 编译和模拟器证据来自 run #48。
 - Android `sidecar_bundle_import_export` 仍为 `partial`：单附件 8 MiB、bundle 附件 32 MiB、manifest 4 MiB、最多 4096 个附件；应用启动仍会将附件 hydrate 为 runtime `dataUrl`，sidecar GC/lazy media、低空间/强杀、真实 SAF provider/播放和附件删除 E2E 未完成。Web/iOS/macOS/Windows 仍为 `planned`。
-- 下一步先根据 GitHub Actions 的实际失败点修复，再记录 JVM、APK、Android 35 Compose E2E、自动预览 Release 的最终证据；之后实现按需媒体读取与引用安全回收，保留恢复点引用。跨端迁移、真机 SAF 与 Apple runner 均需取得各自证据后再更新状态。
+- 下一步实现按需媒体读取与恢复点引用安全回收，并覆盖低存储、磁盘中断、丢失原件和真机 SAF。之后按共享合同迁移 Web、iOS、macOS、Windows；Apple runner 未实际构建的平台仍不标记完成。
 
 ## 历史基线 · Android `.sager.bundle` 初版（已被文件式 staging 替换）
 
@@ -27,7 +28,7 @@
 - Node 24 下 Python 与 JavaScript 共享合同检查通过。Android 真实设备 SAF、媒体播放和重启路径，以及 iOS/macOS runner 构建仍待验收。
 - 下方细节按历史持续追加；旧的 runner 队列和「下一步」只代表当时状态，接手时以本节及各平台进度文件最后一节为准。
 
-接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。Android app-private sidecar 迁移/原子快照由 run #47 验证；bundle 文件式 staging 是本轮新增代码，先完成 GitHub Actions 验收，再继续懒加载和引用安全回收。随后按 [覆盖矩阵](platform-migration/coverage.json)把同一格式迁移到 Web、iOS、macOS、Windows。Apple runner 尚未实际构建的任务不标通过。
+接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。Android app-private sidecar 与 bundle 文件式 staging/确认恢复已由 run #47/#48 验证；现在从 lazy media 与恢复点感知的 sidecar GC 开始，之后按 [覆盖矩阵](platform-migration/coverage.json)把同一格式迁移到 Web、iOS、macOS、Windows。Apple runner 尚未实际构建的任务不标通过。
 
 ## 当前桌面主线
 
@@ -55,7 +56,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 - Android CI 的稳定基线是 [run #28](https://github.com/JasperSage/SagerNote/actions/runs/47852896727)，Android 编译、JVM 单测、APK 和 Android 35 Compose E2E 通过。新增 schema 卡片首片的 [run #30](https://github.com/JasperSage/SagerNote/actions/runs/47860882824) 编译、单测和 APK 成功，但新 E2E 的测试标签写错；已修正 `migration_note` 断言。修正及媒体引用版本校验在 run #31 对应提交继续验证，只有成功推送才自动生成预览 Release。
 - Android 自动发布在 `.github/workflows/android.yml`：影响 Android/共享契约与资源的 `main` 代码推送经 Android 37.2 编译、JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease；纯文档更新只跑仓库隐私/契约检查，不生成重复发布。当前 compile SDK 为 37.2、target SDK 为 36；Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
 - 当前执行环境没有 JDK、Gradle、Android SDK 或模拟器，不能声明本机编译、模拟器或真机已验收。使用 `apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug`、`connectedDebugAndroidTest` 和 `python packages/contracts/verify.py` 在合适环境验证。Windows 共享契约脚本要先把 Node 24 加入 PATH，避免系统 Node 缺少 Web Crypto。
-- Android 已支持应用内 OpenAI 兼容 HTTPS 模型调用；API Key 经 Android Keystore AES-GCM 加密后存于应用私有偏好，Agent 修改须经过范围/rev 校验、预览和用户确认。外部 Agent 系统分享仍可用。桌面 stdio MCP 尚未移植为 Android MCP server/client。自定义卡片按 schema 显示未知字段；SAF 附件导入仍先限制 8 MiB 并映射 runtime `dataUrl`，磁盘快照迁为私有 SHA-256 sidecar。`.sager.bundle` 本轮改成逐项文件式 staging 并在确认后恢复到 sidecar，待 CI 验收。图片/音视频详情预览已覆盖模拟器。真实 SAF provider/播放、运行时懒加载、低存储/强杀、侧车回收、自定义字段编辑、PDF/思维导图、TalkBack、大字号和同步仍待完成。
+- Android 已支持应用内 OpenAI 兼容 HTTPS 模型调用；API Key 经 Android Keystore AES-GCM 加密后存于应用私有偏好，Agent 修改须经过范围/rev 校验、预览和用户确认。外部 Agent 系统分享仍可用。桌面 stdio MCP 尚未移植为 Android MCP server/client。自定义卡片按 schema 显示未知字段；SAF 附件导入仍先限制 8 MiB 并映射 runtime `dataUrl`，磁盘快照迁为私有 SHA-256 sidecar。`.sager.bundle` 导入以 8 MiB/附件、32 MiB/包、4 MiB manifest 和 4096 项为界，经文件 staging 与用户确认后恢复到 sidecar。图片/音视频详情预览已覆盖模拟器。真实 SAF provider/播放、运行时懒加载、低存储/强杀、侧车回收、自定义字段编辑、PDF/思维导图、TalkBack、大字号和同步仍待完成。
 - 接续时先读本文件顶部最新记录、[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)与[Android 进度](mobile-migration/progress.md)。先检查本轮 Android Actions 并记下单测、APK、Android 35 E2E 与 Release 证据；通过后优先做媒体按需读取和恢复点感知 GC，再测低空间/中断/恢复。之后按共享合同迁移 Web、iOS、macOS、Windows。Apple runner 未执行的作业不能算构建通过。
 
 ```sh

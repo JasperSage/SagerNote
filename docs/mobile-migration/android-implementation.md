@@ -65,7 +65,7 @@ flowchart TD
 
 媒体导入仍通过系统文件选择器读取后复制到 Canvas v2 `assets[id].dataUrl`；单附件上限 8 MiB。音视频预览用临时私有缓存；Agent 上下文不包含 URI、原件字节或 Key。Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 已验证应用私有持久侧车：写入时将 inline Base64 分块解码到 `library.sager.json.assets/staging`，计算 SHA-256、限制大小并同步临时文件，再按摘要原子放入私有附件目录；索引快照同步后原子替换。三个恢复快照继续保留，恢复时会验证侧车字节；旧 inline JSON 会自动迁移，失败时保留原快照并返回可见提醒。本轮 `.sager.bundle` 导入也改为从 ZIP 流将原件解压到私有 cache staging，确认前不替换资料库；用户确认后复制并校验原件，再原子切换索引。失败和取消会清理 staging，启动时会清理进程中断遗留目录。当前每附件 8 MiB、bundle 32 MiB、manifest 4 MiB、最多 4096 个附件；0 字节旧附件继续 inline 保存。运行时仍全量 hydrate 为 `dataUrl`，所以本轮不代表惰性加载或无限大文件支持。
 
-run #47 的 JVM 测试、APK、Android 35 Compose E2E 与 main 预览发布全部成功，产物为 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1)。旧格式迁移与恢复副本、sidecar SHA/字节和重开、损坏回退、staging 失败不改索引、迁移失败提醒和 0 字节兼容已有回归。本轮新增 prepared bundle 持久化、确认前不回填 Base64、无效附件不改索引的 JVM 测试，等待新的 Android CI 执行。ANDROID-07 仍保持 partial：真实 SAF provider/播放、低空间与进程强杀、sidecar GC/删除、懒加载、自定义元素编辑和真机验收仍待完成。
+run #47 的 JVM 测试、APK、Android 35 Compose E2E 与 main 预览发布全部成功，产物为 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1)。旧格式迁移与恢复副本、sidecar SHA/字节和重开、损坏回退、staging 失败不改索引、迁移失败提醒和 0 字节兼容已有回归。本轮新增 prepared bundle 持久化、确认前不回填 Base64、坏暂存附件不改索引及 staging 清理测试；Android [run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 的 JVM、APK、Android 35 Compose E2E 和预览 Release 全通过，产物为 [android-preview-v0.1.48.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.48.1)，APK SHA-256 `f8915d616316a63243e40d96260ec91735bcc3f017a34b0cf663b96e36a90807`。ANDROID-07 仍保持 partial：真实 SAF provider/播放、低空间与进程强杀、sidecar GC/删除、懒加载、自定义元素编辑和真机验收仍待完成。
 
 #### ANDROID-07 后续执行顺序
 
@@ -74,7 +74,7 @@ run #47 的 JVM 测试、APK、Android 35 Compose E2E 与 main 预览发布全�
 1. `.sager.bundle` 使用有界 ZIP 流式导入：单附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、最多 4096 个附件；每个原件校验 SHA-256 并 fsync 到 app-private cache staging。用户取消即清理暂存，进程重启时清理中断目录。继续审阅加密 ZIP、中央目录元数据策略和低空间行为；这只是逐 entry 流式导入，不代表大于 8/32 MiB 的文件支持。
 2. 已实现应用私有 content-addressed sidecar，JSON 元数据记录 `filename`、`mimeType`、`byteSize`、`sha256`，以摘要作安全文件名。每附件上限仍 8 MiB；写入临时文件、校验并同步后原子重命名，再同步并原子切换索引，三个恢复点会通过 SHA 校验。新增文件需保留失败 staging 的测试和旧 inline 迁移回滚。
 3. 下一步增加读取侧按需解码/加载，避免启动时全库 hydrate 为 Base64；实现只回收无主引用且不被恢复快照引用的附件，不能让备份轮转提前删除仍可恢复的文件。bundle 确认后会把 staged files 复制到 sidecar store 再原子切换索引，旧索引在复制/校验失败时保留。
-4. 测试覆盖已包括 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移提醒和空文件兼容。本轮新增 prepared bundle 导入、确认后持久化、无效原件不替换索引测试（等待 Android CI）。接着覆盖目录缺失、低存储、磁盘写入中断、附件删除/恢复点保留；Compose E2E 覆盖 SAF 选取/取消/预览/删除，再做真机 provider 和进程强杀验收。
+4. JVM 已覆盖 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移提醒、空文件兼容，以及 prepared bundle file-backed 暂存、确认后持久化、坏原件不替换索引和 staging 清理（Android run #48 通过）。接着覆盖目录缺失、低存储、磁盘写入中断、附件删除/恢复点保留；Compose E2E 覆盖 SAF 选取/取消/预览/删除，再做真机 provider 和进程强杀验收。
 5. 每一步先跑 `JsonLibraryStoreTest`/对应 bundle JVM 测试，再跑 `testDebugUnitTest assembleDebug` 与 `connectedDebugAndroidTest`；跨端合同继续跑 Node 24 与 Python 校验。记录失败栈、runner URL、SHA 和真机缺口；矩阵在剩余项目验收前保持 `partial`。
 
 ### 逐项执行步骤

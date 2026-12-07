@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062",
+  "last_audited_commit": "4569f12c60d573f1f1b824f580b37ae65776a0e6",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -330,6 +330,7 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/LibraryBundle.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerViewModel.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/LibraryBundleTest.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt",
           "packages/contracts/library-bundle.v1.schema.json",

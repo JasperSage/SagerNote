@@ -8,9 +8,9 @@
 
 ## 最近主线和验收
 
-- 本轮待验收切片从 Android main 基线 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062) 延续：bundle 导入改为应用私有文件式 staging → 校验 → 等待确认 → 复制到 sidecar → 原子切换资料库索引；增加正常恢复与坏暂存不改索引的 JVM 测试。代码及交接已准备，本轮 Android/仓库 CI 尚待 main push，故覆盖矩阵不改完成状态。
+- 本轮实现提交 [`4569f12`](https://github.com/JasperSage/SagerNote/commit/4569f12c60d573f1f1b824f580b37ae65776a0e6) 将 bundle 导入改为应用私有文件式 staging → 校验 → 等待确认 → 复制到 sidecar → 原子切换资料库索引。Android [run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 的 JVM 单测、APK、Android 35 Compose E2E 和预览 Release 全部通过，发布 [android-preview-v0.1.48.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.48.1)，APK SHA-256 `f8915d616316a63243e40d96260ec91735bcc3f017a34b0cf663b96e36a90807`。
+- repository-quality [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47920382026) 通过敏感数据扫描、共享契约和覆盖矩阵检查。本机敏感扫描、Web standalone 一致性、覆盖矩阵、Node 24 + Python 合同校验也通过；Windows 主机无 Java/JDK 和 Android SDK，原生验收依赖 GitHub Actions。
 - 已实现的导入保护：每附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、最多 4096 项；取消/异常及重启孤儿 staging 清理。运行时仍会将 sidecar 全部 hydrate 为 `dataUrl`，没有 lazy asset API、安全 GC、低存储/强杀/真实 SAF 真机证据。Android `sidecar_bundle_import_export` 仍 `partial`，其他四端仍 `planned`。
-- 本机结果：敏感数据扫描、Web standalone 一致性、覆盖矩阵检查、Node 24 + Python 合同校验通过；Windows 主机无 Java/JDK 和 Android SDK，因此 Android JVM/APK/Android 35 Compose E2E 仅由此次 CI 作为验收依据。
 
 - Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 是上一个完整验收基线 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062)；本轮文件式 bundle staging 已开发，CI 待 main push。
 - Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 全步骤通过：JVM 数据/存储测试、APK、Android 35 Compose E2E、APK 上传与 main 预览发布。发布 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1)，APK SHA-256 `096246e91549a70d0d7e6667f20637fe6b3b92cbcad223eae03f03b21f526491`。新测试验证私有 SHA 侧车、旧 inline 迁移、重开读取、损坏回退、stage 失败保留原索引和 0 字节兼容。
