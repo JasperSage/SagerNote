@@ -89,8 +89,8 @@
       ],
       "steps": [
         "搭建 JDK 17/SDK 37.2/Gradle Wrapper 工程。",
-        "接通 PR 与 main 的 JVM、Compose 模拟器测试。",
-        "main 通过后上传 APK、校验和与版本化 prerelease。"
+        "接通 PR 与 Android/共享契约代码路径的 main 推送所需 JVM、Compose 模拟器测试；纯文档提交由 repository-quality workflow 检查，不生成重复 APK。",
+        "匹配代码路径的 main 构建通过后上传 APK、校验和与版本化 prerelease。"
       ],
       "verify": {
         "automatic": [

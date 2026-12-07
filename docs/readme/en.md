@@ -66,7 +66,7 @@ Windows uses a native Tauri window and reuses the canvas, library, and local MCP
 
 ### Android preview
 
-Android includes the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**.
+Android includes the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore. Changes to Android or shared app contracts pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes. Documentation-only updates run repository privacy and contract checks without publishing duplicate app builds: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**.
 
 This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet. iOS is awaiting its first simulator CI validation and macOS has no build target; neither has an installable preview. See the [five-platform roadmap and coverage matrix](../platform-migration/README.md).
 

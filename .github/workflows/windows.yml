@@ -10,9 +10,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
-      - "docs/desktop-migration/**"
-      - "docs/architecture.md"
-      - "docs/HANDOFF.md"
+      - "examples/**"
       - ".github/workflows/windows.yml"
   pull_request:
     paths:
@@ -22,9 +20,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
-      - "docs/desktop-migration/**"
-      - "docs/architecture.md"
-      - "docs/HANDOFF.md"
+      - "examples/**"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
 

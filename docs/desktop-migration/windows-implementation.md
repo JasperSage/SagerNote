@@ -88,7 +88,7 @@ Markdown 编辑与弹层的详细交互约定、开源交互参考和检查步�
 范围：`.github/workflows/windows.yml`、哈希文件、Release 和安装说明。
 
 1. Windows runner 固定使用 Node 24.23.0、Rust stable 和 NSIS 3.13，打包 Web 资源并构建 NSIS。
-2. PR 和 `workflow_dispatch` 运行契约、Web、Rust 检查与安装包构建；仅 `main` 成功构建后创建带校验和的 Windows 预览 Release。
+2. PR 和匹配 Windows/Web/共享包代码路径的 `main` 推送、`workflow_dispatch` 运行契约、Web、Rust 检查与安装包构建；纯文档提交只运行仓库隐私/契约检查。仅 `main` 成功构建后创建带校验和的 Windows 预览 Release。
 3. 发布说明标注预览性质、支持范围、数据备份位置和 MCP 接入步骤。
 
 验收：从干净 Windows runner 上传安装包和 SHA-256；下载后校验、安装、启动并运行 MCP 往返流程。

@@ -36,7 +36,7 @@ The installable file is `apps/android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## GitHub build and preview release
 
-`.github/workflows/android.yml` builds on pull requests and every push to `main`, runs JVM contract/storage tests plus Compose tests on an Android 35 emulator, and uploads APK and test reports. A successful push to `main` also creates a versioned GitHub prerelease with the APK and SHA-256 file.
+`.github/workflows/android.yml` builds pull requests and `main` pushes that change Android code, shared contracts/canvas packages, fixtures, or the Android workflow. It runs JVM contract/storage tests plus Compose tests on an Android 35 emulator and uploads APK and test reports. A successful matching push to `main` also creates a versioned GitHub prerelease with the APK and SHA-256 file. Documentation-only pushes still run repository privacy/contract checks and do not create a new APK release.
 
 The prerelease APK is signed with the runner's temporary Android Debug key. It is suitable for trying the app, not for Play Store distribution. Android may require uninstalling one preview before installing the next; export a `.sager.json` backup first. A protected, long-lived release key must be configured before stable distribution.
 

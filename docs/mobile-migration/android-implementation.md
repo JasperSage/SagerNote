@@ -50,7 +50,7 @@ flowchart TD
 
 | ID | 任务 | 验收焦点 |
 | --- | --- | --- |
-| ANDROID-01 | 固定 Gradle 工程、Compose 启动和 GitHub Android CI。 | 干净克隆能通过 CI 构建、单测、Android 模拟器交互测试；main 成功推送有 APK 预览 Release。 |
+| ANDROID-01 | 固定 Gradle 工程、Compose 启动和 GitHub Android CI。 | 干净克隆能通过 CI 构建、单测、Android 模拟器交互测试；影响 Android/共享契约的 main 代码推送通过后有 APK 预览 Release。 |
 | ANDROID-02 | 对齐 Library/Canvas v1/v2 与旧文档迁移。 | 所有共享 fixture 往返，未知字段保留；未来主版本拒绝写入并可读出错误。 |
 | ANDROID-03 | 完成本地原子保存、故障恢复、备份导入/导出。 | 主文件损坏时从有效副本打开；恢复前确认；文件写入失败不丢原件。 |
 | ANDROID-04 | 完成文件夹、画板和资料条目导航。 | 空库、根目录、多层目录、返回和重启仍可用；无横向滚动。 |
@@ -127,4 +127,4 @@ python packages/contracts/verify.py
 
 ## 自动构建与发布
 
-`.github/workflows/android.yml` 对 `main` 推送和指向 `main` 的 PR 运行 JDK 17 + Gradle Wrapper + Android 37.2 编译 SDK 构建、JVM 测试和 API 35 模拟器测试。`targetSdk` 仍为 36，避免未经专项验证就启用 Android 17 的新运行行为。只有 `main` 的推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。
+`.github/workflows/android.yml` 只对 Android 源码、共享 contracts/canvas、测试 fixtures 或 Android workflow 的 `main` 推送和 PR 运行 JDK 17 + Gradle Wrapper + Android 37.2 编译 SDK 构建、JVM 测试和 API 35 模拟器测试。纯文档更新由 repository-quality workflow 做隐私与契约检查，不发布 APK。`targetSdk` 仍为 36，避免未经专项验证就启用 Android 17 的新运行行为。只有匹配代码路径的 `main` 推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。

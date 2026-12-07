@@ -8,7 +8,7 @@
 
 ## 最近主线和验收
 
-- 当前主干为 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，8064e3d 修复其 JVM 测试 accessor。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- 当前已验证的应用代码提交为 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，8064e3d 修复其 JVM 测试 accessor。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
@@ -53,7 +53,8 @@
 - Android [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47871731970) 因测试把 `JsonObject.arrayAt` 写成不存在的 `array` 而在 test Kotlin 编译失败。修正提交 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846) 后，[run #34](https://github.com/JasperSage/SagerNote/actions/runs/47872999237) 的 JVM 数据/存储测试、APK、Android 35 Compose E2E 与预览发布全通过；产物是 [android-preview-v0.1.34.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.34.1)。该证据覆盖单附件 8 MiB 导入边界、数据模型、备份往返和上下文过滤的 JVM 测试，以及现有 Compose 主路径；没有真实文件选择/播放/重启恢复设备验收。
 - Android [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47871731970) 同步暴露的错误已修复；隐私与契约 [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47872999317) 通过，coverage matrix 更新到 `8064e3d`。Android 媒体和自定义组件仍为 `partial`，大附件侧车、便携打包、删除回收及真机权限路径尚未完成。
 - Windows [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47871731947) 在媒体功能提交 `cd6b491` 上完整通过浏览器/MCP E2E、布局、Tauri、Rust、NSIS、SQLite 关闭重开/恢复及随包 Node/MCP 检查，发布 [windows-preview-v0.1.14-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.14-r1)。这次更新没有改变 Windows 代码。
-- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 的重跑 attempt 仍排队、没有 runner 步骤；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 在零步骤下取消，已再次重跑等待 runner。不能把 workflow 配置、排队或取消状态记作 Apple 构建通过。
+- 文档交接提交 [`a8375b3`](https://github.com/JasperSage/SagerNote/commit/a8375b3634878b0981486e2ec19c65d60d73d90f) 也触发了 Android [run #35](https://github.com/JasperSage/SagerNote/actions/runs/47875996530) 与 Windows [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47875996455)，二者均全步骤通过并分别发布 [android-preview-v0.1.35.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.35.1) 和 [windows-preview-v0.1.15-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.15-r1)。应用代码未变化；该重复发布暴露了文档路径触发安装包构建的问题。当前工作区已收窄 Android/Windows/macOS push path filter；本次 workflow CI 要验证代码触发仍正常，下一个 docs-only push 要验证只跑 repository-quality。
+- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 最近一次 attempt 在零步骤下取消，刚再次重跑等待 runner；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 零步骤取消，文档触发的 macOS [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47875996335) 仍在队列。不能把 workflow 配置、排队或取消状态记作 Apple 构建通过。
 
 ## 本轮本地验证结果
 
@@ -66,8 +67,8 @@
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
 | Android JVM/Compose runner | 本机无 JDK；run #34 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 通过并发布 0.1.34.1。SAF 媒体实机选择/播放、恢复和大附件仍未验收。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 重跑仍未分配 `macos-26` runner、没有执行步骤，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7 在 runner 开始前取消，当前重跑仍待分配 runner；app/dmg、MCP 与恢复均未验收。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 多次在 runner 启动前取消，当前再次重跑排队、无步骤，仍未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7 在 runner 开始前取消，run #8 仍排队、无步骤；app/dmg、MCP 与恢复均未验收。 |
 
 ## 下一步
 

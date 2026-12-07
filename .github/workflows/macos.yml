@@ -11,9 +11,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
-      - "docs/platform-migration/**"
-      - "docs/architecture.md"
-      - "docs/HANDOFF.md"
+      - "examples/**"
       - ".github/workflows/macos.yml"
   pull_request:
     paths:
@@ -24,9 +22,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
-      - "docs/platform-migration/**"
-      - "docs/architecture.md"
-      - "docs/HANDOFF.md"
+      - "examples/**"
       - ".github/workflows/macos.yml"
   workflow_dispatch:
 
