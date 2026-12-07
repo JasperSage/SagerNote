@@ -830,7 +830,7 @@ async function libraryFlow(p,tag){
   await libraryMenu();await action("备份与恢复").tap();
   await capture(p,tag+"-library-backup");
   const pending=p.waitForEvent("download");
-  await action("导出资料库").tap();
+  await action("导出 JSON").tap();
   const file=await pending, backup=await fs.readFile(await file.path());
   const bundle=JSON.parse(backup);
   assert.equal(bundle.format,"sagernote.library");
