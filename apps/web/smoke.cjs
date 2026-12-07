@@ -853,13 +853,17 @@ async function libraryFlow(p,tag){
     const entries=window.fflate.unzipSync(bytes), manifest=JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
     return {names:Object.keys(entries).sort(),format:manifest.format,version:manifest.version,
       sidecars:Object.values(manifest.library.state.boards).flatMap(board=>Object.values(board.assets||{}))
-        .filter(asset=>asset.storage==="sidecar").map(asset=>asset.sha256),descriptors:manifest.assets.length};
+        .filter(asset=>asset.storage==="sidecar").map(asset=>({filename:asset.filename,sha256:asset.sha256})),
+      descriptors:manifest.assets.length};
   },bundleBytes.toString("base64"));
   assert.equal(inspected.format,"sagernote.bundle");
   assert.equal(inspected.version,1);
-  assert.equal(inspected.descriptors,2,"each restored file points to the shared attachment member");
-  assert.equal(new Set(inspected.sidecars).size,1,"identical file bytes are stored only once");
-  assert.equal(inspected.names.filter(name=>name.startsWith("assets/")).length,1);
+  assert.equal(inspected.descriptors,inspected.sidecars.length,"each sidecar attachment has one manifest entry");
+  const duplicateCsv=inspected.sidecars.filter(asset=>asset.filename==="采访附件.csv");
+  assert.equal(duplicateCsv.length,2,"the original and restored CSV are both preserved");
+  assert.equal(new Set(duplicateCsv.map(asset=>asset.sha256)).size,1,"identical CSV bytes share one attachment member");
+  assert.equal(inspected.names.filter(name=>name.startsWith("assets/")).length,
+    new Set(inspected.sidecars.map(asset=>asset.sha256)).size,"each distinct attachment is stored once");
   const corruptResult=await p.evaluate(async encoded=>{
     const binary=atob(encoded), bytes=Uint8Array.from(binary,character=>character.charCodeAt(0));
     const members=window.fflate.unzipSync(bytes), asset=Object.keys(members).find(name=>name.startsWith("assets/"));
