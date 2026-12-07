@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 12750)
-Total output lines: 1239
-
 {
   "schema_version": 1,
   "profile": "Android-first",
@@ -628,7 +625,89 @@ Total output lines: 1239
       "dependsOn": [
         "IOS-06"
       ],
-      "environ…750 tokens truncated…     "verify": {
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/library.js",
+        "prototype/bridge/store.cjs",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "先实现名称、标签和卡片正文检索，再接全库及当前目录范围。",
+        "按稳定 ID 打开命中卡片，显示该命中所在目录。",
+        "验证回收对象和选定范围。首次、空结果、清空与索引重建各有入口。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行正文实质命中、改名更新、回收过滤、当前目录与返回定位测试"
+        ],
+        "manual": [
+          "从搜索页打开卡片并返回，确认命中条位置和原筛选保留。"
+        ]
+      },
+      "acceptance": [
+        "使用旧库与新库都可检索，刷新后回收资料不在正常结果中。"
+      ]
+    },
+    {
+      "id": "IOS-08",
+      "title": "接卡片阅读、Markdown 编辑与格式",
+      "dependsOn": [
+        "IOS-05"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/markdown.js",
+        "apps/web/writing.js",
+        "apps/web/smoke.cjs",
+        "docs/product/design.md"
+      ],
+      "steps": [
+        "提供阅读、编辑、预览与保存分开的入口。",
+        "按 Markdown 原文保存，按契约渲染常用块级和行内格式，检查链接与不可用资源。",
+        "用卡片 rev 防止覆盖修改，支持从阅读页点进编辑后返回原位。",
+        "保留完整标题、字号设置和系统文本操作。"
+      ],
+      "verify": {
+        "automatic": [
+          "用相同 Markdown 样例比较保存前后原文，并验证链接、格式、长标题和 rev 冲突"
+        ],
+        "manual": [
+          "打开键盘输入、中途切换阅读和预览、用系统返回返回阅读。"
+        ]
+      },
+      "acceptance": [
+        "文本、顺序和引用存取一致，键盘与预览切换没有覆盖草稿。"
+      ]
+    },
+    {
+      "id": "IOS-09",
+      "title": "接草稿、附件暂存与中断恢复",
+      "dependsOn": [
+        "IOS-04",
+        "IOS-08"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/storage.js",
+        "apps/web/review-smoke.cjs",
+        "docs/product/review-implementation.md"
+      ],
+      "steps": [
+        "快速输入按资料 ID 隔离。卡片草稿使用资料 ID、卡片 ID 和基础版本组合定位。",
+        "上传文件先暂存并登记归属，采用时同事务写库，取消清理对应临时文件。",
+        "恢复草稿时对比基础版本，用户可查看旧稿并决定如何处理。",
+        "设计测试用故障注入点模拟后台终止和提交中断。"
+      ],
+      "verify": {
         "automatic": [
           "回放两个画板分别写稿、进程终止、取消上传、旧草稿基础版本过期"
         ],
@@ -1157,4 +1236,3 @@ Total output lines: 1239
   ],
   "entrypoint": "Read docs/HANDOFF.md, docs/mobile-migration/progress.md, then docs/mobile-migration/android-implementation.md. Start at the first Android task whose dependencies are passed."
 }
-
