@@ -8,7 +8,7 @@
 
 ## 最近主线和验收
 
-- 当前主干为 [`a7af434`](https://github.com/JasperSage/SagerNote/commit/a7af43433b160d471ac4fc0d3904a8317899a576)；应用功能基线仍是 [`5b5d674`](https://github.com/JasperSage/SagerNote/commit/5b5d674885403bc5fc5b503ecde451e0e42b9c48)。最新应用代码在 Android schema 卡片显示、媒体引用修正、Markdown 编辑体验与 Tauri 共享 host 上继续迭代。
+- 当前主干为 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，8064e3d 修复其 JVM 测试 accessor。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
@@ -48,6 +48,13 @@
 - iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 和 macOS [run #6](https://github.com/JasperSage/SagerNote/actions/runs/47866346896) 结束为 cancelled，runner 未启动且无步骤日志；不能判断为源码失败，也不能当作编译通过。两项 job 已发起重跑，目前等待 runner。
 - macOS workflow 配置现用 `macos-26` 和同分支并发取消。为触发 macOS 专属路径，本轮同时更新 `apps/macos/README.md`；推送后要确认新 run 是否真正分配 runner 并执行到 `.app`/`.dmg`、MCP 和恢复步骤。runner 标签与配置不是验收结果。
 
+### `8064e3d` SAF 媒体首片与五端当前状态
+
+- Android [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47871731970) 因测试把 `JsonObject.arrayAt` 写成不存在的 `array` 而在 test Kotlin 编译失败。修正提交 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846) 后，[run #34](https://github.com/JasperSage/SagerNote/actions/runs/47872999237) 的 JVM 数据/存储测试、APK、Android 35 Compose E2E 与预览发布全通过；产物是 [android-preview-v0.1.34.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.34.1)。该证据覆盖单附件 8 MiB 导入边界、数据模型、备份往返和上下文过滤的 JVM 测试，以及现有 Compose 主路径；没有真实文件选择/播放/重启恢复设备验收。
+- Android [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47871731970) 同步暴露的错误已修复；隐私与契约 [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47872999317) 通过，coverage matrix 更新到 `8064e3d`。Android 媒体和自定义组件仍为 `partial`，大附件侧车、便携打包、删除回收及真机权限路径尚未完成。
+- Windows [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47871731947) 在媒体功能提交 `cd6b491` 上完整通过浏览器/MCP E2E、布局、Tauri、Rust、NSIS、SQLite 关闭重开/恢复及随包 Node/MCP 检查，发布 [windows-preview-v0.1.14-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.14-r1)。这次更新没有改变 Windows 代码。
+- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 的重跑 attempt 仍排队、没有 runner 步骤；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 在零步骤下取消，已再次重跑等待 runner。不能把 workflow 配置、排队或取消状态记作 Apple 构建通过。
+
 ## 本轮本地验证结果
 
 | 检查 | 状态 |
@@ -58,15 +65,15 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK；run #32 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 通过，验证 a7 基线。当前 SAF 资产导入、预览和新增测试仍等待后续 Android CI。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 在 `macos-26` runner 开始步骤前取消，当前 job 重跑等待 runner，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #6 在 `macos-26` runner 开始步骤前取消，当前 job 重跑等待 runner，仍未验收。 |
+| Android JVM/Compose runner | 本机无 JDK；run #34 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 通过并发布 0.1.34.1。SAF 媒体实机选择/播放、恢复和大附件仍未验收。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 重跑仍未分配 `macos-26` runner、没有执行步骤，仍未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7 在 runner 开始前取消，当前重跑仍待分配 runner；app/dmg、MCP 与恢复均未验收。 |
 
 ## 下一步
 
-1. 先核验本轮 Android 媒体改动的 Gradle、APK、Android 35 Compose E2E；若失败，取 JUnit/XML 和 job 日志修正后重跑。
-2. 观察 iOS/macOS job 重跑是否实际获得 `macos-26` runner；只有完整 steps、构建和测试通过才能更新平台状态。若仍是零步骤取消，保留 partial 并继续记录调度证据。
-3. Android 媒体首片仅支持每个文件 8 MiB 的当前 `dataUrl` 资产格式；继续做大媒体 sidecar、流式备份、通用文件打开和恢复验收，再推进 PDF/思维导图、无障碍和发行安全。
+1. 先给 Android 附件 sidecar 与可移植 `.sager.json` 设计共享格式和迁移 fixture，再实现原子写入、校验、恢复、删除回收与大文件流式处理；逐阶段运行单测、Compose E2E、恢复测试和真机文件提供者验收。
+2. 继续观察 iOS/macOS job 是否实际获得 `macos-26` runner；若长时间排队/零步骤取消，记录真实调度结果，并在后续代码改动时再次触发 Apple 路径。只有构建和测试执行成功才能更新矩阵。
+3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。

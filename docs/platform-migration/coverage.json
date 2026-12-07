@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "5b5d674885403bc5fc5b503ecde451e0e42b9c48",
+  "last_audited_commit": "8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -181,6 +181,7 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/MediaAssetImport.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MediaPreview.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/MediaAssetImportTest.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/LibraryDocumentTest.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
           "docs/mobile-migration/android-implementation.md"
         ]

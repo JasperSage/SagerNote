@@ -1,6 +1,6 @@
 # Windows 桌面进度
 
-最后更新：2026-12-07
+最后更新：2026-12-08
 
 ## 活动步骤
 
@@ -50,3 +50,9 @@
 首次 Windows GitHub Actions (#1) 的契约、浏览器/MCP E2E 和桌面布局步骤通过；Tauri 检查暴露干净 Runner 尚未创建 `resources` 目录。工作流已在 Rust 检查前生成资源，并明确 Rust 子项目/缓存路径。第二次运行成功：[`Windows run #2`](https://github.com/JasperSage/SagerNote/actions/runs/47799933652) 的共享契约、浏览器/MCP E2E、桌面布局、Tauri 检查、安装包构建、随包 MCP 验收和发布步骤全部通过，生成 [Windows 0.1.2 预览版](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.2-r1)。安装程序 `SagerNote_0.1.2_x64-setup.exe` 的 SHA-256 为 `7fe13ea7afbe1dbe2abd43b96b5581029a5cdd2973127e5b7eedf48360a38676`，Release 同时附带 `.sha256` 文件。此次新加的关闭重开集成测试会由下一次主干工作流正式纳入。
 
 仍未验收：安装版原生窗口在 1000×700、1366×768、1920×1080 的实际桌面尺寸检查，以及 Windows 显示设置中的系统级 125% DPI 人工复核（当前自动化检查真实桌面桥接页面的多种 CSS 视口，并以 `deviceScaleFactor=1.25` 验证缩放样式；原生窗口已目视检查默认尺寸）。本轮尝试重新打开 UI 自动化时，系统 C 盘无剩余空间，测试工具无法创建会话资源；未清理用户临时文件。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。
+
+## 2026-12-08 · Windows run #14 预览发布
+
+- [Windows run #14](https://github.com/JasperSage/SagerNote/actions/runs/47871731947) 在 `cd6b491` 完整成功：Web 打包与共享契约、Chromium 浏览器/MCP E2E、桌面多尺寸布局、Tauri 检查、Rust 单测、NSIS 安装包、SQLite 关闭重开/恢复及随包 Node/MCP 权限和写回检查均通过。
+- 已发布 [windows-preview-v0.1.14-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.14-r1)，安装包 `SagerNote_0.1.14_x64-setup.exe` SHA-256：`884d3a7a564b127c2ff5c4784180711036d9ab4a9f1078a69b8526f78dbfb768`。这是未签名预览，不代表真实用户 Windows 环境与系统级 DPI 人工验收完成。
+- 当前 `main` 后续只增加了 Android 单测访问器修复；本轮未修改 Windows 代码。仍按 WIN-04 待办实际原生窗口尺寸和系统 125% DPI 人工检查。
