@@ -27,11 +27,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.sagernote.android.data.MediaAssetImport
+import com.sagernote.android.data.MediaPreviewCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import java.io.File
-import java.util.Base64
 
 @Composable
 internal fun InlineMediaPreview(card: JsonObject, board: JsonObject) {
@@ -82,7 +82,7 @@ private fun InlineImage(dataUrl: String, filename: String) {
 private fun InlineAudio(dataUrl: String) {
     val context = LocalContext.current
     val file by produceState<File?>(null, dataUrl) {
-        value = withContext(Dispatchers.IO) { previewFile(context.cacheDir, dataUrl, ".audio") }
+        value = withContext(Dispatchers.IO) { MediaPreviewCache.create(context.cacheDir, dataUrl, ".audio") }
     }
     var ready by remember(file) { mutableStateOf(false) }
     var playing by remember(file) { mutableStateOf(false) }
@@ -124,7 +124,7 @@ private fun InlineAudio(dataUrl: String) {
 private fun InlineVideo(dataUrl: String, filename: String) {
     val context = LocalContext.current
     val file by produceState<File?>(null, dataUrl) {
-        value = withContext(Dispatchers.IO) { previewFile(context.cacheDir, dataUrl, safeExtension(filename)) }
+        value = withContext(Dispatchers.IO) { MediaPreviewCache.create(context.cacheDir, dataUrl, safeExtension(filename)) }
     }
     val sourceFile = file
     if (sourceFile == null) {
@@ -152,12 +152,6 @@ private fun InlineVideo(dataUrl: String, filename: String) {
     }
 }
 
-private fun previewFile(cacheDir: File, dataUrl: String, extension: String): File? = runCatching {
-    val bytes = Base64.getDecoder().decode(dataUrl.substringAfter(',', ""))
-    if (bytes.size > MediaAssetImport.MAX_BYTES) return@runCatching null
-    File.createTempFile("sagernote-preview-", extension, cacheDir).apply { writeBytes(bytes) }
-}.getOrNull()
-
 private fun safeExtension(filename: String): String {
     val extension = filename.substringAfterLast('.', "").takeIf { it.length in 1..8 && it.all { char -> char.isLetterOrDigit() } }
     return extension?.let { ".$it" } ?: ".video"
@@ -174,3 +168,4 @@ private fun kotlinx.serialization.json.JsonElement?.asTextOrNull(): String? = wh
     is kotlinx.serialization.json.JsonPrimitive -> if (isString) content else null
     else -> null
 }
+

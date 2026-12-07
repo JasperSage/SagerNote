@@ -132,3 +132,11 @@
 - iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 当前 attempt 排队且没有 runner 步骤；macOS [run #9](https://github.com/JasperSage/SagerNote/actions/runs/47879759907) 仍排队。两端不计构建通过。
 - 本机没有 JDK/Android SDK；以上述 Actions 为 Android 编译与模拟器证据。iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 最近 attempt 在零步骤下取消，刚再次重跑等待 runner；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 也在零步骤下取消，文档更新触发的 [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47875996335) 仍在队列。Apple 平台不能标记验收。
 - 下一步先完成兼容旧 Canvas v2 inline 资产的侧车存储/便携备份设计，再实现原子导入、恢复、附件删除回收和低存储失败路径；同时继续取得 iOS/macOS 实际 runner 构建证据。不要把模拟器成功描述成真机或 Apple 构建成功。
+
+## 2026-12-08 · Android 媒体预览缓存启动回收（等待 CI）
+
+- 将音频和视频的临时预览文件创建、校验收口到 `MediaPreviewCache`。创建前先限制 Base64 长度和 data URL 头，写入失败会删除半成品；关闭预览仍按原逻辑释放播放器并删除文件。
+- Android 启动资料库 ViewModel 时，在 IO 线程清理 `cacheDir` 顶层仅以 `sagernote-preview-` 命名的普通文件。不会递归删目录，也不会删除其他应用缓存；进程重启后没有存活的预览播放器，可以安全回收这些临时副本。
+- 新增 JVM 测试覆盖专属前缀清理、无关缓存保留、字节原样写出、无效 data URL 和超限载荷拒绝。Android CI 尚未运行此改动；当前工作环境无 JDK，不能本机编译。仓库隐私扫描与覆盖矩阵检查通过；本机 Node 16 缺少 Web Crypto，合同脚本不能运行，等待 CI 的 Node 24 检查。
+- 此切片只处理预览缓存，不解决附件内嵌 JSON 的体积、删除回收、文件系统侧车、流式备份、真实 SAF 提供者和真机播放验收。ANDROID-07 保持进行中。
+

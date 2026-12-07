@@ -8,7 +8,9 @@
 
 ## 最近主线和验收
 
-- 当前已验证的应用代码提交为 [`8064e3d`](https://github.com/JasperSage/SagerNote/commit/8064e3d2ad3a1446cf41c8eee8cc1de0cc25b846)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，8064e3d 修复其 JVM 测试 accessor。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- 当前已验证的应用代码提交为 [`84ef541`](https://github.com/JasperSage/SagerNote/commit/84ef5414bd5ccda19a82411df99ef4ef38426563)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，`8064e3d` 修复其 JVM 测试 accessor，`84ef541` 稳定 Compose E2E 并调整 workflow 路径过滤。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- Android [run #37](https://github.com/JasperSage/SagerNote/actions/runs/47883131476) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过，验证确认 Agent 写回后等待弹层关闭的时序修复；Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 全步骤通过，仓库隐私/契约 [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47883131450) 通过。
+- iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 与 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 仍是 queued，job 没有 runner 或步骤，不作为构建结果。`.md` 负路径过滤已进入四个平台 workflow；纯文档提交是否只触发仓库检查仍待实际验证。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
@@ -81,3 +83,4 @@
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
+

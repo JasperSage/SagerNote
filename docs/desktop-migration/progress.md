@@ -58,3 +58,10 @@
 - 当前 `main` 后续只增加了 Android 单测访问器修复；本轮未修改 Windows 代码。仍按 WIN-04 待办实际原生窗口尺寸和系统 125% DPI 人工检查。
 - 文档交接提交 [`a8375b3`](https://github.com/JasperSage/SagerNote/commit/a8375b3634878b0981486e2ec19c65d60d73d90f) 未改变 Windows 代码，但触发了 [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47875996455) 的完整构建与安装验收，并生成 [windows-preview-v0.1.15-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.15-r1)。为避免文档更新反复发布相同应用，当前工作区的 Windows/macOS 路径过滤已移除纯文档路径；等 workflow 改动构建后，用下一次 docs-only 更新验证不会再触发安装包构建。
 - path-filter commit [`0edf627`](https://github.com/JasperSage/SagerNote/commit/0edf627ba0bed8cbe383296b0b7cc013faf443cf) 的 [Windows run #16](https://github.com/JasperSage/SagerNote/actions/runs/47879760045) 全步骤成功，发布 [windows-preview-v0.1.16-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.16-r1)。安装程序 `SagerNote_0.1.16_x64-setup.exe` SHA-256：`541e64336a6faf27644ac2ef1619327a2a61d3d3b778774925c4509908171847`。
+
+## 2026-12-08 · Windows workflow 路径过滤验收
+
+- [Windows run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 对 [`84ef541`](https://github.com/JasperSage/SagerNote/commit/84ef5414bd5ccda19a82411df99ef4ef38426563) 全步骤成功，包含 Web/MCP E2E、桌面布局、Tauri/Rust、NSIS 构建、SQLite 恢复及随包 MCP 检查。
+- 这次提交调整 workflow 过滤器，本身不是 Windows 应用功能更新。纯文档更新是否跳过 Windows 构建，仍需后续 docs-only commit 验证。
+- 当前 Windows CI 可重复构建预览安装包；签名、用户机器系统级 DPI 人工检查仍未验收，WIN-04 继续保留 DPI 检查项。
+

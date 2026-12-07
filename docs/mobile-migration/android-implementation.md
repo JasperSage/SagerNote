@@ -63,7 +63,7 @@ flowchart TD
 
 ### ANDROID-07 分阶段边界
 
-媒体导入首片通过系统文件选择器读取后立即复制到版本化资料库的 `assets[id].dataUrl`；图片预览、音频播放和视频预览使用临时私有缓存，不把 `content://` 地址、附件字节或 Key 放进 Agent 上下文。单附件上限是 8 MiB，超限要在建卡前拒绝。每次保存仍写完整 JSON 快照，因此大文件分块侧车、流式导入/导出、缓存崩溃清理、通用文档预览和附件删除回收仍未完成；Android 的 SAF 生命周期与大媒体验收保持 partial。
+媒体导入首片通过系统文件选择器读取后立即复制到版本化资料库的 `assets[id].dataUrl`；图片预览、音频播放和视频预览使用临时私有缓存，不把 `content://` 地址、附件字节或 Key 放进 Agent 上下文。单附件上限是 8 MiB，超限要在建卡前拒绝。当前代码增加仅清理 SagerNote 自有预览文件的启动回收和 JVM 边界测试，需等 Android CI 通过后再记为验收。每次保存仍写完整 JSON 快照，因此大文件分块侧车、流式导入/导出、通用文档预览和附件删除回收仍未完成；Android 的 SAF 生命周期与大媒体验收保持 partial。
 
 #### ANDROID-07 后续执行顺序
 
@@ -128,3 +128,4 @@ python packages/contracts/verify.py
 ## 自动构建与发布
 
 `.github/workflows/android.yml` 只对 Android 源码、共享 contracts/canvas、测试 fixtures 或 Android workflow 的 `main` 推送和 PR 运行 JDK 17 + Gradle Wrapper + Android 37.2 编译 SDK 构建、JVM 测试和 API 35 模拟器测试。纯文档更新由 repository-quality workflow 做隐私与契约检查，不发布 APK。`targetSdk` 仍为 36，避免未经专项验证就启用 Android 17 的新运行行为。只有匹配代码路径的 `main` 推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。
+

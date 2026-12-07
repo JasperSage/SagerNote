@@ -2,6 +2,14 @@
 
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
+## 最近一次已验证状态
+
+- 代码基线 [`84ef541`](https://github.com/JasperSage/SagerNote/commit/84ef5414bd5ccda19a82411df99ef4ef38426563)：Android [run #37](https://github.com/JasperSage/SagerNote/actions/runs/47883131476)、Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469)、仓库隐私/契约 [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47883131450) 均成功。Android 发布 [android-preview-v0.1.37.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.37.1)。
+- iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 仍在队列且没有执行步骤；两端均保持 `partial`。本机没有 JDK、Xcode，实际移动设备和 Apple runner 验收需看 CI 与设备记录。
+- 当前工作区在 84ef541 上增加 Android 临时媒体预览缓存的启动回收和 JVM 测试，尚未推送或通过 CI；不能将其写成已验收。合同脚本本机受 Node 16 缺少 Web Crypto 阻断，GitHub repository-quality 使用 Node 24 验证。
+- 纯文档更新应跳过 Android/Windows/macOS/iOS 安装包工作流；`.md` 负路径过滤已提交，需在本轮 docs-only handoff 提交上检查实际触发结果。
+- 下方细节按历史持续追加；旧的 runner 队列和「下一步」只代表当时状态，接手时以本节及各平台进度文件最后一节为准。
+
 接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。当前先读 [Windows 迁移进度](desktop-migration/progress.md)，再按 Windows [执行计划](desktop-migration/windows-implementation.md) 与 [任务清单](desktop-migration/tasks.json) 接着做。
 
 ## 当前桌面主线
@@ -44,3 +52,4 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `jsonschema` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
+

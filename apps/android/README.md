@@ -13,7 +13,7 @@ Android is the first native delivery track. The app is a Kotlin + Jetpack Compos
 - Use Android's share sheet to send the same scoped context to ChatGPT, Cursor or another external Agent when you want to use its tools. Pasting the returned patch remains available as a fallback.
 - Save locally with an atomic file replacement and up to three recoverable snapshots. Export or restore a complete `.sager.json` library backup with Android's document picker.
 
-This API-key flow calls a model provider's API; it does not sign into ChatGPT or invoke Cursor's Agent/tool workflow. Providers may bill API usage separately from their chat subscriptions. The current adapter accepts a full HTTPS endpoint, model name and API key for OpenAI-compatible Chat Completions services. The web MCP bridge remains the MCP server; a native Android MCP host/client, media playback, PDF and mind-map projection, arbitrary custom-card renderers, cloud sync, and signed production publishing remain future work in [the Android execution plan](../../docs/mobile-migration/android-implementation.md).
+This API-key flow calls a model provider's API; it does not sign into ChatGPT or invoke Cursor's Agent/tool workflow. Providers may bill API usage separately from their chat subscriptions. The current adapter accepts a full HTTPS endpoint, model name and API key for OpenAI-compatible Chat Completions services. Android can preview imported images and play supported audio/video in an open card; originals are still limited to 8 MiB inline assets. The web MCP bridge remains the MCP server; a native Android MCP host/client, large-file sidecars, PDF and mind-map projection, arbitrary custom-card editors, cloud sync, and signed production publishing remain future work in [the Android execution plan](../../docs/mobile-migration/android-implementation.md).
 
 ## Build and run
 
@@ -50,3 +50,4 @@ The prerelease APK is signed with the runner's temporary Android Debug key. It i
 - A backup restore is previewed and confirmed. The store retains the current valid snapshot before replacement. Corrupt primary data is not copied over a good recovery point.
 
 See [Android task plan](../../docs/mobile-migration/android-implementation.md), [Agent protocol](../../docs/product/agent-protocol.md), [cross-platform architecture](../../docs/architecture.md), [data format](../../docs/product/data-design.md), and [handoff](../../docs/HANDOFF.md).
+

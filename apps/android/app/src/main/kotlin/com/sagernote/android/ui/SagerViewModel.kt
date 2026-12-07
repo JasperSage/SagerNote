@@ -8,6 +8,7 @@ import com.sagernote.android.data.AgentConnectionSettings
 import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
 import com.sagernote.android.data.ImportedMedia
+import com.sagernote.android.data.MediaPreviewCache
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            runCatching { MediaPreviewCache.clearAfterProcessRestart(application.cacheDir) }
             runCatching { store.load() }
                 .onSuccess { loaded ->
                     mutableState.value = SagerUiState(
@@ -246,3 +248,4 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         mutableState.value = mutableState.value.copy(message = error.message ?: "操作未完成，请重试。")
     }
 }
+
