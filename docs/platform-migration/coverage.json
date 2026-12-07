@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "a434afc02a897876470ec6725a48d0f338f7769d",
+  "last_audited_commit": "7eafdf56df91915ffb60b9f465aba291863670c2",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -28,7 +28,8 @@
       "android": {
         "status": "partial",
         "evidence": [
-          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt"
         ]
       },
       "ios": {

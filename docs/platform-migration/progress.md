@@ -8,6 +8,9 @@
 
 ## 最近主线和验收
 
+- Android sidecar GC 的最新代码基线为 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。repository-quality [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47932889157) 与 Android [run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 全通过；#51 编译失败和 #52 测试夹具失败均记录并修复。#53 完成 JVM、APK、Android 35 Compose E2E 与 [android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)。Android 整体继续 `partial`，其他四端计划状态不变。
+- GC 仅在启动加载成功后、持有存储锁期间读取当前索引和三个恢复快照的 sidecar SHA 引用；未知/损坏快照时跳过整轮，且只清理专用目录的普通 SHA 命名文件，不触碰 staging 或链接。源码与两种恢复边界测试见 [Android 存储实现](../../apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt) 和 [JVM 测试](../../apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt)。
+
 - 本轮实现提交 [`4569f12`](https://github.com/JasperSage/SagerNote/commit/4569f12c60d573f1f1b824f580b37ae65776a0e6) 将 bundle 导入改为应用私有文件式 staging → 校验 → 等待确认 → 复制到 sidecar → 原子切换资料库索引。Android [run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 的 JVM 单测、APK、Android 35 Compose E2E 和预览 Release 全部通过，发布 [android-preview-v0.1.48.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.48.1)，APK SHA-256 `f8915d616316a63243e40d96260ec91735bcc3f017a34b0cf663b96e36a90807`。
 - repository-quality [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47920382026) 通过敏感数据扫描、共享契约和覆盖矩阵检查。本机敏感扫描、Web standalone 一致性、覆盖矩阵、Node 24 + Python 合同校验也通过；Windows 主机无 Java/JDK 和 Android SDK，原生验收依赖 GitHub Actions。
 - 已实现的导入保护：每附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、最多 4096 项；取消/异常及重启孤儿 staging 清理。运行时仍会将 sidecar 全部 hydrate 为 `dataUrl`，没有 lazy asset API、安全 GC、低存储/强杀/真实 SAF 真机证据。Android `sidecar_bundle_import_export` 仍 `partial`，其他四端仍 `planned`。

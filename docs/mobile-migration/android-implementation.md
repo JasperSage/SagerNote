@@ -63,6 +63,14 @@ flowchart TD
 
 ### ANDROID-07 分阶段边界
 
+#### sidecar 回收与恢复快照保护（CI #53 待验收）
+
+GC 在 `JsonLibraryStore.load()` 成功选定主文件、恢复点或首次初始化后执行一次；普通保存过程中不删文件，避免当前会话的媒体预览仍持有 sidecar 文件。实现按存储锁保护当前索引与 `.bak1`、`.bak2`、`.bak3`，先解析这些快照并合并 `storage: sidecar` 的 SHA-256 引用，再检查附件目录。目录必须是非符号链接目录；只删除名称严格匹配 64 位小写十六进制、且不被快照引用的普通文件。`staging`、非 hash 文件、目录和链接都跳过。
+
+快照存在但读取/解析失败、使用较新 schema、或 sidecar SHA 引用格式异常时，整轮 GC 中止并保留全部附件。GC 本身失败不会改变资料库加载结果。每次只遍历附件目录的一层，不递归清理用户数据，也不读取附件正文/重新哈希，因此复杂度与快照 JSON 和附件文件数相关，不随媒体字节总量增加。被删除的附件在当前资料库和三代本机恢复点都不再可恢复；完整外部 `.sager.bundle` 仍是跨设备和额外灾备路径。
+
+回归覆盖：卡片从主库移除但 `.bak1` 仍引用时必须保留；经过三次有效保存使引用离开全部恢复点后，下一次启动才回收；未来版本快照存在时必须跳过回收；staging 与其他命名文件保持不变。Android [run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 的 JVM 单测、APK、Android 35 Compose E2E 与预览 Release 全通过；[android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)，APK SHA-256 `b061a77417da0aa28a4432e8bd135e088cadc45ff510a7141a3512723f0320b1`。GC 代码已验收，但 ANDROID-07 整体仍 partial，原因包括真机 SAF/媒体播放、低存储/强杀、自定义字段编辑等缺口。
+
 媒体通过系统文件选择器读取并复制到 Canvas v2 sidecar；旧 inline `dataUrl` 仍可读取与迁移，单附件上限 8 MiB。Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 验证了本机 sidecar 原子写入和迁移；[run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 验证 `.sager.bundle` 文件式 staging、确认后恢复与取消清理。当前工作区继续将 sidecar 保持为元数据，启动/普通保存只检查附件文件与长度；打开媒体卡片时再校验 SHA-256 并交给图片/音视频预览，避免全库 Base64 常驻内存。`.sager.bundle` sidecar 导出逐文件流式写入并校验摘要。为避免低内存设备在内联 JSON 备份时膨胀，`.sager.json` 备份限制媒体总量 8 MiB，较大的资料库应导出 bundle。当前每附件 8 MiB、bundle 32 MiB、manifest 4 MiB、最多 4096 个附件；0 字节旧附件继续 inline 保存。
 
 run #47/#48 的 JVM、APK、Android 35 Compose E2E 和预览发布证据已通过。本轮按需读取、损坏附件打开时验证、JSON 备份限额和 sidecar bundle 流式导出由 Android [run #50](https://github.com/JasperSage/SagerNote/actions/runs/47927947990) 的 JVM、APK、Android 35 Compose E2E 与预览发布验证通过；产物为 [android-preview-v0.1.50.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.50.1)，APK SHA-256 `de60c034dfa0df82914fee1baba88690b9647e23927af05dc6bbc52a8679cf67`。repo-quality [run #35](https://github.com/JasperSage/SagerNote/actions/runs/47927947505) 全步骤通过。ANDROID-07 保持 partial：真实 SAF provider/播放、低空间与进程强杀、sidecar GC/删除、自定义元素编辑和真机验收仍待完成。

@@ -1,5 +1,13 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-08 · Android sidecar 安全回收（CI 全通过；功能仍 partial）
+
+- Android 代码提交 [`ab5808c`](https://github.com/JasperSage/SagerNote/commit/ab5808c7e9a05e5162b8e93cd53b750c21f347d9) 加入启动期 sidecar 回收；完整源码由 [`ecad070`](https://github.com/JasperSage/SagerNote/commit/ecad070f7450cb3819a85f54ddbfdd0dd2d39461) 修复同步截断后重新上传；测试夹具修复在 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。
+- GitHub Android [run #51](https://github.com/JasperSage/SagerNote/actions/runs/47931464743) 暴露首次同步截断 Kotlin 文件，编译失败；#52 的完整文件编译通过，但“未来版本快照保护”测试未先创建 sidecar 目录，抛 `FileNotFoundException`。夹具已修正；[run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 的 JVM 单测、APK、Android 35 Compose E2E、artifact 和 main 预览 Release 全通过，发布 [android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)，APK SHA-256 `b061a77417da0aa28a4432e8bd135e088cadc45ff510a7141a3512723f0320b1`。repository-quality [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47932889157) 的敏感扫描、五端覆盖、Web pack 与 Node/Python 合约均通过；本机无 JDK，原生证据来自 Actions。
+- 回收只在成功启动加载之后执行，读取当前索引和最多三个恢复快照中的 SHA 引用；任一快照存在但无法解析时整轮跳过。只删除专用附件目录内、名称为 64 位小写 SHA-256 的普通文件；不跟随符号链接、不进入 staging，异常不影响打开资料库。测试覆盖恢复点仍引用时保留、所有恢复点轮转后回收、未知格式快照阻止清理。
+- 当前五端矩阵审计基线更新为 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)，Android sidecar 整体仍标 `partial`；其余平台不得沿用 Android 完成状态。下一步覆盖低存储/写入中断、强杀恢复和真实 SAF provider，然后按共享契约迁移其余平台。
+- 接手入口：[五端覆盖矩阵](platform-migration/coverage.json)、[跨端进度](platform-migration/progress.md)、[Android 进度](mobile-migration/progress.md)、[Android 执行计划](mobile-migration/android-implementation.md)、[Android 任务清单](mobile-migration/tasks.json)。公开夹具使用虚构内容；不提交数据库、API Key、签名材料或用户备份。
+
 ## 2026-12-08 · Android 媒体按需读取（CI 已通过；功能仍 partial）
 
 - 代码提交 [`a434afc`](https://github.com/JasperSage/SagerNote/commit/a434afc02a897876470ec6725a48d0f338f7769d) 实现 Android sidecar 按需打开：资料库状态仅保留引用，卡片打开时在后台校验摘要并读取原件；图片按显示尺寸采样，普通启动/保存不再对全库逐字节哈希扫描。`.sager.bundle` sidecar 导出逐文件流式写入并检查摘要；inline JSON 备份媒体总量限制 8 MiB，超过提示改用 bundle。

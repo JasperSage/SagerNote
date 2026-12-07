@@ -4,12 +4,12 @@
 
 ## 当前状态
 
-覆盖矩阵以 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062)（2026-12-08）为核对基线；最新代码与验收进度见跨端进度。
+覆盖矩阵以 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)（2026-12-08）为核对基线；Android sidecar GC 由 run #53 的完整 JVM、APK 与 Android 35 E2E 验收。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归 | 持续作为行为基准；每项改动都要核对原生端差异 |
-| Android | Kotlin / Jetpack Compose | run #47 通过 JVM 单测、APK、Android 35 Compose E2E，验证私有 sidecar、旧格式迁移与恢复；发布 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1) | bundle 仍内存导入、启动全量 hydrate；懒加载、附件回收、SAF 真机、低存储/强杀、自定义元素、思维导图/PDF、无障碍和大屏 |
+| Android | Kotlin / Jetpack Compose | run #50/#53 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体读写、sidecar bundle 流式导出与恢复点安全 GC 已验收 | SAF 真机、低存储/强杀、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
 | iOS | SwiftUI + XcodeGen (`apps/ios`) | run #6 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
 | macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #11 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #18 完成构建与测试 | 原生窗口多尺寸和系统 DPI 人工验收；持续同步共用 Web 能力 |

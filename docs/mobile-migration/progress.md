@@ -1,5 +1,13 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android sidecar 回收（CI 全通过；功能仍 partial）
+
+- Android 主线提交为 [`7eafdf5`](https://github.com/JasperSage/SagerNote/commit/7eafdf56df91915ffb60b9f465aba291863670c2)。成功加载资料库后才尝试 GC；当前库与 `.bak1`—`.bak3` 都解析并收集引用后，才删除无引用的 SHA 文件。未知/损坏快照、非普通附件文件、符号链接和 staging 都会保留；GC 失败不会阻止用户打开资料库。
+- 新增 JVM 回归：删除当前卡片后只要恢复点仍引用附件就保留；三个快照全部轮转掉引用后才清理；遇到未来版本快照时跳过清理。测试夹具的 sidecar 目录创建问题已在 `7eafdf5` 修复。
+- Android #51 因第一次远端文件同步被截断而编译失败；`ecad070` 恢复完整源码。#52 完整编译成功，但上述夹具失败；修复后的 [run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 的 JVM 单测、APK 构建、Android 35 Compose E2E、artifact 上传与 main 预览 Release 全通过，发布 [android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)，APK SHA-256 `b061a77417da0aa28a4432e8bd135e088cadc45ff510a7141a3512723f0320b1`。仓库质量 [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47932889157) 全绿。
+- 本机敏感扫描、9×5 覆盖矩阵、Web standalone、Node 24 共享合同、Python Draft 2020-12/ZIP 合同与 whitespace 检查通过；系统 Node 16 不支持共享脚本需要的 Web Crypto，改用 Codex Node 24.22.3 运行。没有 JDK/Android SDK，本地不能编译 Android。
+- 覆盖矩阵 SHA 更新到 `7eafdf5`，Android 仍 `partial`。下一项覆盖低存储、写入中断、进程强杀、缺失原件与真实 SAF provider/播放；Android 证据不可替代 Web、iOS、macOS、Windows 的构建和验收。
+
 ## 2026-12-08 · Android 媒体按需读取（Android CI 全通过）
 
 - Android worktree 加入 sidecar 延迟读取：资料库启动和普通保存只校验侧车元数据/文件长度；打开图片、音频或视频卡片时才校验 SHA-256 并打开私有原件，关闭时仅清理 legacy inline 格式生成的临时缓存。图片按最大显示尺寸采样解码。
