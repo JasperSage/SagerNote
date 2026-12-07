@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SagerNote</title>
+  <link rel="stylesheet" href="bootstrap.css">
+  <script defer src="bootstrap.js"></script>
+</head>
+<body>
+  <main class="launch" aria-live="polite">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 5 30 25 8 31 4 22Z"/><path d="m18 5 2 16 10 4m-10-4L8 31"/>
+        <path class="refraction" d="m20 21 12-5m-12 5 12 1m-12-1 10 8"/>
+      </svg>
+    </div>
+    <div class="copy">
+      <p class="eyebrow">SAGERNOTE · WINDOWS</p>
+      <h1 id="headline">正在打开本机资料库</h1>
+      <p id="message" class="message">画板、文件和 Agent 共用一份本地资料。</p>
+      <div id="progress" class="progress" role="progressbar" aria-label="正在连接本机资料库"><i></i></div>
+      <div id="error" class="error" hidden>
+        <p>本机服务没有启动。重试后仍失败时，请把下面的日志路径交给开发者。</p>
+        <code id="log-path"></code>
+        <button id="retry" type="button">重试连接</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -4,6 +4,7 @@
 | --- | --- |
 | `apps/web` | 响应式 UI、手势、IndexedDB、PDF 导出和浏览器验收。`pack.py` 生成可独立打开的 `prototype/iphone/index.html`。 |
 | `apps/android`、`apps/ios`、`apps/macos` | 各端自己的工程入口和平台适配。Android 当前先行；工程文件、权限声明、依赖、测试和构建产物放各自目录。 |
+| `apps/windows` | Windows 桌面壳、原生菜单与快捷键；启动打包的 Node 服务，复用 Web UI、本机 SQLite 和 MCP 桥接。 |
 | `packages/canvas` | Web 与 Node 共用的目录、画板、卡片、关系、版本迁移和大纲投影。 |
 | `packages/contracts`、`packages/design-tokens` | 各端遵守的 JSON Schema、交接样例和主题色。Swift、Kotlin 可实现各自的渲染与存储。 |
 | `prototype/bridge` | 已可运行的本机 MCP、HTTP 与 SQLite/FTS5 适配。客户端通过 API 或文件交换数据。 |
@@ -29,6 +30,6 @@ flowchart LR
 
 ## 实现顺序
 
-先保持 Web 链路作为行为和数据验收基准。Android 使用 Compose 对齐 Library/Canvas、离线保存和 Agent 修改契约，再按 [Android 执行计划](mobile-migration/android-implementation.md)增加媒体、派生视图及平台能力。Android 达到 `ANDROID-10` 后再开始 iOS，之后 macOS。各端共用 schema、fixture 和行为约定；原生界面按平台设计，不共用 Web 布局。跨端同步、原件流式存取与大型画板增量索引仍需独立实现。
+Web 链路继续作为行为和数据验收基准。当前先按 [Windows 桌面计划](desktop-migration/windows-implementation.md)做本机桌面壳和 MCP 闭环，不另建数据模型或 MCP 协议；Android Compose 继续作为手机端基线，之后按既定顺序推进 iOS 与 macOS。各端共用 schema、fixture 和行为约定；原生界面按平台设计，不共用 Web 布局。跨端同步、原件流式存取与大型画板增量索引仍需独立实现。
 
 [数据约定](product/data-design.md) · [Schema 使用](../packages/contracts/README.md) · [接手摘要](HANDOFF.md)

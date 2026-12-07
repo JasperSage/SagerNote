@@ -28,7 +28,11 @@
     </aside>
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
-        <div class="wordmark" data-brand></div>
+        <button type="button" class="global-search" data-act="global-search" aria-label="搜索资料库，Ctrl 加 K">
+          <span class="global-search-label"><span data-icon="search"></span>搜索画板和资料</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <span class="desktop-local-status"><i aria-hidden="true"></i>资料保存在本机</span>
       </header>
       <div id="storage-problem" class="storage-problem" hidden><span id="storage-problem-message" role="status"></span><button class="plain" data-act="export-library">导出备份</button></div>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GTQZypdhAwIXlRjX5BWlLT7TbgeqfC8v75k2YRvmcIk='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OOcP6ggmquOmrM8TVAX7JyQa1lj4Mwltf3aJ+T9mHc8='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -588,7 +588,11 @@ a { color:var(--accent) }
     </aside>
     <main id="screen" class="screen" tabindex="-1">
       <header class="topbar">
-        <div class="wordmark" data-brand></div>
+        <button type="button" class="global-search" data-act="global-search" aria-label="搜索资料库，Ctrl 加 K">
+          <span class="global-search-label"><span data-icon="search"></span>搜索画板和资料</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <span class="desktop-local-status"><i aria-hidden="true"></i>资料保存在本机</span>
       </header>
       <div id="storage-problem" class="storage-problem" hidden><span id="storage-problem-message" role="status"></span><button class="plain" data-act="export-library">导出备份</button></div>
 
@@ -4334,6 +4338,13 @@ function act(name,node) {
       else if(view==="editor")finishEditor(null,name);
       else {close();screen(name);}
       break;
+    case "global-search":
+      document.querySelector('[data-nav="library"]')?.click();
+      window.setTimeout(()=>{
+        const input=$("library-search");
+        if(input&&!input.closest("[hidden]"))input.focus({preventScroll:true});
+      },80);
+      break;
     case "settings": show("settings",{},modal);break;
     case "appearance": show("appearance",{},modal);break;
     case "set-theme":
@@ -4808,6 +4819,33 @@ fitKeyboard();
 
 document.querySelectorAll("[data-brand]").forEach(el=>{el.innerHTML=brand;});
 document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.dataset.icon);});
+
+function desktopAction(action){
+  switch(action){
+    case "new":document.querySelector(".side-create")?.click();break;
+    case "search":document.querySelector(".global-search")?.click();break;
+    case "board":document.querySelector('.side-nav [data-nav="board"]')?.click();break;
+    case "library":document.querySelector('.side-nav [data-nav="library"]')?.click();break;
+    case "save":
+      if(view==="editor")document.querySelector('[data-act="save-note"]')?.click();
+      else toast("更改会自动保存在本机。");
+      break;
+    case "backup":show("libraryBackup",{},modal);break;
+    case "settings":show("settings",{},modal);break;
+    case "connect-agent":
+      show("settings",{},modal);
+      queueMicrotask(()=>sheet.querySelector('[data-act="bridge-config"]')?.click());
+      break;
+  }
+}
+
+window.addEventListener("sagernote:desktop-action",event=>desktopAction(event.detail));
+window.addEventListener("keydown",event=>{
+  if(document.body.dataset.appShell!=="windows"||!event.ctrlKey||event.altKey||event.shiftKey)return;
+  if(event.key.toLowerCase()==="k"){
+    event.preventDefault();desktopAction("search");
+  }
+});
 
 (async()=>{
   try {

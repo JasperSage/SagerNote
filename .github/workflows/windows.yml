@@ -1,0 +1,162 @@
+name: Windows desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/windows/**"
+      - "apps/web/**"
+      - "packages/canvas/**"
+      - "packages/contracts/**"
+      - "prototype/bridge/**"
+      - "docs/desktop-migration/**"
+      - "docs/architecture.md"
+      - "docs/HANDOFF.md"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "apps/windows/**"
+      - "apps/web/**"
+      - "packages/canvas/**"
+      - "packages/contracts/**"
+      - "prototype/bridge/**"
+      - "docs/desktop-migration/**"
+      - "docs/architecture.md"
+      - "docs/HANDOFF.md"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.23.0
+          cache: npm
+          cache-dependency-path: apps/windows/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Set up NSIS
+        uses: nsis-dev/setup-nsis@v1
+        with:
+          version: "3.13"
+
+      - name: Install desktop dependencies
+        run: npm ci
+        working-directory: apps/windows
+
+      - name: Install Chromium for UI checks
+        run: npx playwright install chromium
+        working-directory: apps/windows
+
+      - name: Verify packed Web app
+        run: python apps/web/pack.py --check
+
+      - name: Verify shared contracts
+        run: node packages/contracts/verify.cjs
+
+      - name: Verify local MCP and storage
+        run: node prototype/bridge/verify.cjs
+
+      - name: Run browser and MCP end-to-end checks
+        run: npm run test:e2e
+        working-directory: apps/windows
+        env:
+          SAGER_ENGINE: Chromium
+
+      - name: Verify Windows desktop layout
+        run: npm run test:desktop-layout
+        working-directory: apps/windows
+
+      - name: Check Tauri application
+        run: npm run check
+        working-directory: apps/windows
+
+      - name: Run Rust unit tests
+        run: npm run test
+        working-directory: apps/windows
+
+      - name: Build Windows NSIS installer
+        run: npm run build
+        working-directory: apps/windows
+        env:
+          SAGER_BUILD_VERSION: 0.1.${{ github.run_number }}
+
+      - name: Verify bundled Node and MCP access
+        run: npm run test:bundle
+        working-directory: apps/windows
+
+      - name: Create SHA-256 file
+        shell: pwsh
+        run: |
+          $directory = "apps/windows/src-tauri/target/release/bundle/nsis"
+          $installer = Get-ChildItem -Path $directory -Filter "*.exe" -File | Select-Object -First 1
+          if (-not $installer) { throw "Tauri did not produce an NSIS installer." }
+          $hash = (Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($installer.Name)" | Set-Content -LiteralPath "$($installer.FullName).sha256" -Encoding ascii
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-windows-installer
+          path: |
+            apps/windows/src-tauri/target/release/bundle/nsis/*.exe
+            apps/windows/src-tauri/target/release/bundle/nsis/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: sagernote-windows-installer
+          path: windows-installer
+
+      - name: Publish preview Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          $version = "0.1.$env:GITHUB_RUN_NUMBER"
+          $tag = "windows-preview-v$version-r$env:GITHUB_RUN_ATTEMPT"
+          $notes = @(
+            "SagerNote Windows $version preview.",
+            "",
+            'Install the `.exe` and verify its `.sha256` file before sharing it. Back up personal data from `%USERPROFILE%\.sagernote\canvas.sqlite` or export a `.sager.json` before trying a preview.',
+            "",
+            'To connect an Agent, open **资料库 → 设置 → 连接 Agent**, choose its scope and permissions, then copy the generated MCP config. The app and Agent use the same local SQLite library.',
+            "",
+            'This is an unsigned preview build. Store the installer safely and only run it on a Windows device you control.'
+          ) -join [Environment]::NewLine
+          $notes | Set-Content -LiteralPath "windows-release-notes.md" -Encoding utf8
+          $assets = Get-ChildItem -Path "windows-installer" -File | Select-Object -ExpandProperty FullName
+          if (-not $assets -or $assets.Count -lt 2) { throw "Installer and SHA-256 artifact are required." }
+          gh release create $tag $assets --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title "SagerNote Windows $version preview" --notes-file "windows-release-notes.md"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to publish the Windows preview Release." }

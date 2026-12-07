@@ -1,7 +1,7 @@
 # SagerNote 协作说明
 
 - 开始先读 `docs/HANDOFF.md`，再按 `docs/README.md` 的任务索引打开对应设计、源码和验收。
-- 做原生迁移先读 `docs/mobile-migration/progress.md`、`docs/mobile-migration/android-implementation.md` 和 `docs/mobile-migration/tasks.json`。当前顺序为 Android、iOS、macOS。每次完成或重试后在 `progress.md` 登记结果、验证证据和下一项。
+- 做桌面迁移先读 `docs/HANDOFF.md`、`docs/desktop-migration/windows-implementation.md` 和 `docs/desktop-migration/tasks.json`；当前 Windows 桌面主线复用 Web 与本机 MCP/SQLite。手机端继续按 `docs/mobile-migration/android-implementation.md` 和 `docs/mobile-migration/tasks.json` 维护 Android、iOS、macOS 顺序。每次完成或重试后在对应 `progress.md` 登记结果、验证证据和下一项。
 - 产品名统一写 **SagerNote**，手机优先。Web 默认纵向滚动，约 320 ms 长按卡片可拖动，画圈选择由画板手势处理；Android 当前按原生长按选择、系统触觉和纵向流程列表实现。主题和文字层级维护在 `packages/design-tokens` 和 `docs/product/prism.md`，遵循平台字体与无障碍字号。
 - Web 源码在 `apps/web`。共用规则在 `packages/canvas`。增加跨端字段时一起更新 `packages/contracts` 的 Schema、样例和验收。
 - 文件夹、画板、文档、原文件的目录关系在 `packages/canvas/library.js`。维护导入和恢复时保留原库及旧版本文档，跨资料读取须校验当前授权范围。

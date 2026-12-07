@@ -6,11 +6,12 @@
 
 <p align="center">
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml"><img alt="Windows 桌面 CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Android 预览版" src="https://img.shields.io/badge/Android-预览版-2855A0"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JasperSage/SagerNote/releases"><strong>下载 Android 预览版</strong></a>
+  <a href="https://github.com/JasperSage/SagerNote/releases"><strong>查看预览版</strong></a>
   · <a href="https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip">下载 Web 原型</a>
   · <a href="#开始体验">本地运行指南</a>
   · <a href="#交给-agent-处理">Agent 流程</a>
@@ -22,7 +23,7 @@
   <img src="docs/readme/canvas-preview.png" alt="SagerNote Web 原型：文字、录音、图片和链接组成的纵向画板，卡片之间有来源连线" width="410">
 </p>
 
-<p align="center"><sub>上图为 Web 原型实拍；Android 原生版本持续迭代中。</sub></p>
+<p align="center"><sub>上图为 Web 原型实拍；Android 预览版可下载，Windows 桌面版正在开发。</sub></p>
 
 ## 交给 Agent 处理
 
@@ -58,9 +59,13 @@
 
 手机访问方式和 Agent 文件交换教程见 [Web 原型说明](prototype/iphone/README.md) 与 [Agent 接入指南](prototype/bridge/README.md)。
 
+### Windows 桌面版
+
+Windows 使用 Tauri 原生窗口，复用画板、资料库和本机 MCP；Agent 与应用直接读写同一份本地 SQLite 资料。开发版已能在 Windows 启动，安装包正在通过 CI 验证。查看 [Windows 开发与检查指南](apps/windows/README.md)。
+
 ### Android 预览版
 
-Android 是当前原生开发主线。成功的 `main` 提交会在测试通过后发布带 APK 与 SHA-256 校验文件的 GitHub 预览版：**[查看 Releases](https://github.com/JasperSage/SagerNote/releases)**。当前包括本地资料库、文件夹与画板、流程卡片、Markdown 阅读和编辑、长按选择、系统分享给 Agent、JSON 修改预览与应用、整库备份恢复。
+Android 包含本地资料库、文件夹与画板、流程卡片、Markdown 阅读和编辑、长按选择、系统分享给 Agent、JSON 修改预览与应用、整库备份恢复。成功的 `main` 提交会在测试通过后发布带 APK 与 SHA-256 校验文件的 GitHub 预览版：**[查看 Releases](https://github.com/JasperSage/SagerNote/releases)**。
 
 这是 Debug 签名预览版，不是 Play 商店发行版。安装前请先导出 `.sager.json` 备份；平台间暂不自动同步。
 
@@ -87,15 +92,16 @@ git clone https://github.com/JasperSage/SagerNote.git
 cd SagerNote
 ```
 
-先读 [AGENTS.md](AGENTS.md)、[接手摘要](docs/HANDOFF.md) 和[文档索引](docs/README.md)，再按 [Android 执行计划](docs/mobile-migration/android-implementation.md) 与[任务清单](docs/mobile-migration/tasks.json)逐项开发。失败、验证结果和下一步记入[迁移进度](docs/mobile-migration/progress.md)。界面任务请先读 [AI 设计师工作规范](docs/product/AI_DESIGNER_BRIEF.md)。
+先读 [AGENTS.md](AGENTS.md)、[接手摘要](docs/HANDOFF.md) 和[文档索引](docs/README.md)。当前按 [Windows 执行计划](docs/desktop-migration/windows-implementation.md)、[任务清单](docs/desktop-migration/tasks.json)和[进度记录](docs/desktop-migration/progress.md)继续；Windows 完成后再回到跨平台迁移顺序。失败、验证结果和下一步要同步记入进度。界面任务请先读 [AI 设计师工作规范](docs/product/AI_DESIGNER_BRIEF.md)。
 
 | 目录 | 内容 |
 | --- | --- |
+| `apps/windows` | Tauri 桌面窗口与打包配置 |
 | `apps/android` | Kotlin + Jetpack Compose 原生 Android 应用 |
 | `apps/web`、`prototype/iphone` | Web 源码与可直接打开的原型 |
 | `packages/contracts`、`packages/canvas` | 跨平台 JSON Schema、数据模型与共享规则 |
 | `prototype/bridge`、`.agents/skills` | 本机 MCP 桥接服务与 Agent 使用指南 |
-| `docs/product`、`docs/mobile-migration` | 产品设计、执行计划、验收与交接记录 |
+| `docs/product`、`docs/desktop-migration`、`docs/mobile-migration` | 产品设计、桌面/移动执行计划、验收与交接记录 |
 
 Android 开发需要 JDK 17 与 Android SDK。Windows 运行单测和打包：
 

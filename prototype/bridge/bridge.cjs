@@ -138,8 +138,13 @@ async function bodyOf(request) {
 function serve(store,port,dbPath) {
   const session=randomBytes(24).toString("base64url");
   const source=readFileSync(path.join(__dirname,"../iphone/index.html"),"utf8");
-  const page=source.replace("connect-src 'none'","connect-src 'self'")
+  let page=source.replace("connect-src 'none'","connect-src 'self'")
     .replace("</head>",'<meta name="sager-bridge" content="'+session+'">\n</head>');
+  if(process.env.SAGER_DESKTOP==="1"){
+    const desktopCss=readFileSync(path.resolve(__dirname,"../../apps/windows/desktop.css"),"utf8");
+    page=page.replace("<body>",'<body data-app-shell="windows">')
+      .replace("</head>","<style>"+desktopCss+"</style>\n</head>");
+  }
   const server=createServer(async (request,response)=>{
     const host="127.0.0.1:"+server.address().port;
     const origin="http://"+host;

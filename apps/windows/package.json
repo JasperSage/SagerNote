@@ -1,0 +1,19 @@
+{
+  "name": "@sagernote/windows",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SagerNote Windows desktop application",
+  "scripts": {
+    "dev": "node scripts/run-tauri.mjs dev",
+    "build": "node scripts/run-tauri.mjs build",
+    "check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:e2e": "node scripts/run-web-tests.mjs",
+    "test:desktop-layout": "node scripts/verify-desktop-layout.mjs",
+    "test:bundle": "node scripts/verify-bundled-mcp.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "playwright": "1.64.0"
+  }
+}

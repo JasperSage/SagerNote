@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "active": "WIN-04",
+  "tasks": [
+    {
+      "id": "WIN-01",
+      "title": "原生窗口与本机桥接",
+      "status": "done",
+      "depends_on": [],
+      "entry": ["apps/windows/src-tauri", "apps/windows/bootstrap", "prototype/bridge/bridge.cjs"],
+      "acceptance": [
+        "Tauri 窗口显示明确的启动中、错误和日志路径状态",
+        "Node HTTP 服务使用随机可用端口且只监听 127.0.0.1",
+        "窗口加载现有 Web 页面并读取 ~/.sagernote/canvas.sqlite",
+        "开发窗口只读写 apps/windows/.cache/development.sqlite，不碰个人资料库",
+        "关闭窗口时子进程退出"
+      ],
+      "verify": ["cargo check --manifest-path apps/windows/src-tauri/Cargo.toml", "npm run dev (cwd: apps/windows)"]
+    },
+    {
+      "id": "WIN-02",
+      "title": "安装包与免安装运行时",
+      "status": "done",
+      "depends_on": ["WIN-01"],
+      "entry": ["apps/windows/scripts", "apps/windows/src-tauri/resources", ".github/workflows/windows.yml"],
+      "acceptance": [
+        "Node 24 与许可文件被安装包携带",
+        "Web UI、bridge 和 packages/canvas 保持原相对目录",
+        "干净系统不要求另装 Node、Python 或克隆仓库",
+        "安装版可在隔离用户目录启动，调试环境变量无法覆盖 Release 路径"
+      ],
+      "verify": ["npm run build (cwd: apps/windows)", "npm run test:bundle (cwd: apps/windows)", "Windows 干净环境安装验收"]
+    },
+    {
+      "id": "WIN-03",
+      "title": "Agent 直接读写桌面资料",
+      "status": "done",
+      "depends_on": ["WIN-01", "WIN-02"],
+      "entry": ["prototype/bridge", "apps/web/prototype.js", "docs/product/agent-protocol.md"],
+      "acceptance": [
+        "安装版配置能启动独立 stdio MCP 进程",
+        "随包 Node MCP 在隔离资料库完成读取、新增、编辑和读回",
+        "安装版运行中的桌面窗口在一次轮询周期内显示 MCP 写入，不需要重启或复制粘贴",
+        "范围、权限、rev 和 request_id 校验仍然生效"
+      ],
+      "verify": ["node prototype/bridge/verify.cjs", "node prototype/bridge/verify.cjs --browser", "npm run test:bundle (cwd: apps/windows)", "Windows 安装包 MCP 写入后窗口刷新"]
+    },
+    {
+      "id": "WIN-04",
+      "title": "桌面菜单、快捷键与视觉",
+      "status": "active",
+      "depends_on": ["WIN-01"],
+      "entry": ["apps/windows/desktop.css", "apps/windows/src-tauri/src/lib.rs", "apps/web/shell.html", "apps/web/prototype.js"],
+      "acceptance": [
+        "原生菜单可到达新建、搜索、画板、资料库、备份、设置和连接 Agent",
+        "窗口布局适配 1000×700、1366×768、1920×1080 与 125% 缩放",
+        "减少动态效果设置下不播放非必要动效"
+      ],
+      "verify": ["npm run test:desktop-layout (cwd: apps/windows)", "Windows 窗口人工验收"]
+    },
+    {
+      "id": "WIN-05",
+      "title": "数据安全、重开与恢复",
+      "status": "todo",
+      "depends_on": ["WIN-01", "WIN-03"],
+      "entry": ["apps/windows/src-tauri/src/lib.rs", "prototype/bridge", "docs/product/library.md"],
+      "acceptance": [
+        "启动错误、损坏数据、过新版本与磁盘失败有可操作说明",
+        "已有数据与恢复点保留，恢复默认生成副本",
+        "日志不包含笔记正文、API Key 或私密 MCP 参数"
+      ],
+      "verify": ["隔离临时目录的导入/导出/恢复回归", "Windows 关闭重开回归"]
+    },
+    {
+      "id": "WIN-06",
+      "title": "Windows CI 与预览发布",
+      "status": "todo",
+      "depends_on": ["WIN-02", "WIN-03", "WIN-04", "WIN-05"],
+      "entry": [".github/workflows/windows.yml", "apps/windows/README.md"],
+      "acceptance": [
+        "PR 和手动工作流构建 NSIS 并运行基础检查",
+        "main 成功构建后上传预览安装包和 SHA-256",
+        "Release 文档能指导安装、备份和连接 Agent"
+      ],
+      "verify": ["GitHub Actions windows-latest", "下载并安装 Release 产物"]
+    }
+  ]
+}

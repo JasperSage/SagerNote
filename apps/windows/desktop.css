@@ -1,0 +1,131 @@
+body[data-app-shell="windows"] {
+  min-width: 920px;
+  background: var(--canvas);
+}
+body[data-app-shell="windows"] .app {
+  grid-template-columns: 246px minmax(0, 1fr);
+  min-height: 620px;
+}
+body[data-app-shell="windows"] .sidebar {
+  padding: 25px 16px 18px;
+  background: var(--side);
+}
+body[data-app-shell="windows"] .sidebar .wordmark {
+  padding: 2px 6px;
+  font-size: 22px;
+  letter-spacing: -.055em;
+}
+body[data-app-shell="windows"] .side-nav {
+  margin-top: 28px;
+  gap: 5px;
+}
+body[data-app-shell="windows"] .side-nav button {
+  min-height: 43px;
+  padding-inline: 11px;
+  border-radius: 10px;
+  transition: color .14s ease, background-color .14s ease, transform .14s ease;
+}
+body[data-app-shell="windows"] .side-nav button:hover { background: var(--hover); }
+body[data-app-shell="windows"] .side-nav button:active { transform: translateY(1px); }
+body[data-app-shell="windows"] .side-create {
+  align-self: stretch;
+  justify-content: flex-start;
+  margin-top: 17px;
+  padding-inline: 13px;
+  border-radius: 11px;
+  box-shadow: 0 3px 8px var(--shadow);
+  transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+body[data-app-shell="windows"] .side-create:hover { transform: translateY(-1px); box-shadow: 0 6px 14px var(--shadow); }
+body[data-app-shell="windows"] .side-create:active { transform: translateY(0); }
+body[data-app-shell="windows"] .screen { background: var(--canvas); }
+body[data-app-shell="windows"] .topbar {
+  display: flex;
+  flex: 0 0 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 clamp(24px, 3.6vw, 50px);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 68%, var(--canvas));
+}
+body[data-app-shell="windows"] .global-search {
+  display: flex;
+  width: min(520px, 68%);
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+body[data-app-shell="windows"] .global-search:hover { border-color: var(--control); background: color-mix(in srgb,var(--surface) 80%,var(--accent-soft)); }
+body[data-app-shell="windows"] .global-search:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent); }
+body[data-app-shell="windows"] .global-search-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; }
+body[data-app-shell="windows"] .global-search-label .ico { width: 16px; height: 16px; flex-basis: 16px; }
+body[data-app-shell="windows"] kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--raised);
+  font: 11px/1.4 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+body[data-app-shell="windows"] .desktop-local-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+body[data-app-shell="windows"] .desktop-local-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
+body[data-app-shell="windows"] .page {
+  width: min(100%, 1120px);
+  padding: 30px clamp(24px, 3.6vw, 52px) 28px;
+}
+body[data-app-shell="windows"] .page-heading h1,
+body[data-app-shell="windows"] .board-heading h1 { font-size: 29px; letter-spacing: -.035em; }
+body[data-app-shell="windows"] .board-page {
+  width: min(100%, 1220px);
+  padding: 22px clamp(24px, 3.4vw, 48px) 24px;
+}
+body[data-app-shell="windows"] .board-heading { min-height: 51px; }
+body[data-app-shell="windows"] .board {
+  margin-top: 11px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(145deg,var(--board-start),var(--board-end));
+  box-shadow: 0 14px 40px var(--shadow);
+}
+body[data-app-shell="windows"] .flow-card {
+  transition: transform .16s cubic-bezier(.2,.7,.25,1), box-shadow .16s ease, border-color .16s ease;
+}
+body[data-app-shell="windows"] .flow-card:hover { border-color: var(--control); box-shadow: 0 8px 22px var(--shadow); }
+body[data-app-shell="windows"] button:focus-visible,
+body[data-app-shell="windows"] a:focus-visible,
+body[data-app-shell="windows"] input:focus-visible,
+body[data-app-shell="windows"] textarea:focus-visible,
+body[data-app-shell="windows"] select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 1120px) {
+  body[data-app-shell="windows"] .app { grid-template-columns: 218px minmax(0,1fr); }
+  body[data-app-shell="windows"] .desktop-local-status { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-app-shell="windows"] *,
+  body[data-app-shell="windows"] *::before,
+  body[data-app-shell="windows"] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -6,11 +6,12 @@
 
 <p align="center">
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml"><img alt="Windows desktop CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Android preview" src="https://img.shields.io/badge/Android-preview-2855A0"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JasperSage/SagerNote/releases"><strong>Get the Android preview</strong></a>
+  <a href="https://github.com/JasperSage/SagerNote/releases"><strong>Browse previews</strong></a>
   · <a href="https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip">Download the Web prototype</a>
   · <a href="#try-it">Run it locally</a>
   · <a href="../README.md">Development docs</a>
@@ -21,7 +22,7 @@
   <img src="canvas-preview.png" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
 </p>
 
-<p align="center"><sub>Shown: the Web prototype. The native Android app is under active development.</sub></p>
+<p align="center"><sub>Shown: the Web prototype. The Android preview is available; the Windows desktop app is in development.</sub></p>
 
 ## Work with an agent
 
@@ -57,9 +58,13 @@ Folders, canvases, cards, and links make up one local library. Read it as key po
 
 See the [Web prototype guide](../../prototype/iphone/README.md) and [Agent connection guide](../../prototype/bridge/README.md) for mobile access and JSON exchange.
 
+### Windows desktop app
+
+Windows uses a native Tauri window and reuses the canvas, library, and local MCP bridge. The app and agent work on the same local SQLite library. The development build runs on Windows; installer packaging is being verified in CI. See the [Windows development and checks guide](../../apps/windows/README.md).
+
 ### Android preview
 
-Android is the active native development track. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**. Current features include the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore.
+Android includes the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**.
 
 This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet.
 
@@ -86,15 +91,16 @@ git clone https://github.com/JasperSage/SagerNote.git
 cd SagerNote
 ```
 
-Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the [docs index](../README.md). Follow the [Android execution plan](../mobile-migration/android-implementation.md) and [task list](../mobile-migration/tasks.json) one verifiable slice at a time. Record checks, failures, and the next step in the [migration log](../mobile-migration/progress.md). For UI work, read the [AI designer brief](../product/AI_DESIGNER_BRIEF.md).
+Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the [docs index](../README.md). Continue with the [Windows plan](../desktop-migration/windows-implementation.md), [task list](../desktop-migration/tasks.json), and [progress log](../desktop-migration/progress.md); return to the cross-platform migration order after Windows is complete. Record checks, failures, and the next step in the progress log. For UI work, read the [AI designer brief](../product/AI_DESIGNER_BRIEF.md).
 
 | Directory | Contents |
 | --- | --- |
+| `apps/windows` | Tauri desktop window and packaging configuration |
 | `apps/android` | Native Android app in Kotlin and Jetpack Compose |
 | `apps/web`, `prototype/iphone` | Web source and directly runnable prototype |
 | `packages/contracts`, `packages/canvas` | Shared JSON schemas, data model, and rules |
 | `prototype/bridge`, `.agents/skills` | Local MCP bridge and agent guidance |
-| `docs/product`, `docs/mobile-migration` | Product design, execution plans, checks, and handoff notes |
+| `docs/product`, `docs/desktop-migration`, `docs/mobile-migration` | Product design, desktop/mobile plans, checks, and handoff notes |
 
 Android development requires JDK 17 and the Android SDK. On Windows, run unit tests and build the debug app:
 

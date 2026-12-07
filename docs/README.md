@@ -11,9 +11,9 @@ git clone https://github.com/JasperSage/SagerNote.git
 cd SagerNote
 ```
 
-1. 打开 [迁移进度](mobile-migration/progress.md)，确认上次通过到哪一步，以及已有的证据和阻塞。
-2. 原生开发先完成 `BASE-01`，然后进入 Android 的 `ANDROID-01`。按 [任务清单](mobile-migration/tasks.json) 依赖顺序执行；iOS 与 macOS 排在 Android 里程碑之后。
-3. 只处理这一项，按 [迁移工作流](mobile-migration/README.md) 先跑基线、改动、验收、登记结果。失败时保留输入与结果，复现并缩小问题后重跑。将命令、证据和下一项 ID 写回 [迁移进度](mobile-migration/progress.md)。
+1. 打开 [接手摘要](HANDOFF.md)，确认当前主线。
+2. 当前桌面主线从 [Windows 执行计划](desktop-migration/windows-implementation.md) 和 [Windows 任务清单](desktop-migration/tasks.json) 开始；手机端历史和验收仍在 [迁移进度](mobile-migration/progress.md)。
+3. 一次只执行一个任务：先跑基线，再按任务的文件范围实现，执行验收、更新计划和进度。失败时保留输入与输出，缩小复现后重试；不要把未验证的项目写成完成。
 
 ## 按任务找文件
 
@@ -24,6 +24,7 @@ cd SagerNote
 | 修改目录、版本、附件或备份 | [数据设计](product/data-design.md) · [本地资料库](product/library.md) | [共享目录逻辑](../packages/canvas/library.js) · [契约和验收](../packages/contracts/README.md) |
 | 修改 Agent 读写或分析 | [Agent 协议](product/agent-protocol.md) · [Agent Skill](../.agents/skills/sagernote/SKILL.md) | [选区规则](../packages/canvas/selection.js) · [分析规则](../packages/canvas/insight.js) · [MCP 验收](../prototype/bridge/README.md#验收) |
 | 开始 iOS、Android 或 macOS 开发 | [跨平台架构](architecture.md) · [迁移工作流](mobile-migration/README.md) | [任务清单](mobile-migration/tasks.json) · [iOS](../apps/ios/README.md) · [Android](../apps/android/README.md) · [macOS](../apps/macos/README.md) |
+| 开始 Windows 桌面开发 | [Windows 执行计划](desktop-migration/windows-implementation.md) · [接手摘要](HANDOFF.md) | [Windows 工程](../apps/windows/README.md) · [任务清单](desktop-migration/tasks.json) · [进度](desktop-migration/progress.md) |
 | 开发 Android 原生主线 | [Android 执行计划](mobile-migration/android-implementation.md) · [接手摘要](HANDOFF.md) | [Compose 工程](../apps/android/README.md) · [Android CI](../.github/workflows/android.yml) · [进度](mobile-migration/progress.md) |
 | 更新 GitHub 项目首页 | [简体中文](../README.md) · [English](readme/en.md) | 两版一起更新功能事实、界面实拍和入口；图片与流程图放在 `docs/readme/`。界面设计先读 [AI 设计师工作规范](product/AI_DESIGNER_BRIEF.md)。 |
 

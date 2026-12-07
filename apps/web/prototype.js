@@ -1052,6 +1052,13 @@ function act(name,node) {
       else if(view==="editor")finishEditor(null,name);
       else {close();screen(name);}
       break;
+    case "global-search":
+      document.querySelector('[data-nav="library"]')?.click();
+      window.setTimeout(()=>{
+        const input=$("library-search");
+        if(input&&!input.closest("[hidden]"))input.focus({preventScroll:true});
+      },80);
+      break;
     case "settings": show("settings",{},modal);break;
     case "appearance": show("appearance",{},modal);break;
     case "set-theme":
@@ -1526,6 +1533,33 @@ fitKeyboard();
 
 document.querySelectorAll("[data-brand]").forEach(el=>{el.innerHTML=brand;});
 document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.dataset.icon);});
+
+function desktopAction(action){
+  switch(action){
+    case "new":document.querySelector(".side-create")?.click();break;
+    case "search":document.querySelector(".global-search")?.click();break;
+    case "board":document.querySelector('.side-nav [data-nav="board"]')?.click();break;
+    case "library":document.querySelector('.side-nav [data-nav="library"]')?.click();break;
+    case "save":
+      if(view==="editor")document.querySelector('[data-act="save-note"]')?.click();
+      else toast("更改会自动保存在本机。");
+      break;
+    case "backup":show("libraryBackup",{},modal);break;
+    case "settings":show("settings",{},modal);break;
+    case "connect-agent":
+      show("settings",{},modal);
+      queueMicrotask(()=>sheet.querySelector('[data-act="bridge-config"]')?.click());
+      break;
+  }
+}
+
+window.addEventListener("sagernote:desktop-action",event=>desktopAction(event.detail));
+window.addEventListener("keydown",event=>{
+  if(document.body.dataset.appShell!=="windows"||!event.ctrlKey||event.altKey||event.shiftKey)return;
+  if(event.key.toLowerCase()==="k"){
+    event.preventDefault();desktopAction("search");
+  }
+});
 
 (async()=>{
   try {
