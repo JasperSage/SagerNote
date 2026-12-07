@@ -28,7 +28,7 @@ class JsonLibraryStoreTest {
         }
         assertTrue(file.isFile)
         (1..3).forEach { assertTrue(File(directory, "${file.name}.bak$it").isFile) }
-        assertEquals(state.objectAt("library").objectAt("entries"), LibraryDocument.parse(file.readText()).objectAt("library").objectAt("entries"))
+        assertEquals(state.objectAt("library").objectAt("entries"), LibraryDocument.parseBackup(file.readText(), true).objectAt("library").objectAt("entries"))
     }
 
     @Test
@@ -50,7 +50,7 @@ class JsonLibraryStoreTest {
         assertTrue(recovered.state.objectAt("library").objectAt("entries").values.any { (it as? JsonObject)?.get("name")?.toString()?.contains("上一次有效保存") == true })
         store.save(recovered.state)
         assertEquals(backupBefore.toList(), backup.readBytes().toList())
-        assertNotNull(LibraryDocument.parse(file.readText()))
+        assertNotNull(LibraryDocument.parseBackup(file.readText(), true))
     }
 
     @Test
@@ -97,7 +97,7 @@ class JsonLibraryStoreTest {
         val sha = persistedAsset.string("sha256")
         val assetFile = File(directory, "${file.name}.assets/$sha")
         assertTrue(assetFile.isFile)
-        assertEquals(listOf(0, 1, 2, 3), assetFile.readBytes().map { it.toInt() })
+        assertEquals(listOf(0, 1, 2, 3, 4), assetFile.readBytes().map { it.toInt() })
         assertEquals(sha, assetFile.readBytes().sha256())
 
         val reopened = store.load().state
@@ -166,7 +166,8 @@ class JsonLibraryStoreTest {
         val file = directory.resolve("library.sager.json")
         val blockedAssetsPath = directory.resolve("assets-is-a-file")
         blockedAssetsPath.writeText("not a directory")
-        val store = JsonLibraryStore(file, blockedAssetsPath) { fixture }
+        val emptySeed = fixtureWithoutAssets()
+        val store = JsonLibraryStore(file, blockedAssetsPath) { emptySeed }
         val state = store.load().state
         val before = file.readBytes().toList()
         val (withMedia, _) = LibraryDocument.addMedia(
@@ -206,6 +207,13 @@ class JsonLibraryStoreTest {
         return ((state["boards"] as JsonObject)[current] as JsonObject)
     }
     private fun firstAsset(state: JsonObject) = firstBoard(state).objectAt("assets").values.first() as JsonObject
+    private fun fixtureWithoutAssets(): String {
+        val state = LibraryDocument.parse(fixture)
+        val boards = (state["boards"] as JsonObject).mapValues { (_, value) ->
+            JsonObject((value as JsonObject) + ("assets" to JsonObject(emptyMap())))
+        }
+        return LibraryDocument.backup(JsonObject(state + ("boards" to JsonObject(boards))))
+    }
     private fun ByteArray.sha256() = MessageDigest.getInstance("SHA-256").digest(this)
         .joinToString("") { "%02x".format(it) }
 }
