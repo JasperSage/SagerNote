@@ -330,6 +330,7 @@ class JsonLibraryStoreTest {
         val store = JsonLibraryStore(file) { fixtureWithoutAssets() }
         store.load()
         val assetsDirectory = File(directory, "${file.name}.assets")
+        assertTrue(assetsDirectory.mkdirs() || assetsDirectory.isDirectory)
         val orphan = File(assetsDirectory, "%064x".format(0xF00D)).apply { writeBytes(byteArrayOf(1, 2, 3)) }
         File(directory, "${file.name}.bak1").writeText("{\"version\":999}", Charsets.UTF_8)
 
