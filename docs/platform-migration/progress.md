@@ -54,7 +54,10 @@
 - Android [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47871731970) 同步暴露的错误已修复；隐私与契约 [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47872999317) 通过，coverage matrix 更新到 `8064e3d`。Android 媒体和自定义组件仍为 `partial`，大附件侧车、便携打包、删除回收及真机权限路径尚未完成。
 - Windows [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47871731947) 在媒体功能提交 `cd6b491` 上完整通过浏览器/MCP E2E、布局、Tauri、Rust、NSIS、SQLite 关闭重开/恢复及随包 Node/MCP 检查，发布 [windows-preview-v0.1.14-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.14-r1)。这次更新没有改变 Windows 代码。
 - 文档交接提交 [`a8375b3`](https://github.com/JasperSage/SagerNote/commit/a8375b3634878b0981486e2ec19c65d60d73d90f) 也触发了 Android [run #35](https://github.com/JasperSage/SagerNote/actions/runs/47875996530) 与 Windows [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47875996455)，二者均全步骤通过并分别发布 [android-preview-v0.1.35.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.35.1) 和 [windows-preview-v0.1.15-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.15-r1)。应用代码未变化；该重复发布暴露了文档路径触发安装包构建的问题。当前工作区已收窄 Android/Windows/macOS push path filter；本次 workflow CI 要验证代码触发仍正常，下一个 docs-only push 要验证只跑 repository-quality。
-- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 最近一次 attempt 在零步骤下取消，刚再次重跑等待 runner；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 零步骤取消，文档触发的 macOS [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47875996335) 仍在队列。不能把 workflow 配置、排队或取消状态记作 Apple 构建通过。
+- workflow/path 改动提交 [`0edf627`](https://github.com/JasperSage/SagerNote/commit/0edf627ba0bed8cbe383296b0b7cc013faf443cf) 的隐私/契约 [run #13](https://github.com/JasperSage/SagerNote/actions/runs/47879759841) 通过。Windows [run #16](https://github.com/JasperSage/SagerNote/actions/runs/47879760045) 全步骤通过并发布 [windows-preview-v0.1.16-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.16-r1)。
+- Android [run #36](https://github.com/JasperSage/SagerNote/actions/runs/47879759797) 的 Kotlin/JVM、APK 和首次 Compose E2E 编译成功，但 E2E 的 Agent 写回用例在 `SagerAppTest.kt:168` 等待画板文本时遇到 `performMeasureAndLayout called during measure layout`；失败发生在确认弹层刚关闭后立即触发 BackHandler。对同一 job 仅重跑失败项后通过，发布 [android-preview-v0.1.36.2](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.36.2)，说明是时序敏感风险但还需要消除。
+- 当前工作区已在该用例中等待「应用到画板」确认弹层从语义树移除并等 Compose 空闲，再触发返回；同时 Android、Windows、macOS、iOS 的 push/PR filters 均在路径规则末尾加入 `!**/*.md`，避免 app 内 README 触发构建。依据 [GitHub Actions 路径过滤语法](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)：负模式必须位于正模式之后。下一轮 CI 验证修改后的 Android E2E；随后用 docs-only 更新确认只触发 repository-quality。
+- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 当前 attempt 仍排队且无 runner 步骤；macOS [run #7](https://github.com/JasperSage/SagerNote/actions/runs/47871731806) 零步骤取消，workflow 更新触发的 [run #9](https://github.com/JasperSage/SagerNote/actions/runs/47879759907) 仍排队。不能把 workflow 配置、排队或取消状态记作 Apple 构建通过。
 
 ## 本轮本地验证结果
 
@@ -66,14 +69,14 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK；run #34 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 通过并发布 0.1.34.1。SAF 媒体实机选择/播放、恢复和大附件仍未验收。 |
+| Android JVM/Compose runner | 本机无 JDK；run #34/#35 和 run #36 rerun 的 Kotlin/JVM、APK、Android 35 Compose E2E 通过并生成预览 APK。#36 首次出现一例时序问题，当前工作区已加入明确弹层关闭同步，待下一次 CI。SAF 媒体真机选择/播放、恢复和大附件仍未验收。 |
 | iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 多次在 runner 启动前取消，当前再次重跑排队、无步骤，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7 在 runner 开始前取消，run #8 仍排队、无步骤；app/dmg、MCP 与恢复均未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7/#8 在 runner 开始前取消，run #9 仍排队、无步骤；app/dmg、MCP 与恢复均未验收。 |
 
 ## 下一步
 
-1. 先给 Android 附件 sidecar 与可移植 `.sager.json` 设计共享格式和迁移 fixture，再实现原子写入、校验、恢复、删除回收与大文件流式处理；逐阶段运行单测、Compose E2E、恢复测试和真机文件提供者验收。
-2. 继续观察 iOS/macOS job 是否实际获得 `macos-26` runner；若长时间排队/零步骤取消，记录真实调度结果，并在后续代码改动时再次触发 Apple 路径。只有构建和测试执行成功才能更新矩阵。
+1. 先让 Android 改进后的 Compose E2E 通过 CI，再给附件 sidecar 与可移植 `.sager.json` 设计共享格式和迁移 fixture，随后实现原子写入、校验、恢复、删除回收与大文件流式处理；逐阶段做单测、E2E、恢复和真机文件提供者验收。
+2. 用下一次 docs-only 更新确认平台 workflow 被路径过滤、repository-quality 仍运行；观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
 3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 

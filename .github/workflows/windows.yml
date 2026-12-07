@@ -12,6 +12,7 @@ on:
       - "prototype/bridge/**"
       - "examples/**"
       - ".github/workflows/windows.yml"
+      - "!**/*.md"
   pull_request:
     paths:
       - "apps/windows/**"
@@ -22,6 +23,7 @@ on:
       - "prototype/bridge/**"
       - "examples/**"
       - ".github/workflows/windows.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 permissions:

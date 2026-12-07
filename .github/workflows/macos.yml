@@ -13,6 +13,7 @@ on:
       - "prototype/bridge/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
+      - "!**/*.md"
   pull_request:
     paths:
       - "apps/macos/**"
@@ -24,6 +25,7 @@ on:
       - "prototype/bridge/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 permissions:

@@ -7,12 +7,14 @@ on:
       - "apps/ios/**"
       - "packages/contracts/**"
       - ".github/workflows/ios.yml"
+      - "!**/*.md"
   pull_request:
     branches: [main]
     paths:
       - "apps/ios/**"
       - "packages/contracts/**"
       - ".github/workflows/ios.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 permissions:
