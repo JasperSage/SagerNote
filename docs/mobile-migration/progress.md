@@ -40,3 +40,8 @@
 
 - run `47752023668` 的 Kotlin 编译、JSON/存储单测与 APK 构建通过；模拟器启动失败，尚未执行 UI 用例。Android Emulator 37.3 在 runner 禁用了 KVM 加速后拒绝默认 TCG 软件模拟，日志反复提示 `emulator-5554` 不存在。
 - 已在模拟器步骤设置 `ANDROID_I_WANT_MY_TCG="yes"`，允许官方支持的 TCG 软件模拟。该设置只影响 CI 虚拟设备启动；下一轮检查启动时长及 Compose 测试实际结果。
+
+## 2026-12-07 · Android CI 第五轮执行中
+
+- run `47753622649` 的 JVM 单测与 APK 构建通过，模拟器步骤仍在运行。回看 Actions runner 配置后发现工作流没有按 GitHub 指引给 `/dev/kvm` 赋予 KVM 组权限，因此 Action 自动退回极慢的 TCG 软件模拟。
+- 在下一轮配置中加入 KVM udev 权限步骤，并显式启用 Linux 硬件加速；移除 TCG 慢速回退标记。依据：[GitHub Actions Android 硬件虚拟化指引](https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/)。run 5 的最终日志待补取。
