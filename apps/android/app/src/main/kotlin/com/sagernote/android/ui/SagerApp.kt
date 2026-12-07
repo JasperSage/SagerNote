@@ -714,7 +714,7 @@ private fun AgentSheet(
             },
             confirmButton = {
                 Button(onClick = {
-                    settingsError = model.saveAgentConnection(endpoint, modelName, apiKey.ifBlank { null })
+                    settingsError = model.saveAgentConnection(endpoint, modelName, apiKey.takeIf(String::isNotBlank))
                     if (settingsError == null) {
                         apiKey = ""
                         settingsOpen = false
