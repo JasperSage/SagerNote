@@ -1,0 +1,135 @@
+package com.sagernote.android.domain
+
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+
+class LibraryDocumentTest {
+    private val json = Json { prettyPrint = true }
+    private lateinit var state: JsonObject
+
+    @Before
+    fun loadSharedFixture() {
+        val fixture = javaClass.classLoader!!.getResource("sagernote-library.v1.json")!!.readText()
+        state = LibraryDocument.parse(fixture)
+    }
+
+    @Test
+    fun currentBackupRoundTripsWithoutDroppingUnknownCardFields() {
+        val cardBefore = findCard("A", "e_12")
+        val output = LibraryDocument.parse(LibraryDocument.backup(state))
+        val cardAfter = findCard(output, "A", "e_12")
+        assertEquals(cardBefore, cardAfter)
+        assertTrue(cardAfter.containsKey("sample"))
+        assertEquals(state.objectAt("library").objectAt("entries"), output.objectAt("library").objectAt("entries"))
+    }
+
+    @Test
+    fun legacyLibraryWithoutDirectoryOrFlowMigratesAndPreservesExtensionFields() {
+        val oldBoards = JsonObject(state.objectAt("boards").mapValues { (_, rawBoard) ->
+            val board = rawBoard as JsonObject
+            val cards = board.arrayAt("cards").map { rawCard ->
+                val card = rawCard as JsonObject
+                JsonObject(card.filterKeys { it != "rev" })
+            }
+            JsonObject(board.filterKeys { it !in setOf("flow", "activity", "layout", "assets", "types") } + ("cards" to kotlinx.serialization.json.JsonArray(cards)))
+        })
+        val legacy = JsonObject(state.filterKeys { it != "library" } + ("version" to JsonPrimitive(1)) + ("boards" to oldBoards))
+        val migrated = LibraryDocument.parse(json.encodeToString(JsonObject.serializer(), legacy))
+        assertEquals(2, migrated["version"]?.let { (it as JsonPrimitive).content.toInt() })
+        assertTrue(migrated.objectAt("library").objectAt("entries").containsKey("A"))
+        assertTrue(migrated.objectAt("boards").objectAt("A").objectAt("flow").arrayAt("order").isNotEmpty())
+        assertTrue(findCard(migrated, "A", "e_12").containsKey("sample"))
+    }
+
+    @Test
+    fun rejectsUnknownFutureStateVersionWithoutChangingInput() {
+        val future = JsonObject(state + ("version" to JsonPrimitive(99)))
+        val raw = json.encodeToString(JsonObject.serializer(), future)
+        assertFails { LibraryDocument.parse(raw) }
+        assertEquals(99, (future["version"] as JsonPrimitive).content.toInt())
+    }
+
+    @Test
+    fun agentPatchIsVersionedAndKeepsOpaqueMediaMetadata() {
+        val card = findCard("A", "e_12")
+        val rev = card["rev"]!!.jsonPrimitive.longOrNull!!
+        val patch = """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":$rev,"title":"更新后的录音","text":"## 重点\n\n确认实际提交状态。"}]}"""
+        val (updated, _) = LibraryDocument.previewAgentPatch(state, "A", setOf("e_12"), patch)
+        val nextCard = findCard(updated, "A", "e_12")
+        assertEquals("更新后的录音", nextCard.string("title"))
+        assertEquals("## 重点\n\n确认实际提交状态。", nextCard.string("body"))
+        assertEquals(rev + 1, nextCard["rev"]!!.jsonPrimitive.longOrNull)
+        assertEquals(card["sample"], nextCard["sample"])
+        assertEquals(findCard(state, "A", "e_13"), findCard(updated, "A", "e_13"))
+    }
+
+    @Test
+    fun agentContextContainsOnlySelectedCardsAndTheirDependencyEdges() {
+        val context = LibraryDocument.agentContext(state, "A", setOf("e_12"), "整理成一句话")
+        val parsed = json.parseToJsonElement(context) as JsonObject
+        assertEquals("sagernote.selection", parsed.string("format"))
+        assertEquals(listOf("e_12"), parsed.arrayAt("targets").map { it.jsonPrimitive.content })
+        assertEquals(1, parsed.arrayAt("cards").size)
+        assertTrue((parsed["links"] as? kotlinx.serialization.json.JsonArray).orEmpty().isEmpty())
+    }
+
+    @Test
+    fun staleOrOutOfScopeAgentPatchFailsBeforeReturningNewState() {
+        val original = findCard("A", "e_12")
+        val stale = """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":0,"text":"旧改动"}]}"""
+        assertFails { LibraryDocument.previewAgentPatch(state, "A", setOf("e_12"), stale) }
+        val outOfScope = stale.replace("\"e_12\",\"rev\":0", "\"e_13\",\"rev\":1")
+        assertFails { LibraryDocument.previewAgentPatch(state, "A", setOf("e_12"), outOfScope) }
+        assertEquals(original, findCard(state, "A", "e_12"))
+    }
+
+    @Test
+    fun manualOrderAndAgentEdgesCannotViolateDependencies() {
+        var ordered = state
+        ordered = LibraryDocument.moveCard(ordered, "A", "n_10", -1)
+        ordered = LibraryDocument.moveCard(ordered, "A", "n_10", -1)
+        val before = ordered
+        assertFails { LibraryDocument.moveCard(ordered, "A", "n_10", -1) }
+        assertEquals(before, ordered)
+        val flowRev = state.objectAt("boards").objectAt("A").objectAt("flow")["rev"]!!.jsonPrimitive.longOrNull
+        val cycle = """{"format":"sagernote.selection-edit","version":1,"board_id":"A","flow":{"rev":$flowRev,"links":[{"from":"e_13","to":"e_12"}]}}"""
+        assertFails { LibraryDocument.previewAgentPatch(state, "A", setOf("e_12", "e_13"), cycle) }
+    }
+
+    @Test
+    fun foldersAndCanvasesUseSharedLibraryIdentity() {
+        val withFolder = LibraryDocument.createFolder(state, "项目", null)
+        val folderId = withFolder.objectAt("library").objectAt("entries").values.mapNotNull { it as? JsonObject }
+            .first { it.string("name") == "项目" }.string("id")
+        val (withBoard, boardId) = LibraryDocument.createBoard(withFolder, "新画板", folderId)
+        assertEquals(folderId, withBoard.objectAt("library").objectAt("entries").objectAt(boardId)["parent"]!!.jsonPrimitive.content)
+        assertTrue(withBoard.objectAt("boards").containsKey(boardId))
+    }
+
+    private fun findCard(boardId: String, cardId: String): JsonObject = findCard(state, boardId, cardId)
+
+    private fun findCard(document: JsonObject, boardId: String, cardId: String): JsonObject =
+        document.objectAt("boards").objectAt(boardId).arrayAt("cards").map { it as JsonObject }.first { it.string("id") == cardId }
+
+    private fun assertFails(block: () -> Unit) {
+        try {
+            block()
+            fail("Expected validation to fail")
+        } catch (_: IllegalArgumentException) {
+        } catch (_: IllegalStateException) {
+        }
+    }
+
+    private fun JsonObject.objectAt(key: String) = this[key] as JsonObject
+    private fun JsonObject.arrayAt(key: String) = this[key] as kotlinx.serialization.json.JsonArray
+    private fun JsonObject.string(key: String) = (this[key] as JsonPrimitive).content
+}

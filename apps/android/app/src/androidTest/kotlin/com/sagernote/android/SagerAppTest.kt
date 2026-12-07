@@ -1,0 +1,56 @@
+package com.sagernote.android
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SagerAppTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun opensSeededLibraryCanvasAndReadsCardInOneTap() {
+        compose.onNodeWithText("SagerNote").assertIsDisplayed()
+        compose.onNodeWithText("访谈示例").performClick()
+        compose.onNodeWithText("表单提交访谈").assertIsDisplayed()
+        compose.onNodeWithText("表单提交访谈").performClick()
+        compose.onNodeWithText("编辑").assertIsDisplayed()
+        compose.onNodeWithText("我得回列表看看有没有提交上去。").assertIsDisplayed()
+    }
+
+    @Test
+    fun longPressSelectsCardAndExposesAgentAction() {
+        compose.onNodeWithText("访谈示例").performClick()
+        compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
+        compose.onNodeWithText("已选 1 张").assertIsDisplayed()
+        compose.onNodeWithText("交给 Agent").performClick()
+        compose.onNodeWithText("已选 1 张卡片。选中的内容会附带 ID、版本和依赖关系。").assertIsDisplayed()
+        compose.onNodeWithText("发送选中内容").assertIsDisplayed()
+    }
+
+    @Test
+    fun agentResponseMustBePreviewedBeforeItChangesTheCard() {
+        compose.onNodeWithText("访谈示例").performClick()
+        compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
+        compose.onNodeWithText("交给 Agent").performClick()
+        compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performClick()
+        compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performTextInput(
+            """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":1,"title":"Agent 已核对","text":"列表仍需确认。"}]}"""
+        )
+        compose.onNodeWithText("预览修改").performClick()
+        compose.onNodeWithText("应用到画板").assertIsDisplayed()
+        compose.onNodeWithText("应用到画板").performClick()
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("Agent 已核对").assertIsDisplayed()
+        compose.onNodeWithText("Agent 已核对").performClick()
+        compose.onNodeWithText("列表仍需确认。").assertIsDisplayed()
+    }
+}

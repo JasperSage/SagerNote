@@ -7,3 +7,14 @@
 - 已留存[手机四屏](../product/figures/mobile-overview-menu.webp)、[功能审计](../product/mobile-feature-audit.md)和[生成共享样例的脚本](../../packages/contracts/verify.cjs)。BASE-01 接手时按任务步骤提取样例，登记本机证据目录，再标记通过。
 - 走查发现概览切换时标签跳位，以及流程中的现有来源被误判为已删除。已固定概览高度并修正来源查找。新版回归覆盖切换前后标签位置、原件打开和返回原节点。
 - 原生任务均未开始。`IOS-01` 需要具备 Xcode 的 macOS 环境。先完成 BASE-01，同步登记审核过的基线与样例。之后 `BASE-02` 与 `IOS-01` 可并行。
+
+
+## 2026-12-07 · Android 原生 MVP 开始
+
+- 主线由 iOS-first 调整为 Android-first。任务图已排成 `BASE-01/02 → ANDROID-01…10 → iOS → macOS`；详细任务、交互闭环、失败重试和验证步骤见 [android-implementation.md](android-implementation.md)。
+- 工作树基线来自上一条主干提交；本轮新增 Android Gradle/Compose 工程、版本化 JSON 数据层、本地快照和备份、资料库/流程卡片 UI、Markdown 编辑/预览、Agent 选区与 JSON 预览写回、单元测试、Compose UI 测试和 GitHub Actions。
+- 环境核对：此 Windows 没有 JDK、Gradle、Android SDK 或模拟器。通过仓库 Node 24 的绝对路径执行 `packages/contracts/verify.cjs` 与 `packages/contracts/verify.py` 均通过；默认 PATH 的旧 Node 缺少 `globalThis.crypto.getRandomValues`，不要用它判断契约失败。
+- Android Kotlin 编译、JVM 单元测试、模拟器 E2E、真机媒体/手势尚未本机执行；在 GitHub Actions 通过前 `ANDROID-01` 状态仍为「待验证」。推送后应查看该提交对应的 workflow 和 APK Release。
+- 本轮静态与共享检查结果：`python apps/web/pack.py --check` 通过；Node 24 下 `packages/contracts/verify.cjs` 与 `packages/contracts/verify.py` 通过；32 项任务依赖图和 YAML 解析通过；Gradle Wrapper JAR ZIP 完整性检查通过。
+- `node apps/web/review-smoke.cjs` 未能启动，因为本机 Playwright 的 Chromium headless shell 未安装；这不是测试通过，留给配置浏览器或 CI 的后续基线复验。
+- 下一步：提交并推送触发 Android CI。若 CI 失败，读取该提交的 job steps/logs，按构建、依赖或断言定位最小错误，修复后重跑失败项和完整单测/模拟器测试，记录最终 run URL。

@@ -1,0 +1,5 @@
+apps/android/gradlew text eol=lf
+apps/android/gradlew.bat text eol=crlf
+apps/android/**/*.kt text eol=lf
+apps/android/**/*.kts text eol=lf
+.github/**/*.yml text eol=lf

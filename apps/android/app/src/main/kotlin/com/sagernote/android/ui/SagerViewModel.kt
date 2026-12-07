@@ -1,0 +1,158 @@
+package com.sagernote.android.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sagernote.android.data.JsonLibraryStore
+import com.sagernote.android.domain.LibraryDocument
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonObject
+
+data class SagerUiState(
+    val library: JsonObject? = null,
+    val boardId: String? = null,
+    val loading: Boolean = true,
+    val recoveredFrom: String? = null,
+    val message: String? = null,
+    val agentPreview: String? = null
+)
+
+class SagerViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application
+    private val store = JsonLibraryStore(File(application.filesDir, "library.sager.json")) {
+        application.assets.open("sagernote-library.v1.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+    private val mutex = Mutex()
+    private val mutableState = MutableStateFlow(SagerUiState())
+    val state: StateFlow<SagerUiState> = mutableState.asStateFlow()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { store.load() }
+                .onSuccess { loaded ->
+                    mutableState.value = SagerUiState(
+                        library = loaded.state,
+                        boardId = null,
+                        loading = false,
+                        recoveredFrom = loaded.recoveredFrom
+                    )
+                }
+                .onFailure { error -> mutableState.value = SagerUiState(loading = false, message = error.message ?: "无法打开本地资料库。") }
+        }
+    }
+
+    fun openBoard(id: String) {
+        mutableState.value = mutableState.value.copy(boardId = id, message = null)
+    }
+
+    fun backToLibrary() {
+        mutableState.value = mutableState.value.copy(boardId = null, agentPreview = null, message = null)
+    }
+
+    fun createBoard(name: String, parent: String? = null) = mutate { current ->
+        val (next, id) = LibraryDocument.createBoard(current, name, parent)
+        next to { updated -> mutableState.value = updated.copy(boardId = id, message = "画板已创建。") }
+    }
+
+    fun createFolder(name: String, parent: String? = null) = mutate { current ->
+        LibraryDocument.createFolder(current, name, parent) to { updated -> mutableState.value = updated.copy(message = "文件夹已创建。") }
+    }
+
+    fun addCard(boardId: String, title: String, body: String) = mutate { current ->
+        val (next, id) = LibraryDocument.addCard(current, boardId, title, body)
+        next to { updated -> mutableState.value = updated.copy(boardId = boardId, message = "卡片已添加。") }
+    }
+
+    fun editCard(boardId: String, cardId: String, rev: Long, title: String, body: String) = mutate { current ->
+        LibraryDocument.editCard(current, boardId, cardId, rev, title, body) to { updated -> mutableState.value = updated.copy(message = "已保存。") }
+    }
+
+    fun moveCard(boardId: String, cardId: String, delta: Int) = mutate { current ->
+        LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> mutableState.value = updated.copy(message = "流程顺序已更新。") }
+    }
+
+    fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? = runCatching {
+        val current = mutableState.value.library ?: error("资料库尚未加载。")
+        LibraryDocument.agentContext(current, boardId, selected, prompt)
+    }.onFailure { showError(it) }.getOrNull()
+
+    fun previewAgentPatch(boardId: String, selected: Set<String>, raw: String): String? = runCatching {
+        val current = mutableState.value.library ?: error("资料库尚未加载。")
+        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, raw)
+        LibraryDocument.validate(next)
+        mutableState.value = mutableState.value.copy(agentPreview = summary, message = null)
+        summary
+    }.onFailure { showError(it) }.getOrNull()
+
+    fun applyAgentPatch(boardId: String, selected: Set<String>, raw: String) = mutate { current ->
+        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, raw)
+        next to { updated -> mutableState.value = updated.copy(message = summary, agentPreview = null) }
+    }
+
+    fun exportBackup(): String? = runCatching {
+        store.export(mutableState.value.library ?: error("资料库尚未加载。"))
+    }.onFailure { showError(it) }.getOrNull()
+
+    fun describeBackup(raw: String): String? = runCatching {
+        val imported = LibraryDocument.parseBackup(raw)
+        val boards = (imported["boards"] as JsonObject).size
+        val items = ((imported["library"] as JsonObject)["entries"] as JsonObject).size
+        "备份包含 $boards 张画板和 $items 个目录项目。确认后会替换当前资料库，并在本机保留恢复点。"
+    }.onFailure { showError(it) }.getOrNull()
+
+    fun restoreBackup(raw: String) {
+        val imported = runCatching { LibraryDocument.parseBackup(raw) }
+            .onFailure { showError(it) }
+            .getOrNull() ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            mutex.withLock {
+                runCatching { store.save(imported) }
+                    .onSuccess {
+                        val id = imported["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                        mutableState.value = SagerUiState(library = imported, boardId = id, loading = false, message = "已恢复备份。")
+                    }
+                    .onFailure { showError(it) }
+            }
+        }
+    }
+
+    fun clearMessage() {
+        mutableState.value = mutableState.value.copy(message = null)
+    }
+
+    fun reportError(error: Throwable) {
+        showError(error)
+    }
+
+    private fun mutate(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            mutex.withLock {
+                val current = mutableState.value.library
+                if (current == null) {
+                    showError(IllegalStateException("资料库尚未加载。"))
+                    return@withLock
+                }
+                runCatching {
+                    val (next, updateUi) = change(current)
+                    store.save(next)
+                    next to updateUi
+                }.onSuccess { (next, updateUi) ->
+                    val before = mutableState.value
+                    mutableState.value = before.copy(library = next, recoveredFrom = null)
+                    updateUi(mutableState.value)
+                }.onFailure { showError(it) }
+            }
+        }
+    }
+
+    private fun showError(error: Throwable) {
+        mutableState.value = mutableState.value.copy(message = error.message ?: "操作未完成，请重试。")
+    }
+}

@@ -32,9 +32,10 @@ def main():
     for sample in ("insight", "paginatedInsight", "aggregateInsight"):
         validator("insight.v1.schema.json").validate(exported[sample])
     validator("selection-edit.v1.schema.json").validate(exported["selectionEdit"])
+    validator("library.v1.schema.json").validate(load(ROOT / "examples/sagernote-library.v1.json"))
     validator("element.v1.schema.json").validate(load(ROOT / "examples/decision-element.json"))
     validator("element.v1.schema.json", "#/$defs/cardType").validate(load(ROOT / "examples/site-visit-card.json"))
-    print("PASS Draft 2020-12, card fixtures, library backups, themes, analysis and selection edits")
+    print("PASS Draft 2020-12, card fixtures, Android seed backup, library backups, themes, analysis and selection edits")
 
 
 if __name__ == "__main__":

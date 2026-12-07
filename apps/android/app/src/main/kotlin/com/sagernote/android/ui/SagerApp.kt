@@ -1,0 +1,719 @@
+package com.sagernote.android.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateSet
+import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
+
+private val SageLight = lightColorScheme(
+    primary = androidx.compose.ui.graphics.Color(0xFF335C58),
+    onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    secondary = androidx.compose.ui.graphics.Color(0xFF686B8A),
+    background = androidx.compose.ui.graphics.Color(0xFFF4F5F1),
+    surface = androidx.compose.ui.graphics.Color(0xFFFFFEFA),
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFFE6EAE5),
+    onSurface = androidx.compose.ui.graphics.Color(0xFF202623),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF555F5B),
+    outline = androidx.compose.ui.graphics.Color(0xFFCDD4CE)
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SagerApp(model: SagerViewModel) {
+    val state by model.state.collectAsState()
+    val context = LocalContext.current
+    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var createKind by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAgent by rememberSaveable { mutableStateOf(false) }
+    var openedCard by remember { mutableStateOf<JsonObject?>(null) }
+    var pendingBackup by remember { mutableStateOf<String?>(null) }
+    var backupDescription by remember { mutableStateOf<String?>(null) }
+    val selectedIds = remember(state.boardId) { mutableStateSetOf<String>() }
+
+    BackHandler(enabled = state.boardId != null || folderId != null || showAgent || openedCard != null) {
+        when {
+            openedCard != null -> openedCard = null
+            showAgent -> showAgent = false
+            state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
+            folderId != null -> folderId = null
+        }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        val backup = model.exportBackup()
+        if (uri != null && backup != null) runCatching {
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(backup) }
+                ?: error("无法写入备份文件。")
+        }.onFailure(model::reportError)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) runCatching {
+            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                ?: error("无法读取这个文件。")
+            val description = model.describeBackup(raw) ?: return@runCatching
+            pendingBackup = raw
+            backupDescription = description
+        }.onFailure(model::reportError)
+    }
+
+    MaterialTheme(colorScheme = SageLight) {
+        when {
+            state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("正在打开本地资料库…") }
+            state.library == null -> ErrorScreen(state.message ?: "资料库暂时无法打开。")
+            state.boardId == null -> LibraryHome(
+                state = state,
+                folderId = folderId,
+                onOpenFolder = { folderId = it },
+                onOpenCanvas = { id -> folderId = null; model.openBoard(id) },
+                onCreate = { createKind = it },
+                onAgent = { showAgent = true },
+                onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
+                onImport = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                onDismissMessage = model::clearMessage
+            )
+            else -> BoardScreen(
+                state = state,
+                selected = selectedIds,
+                onBack = { selectedIds.clear(); model.backToLibrary() },
+                onAgent = { showAgent = true },
+                onAddCard = { createKind = "card" },
+                onOpenCard = { card -> openedCard = card },
+                onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
+                onClearSelection = { selectedIds.clear() },
+                onMove = { id, delta -> model.moveCard(state.boardId!!, id, delta) },
+                onDismissMessage = model::clearMessage
+            )
+        }
+
+        if (createKind != null) {
+            CreateDialog(
+                kind = createKind!!,
+                onDismiss = { createKind = null },
+                onCreate = { title, body ->
+                    when (createKind) {
+                        "folder" -> model.createFolder(title, folderId)
+                        "canvas" -> model.createBoard(title, folderId)
+                        "card" -> state.boardId?.let { model.addCard(it, title, body) }
+                    }
+                    createKind = null
+                }
+            )
+        }
+        if (showAgent) {
+            AgentSheet(
+                boardId = state.boardId,
+                selectedIds = selectedIds,
+                state = state,
+                model = model,
+                onDismiss = { showAgent = false },
+                onShare = { text ->
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "SagerNote Agent 请求")
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(Intent.createChooser(send, "发送给 Agent"))
+                }
+            )
+        }
+        if (pendingBackup != null) {
+            AlertDialog(
+                onDismissRequest = { pendingBackup = null; backupDescription = null },
+                title = { Text("恢复资料库备份？") },
+                text = { Text(backupDescription.orEmpty()) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingBackup?.let(model::restoreBackup)
+                        pendingBackup = null
+                        backupDescription = null
+                        folderId = null
+                    }) { Text("恢复") }
+                },
+                dismissButton = { TextButton(onClick = { pendingBackup = null; backupDescription = null }) { Text("取消") } }
+            )
+        }
+        openedCard?.let { card ->
+            val boardId = state.boardId
+            CardDialog(
+                card = card,
+                onClose = { openedCard = null },
+                onSave = { title, body -> boardId?.let { model.editCard(it, card.string("id"), card.number("rev"), title, body) } }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LibraryHome(
+    state: SagerUiState,
+    folderId: String?,
+    onOpenFolder: (String?) -> Unit,
+    onOpenCanvas: (String) -> Unit,
+    onCreate: (String) -> Unit,
+    onAgent: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    onDismissMessage: () -> Unit
+) {
+    val library = state.library ?: return
+    val entries = library.objectAtPath("library", "entries")
+    val currentFolder = folderId?.let { entries[it] as? JsonObject }
+    var menu by remember { mutableStateOf(false) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
+                        Text(if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                navigationIcon = {
+                    if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
+                },
+                actions = {
+                    OutlinedButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
+                    Box {
+                        TextButton(onClick = { menu = true }) { Text("•••") }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("导出完整备份") }, onClick = { menu = false; onExport() })
+                            DropdownMenuItem(text = { Text("从备份恢复") }, onClick = { menu = false; onImport() })
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
+        },
+        floatingActionButton = {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
+                Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (state.recoveredFrom != null) {
+                NoticeBanner("主资料库不可读取，已从 ${state.recoveredFrom} 打开恢复副本。下次保存会保留有效恢复点。")
+            }
+            state.message?.let { NoticeBanner(it, onDismissMessage) }
+            if (folderId != null) {
+                TextButton(onClick = { onOpenFolder(null) }, modifier = Modifier.padding(start = 16.dp)) { Text("‹ 返回资料库") }
+            }
+            val children = entries.values.mapNotNull { it as? JsonObject }
+                .filter { it["parent"].asTextOrNull() == folderId }
+                .sortedWith(compareBy<JsonObject> { if (it.string("kind") == "folder") 0 else 1 }.thenBy { it.string("name").lowercase() })
+            if (children.isEmpty()) {
+                EmptyState(
+                    title = if (folderId == null) "先建一张画板" else "这个文件夹还是空的",
+                    detail = "收纳文字、图片、语音和其他内容，再用卡片理出关系。"
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 104.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(children, key = { it.string("id") }) { entry ->
+                        LibraryRow(entry) {
+                            if (entry.string("kind") == "folder") onOpenFolder(entry.string("id")) else onOpenCanvas(entry.string("id"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
+    val kind = entry.string("kind")
+    val board = if (kind != "folder") entry.string("id") else null
+    val subtitle = when (kind) {
+        "folder" -> "文件夹"
+        "canvas" -> "画板 · ${(entry["tags"] as? JsonArray)?.size ?: 0} 个标签"
+        "document" -> "文档"
+        else -> "文件"
+    }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(15.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(38.dp).clip(CircleShape).background(if (kind == "folder") MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center
+            ) { Text(if (kind == "folder") "▰" else "▤", color = if (kind == "folder") MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary, fontSize = 16.sp) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.string("name"), fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 24.sp)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BoardScreen(
+    state: SagerUiState,
+    selected: SnapshotStateSet<String>,
+    onBack: () -> Unit,
+    onAgent: () -> Unit,
+    onAddCard: () -> Unit,
+    onOpenCard: (JsonObject) -> Unit,
+    onToggleSelection: (String) -> Unit,
+    onClearSelection: () -> Unit,
+    onMove: (String, Int) -> Unit,
+    onDismissMessage: () -> Unit
+) {
+    val library = state.library ?: return
+    val boardId = state.boardId ?: return
+    val board = library.objectAtPath("boards", boardId)
+    val cardMap = board.array("cards").mapNotNull { it as? JsonObject }.associateBy { it.string("id") }
+    val flow = board.objectAtPath("flow")
+    val ordered = flow.array("order").mapNotNull { cardMap[it.asTextOrNull()] }
+    val links = flow.array("links").mapNotNull { it as? JsonObject }
+    val haptics = LocalHapticFeedback.current
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(board.string("title"), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${ordered.size} 张卡片 · 按关联顺序阅读", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                navigationIcon = { TextButton(onClick = onBack) { Text("‹") } },
+                actions = { OutlinedButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent${if (selected.isEmpty()) "" else " · ${selected.size}"}") } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+            )
+        },
+        floatingActionButton = { Button(onClick = onAddCard) { Text("＋ 添加卡片") } },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            state.message?.let { NoticeBanner(it, onDismissMessage) }
+            if (state.recoveredFrom != null) NoticeBanner("已从恢复点打开：${state.recoveredFrom}")
+            if (selected.isNotEmpty()) {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("已选 ${selected.size} 张", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = onClearSelection) { Text("取消选择") }
+                        Button(onClick = onAgent) { Text("交给 Agent") }
+                    }
+                }
+            } else {
+                Text("长按卡片可选择内容；点按直接阅读。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (ordered.isEmpty()) {
+                EmptyState("画板已准备好", "添加第一张卡片，可以写 Markdown，也可以先放进一条线索。")
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    items(ordered, key = { it.string("id") }) { card ->
+                        val id = card.string("id")
+                        val index = ordered.indexOfFirst { it.string("id") == id }
+                        val incoming = links.filter { it.string("to") == id }.mapNotNull { it["from"].asTextOrNull() }
+                        val outgoing = links.filter { it.string("from") == id }.mapNotNull { it["to"].asTextOrNull() }
+                        FlowCard(
+                            card = card,
+                            index = index,
+                            selected = id in selected,
+                            incomingNames = incoming.mapNotNull { cardMap[it]?.stringOrNull("title") },
+                            outgoingNames = outgoing.mapNotNull { cardMap[it]?.stringOrNull("title") },
+                            onClick = { onOpenCard(card) },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onToggleSelection(id)
+                            },
+                            onMove = { delta -> onMove(id, delta) },
+                            canMoveUp = index > 0 && incoming.none { predecessor -> ordered.getOrNull(index - 1)?.string("id") != predecessor },
+                            canMoveDown = index < ordered.lastIndex && outgoing.none { successor -> ordered.getOrNull(index + 1)?.string("id") != successor }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FlowCard(
+    card: JsonObject,
+    index: Int,
+    selected: Boolean,
+    incomingNames: List<String>,
+    outgoingNames: List<String>,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onMove: (Int) -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean
+) {
+    var menu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Column(Modifier.width(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.padding(top = 17.dp).size(24.dp).clip(CircleShape)
+                    .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center
+            ) { Text("${index + 1}", fontSize = 11.sp, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer) }
+            Box(
+                Modifier.padding(top = 3.dp).width(2.dp).height(42.dp)
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.50f))
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Card(
+            modifier = Modifier.weight(1f).padding(bottom = 9.dp).combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = "选择卡片给 Agent"
+            ).semantics { contentDescription = "${card.string("title")}, ${if (selected) "已选中" else "未选中"}，长按选择" },
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+            border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+            elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 2.dp else 0.dp)
+        ) {
+            Column(Modifier.padding(start = 16.dp, top = 13.dp, end = 12.dp, bottom = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(kindName(card.string("kind")), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    if (incomingNames.isNotEmpty() || outgoingNames.isNotEmpty()) {
+                        Text("  ·  ${if (incomingNames.isNotEmpty()) "来自 ${incomingNames.take(2).joinToString("、")}" else "起点"}${if (outgoingNames.isNotEmpty()) "  →  ${outgoingNames.take(2).joinToString("、")}" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box {
+                        TextButton(onClick = { menu = true }) { Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp, onClick = { menu = false; onMove(-1) })
+                            DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown, onClick = { menu = false; onMove(1) })
+                            DropdownMenuItem(text = { Text(if (selected) "取消选择" else "选择给 Agent") }, onClick = { menu = false; onLongClick() })
+                        }
+                    }
+                }
+                Text(card.string("title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                card.stringOrNull("body")?.takeIf { it.isNotBlank() }?.let {
+                    Spacer(Modifier.height(5.dp))
+                    Text(markdownExcerpt(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+                val metadata = listOfNotNull(card.stringOrNull("filename"), card.stringOrNull("anchor"), card.stringOrNull("url"), card.stringOrNull("type")).joinToString(" · ")
+                if (metadata.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(metadata, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, String) -> Unit) {
+    var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    var preview by rememberSaveable(card.string("id")) { mutableStateOf(true) }
+    var title by rememberSaveable(card.string("id")) { mutableStateOf(card.string("title")) }
+    var body by rememberSaveable(card.string("id")) { mutableStateOf(card.stringOrNull("body").orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = {
+            Column {
+                Text(if (editing) "编辑卡片" else card.string("title"), fontWeight = FontWeight.SemiBold)
+                Text(kindName(card.string("kind")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        text = {
+            Column(Modifier.fillMaxWidth().height(460.dp).verticalScroll(rememberScrollState())) {
+                if (editing) {
+                    OutlinedTextField(title, { title = it }, label = { Text("标题") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                        TextButton(onClick = { preview = false }) { Text(if (!preview) "● 编辑 Markdown" else "编辑 Markdown") }
+                        TextButton(onClick = { preview = true }) { Text(if (preview) "● 预览" else "预览") }
+                    }
+                    if (preview) MarkdownPreview(body)
+                    else OutlinedTextField(
+                        body, { body = it }, label = { Text("Markdown 正文") },
+                        modifier = Modifier.fillMaxWidth().height(320.dp), minLines = 12
+                    )
+                } else {
+                    MarkdownPreview(body)
+                    val extra = listOf("filename", "anchor", "duration", "url", "sampleStatus", "type").mapNotNull { key -> card.stringOrNull(key)?.let { key to it } }
+                    if (extra.isNotEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        extra.forEach { (label, value) -> Text("${metadataName(label)}  $value", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp)) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (editing) TextButton(onClick = { onSave(title, body); onClose() }) { Text("保存") }
+            else TextButton(onClick = { editing = true; preview = false }) { Text("编辑") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
+    )
+}
+
+@Composable
+private fun MarkdownPreview(markdown: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+        if (markdown.isBlank()) Text("还没有正文。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        markdown.lines().forEach { raw ->
+            val line = raw.trimEnd()
+            when {
+                line.isBlank() -> Spacer(Modifier.height(2.dp))
+                line.startsWith("### ") -> Text(line.removePrefix("### "), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                line.startsWith("## ") -> Text(line.removePrefix("## "), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                line.startsWith("# ") -> Text(line.removePrefix("# "), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                line.startsWith("- ") || line.startsWith("* ") -> Text("•  ${line.drop(2).replace("**", "")}", style = MaterialTheme.typography.bodyLarge)
+                line.startsWith("> ") -> Text(line.drop(2), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary)
+                else -> Text(line.replace("**", "").replace("`", ""), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AgentSheet(
+    boardId: String?,
+    selectedIds: Set<String>,
+    state: SagerUiState,
+    model: SagerViewModel,
+    onDismiss: () -> Unit,
+    onShare: (String) -> Unit
+) {
+    var prompt by rememberSaveable { mutableStateOf("") }
+    var response by rememberSaveable { mutableStateOf("") }
+    var previewed by rememberSaveable { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
+        Column(
+            Modifier.fillMaxWidth().imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (boardId == null) "打開一張畫板，長按卡片選出上下文，再從這裡交給 Agent。"
+                else "已选 ${selectedIds.size} 张卡片。选中的内容会附带 ID、版本和依赖关系。",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
+            Button(
+                enabled = boardId != null && selectedIds.isNotEmpty(),
+                onClick = {
+                    val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
+                    if (context != null) onShare(context)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("发送选中内容") }
+            Divider()
+            Text("Agent 返回修改 JSON 后，在这里粘贴并预览。版本不匹配时不会写回。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                response,
+                { response = it; previewed = false },
+                modifier = Modifier.fillMaxWidth().height(180.dp),
+                label = { Text("粘贴 Agent 的 JSON 回复") },
+                placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
+                minLines = 5
+            )
+            Button(
+                enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
+                onClick = { previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("预览修改") }
+            if (state.agentPreview != null && previewed) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
+                    Text(state.agentPreview, Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+                Button(
+                    onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("应用到画板") }
+            }
+            state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Spacer(Modifier.height(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
+    val titleLabel = when (kind) { "folder" -> "文件夹名称"; "card" -> "卡片标题"; else -> "画板名称" }
+    var title by rememberSaveable(kind) { mutableStateOf("") }
+    var body by rememberSaveable(kind) { mutableStateOf("") }
+    var preview by rememberSaveable(kind) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(when (kind) { "folder" -> "新建文件夹"; "card" -> "添加卡片"; else -> "新建画板" }) },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                OutlinedTextField(title, { title = it }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (kind == "card") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { preview = false }) { Text("编辑 Markdown") }
+                        TextButton(onClick = { preview = true }) { Text("预览") }
+                    }
+                    if (preview) MarkdownPreview(body)
+                    else OutlinedTextField(body, { body = it }, label = { Text("正文（可写 Markdown）") }, minLines = 5, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { if (title.isNotBlank()) onCreate(title, body) }) { Text("创建") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+    )
+}
+
+@Composable
+private fun NoticeBanner(message: String, onDismiss: (() -> Unit)? = null) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(message, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            if (onDismiss != null) TextButton(onClick = onDismiss) { Text("知道了") }
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(title: String, detail: String) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 34.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(Modifier.size(58.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+            Text("S", color = MaterialTheme.colorScheme.primary, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(7.dp))
+        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ErrorScreen(message: String) {
+    Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("無法打开资料库", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(10.dp))
+        Text(message, color = MaterialTheme.colorScheme.error)
+    }
+}
+
+private fun kindName(kind: String): String = when (kind) {
+    "note" -> "笔记"
+    "result" -> "结论"
+    "summary" -> "摘要"
+    "image" -> "图片"
+    "audio" -> "语音"
+    "video" -> "视频"
+    "file" -> "文件"
+    "link" -> "链接"
+    "custom" -> "自定义"
+    else -> kind
+}
+
+private fun metadataName(key: String): String = when (key) {
+    "filename" -> "文件"
+    "anchor" -> "时间点"
+    "duration" -> "时长"
+    "url" -> "链接"
+    "sampleStatus" -> "状态"
+    "type" -> "类型"
+    else -> key
+}
+
+private fun markdownExcerpt(value: String): String = value.lines().map { it.trim() }.filter { it.isNotBlank() }
+    .joinToString(" ") { it.removePrefix("#").removePrefix("-").trim().replace("**", "").replace("`", "") }
+
+private fun JsonObject.string(key: String): String = this[key].asTextOrNull().orEmpty()
+private fun JsonObject.stringOrNull(key: String): String? = this[key].asTextOrNull()
+private fun JsonObject.number(key: String): Long = (this[key] as? JsonPrimitive)?.longOrNull ?: 1L
+private fun JsonObject.array(key: String): JsonArray = this[key] as? JsonArray ?: JsonArray(emptyList())
+private fun JsonObject.objectAtPath(vararg keys: String): JsonObject {
+    var value: JsonElement? = this
+    keys.forEach { key -> value = (value as? JsonObject)?.get(key) }
+    return value as? JsonObject ?: JsonObject(emptyMap())
+}
+private fun JsonElement?.asTextOrNull(): String? = when (this) {
+    is JsonPrimitive -> if (isString) contentOrNull else null
+    else -> null
+}

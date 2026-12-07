@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "profile": "iOS-first",
-  "task_order": "Dependencies must appear before dependents. Actual execution status is recorded in progress.md.",
+  "profile": "Android-first",
+  "task_order": "Dependencies must appear before dependents. Android is the active native track; iOS and macOS follow ANDROID-10. Actual status and evidence live in progress.md.",
   "tasks": [
     {
       "id": "BASE-01",
@@ -71,10 +71,353 @@
       ]
     },
     {
+      "id": "ANDROID-01",
+      "title": "Android Compose 工程、CI 与主干预览版",
+      "dependsOn": [
+        "BASE-01"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "搭建 JDK 17/SDK 36/Gradle Wrapper 工程。",
+        "接通 PR 与 main 的 JVM、Compose 模拟器测试。",
+        "main 通过后上传 APK、校验和与版本化 prerelease。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-02",
+      "title": "Library / Canvas 契约与旧格式迁移",
+      "dependsOn": [
+        "ANDROID-01"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "支持当前 Library/Canvas JSON 和受支持旧版迁移。",
+        "保留未知字段，校验 ID、rev、目录和流程关系。",
+        "未来版本或畸形 JSON 安全拒绝并添加 fixtures。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "python packages/contracts/verify.py"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-03",
+      "title": "离线原子存储、三代恢复点和资料库备份",
+      "dependsOn": [
+        "ANDROID-02"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "本地私有目录原子保存；仅有效快照进入恢复点。",
+        "主文件损坏时从最近有效备份恢复。",
+        "完整资料库导入前预览，确认后恢复，覆盖行为有备份。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-04",
+      "title": "文件夹、画板和移动端导航",
+      "dependsOn": [
+        "ANDROID-03"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "支持多层文件夹、空状态、新建、打开与 Android 系统返回。",
+        "窄屏纵向列表，不以四方拖动画布作为主浏览路径。",
+        "验证重启和目录关系。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-05",
+      "title": "卡片类型、Markdown、阅读编辑和关联顺序",
+      "dependsOn": [
+        "ANDROID-02",
+        "ANDROID-04"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "点按直达阅读；Markdown 编辑态与预览态分离。",
+        "按 flow.order 显示连线关系；移动卡片不得越过依赖。",
+        "验证 note、image、audio、video、file、link 和 custom 回退。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "python packages/contracts/verify.py"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-06",
+      "title": "Agent 选区、分享上下文、预览和安全写回",
+      "dependsOn": [
+        "ANDROID-05"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "长按多选；Agent 入口明显；调用 Android 系统分享。",
+        "接收 selection-edit v1，预览后确认写回。",
+        "stale rev、超出选区或格式错误整批拒绝；不宣传未实现的本机 MCP。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "python packages/contracts/verify.py"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-07",
+      "title": "SAF 多媒体与可扩展卡片渲染",
+      "dependsOn": [
+        "ANDROID-03",
+        "ANDROID-05"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "按需请求媒体 URI 权限；撤销、丢失和进程重启都有回退。",
+        "扩展卡片依 Schema 渲染，未知类型不丢字段。",
+        "验证大文件不载入列表。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-08",
+      "title": "要点/目录/思维导图/流程图和 PDF 投影",
+      "dependsOn": [
+        "ANDROID-06",
+        "ANDROID-07"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "投影为可重建派生数据，来源带卡片 ID/rev。",
+        "支持离线 PDF 并可回查来源。",
+        "检查手机信息密度、长内容和分页。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-09",
+      "title": "原生手势、系统返回、无障碍和大屏",
+      "dependsOn": [
+        "ANDROID-04",
+        "ANDROID-05",
+        "ANDROID-06"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "校准滚动、长按、圈选和卡片菜单；加短提示与触觉。",
+        "验证 TalkBack、系统字号、横竖屏、分屏与折叠屏。",
+        "产品争议记入 Android 决策日志后再改设计。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
+      "id": "ANDROID-10",
+      "title": "干净克隆发布验收和 Agent 安全边界",
+      "dependsOn": [
+        "ANDROID-03",
+        "ANDROID-06",
+        "ANDROID-07",
+        "ANDROID-08",
+        "ANDROID-09"
+      ],
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "docs/mobile-migration/android-implementation.md",
+        "docs/architecture.md",
+        "packages/contracts/README.md"
+      ],
+      "steps": [
+        "重跑 Android、Schema、Web/MCP 验收；测恢复、跨设备和进程回收。",
+        "记录设备、耗时、附件限制、支持范围和回退方法。",
+        "API Key / 原生 MCP 先定密钥、权限、scope 和撤销，再实现。",
+        "区分 Debug 预览和正式签名。"
+      ],
+      "verify": {
+        "automatic": [
+          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "python packages/contracts/verify.py",
+          "node apps/web/review-smoke.cjs"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+      ]
+    },
+    {
       "id": "IOS-01",
       "title": "建立可构建 iOS 工程",
       "dependsOn": [
-        "BASE-01"
+        "BASE-01",
+        "ANDROID-10"
       ],
       "environment": "macOS / Xcode",
       "scope": [
@@ -719,41 +1062,6 @@
       ]
     },
     {
-      "id": "ANDROID-01",
-      "title": "确定 Android 工程与端差异验收",
-      "dependsOn": [
-        "BASE-02",
-        "IOS-02"
-      ],
-      "environment": "Windows / macOS + Android SDK",
-      "scope": [
-        "apps/android",
-        "docs/mobile-migration/progress.md"
-      ],
-      "references": [
-        "apps/android/README.md",
-        "apps/ios/README.md",
-        "docs/architecture.md"
-      ],
-      "steps": [
-        "先把 Android 工程及可运行测试方案固定下来，记录实际工具版本与启动命令。",
-        "将 iOS 任务 02–18 逐项复制为 Android 分支清单，沿用相同 fixture 与数据判断。",
-        "另列返回、系统文件提供者、分享、字号、权限撤销及手势冲突的 Android 验收。",
-        "首轮先做本地库和纵向阅读，随后按依赖逐项交付。"
-      ],
-      "verify": {
-        "automatic": [
-          "运行 Gradle Wrapper 的实际构建和测试目标，按 docs/mobile-migration/README.md 记录"
-        ],
-        "manual": [
-          "在一台 Android 真机验证文件入口、系统返回与阅读。"
-        ]
-      },
-      "acceptance": [
-        "Android 后续任务具备独立步骤、身份映射和可运行测试入口。"
-      ]
-    },
-    {
       "id": "MAC-01",
       "title": "确定 macOS 工程与桌面交互验收",
       "dependsOn": [
@@ -788,5 +1096,6 @@
         "macOS 后续任务具备可构建入口、桌面验证清单和可迁移测试库。"
       ]
     }
-  ]
+  ],
+  "entrypoint": "Read docs/HANDOFF.md, docs/mobile-migration/progress.md, then docs/mobile-migration/android-implementation.md. Start at the first Android task whose dependencies are passed."
 }

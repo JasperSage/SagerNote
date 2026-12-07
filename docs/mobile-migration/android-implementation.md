@@ -1,0 +1,110 @@
+# Android 开发执行计划
+
+Android 是当前原生主线。先把 Web 已有的 Library、Canvas、卡片、流程和 Agent 修改契约搬到 Kotlin/Compose，再增加 SAF、系统分享、系统返回、触觉等 Android 交互。所有平台写同一套版本化 JSON；Android 不单独发明数据格式。
+
+下一位开发者从仓库根目录开始，先读 [接手摘要](../HANDOFF.md)、[本进度](progress.md)、[仓库约定](../../AGENTS.md)，再按本文件任务和 [任务图](tasks.json) 一次只做一个可验收切片。
+
+## 产品闭环
+
+```mermaid
+flowchart TD
+  A[打开资料库] --> B{选文件夹或画板}
+  B -->|文件夹| A
+  B -->|画板| C[按依赖顺序浏览卡片]
+  C -->|点按| D[直接阅读 Markdown 或媒体信息]
+  D --> E{编辑}
+  E -->|编辑| F[写 Markdown / 预览]
+  F --> G[本地保存并增加卡片版本]
+  C -->|长按| H[选择 Agent 上下文]
+  H --> I[系统分享：ChatGPT / Cursor / 其他 Agent]
+  I --> J[返回修改 JSON]
+  J --> K[核对目标、依赖和 rev 并预览]
+  K -->|确认| L[原位写回 + 本地恢复点]
+  K -->|冲突或无效| H
+  A --> M[导出完整备份]
+  M --> N[另一台设备选择备份恢复]
+```
+
+## 当前代码分层
+
+| 层 | 路径 | 唯一责任 |
+| --- | --- | --- |
+| Android 入口 | `apps/android/app/src/main/.../MainActivity.kt` | 启动 Compose，注册不涉及业务的系统入口。 |
+| 领域数据 | `.../domain/LibraryDocument.kt` | 读写 Schema 版本、旧版迁移、连线有效性、卡片版本、Agent 修改预览。保留未知 JSON 字段。 |
+| 本机存储 | `.../data/JsonLibraryStore.kt` | 私有文件、原子保存、三代恢复点和损坏后的只读恢复。 |
+| 页面状态 | `.../ui/SagerViewModel.kt` | 串行化本地变更，向 Compose 暴露状态流，调用系统外的领域动作。 |
+| 手机交互 | `.../ui/SagerApp.kt` | 资料库、纵向流程、阅读/编辑、Agent Sheet、文件选择和分享。 |
+| 行为测试 | `app/src/test`、`app/src/androidTest` | JVM 数据/存储测试与 Android Compose 交互测试。 |
+
+跨端格式先看 `packages/contracts`；Web 的实际规则在 `packages/canvas`；合成数据统一从 `examples` 取。修改时同时看 [架构](../architecture.md) 和 [数据设计](../product/data-design.md)。
+
+## 任务顺序与完成标准
+
+`tasks.json` 是机器可读依赖图，以下任务说明提供给接手模型逐项执行。状态以 `progress.md` 记录为准。
+
+| ID | 任务 | 验收焦点 |
+| --- | --- | --- |
+| ANDROID-01 | 固定 Gradle 工程、Compose 启动和 GitHub Android CI。 | 干净克隆能通过 CI 构建、单测、Android 模拟器交互测试；main 成功推送有 APK 预览 Release。 |
+| ANDROID-02 | 对齐 Library/Canvas v1/v2 与旧文档迁移。 | 所有共享 fixture 往返，未知字段保留；未来主版本拒绝写入并可读出错误。 |
+| ANDROID-03 | 完成本地原子保存、故障恢复、备份导入/导出。 | 主文件损坏时从有效副本打开；恢复前确认；文件写入失败不丢原件。 |
+| ANDROID-04 | 完成文件夹、画板和资料条目导航。 | 空库、根目录、多层目录、返回和重启仍可用；无横向滚动。 |
+| ANDROID-05 | 完成卡片类型、Markdown 阅读/编辑和本地附件引用。 | 点卡直接读；编辑态与预览态分离；图片、音频、视频、链接、文件和自定义卡片未知字段不被删除。 |
+| ANDROID-06 | 完成选区、Agent 请求、预览写回、冲突重试。 | 分享内容限于选中卡片；修改目标需显式给出；stale rev 和跨范围操作整批拒绝。 |
+| ANDROID-07 | 实现 Android 媒体原件与自定义组件。 | SAF 授权、撤销、后台恢复和大文件分页；组件按 Element Schema 验证，未知类型仍可读可导出。 |
+| ANDROID-08 | 生成并浏览要点、目录、思维导图、流程图和 PDF。 | 分析标注来源卡 ID/rev；派生视图可重新生成；PDF 可离线导出并可回查来源。 |
+| ANDROID-09 | 收敛手势、系统导航、无障碍与大屏适配。 | 长按/圈选/滚动互不误触；返回、触觉、TalkBack、系统字号和折叠屏有设备证据。 |
+| ANDROID-10 | 干净克隆发布验收及 MCP/API 接入决策。 | CI、数据恢复、Agent 往返、低内存与进程回收闭环有结果；生产签名和权限边界经单独审阅。 |
+
+### 逐项执行步骤
+
+每个任务都按同一小循环推进，避免把文件多误当作功能完成：
+
+1. 核对 `progress.md` 的基线 SHA、状态和最后失败；先执行本任务已有的测试。
+2. 打开 task `references` 中列出的 Schema、Web 行为和产品决策，只围绕本任务改动。
+3. 先添加失败的最小测试或 fixture，再实现一个行为。不要同时重做视觉、数据协议和依赖。
+4. 运行本任务的 JVM 测试；涉及 UI 时加跑 Android 模拟器测试；涉及跨端时加跑 Python Schema 与 Web 契约。
+5. 失败先分类为构建环境、契约、存储、交互或断言错误。保存失败日志与复现输入，找最小原因，改动后重跑失败项，再跑本任务完整验收。
+6. 若复现后发现产品决策不成立，记录在 [决策日志](../product/android-decisions.md)，保留相关任务为待定，只继续无依赖的下一项；不能把行为悄悄删掉或把失败改标通过。
+7. 通过后更新 `tasks.json` 所引用的验收方式与 `progress.md`，记下 SHA、命令、退出码、设备、下一项。只有可从干净克隆重跑的结果才能标「通过」。
+
+```mermaid
+flowchart LR
+  A[读交接与任务] --> B[基线可复现吗]
+  B -->|否| C[记录环境差异并缩小复现]
+  C --> B
+  B -->|是| D[写最小测试/fixture]
+  D --> E[实现一个行为]
+  E --> F[定向测试 + 全量相关测试]
+  F --> G{通过且数据未损坏?}
+  G -->|否| H[保存日志并归类根因]
+  H --> I[修复或登记产品决策]
+  I --> D
+  G -->|是| J[记录 SHA、命令、证据、下一项]
+```
+
+## 可直接执行的验证命令
+
+Windows，从仓库根目录运行：
+
+```powershell
+$env:PATH = "C:\path\to\jdk-17\bin;" + $env:PATH
+.\apps\android\gradlew.bat -p apps/android testDebugUnitTest assembleDebug
+.\apps\android\gradlew.bat -p apps/android connectedDebugAndroidTest
+python packages/contracts/verify.py
+```
+
+macOS/Linux：
+
+```sh
+cd apps/android
+./gradlew testDebugUnitTest assembleDebug
+./gradlew connectedDebugAndroidTest
+cd ../..
+python packages/contracts/verify.py
+```
+
+连接模拟器后才运行 `connectedDebugAndroidTest`。本项目自动测试覆盖当前最需要稳定的 JSON 兼容、版本冲突、原子备份和关键屏幕路径；设备权限、TalkBack、性能、不同厂商的媒体提供者仍须记为真机验收，不能用模拟器截图冒充。
+
+## 自动构建与发布
+
+`.github/workflows/android.yml` 对 `main` 推送和指向 `main` 的 PR 运行 JDK 17 + Gradle Wrapper + Android 36 构建、JVM 测试和 API 35 模拟器测试。只有 `main` 的推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。

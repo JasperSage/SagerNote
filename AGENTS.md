@@ -1,8 +1,8 @@
 # SagerNote 协作说明
 
 - 开始先读 `docs/HANDOFF.md`，再按 `docs/README.md` 的任务索引打开对应设计、源码和验收。
-- 做原生迁移先读 `docs/mobile-migration/README.md` 和 `docs/mobile-migration/progress.md`，从 `docs/mobile-migration/tasks.json` 选一个依赖已通过的任务。每次完成或重试后在 `progress.md` 登记结果、验证证据和下一项。
-- 产品名统一写 **SagerNote**，移动端优先。直划上下滚动，画圈选择卡片，持续按住约 320 ms 可拖动。主题和文字层级维护在 `packages/design-tokens` 和 `docs/product/prism.md`，保持浅色、暗色与系统字体可用。
+- 做原生迁移先读 `docs/mobile-migration/progress.md`、`docs/mobile-migration/android-implementation.md` 和 `docs/mobile-migration/tasks.json`。当前顺序为 Android、iOS、macOS。每次完成或重试后在 `progress.md` 登记结果、验证证据和下一项。
+- 产品名统一写 **SagerNote**，手机优先。Web 默认纵向滚动，约 320 ms 长按卡片可拖动，画圈选择由画板手势处理；Android 当前按原生长按选择、系统触觉和纵向流程列表实现。主题和文字层级维护在 `packages/design-tokens` 和 `docs/product/prism.md`，遵循平台字体与无障碍字号。
 - Web 源码在 `apps/web`。共用规则在 `packages/canvas`。增加跨端字段时一起更新 `packages/contracts` 的 Schema、样例和验收。
 - 文件夹、画板、文档、原文件的目录关系在 `packages/canvas/library.js`。维护导入和恢复时保留原库及旧版本文档，跨资料读取须校验当前授权范围。
 - 内容、引用、附件与顺序独立保存。新增来源不自动产生依赖，旧连线保留。跨资料引用带资料库、资料和目标卡 ID，完整备份恢复时重映射，单板导入时不能误指向其他资料库。
