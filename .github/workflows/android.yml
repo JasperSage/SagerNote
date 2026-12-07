@@ -63,6 +63,31 @@ jobs:
           disable-animations: true
           script: ./apps/android/gradlew -p apps/android --no-daemon connectedDebugAndroidTest
 
+      - name: Print Compose test failures
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          found = False
+          for report in Path("apps/android/app/build").rglob("*.xml"):
+              try:
+                  root = ET.parse(report).getroot()
+              except ET.ParseError:
+                  continue
+              if root.tag not in {"testsuite", "testsuites"}:
+                  continue
+              for case in root.iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      found = True
+                      print(f"FAILED {case.get('classname', '')}.{case.get('name', '')}")
+                      print(failure.get("message", ""))
+                      print((failure.text or "").strip())
+          if not found:
+              print("No JUnit XML failure entries were written; inspect the Android test HTML report and emulator logs.")
+          PY
+
       - name: Upload APK and test reports
         if: always()
         uses: actions/upload-artifact@v4

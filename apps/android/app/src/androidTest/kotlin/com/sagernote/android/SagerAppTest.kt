@@ -72,11 +72,11 @@ class SagerAppTest {
         waitForText("提交结果决策")
         compose.onNodeWithText("状态  待确认").assertIsDisplayed()
         compose.onNodeWithText("判断依据  先展示提交状态").assertIsDisplayed()
-        compose.onNodeWithText("提交结果决策").performClick()
-        compose.onNodeWithText("负责人").assertIsDisplayed()
-        compose.onNodeWithText("研究团队").assertIsDisplayed()
-        compose.onNodeWithText("迁移附注").assertIsDisplayed()
-        compose.onNodeWithText("旧版导入字段").assertIsDisplayed()
+        compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
+        compose.onNodeWithText("负责人").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("研究团队").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("迁移附注").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("旧版导入字段").performScrollTo().assertIsDisplayed()
     }
 
     @Test

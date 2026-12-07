@@ -68,6 +68,7 @@ async function capture(p,name) {
 async function noteFlow(p,tag) {
   await nav(p,"列表");
   await p.locator("#search").fill("访谈记录");
+  await p.waitForFunction(() => document.querySelectorAll("#note-list .list-item").length === 1, null, { timeout: 5000 });
   assert.equal(await list(p).locator(".list-item").count(),1);
   await p.locator("#search").fill("");
   await capture(p,tag+"-notes");
