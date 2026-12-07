@@ -1,16 +1,26 @@
 "use strict";
 
-const lineFormats={heading:"## ",list:"- ",task:"- [ ] "};
+const lineFormats={heading:"## ",list:"- ",task:"- [ ] ",quote:"> "};
+
+function refreshNotePreview(){
+  const title=$("edit-title").value.trim()||"无标题笔记", body=$("edit-body").value;
+  const rendered=body.trim()?Markdown.render(body):sub("还没有正文。");
+  $("live-title").textContent=title;
+  $("live-body").innerHTML=rendered;
+  $("draft-title").textContent=title;
+  $("draft-body").innerHTML=rendered;
+  $("markdown-count").textContent=body.length.toLocaleString("zh-CN")+" / 18,000";
+}
 
 function noteMode(next,returnFocus=false){
   if(!edit||!["write","preview"].includes(next))return;
   const frame=$("editor-screen"), body=$("edit-body"), reading=next==="preview";
   if(reading){
     if(edit.mode!=="preview")edit.sourceScroll=frame.scrollTop;
-    $("draft-title").textContent=$("edit-title").value.trim()||"无标题笔记";
-    $("draft-body").innerHTML=body.value.trim()?Markdown.render(body.value):sub("还没有正文。");
   }
+  refreshNotePreview();
   edit.mode=next;
+  frame.dataset.noteMode=next;
   $("write-note").hidden=reading;
   $("preview-note").hidden=!reading;
   for(const mode of frame.querySelectorAll("[data-note-mode]")){
@@ -46,18 +56,23 @@ function formatNote(action){
     replacement="["+label+"](https://)";
     selectionStart=start+label.length+3;
     selectionEnd=selectionStart+"https://".length;
-  }else if(action==="bold"||action==="code"){
-    let before="**", after="**";
+  }else if(action==="bold"||action==="italic"||action==="code"){
+    let before=action==="italic"?"*":"**", after=before;
     if(action==="code"){
       const block=selectedText.includes("\n");
       const marks="`".repeat((selectedText.match(/`+/g)||[]).reduce((size,run)=>Math.max(size,run.length+1),block?3:1));
       const pad=/^`|`$/.test(selectedText)?" ":"";
       before=block?(start&&value[start-1]!=="\n"?"\n":"")+marks+"\n":marks+pad;
       after=block?"\n"+marks+(value[end]&&value[end]!=="\n"?"\n":""):pad+marks;
+    }else if(selectedText&&value.slice(start-before.length,start)===before&&value.slice(end,end+after.length)===after){
+      start-=before.length;end+=after.length;replacement=selectedText;
+      selectionStart=start;selectionEnd=start+selectedText.length;
     }
-    replacement=before+selectedText+after;
-    selectionStart=start+before.length;
-    selectionEnd=selectionStart+selectedText.length;
+    if(replacement===undefined){
+      replacement=before+selectedText+after;
+      selectionStart=start+before.length;
+      selectionEnd=selectionStart+selectedText.length;
+    }
   }else return;
 
   if(value.length-(end-start)+replacement.length>body.maxLength){
@@ -65,6 +80,7 @@ function formatNote(action){
     return;
   }
   body.setRangeText(replacement,start,end,"end");
+  body.dispatchEvent(new Event("input",{bubbles:true}));
   body.focus({preventScroll:true});
   body.setSelectionRange(selectionStart,selectionEnd);
   body.scrollTop=top;

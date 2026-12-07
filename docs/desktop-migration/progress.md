@@ -21,7 +21,7 @@
 
 ## 待办顺序
 
-`WIN-01` → `WIN-02` → `WIN-03` → `WIN-04` → `WIN-05` → `WIN-06`。`WIN-01` 至 `WIN-03` 已通过本机隔离验收；`WIN-05` 的关闭重开、恢复点、备份导入和损坏库诊断也已通过桌面专用集成检查。`WIN-06` 已由 GitHub Actions 完成构建、MCP 检查、SHA-256 和预览发布。继续推进 `WIN-04` 的实际原生窗口尺寸与系统级 125% DPI 人工复核。独立 MCP 进程写入安装版使用的隔离 SQLite 后，打开中的画板无需重启即可显示新卡片。
+`WIN-01` → `WIN-02` → `WIN-03` → `WIN-04` → `WIN-05` → `WIN-06`。`WIN-01` 至 `WIN-03` 已通过本机隔离验收；`WIN-05` 的关闭重开、恢复点、备份导入和损坏库诊断也已通过桌面专用集成检查。`WIN-06` 已由 GitHub Actions 完成构建、MCP 检查、SHA-256 和预览发布。`WIN-04` 已新增通用弹层视口居中、桌面 Markdown 并排预览、手机编辑/预览切换、图标格式栏与快捷键；本地 Chromium/WebKit 和桌面布局回归均通过。仍待实际原生窗口尺寸与系统级 125% DPI 人工复核。独立 MCP 进程写入安装版使用的隔离 SQLite 后，打开中的画板无需重启即可显示新卡片。
 
 ## 实际命令与结果
 
@@ -43,6 +43,7 @@
 | `npm run test:bundle`（针对已安装资源） | 通过，随包 Node 24.23.0 启动 stdio MCP；只读授权无写工具，编辑授权完成新增、编辑，并从同一临时库读回 |
 | 安装版 UI + 独立 stdio MCP | 通过，按应用生成的 Node/bridge/database 配置从另一个进程新增卡片；同一安装窗口刷新到 6 张卡片并显示「查看更新」，无需重启 |
 | `npm run test:desktop-layout`（Node 24.23.0 / Playwright Chromium） | 通过；实际 `SAGER_DESKTOP=1` 桥接页面在 1000×700、1366×768、1920×1080、125% device scale 下检查宽度与卡片；验证减少动态效果、Ctrl+K 快捷键和搜索按钮 |
+| 2026-12-07 Markdown 编辑器与弹层回归（Node 24.23.0） | 通过；Chromium/WebKit 笔记格式、预览切换和安全渲染回归；Playwright 验证手机弹层居中，桌面 1000×700、1366×768、1920×1080 居中、分栏 Markdown 即时预览和格式选区；另通过桌面存储及随包 MCP 检查 |
 | `npm run test:desktop-storage`（Node 24.23.0 / 隔离 SQLite） | 通过；保存后关闭重开、读取前一代恢复点、导入完整 `.sager.json` 到新数据库，并确认损坏数据库启动失败且日志包含诊断 |
 | `.github/workflows/windows.yml` YAML 语法 | 通过 |
 

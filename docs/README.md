@@ -20,7 +20,7 @@ cd SagerNote
 | 要做什么 | 先读 | 修改入口与验收 |
 | --- | --- | --- |
 | 修改画板布局、手势、菜单或概览 | [交互设计](product/design.md) · [体验与缺口审计](product/mobile-feature-audit.md) | [Web 源码指引](../apps/web/README.md) · [浏览器验收](product/mobile-web.md) |
-| 修改 Markdown 阅读和编辑 | [手势与 Markdown](product/design.md) | [渲染](../apps/web/markdown.js) · [编辑](../apps/web/writing.js) · [浏览器回归](../apps/web/smoke.cjs) |
+| 修改 Markdown 阅读和编辑 | [手势与 Markdown](product/design.md) · [编辑器设计](product/markdown-editor.md) | [渲染](../apps/web/markdown.js) · [编辑](../apps/web/writing.js) · [浏览器回归](../apps/web/smoke.cjs) |
 | 修改目录、版本、附件或备份 | [数据设计](product/data-design.md) · [本地资料库](product/library.md) | [共享目录逻辑](../packages/canvas/library.js) · [契约和验收](../packages/contracts/README.md) |
 | 修改 Agent 读写或分析 | [Agent 协议](product/agent-protocol.md) · [Agent Skill](../.agents/skills/sagernote/SKILL.md) | [选区规则](../packages/canvas/selection.js) · [分析规则](../packages/canvas/insight.js) · [MCP 验收](../prototype/bridge/README.md#验收) |
 | 开始 iOS、Android 或 macOS 开发 | [跨平台架构](architecture.md) · [迁移工作流](mobile-migration/README.md) | [任务清单](mobile-migration/tasks.json) · [iOS](../apps/ios/README.md) · [Android](../apps/android/README.md) · [macOS](../apps/macos/README.md) |

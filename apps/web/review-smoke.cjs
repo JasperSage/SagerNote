@@ -9,6 +9,12 @@ const url=pathToFileURL(path.resolve(__dirname,"../../prototype/iphone/index.htm
 const button=(page,name,root="body")=>page.locator(root).getByRole("button",{name,exact:true});
 const sheet=page=>page.locator("#sheet");
 const tap=(page,name,root)=>button(page,name,root).tap();
+async function assertCenteredSheet(page){
+  const bounds=await sheet(page).boundingBox(), viewport=page.viewportSize();
+  assert.ok(bounds,"The modal should be visible.");
+  assert.ok(Math.abs(bounds.x+bounds.width/2-viewport.width/2)<2,"The modal should stay centered horizontally.");
+  assert.ok(Math.abs(bounds.y+bounds.height/2-viewport.height/2)<2,"The modal should stay centered in the current viewport.");
+}
 
 async function openPage(browser){
   const context=await browser.newContext({...devices["iPhone 13"],acceptDownloads:true,reducedMotion:"reduce"});
@@ -54,6 +60,7 @@ async function openBoard(page,id){
 
 async function addMenu(page,label){
   await tap(page,"添加","#bottom-nav");
+  await assertCenteredSheet(page);
   await tap(page,label,"#sheet");
   if(label==="写文字")await page.waitForFunction(()=>!document.querySelector("#quick-body").disabled);
 }

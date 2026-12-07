@@ -116,16 +116,27 @@
         <div id="write-note">
           <label class="sr-only" for="edit-title">标题</label>
           <input class="edit-title" id="edit-title" maxlength="90" placeholder="无标题笔记">
-          <div class="format-bar" role="group" aria-label="Markdown 工具">
-            <button type="button" data-act="format-note" data-format="heading">小标题</button>
-            <button type="button" data-act="format-note" data-format="bold">粗体</button>
-            <button type="button" data-act="format-note" data-format="list">列表</button>
-            <button type="button" data-act="format-note" data-format="task">待办</button>
-            <button type="button" data-act="format-note" data-format="link">链接</button>
-            <button type="button" data-act="format-note" data-format="code">代码</button>
+          <div class="format-bar" role="toolbar" aria-label="Markdown 格式">
+            <button class="format-tool" type="button" data-act="format-note" data-format="heading" aria-label="小标题" title="小标题"><span data-icon="heading"></span></button>
+            <span class="format-divider" aria-hidden="true"></span>
+            <button class="format-tool" type="button" data-act="format-note" data-format="bold" aria-label="粗体" title="粗体 · Ctrl/⌘ B"><span data-icon="bold"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="italic" aria-label="斜体" title="斜体 · Ctrl/⌘ I"><span data-icon="italic"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="list" aria-label="项目列表" title="项目列表"><span data-icon="list"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="task" aria-label="待办列表" title="待办列表"><span data-icon="task"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="quote" aria-label="引用" title="引用"><span data-icon="quote"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="link" aria-label="插入链接" title="插入链接 · Ctrl/⌘ K"><span data-icon="link"></span></button>
+            <button class="format-tool" type="button" data-act="format-note" data-format="code" aria-label="代码" title="代码"><span data-icon="code"></span></button>
+            <span class="format-count" id="markdown-count" aria-live="polite">0 / 18,000</span>
           </div>
           <label class="sr-only" for="edit-body">正文</label>
-          <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="输入正文，支持 Markdown"></textarea>
+          <div class="writing-columns">
+            <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="写下想法，直接使用 Markdown……"></textarea>
+            <aside class="live-preview" aria-label="Markdown 实时预览">
+              <p class="live-preview-label">实时预览</p>
+              <h2 id="live-title" class="live-title"></h2>
+              <article id="live-body" class="markdown live-copy"></article>
+            </aside>
+          </div>
         </div>
         <article id="preview-note" class="note-draft" aria-labelledby="draft-title" hidden>
           <h2 id="draft-title"></h2>

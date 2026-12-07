@@ -75,6 +75,15 @@ try {
       assert.ok(metrics.card >= 240, `Cards should retain useful reading width at ${width}×${height}: ${JSON.stringify(metrics)}`);
       assert.ok(metrics.board > 400, `The canvas should use the available space at ${width}×${height}: ${JSON.stringify(metrics)}`);
       assert.equal(metrics.deviceScaleFactor, 1.25, "The checks run at 125% device scale.");
+
+      await page.locator(".side-create").click();
+      const sheet = page.locator("#sheet");
+      await sheet.waitFor({ state: "visible" });
+      const dialog = await sheet.boundingBox();
+      assert.ok(dialog, "The create menu should be visible.");
+      assert.ok(Math.abs(dialog.x + dialog.width / 2 - width / 2) < 2, `The menu should be centered horizontally at ${width}×${height}.`);
+      assert.ok(Math.abs(dialog.y + dialog.height / 2 - height / 2) < 2, `The menu should be centered in the viewport at ${width}×${height}.`);
+      await sheet.locator('[data-act="close"]').click();
     }
 
     const reducedMotion = await page.locator(".flow-card").first().evaluate((element) => getComputedStyle(element).transitionDuration);
@@ -85,7 +94,17 @@ try {
     await page.locator("#board-screen").waitFor({ state: "visible" });
     await page.locator(".global-search").click();
     await page.waitForFunction(() => document.activeElement?.id === "library-search");
-    console.log(`PASS Windows desktop layout: ${sizes.map(([width, height]) => `${width}×${height}`).join(", ")}, 125% scale, reduced motion, and Ctrl+K search`);
+    await page.locator('.sidebar [data-nav="board"]').click();
+    await page.locator(".side-create").click();
+    await page.locator('#sheet').getByRole("button", { name: "写笔记", exact: true }).click();
+    assert.equal(await page.locator(".live-preview").isVisible(), true, "Desktop editing should show a live Markdown preview beside the source.");
+    const body = page.locator("#edit-body");
+    await body.fill("## 桌面实时预览\n\n检查 Markdown 编辑体验。");
+    assert.match(await page.locator("#live-body").innerText(), /检查 Markdown 编辑体验/);
+    await body.evaluate((element) => element.setSelectionRange(0, 2));
+    await page.locator('#editor-screen [data-format="bold"]').click();
+    assert.match(await body.inputValue(), /^\*\*##\*\*/);
+    console.log(`PASS Windows desktop layout: ${sizes.map(([width, height]) => `${width}×${height}`).join(", ")}, centered menus, split Markdown preview, 125% scale, reduced motion, and Ctrl+K search`);
     await context.close();
   } finally {
     await browser.close();

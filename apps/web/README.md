@@ -2,7 +2,7 @@
 
 `shell.html`、`style.css`、`prototype.js` 是页面入口。`gestures.js` 管触控，`elements.js` 渲染自定义字段，`outline.js` 管大纲视图，`export-pdf.js` 在浏览器生成 PDF，`storage.js` 管 IndexedDB。领域变更使用 `packages/canvas`。
 
-`markdown.js` 为阅读页、画板正文和编辑器预览提供统一渲染规则。`writing.js` 管编辑／预览切换、光标和格式按钮。构建产物包含固定版本的 Markdown 解析器及其许可证。 [浏览器依赖](vendor/README.md)
+`markdown.js` 为阅读页、画板正文和编辑器预览提供统一渲染规则。`writing.js` 管编辑／预览切换、桌面并排预览、光标选区格式和键盘快捷键。桌面显示 Markdown 原文与即时预览；手机单屏切换编辑和预览。实现约束和验收见 [Markdown 编辑器设计](../../docs/product/markdown-editor.md)。构建产物包含固定版本的 Markdown 解析器及其许可证。 [浏览器依赖](vendor/README.md)
 
 `library.js` 负责目录交互与备份预览，领域规则在 `packages/canvas/library.js`。`storage.js` 在 IndexedDB 同事务内保存代数和恢复点。 [资料库契约](../../packages/contracts/README.md)
 

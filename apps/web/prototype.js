@@ -38,7 +38,14 @@ const icons = {
   file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h4"/>',
   custom:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16m-9 0v10"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 3.5 3.5 3-3 4.5 4.5"/><circle cx="15.8" cy="8" r=".8"/>',
-  link:'<path d="m9.5 15 5-5m-8 9h0a4 4 0 0 1-2.8-6.8l3.3-3.3a4 4 0 0 1 5.6 0m-1.2 5.9a4 4 0 0 0 5.6 0l3.4-3.4a4 4 0 1 0-5.7-5.7l-1.5 1.5"/>'
+  link:'<path d="m9.5 15 5-5m-8 9h0a4 4 0 0 1-2.8-6.8l3.3-3.3a4 4 0 0 1 5.6 0m-1.2 5.9a4 4 0 0 0 5.6 0l3.4-3.4a4 4 0 1 0-5.7-5.7l-1.5 1.5"/>',
+  heading:'<path d="M5 5v14M19 5v14M5 12h14"/>',
+  bold:'<path d="M8 5h5a3.5 3.5 0 0 1 0 7H8zm0 7h6a3.5 3.5 0 0 1 0 7H8z"/>',
+  italic:'<path d="M15 5h5M4 19h5m8-14L7 19"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>',
+  task:'<rect x="3.5" y="4" width="5" height="5" rx="1"/><path d="m4.8 6.4 1.1 1.1 1.7-2M11.5 6.5h9M3.5 15h5v5h-5zM11.5 17.5h9"/>',
+  quote:'<path d="M10 11H5.5A2.5 2.5 0 0 1 3 8.5V7a3 3 0 0 1 3-3h4v7Zm11 0h-4.5A2.5 2.5 0 0 1 14 8.5V7a3 3 0 0 1 3-3h4v7ZM3 11v8m11-8v8"/>',
+  code:'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/>'
 };
 const svg = name => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name==="summary"?"result":name]+"</svg>";
 const brand='<svg class="mark" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5 30 25 8 31 4 22Z"/><path d="m18 5 2 16 10 4m-10-4L8 31"/><path class="refraction" d="m20 21 12-5m-12 5 12 1m-12-1 10 8"/></svg><span>SagerNote</span>';
@@ -484,6 +491,7 @@ async function restoreEditorDraft(editor){
       editor.refs=draft.refs||[];
       editor.pending=draft.pending||[];
       renderReferences();
+      refreshNotePreview();
       $("editor-status").textContent="已恢复未保存的草稿。";
     }
     const others=(await uiStorage.listUI(editorDraftPrefix(editor))).filter(item=>item.rev!==editor.rev);
@@ -1351,7 +1359,15 @@ $("quick-body").addEventListener("input",()=>{
   }
 });
 $("editor-screen").addEventListener("input",event=>{
-  if(event.target.id==="edit-title"||event.target.id==="edit-body")saveEditorDraft();
+  if(event.target.id==="edit-title"||event.target.id==="edit-body"){
+    saveEditorDraft();refreshNotePreview();
+  }
+});
+$("edit-body").addEventListener("keydown",event=>{
+  if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+  const format={b:"bold",i:"italic",k:"link"}[event.key.toLowerCase()];
+  if(!format)return;
+  event.preventDefault();formatNote(format);
 });
 document.addEventListener("paste",event=>{
   if(view!=="board"||sheet.open||event.target.closest("input,textarea,[contenteditable]"))return;
@@ -1523,7 +1539,9 @@ sheet.addEventListener("submit",async event=>{
 
 function fitKeyboard() {
   const viewport=window.visualViewport;
-  if(!viewport||viewport.scale!==1)return;
+  if(!viewport)return;
+  document.documentElement.style.setProperty("--viewport-center",Math.round(viewport.offsetTop+viewport.height/2)+"px");
+  if(viewport.scale!==1)return;
   document.documentElement.style.setProperty("--app-height",Math.round(viewport.height)+"px");
   document.documentElement.style.setProperty("--keyboard-inset",Math.max(0,Math.round(innerHeight-viewport.height-viewport.offsetTop))+"px");
 }
