@@ -72,3 +72,13 @@
 - `main` 提交 `b714fa37fc74895ad6c7304a50f319e77c63c134` 对应 [GitHub Actions run 12](https://github.com/JasperSage/SagerNote/actions/runs/47762410716)，结论 success。Android app/JVM 测试、Debug APK 和 Android 35 Compose E2E 全部通过。已下载测试报告核对：`agentResponseMustBePreviewedBeforeItChangesTheCard`、`longPressSelectsCardAndExposesAgentAction`、`opensSeededLibraryCanvasAndReadsCardInOneTap` 三条均 passed。
 - 成功推送自动生成 [android-preview-v0.1.12.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.12.1)，APK SHA-256：`61bab5020712cfaccc6c9110dc6f5f319a45216069c6754c6d2c511f4d5985eb`。当前 Android 入口中，未选区显示填充色 Agent 按钮；选中卡片后只显示上下文操作，Compose E2E 覆盖这一状态切换。
 - 本轮 E2E 验证范围是 3 条基本路径，不代表 Android 迁移完成。仍按 [Android 执行计划](android-implementation.md) 审计 ANDROID-05 的余项后进入 ANDROID-07；原生 MCP/API Key、媒体播放和自定义 Renderer、PDF/思维导图、真机无障碍及同步仍为后续项。
+
+## 2026-12-07 · Android 应用内模型 API 通过 CI
+
+- Android Agent 主操作现在直接调用用户配置的 OpenAI 兼容 Chat Completions HTTPS 接口：长按选卡、输入任务、发送；应用把返回内容解析成 `sagernote.selection-edit@1`，核对画板、选区、卡片版本与字段后预览，用户确认才写回。外部 ChatGPT/Cursor Agent 分享保留为备用，不再作为主流程。
+- 接口设置包含完整 API 地址、模型名和 API Key。Key 使用 Android Keystore 的 AES-GCM 密钥加密，保存在应用私有偏好，不进入 `.sager.json`；应用系统备份已关闭。API 地址必须是 HTTPS，不能把 Key 放在 URL 中；地址变更时必须重新输入该服务的 Key。用户点击「让 AI 修改」后才发送所选卡片数据、选区内连线、相关类型定义和任务；整份资料库及媒体原件不上传。
+- API Key 调用的是模型服务，不等于 ChatGPT 登录或 Cursor Agent 工具调用。Web MCP 桥接仍是桌面 MCP server；Android 原生 MCP client/server 尚未实现，后续需单独设计传输、授权、后台运行与安全边界。
+- Android 功能提交 `6aa382d929735542bb0d4b73a5c233bdff3ffda9` 的 [GitHub Actions run 18](https://github.com/JasperSage/SagerNote/actions/runs/47778443213) 成功：Android 编译、JVM 单测、APK、Android 35 Compose E2E 和预览 Release 均通过。已核对模拟器报告，四条 UI 用例全通过，其中包含 API 地址/模型/Key 配置与启用应用内 AI 操作、选区安全提示，以及外部 Agent JSON 预览确认写回。
+- 对应预览包：[android-preview-v0.1.18.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.18.1)。APK SHA-256：`3646155cdad626927f67f56777c246e8c3b8ae837d8f8ced4e71c8d25cf27a4e`。该包继续使用临时 Debug 签名，适合试用。
+- JVM 单测覆盖请求 JSON、回复格式、JSON fence、分段文本回复、非法版本/格式、大上下文拒绝、HTTPS URL 校验和地址变化后的 Key 复用规则。当前没有真实服务商凭证，因此未向公网模型发起 API 冒烟请求；真实 provider 连接仍需用用户自己的 endpoint/model/key 验收。失败的两轮 E2E 均已从 Gradle 报告定位并修正：一轮是测试使用了弹窗不支持的滚动断言，最终 run 18 全绿。
+- 本地没有 JDK 或 Android SDK；本机 Node 22 下 `python packages/contracts/verify.py`、`python apps/web/pack.py --check`、`tasks.json` JSON 解析和 `git diff --check` 通过。Android 结果以 run 18 为准。下一步回到 Android 计划审计 `ANDROID-07` 媒体与自定义元素；真实模型请求的凭证/服务端 smoke test 可作为 ANDROID-06 后续补强，不要提交真实 Key。
