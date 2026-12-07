@@ -195,6 +195,36 @@ object LibraryDocument {
         return next to id
     }
 
+    fun addMedia(
+        state: JsonObject,
+        boardId: String,
+        titleInput: String,
+        kind: String,
+        filename: String,
+        dataUrl: String
+    ): Pair<JsonObject, String> {
+        val title = cleanTitle(titleInput)
+        require(kind in setOf("image", "audio", "video", "file")) { "不支持这种附件类型。" }
+        require(filename.isNotBlank() && filename.length <= 180) { "附件文件名无效。" }
+        require(dataUrl.matches(Regex("(?i)^data:[^,\\r\\n]+;base64,[A-Za-z0-9+/]*={0,2}$"))) { "附件数据格式无效。" }
+        val boards = state.objectAt("boards")
+        val board = boards.objectAt(boardId)
+        val id = newId("n")
+        val card = jsonObject(
+            "id" to s(id), "rev" to n(1), "kind" to s(kind), "title" to s(title),
+            "assetId" to s(id), "filename" to s(filename)
+        )
+        val cards = board.arrayAt("cards") + card
+        val assets = board.objectAt("assets").with(id, jsonObject("filename" to s(filename), "dataUrl" to s(dataUrl)))
+        val flow = board.objectAt("flow")
+            .with("rev", n((board.objectAt("flow")["rev"]?.longOrNull() ?: 1L) + 1))
+            .with("order", JsonArray(board.objectAt("flow").arrayAt("order") + s(id)))
+        val nextBoard = board.with("cards", JsonArray(cards)).with("assets", assets).with("flow", flow)
+        val next = state.with("boards", boards.with(boardId, nextBoard))
+        validate(next)
+        return next to id
+    }
+
     fun editCard(state: JsonObject, boardId: String, cardId: String, expectedRev: Long, titleInput: String, body: String): JsonObject {
         val title = cleanTitle(titleInput)
         require(body.length <= 18_000) { "正文不能超过 18,000 个字符。" }

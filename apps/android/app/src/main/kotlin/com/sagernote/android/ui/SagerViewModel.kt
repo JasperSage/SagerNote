@@ -7,6 +7,7 @@ import com.sagernote.android.agent.OpenAiCompatibleAgentClient
 import com.sagernote.android.data.AgentConnectionSettings
 import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
+import com.sagernote.android.data.ImportedMedia
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +84,11 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     fun addCard(boardId: String, title: String, body: String) = mutate { current ->
         val (next, id) = LibraryDocument.addCard(current, boardId, title, body)
         next to { updated -> mutableState.value = updated.copy(boardId = boardId, message = "卡片已添加。") }
+    }
+
+    fun addMedia(boardId: String, title: String, media: ImportedMedia) = mutate { current ->
+        val (next, _) = LibraryDocument.addMedia(current, boardId, title, media.kind, media.filename, media.dataUrl)
+        next to { updated -> mutableState.value = updated.copy(boardId = boardId, message = "附件已添加。") }
     }
 
     fun editCard(boardId: String, cardId: String, rev: Long, title: String, body: String) = mutate { current ->

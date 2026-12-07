@@ -66,6 +66,15 @@ class SagerAppTest {
     }
 
     @Test
+    fun canvasOffersSeparateTextAndMediaCreationActions() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("＋ 添加文字").assertIsDisplayed()
+        compose.onNodeWithText("＋ 添加附件").assertIsDisplayed()
+    }
+
+    @Test
     fun customCardUsesConfiguredPreviewAndRendersEveryDeclaredValue() {
         waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()

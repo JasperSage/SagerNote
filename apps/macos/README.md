@@ -19,6 +19,8 @@ npm run build
 
 `npm run dev` 使用 `apps/macos/.cache/development.sqlite`，不会打开个人资料库。`npm run build` 生成未签名预览包；安装版无需用户另装 Node。GitHub workflow 会对打包 MCP 执行隔离读写、SQLite 重启、恢复点、整库备份恢复和损坏库保护检查。Apple 签名、Notarization、VoiceOver/缩放和真实 Mac 手工验收仍待完成。
 
+GitHub Actions 使用 `macos-26` runner；配置了 runner 标签不等于平台构建通过。只有 runner 实际启动并完成 `.app`、`.dmg`、随包 MCP 和恢复检查后，CI 才能作为 macOS 构建证据。真实 Mac 手工验收仍单独记录。
+
 ## Agent 与资料安全
 
 App 与外部 Agent 通过同一份本机资料库协作；MCP server 随 App 运行时打包，数据留在本机。跨资料权限、版本冲突与备份规则沿用共享契约。安装/升级前先导出 `.sager.json`；数据库、API Key、签名凭证和本机路径不得提交。

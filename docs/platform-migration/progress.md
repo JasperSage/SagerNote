@@ -8,7 +8,7 @@
 
 ## 最近主线和验收
 
-- 当前已推送基线是 [`5b5d674`](https://github.com/JasperSage/SagerNote/commit/5b5d674885403bc5fc5b503ecde451e0e42b9c48)：在共享 Windows/macOS Tauri host 与五端 Markdown 编辑体验上，增加 Android schema 卡片显示、修正媒体卡引用、稳定浏览器搜索 E2E 并输出 Compose JUnit 失败摘要。
+- 当前主干为 [`a7af434`](https://github.com/JasperSage/SagerNote/commit/a7af43433b160d471ac4fc0d3904a8317899a576)；应用功能基线仍是 [`5b5d674`](https://github.com/JasperSage/SagerNote/commit/5b5d674885403bc5fc5b503ecde451e0e42b9c48)。最新应用代码在 Android schema 卡片显示、媒体引用修正、Markdown 编辑体验与 Tauri 共享 host 上继续迭代。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
@@ -42,6 +42,12 @@
 - 这只验收了 ANDROID-07 的 schema 显示首片；SAF 权限生命周期、原件媒体读取/播放、大文件存储和自定义字段手动编辑仍是 partial。
 - Windows [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47860882820) 已通过 Windows desktop 全步骤，覆盖浏览器/MCP E2E、布局、Tauri、NSIS 安装包、SQLite 恢复与随包 MCP。`5b5d674` 对应的 [run #12](https://github.com/JasperSage/SagerNote/actions/runs/47863147231) 也全步骤通过，发布 [windows-preview-v0.1.12-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.12-r1)，包含 NSIS 安装包及 SHA-256。
 
+### `a7af434` Apple runner 与端到端基线
+
+- 仓库隐私/契约 [run #9](https://github.com/JasperSage/SagerNote/actions/runs/47866346873)、Windows [run #13](https://github.com/JasperSage/SagerNote/actions/runs/47866346552) 与 Android [run #32](https://github.com/JasperSage/SagerNote/actions/runs/47866346509) 全部通过。Android #32 只覆盖此前代码，不包含本轮 SAF 媒体新增功能。
+- iOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47866346391) 和 macOS [run #6](https://github.com/JasperSage/SagerNote/actions/runs/47866346896) 结束为 cancelled，runner 未启动且无步骤日志；不能判断为源码失败，也不能当作编译通过。两项 job 已发起重跑，目前等待 runner。
+- macOS workflow 配置现用 `macos-26` 和同分支并发取消。为触发 macOS 专属路径，本轮同时更新 `apps/macos/README.md`；推送后要确认新 run 是否真正分配 runner 并执行到 `.app`/`.dmg`、MCP 和恢复步骤。runner 标签与配置不是验收结果。
+
 ## 本轮本地验证结果
 
 | 检查 | 状态 |
@@ -52,15 +58,15 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK；run #31 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 全部通过。Android 上的自定义类型显示首片可在该预览 APK 复验。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 3 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #2 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
+| Android JVM/Compose runner | 本机无 JDK；run #32 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 通过，验证 a7 基线。当前 SAF 资产导入、预览和新增测试仍等待后续 Android CI。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 在 `macos-26` runner 开始步骤前取消，当前 job 重跑等待 runner，仍未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #6 在 `macos-26` runner 开始步骤前取消，当前 job 重跑等待 runner，仍未验收。 |
 
 ## 下一步
 
-1. 读取当前主干对应的 Windows run #12 与 `macos-26` iOS/macOS run；先看 job 是否真正获得 runner。若新标签仍无步骤取消，保留 partial 并继续记录调度证据。
-2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真机与权限体验继续单独验收。
-3. Android schema 卡片显示首片已通过；继续完成 `ANDROID-07` 的 SAF、附件读取/播放、大文件限制与恢复边界，再推进 PDF/思维导图、无障碍和发行安全。
+1. 先核验本轮 Android 媒体改动的 Gradle、APK、Android 35 Compose E2E；若失败，取 JUnit/XML 和 job 日志修正后重跑。
+2. 观察 iOS/macOS job 重跑是否实际获得 `macos-26` runner；只有完整 steps、构建和测试通过才能更新平台状态。若仍是零步骤取消，保留 partial 并继续记录调度证据。
+3. Android 媒体首片仅支持每个文件 8 MiB 的当前 `dataUrl` 资产格式；继续做大媒体 sidecar、流式备份、通用文件打开和恢复验收，再推进 PDF/思维导图、无障碍和发行安全。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。

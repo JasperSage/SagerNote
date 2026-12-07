@@ -2,6 +2,7 @@ package com.sagernote.android.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,6 +81,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sagernote.android.data.MediaAssetImport
 import com.sagernote.android.domain.CustomCardPresentation
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
@@ -140,6 +142,18 @@ fun SagerApp(model: SagerViewModel) {
             backupDescription = description
         }.onFailure(model::reportError)
     }
+    val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val boardId = state.boardId
+        if (uri != null && boardId != null) runCatching {
+            val filename = contentDisplayName(context, uri)
+            val mimeType = context.contentResolver.getType(uri)
+            val media = context.contentResolver.openInputStream(uri)?.use { input ->
+                MediaAssetImport.read(input, filename, mimeType)
+            } ?: error("无法读取这个附件。")
+            val title = media.filename.substringBeforeLast('.', media.filename).ifBlank { media.filename }
+            model.addMedia(boardId, title, media)
+        }.onFailure(model::reportError)
+    }
 
     MaterialTheme(colorScheme = SageLight) {
         when {
@@ -162,6 +176,7 @@ fun SagerApp(model: SagerViewModel) {
                 onBack = { selectedIds.clear(); model.backToLibrary() },
                 onAgent = { showAgent = true },
                 onAddCard = { createKind = "card" },
+                onImportMedia = { mediaImportLauncher.launch(arrayOf("*/*")) },
                 onOpenCard = { card -> openedCard = card },
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
                 onClearSelection = { selectedIds.clear() },
@@ -351,6 +366,7 @@ private fun BoardScreen(
     onBack: () -> Unit,
     onAgent: () -> Unit,
     onAddCard: () -> Unit,
+    onImportMedia: () -> Unit,
     onOpenCard: (JsonObject) -> Unit,
     onToggleSelection: (String) -> Unit,
     onClearSelection: () -> Unit,
@@ -381,7 +397,12 @@ private fun BoardScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
-        floatingActionButton = { Button(onClick = onAddCard) { Text("＋ 添加卡片") } },
+        floatingActionButton = {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilledTonalButton(onClick = onImportMedia) { Text("＋ 添加附件") }
+                Button(onClick = onAddCard) { Text("＋ 添加文字") }
+            }
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -534,6 +555,7 @@ private fun CardDialog(card: JsonObject, board: JsonObject, onClose: () -> Unit,
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
                 } else {
+                    InlineMediaPreview(card = card, board = board)
                     customView?.let { CustomCardFields(it) }
                     MarkdownPreview(body.text)
                     val extra = listOf("filename", "anchor", "duration", "url", "sampleStatus", "type").mapNotNull { key -> card.stringOrNull(key)?.let { key to it } }
@@ -995,6 +1017,16 @@ private fun ErrorScreen(message: String) {
         Spacer(Modifier.height(10.dp))
         Text(message, color = MaterialTheme.colorScheme.error)
     }
+}
+
+private fun contentDisplayName(context: android.content.Context, uri: Uri): String {
+    val fallback = uri.lastPathSegment?.substringAfterLast('/')?.takeIf(String::isNotBlank) ?: "attachment.bin"
+    return runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (cursor.moveToFirst() && index >= 0) cursor.getString(index) else fallback
+        } ?: fallback
+    }.getOrDefault(fallback)
 }
 
 private fun kindName(kind: String): String = when (kind) {

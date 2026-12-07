@@ -33,6 +33,27 @@ class LibraryDocumentTest {
     }
 
     @Test
+    fun importedMediaUsesSharedAssetShapeAndDoesNotEnterAgentContext() {
+        val payload = "data:audio/wav;base64,AAECAw=="
+        val (updated, id) = LibraryDocument.addMedia(state, "A", "访谈录音", "audio", "session.wav", payload)
+        val board = updated.objectAt("boards").objectAt("A")
+        val card = findCard(updated, "A", id)
+        val asset = board.objectAt("assets").objectAt(id)
+
+        assertEquals("audio", card.string("kind"))
+        assertEquals(id, card.string("assetId"))
+        assertEquals("session.wav", card.string("filename"))
+        assertEquals("session.wav", asset.string("filename"))
+        assertEquals(payload, asset.string("dataUrl"))
+        assertEquals(id, board.objectAt("flow").array("order").last().jsonPrimitive.content)
+
+        val context = LibraryDocument.agentContext(updated, "A", setOf(id), "整理录音")
+        assertTrue(!context.contains(payload))
+        val restored = LibraryDocument.parse(LibraryDocument.backup(updated))
+        assertEquals(asset, restored.objectAt("boards").objectAt("A").objectAt("assets").objectAt(id))
+    }
+
+    @Test
     fun legacyLibraryWithoutDirectoryOrFlowMigratesAndPreservesExtensionFields() {
         val oldBoards = JsonObject(state.objectAt("boards").mapValues { (_, rawBoard) ->
             val board = rawBoard as JsonObject

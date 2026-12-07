@@ -108,3 +108,10 @@
 - 修正后的 Android [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47863147359) 全绿：Kotlin/JVM 单测、Debug APK、Android 35 Compose E2E、自动预览 Release。自定义卡片列表按 schema 指定预览字段，详情显示声明字段和未知 key；media 值按原件卡 id/rev 显示标题，避免读取附件字节。
 - 已发布 [android-preview-v0.1.31.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.31.1)，包含 APK 与 SHA-256。Android 的自定义显示首片可以复验；此结果不覆盖附件导入/Saf 生命周期/播放、大文件侧车存储，也不代表 ANDROID-07 完成。
 - Windows run #11 全步骤通过；iOS/macOS run 在 `macos-15` 上多轮零步骤排队取消后，workflow 标签已改为 `macos-26` 并加同分支并发取消。新 Apple build 尚未取得执行证据。
+
+## 2026-12-08 · ANDROID-07 SAF 媒体首片（等待 CI）
+
+- 画板新增「添加附件」入口，与文字卡片分开。通过 `OpenDocument` 读取系统选中的文件，当场复制到现有 Canvas v2 `assets[id].dataUrl`；不保存 provider URI，不请求长期 SAF 授权。图片详情显示预览，音频可播放，视频有系统播放控件，临时媒体缓存关闭详情时清理。
+- 单附件上限 8 MiB，读取流边界检查后才创建卡片，超限报错且不保存部分内容。文件名会移除路径和控制字符，MIME 缺失时按文件名推断。模型上下文只带选中卡片元信息，不包含 `dataUrl` 或附件字节。
+- 新增 JVM 测试：原始字节与便携 `dataUrl` 往返、文件名/MIME 归一、超限拒绝；领域测试验证资产 ID、顺序、备份恢复和 Agent 上下文不包含原件；Compose E2E 验证文字与附件入口。当前机器没有 JDK，尚未本地 Gradle 编译，需以新 Android workflow 编译与 Android 35 E2E 为验收依据。
+- 这是 ANDROID-07 的有限原件切片，不完成大媒体能力。整库 JSON 快照仍内嵌附件并有三份恢复副本；大文件侧车、流式备份、通用文件预览/打开、附件删除回收、缓存崩溃清理与真机测试继续待办。
