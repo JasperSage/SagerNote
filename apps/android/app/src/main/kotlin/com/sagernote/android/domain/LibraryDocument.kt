@@ -276,7 +276,7 @@ object LibraryDocument {
         require(patch["changes"] != null || patch["flow"] != null) { "没有找到要应用的修改。" }
         val board = state.objectAt("boards").objectAt(boardId)
         val boardEntry = state.objectAt("library").objectAt("entries").objectAt(boardId)
-        val cards = board.arrayAt("cards").associateBy { (it as JsonObject).stringAt("id") }.toMutableMap()
+        val cards = board.arrayAt("cards").map { it as JsonObject }.associateBy { it.stringAt("id") }.toMutableMap()
         var edits = 0
         val seen = mutableSetOf<String>()
         val changes = patch["changes"] as? JsonArray ?: JsonArray(emptyList())

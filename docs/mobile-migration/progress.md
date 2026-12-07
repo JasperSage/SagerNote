@@ -30,3 +30,8 @@
 - API 37.2 平台成功安装；run `47750712757` 进入 Kotlin 编译后失败。错误来自 `LibraryDocument` 把 kotlinx.serialization 的 `JsonPrimitive.intOrNull/longOrNull` 属性用于 `JsonElement`，导致多处类型错误；现在统一由可空的 `JsonElement` 安全转换方法处理。
 - 补充了 Compose E2E 各用例运行前清理应用私有库与快照文件的规则，防止 Agent 写回测试污染其他测试的样例状态。
 - 本轮单测、APK 和模拟器测试尚未通过，继续推送后按失败行号逐项修复，直到 Android JVM 与设备测试均完成。
+
+## 2026-12-07 · Android CI 第三轮反馈
+
+- run `47751672128` 的 API 配置和依赖检查均通过，但 Kotlin 编译在 Agent 修改预览路径发现 `associateBy` 保留了 `JsonElement` 值类型，后续把卡片当 `JsonObject` 更新。现将验证后的卡片显式转成 `JsonObject` 再建索引。
+- 当前修复集中在 JSON 数据边界，不改变 v1/v2 文件格式或 Agent 请求协议。单测、APK 和设备 E2E 仍待下次 CI 验证。
