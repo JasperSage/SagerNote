@@ -49,7 +49,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -565,6 +565,7 @@ private fun AgentSheet(
     var prompt by rememberSaveable { mutableStateOf("") }
     var response by rememberSaveable { mutableStateOf("") }
     var previewed by rememberSaveable { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
         Column(
             Modifier.fillMaxWidth().imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp),
@@ -597,21 +598,28 @@ private fun AgentSheet(
             )
             Button(
                 enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
-                onClick = { previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null },
+                onClick = {
+                    previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
+                    if (previewed) keyboard?.hide()
+                },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("预览修改") }
-            if (state.agentPreview != null && previewed) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
-                    Text(state.agentPreview, Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
-                Button(
-                    onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("应用到画板") }
-            }
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Spacer(Modifier.height(22.dp))
         }
+    }
+    if (state.agentPreview != null && previewed) {
+        AlertDialog(
+            onDismissRequest = { previewed = false },
+            title = { Text("修改预览") },
+            text = { Text(state.agentPreview) },
+            confirmButton = {
+                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false }) {
+                    Text("应用到画板")
+                }
+            },
+            dismissButton = { TextButton(onClick = { previewed = false }) { Text("返回修改") } }
+        )
     }
 }
 

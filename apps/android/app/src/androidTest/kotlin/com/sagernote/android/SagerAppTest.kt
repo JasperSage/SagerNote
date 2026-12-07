@@ -1,9 +1,10 @@
 package com.sagernote.android
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -45,7 +46,7 @@ class SagerAppTest {
         compose.onNodeWithText("表单提交访谈").assertIsDisplayed()
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").assertIsDisplayed()
-        compose.onNodeWithText("我得回列表看有没有交上去。").assertIsDisplayed()
+        compose.onAllNodesWithText("我得回列表看有没有交上去。").assertCountEquals(2)
     }
 
     @Test
@@ -72,7 +73,11 @@ class SagerAppTest {
             """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":1,"title":"Agent 已核对","text":"列表仍需确认。"}]}"""
         )
         compose.onNodeWithText("预览修改").performScrollTo().performClick()
-        compose.onNodeWithText("应用到画板").performScrollTo().assertIsDisplayed()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("应用到画板").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("1 项修改已就绪，原内容仍可从恢复备份中找回。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("应用到画板").assertIsDisplayed()
         compose.onNodeWithText("应用到画板").performClick()
         compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitForText("Agent 已核对")

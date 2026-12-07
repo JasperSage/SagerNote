@@ -1,55 +1,106 @@
 <h1 align="center">SagerNote</h1>
 
-<p align="center"><strong>Turn scattered material into notes you can trace back to the source.</strong></p>
+<p align="center"><strong>Keep ideas, source material, and AI on one traceable canvas.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip"><strong>Download the web prototype</strong></a>
-  · <a href="#quickstart">Quickstart</a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Preview" src="https://img.shields.io/badge/Android-preview-436B63"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip"><strong>Download the Web prototype</strong></a>
+  · <a href="#try-it">Try it</a>
   · <a href="../README.md">Development docs</a>
   · <a href="../../README.md" lang="zh-CN">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="../product/mobile-web.md"><img src="cover.jpg" alt="An interview board with linked evidence cards on desktop and a dependency view on a phone" width="880"></a>
+  <a href="../product/mobile-web.md"><img src="cover.jpg" alt="SagerNote canvas and mobile flow view" width="880"></a>
 </p>
 
-After an interview, put the recording, screenshots, and notes on one board. Write down what you found and attach the evidence. When you come back, open the original screenshot or recording right from the finding.
+SagerNote is an AI-native notebook built around a canvas. Put text, links, images, recordings, and files together as cards. Connect them to show how evidence supports an idea, then give a selected set of cards to ChatGPT, Cursor, or another agent. Review every proposed change before it reaches the original note.
 
-- **See how the cards fit together.** Scroll vertically, drag to reorder, and connect cards to show what comes first. Switch between takeaways, searchable cards, topics, and dependencies.
-- **Hand a few cards to an agent.** Select the relevant cards, describe what to change, and mark which cards are for reference. Review the changes and apply them to the original cards.
-- **Take your library with you.** Keep boards, Markdown documents, and files in folders. Save in your browser or export a full backup with the original files included.
+## Why SagerNote
 
-## Quickstart
+- **Notes can hold more than prose.** Cards carry different kinds of material. Order and links make dependencies visible, and conclusions can point back to their sources.
+- **Agents can read structure and make scoped edits.** A selection includes stable IDs, revisions, and relationships. Agents return a compact JSON domain format; SagerNote validates and previews each change before applying it.
+- **Your library stays local and portable.** The Web prototype and Android preview need no account. Export a `.sager.json` backup and restore it on another device. Cloud sync is not available yet.
 
-1. [Download the ZIP](https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip), extract it, and open `prototype/iphone/index.html` in a desktop browser. The example is built in, and the prototype UI uses Simplified Chinese. [Run on a phone](#run-on-a-phone)
-2. Open the interview example via **资料库 → 访谈示例**. Choose **概览 → 流程**, then select **表单提交：访谈记录** in the card picker. Under **引用来源**, open **提交结果页** to see the sample screenshot, then go back to the same place in the workflow.
-3. Open your own board via **资料库 → 我的画板**. Choose **添加 → 写文字** to add a finding. Tap the new card to read it or choose **编辑** to work in Markdown.
+## Try it
 
-To back up your work, choose **资料库 → … → 备份与恢复 → 导出资料库**. Save the resulting `.sager.json` file somewhere you can reach from your next device. Each browser and address has its own library. [Backup and restore details in Chinese](../product/library.md#备份与恢复)
+### Web prototype
 
-### Run on a phone
+1. [Download the repository ZIP](https://github.com/JasperSage/SagerNote/archive/refs/heads/main.zip) and extract it.
+2. Open `prototype/iphone/index.html` in a desktop browser. Sample notes are included; no build or deployment is needed.
+3. Open **资料库 → 访谈示例** and tap a card to read it. Choose **编辑** to change Markdown, or add a card to **我的画板**.
 
-Run the command below from the repository root on a computer with Python. On a phone connected to the same Wi-Fi, open `http://YOUR-COMPUTER-IP:8765/` with your computer’s local IP address. Press Ctrl+C on the computer when you finish.
+To try it on a phone, connect your computer and phone to the same Wi-Fi network and run this from the repository folder:
 
 ```sh
 python -m http.server 8765 --bind 0.0.0.0 --directory prototype/iphone
 ```
 
-## Edit with an agent
+Then open `http://YOUR-COMPUTER-IP:8765/` on your phone. See the [MCP guide](../../prototype/bridge/README.md) for agent setup.
 
-| Mode | How it works |
+### Android preview
+
+Android is the active native track. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**. Current features include the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, system sharing to an agent, JSON edit preview and apply, and full-library backup and restore.
+
+This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Data does not sync between platforms yet.
+
+## Work with agents
+
+| Connection | Best for |
 | --- | --- |
-| JSON exchange | Tap **选择** or draw a loop from the edge of the board. Choose **交给 Agent**, copy the instructions, and paste the JSON returned by the agent back into SagerNote. Choose **预览修改** to review the changes and **应用修改** to apply them. |
-| Local MCP | Run the command below from the repository root with Node.js 24+. Open the address printed in the terminal, then go to **资料库 → … → 设置 → 连接 Agent**. Choose the scope and permissions, then copy the configuration into your MCP client. |
+| Selected JSON exchange | Select cards on a canvas, copy the context instructions, then paste the agent's `sagernote.selection-edit@1` response into SagerNote and review it before applying. |
+| Local MCP | Run the local bridge on a computer and grant an MCP client access to a chosen library scope. Notes do not go through a SagerNote cloud service. |
+| Android share sheet | Long-press a card, choose **交给 Agent**, and share selected context with any Android app. Preview the returned JSON in SagerNote before writing it back. |
 
 ```sh
 node prototype/bridge/bridge.cjs serve
 ```
 
-[Local MCP setup in Chinese](../../prototype/bridge/README.md) · [Agent skill in English](../../.agents/skills/sagernote/SKILL.md)
+Requires Node.js 24 or later. See the [local MCP guide](../../prototype/bridge/README.md), [Agent skill](../../.agents/skills/sagernote/SKILL.md), and [edit schema](../../packages/contracts/selection-edit.v1.schema.json).
 
-## Development and feedback
+## Development and project layout
 
-The browser prototype and local MCP bridge are available today. Native development starts with iOS, with shared data contracts for Android and macOS. For a fresh checkout or agent handoff, use the docs index to find the design, source, and checks for one task at a time. [Docs index](../README.md) · [Native migration plan and checks](../mobile-migration/README.md)
+Start at the repository root on a new machine or in a new agent session:
 
-Include your device, browser, and steps to reproduce when reporting a problem. [Open an issue](https://github.com/JasperSage/SagerNote/issues/new)
+```sh
+git clone https://github.com/JasperSage/SagerNote.git
+cd SagerNote
+```
+
+Read [AGENTS.md](../../AGENTS.md), the [handoff](../HANDOFF.md), and the [docs index](../README.md). Follow the [Android execution plan](../mobile-migration/android-implementation.md) and [task graph](../mobile-migration/tasks.json), one verifiable slice at a time. Record commits, checks, failures, and the next step in the [migration progress log](../mobile-migration/progress.md).
+
+| Directory | Contents |
+| --- | --- |
+| `apps/android` | Native Android app built with Kotlin and Jetpack Compose |
+| `apps/web`, `prototype/iphone` | Web prototype and screen behavior |
+| `packages/contracts`, `packages/canvas` | Shared JSON schemas, data model, and cross-platform rules |
+| `prototype/bridge`, `.agents/skills` | Local MCP bridge and agent usage guidance |
+| `docs/product`, `docs/mobile-migration` | Product design, platform plans, tests, and handoff notes |
+
+Android development requires JDK 17 and Android SDK. Run unit tests and assemble the app:
+
+Windows PowerShell:
+
+```powershell
+.\apps\android\gradlew.bat -p apps/android testDebugUnitTest assembleDebug
+```
+
+macOS / Linux:
+
+```sh
+./apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug
+```
+
+With an emulator or device connected, run Compose end-to-end tests:
+
+```sh
+./apps/android/gradlew -p apps/android connectedDebugAndroidTest
+```
+
+Every push to `main` runs Android build, data/storage unit tests, and Android 35 emulator tests. A preview release is created only when they pass. Check shared data contracts with `python packages/contracts/verify.py`. More details are in the [docs index](../README.md).
+
+When reporting a problem, include the device, OS, app version, and reproduction steps. [Open an issue](https://github.com/JasperSage/SagerNote/issues/new)
