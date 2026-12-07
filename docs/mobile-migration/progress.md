@@ -86,7 +86,7 @@
 ## 2026-12-07 · ANDROID-07 自定义卡片显示首片（CI 待验证）
 
 - 当前代码按画板 `types` 注册表解释 `custom` 卡片：列表只显示 schema 的 `presentation.preview` 字段，点开后显示声明字段和未识别字段；类型缺失时展示可读原始值，并保留类型缺失提示。暂不提供独立字段编辑器，AI 仍通过受版本校验的 `values` 修改流程写回。
-- 媒体引用仅解析 `assets[id].filename`；不会将 `dataUrl`、base64、字节或附件正文拼进 UI。JSON 对象值过滤常见 opaque payload 键并限制深度、单字段长度，避免未知类型导致大段内容撑坏卡片。
+- 媒体引用按类型契约使用原件卡的 ID/rev 找标题，缺少标题时才回退到附件文件名；不会将 `dataUrl`、base64、字节或附件正文拼进 UI。JSON 对象值过滤常见 opaque payload 键并限制深度、单字段长度，避免未知类型导致大段内容撑坏卡片。
 - 新增 JVM 测试覆盖 schema 顺序、预览字段、完整字段、文件名解析和未知类型/额外字段兜底；新增 Compose E2E 注入隔离测试卡片，覆盖列表预览与点开详情。该功能不代表 SAF 授权、媒体播放、字段编辑或 ANDROID-07 完成。
 - 本机隐私扫描、5 端覆盖矩阵、Web 打包一致性与 Node 24 共享契约/JSON Schema 检查通过。系统 Node 16 运行共享 JavaScript 契约会因没有 Web Crypto 失败，必须把 `C:\Users\WPS\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin` 加入 PATH 后用 Node 24.22.3。当前机器没有 JDK，因此 JVM/Compose 编译未本地执行；以本次 Android CI 结果为准。
 - 下一步：确认当前工作区变更通过隐私扫描后提交；读取 Android workflow 的 JVM、APK 和 Android 35 Compose 报告。失败时根据 Kotlin/Gradle 编译或 E2E 报告修复并重跑；成功后将 run URL、SHA 与仍未覆盖的 SAF/媒体工作登记到跨端进度和覆盖矩阵。
@@ -96,3 +96,9 @@
 - 提交 [`baae06a`](https://github.com/JasperSage/SagerNote/commit/baae06a4674734ac7843ebe302a576a0fd6d5917) 的 Android [run #29](https://github.com/JasperSage/SagerNote/actions/runs/47858107629) 已通过 Gradle Kotlin 编译、JVM 测试与 APK 构建；Compose E2E 失败。日志显示 emulator 前两次 `adb` 检查报 offline，随后启动成功；具体哪条 UI 用例失败没有出现在 job 摘要里，artifact 保留 HTML 报告。后续工作流增加 JUnit failure 输出，E2E 也显式滚动自定义卡片与详情字段，等下一次 runner 复验。
 - Windows [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47858107902) 的 browser/MCP step 在搜索列表数量断言失败；本机 Chromium file/http 双传输 smoke 通过。当前修复是等待列表达到预期状态再断言，不改变搜索业务代码。
 - 因两条 E2E 尚未通过，Android 自定义 Renderer 仍是进行中；CI 发布步骤在失败时跳过。JDK 不在本机，不能本地跑 Gradle；下一步查看后续 CI 的具体 XML 失败内容，按用例根因修复并完整重跑。
+
+## 2026-12-08 · Android run #30 的用例修正
+
+- Android run #30 的 Kotlin/JVM 检查、APK 构建通过。新增 Compose 用例失败在 `performScrollTo()`：断言查找了不存在的中文标签，而 fixture 的 schema 未知字段是 `migration_note`；渲染器按约定展示原 key。已将断言改为真实 key，并保留未知字段值检查。
+- 人工复核发现 media schema 值是对原件卡的 `{id, rev}` 引用，不是直接的 asset ID。现在按版本查找原件卡并展示标题；缺少标题才回退文件名。测试验证引用解析，不暴露 `dataUrl`。
+- 本机 Node 24 的完整 Chromium 浏览器/MCP E2E 及 Windows 桌面布局通过；Android runner 新增失败 XML 摘要，后续失败会显示确切用例与断言。修正后的 Compose E2E 和 media ref JVM 测试仍等下一轮 CI；本机无 JDK。

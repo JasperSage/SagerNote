@@ -1,6 +1,6 @@
 # 跨端迁移进度
 
-最后更新：2026-12-07
+最后更新：2026-12-08
 
 ## 活动目标
 
@@ -25,6 +25,13 @@
 - Android custom renderer 仍为进行中：`run #29` 的 JVM 单测和 APK 构建证明 Kotlin 编译与静态行为检查通过，但 Compose E2E 尚未过；不得发布成功预览或把 ANDROID-07 标记完成。隐私/共享契约 [run #6](https://github.com/JasperSage/SagerNote/actions/runs/47858107684) 已通过。
 - macOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47858107892) 当时仍在 `macos-15` 队列。它必须实际分配 runner 并执行 app/dmg/MCP/恢复步骤才可计为验收；若没有步骤仍被取消，维持 partial。
 
+### `41a5a57` 的 CI 诊断
+
+- Android [run #30](https://github.com/JasperSage/SagerNote/actions/runs/47860882824) 的 Kotlin 编译、JVM 数据/存储测试和 APK 构建成功；Compose E2E 只有新增自定义卡片用例失败。JUnit 摘要定位为测试查找不存在的字段标签「迁移附注」：fixture 的扩展 key 实际为 `migration_note`，未知字段渲染按契约保留原 key。断言已修正；不是产品渲染回归。
+- Windows [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47860882820) 已通过浏览器/MCP E2E 与桌面布局检查，仍在执行 Tauri 检查/安装包阶段；完成后再记最终状态。
+- iOS run #3 attempt 4 与 macOS run #4 当时仍在 `macos-15` 队列，尚未取得 runner 执行证据。
+- 复核 Android 自定义媒体值后，显示逻辑改为用媒体卡片引用的 `id` 与 `rev` 找到原件卡标题；文件名仅作为缺少标题时的回退。附件 dataUrl 与字节仍不进入 UI。该调整和修正后的 Compose 断言进入下一次 Android 构建。
+
 ## 本轮本地验证结果
 
 | 检查 | 状态 |
@@ -35,13 +42,13 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #29 的 JVM 和 APK 成功，Compose E2E 失败且日志没有列出具体用例。新增失败报告打印后需重跑。 |
+| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #30 的 JVM 和 APK 成功，Compose E2E 因测试标签不匹配失败；断言已修正，等待下一次 CI。 |
 | iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 3 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
 | macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #2 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
 
 ## 下一步
 
-1. 读取 `baae06a` 后续提交的 Android、Windows、macOS workflow 结果；先修复测试报告中确认的源码/断言问题，再重跑失败工作流。Apple runner 若仍无步骤取消，保留 partial 并记录实际调度证据。
+1. 读取当前工作区后续提交的 Android、Windows、macOS workflow 结果；先修复测试报告中确认的源码/断言问题，再重跑失败工作流。Apple runner 若仍无步骤取消，保留 partial 并记录实际调度证据。
 2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI 结果、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真实设备与权限体验继续单独验收。
 3. Android 正在实现 ANDROID-07 自定义卡片显示首片：按类型 schema 显示预览和详情，未知类型保留可读字段；当前工作区中的 JVM/Compose 测试待 CI 验证。继续完成 SAF、附件读取/播放和大文件边界，再推进 PDF/思维导图、无障碍和发行安全。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。

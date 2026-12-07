@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "baae06a4674734ac7843ebe302a576a0fd6d5917",
-  "audit_date": "2026-12-07",
+  "last_audited_commit": "41a5a575282997d1c399d6c2fe5a67a9b9b45783",
+  "audit_date": "2026-12-08",
   "platforms": [
     "web",
     "android",

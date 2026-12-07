@@ -110,8 +110,17 @@ object CustomCardPresentation {
     private fun mediaLabel(reference: JsonObject, board: JsonObject): String {
         val id = reference.stringValue("id")
         val assets = board["assets"] as? JsonObject ?: JsonObject(emptyMap())
-        val asset = assets[id] as? JsonObject
-        val filename = asset?.stringValue("filename")
+        val revision = (reference["rev"] as? JsonPrimitive)?.content?.toLongOrNull()
+        val cards = (board["cards"] as? JsonArray).orEmpty()
+        val source = cards.filterIsInstance<JsonObject>().firstOrNull { card ->
+            card.stringValue("id") == id && (revision == null || card["rev"]?.let { (it as? JsonPrimitive)?.content?.toLongOrNull() } == revision)
+        }
+        val sourceTitle = source?.stringValue("title")
+        if (!sourceTitle.isNullOrBlank()) return sourceTitle.take(MAX_VALUE_LENGTH)
+
+        val assetId = source?.stringValue("assetId").orEmpty().ifBlank { id }
+        val filename = (assets[assetId] as? JsonObject)?.stringValue("filename")
+            ?: source?.stringValue("filename")
         return filename?.takeIf { it.isNotBlank() } ?: if (id.isNotBlank()) "媒体附件 · $id" else "媒体附件"
     }
 

@@ -75,7 +75,7 @@ class SagerAppTest {
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("负责人").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("研究团队").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("迁移附注").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("migration_note").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("旧版导入字段").performScrollTo().assertIsDisplayed()
     }
 

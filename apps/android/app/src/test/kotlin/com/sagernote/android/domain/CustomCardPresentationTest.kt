@@ -39,15 +39,15 @@ class CustomCardPresentationTest {
     @Test
     fun resolvesMediaFilenameWithoutShowingAssetPayload() {
         val board = json.parseToJsonElement(
-            """{"types":{"local.media@1":{"id":"local.media","version":1,"label":"资料卡","fields":[{"key":"source","label":"原件","type":"media"}]}},"assets":{"asset-1":{"filename":"interview.pdf","dataUrl":"data:application/pdf;base64,PRIVATE_BYTES"}}}"""
+            """{"types":{"local.media@1":{"id":"local.media","version":1,"label":"资料卡","fields":[{"key":"source","label":"原件","type":"media"}]}},"cards":[{"id":"asset-card","rev":1,"kind":"file","title":"采访原件","filename":"interview.pdf","assetId":"asset-1"}],"assets":{"asset-1":{"filename":"interview.pdf","dataUrl":"data:application/pdf;base64,PRIVATE_BYTES"}}}"""
         ) as JsonObject
         val card = json.parseToJsonElement(
-            """{"kind":"custom","type":"local.media@1","values":{"source":{"id":"asset-1","rev":1}}}"""
+            """{"kind":"custom","type":"local.media@1","values":{"source":{"id":"asset-card","rev":1}}}"""
         ) as JsonObject
 
         val view = CustomCardPresentation.describe(board, card)!!
 
-        assertEquals("interview.pdf", view.fields.single().value)
+        assertEquals("采访原件", view.fields.single().value)
         assertFalse(view.fields.single().value.contains("PRIVATE_BYTES"))
     }
 

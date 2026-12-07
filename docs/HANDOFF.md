@@ -1,6 +1,6 @@
 # SagerNote 开发接手摘要
 
-2026-12-07 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
+2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
 接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。当前先读 [Windows 迁移进度](desktop-migration/progress.md)，再按 Windows [执行计划](desktop-migration/windows-implementation.md) 与 [任务清单](desktop-migration/tasks.json) 接着做。
 
@@ -14,7 +14,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 
 [功能审计](product/mobile-feature-audit.md)列出 Web 已验证的闭环和原生首发缺口。[Android 执行计划](mobile-migration/android-implementation.md)是当前原生唯一主线；[任务清单](mobile-migration/tasks.json)按 `BASE-01 → ANDROID-01…10 → iOS → macOS` 排列。新设备先读本文件、[迁移进度](mobile-migration/progress.md)和[工程说明](../apps/android/README.md)，再依任务记录接着做。失败时更新进度和[决策日志](product/android-decisions.md)。此前的草稿、跨资料引用和桌面并排阅读见[实现记录](product/review-implementation.md)。
 
-最新代码提交 [`baae06a`](https://github.com/JasperSage/SagerNote/commit/baae06a4674734ac7843ebe302a576a0fd6d5917) 的 Android [run #29](https://github.com/JasperSage/SagerNote/actions/runs/47858107629) 通过 Kotlin/JVM 与 APK 构建，但 Compose E2E 失败；Windows [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47858107902) 通过基础/MCP 检查，但浏览器搜索计数断言失败。本机 Windows 上 Node 24 共享契约、Schema、隐私扫描、覆盖矩阵和 Web 打包检查通过；Chromium file/http E2E 本机复跑通过。Android runner 当前已改为打印具体 JUnit 失败并滚动到测试目标，Web 搜索 E2E 也改为等待结果更新，后续提交正在重跑。iOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47847194405) attempt 3 与 macOS [run #2](https://github.com/JasperSage/SagerNote/actions/runs/47852896906) 都在 `macos-15` runner 分配前等待约 15 分钟后取消，runner 名为空且没有步骤日志；后续 macOS run 仍需实际开始构建。下一位开发者先读[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)和[Android 进度](mobile-migration/progress.md)，按最新 Actions XML/日志修复并重跑，继续 SAF/媒体，再重试 Apple runners；没有真实构建/验收证据的平台不得升级状态。
+最新推送提交为 [`41a5a57`](https://github.com/JasperSage/SagerNote/commit/41a5a575282997d1c399d6c2fe5a67a9b9b45783)。Android [run #30](https://github.com/JasperSage/SagerNote/actions/runs/47860882824) 的 Kotlin/JVM 与 APK 通过，Compose E2E 失败原因是新测试误查 `迁移附注`，fixture 实际字段 key 为 `migration_note`，断言已修正；媒体引用也改为按原件卡 ID/rev 展示标题。Windows [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47860882820) 浏览器/MCP 与桌面布局通过，Tauri 检查/打包尚未结束。本机 Windows 上 Node 24 共享契约、Schema、隐私扫描、覆盖矩阵、Web 打包、完整 Chromium 浏览器/MCP 回归和桌面布局通过；Android 本机无 JDK。Android 失败摘要工作流已加入，修正后需看下一轮 JVM/Compose 报告。iOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47847194405) attempt 4 与 macOS [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47860882983) 仍在 `macos-15` 排队，尚无构建证据。下一位开发者先读[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)和[Android 进度](mobile-migration/progress.md)，按修正后的 Android CI、Windows Release 和 Apple runner 实际状态继续；不能把未运行任务记为通过。
 
 - 默认使用浅色「云白」，可在「设置 → 外观」切换「森绿」「深海」和原有「棱镜」。主题选择存于当前浏览器，字体使用平台系统字体。 [主题和截图](product/prism.md)
 - [独立 Web](../prototype/iphone/index.html) 可直接打开。源码在 [`apps/web`](../apps/web/README.md)，原生工程入口在 `apps/ios`、`apps/android`、`apps/macos`。主题和 Schema 供各端共用。 [目录与职责](architecture.md)
