@@ -72,7 +72,10 @@ class LibraryBundleTest {
         val state = LibraryDocument.parse(fixture)
         val (withMedia, _) = LibraryDocument.addMedia(state, "A", "录音", "audio", "session.wav", "data:audio/wav;base64,AAECAw==")
         val original = readZip(LibraryBundle.export(withMedia))
-        val payloadPath = original.keys.single { it.startsWith("assets/") }
+        val payloadSha = MessageDigest.getInstance("SHA-256")
+            .digest(byteArrayOf(0, 1, 2, 3)).joinToString("") { "%02x".format(it) }
+        val payloadPath = "assets/$payloadSha"
+        assertTrue("The fixture bundle should include the selected attachment.", payloadPath in original)
         val tampered = original.toMutableMap().apply { put(payloadPath, byteArrayOf(3, 2, 1, 0)) }
         assertFailsWithMessage("附件校验失败") { LibraryBundle.import(ByteArrayInputStream(writeZip(tampered))) }
     }
