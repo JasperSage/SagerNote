@@ -66,3 +66,9 @@
 - Agent 确认步骤已移至固定的原生预览对话框，预览成功后自动收起键盘；资料库与无选区的画板显示填充色 Agent 入口，有选区时由「交给 Agent」作为唯一上下文操作。
 - 当前 Android 不是功能完备版：系统分享+JSON 往返已打通；原生 MCP/API Key、自定义 Schema Renderer、媒体原件/播放、PDF/思维导图和同步尚未实现。继续先读 Android 计划和任务依赖；建议下一步审计 `ANDROID-05` 与 `ANDROID-07` 的剩余验收，再按 `ANDROID-07` 媒体/自定义元素任务开始。
 - run `47761686100`（第十一轮）中 Android app/JVM 测试和 APK 成功，Compose 测试源码编译失败：当前 Compose 测试依赖未提供 `assertDoesNotExist`。未启动 Compose 用例、未发布新版本。将 Agent 隐藏状态断言改成已支持的 `onAllNodesWithText(...).assertCountEquals(0)`，提交后重跑。
+
+## 2026-12-07 · Android CI 第十二轮通过
+
+- `main` 提交 `b714fa37fc74895ad6c7304a50f319e77c63c134` 对应 [GitHub Actions run 12](https://github.com/JasperSage/SagerNote/actions/runs/47762410716)，结论 success。Android app/JVM 测试、Debug APK 和 Android 35 Compose E2E 全部通过。已下载测试报告核对：`agentResponseMustBePreviewedBeforeItChangesTheCard`、`longPressSelectsCardAndExposesAgentAction`、`opensSeededLibraryCanvasAndReadsCardInOneTap` 三条均 passed。
+- 成功推送自动生成 [android-preview-v0.1.12.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.12.1)，APK SHA-256：`61bab5020712cfaccc6c9110dc6f5f319a45216069c6754c6d2c511f4d5985eb`。当前 Android 入口中，未选区显示填充色 Agent 按钮；选中卡片后只显示上下文操作，Compose E2E 覆盖这一状态切换。
+- 本轮 E2E 验证范围是 3 条基本路径，不代表 Android 迁移完成。仍按 [Android 执行计划](android-implementation.md) 审计 ANDROID-05 的余项后进入 ANDROID-07；原生 MCP/API Key、媒体播放和自定义 Renderer、PDF/思维导图、真机无障碍及同步仍为后续项。
