@@ -1,0 +1,57 @@
+name: Repository contracts and privacy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "apps/**"
+      - "docs/**"
+      - "examples/**"
+      - "packages/**"
+      - "prototype/**"
+      - "scripts/**"
+      - ".gitignore"
+      - ".github/workflows/repo-quality.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "apps/**"
+      - "docs/**"
+      - "examples/**"
+      - "packages/**"
+      - "prototype/**"
+      - "scripts/**"
+      - ".gitignore"
+      - ".github/workflows/repo-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.23.0
+
+      - name: Scan sensitive data
+        run: python scripts/check_sensitive_data.py
+
+      - name: Verify platform matrix and shared contracts
+        run: |
+          python scripts/verify_platform_coverage.py
+          python apps/web/pack.py --check
+          node packages/contracts/verify.cjs

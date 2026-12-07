@@ -1067,7 +1067,7 @@
     },
     {
       "id": "MAC-01",
-      "title": "确定 macOS 工程与桌面交互验收",
+      "title": "确定 macOS Tauri 工程与桌面交互验收",
       "dependsOn": [
         "BASE-02",
         "IOS-02"
@@ -1080,7 +1080,8 @@
       "references": [
         "apps/macos/README.md",
         "docs/architecture.md",
-        "apps/web/review-smoke.cjs"
+        "apps/web/review-smoke.cjs",
+        "docs/platform-migration/macos-implementation.md"
       ],
       "steps": [
         "建立可运行原生工程并记录方案及实际部署目标。",
@@ -1097,8 +1098,138 @@
         ]
       },
       "acceptance": [
-        "macOS 后续任务具备可构建入口、桌面验证清单和可迁移测试库。"
+        "确认 macOS 采用共享 Tauri host；桌面验证清单、隔离资料库和 Windows 基线已登记。"
       ]
+    },
+    {
+      "id": "MAC-02",
+      "title": "提取 Windows/macOS 共用桌面 Host",
+      "dependsOn": ["MAC-01"],
+      "environment": "Windows + macOS / Rust stable",
+      "scope": ["apps/desktop", "apps/windows", "apps/macos"],
+      "references": ["docs/platform-migration/macos-implementation.md", "apps/windows/src-tauri/src/lib.rs", "apps/windows/src-tauri/Cargo.toml"],
+      "steps": [
+        "逐段标出 Windows API、文件路径、资源和菜单代码，不改 Web/MCP 数据契约。",
+        "把共享进程生命周期、回环服务校验、窗口启动与安全策略移入 apps/desktop。",
+        "Windows 工程改为引用共享 Host，图标、NSIS、Node for Windows 仍由 apps/windows 提供。",
+        "同步更正 Windows 资源脚本、锁文件、文档与 CI；不删除旧行为直到替代测试通过。"
+      ],
+      "verify": {
+        "automatic": ["cargo fmt/check/test (cwd: apps/desktop/src-tauri)", "npm run test:desktop-storage && npm run test:bundle (cwd: apps/windows)", "npm run test:e2e (cwd: apps/windows)"],
+        "manual": ["在隔离 USERPROFILE 启动 Windows 开发版，检查桥接退出、库路径和 Agent MCP 命令。"]
+      },
+      "acceptance": ["Windows 行为与安装路径不回退，共享 crate 不含平台安装包资源或个人路径。"]
+    },
+    {
+      "id": "MAC-03",
+      "title": "构建 macOS Tauri App 与 DMG",
+      "dependsOn": ["MAC-02"],
+      "environment": "macOS runner / Rust stable + Node 24",
+      "scope": ["apps/macos", "apps/desktop", ".github/workflows/macos.yml"],
+      "references": ["docs/platform-migration/macos-implementation.md", "apps/windows/src-tauri/tauri.conf.json"],
+      "steps": [
+        "创建独立 macOS Tauri 配置、bundle identifier、图标、Info.plist 和最低系统版本。",
+        "先构建不签名的 arm64 app 与 DMG；在 macOS runner 用隔离 HOME 打开并收集启动日志。",
+        "核对页面资源、MCP bridge、Schema 与三方许可都位于 bundle 且无需仓库路径。"
+      ],
+      "verify": {
+        "automatic": ["cargo check/test (cwd: apps/desktop/src-tauri)", "Tauri macOS arm64 bundle build", "检验 app bundle 内资源路径和校验和"],
+        "manual": ["在隔离 macOS 用户目录启动预览构建，检查应用名、图标、窗口和退出。"]
+      },
+      "acceptance": ["干净 macOS runner 生成不签名的 app/DMG 和 SHA-256；不依赖 Windows 安装资源。"]
+    },
+    {
+      "id": "MAC-04",
+      "title": "打包 macOS Node 与 MCP Runtime",
+      "dependsOn": ["MAC-03"],
+      "environment": "macOS arm64 + x64",
+      "scope": ["apps/macos", "apps/desktop", "prototype/bridge"],
+      "references": ["docs/platform-migration/macos-implementation.md", "apps/windows/scripts/prepare-runtime.mjs", "apps/windows/scripts/verify-bundled-mcp.mjs"],
+      "steps": [
+        "为 Apple Silicon 与 Intel macOS 下载固定版本 Node，分别记录官方 SHA-256 和 license。",
+        "为每种架构组装 app bundle，按平台选择对应 Node executable 和 bridge 相对路径。",
+        "确认 MCP 配置使用安装包路径和用户数据库路径，移动 app 后可以重新生成配置。"
+      ],
+      "verify": {
+        "automatic": ["验证 Node 版本、架构和上游 SHA-256", "启动 bundle MCP 并完成隔离资料库只读、新增、编辑和读回"],
+        "manual": ["在 arm64 与 x64 Mac 上用各自 Agent 客户端连接配置；未验证的客户端记为未支持。"]
+      },
+      "acceptance": ["未安装系统 Node 的 Mac 可启动应用和 MCP；只对已授权本机资料读写。"]
+    },
+    {
+      "id": "MAC-05",
+      "title": "完成 macOS 数据路径、备份与 MCP 恢复",
+      "dependsOn": ["MAC-04"],
+      "environment": "macOS isolated HOME",
+      "scope": ["apps/desktop", "apps/macos", "prototype/bridge"],
+      "references": ["docs/product/data-design.md", "docs/product/library.md", "docs/product/agent-protocol.md"],
+      "steps": [
+        "将数据库放入 Application Support，日志放入 Logs；拒绝写入 app bundle 或 iCloud 自动目录。",
+        "首次运行可从 .sager.json 预览并导入；保存前验证版本并保留恢复点。",
+        "验证 MCP 范围权限、request_id、rev、并发冲突、用户撤销授权和配置重建。",
+        "确认日志和 crash diagnostics 不含笔记正文、API Key、MCP 参数或真实本机路径。"
+      ],
+      "verify": {
+        "automatic": ["隔离 HOME 下写入、关机/重开、恢复点、备份导入和损坏库诊断", "MCP 权限和同一资料库读写往返"],
+        "manual": ["从实际 Mac 导出虚构测试库，在另一个隔离账号导入并回查来源。"]
+      },
+      "acceptance": ["损坏或写失败时旧库不被覆盖，恢复信息清楚，隐私扫描不发现本机数据。"]
+    },
+    {
+      "id": "MAC-06",
+      "title": "实现 macOS 菜单、键盘和拖放",
+      "dependsOn": ["MAC-05"],
+      "environment": "macOS / keyboard and mouse",
+      "scope": ["apps/macos", "apps/web", "apps/desktop"],
+      "references": ["docs/platform-migration/macos-implementation.md", "docs/product/design.md", "docs/product/markdown-editor.md"],
+      "steps": [
+        "菜单放系统菜单栏；为新建、搜索、读写、保存、撤销、Agent 和窗口操作设置一致的 Command 快捷键。",
+        "验证拖入图片、音频、视频和文件后保留原件引用，不把文件内容写入日志。",
+        "按窗口宽度显示分栏编辑，保留 Markdown 原文与实时预览；所有对话框居中当前窗口。",
+        "检查键盘焦点、VoiceOver 标签、Reduce Motion 和多个窗口的资料/草稿归属。"
+      ],
+      "verify": {
+        "automatic": ["桌面布局、键盘快捷键、编辑器选区和居中弹层自动回归"],
+        "manual": ["在两个真实分辨率、100%/200% 缩放与减少动态效果模式复核。"]
+      },
+      "acceptance": ["主要画板、文件、Agent、Markdown 操作可通过菜单/快捷键完成，无横向溢出。"]
+    },
+    {
+      "id": "MAC-07",
+      "title": "自动构建、哈希和预览发布 macOS",
+      "dependsOn": ["MAC-04", "MAC-05", "MAC-06"],
+      "environment": "GitHub Actions macOS",
+      "scope": [".github/workflows/macos.yml", "apps/macos", "docs/platform-migration/progress.md"],
+      "references": ["docs/platform-migration/macos-implementation.md", "docs/desktop-migration/windows-implementation.md"],
+      "steps": [
+        "PR 对支持的 Apple target 运行 Swift/Rust/Web 契约和隔离 MCP/存储测试。",
+        "main 在构建通过后上传对应架构 DMG 与 SHA-256，Release 标注未签名/未公证状态。",
+        "签名与公证只从 GitHub Secrets 取证书和临时 Keychain 配置，日志不得打印秘密。"
+      ],
+      "verify": {
+        "automatic": ["在干净 macOS runner 构建 app/DMG、MCP 往返、数据库恢复和哈希文件"],
+        "manual": ["下载并校验预览包；只有配置并验证 Developer ID/Notarization 后才测 Gatekeeper 分发。"]
+      },
+      "acceptance": ["PR 不发布；main 仅在成功后发布带架构、校验和、数据迁移说明的预览资产。"]
+    },
+    {
+      "id": "MAC-08",
+      "title": "完成 macOS 跨端能力核对",
+      "dependsOn": ["MAC-07"],
+      "environment": "macOS + Windows + Web + Agent clients",
+      "scope": ["docs/platform-migration/coverage.json", "docs/platform-migration/progress.md", "apps/macos/README.md"],
+      "references": ["docs/platform-migration/README.md", "docs/platform-migration/coverage.json", "docs/product/mobile-feature-audit.md"],
+      "steps": [
+        "按矩阵核对目录、Canvas、Markdown、媒体、自定义元素、所有投影视图、AI API、MCP、恢复和撤销。",
+        "同一共享 fixture 在 Web、Windows 与 macOS 导入导出并逐字段比较未知数据、ID、rev 和附件摘要。",
+        "记录没有 macOS 替代能力的项目、影响和下一步；矩阵保留真实状态。",
+        "更新接手摘要，列出可安装渠道、签名状态、安装包哈希、测试证据和尚未覆盖的 Mac 型号。"
+      ],
+      "verify": {
+        "automatic": ["共享契约、隐私扫描、矩阵检查、macOS CI 全部通过"],
+        "manual": ["至少一台 Apple Silicon Mac 和一台 Intel Mac（若支持）实际启动与回滚。"]
+      },
+      "acceptance": ["每个状态都能追溯到对应源代码、自动化结果或明确的平台限制。"]
     }
   ],
   "entrypoint": "Read docs/HANDOFF.md, docs/mobile-migration/progress.md, then docs/mobile-migration/android-implementation.md. Start at the first Android task whose dependencies are passed."

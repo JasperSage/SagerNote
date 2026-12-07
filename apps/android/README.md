@@ -5,7 +5,7 @@ Android is the first native delivery track. The app is a Kotlin + Jetpack Compos
 ## MVP paths
 
 - Browse folders and canvases in a native, vertical library. Create folders, canvases and cards.
-- Read a card in one tap. Edit Markdown separately from its rendered preview.
+- Read a card in one tap. Edit Markdown separately from its rendered preview, using selection-aware heading, emphasis, list, task, quote, link and code tools.
 - Follow the board's dependency order. The list shows incoming and outgoing links; manual moves that break a link are rejected.
 - Long-press cards, write an instruction and send only that selection to an OpenAI-compatible Chat Completions API from inside the app.
 - Review the returned `sagernote.selection-edit@1` patch, then apply only if every target is in the selection and still has the expected revision.

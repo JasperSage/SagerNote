@@ -9,6 +9,12 @@
 - 所有通用弹窗在当前可见视口中央出现，并在软键盘打开时跟随视觉视口重新定位。桌面「概览」侧栏属于固定检查器，继续贴靠窗口侧边。
 - 复用 `apps/web/markdown.js` 和当前 Markdown 渲染器，保留 HTML 禁用与现有链接安全规则；不为简单笔记编辑再引入重量级编辑器运行时。
 
+## 原生端对齐
+
+- Android 用 Compose 原生输入和选区状态实现同一组格式操作；编辑、预览仍共用 `cards.body` 原文。实现入口为 `apps/android/.../ui/MarkdownEditing.kt`，语义/选区单测和设备 E2E 在 Android 任务 `ANDROID-05`。
+- iOS/macOS 按原生输入习惯重做工具栏、快捷键和焦点管理，但必须输出兼容的 Markdown 原文。加入对应工程后，为「编辑 → 预览 → 保存 → 重开」加入本平台回归。
+- 五端各自的真实完成度见[覆盖矩阵](../platform-migration/coverage.json)。没有工程、设备或 CI 证据时，状态保持 `planned` 或 `partial`。
+
 ## 交互验收
 
 1. 新建笔记后，桌面输入 Markdown 时右侧预览同步更新；手机先编辑，点「预览」后阅读排版，再点「编辑」回到原光标位置。

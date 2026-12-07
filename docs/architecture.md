@@ -9,6 +9,7 @@
 | `packages/contracts`、`packages/design-tokens` | 各端遵守的 JSON Schema、交接样例和主题色。Swift、Kotlin 可实现各自的渲染与存储。 |
 | `prototype/bridge` | 已可运行的本机 MCP、HTTP 与 SQLite/FTS5 适配。客户端通过 API 或文件交换数据。 |
 | `examples`、`docs` | 虚构的跨端样例、产品设计、数据约定和验收说明。 |
+| `docs/platform-migration` | 五端能力矩阵、平台差异、验收循环和下一步。每次跨端功能变化都同步更新。 |
 
 ```mermaid
 flowchart LR
@@ -30,6 +31,8 @@ flowchart LR
 
 ## 实现顺序
 
-Web 链路继续作为行为和数据验收基准。当前先按 [Windows 桌面计划](desktop-migration/windows-implementation.md)做本机桌面壳和 MCP 闭环，不另建数据模型或 MCP 协议；Android Compose 继续作为手机端基线，之后按既定顺序推进 iOS 与 macOS。各端共用 schema、fixture 和行为约定；原生界面按平台设计，不共用 Web 布局。跨端同步、原件流式存取与大型画板增量索引仍需独立实现。
+Web 链路继续作为行为和数据验收基准。Windows 复用 Web、Node MCP 和 SQLite；Android 用 Compose 与本机 JSON 库并由应用调用用户配置的模型 API。iOS 与 macOS 目前还没有可构建工程，按[跨端路线](platform-migration/README.md)逐步建立。各端共用 schema、fixture 和数据安全约定；原生界面按各平台习惯设计，不共用 Web 布局。跨设备同步、原件流式存取与大型画板增量索引仍需独立实现。
+
+每次修改业务功能都检查 [五端覆盖矩阵](platform-migration/coverage.json)。PR 要通过仓库隐私/契约检查和目标平台构建；未实测的平台保留为 `partial` 或 `planned`，并明确下一步。所有公开样例用虚构资料，不能提交用户数据库、笔记备份、API Key 或签名证书。
 
 [数据约定](product/data-design.md) · [Schema 使用](../packages/contracts/README.md) · [接手摘要](HANDOFF.md)

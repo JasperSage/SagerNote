@@ -22,7 +22,7 @@
   <img src="canvas-preview.png" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
 </p>
 
-<p align="center"><sub>Shown: the Web prototype. The Android preview is available; the Windows desktop app is in development.</sub></p>
+<p align="center"><sub>Shown: the Web prototype. Android and Windows previews are available; native iOS and macOS apps are planned.</sub></p>
 
 ## Work with an agent
 
@@ -66,7 +66,7 @@ Windows uses a native Tauri window and reuses the canvas, library, and local MCP
 
 Android includes the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**.
 
-This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet.
+This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet. iOS and macOS do not have installable builds; see the [five-platform roadmap and coverage matrix](../platform-migration/README.md).
 
 ## Connect an agent
 
@@ -91,12 +91,13 @@ git clone https://github.com/JasperSage/SagerNote.git
 cd SagerNote
 ```
 
-Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the [docs index](../README.md). Continue with the [Windows plan](../desktop-migration/windows-implementation.md), [task list](../desktop-migration/tasks.json), and [progress log](../desktop-migration/progress.md); return to the cross-platform migration order after Windows is complete. Record checks, failures, and the next step in the progress log. For UI work, read the [AI designer brief](../product/AI_DESIGNER_BRIEF.md).
+Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the [docs index](../README.md). Start from the [five-platform roadmap and coverage matrix](../platform-migration/README.md), then open the task and progress files for the platform being changed. Record checks, failures, and the next step in the progress log. For UI work, read the [AI designer brief](../product/AI_DESIGNER_BRIEF.md).
 
 | Directory | Contents |
 | --- | --- |
 | `apps/windows` | Tauri desktop window and packaging configuration |
 | `apps/android` | Native Android app in Kotlin and Jetpack Compose |
+| `apps/ios`, `apps/macos` | Reserved entry points; buildable native apps are not available yet |
 | `apps/web`, `prototype/iphone` | Web source and directly runnable prototype |
 | `packages/contracts`, `packages/canvas` | Shared JSON schemas, data model, and rules |
 | `prototype/bridge`, `.agents/skills` | Local MCP bridge and agent guidance |

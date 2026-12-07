@@ -17,17 +17,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -63,12 +66,15 @@ import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -499,7 +505,9 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
     var preview by rememberSaveable(card.string("id")) { mutableStateOf(true) }
     var title by rememberSaveable(card.string("id")) { mutableStateOf(card.string("title")) }
-    var body by rememberSaveable(card.string("id")) { mutableStateOf(card.stringOrNull("body").orEmpty()) }
+    var body by rememberSaveable(card.string("id"), stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(card.stringOrNull("body").orEmpty()))
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = {
@@ -516,13 +524,10 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
                         TextButton(onClick = { preview = false }) { Text(if (!preview) "● 编辑 Markdown" else "编辑 Markdown") }
                         TextButton(onClick = { preview = true }) { Text(if (preview) "● 预览" else "预览") }
                     }
-                    if (preview) MarkdownPreview(body)
-                    else OutlinedTextField(
-                        body, { body = it }, label = { Text("Markdown 正文") },
-                        modifier = Modifier.fillMaxWidth().height(320.dp), minLines = 12
-                    )
+                    if (preview) MarkdownPreview(body.text)
+                    else MarkdownComposer(body, { body = it })
                 } else {
-                    MarkdownPreview(body)
+                    MarkdownPreview(body.text)
                     val extra = listOf("filename", "anchor", "duration", "url", "sampleStatus", "type").mapNotNull { key -> card.stringOrNull(key)?.let { key to it } }
                     if (extra.isNotEmpty()) {
                         Spacer(Modifier.height(14.dp))
@@ -532,7 +537,7 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
             }
         },
         confirmButton = {
-            if (editing) TextButton(onClick = { onSave(title, body); onClose() }) { Text("保存") }
+            if (editing) TextButton(onClick = { onSave(title, body.text); onClose() }) { Text("保存") }
             else TextButton(onClick = { editing = true; preview = false }) { Text("编辑") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
@@ -543,18 +548,135 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
 private fun MarkdownPreview(markdown: String) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
         if (markdown.isBlank()) Text("还没有正文。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        var inCodeBlock = false
+        val codeLines = mutableListOf<String>()
         markdown.lines().forEach { raw ->
             val line = raw.trimEnd()
+            if (line.startsWith("```")) {
+                if (inCodeBlock) {
+                    MarkdownCodeBlock(codeLines)
+                    codeLines.clear()
+                }
+                inCodeBlock = !inCodeBlock
+                return@forEach
+            }
+            if (inCodeBlock) {
+                codeLines += line
+                return@forEach
+            }
             when {
                 line.isBlank() -> Spacer(Modifier.height(2.dp))
                 line.startsWith("### ") -> Text(line.removePrefix("### "), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 line.startsWith("## ") -> Text(line.removePrefix("## "), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 line.startsWith("# ") -> Text(line.removePrefix("# "), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                line.startsWith("- ") || line.startsWith("* ") -> Text("•  ${line.drop(2).replace("**", "")}", style = MaterialTheme.typography.bodyLarge)
-                line.startsWith("> ") -> Text(line.drop(2), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary)
-                else -> Text(line.replace("**", "").replace("`", ""), style = MaterialTheme.typography.bodyLarge)
+                line.startsWith("- [ ] ") -> Text(markdownWithPrefix("☐  ", line.removePrefix("- [ ] ")), style = MaterialTheme.typography.bodyLarge)
+                line.startsWith("- [x] ", ignoreCase = true) -> Text(markdownWithPrefix("☑  ", line.removePrefix("- [x] ").removePrefix("- [X] ")), style = MaterialTheme.typography.bodyLarge)
+                line.startsWith("- ") || line.startsWith("* ") || line.startsWith("+ ") -> Text(markdownWithPrefix("•  ", line.drop(2)), style = MaterialTheme.typography.bodyLarge)
+                line.matches(Regex("^\\d+[.)]\\s+.*")) -> Text(markdownInline(line), style = MaterialTheme.typography.bodyLarge)
+                line.startsWith("> ") -> Text(markdownInline(line.drop(2)), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary)
+                else -> Text(markdownInline(line), style = MaterialTheme.typography.bodyLarge)
             }
         }
+        if (inCodeBlock && codeLines.isNotEmpty()) MarkdownCodeBlock(codeLines)
+    }
+}
+
+private fun markdownWithPrefix(prefix: String, content: String) = buildAnnotatedString {
+    append(prefix)
+    append(markdownInline(content))
+}
+
+@Composable
+private fun MarkdownCodeBlock(lines: List<String>) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            lines.joinToString("\n"),
+            modifier = Modifier.padding(12.dp),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+        )
+    }
+}
+
+@Composable
+private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit) {
+    var lengthWarning by remember { mutableStateOf(false) }
+    val tools = listOf(
+        "heading" to ("H2" to "小标题"),
+        "bold" to ("B" to "粗体"),
+        "italic" to ("I" to "斜体"),
+        "list" to ("•" to "项目列表"),
+        "task" to ("☑" to "待办列表"),
+        "quote" to ("❝" to "引用"),
+        "link" to ("↗" to "插入链接"),
+        "code" to ("</>" to "代码")
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+        ) {
+            tools.forEach { (action, tool) ->
+                val (symbol, label) = tool
+                Surface(
+                    onClick = {
+                        val next = formatMarkdown(value, action)
+                        if (next.text.length <= 18_000) {
+                            onValueChange(next)
+                            lengthWarning = false
+                        } else lengthWarning = true
+                    },
+                    modifier = Modifier.size(40.dp).semantics { contentDescription = label },
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = { next ->
+                    if (next.text.length <= 18_000) {
+                        onValueChange(next)
+                        lengthWarning = false
+                    } else lengthWarning = true
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 270.dp, max = 390.dp).padding(16.dp)
+                    .semantics { contentDescription = "Markdown 正文" },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    lineHeight = 28.sp
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (value.text.isEmpty()) {
+                            Text("写下想法，直接使用 Markdown……", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        innerTextField()
+                    }
+                }
+            )
+        }
+        Text(
+            (if (lengthWarning) "已达到长度上限 · " else "") + "${value.text.length} / 18,000",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (lengthWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.End)
+        )
     }
 }
 
@@ -756,7 +878,7 @@ private fun AgentSheet(
 private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
     val titleLabel = when (kind) { "folder" -> "文件夹名称"; "card" -> "卡片标题"; else -> "画板名称" }
     var title by rememberSaveable(kind) { mutableStateOf("") }
-    var body by rememberSaveable(kind) { mutableStateOf("") }
+    var body by rememberSaveable(kind, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var preview by rememberSaveable(kind) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -769,12 +891,12 @@ private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String,
                         TextButton(onClick = { preview = false }) { Text("编辑 Markdown") }
                         TextButton(onClick = { preview = true }) { Text("预览") }
                     }
-                    if (preview) MarkdownPreview(body)
-                    else OutlinedTextField(body, { body = it }, label = { Text("正文（可写 Markdown）") }, minLines = 5, modifier = Modifier.fillMaxWidth())
+                    if (preview) MarkdownPreview(body.text)
+                    else MarkdownComposer(body, { body = it })
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (title.isNotBlank()) onCreate(title, body) }) { Text("创建") } },
+        confirmButton = { TextButton(onClick = { if (title.isNotBlank()) onCreate(title, body.text) }) { Text("创建") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
     )
 }

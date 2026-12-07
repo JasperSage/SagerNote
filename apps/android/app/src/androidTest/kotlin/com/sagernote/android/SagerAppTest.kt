@@ -4,14 +4,19 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sagernote.android.data.AgentConnectionStore
@@ -51,6 +56,27 @@ class SagerAppTest {
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").assertIsDisplayed()
         compose.onAllNodesWithText("我得回列表看有没有交上去。").assertCountEquals(2)
+    }
+
+    @Test
+    fun markdownEditorFormatsSelectionAndPreviewsRenderedText() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("表单提交访谈").performClick()
+        compose.onNodeWithText("编辑").performClick()
+
+        val editor = compose.onNodeWithContentDescription("Markdown 正文")
+        editor.performTextClearance()
+        editor.performTextInput("确认内容")
+        editor.performTextInputSelection(TextRange(0, 2))
+        compose.onNodeWithContentDescription("粗体").performClick()
+        editor.assertTextEquals("**确认**内容")
+
+        compose.onNodeWithText("预览").performClick()
+        compose.onNodeWithText("确认内容").assertIsDisplayed()
+        compose.onNodeWithText("编辑 Markdown").performClick()
+        editor.assertTextEquals("**确认**内容")
     }
 
     @Test
