@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="canvas-preview.svg" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
+  <img src="canvas-preview.png" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
 </p>
 
 <p align="center"><sub>Shown: the Web prototype. The native Android app is under active development.</sub></p>
@@ -36,7 +36,7 @@ Select cards to give an agent scoped content and source links. Review each propo
 The canvas keeps relationships in view; tap a card to read it. Switch to Markdown editing when you want to change the text, then preview the rendered note. Headings, bold text, lists, tasks, links, and code have quick actions.
 
 <p align="center">
-  <img src="editor-preview.svg" alt="SagerNote Prism theme showing the Markdown editor and reading preview" width="100%">
+  <img src="editor-preview.png" alt="SagerNote Prism theme showing the Markdown editor and reading preview" width="716">
 </p>
 
 ## One library, several views

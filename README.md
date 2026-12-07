@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/canvas-preview.svg" alt="SagerNote Web 原型：文字、录音、图片和链接组成的纵向画板，卡片之间有来源连线" width="410">
+  <img src="docs/readme/canvas-preview.png" alt="SagerNote Web 原型：文字、录音、图片和链接组成的纵向画板，卡片之间有来源连线" width="410">
 </p>
 
 <p align="center"><sub>上图为 Web 原型实拍；Android 原生版本持续迭代中。</sub></p>
@@ -37,7 +37,7 @@
 点击卡片即可阅读；需要改正文时切换到 Markdown 编辑，再预览排版效果。常用格式都有快捷操作。
 
 <p align="center">
-  <img src="docs/readme/editor-preview.svg" alt="Prism 主题下的 Markdown 编辑器与阅读预览实拍" width="100%">
+  <img src="docs/readme/editor-preview.png" alt="Prism 主题下的 Markdown 编辑器与阅读预览实拍" width="716">
 </p>
 
 ## 一份资料，多个视角
