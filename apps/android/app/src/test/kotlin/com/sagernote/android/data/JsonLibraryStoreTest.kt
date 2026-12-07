@@ -33,6 +33,38 @@ class JsonLibraryStoreTest {
     }
 
     @Test
+    fun failedRecoveryRotationKeepsTheCurrentSnapshotAndLatestBackupReadable() {
+        val directory = Files.createTempDirectory("sagernote-store-rotation-failure-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val first = LibraryDocument.createFolder(initial, "第一次保存")
+        store.save(first)
+        val current = LibraryDocument.createFolder(first, "当前有效版本")
+        store.save(current)
+
+        val primaryBefore = file.readBytes().toList()
+        val backupBefore = File(directory, "${file.name}.bak1").readBytes().toList()
+        val unavailableBackupTarget = File(directory, "${file.name}.bak2").apply { mkdirs() }
+        val marker = unavailableBackupTarget.resolve("keep.txt").apply { writeText("do not replace") }
+        val next = LibraryDocument.createFolder(current, "未能保存的版本")
+
+        val result = runCatching { store.save(next) }
+
+        assertTrue("an unavailable recovery destination must fail the save", result.isFailure)
+        assertEquals(primaryBefore, file.readBytes().toList())
+        assertEquals(backupBefore, File(directory, "${file.name}.bak1").readBytes().toList())
+        assertEquals("do not replace", marker.readText())
+        assertFalse(File(directory, "${file.name}.tmp").exists())
+        assertEquals(current.objectAt("library").objectAt("entries"), store.load().state.objectAt("library").objectAt("entries"))
+
+        marker.delete()
+        unavailableBackupTarget.delete()
+        store.save(next)
+        assertEquals(next.objectAt("library").objectAt("entries"), store.load().state.objectAt("library").objectAt("entries"))
+    }
+
+    @Test
     fun corruptedPrimaryLoadsLatestGoodBackupAndKeepsItOnNextSave() {
         val directory = Files.createTempDirectory("sagernote-recovery-test").toFile()
         val file = directory.resolve("library.sager.json")

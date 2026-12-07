@@ -126,11 +126,13 @@ class JsonLibraryStore(
                 for (index in backups.lastIndex downTo 1) {
                     val source = backups[index - 1]
                     if (isRegularFile(source) && runCatching { readStored(source) }.isSuccess) {
-                        Files.copy(source.toPath(), backups[index].toPath(), REPLACE_EXISTING)
+                        moveIntoPlace(source, backups[index])
                     } else backups[index].delete()
                 }
-                Files.copy(file.toPath(), backups.first().toPath(), REPLACE_EXISTING)
+                moveIntoPlace(file, backups.first())
                 syncFile(backups.first())
+                // Make the prior known-good snapshot durable before promoting the new one.
+                syncDirectory(parent)
             }
 
             moveIntoPlace(temp, file)
