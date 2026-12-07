@@ -150,10 +150,10 @@
 - iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 的第二次 attempt 已重新排队，但仍没有 runner 步骤；两端继续标记 partial。
 
 
-## 2026-12-08 · sagernote.bundle v1 shared contract (CI pending)
+## 2026-12-08 · Android `.sager.bundle` 导入导出（GitHub CI pending）
 
-- Added additive Canvas v2 sidecar metadata while preserving legacy inline `dataUrl` assets and `.sager.json` library backups. The new ZIP envelope stores `manifest.json` and files only at `assets/<sha256>`; manifest descriptors are checked against each board/asset reference.
-- Added a tiny synthetic `.sager.bundle` fixture (`hello` payload), Draft 2020-12 schema validation, checksum/byte-size checks, and rejection checks for traversal, duplicate/missing descriptors, inline/sidecar conflicts, extra ZIP paths, and tampered payloads. The GitHub repository-quality workflow installs pinned `jsonschema` dependencies and runs this verifier.
-- The shared contract does not implement app import/export. Web, Android, iOS, macOS, and Windows bundle support remain planned; ANDROID-07 now spells out staging, atomic replacement, rollback, and explicit `.sager.json` rejection when sidecars exist.
-- Local checks passed: sensitive-data scan; platform matrix (9 features × 5 platforms); standalone Web pack consistency; `node packages/contracts/verify.cjs`; Python Draft 2020-12 and ZIP fixture verification; JSON parse and `git diff --check`. This Windows host has no JDK or Xcode, so no mobile or Apple build was claimed. GitHub CI is pending.
-- Next: implement actual streaming bundle import/export, stage and validate before atomic library replacement, then add platform-specific tests before updating any platform status.
+- Android 新增 `LibraryBundle`、SAF 导入/导出入口与 JVM 测试：输出共享 `sagernote.bundle@1`，输入校验归档成员、路径、board/asset 对应、元数据、字节数和 SHA-256；成功后先走现有恢复确认，确认后由 `JsonLibraryStore` 原子替换并轮转最多三份可解析恢复点。
+- 兼容边界：每附件 8 MiB、附件合计 32 MiB；导入最多在内存中暂存这些原始字节，随后还原为 inline Base64。旧 `.sager.json` 仍支持 inline；sidecar-only JSON 会明确拒绝。应用私有 content-addressed sidecar、流式大文件、SAF bundle Compose E2E、低存储/进程中断和真机文件提供者仍未完成，ANDROID-07 保持 partial。
+- 测试新增共享 ZIP fixture、sidecar/inline 往返、哈希篡改、路径/额外成员、缺失 descriptor、0 字节读取进度、单项/清单大小上限。当前主机无 JDK/Android SDK，本地不能编译 Android；以 GitHub Android 单测、APK 和 Compose E2E 为后续验收条件。
+- 跨平台矩阵仅把 Android `sidecar_bundle_import_export` 从 planned 调为 partial；Web、iOS、macOS、Windows 仍为 planned。下一步先等待本提交的 Android/repository-quality/桌面 workflow 结果，再实现真正私有附件侧车存储并逐端复用同一合同。
+- 本地已通过敏感数据扫描、9×5 覆盖矩阵、Web standalone 打包、Node 24 共享行为合同、Python Draft 2020-12/ZIP 归档校验、任务/矩阵 JSON 解析和 `git diff --check`。本地 Android JVM/Compose 构建未执行（无 JDK/SDK）；这不是平台通过证据。

@@ -30,22 +30,29 @@ object LibraryDocument {
             null -> root
             else -> error("无法识别这个 SagerNote 文件。")
         }
-        return normalize(state)
+        val normalized = normalize(state)
+        require(!containsSidecarAssets(normalized)) { "这份资料库包含独立附件，请选择 .sager.bundle 完整备份。" }
+        return normalized
     }
 
     fun parsePatch(raw: String): JsonObject = codec.parseToJsonElement(raw) as? JsonObject
         ?: error("Agent 返回内容必须是 JSON 对象。")
 
-    fun parseBackup(raw: String): JsonObject {
+    fun parseBackup(raw: String, allowSidecarAssets: Boolean = false): JsonObject {
         val root = codec.parseToJsonElement(raw) as? JsonObject ?: error("备份文件必须是 JSON 对象。")
         require(root["format"]?.stringOrNull() == "sagernote.library" && root["version"]?.intOrNull() == 1) {
             "这里只能恢复完整的 SagerNote 资料库备份。"
         }
-        return normalize(root.objectAt("state"))
+        val normalized = normalize(root.objectAt("state"))
+        require(allowSidecarAssets || !containsSidecarAssets(normalized)) {
+            "这份备份包含独立附件，请选择 .sager.bundle 完整备份。"
+        }
+        return normalized
     }
 
     fun backup(state: JsonObject): String {
         val valid = normalize(state)
+        require(!containsSidecarAssets(valid)) { "资料库包含独立附件，请导出 .sager.bundle 完整备份。" }
         return codec.encodeToString(
             JsonObject.serializer(),
             jsonObject(
@@ -453,6 +460,12 @@ object LibraryDocument {
             require(position.getValue(from) < position.getValue(to)) { "流程顺序与卡片关联冲突或形成循环。" }
         }
     }
+
+    private fun containsSidecarAssets(state: JsonObject): Boolean =
+        state.objectAt("boards").values.any { boardElement ->
+            val assets = (boardElement as? JsonObject)?.get("assets") as? JsonObject ?: return@any false
+            assets.values.any { (it as? JsonObject)?.get("storage")?.stringOrNull() == "sidecar" }
+        }
 
     private fun cleanTitle(input: String): String {
         val title = input.trim()

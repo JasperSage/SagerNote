@@ -283,7 +283,10 @@
       "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
+        "apps/android/app/src/main/kotlin/com/sagernote/android/data/LibraryBundle.kt",
+        "apps/android/app/src/test/kotlin/com/sagernote/android/data/LibraryBundleTest.kt",
         "docs/mobile-migration/progress.md",
+        "docs/mobile-migration/android-implementation.md",
         "packages/contracts",
         "examples"
       ],
@@ -299,10 +302,11 @@
         "首片用系统文件选择器读取后立即复制到应用私有数据；不保存长期 content URI 授权。单附件限制 8 MiB，超限要在创建卡片前拒绝，二进制与 dataUrl 往返必须一致。",
         "媒体仍映射到共享 Canvas v2 assets/card/flow 结构；预览临时缓存需在关闭详情和下次启动时清理，启动清理只能删除带 SagerNote 专用前缀的文件；Agent 上下文不得包含 dataUrl、原件字节或 API Key。",
         "扩展卡片依 Schema 渲染，未知类型和字段不丢失；列表仅读预览所需数据，详情再按需打开媒体。",
-        "保留旧 inline dataUrl 合同；sidecar 使用 storage、filename、mimeType、byteSize、sha256，.sager.bundle 是根 manifest.json 加 assets/<sha256>。共享 Schema 已定义，但本任务仍需实现 Android 读写。",
-        "导入时拒绝额外/重复成员、路径穿越、绝对路径、符号链接、加密包和未知压缩方式；按 boardId + assetId 对齐清单与 Library，流式校验字节数和 SHA-256，不使用 extractall。",
+        "保留旧 inline dataUrl 合同；sidecar 使用 storage、filename、mimeType、byteSize、sha256，.sager.bundle 是根 manifest.json 加 assets/<sha256>。Android 已有有界 ZIP 导入/导出和 SAF 入口；目前每个附件最多 8 MiB、总量 32 MiB，导入会验证成员、对应关系、大小和 SHA-256，再交给恢复确认。",
+        "当前 Android 导入器会在内存中读取最多 32 MiB 原件并回到 inline Base64 模型；不得声称完成持久 sidecar。后续需以私有 staging 文件、流式校验和原子清单替换改造，保留旧格式读取。",
+        "导入时拒绝额外/重复成员、路径穿越、绝对路径、符号链接、加密包和未知压缩方式；按 boardId + assetId 对齐清单与 Library，流式校验字节数和 SHA-256，不使用 extractall。当前 Android 有界兼容导入器不解压到文件系统；提升为文件 staging 前，仍需补充符号链接/加密标记等 ZIP 中央目录元数据拒绝检查。",
         "先把资料库与原件写入私有 staging，全部校验成功后才原子切换；失败、低存储或进程中断必须保留旧库。包含 sidecar 的库导出 .sager.json 要明确拒绝并提示使用 .sager.bundle。",
-        "新增并运行 JVM 导入/边界/校验/回滚测试、存储重启/恢复/导入测试、Compose 文件选择/取消/预览/删除 E2E，以及低存储和真机文件提供者验收。未覆盖项写进 progress.md；不以模拟器通过替代真机结论。"
+        "新增并运行 JVM 导入/边界/校验/回滚测试、存储重启/恢复/导入测试、Compose 文件选择/取消/预览/删除 E2E，以及低存储和真机文件提供者验收。当前 bundle JVM 测试包含共享 fixture、篡改/路径/缺失项和有界读取；SAF bundle E2E、侧车 staging、低存储和真机文件提供者仍未验收。未覆盖项写进 progress.md；不以模拟器通过替代真机结论。"
       ],
       "verify": {
         "automatic": [

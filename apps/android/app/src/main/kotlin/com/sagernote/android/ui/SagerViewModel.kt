@@ -7,10 +7,13 @@ import com.sagernote.android.agent.OpenAiCompatibleAgentClient
 import com.sagernote.android.data.AgentConnectionSettings
 import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
+import com.sagernote.android.data.LibraryBundle
 import com.sagernote.android.data.ImportedMedia
 import com.sagernote.android.data.MediaPreviewCache
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -182,6 +185,13 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     fun exportBackup(): String? = runCatching {
         store.export(mutableState.value.library ?: error("资料库尚未加载。"))
     }.onFailure { showError(it) }.getOrNull()
+
+    fun exportBundle(output: OutputStream): Boolean = runCatching {
+        LibraryBundle.write(mutableState.value.library ?: error("资料库尚未加载。"), output)
+        true
+    }.onFailure { showError(it) }.getOrDefault(false)
+
+    fun importBundle(input: InputStream): String = LibraryBundle.import(input)
 
     fun describeBackup(raw: String): String? = runCatching {
         val imported = LibraryDocument.parseBackup(raw)

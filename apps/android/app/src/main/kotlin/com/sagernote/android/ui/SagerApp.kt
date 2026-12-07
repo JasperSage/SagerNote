@@ -3,6 +3,7 @@ package com.sagernote.android.ui
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,6 +61,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
@@ -82,6 +84,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sagernote.android.data.MediaAssetImport
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
@@ -109,6 +117,7 @@ private val SageLight = lightColorScheme(
 fun SagerApp(model: SagerViewModel) {
     val state by model.state.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
@@ -133,14 +142,41 @@ fun SagerApp(model: SagerViewModel) {
                 ?: error("无法写入备份文件。")
         }.onFailure(model::reportError)
     }
+    val bundleExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            val exported = runCatching {
+                withContext(Dispatchers.IO) {
+                    val output = context.contentResolver.openOutputStream(uri) ?: error("无法写入备份文件。")
+                    val success = output.use { model.exportBundle(it) }
+                    if (!success) context.contentResolver.delete(uri, null, null)
+                    success
+                }
+            }.onFailure(model::reportError).getOrDefault(false)
+            if (exported) Toast.makeText(context, "附件包已导出", Toast.LENGTH_SHORT).show()
+        }
+    }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                ?: error("无法读取这个文件。")
-            val description = model.describeBackup(raw) ?: return@runCatching
+        if (uri != null) scope.launch {
+            val raw = runCatching {
+                withContext(Dispatchers.IO) {
+                    val source = context.contentResolver.openInputStream(uri) ?: error("无法读取这个文件。")
+                    BufferedInputStream(source).use { input ->
+                        input.mark(4)
+                        val signature = ByteArray(4)
+                        val count = input.read(signature)
+                        input.reset()
+                        if (count >= 4 && signature[0] == 0x50.toByte() && signature[1] == 0x4b.toByte()) {
+                            model.importBundle(input)
+                        } else {
+                            readBackupText(input)
+                        }
+                    }
+                }
+            }.onFailure(model::reportError).getOrNull() ?: return@launch
+            val description = withContext(Dispatchers.IO) { model.describeBackup(raw) } ?: return@launch
             pendingBackup = raw
             backupDescription = description
-        }.onFailure(model::reportError)
+        }
     }
     val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val boardId = state.boardId
@@ -167,7 +203,8 @@ fun SagerApp(model: SagerViewModel) {
                 onCreate = { createKind = it },
                 onAgent = { showAgent = true },
                 onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
-                onImport = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
+                onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
                 onDismissMessage = model::clearMessage
             )
             else -> BoardScreen(
@@ -254,6 +291,7 @@ private fun LibraryHome(
     onCreate: (String) -> Unit,
     onAgent: () -> Unit,
     onExport: () -> Unit,
+    onExportBundle: () -> Unit,
     onImport: () -> Unit,
     onDismissMessage: () -> Unit
 ) {
@@ -278,7 +316,8 @@ private fun LibraryHome(
                     Box {
                         TextButton(onClick = { menu = true }) { Text("•••") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("导出完整备份") }, onClick = { menu = false; onExport() })
+                            DropdownMenuItem(text = { Text("导出 JSON 备份") }, onClick = { menu = false; onExport() })
+                            DropdownMenuItem(text = { Text("导出附件包") }, onClick = { menu = false; onExportBundle() })
                             DropdownMenuItem(text = { Text("从备份恢复") }, onClick = { menu = false; onImport() })
                         }
                     }
@@ -1054,6 +1093,26 @@ private fun metadataName(key: String): String = when (key) {
 
 private fun markdownExcerpt(value: String): String = value.lines().map { it.trim() }.filter { it.isNotBlank() }
     .joinToString(" ") { it.removePrefix("#").removePrefix("-").trim().replace("**", "").replace("`", "") }
+
+private fun readBackupText(input: InputStream): String {
+    val limit = 128L * 1024 * 1024
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(16 * 1024)
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        if (count == 0) {
+            val next = input.read()
+            if (next < 0) break
+            require(output.size().toLong() < limit) { "JSON 备份超过 128 MiB，未恢复资料库。" }
+            output.write(next)
+            continue
+        }
+        require(output.size().toLong() + count <= limit) { "JSON 备份超过 128 MiB，未恢复资料库。" }
+        output.write(buffer, 0, count)
+    }
+    return String(output.toByteArray(), Charsets.UTF_8)
+}
 
 private fun JsonObject.string(key: String): String = this[key].asTextOrNull().orEmpty()
 private fun JsonObject.stringOrNull(key: String): String? = this[key].asTextOrNull()

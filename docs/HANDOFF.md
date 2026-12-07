@@ -2,11 +2,12 @@
 
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
-## 2026-12-08 · 附件侧车包合同（本地校验通过，GitHub CI 待运行）
+## 2026-12-08 · Android `.sager.bundle` 兼容导入/导出（CI pending）
 
-- 新增 `sagernote.bundle@1`：保留旧 inline `dataUrl` 与 `.sager.json`；sidecar 以 SHA-256 作为成员路径，清单逐项关联 `boardId + assetId`。
-- 已建立 Draft 2020-12 Schema、真实 ZIP 样例、路径/校验和/sidecar 对应关系检查；五端运行时读写状态均未提升，覆盖矩阵为 planned。
-- 本地通过敏感数据扫描、9 项 × 5 端覆盖检查、Web 打包一致性、Node 24 行为契约和 Python Schema/ZIP 检查。此次尚未跑各平台构建；Android/Apple 仍以 GitHub runner 证据为准。
+- `LibraryBundle.kt` 接入共享 `sagernote.bundle@1`，SAF 提供 `.sager.bundle` 导入/导出；验证清单、准确成员集合、路径、board/asset 关联、长度和 SHA-256，再预览并确认恢复。确认后复用 `JsonLibraryStore` 原子替换和三代恢复点。
+- 当前仅有有界兼容桥：单附件 8 MiB、总附件 32 MiB；原件导入会短期驻留内存，恢复为旧 inline Base64。没有应用私有 sidecar 文件、流式大附件和侧车事务回滚；不得把 Android 附件存储说成完成。
+- JVM 测试覆盖共享 `.sager.bundle` fixture、inline 往返、哈希篡改、路径/额外项、缺失 descriptor、零长度读取进度和读取上限、manifest 4 MiB 上限。主机无 JDK/Android SDK，等待 GitHub Android JVM/APK/Compose E2E 与仓库质量工作流。
+- 覆盖矩阵中 Android 的 `sidecar_bundle_import_export` 为 partial，其余四端 planned。下一步先读取本提交 CI；通过后推进 Android app-private sidecar staging/原子切换，再把相同合同迁移至 Web、iOS、macOS、Windows。隐私扫描需在提交前重跑，不能提交真实资料、Key 或签名材料。
 
 ## 最近一次已验证状态
 
@@ -46,7 +47,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 - Android 自动发布在 `.github/workflows/android.yml`：影响 Android/共享契约与资源的 `main` 代码推送经 Android 37.2 编译、JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease；纯文档更新只跑仓库隐私/契约检查，不生成重复发布。当前 compile SDK 为 37.2、target SDK 为 36；Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
 - 当前执行环境没有 JDK、Gradle、Android SDK 或模拟器，不能声明本机编译、模拟器或真机已验收。使用 `apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug`、`connectedDebugAndroidTest` 和 `python packages/contracts/verify.py` 在合适环境验证。Windows 共享契约脚本要先把 Node 24 加入 PATH，避免系统 Node 缺少 Web Crypto。
 - Android 已支持应用内 OpenAI 兼容 HTTPS 模型调用；API Key 经 Android Keystore AES-GCM 加密后存于应用私有偏好，Agent 修改须经过范围/rev 校验、预览和用户确认。外部 Agent 系统分享仍可用。桌面 stdio MCP 尚未移植为 Android MCP server/client。自定义卡片按 schema 显示未知字段；SAF 首片可将不超过 8 MiB 的附件复制到 Canvas v2 `dataUrl` 并提供图片/音频/视频详情预览，run #34 已通过模拟器主路径和相关 JVM 测试。真实文件选择、播放/恢复设备路径、大文件侧车、删除回收、自定义字段编辑、PDF/思维导图、TalkBack、大字号和同步仍待完成。
-- 接续时先读 [跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)与[Android 进度](mobile-migration/progress.md)。下一项按已定义的 `sagernote.bundle@1` 合同先实现 Android 流式导入/导出和原子回滚，再让 Web、iOS、macOS、Windows 逐端读写同一格式；测试证据出来前矩阵保持 planned/partial。另持续取得 iOS/macOS runner 的实际构建结果。
+- 接续时先读本文件顶部最新记录、[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)与[Android 进度](mobile-migration/progress.md)。当前先检查本次 CI；Android bundle 仍是有界的 inline 兼容桥，下一项需实现真正的私有附件 staging 与原子切换，再逐端接入 Web、iOS、macOS、Windows。Apple runner 未执行的作业不能算构建通过。
 
 ```sh
 python apps/web/pack.py --check
