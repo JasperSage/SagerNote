@@ -4,11 +4,11 @@
 
 ## 最近一次已验证状态
 
-- 最近通过的平台代码基线 [`84ef541`](https://github.com/JasperSage/SagerNote/commit/84ef5414bd5ccda19a82411df99ef4ef38426563)：Android [run #37](https://github.com/JasperSage/SagerNote/actions/runs/47883131476)、Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469)、仓库隐私/契约 [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47883131450) 成功。Android 发布 [android-preview-v0.1.37.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.37.1)。
-- Android 媒体缓存实现提交 [`23322ec`](https://github.com/JasperSage/SagerNote/commit/23322ecf9dc180a38b23e3e30272c968de321690) 的 [run #38](https://github.com/JasperSage/SagerNote/actions/runs/47888451986) 编译失败：`MediaPreview.kt` 缺少图片解码用的 `Base64` import。已在下一次代码更新补回，JVM/Compose 测试尚未执行；等待新 Android run。
-- iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 都因 runner 未分配而被取消，没有执行步骤，两端保持 `partial`。本机没有 JDK 或 Xcode，Android/Apple 原生验证以 CI 记录为准。
+- 最近通过的平台代码基线 [`9598163`](https://github.com/JasperSage/SagerNote/commit/9598163e7d9e73d15b83af2422e07fd47df62048)：Android [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47890150891) 的 JVM、APK、Android 35 Compose E2E 全部通过，并发布 [android-preview-v0.1.39.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.39.1)；Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 和 repository-quality [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47890150970) 也成功。
+- Android 缓存实现初次提交 [`23322ec`](https://github.com/JasperSage/SagerNote/commit/23322ecf9dc180a38b23e3e30272c968de321690) 的 [run #38](https://github.com/JasperSage/SagerNote/actions/runs/47888451986) 暴露 `MediaPreview.kt` 缺少图片解码用的 `Base64` import；修复 [`9598163`](https://github.com/JasperSage/SagerNote/commit/9598163e7d9e73d15b83af2422e07fd47df62048) 后 Android run #39 全绿。
+- iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 首次 attempt 因 runner 未分配而取消，第二次 attempt 仍排队且没有执行步骤，两端保持 `partial`。本机没有 JDK 或 Xcode，Android/Apple 原生验证以 CI 记录为准。
 - 文档-only 路径已实际验证：计划修复提交 [`23e4f31`](https://github.com/JasperSage/SagerNote/commit/23e4f317b86219e2662fa3b49a598db81be3ca08) 只触发仓库隐私/契约 [run #16](https://github.com/JasperSage/SagerNote/actions/runs/47889032976)，没有生成重复平台安装包。
-- 当前未通过 CI 的 Android 缓存代码保留为待验收状态；Node 24 下 Python 与 JavaScript 共享合同检查通过。下一次先读取 Android 新 run 的 JVM、APK 和 Compose 结果，再更新覆盖矩阵。
+- Node 24 下 Python 与 JavaScript 共享合同检查通过。Android 真实设备 SAF、媒体播放和重启路径，以及 iOS/macOS runner 构建仍待验收。
 - 下方细节按历史持续追加；旧的 runner 队列和「下一步」只代表当时状态，接手时以本节及各平台进度文件最后一节为准。
 
 接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。当前先读 [Windows 迁移进度](desktop-migration/progress.md)，再按 Windows [执行计划](desktop-migration/windows-implementation.md) 与 [任务清单](desktop-migration/tasks.json) 接着做。

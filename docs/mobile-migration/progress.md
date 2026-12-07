@@ -141,3 +141,11 @@
 - 此切片只处理预览缓存，不解决附件内嵌 JSON 的体积、删除回收、文件系统侧车、流式备份、真实 SAF 提供者和真机播放验收。ANDROID-07 保持进行中。
 - Android [run #38](https://github.com/JasperSage/SagerNote/actions/runs/47888451986) 在 `compileDebugKotlin` 停止，错误是移走预览文件创建逻辑时一并删掉了 `MediaPreview.kt` 仍用于图片解码的 `Base64` import；JVM 单测和 Compose E2E 未开始。现已补回 import，等待下一次 CI，不能把本次失败当作测试通过。
 
+## 2026-12-08 · Android 预览缓存恢复与 E2E 通过
+
+- 修复提交 [`9598163`](https://github.com/JasperSage/SagerNote/commit/9598163e7d9e73d15b83af2422e07fd47df62048) 补回图片解码所需 `Base64` import。
+- Android [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47890150891) 的 Kotlin/JVM 数据测试、APK 构建、Android 35 Compose E2E 与发布步骤全部通过。缓存测试覆盖启动后仅清理 SagerNote 前缀、保留其他缓存、数据字节一致、非法 data URL 和超限输入拒绝。
+- 已发布 [android-preview-v0.1.39.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.39.1)，包含 APK 和 SHA-256。该模拟器流程未覆盖真实 SAF 文件提供者、实际音视频播放、进程强杀恢复或大文件侧车，因此 ANDROID-07 仍是 partial。
+- docs-only 修复提交 [`23e4f31`](https://github.com/JasperSage/SagerNote/commit/23e4f317b86219e2662fa3b49a598db81be3ca08) 只触发 repository-quality [run #16](https://github.com/JasperSage/SagerNote/actions/runs/47889032976)，实际证明文档更新不会发布重复 APK/Windows 安装包。
+- iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 的第二次 attempt 已重新排队，但仍没有 runner 步骤；两端继续标记 partial。
+

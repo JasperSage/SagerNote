@@ -62,6 +62,6 @@
 ## 2026-12-08 · Windows workflow 路径过滤验收
 
 - [Windows run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 对 [`84ef541`](https://github.com/JasperSage/SagerNote/commit/84ef5414bd5ccda19a82411df99ef4ef38426563) 全步骤成功，包含 Web/MCP E2E、桌面布局、Tauri/Rust、NSIS 构建、SQLite 恢复及随包 MCP 检查。
-- 这次提交调整 workflow 过滤器，本身不是 Windows 应用功能更新。纯文档更新是否跳过 Windows 构建，仍需后续 docs-only commit 验证。
+- 这次提交调整 workflow 过滤器，本身不是 Windows 应用功能更新。纯文档提交 [`23e4f31`](https://github.com/JasperSage/SagerNote/commit/23e4f317b86219e2662fa3b49a598db81be3ca08) 只触发 repository-quality [run #16](https://github.com/JasperSage/SagerNote/actions/runs/47889032976)，Windows 构建未触发。
 - 当前 Windows CI 可重复构建预览安装包；签名、用户机器系统级 DPI 人工检查仍未验收，WIN-04 继续保留 DPI 检查项。
 
