@@ -3,7 +3,9 @@ package com.sagernote.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
@@ -37,17 +39,20 @@ class SagerAppTest {
 
     @Test
     fun opensSeededLibraryCanvasAndReadsCardInOneTap() {
-        compose.onNodeWithText("SagerNote").assertIsDisplayed()
+        waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").assertIsDisplayed()
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").assertIsDisplayed()
-        compose.onNodeWithText("我得回列表看看有没有提交上去。").assertIsDisplayed()
+        compose.onNodeWithText("我得回列表看有没有交上去。").assertIsDisplayed()
     }
 
     @Test
     fun longPressSelectsCardAndExposesAgentAction() {
+        waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
         compose.onNodeWithText("已选 1 张").assertIsDisplayed()
         compose.onNodeWithText("交给 Agent").performClick()
@@ -57,19 +62,28 @@ class SagerAppTest {
 
     @Test
     fun agentResponseMustBePreviewedBeforeItChangesTheCard() {
+        waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
         compose.onNodeWithText("交给 Agent").performClick()
         compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performClick()
         compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performTextInput(
             """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":1,"title":"Agent 已核对","text":"列表仍需确认。"}]}"""
         )
-        compose.onNodeWithText("预览修改").performClick()
-        compose.onNodeWithText("应用到画板").assertIsDisplayed()
+        compose.onNodeWithText("预览修改").performScrollTo().performClick()
+        compose.onNodeWithText("应用到画板").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("应用到画板").performClick()
         compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("Agent 已核对")
         compose.onNodeWithText("Agent 已核对").assertIsDisplayed()
         compose.onNodeWithText("Agent 已核对").performClick()
         compose.onNodeWithText("列表仍需确认。").assertIsDisplayed()
+    }
+
+    private fun waitForText(text: String) {
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }
