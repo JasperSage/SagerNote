@@ -24,3 +24,9 @@
 - GitHub Actions run `47749714366`（job `146399522943`）启动成功，但在 Android Gradle Plugin 的 `checkDebugAarMetadata` 失败；Compose BOM `2026.12.00` 依赖要求 API 37.1+，原工程仅以 API 36 编译。源码编译、JVM 测试、模拟器测试和 Release 都尚未运行，不能视为通过。
 - 修正为 compile SDK API 37.2、target SDK 继续为 36；CI 安装 `platforms;android-37.2` 与 Build Tools 37.0.0。原因和兼容策略记入 [Android 决策记录](../product/android-decisions.md)。
 - 下一步：推送修复提交，检查新的 Gradle 编译、JSON/存储单测、API 35 Compose E2E 和 main prerelease；只按成功的 job/Release 记录通过状态。
+
+## 2026-12-07 · Android CI 第二轮反馈
+
+- API 37.2 平台成功安装；run `47750712757` 进入 Kotlin 编译后失败。错误来自 `LibraryDocument` 把 kotlinx.serialization 的 `JsonPrimitive.intOrNull/longOrNull` 属性用于 `JsonElement`，导致多处类型错误；现在统一由可空的 `JsonElement` 安全转换方法处理。
+- 补充了 Compose E2E 各用例运行前清理应用私有库与快照文件的规则，防止 Agent 写回测试污染其他测试的样例状态。
+- 本轮单测、APK 和模拟器测试尚未通过，继续推送后按失败行号逐项修复，直到 Android JVM 与设备测试均完成。

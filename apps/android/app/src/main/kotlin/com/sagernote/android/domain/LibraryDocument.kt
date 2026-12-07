@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -39,7 +38,7 @@ object LibraryDocument {
 
     fun parseBackup(raw: String): JsonObject {
         val root = codec.parseToJsonElement(raw) as? JsonObject ?: error("备份文件必须是 JSON 对象。")
-        require(root["format"]?.stringOrNull() == "sagernote.library" && root["version"]?.intOrNull == 1) {
+        require(root["format"]?.stringOrNull() == "sagernote.library" && root["version"]?.intOrNull() == 1) {
             "这里只能恢复完整的 SagerNote 资料库备份。"
         }
         return normalize(root.objectAt("state"))
@@ -59,7 +58,7 @@ object LibraryDocument {
     }
 
     fun normalize(input: JsonObject): JsonObject {
-        val stateVersion = input["version"]?.intOrNull ?: error("资料库缺少格式版本。")
+        val stateVersion = input["version"]?.intOrNull() ?: error("资料库缺少格式版本。")
         require(stateVersion in 1..2) { "此资料库由更新版本创建，请先升级 SagerNote。" }
         val boards = input.objectAt("boards")
         require(boards.isNotEmpty()) { "资料库中没有画板。" }
@@ -71,7 +70,7 @@ object LibraryDocument {
         }
 
         val originalLibrary = input["library"] as? JsonObject
-        require((originalLibrary?.get("version")?.intOrNull ?: 1) <= 1) { "此资料库使用了更新的目录格式，请先升级 SagerNote。" }
+        require((originalLibrary?.get("version")?.intOrNull() ?: 1) <= 1) { "此资料库使用了更新的目录格式，请先升级 SagerNote。" }
         val entries = originalLibrary?.get("entries") as? JsonObject ?: JsonObject(
             normalizedBoards.mapValues { (id, value) ->
                 val title = (value as JsonObject)["title"]?.stringOrNull().orEmpty().ifBlank { "未命名画板" }
@@ -100,9 +99,9 @@ object LibraryDocument {
     fun validate(state: JsonObject) {
         val boards = state.objectAt("boards")
         val library = state.objectAt("library")
-        require(state["version"]?.intOrNull == 2) { "资料库格式版本无效。" }
-        require(library["version"]?.intOrNull == 1) { "目录格式版本无效。" }
-        require((library["rev"]?.longOrNull ?: 0) > 0) { "目录版本号无效。" }
+        require(state["version"]?.intOrNull() == 2) { "资料库格式版本无效。" }
+        require(library["version"]?.intOrNull() == 1) { "目录格式版本无效。" }
+        require((library["rev"]?.longOrNull() ?: 0) > 0) { "目录版本号无效。" }
         val entries = library.objectAt("entries")
         require(boards.isNotEmpty() && entries.isNotEmpty()) { "资料库不能为空。" }
         require(boards.keys.all { entries[it] != null }) { "画板和目录条目不匹配。" }
@@ -157,7 +156,7 @@ object LibraryDocument {
         )
         val boards = state.objectAt("boards").with(id, board)
         val library = state.objectAt("library")
-            .with("rev", n((state.objectAt("library")["rev"]?.longOrNull ?: 1L) + 1))
+            .with("rev", n((state.objectAt("library")["rev"]?.longOrNull() ?: 1L) + 1))
             .with("entries", state.objectAt("library").objectAt("entries").with(id, entry))
         val next = state.with("current", s(id)).with("boards", boards).with("library", library)
         validate(next)
@@ -174,7 +173,7 @@ object LibraryDocument {
             "parent" to (parent?.let(::s) ?: JsonNull), "tags" to JsonArray(emptyList())
         )
         val library = state.objectAt("library")
-            .with("rev", n((state.objectAt("library")["rev"]?.longOrNull ?: 1L) + 1))
+            .with("rev", n((state.objectAt("library")["rev"]?.longOrNull() ?: 1L) + 1))
             .with("entries", entries.with(id, entry))
         val next = state.with("library", library)
         validate(next)
@@ -189,7 +188,7 @@ object LibraryDocument {
         val id = "n_${UUID.randomUUID().toString().replace("-", "").take(20)}"
         val card = jsonObject("id" to s(id), "rev" to n(1), "kind" to s("note"), "title" to s(title), "body" to s(body))
         val nextOrder = board.objectAt("flow").arrayAt("order") + s(id)
-        val flow = board.objectAt("flow").with("rev", n((board.objectAt("flow")["rev"]?.longOrNull ?: 1L) + 1)).with("order", JsonArray(nextOrder))
+        val flow = board.objectAt("flow").with("rev", n((board.objectAt("flow")["rev"]?.longOrNull() ?: 1L) + 1)).with("order", JsonArray(nextOrder))
         val nextBoard = board.with("cards", JsonArray(cards + card)).with("flow", flow)
         val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
         validate(next)
@@ -204,7 +203,7 @@ object LibraryDocument {
         val cards = board.arrayAt("cards").map { raw ->
             val card = raw as JsonObject
             if (card.stringAt("id") != cardId) card else {
-                require(card["rev"]?.longOrNull == expectedRev) { "卡片已更新，请重新打开后再编辑。" }
+                require(card["rev"]?.longOrNull() == expectedRev) { "卡片已更新，请重新打开后再编辑。" }
                 card.with("title", s(title)).with("body", s(body)).with("rev", n(expectedRev + 1))
             }
         }
@@ -215,7 +214,7 @@ object LibraryDocument {
         if (entry != null && entry["kind"]?.stringOrNull() in setOf("document", "file") && entry["primary"]?.stringOrNull() == cardId) {
             nextBoard = nextBoard.with("title", s(title))
             nextLibrary = nextLibrary
-                .with("rev", n((nextLibrary["rev"]?.longOrNull ?: 1L) + 1))
+                .with("rev", n((nextLibrary["rev"]?.longOrNull() ?: 1L) + 1))
                 .with("entries", nextLibrary.objectAt("entries").with(boardId, entry.with("name", s(title))))
         }
         val next = state.with("boards", boards.with(boardId, nextBoard)).with("library", nextLibrary)
@@ -235,7 +234,7 @@ object LibraryDocument {
         val moved = order.removeAt(from)
         order.add(to, moved)
         val links = flow.arrayAt("links")
-        val candidate = flow.with("rev", n((flow["rev"]?.longOrNull ?: 1L) + 1)).with("order", JsonArray(order.map(::s)))
+        val candidate = flow.with("rev", n((flow["rev"]?.longOrNull() ?: 1L) + 1)).with("order", JsonArray(order.map(::s)))
         val nextBoard = board.with("flow", candidate)
         val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
         validate(next) // Reject a manual move that would violate an AI-created dependency edge.
@@ -270,7 +269,7 @@ object LibraryDocument {
     fun previewAgentPatch(state: JsonObject, boardId: String, selectedIds: Set<String>, rawPatch: String): Pair<JsonObject, String> {
         val patch = parsePatch(rawPatch)
         require(patch.keys.all { it in setOf("format", "version", "board_id", "changes", "flow") }) { "修改文件包含未知欄位。" }
-        require(patch["format"]?.stringOrNull() == "sagernote.selection-edit" && patch["version"]?.intOrNull == 1) {
+        require(patch["format"]?.stringOrNull() == "sagernote.selection-edit" && patch["version"]?.intOrNull() == 1) {
             "只支持 sagernote.selection-edit v1。"
         }
         require(patch["board_id"]?.stringOrNull() == boardId) { "这份修改属于另一张画板。" }
@@ -287,7 +286,7 @@ object LibraryDocument {
             val id = change["id"]?.stringOrNull() ?: error("修改缺少卡片 ID。")
             require(id in selectedIds && seen.add(id)) { "Agent 修改了未选中的卡片，或重复修改同一卡片。" }
             val current = cards[id] ?: error("卡片 $id 已不存在。")
-            require(change["rev"]?.longOrNull == current["rev"]?.longOrNull) { "卡片已被其他操作更新，请重新选择并发送。" }
+            require(change["rev"]?.longOrNull() == current["rev"]?.longOrNull()) { "卡片已被其他操作更新，请重新选择并发送。" }
             require(change.keys.any { it in setOf("title", "text", "values") }) { "修改中没有标题、正文或自定义字段。" }
             var next = current
             change["title"]?.let {
@@ -309,7 +308,7 @@ object LibraryDocument {
                 next = next.with("values", it)
             }
             if (next != current) {
-                cards[id] = next.with("rev", n((current["rev"]?.longOrNull ?: 1L) + 1))
+                cards[id] = next.with("rev", n((current["rev"]?.longOrNull() ?: 1L) + 1))
                 edits++
             }
         }
@@ -317,7 +316,7 @@ object LibraryDocument {
         patch["flow"]?.let { rawFlow ->
             val requestFlow = rawFlow as? JsonObject ?: error("顺序或连线格式无效。")
             require(requestFlow.keys.all { it in setOf("rev", "order", "links") }) { "流程修改包含未知欄位。" }
-            require(requestFlow["rev"]?.longOrNull == nextFlow["rev"]?.longOrNull) { "画板顺序或连线已更新，请重新选择。" }
+            require(requestFlow["rev"]?.longOrNull() == nextFlow["rev"]?.longOrNull()) { "画板顺序或连线已更新，请重新选择。" }
             requestFlow["order"]?.let { rawOrder ->
                 val selectedOrder = (rawOrder as? JsonArray)?.map { it.stringOrNull() ?: error("流程顺序无效。") }
                     ?: error("流程顺序无效。")
@@ -346,7 +345,7 @@ object LibraryDocument {
             require(requestFlow["order"] != null || requestFlow["links"] != null) { "流程修改为空。" }
         }
         if (edits == 0) error("修改内容与当前卡片相同。")
-        if (patch["flow"] != null) nextFlow = nextFlow.with("rev", n((nextFlow["rev"]?.longOrNull ?: 1L) + 1))
+        if (patch["flow"] != null) nextFlow = nextFlow.with("rev", n((nextFlow["rev"]?.longOrNull() ?: 1L) + 1))
         val nextBoard = board.with("cards", JsonArray(nextFlow.arrayAt("order").map { id -> cards[id.stringOrNull()]!! }))
             .with("flow", nextFlow)
         val nextState = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
@@ -382,7 +381,7 @@ object LibraryDocument {
     }
 
     private fun canvasAsLibrary(root: JsonObject): JsonObject {
-        val version = root["version"]?.intOrNull ?: error("画板文件缺少版本。")
+        val version = root["version"]?.intOrNull() ?: error("画板文件缺少版本。")
         require(version in 1..2) { "此画板由更新版本创建，请先升级 SagerNote。" }
         val board = normalizeBoard(root.objectAt("board"))
         val id = newId("imported")
@@ -403,14 +402,14 @@ object LibraryDocument {
             val cardId = card.stringAt("id")
             checkId(cardId)
             require(cardMap.put(cardId, card) == null) { "画板 $id 中有重复卡片。" }
-            require((card["rev"]?.longOrNull ?: 0) > 0) { "卡片版本号无效。" }
+            require((card["rev"]?.longOrNull() ?: 0) > 0) { "卡片版本号无效。" }
             require(card["kind"]?.stringOrNull() in cardKinds) { "卡片类型不受支持。" }
             require(card["title"]?.stringOrNull() != null) { "卡片缺少标题。" }
             require(card["body"] == null || card["body"]?.stringOrNull() != null) { "Markdown 正文格式无效。" }
             if (card["kind"]?.stringOrNull() == "custom") require(card["type"]?.stringOrNull() != null && card["values"] is JsonObject) { "自定义卡片缺少类型或字段。" }
         }
         val flow = board.objectAt("flow")
-        require((flow["rev"]?.longOrNull ?: 0) > 0) { "流程版本号无效。" }
+        require((flow["rev"]?.longOrNull() ?: 0) > 0) { "流程版本号无效。" }
         val order = flow.arrayAt("order").map { it.stringOrNull() ?: error("流程顺序无效。") }
         require(order.size == cardMap.size && order.toSet() == cardMap.keys) { "流程顺序必须包含每张卡片一次。" }
         val position = order.withIndex().associate { it.value to it.index }
@@ -445,7 +444,9 @@ object LibraryDocument {
     private fun JsonObject.objectAt(key: String): JsonObject = this[key] as? JsonObject ?: error("缺少 $key 对象。")
     private fun JsonObject.arrayAt(key: String): JsonArray = this[key] as? JsonArray ?: error("缺少 $key 列表。")
     private fun JsonObject.stringAt(key: String): String = this[key]?.stringOrNull() ?: error("缺少 $key。")
-    private fun JsonObject.longAt(key: String): Long = this[key]?.longOrNull ?: error("缺少 $key。")
+    private fun JsonObject.longAt(key: String): Long = this[key]?.longOrNull() ?: error("缺少 $key。")
+    private fun JsonElement?.intOrNull(): Int? = (this as? JsonPrimitive)?.intOrNull
+    private fun JsonElement?.longOrNull(): Long? = (this as? JsonPrimitive)?.longOrNull
     private fun JsonObject.with(key: String, value: JsonElement): JsonObject = JsonObject(this + (key to value))
     private fun jsonObject(vararg pairs: Pair<String, JsonElement>): JsonObject = JsonObject(linkedMapOf(*pairs))
     private fun s(value: String) = JsonPrimitive(value)

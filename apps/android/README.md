@@ -15,7 +15,7 @@ The Android preview currently renders text and common media metadata. In-app pho
 
 ## Build and run
 
-Requirements: JDK 17, Android SDK 36, an Android device or emulator, and the Gradle Wrapper committed in this folder.
+Requirements: JDK 17, Android SDK 37.2, an Android device or emulator, and the Gradle Wrapper committed in this folder.
 
 From the repository root on Windows:
 

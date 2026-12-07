@@ -76,7 +76,7 @@
       "dependsOn": [
         "BASE-01"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -88,7 +88,7 @@
         "packages/contracts/README.md"
       ],
       "steps": [
-        "搭建 JDK 17/SDK 36/Gradle Wrapper 工程。",
+        "搭建 JDK 17/SDK 37.2/Gradle Wrapper 工程。",
         "接通 PR 与 main 的 JVM、Compose 模拟器测试。",
         "main 通过后上传 APK、校验和与版本化 prerelease。"
       ],
@@ -109,7 +109,7 @@
       "dependsOn": [
         "ANDROID-01"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -142,7 +142,7 @@
       "dependsOn": [
         "ANDROID-02"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -174,7 +174,7 @@
       "dependsOn": [
         "ANDROID-03"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -207,7 +207,7 @@
         "ANDROID-02",
         "ANDROID-04"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -241,7 +241,7 @@
       "dependsOn": [
         "ANDROID-05"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -276,7 +276,7 @@
         "ANDROID-03",
         "ANDROID-05"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -310,7 +310,7 @@
         "ANDROID-06",
         "ANDROID-07"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -345,7 +345,7 @@
         "ANDROID-05",
         "ANDROID-06"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"
@@ -382,7 +382,7 @@
         "ANDROID-08",
         "ANDROID-09"
       ],
-      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 36",
+      "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
         "docs/mobile-migration/progress.md"

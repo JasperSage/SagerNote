@@ -7,14 +7,32 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SagerAppTest {
+    private val compose = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val isolatedCompose: TestRule = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() {
+            val filesDir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+            listOf(
+                "library.sager.json",
+                "library.sager.json.tmp",
+                "library.sager.json.bak1",
+                "library.sager.json.bak2",
+                "library.sager.json.bak3"
+            ).forEach { File(filesDir, it).delete() }
+        }
+    }).around(compose)
 
     @Test
     fun opensSeededLibraryCanvasAndReadsCardInOneTap() {
