@@ -45,3 +45,8 @@
 
 - run `47753622649` 的 JVM 单测与 APK 构建通过，模拟器步骤仍在运行。回看 Actions runner 配置后发现工作流没有按 GitHub 指引给 `/dev/kvm` 赋予 KVM 组权限，因此 Action 自动退回极慢的 TCG 软件模拟。
 - 在下一轮配置中加入 KVM udev 权限步骤，并显式启用 Linux 硬件加速；移除 TCG 慢速回退标记。依据：[GitHub Actions Android 硬件虚拟化指引](https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/)。run 5 的最终日志待补取。
+
+## 2026-12-07 · Android CI 第六轮反馈
+
+- run `47756041523` 的 KVM 权限与模拟器启动成功，Gradle JVM 单测和 APK 构建通过；设备测试未真正执行，因为 `compileDebugAndroidTestKotlin` 无法解析 `longClick()` 测试扩展。
+- 为 UI 测试补上 Compose `longClick` 扩展导入，并清除一个多余类型转换及新版 Compose `Divider` 弃用警告。下一轮需确认三条 Compose 路径实际通过。

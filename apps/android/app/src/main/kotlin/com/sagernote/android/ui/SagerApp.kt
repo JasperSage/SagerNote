@@ -33,7 +33,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -585,7 +585,7 @@ private fun AgentSheet(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("发送选中内容") }
-            Divider()
+            HorizontalDivider()
             Text("Agent 返回修改 JSON 后，在这里粘贴并预览。版本不匹配时不会写回。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 response,

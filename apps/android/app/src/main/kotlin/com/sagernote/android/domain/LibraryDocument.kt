@@ -207,7 +207,7 @@ object LibraryDocument {
                 card.with("title", s(title)).with("body", s(body)).with("rev", n(expectedRev + 1))
             }
         }
-        require(cards.any { (it as JsonObject).stringAt("id") == cardId }) { "找不到这张卡片。" }
+        require(cards.any { it.stringAt("id") == cardId }) { "找不到这张卡片。" }
         var nextBoard = board.with("cards", JsonArray(cards))
         var nextLibrary = state.objectAt("library")
         val entry = nextLibrary.objectAt("entries")[boardId] as? JsonObject
