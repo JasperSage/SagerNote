@@ -8,7 +8,7 @@
 
 ## 最近主线和验收
 
-- 当前已推送基线是 [`9d9a575`](https://github.com/JasperSage/SagerNote/commit/9d9a57537d0dce8356b47ef9415350be3b56e3ca)：从 e92c4c1 提取 Windows/macOS 共用 Tauri host，加入 macOS target、app/dmg workflow、MCP 和恢复检查，并改进五端 Markdown 编辑体验；该提交也同步了第一轮 CI 证据。
+- 当前已推送基线是 [`5b5d674`](https://github.com/JasperSage/SagerNote/commit/5b5d674885403bc5fc5b503ecde451e0e42b9c48)：在共享 Windows/macOS Tauri host 与五端 Markdown 编辑体验上，增加 Android schema 卡片显示、修正媒体卡引用、稳定浏览器搜索 E2E 并输出 Compose JUnit 失败摘要。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
 - Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
 - Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
@@ -32,6 +32,16 @@
 - iOS run #3 attempt 4 与 macOS run #4 当时仍在 `macos-15` 队列，尚未取得 runner 执行证据。
 - 复核 Android 自定义媒体值后，显示逻辑改为用媒体卡片引用的 `id` 与 `rev` 找到原件卡标题；文件名仅作为缺少标题时的回退。附件 dataUrl 与字节仍不进入 UI。该调整和修正后的 Compose 断言进入下一次 Android 构建。
 
+### Apple runner 调度调整
+
+- iOS run #3 attempt 4 与 macOS run #4 均在 `macos-15` 上等待 15 分钟后被取消，job 无步骤且 `runner_name` 为空。根据 [GitHub-hosted runners 文档](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)，公开仓库目前可使用 `macos-26` ARM64 标准 runner；iOS/macOS workflow 已切换到该受支持标签，并新增同分支并发组，让更新提交取消旧的排队构建。下一轮要观察 runner 是否开始执行，再按真实编译结果验收；切换标签本身不是通过证据。
+
+### `5b5d674` Android renderer 首片通过
+
+- Android [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47863147359) 的 Kotlin/JVM、APK、Android 35 Compose E2E 均通过，自动生成 [android-preview-v0.1.31.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.31.1)。本轮 Compose 路径验证自定义类型预览、详情字段、未知 key 与值。
+- 这只验收了 ANDROID-07 的 schema 显示首片；SAF 权限生命周期、原件媒体读取/播放、大文件存储和自定义字段手动编辑仍是 partial。
+- Windows [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47860882820) 已通过 Windows desktop 全步骤，覆盖浏览器/MCP E2E、布局、Tauri、NSIS 安装包、SQLite 恢复与随包 MCP。`5b5d674` 对应的 [run #12](https://github.com/JasperSage/SagerNote/actions/runs/47863147231) 也全步骤通过，发布 [windows-preview-v0.1.12-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.12-r1)，包含 NSIS 安装包及 SHA-256。
+
 ## 本轮本地验证结果
 
 | 检查 | 状态 |
@@ -42,15 +52,15 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #30 的 JVM 和 APK 成功，Compose E2E 因测试标签不匹配失败；断言已修正，等待下一次 CI。 |
+| Android JVM/Compose runner | 本机无 JDK；run #31 的 Kotlin/JVM、APK 和 Android 35 Compose E2E 全部通过。Android 上的自定义类型显示首片可在该预览 APK 复验。 |
 | iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 3 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
 | macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #2 在 `macos-15` runner 启动前取消，无步骤日志，仍未验收。 |
 
 ## 下一步
 
-1. 读取当前工作区后续提交的 Android、Windows、macOS workflow 结果；先修复测试报告中确认的源码/断言问题，再重跑失败工作流。Apple runner 若仍无步骤取消，保留 partial 并记录实际调度证据。
-2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI 结果、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真实设备与权限体验继续单独验收。
-3. Android 正在实现 ANDROID-07 自定义卡片显示首片：按类型 schema 显示预览和详情，未知类型保留可读字段；当前工作区中的 JVM/Compose 测试待 CI 验证。继续完成 SAF、附件读取/播放和大文件边界，再推进 PDF/思维导图、无障碍和发行安全。
+1. 读取当前主干对应的 Windows run #12 与 `macos-26` iOS/macOS run；先看 job 是否真正获得 runner。若新标签仍无步骤取消，保留 partial 并继续记录调度证据。
+2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真机与权限体验继续单独验收。
+3. Android schema 卡片显示首片已通过；继续完成 `ANDROID-07` 的 SAF、附件读取/播放、大文件限制与恢复边界，再推进 PDF/思维导图、无障碍和发行安全。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。

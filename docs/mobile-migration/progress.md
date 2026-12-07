@@ -102,3 +102,9 @@
 - Android run #30 的 Kotlin/JVM 检查、APK 构建通过。新增 Compose 用例失败在 `performScrollTo()`：断言查找了不存在的中文标签，而 fixture 的 schema 未知字段是 `migration_note`；渲染器按约定展示原 key。已将断言改为真实 key，并保留未知字段值检查。
 - 人工复核发现 media schema 值是对原件卡的 `{id, rev}` 引用，不是直接的 asset ID。现在按版本查找原件卡并展示标题；缺少标题才回退文件名。测试验证引用解析，不暴露 `dataUrl`。
 - 本机 Node 24 的完整 Chromium 浏览器/MCP E2E 及 Windows 桌面布局通过；Android runner 新增失败 XML 摘要，后续失败会显示确切用例与断言。修正后的 Compose E2E 和 media ref JVM 测试仍等下一轮 CI；本机无 JDK。
+
+## 2026-12-08 · Android run #31 通过
+
+- 修正后的 Android [run #31](https://github.com/JasperSage/SagerNote/actions/runs/47863147359) 全绿：Kotlin/JVM 单测、Debug APK、Android 35 Compose E2E、自动预览 Release。自定义卡片列表按 schema 指定预览字段，详情显示声明字段和未知 key；media 值按原件卡 id/rev 显示标题，避免读取附件字节。
+- 已发布 [android-preview-v0.1.31.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.31.1)，包含 APK 与 SHA-256。Android 的自定义显示首片可以复验；此结果不覆盖附件导入/Saf 生命周期/播放、大文件侧车存储，也不代表 ANDROID-07 完成。
+- Windows run #11 全步骤通过；iOS/macOS run 在 `macos-15` 上多轮零步骤排队取消后，workflow 标签已改为 `macos-26` 并加同分支并发取消。新 Apple build 尚未取得执行证据。

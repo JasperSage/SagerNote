@@ -33,9 +33,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - name: Check out repository
@@ -137,7 +141,7 @@ jobs:
   publish-preview:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
