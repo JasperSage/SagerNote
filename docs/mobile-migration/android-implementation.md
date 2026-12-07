@@ -63,17 +63,19 @@ flowchart TD
 
 ### ANDROID-07 分阶段边界
 
-媒体导入首片通过系统文件选择器读取后立即复制到版本化资料库的 `assets[id].dataUrl`；图片预览、音频播放和视频预览使用临时私有缓存，不把 `content://` 地址、附件字节或 Key 放进 Agent 上下文。单附件上限是 8 MiB，超限要在建卡前拒绝。SagerNote 自有预览文件会在详情关闭时删除，进程重启后也会清理；JVM 边界测试已由 Android run #39 验证。新增 `.sager.bundle` 仅提供 8 MiB/附件、32 MiB/包的有界备份兼容，导入后重建 inline Base64 并进入原有确认/原子 JSON 保存流程。Android [run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 已通过 JVM、APK、Android 35 Compose E2E，但不改变此范围。它不构成持久侧车存储；大文件分块、私有 staging、流式导入/导出、附件删除回收仍未完成；Android 的 SAF 生命周期和大媒体验收保持 partial。
+媒体导入仍通过系统文件选择器读取后复制到 Canvas v2 `assets[id].dataUrl`；单附件上限 8 MiB。音视频预览用临时私有缓存；Agent 上下文不包含 URI、原件字节或 Key。Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 已验证应用私有持久侧车：写入时将 inline Base64 分块解码到 `library.sager.json.assets/staging`，计算 SHA-256、限制大小并同步临时文件，再按摘要原子放入私有附件目录；索引快照同步后原子替换。三个恢复快照继续保留，恢复时会验证侧车字节；旧 inline JSON 会自动迁移，失败时保留原快照并返回可见提醒。运行时仍一次性把侧车数据恢复成 `dataUrl`，bundle 的读入也仍有 32 MiB 内存上限，所以这一步减少磁盘索引/备份重复，不等于大附件流式处理或惰性加载。当前每附件 8 MiB、bundle 总量 32 MiB；0 字节旧附件因共享 sidecar schema 要求最小 1 字节，继续 inline 保存。
+
+run #47 的 JVM 测试、APK、Android 35 Compose E2E 与 main 预览发布全部成功，产物为 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1)。新增测试覆盖旧格式迁移与保留恢复副本、sidecar SHA/字节校验和重开、侧车损坏回退、暂存不可用不改索引、迁移失败提示和 0 字节兼容。ANDROID-07 仍保持 partial：真实 SAF provider/播放、低空间与进程强杀、sidecar GC/删除、bundle 流式导入导出、懒加载、自定义元素编辑和真机验收仍待完成。
 
 #### ANDROID-07 后续执行顺序
 
 媒体导入首片已通过 [run #34](progress.md#2026-12-08--android-07-saf-媒体首片通过-ci)，有界 `.sager.bundle` 由 [run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 验证 JVM、APK 和 Android 35 Compose E2E。继续按以下顺序实现，不能因此把 ANDROID-07 标成完成：
 
-1. 共享附件包格式已定义在 `packages/contracts/library-bundle.v1.schema.json`，样例见 `examples/sagernote.bundle`；Android `LibraryBundle` 首片已支持受限读写。接下来先审阅 symlink/加密 ZIP 等归档元数据检测策略，再实现真正私有 staging、校验和及旧 `dataUrl` 迁移，不要复用当前内存回填方式作为最终存储。
-2. 用应用私有目录存原件，元数据记录稳定 asset ID、MIME、字节数和内容摘要；写入走临时文件→校验→原子重命名，失败时保留原有库和恢复点。启动时清理未提交的临时文件，只有无引用且确认可回收的附件才删除。
-3. 保持列表和 Agent 上下文只读元数据；逐块读取/导出原件，不将大附件一次性加载进 Compose 列表或模型提示。导出归档要能在另一设备重建附件并校验摘要。
-4. 依次加 JVM 测试验证旧 inline 资产迁移、二进制摘要和失败回滚；存储测试覆盖关闭重开、损坏恢复、备份导入和文件缺失；Compose E2E 覆盖选取、取消、预览和删除；最后做低存储/进程回收及至少一台真机文件提供者验收。
-5. 每一步先跑对应定向测试，再跑 `testDebugUnitTest assembleDebug` 与 `connectedDebugAndroidTest`；把失败类型、runner 日志、SHA 和仍未覆盖的设备情形写入 `progress.md`。所有验证通过前，覆盖矩阵仍保持 `partial`。
+1. 已有 `.sager.bundle` 共享合同与有界 ZIP 桥接；在升级前继续审阅加密 ZIP、额外成员和中央目录元数据策略。导入仍在内存中读取 32 MiB 上限，完成文件式 staging 和回滚测试前不得说 bundle 流式完成。
+2. 已实现应用私有 content-addressed sidecar，JSON 元数据记录 `filename`、`mimeType`、`byteSize`、`sha256`，以摘要作安全文件名。每附件上限仍 8 MiB；写入临时文件、校验并同步后原子重命名，再同步并原子切换索引，三个恢复点会通过 SHA 校验。新增文件需保留失败 staging 的测试和旧 inline 迁移回滚。
+3. 下一步增加读取侧按需解码/加载和导出流，避免启动时全库 hydrate 为 Base64；实现只回收无主引用且不被恢复快照引用的附件，不能让备份轮转提前删除仍可恢复的文件。
+4. 测试覆盖已包括 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移警告和空文件兼容。接着覆盖 bundle 导入直写 staging/确认后原子切换、目录缺失、低存储、磁盘写入中断、附件删除/恢复点保留；Compose E2E 覆盖 SAF 选取/取消/预览/删除，再做真机 provider 和进程强杀验收。
+5. 每一步先跑 `JsonLibraryStoreTest`/对应 bundle JVM 测试，再跑 `testDebugUnitTest assembleDebug` 与 `connectedDebugAndroidTest`；跨端合同继续跑 Node 24 与 Python 校验。记录失败栈、runner URL、SHA 和真机缺口；矩阵在剩余项目验收前保持 `partial`。
 
 ### 逐项执行步骤
 
