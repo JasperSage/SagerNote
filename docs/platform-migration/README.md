@@ -4,15 +4,15 @@
 
 ## 当前状态
 
-覆盖矩阵以 e92c4c10136af1c39122cefcee0e5d717e5d463d（2026-12-07）为本轮变更前的核对基线；最新代码与验收进度见跨端进度。
+覆盖矩阵以 [`85b43b2`](https://github.com/JasperSage/SagerNote/commit/85b43b2a0b91a389cb9d63e0f8302c9ca22c2160)（2026-12-08）为核对基线；最新代码与验收进度见跨端进度。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归 | 持续作为行为基准；每项改动都要核对原生端差异 |
-| Android | Kotlin / Jetpack Compose | run #27 通过 JVM、Android 35 Compose E2E 与 APK 构建并发布预览版 | 媒体原件与播放、自定义元素、思维导图/PDF、更多无障碍与大屏验收 |
-| iOS | SwiftUI + XcodeGen (apps/ios) | run #3 attempt 1 被取消且无步骤日志；attempt 2 排队，尚无构建结论 | 模拟器验收、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
-| macOS | Tauri 2 (apps/macos) + 共享 host (apps/desktop) | app target、资源脚本与 app/dmg CI 已加入；run #1 attempt 1 被取消且无步骤日志，attempt 2 排队 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #8 通过安装包、Agent 读写、恢复和桌面布局，发布预览版 | 原生窗口多尺寸和系统 DPI 人工验收；持续同步共用 Web 能力 |
+| Android | Kotlin / Jetpack Compose | run #42 通过 JVM、APK 构建与 Android 35 Compose E2E；上传 Actions artifact，未发布 Release | 持久 sidecar、SAF 真机、低存储恢复、自定义元素、思维导图/PDF、无障碍和大屏 |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | run #6 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #11 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #18 完成构建与测试 | 原生窗口多尺寸和系统 DPI 人工验收；持续同步共用 Web 能力 |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
 

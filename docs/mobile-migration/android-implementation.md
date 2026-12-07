@@ -63,11 +63,11 @@ flowchart TD
 
 ### ANDROID-07 分阶段边界
 
-媒体导入首片通过系统文件选择器读取后立即复制到版本化资料库的 `assets[id].dataUrl`；图片预览、音频播放和视频预览使用临时私有缓存，不把 `content://` 地址、附件字节或 Key 放进 Agent 上下文。单附件上限是 8 MiB，超限要在建卡前拒绝。SagerNote 自有预览文件会在详情关闭时删除，进程重启后也会清理；JVM 边界测试已由 Android run #39 验证。新增 `.sager.bundle` 仅提供 8 MiB/附件、32 MiB/包的有界备份兼容，导入后重建 inline Base64 并进入原有确认/原子 JSON 保存流程。它不构成持久侧车存储；大文件分块、私有 staging、流式导入/导出、附件删除回收仍未完成；Android 的 SAF 生命周期和大媒体验收保持 partial。
+媒体导入首片通过系统文件选择器读取后立即复制到版本化资料库的 `assets[id].dataUrl`；图片预览、音频播放和视频预览使用临时私有缓存，不把 `content://` 地址、附件字节或 Key 放进 Agent 上下文。单附件上限是 8 MiB，超限要在建卡前拒绝。SagerNote 自有预览文件会在详情关闭时删除，进程重启后也会清理；JVM 边界测试已由 Android run #39 验证。新增 `.sager.bundle` 仅提供 8 MiB/附件、32 MiB/包的有界备份兼容，导入后重建 inline Base64 并进入原有确认/原子 JSON 保存流程。Android [run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 已通过 JVM、APK、Android 35 Compose E2E，但不改变此范围。它不构成持久侧车存储；大文件分块、私有 staging、流式导入/导出、附件删除回收仍未完成；Android 的 SAF 生命周期和大媒体验收保持 partial。
 
 #### ANDROID-07 后续执行顺序
 
-媒体导入首片已通过 [run #34](progress.md#2026-12-08--android-07-saf-媒体首片通过-ci) 的 JVM、APK 和 Android 35 Compose 检查。继续按以下顺序实现，不能因此把 ANDROID-07 标成完成：
+媒体导入首片已通过 [run #34](progress.md#2026-12-08--android-07-saf-媒体首片通过-ci)，有界 `.sager.bundle` 由 [run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 验证 JVM、APK 和 Android 35 Compose E2E。继续按以下顺序实现，不能因此把 ANDROID-07 标成完成：
 
 1. 共享附件包格式已定义在 `packages/contracts/library-bundle.v1.schema.json`，样例见 `examples/sagernote.bundle`；Android `LibraryBundle` 首片已支持受限读写。接下来先审阅 symlink/加密 ZIP 等归档元数据检测策略，再实现真正私有 staging、校验和及旧 `dataUrl` 迁移，不要复用当前内存回填方式作为最终存储。
 2. 用应用私有目录存原件，元数据记录稳定 asset ID、MIME、字节数和内容摘要；写入走临时文件→校验→原子重命名，失败时保留原有库和恢复点。启动时清理未提交的临时文件，只有无引用且确认可回收的附件才删除。

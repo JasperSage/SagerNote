@@ -310,11 +310,14 @@
       ],
       "verify": {
         "automatic": [
-          "apps/android/gradlew -p apps/android testDebugUnitTest",
+          "apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
           "python packages/contracts/verify.py"
         ],
-        "manual": []
+        "manual": [
+          "真实 Android 设备验证 SAF 文件提供者、撤销访问和文件缺失恢复",
+          "低存储与进程中断时旧资料库/附件仍可恢复"
+        ]
       },
       "acceptance": [
         "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"

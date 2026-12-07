@@ -8,7 +8,10 @@
 
 ## 最近主线和验收
 
-- 当前已验证的应用代码提交为 [`9598163`](https://github.com/JasperSage/SagerNote/commit/9598163e7d9e73d15b83af2422e07fd47df62048)；Android SAF 媒体实现位于 [`cd6b491`](https://github.com/JasperSage/SagerNote/commit/cd6b491e22af9f91cf1db09b26ab575e5d869bb5)，`8064e3d` 修复其 JVM 测试 accessor，`84ef541` 稳定 Compose E2E 并调整 workflow 路径过滤。覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- 当前已验证的 Android 应用代码提交为 [`85b43b2`](https://github.com/JasperSage/SagerNote/commit/85b43b2a0b91a389cb9d63e0f8302c9ca22c2160)；覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- Android [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47901768353) 中新增附件哈希测试错误假设 fixture 只有一个附件；按 payload SHA 精确选取的修复在 [`85b43b2`](https://github.com/JasperSage/SagerNote/commit/85b43b2a0b91a389cb9d63e0f8302c9ca22c2160) 合入后，[run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 的 JVM、Debug APK、Android 35 Compose E2E 全部成功。仅上传 Actions artifact，手动事件下 Release 步骤跳过。
+- Windows [run #18](https://github.com/JasperSage/SagerNote/actions/runs/47896614137) 全步骤通过。repository-quality [run #20](https://github.com/JasperSage/SagerNote/actions/runs/47901822673) 通过；本次交接修改的本地隐私扫描和共享契约校验也已通过，提交后继续运行 GitHub repo-quality 检查。
+- iOS [run #6](https://github.com/JasperSage/SagerNote/actions/runs/47896614163) 与 macOS [run #11](https://github.com/JasperSage/SagerNote/actions/runs/47896614164) 因 macOS runner 容量等待超时而未获得 runner、没有构建步骤；不得记为源码构建失败或通过，Apple 两端保持 partial。
 - Android [run #37](https://github.com/JasperSage/SagerNote/actions/runs/47883131476) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过，验证确认 Agent 写回后等待弹层关闭的时序修复；Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 全步骤通过，仓库隐私/契约 [run #14](https://github.com/JasperSage/SagerNote/actions/runs/47883131450) 通过。
 - iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 与 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 仍是 queued，job 没有 runner 或步骤，不作为构建结果。`.md` 负路径过滤已进入四个平台 workflow；纯文档提交是否只触发仓库检查仍待实际验证。
 - Android 预览缓存改动提交 [`23322ec`](https://github.com/JasperSage/SagerNote/commit/23322ecf9dc180a38b23e3e30272c968de321690) 的 [run #38](https://github.com/JasperSage/SagerNote/actions/runs/47888451986) 因 `MediaPreview.kt` 缺少图片解码所需的 `Base64` import 而编译失败；修复已加入下一次提交，需由新 run 验证。
@@ -81,8 +84,8 @@
 
 ## 下一步
 
-1. 先让 Android 改进后的 Compose E2E 通过 CI，再给附件 sidecar 与可移植 `.sager.json` 设计共享格式和迁移 fixture，随后实现原子写入、校验、恢复、删除回收与大文件流式处理；逐阶段做单测、E2E、恢复和真机文件提供者验收。
-2. 用下一次 docs-only 更新确认平台 workflow 被路径过滤、repository-quality 仍运行；观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
+1. Android `.sager.bundle` 有界兼容桥已由 run #42 验证。接下来实现应用私有 sidecar staging、旧 inline `dataUrl` 迁移、流式读写与原子清单切换，覆盖中断/低存储/恢复；完成前 Android 仍 partial。然后在 Web 复用同一 bundle 合同，并逐个迁移 iOS、macOS 和 Windows。
+2. docs-only 路径已由 run #16 验证只触发 repository-quality；本次交接提交需重跑该检查。下一次涉及平台代码的提交继续观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
 3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 

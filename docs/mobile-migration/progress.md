@@ -150,10 +150,11 @@
 - iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 的第二次 attempt 已重新排队，但仍没有 runner 步骤；两端继续标记 partial。
 
 
-## 2026-12-08 · Android `.sager.bundle` 导入导出（GitHub CI pending）
+## 2026-12-08 · Android `.sager.bundle` 导入导出（CI 通过，功能 partial）
 
 - Android 新增 `LibraryBundle`、SAF 导入/导出入口与 JVM 测试：输出共享 `sagernote.bundle@1`，输入校验归档成员、路径、board/asset 对应、元数据、字节数和 SHA-256；成功后先走现有恢复确认，确认后由 `JsonLibraryStore` 原子替换并轮转最多三份可解析恢复点。
 - 兼容边界：每附件 8 MiB、附件合计 32 MiB；导入最多在内存中暂存这些原始字节，随后还原为 inline Base64。旧 `.sager.json` 仍支持 inline；sidecar-only JSON 会明确拒绝。应用私有 content-addressed sidecar、流式大文件、SAF bundle Compose E2E、低存储/进程中断和真机文件提供者仍未完成，ANDROID-07 保持 partial。
-- 测试新增共享 ZIP fixture、sidecar/inline 往返、哈希篡改、路径/额外成员、缺失 descriptor、0 字节读取进度、单项/清单大小上限。当前主机无 JDK/Android SDK，本地不能编译 Android；以 GitHub Android 单测、APK 和 Compose E2E 为后续验收条件。
-- 跨平台矩阵仅把 Android `sidecar_bundle_import_export` 从 planned 调为 partial；Web、iOS、macOS、Windows 仍为 planned。Android 代码路径会触发 Android workflow，文档/矩阵会触发 repository-quality；当前路径过滤不会因此构建 Windows/iOS/macOS。下一步先取得 Android 与 repository-quality 结果，再实现真正私有附件侧车存储并逐端复用同一合同。
-- 本地已通过敏感数据扫描、9×5 覆盖矩阵、Web standalone 打包、Node 24 共享行为合同、Python Draft 2020-12/ZIP 归档校验、任务/矩阵 JSON 解析和 `git diff --check`。本地 Android JVM/Compose 构建未执行（无 JDK/SDK）；这不是平台通过证据。
+- 测试覆盖共享 ZIP fixture、sidecar/inline 往返、哈希篡改、路径/额外成员、缺失 descriptor、0 字节读取进度、单项/清单大小上限。Android [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47901768353) 发现篡改测试误把 fixture 当成单附件；[`85b43b2`](https://github.com/JasperSage/SagerNote/commit/85b43b2a0b91a389cb9d63e0f8302c9ca22c2160) 按新增 payload SHA 精确定位后，[run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 的 JVM 单测、Debug APK 和 Android 35 Compose E2E 全通过。
+- run #42 上传 `sagernote-android-42-1` Actions artifact，12.3 MB，SHA-256 `5e12017893f4127318a9f0942f4f156c5f57490cf10fdd7c12fefc25125fb537`。该 run 是 `workflow_dispatch`，预览 Release 步骤跳过；这不是稳定版/预览 Release。当前 host 无 JDK/Android SDK，Android 编译证据来自 CI。
+- 跨平台矩阵只把 Android `sidecar_bundle_import_export` 维持为 partial；Web、iOS、macOS、Windows 仍为 planned。边界仍包括 8/32 MiB 限制、内存缓冲和恢复到 inline Base64；私有 sidecar staging、流式附件、失败回滚、SAF bundle Compose E2E、低存储/进程中断与真机文件提供者都未验收。下一步实现真正私有侧车存储与原子切换，再按共享合同扩展其他端。
+- repository-quality [run #20](https://github.com/JasperSage/SagerNote/actions/runs/47901822673) 已通过前一提交；本次文档更新后，本地敏感数据扫描、9×5 覆盖矩阵、Web 独立打包、Node 24/ Python 共享合同及 JSON 检查均通过。提交后仍需让 GitHub repo-quality workflow 校验该交接提交；本地主机无 Android SDK，不能用本地环境代替 Android CI。
