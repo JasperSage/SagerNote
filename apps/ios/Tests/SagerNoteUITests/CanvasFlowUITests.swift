@@ -1,0 +1,47 @@
+import XCTest
+
+final class CanvasFlowUITests: XCTestCase {
+    func testCreateEditReadAndSelectCardForAgent() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let addBoard = app.buttons["新建画板"].firstMatch
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
+        addBoard.tap()
+        let name = app.textFields["name-prompt"]
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText("Research")
+        app.buttons["name-create"].tap()
+
+        let menu = app.buttons["新增或发给 AI"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        app.buttons["新增卡片"].tap()
+
+        let title = app.textFields["markdown-card-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+        title.tap()
+        title.typeText("Interview notes")
+        let editor = app.textViews["ios-markdown-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        editor.tap()
+        editor.typeText("## Finding\nA clear finding.")
+        app.buttons["预览"].tap()
+        XCTAssertTrue(app.staticTexts["Finding"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["A clear finding."].exists)
+        app.buttons["编辑"].tap()
+        app.buttons["markdown-card-save"].tap()
+
+        let savedCard = app.buttons.containing(.staticText, identifier: "Interview notes").firstMatch
+        XCTAssertTrue(savedCard.waitForExistence(timeout: 5))
+        savedCard.tap()
+        XCTAssertTrue(app.buttons["编辑"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["A clear finding."].exists)
+        app.buttons["关闭"].tap()
+
+        savedCard.press(forDuration: 0.45)
+        XCTAssertTrue(app.staticTexts["已选 1 张"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
+    }
+}

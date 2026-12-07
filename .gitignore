@@ -27,6 +27,8 @@
 **/build/
 **/target/
 **/DerivedData/
+apps/ios/SagerNote.xcodeproj/
+*.xcresult
 **/xcuserdata/
 **/*.xcuserstate
 .DS_Store

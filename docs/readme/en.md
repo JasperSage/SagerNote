@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml"><img alt="iOS CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml"><img alt="Windows desktop CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Android preview" src="https://img.shields.io/badge/Android-preview-2855A0"></a>
 </p>
@@ -22,7 +23,7 @@
   <img src="canvas-preview.png" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
 </p>
 
-<p align="center"><sub>Shown: the Web prototype. Android and Windows previews are available; native iOS and macOS apps are planned.</sub></p>
+<p align="center"><sub>Shown: the Web prototype. Android and Windows previews are available. The first SwiftUI iOS simulator project is awaiting CI validation; a macOS desktop target is still planned.</sub></p>
 
 ## Work with an agent
 
@@ -60,13 +61,13 @@ See the [Web prototype guide](../../prototype/iphone/README.md) and [Agent conne
 
 ### Windows desktop app
 
-Windows uses a native Tauri window and reuses the canvas, library, and local MCP bridge. The app and agent work on the same local SQLite library. The development build runs on Windows; installer packaging is being verified in CI. See the [Windows development and checks guide](../../apps/windows/README.md).
+Windows uses a native Tauri window and reuses the canvas, library, and local MCP bridge. The app and agent work on the same local SQLite library. Main-branch CI has built and checked the Windows installer; browse the [Windows preview releases](https://github.com/JasperSage/SagerNote/releases?q=windows-preview). See the [Windows development and checks guide](../../apps/windows/README.md).
 
 ### Android preview
 
 Android includes the local library, folders and canvases, flow cards, Markdown reading and editing, long-press selection, sharing context to agents, JSON edit preview and apply, and full-library backup and restore. Successful commits pushed to `main` publish a GitHub preview with an APK and SHA-256 checksum after CI passes: **[Browse Releases](https://github.com/JasperSage/SagerNote/releases)**.
 
-This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet. iOS and macOS do not have installable builds; see the [five-platform roadmap and coverage matrix](../platform-migration/README.md).
+This is a Debug-signed preview, not a Play Store release. Export a `.sager.json` backup before installing another preview. Platforms do not sync automatically yet. iOS is awaiting its first simulator CI validation and macOS has no build target; neither has an installable preview. See the [five-platform roadmap and coverage matrix](../platform-migration/README.md).
 
 ## Connect an agent
 
@@ -97,7 +98,7 @@ Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the
 | --- | --- |
 | `apps/windows` | Tauri desktop window and packaging configuration |
 | `apps/android` | Native Android app in Kotlin and Jetpack Compose |
-| `apps/ios`, `apps/macos` | Reserved entry points; buildable native apps are not available yet |
+| `apps/ios`, `apps/macos` | Initial SwiftUI iOS project with unit/UI tests; macOS Tauri host remains planned |
 | `apps/web`, `prototype/iphone` | Web source and directly runnable prototype |
 | `packages/contracts`, `packages/canvas` | Shared JSON schemas, data model, and rules |
 | `prototype/bridge`, `.agents/skills` | Local MCP bridge and agent guidance |

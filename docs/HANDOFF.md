@@ -14,7 +14,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 
 [功能审计](product/mobile-feature-audit.md)列出 Web 已验证的闭环和原生首发缺口。[Android 执行计划](mobile-migration/android-implementation.md)是当前原生唯一主线；[任务清单](mobile-migration/tasks.json)按 `BASE-01 → ANDROID-01…10 → iOS → macOS` 排列。新设备先读本文件、[迁移进度](mobile-migration/progress.md)和[工程说明](../apps/android/README.md)，再依任务记录接着做。失败时更新进度和[决策日志](product/android-decisions.md)。此前的草稿、跨资料引用和桌面并排阅读见[实现记录](product/review-implementation.md)。
 
-当前长期目标已扩展为 Web、Android、iOS、macOS、Windows 五端。先读[跨端路线与覆盖矩阵](platform-migration/README.md)和[跨端进度](platform-migration/progress.md)，再动对应平台代码。Web/Windows 共用一份 UI 与 MCP/SQLite，Android 为 Compose MVP；iOS/macOS 尚无可构建工程。当前 Android Markdown 编辑器与仓库隐私门禁切片等待该提交的 CI 验收。之后按 `ANDROID-07…10 → IOS-01…19 → MAC-01…08` 补齐；平台状态只在构建、测试证据产生后更新。
+当前长期目标已扩展为 Web、Android、iOS、macOS、Windows 五端。先读[跨端路线与覆盖矩阵](platform-migration/README.md)和[跨端进度](platform-migration/progress.md)，再动对应平台代码。Web/Windows 共用一份 UI 与 MCP/SQLite，Android 是 Compose MVP；iOS 已加入 SwiftUI/XcodeGen 初始工程、加密本地资料库、Markdown、画板交互和 HTTPS Agent，但本轮 iOS Actions 尚未执行，媒体、PDF/思维导图与真实 iPhone 验收仍未完成；macOS 尚无可构建 target。Android run #24、Windows run #5、仓库质量 run #1 已通过。接下来先推送 iOS 切片并修复 macOS runner CI，再按 `ANDROID-07…10 → IOS-01…19 → MAC-01…08` 补齐；平台状态只在构建、测试证据产生后更新。
 
 - 默认使用浅色「云白」，可在「设置 → 外观」切换「森绿」「深海」和原有「棱镜」。主题选择存于当前浏览器，字体使用平台系统字体。 [主题和截图](product/prism.md)
 - [独立 Web](../prototype/iphone/index.html) 可直接打开。源码在 [`apps/web`](../apps/web/README.md)，原生工程入口在 `apps/ios`、`apps/android`、`apps/macos`。主题和 Schema 供各端共用。 [目录与职责](architecture.md)

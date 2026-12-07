@@ -4,33 +4,35 @@
 
 ## 活动目标
 
-持续补齐 Web、Android、iOS、macOS 和 Windows，并维持共享 Schema、Agent 权限、安全本地存储、测试与预览发布的一致闭环。逐项状态见[覆盖矩阵](coverage.json)，任务入口见[统一路线](README.md)。
+持续补齐 Web、Android、iOS、macOS 和 Windows，保持共享数据契约、Agent 权限、安全本地存储、回归测试和自动构建一致。状态以[覆盖矩阵](coverage.json)为准，执行入口见[统一路线](README.md)。
 
-## 基线与当前切片
+## 最近主线和验收
 
-- 本轮开始基线：`d8b63ba3690d8579cd43280decb7d0ae67fc0de0`，Windows Tauri + Node MCP 与 Android Compose MVP 已在主线；`apps/ios` 和 `apps/macos` 还只有 README，没有可构建 App。
-- 本地代码切片：Android Compose Markdown 编辑器改为保留选区的格式工具和独立预览；补 heading/bold/italic/list/task/quote/link/code 操作、行内样式与代码块呈现，以及选区/预览单测和模拟器 E2E。
-- 工程切片：补五端覆盖矩阵验证、当前工作区敏感数据扫描、根级 `.gitignore` 和 `repo-quality.yml`；新增 macOS 共用 Tauri host 与 MCP/恢复逐步迁移计划。
-- 本切片在完成 Android GitHub CI 之前为「待验证」。当前 Windows 开发机没有 Java/Android SDK、Swift 或 Xcode；Android 编译和设备测试必须以对应 GitHub Actions run 结果为证据。此环境此前也无法运行实际 iOS/macOS 工程。
+- 当前基线为 `bd037dbd00767bddb6fe0dbd2c09b7e9de31ed30`。本轮 Android Markdown Composer、五端矩阵校验和隐私扫描已推送；工作树已与 `main` 对齐。
+- Android Actions [run #24](https://github.com/JasperSage/SagerNote/actions/runs/47814991836) 通过：JVM 单测、Debug APK 构建和 Android 35 Compose 模拟器 E2E。
+- Windows Actions [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47814991693) 通过：Web/MCP E2E、桌面布局、Tauri 检查、安装程序和本机存储恢复；主干预览版由既有 workflow 发布。
+- 仓库隐私与共享契约 Actions [run #1](https://github.com/JasperSage/SagerNote/actions/runs/47814991731) 通过；它扫描当前提交，不代表历史从未有过秘密。
+- 正在实现 iOS 原生切片：SwiftUI 资料库、纵向关系画板、卡片阅读与 Markdown 编辑、AES-GCM 本地快照和 Keychain 密钥、备份导入/导出，以及用户配置的 HTTPS Agent。iOS 工程、单测、UI 测试和 macOS runner workflow 准备后再推送；在 iOS Actions 实际通过前仍标为 `partial`。
+- macOS 仍没有应用工程；现有 Windows Tauri 构建通过不等于 macOS 构建或本机 MCP 已实现。
 
-## 已完成的本地检查
+## 本轮已完成的本地检查
 
 | 检查 | 结果 |
 | --- | --- |
-| `python apps/web/pack.py --check` | 通过；上一已提交 Web 构建产物与源码一致。 |
-| `node packages/contracts/verify.cjs` | 通过；共享卡片、选区、上下文、层级和迁移契约。 |
-| `python scripts/check_sensitive_data.py` | 通过；当前仓库工作区未发现扫描器支持的常见 Token/私钥格式，命中内容不会打印。 |
-| `python scripts/verify_platform_coverage.py` | 通过；8 项能力 × 5 个平台，每项都有状态与存在的证据路径。 |
-| Android Compose/JVM 测试 | 本机无法运行：没有 Java/Android SDK；等待 Android workflow 检查本次 Kotlin 变化。 |
+| `python apps/web/pack.py --check` | 通过，Web 打包产物和源码一致。 |
+| `node packages/contracts/verify.cjs` | 通过，共享 Canvas、选区、索引、迁移和层级契约。 |
+| `python scripts/check_sensitive_data.py` | 通过，当前工作区未发现扫描器支持的常见令牌/私钥格式。 |
+| `python scripts/verify_platform_coverage.py` | 通过，8 项能力 × 5 端均有状态和现存证据。 |
+| Android JVM + 模拟器测试 | GitHub run #24 通过；本机没有 Java/Android SDK。 |
+| Windows 桌面 | GitHub run #5 通过；本机之前也已完成隔离数据与 MCP 验收。 |
+| iOS/macOS 编译 | 尚未通过或未执行；本机没有 Xcode/Swift。这轮 iOS 代码须以新建的 iOS Actions 和人工 iPhone 验收为准。 |
 
-仓库级扫描只识别常见凭证格式，并检查当前检出文件；它不证明 Git 历史从未含有秘密。若发现已推送的凭证，必须先撤销/轮换，再按安全流程清理历史。测试与截图只使用仓库里的虚构样例，不加入用户个人资料、API Key、数据库或签名文件。
+## 接下来按这个顺序
 
-## 未完成顺序
+1. 推送 iOS SwiftUI 工程、macOS runner CI 与单测/UI 测试；修复 Actions 暴露的首个 Swift、XcodeGen 或模拟器问题，重复到 CI 全绿。
+2. iOS 补齐媒体导入/预览、自定义字段、目录索引、PDF/思维导图和 VoiceOver/动态字体；在真实 iPhone 核对导入、导出、密钥恢复及 Agent API 回写。
+3. 按 [Android 计划](../mobile-migration/android-implementation.md)完成 `ANDROID-07…ANDROID-10`：媒体与 SAF、自定义元素、关系投影/PDF、无障碍和发行安全。
+4. 按 [macOS 计划](macos-implementation.md)从已通过的 Windows Tauri host 提取共享层，添加 macOS App、系统菜单、打包 Node/MCP、恢复验证、`.app`/`.dmg` 和 GitHub Actions。
+5. 每次多端变更更新[覆盖矩阵](coverage.json)、相应平台任务、此进度和[接手摘要](../HANDOFF.md)。未构建、未测试或未人工验收的平台保留为 `partial`/`planned`。
 
-1. 推送 Android Markdown Composer 与仓库隐私 CI；读取失败 job 的首个错误，修复后重新跑 JVM/Compose/Web/契约检查。
-2. 按 Android 计划完成 `ANDROID-07…ANDROID-10`：媒体与 SAF、自定义元素、思维导图/PDF、系统手势/无障碍和发布安全。
-3. 建立 iOS SwiftUI target、Keychain、本机恢复、HTTPS Agent 与设备测试；按 `IOS-01…IOS-19` 记录每项证据。
-4. 依 [macOS 计划](macos-implementation.md)拆出共享桌面 host，补 macOS Node MCP、`.app`/`.dmg` 构建与系统交互。
-5. 每项功能完成后核对五端矩阵；能实现的平台同步，暂不可支持的能力要给替代交互并记录原因。
-
-不要把目前只有 README 的 iOS/macOS 标成已实现。安装包签名、实际 Apple 设备、无障碍和跨平台恢复均必须保留人工验收记录。
+所有分享的资料都使用 `examples/` 虚构内容。iOS 本地数据库、API Key、用户导出的 `.sager.json`、Android 签名材料、Apple 证书和本机路径不能提交。扫描器只报告路径和规则、不输出秘密；若已公开的凭证泄漏，先撤销再处理 Git 历史。

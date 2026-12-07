@@ -1,0 +1,58 @@
+name: SagerNote
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  bundleIdPrefix: app.sagernote
+targets:
+  SagerNote:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/SagerNote
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sagernote.ios
+        PRODUCT_NAME: SagerNote
+        SWIFT_VERSION: "5.9"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+  SagerNoteTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/SagerNoteTests
+    dependencies:
+      - target: SagerNote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sagernote.ios.tests
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+  SagerNoteUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests/SagerNoteUITests
+    dependencies:
+      - target: SagerNote
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sagernote.ios.uitests
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: SagerNote
+schemes:
+  SagerNote:
+    build:
+      targets:
+        SagerNote: all
+    test:
+      config: Debug
+      targets:
+        - SagerNoteTests
+        - SagerNoteUITests

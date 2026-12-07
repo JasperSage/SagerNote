@@ -1,73 +1,299 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "d8b63ba3690d8579cd43280decb7d0ae67fc0de0",
+  "last_audited_commit": "bd037dbd00767bddb6fe0dbd2c09b7e9de31ed30",
   "audit_date": "2026-12-07",
-  "platforms": ["web", "android", "ios", "macos", "windows"],
-  "statuses": ["verified", "partial", "planned", "platform_limited"],
+  "platforms": [
+    "web",
+    "android",
+    "ios",
+    "macos",
+    "windows"
+  ],
+  "statuses": [
+    "verified",
+    "partial",
+    "planned",
+    "platform_limited"
+  ],
   "features": [
     {
       "id": "library_and_backup",
-      "web": {"status": "verified", "evidence": ["apps/web/library.js", "apps/web/storage.js"]},
-      "android": {"status": "partial", "evidence": ["apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/scripts/verify-desktop-storage.mjs"]}
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/library.js",
+          "apps/web/storage.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/LibraryScreen.swift",
+          "apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-storage.mjs"
+        ]
+      }
     },
     {
       "id": "canvas_cards_and_gestures",
-      "web": {"status": "verified", "evidence": ["apps/web/gestures.js", "apps/web/prototype.js"]},
-      "android": {"status": "partial", "evidence": ["apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/scripts/verify-desktop-layout.mjs"]}
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/gestures.js",
+          "apps/web/prototype.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-layout.mjs"
+        ]
+      }
     },
     {
       "id": "markdown_reading_and_editing",
-      "web": {"status": "verified", "evidence": ["apps/web/writing.js", "docs/product/markdown-editor.md"]},
-      "android": {"status": "partial", "evidence": ["apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/scripts/verify-desktop-layout.mjs"]}
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/writing.js",
+          "docs/product/markdown-editor.md"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-layout.mjs"
+        ]
+      }
     },
     {
       "id": "agent_api_and_mcp",
-      "web": {"status": "partial", "evidence": ["prototype/bridge/README.md", "apps/web/agent-selection.js"]},
-      "android": {"status": "partial", "evidence": ["apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/scripts/verify-bundled-mcp.mjs"]}
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "prototype/bridge/README.md",
+          "apps/web/agent-selection.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/AgentClient.swift",
+          "apps/ios/Sources/SagerNote/AgentPanel.swift"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-bundled-mcp.mjs"
+        ]
+      }
     },
     {
       "id": "media_and_custom_elements",
-      "web": {"status": "verified", "evidence": ["apps/web/elements.js", "apps/web/smoke.cjs"]},
-      "android": {"status": "partial", "evidence": ["docs/mobile-migration/android-implementation.md"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/README.md"]}
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/elements.js",
+          "apps/web/smoke.cjs"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "docs/mobile-migration/android-implementation.md"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "apps/ios/README.md"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/README.md"
+        ]
+      }
     },
     {
       "id": "outline_mindmap_workflow_pdf",
-      "web": {"status": "verified", "evidence": ["apps/web/outline.js", "apps/web/export-pdf.js"]},
-      "android": {"status": "partial", "evidence": ["docs/mobile-migration/android-implementation.md"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/README.md"]}
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/outline.js",
+          "apps/web/export-pdf.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "docs/mobile-migration/android-implementation.md"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "apps/ios/README.md"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/README.md"
+        ]
+      }
     },
     {
       "id": "local_mcp_host",
-      "web": {"status": "partial", "evidence": ["prototype/bridge/README.md"]},
-      "android": {"status": "platform_limited", "reason": "Android app does not host desktop stdio MCP; use the in-app HTTPS model API or Android share workflow.", "evidence": ["apps/android/README.md"]},
-      "ios": {"status": "platform_limited", "reason": "iOS app will use HTTPS model calls and system sharing; desktop stdio MCP host stays on Mac/Windows.", "evidence": ["docs/platform-migration/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": ["apps/windows/scripts/verify-bundled-mcp.mjs"]}
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "prototype/bridge/README.md"
+        ]
+      },
+      "android": {
+        "status": "platform_limited",
+        "reason": "Android app does not host desktop stdio MCP; use the in-app HTTPS model API or Android share workflow.",
+        "evidence": [
+          "apps/android/README.md"
+        ]
+      },
+      "ios": {
+        "status": "platform_limited",
+        "reason": "iOS does not host the desktop stdio MCP server; on-device Agent calls use HTTPS and other Agents exchange structured backups through the system file/share flow.",
+        "evidence": [
+          "apps/ios/README.md",
+          "apps/ios/Sources/SagerNote/AgentClient.swift"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-bundled-mcp.mjs"
+        ]
+      }
     },
     {
       "id": "automated_build_and_release",
-      "web": {"status": "partial", "evidence": ["apps/web/README.md"]},
-      "android": {"status": "verified", "evidence": [".github/workflows/android.yml"]},
-      "ios": {"status": "planned", "evidence": ["apps/ios/README.md"]},
-      "macos": {"status": "planned", "evidence": ["apps/macos/README.md"]},
-      "windows": {"status": "verified", "evidence": [".github/workflows/windows.yml"]}
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/README.md"
+        ]
+      },
+      "android": {
+        "status": "verified",
+        "evidence": [
+          ".github/workflows/android.yml"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          ".github/workflows/ios.yml",
+          "apps/ios/project.yml"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "apps/macos/README.md"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          ".github/workflows/windows.yml"
+        ]
+      }
     }
   ]
 }

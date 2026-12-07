@@ -1,0 +1,60 @@
+name: iOS · Build and test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - "packages/contracts/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - "packages/contracts/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS simulator build and unit tests
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: apps/ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Build iOS simulator app
+        run: >-
+          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+
+      - name: Run iOS unit tests
+        env:
+          RESULT_BUNDLE: ${{ runner.temp }}/SagerNote-iOS.xcresult
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]{36})\).*/\1/p' | head -n 1)"
+          test -n "$DEVICE_ID"
+          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=NO test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-ios-test-results-${{ github.run_number }}
+          path: ${{ runner.temp }}/SagerNote-iOS.xcresult
+          if-no-files-found: warn
+          retention-days: 30

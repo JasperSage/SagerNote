@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml"><img alt="iOS CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml"><img alt="Windows 桌面 CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Android 预览版" src="https://img.shields.io/badge/Android-预览版-2855A0"></a>
 </p>
@@ -23,7 +24,7 @@
   <img src="docs/readme/canvas-preview.png" alt="SagerNote Web 原型：文字、录音、图片和链接组成的纵向画板，卡片之间有来源连线" width="410">
 </p>
 
-<p align="center"><sub>上图为 Web 原型实拍；Android 和 Windows 均提供预览版。iOS 与 macOS 原生工程正在规划中。</sub></p>
+<p align="center"><sub>上图为 Web 原型实拍；Android 和 Windows 均提供预览版。iOS 已建立 SwiftUI 模拟器工程并等待首次 CI 验收；macOS 桌面工程仍待实现。</sub></p>
 
 ## 交给 Agent 处理
 
@@ -61,13 +62,13 @@
 
 ### Windows 桌面版
 
-Windows 使用 Tauri 原生窗口，复用画板、资料库和本机 MCP；Agent 与应用直接读写同一份本地 SQLite 资料。开发版已能在 Windows 启动，安装包正在通过 CI 验证。查看 [Windows 开发与检查指南](apps/windows/README.md)。
+Windows 使用 Tauri 原生窗口，复用画板、资料库和本机 MCP；Agent 与应用直接读写同一份本地 SQLite 资料。主干 CI 已构建并检查 Windows 安装包，预览版见 [Releases](https://github.com/JasperSage/SagerNote/releases?q=windows-preview)。查看 [Windows 开发与检查指南](apps/windows/README.md)。
 
 ### Android 预览版
 
 Android 包含本地资料库、文件夹与画板、流程卡片、Markdown 阅读和编辑、长按选择、系统分享给 Agent、JSON 修改预览与应用、整库备份恢复。成功的 `main` 提交会在测试通过后发布带 APK 与 SHA-256 校验文件的 GitHub 预览版：**[查看 Releases](https://github.com/JasperSage/SagerNote/releases)**。
 
-这是 Debug 签名预览版，不是 Play 商店发行版。安装前请先导出 `.sager.json` 备份；平台间暂不自动同步。iOS 和 macOS 尚无可安装预览版，进度见[五端路线与覆盖矩阵](docs/platform-migration/README.md)。
+这是 Debug 签名预览版，不是 Play 商店发行版。安装前请先导出 `.sager.json` 备份；平台间暂不自动同步。iOS 当前只能等待模拟器 CI 验收，macOS 尚无构建目标，两端都还没有可安装预览版；进度见[五端路线与覆盖矩阵](docs/platform-migration/README.md)。
 
 ## 连接 Agent
 
@@ -98,7 +99,7 @@ cd SagerNote
 | --- | --- |
 | `apps/windows` | Tauri 桌面窗口与打包配置 |
 | `apps/android` | Kotlin + Jetpack Compose 原生 Android 应用 |
-| `apps/ios`、`apps/macos` | iOS 与 macOS 入口预留；目前无可构建工程，按跨端路线推进 |
+| `apps/ios`、`apps/macos` | iOS SwiftUI 初始工程与单测/UI 测试；macOS 仍按共用 Tauri host 计划实现 |
 | `apps/web`、`prototype/iphone` | Web 源码与可直接打开的原型 |
 | `packages/contracts`、`packages/canvas` | 跨平台 JSON Schema、数据模型与共享规则 |
 | `prototype/bridge`、`.agents/skills` | 本机 MCP 桥接服务与 Agent 使用指南 |

@@ -1,0 +1,504 @@
+import SwiftUI
+import UIKit
+
+struct CanvasScreen: View {
+    @EnvironmentObject private var store: LibraryStore
+    let boardID: String
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var query = ""
+    @State private var selectedIDs: Set<String> = []
+    @State private var longPressHandledID: String?
+    @State private var linkSourceID: String?
+    @State private var modal: CanvasModal?
+
+    private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
+    private var title: String { board["title"]?.string ?? "画板" }
+    private var cards: [CanvasCard] {
+        let values = store.document.cards(on: boardID)
+        guard !query.isEmpty else { return values }
+        return values.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.body.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let message = store.message {
+                HStack(spacing: 7) {
+                    Image(systemName: "lock.fill")
+                    Text(message).lineLimit(2)
+                    Spacer(minLength: 0)
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(uiColor: .secondarySystemGroupedBackground))
+            }
+
+            if cards.isEmpty {
+                ContentUnavailableView {
+                    Label(query.isEmpty ? "这张画板还是空的" : "没有找到相关卡片", systemImage: "point.3.connected.trianglepath.dotted")
+                } description: {
+                    Text(query.isEmpty ? "先放下一个想法，再用关联把线索串起来。" : "试试其他关键詞。")
+                } actions: {
+                    if query.isEmpty { Button("新增卡片") { modal = .editor(nil) }.buttonStyle(.borderedProminent) }
+                }
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
+                            let relationCount = relatedIDs(for: card.id).count
+                            VStack(spacing: 0) {
+                                HStack(alignment: .top, spacing: 13) {
+                                    VStack(spacing: 0) {
+                                        Text(String(format: "%02d", index + 1))
+                                            .font(.system(.caption2, design: .rounded, weight: .bold).monospacedDigit())
+                                            .foregroundStyle(.tertiary)
+                                            .frame(width: 27, height: 28)
+                                        RoundedRectangle(cornerRadius: 2)
+                                            .fill(index == cards.count - 1 ? Color.clear : Color.indigo.opacity(0.18))
+                                            .frame(width: 2, maxHeight: .infinity)
+                                    }
+                                    CardRow(card: card,
+                                            relationCount: relationCount,
+                                            selected: selectedIDs.contains(card.id),
+                                            open: { open(card) },
+                                            select: { markSelected(card.id) },
+                                            connect: { linkSourceID = card.id },
+                                            edit: { modal = .editor(card) },
+                                            moveUp: { move(card, by: -1) },
+                                            moveDown: { move(card, by: 1) })
+                                }
+                                .padding(.leading, 16).padding(.trailing, 14)
+                                .padding(.top, 11)
+                                .padding(.bottom, 7)
+                            }
+                        }
+                    }
+                    .padding(.top, 7)
+                    .padding(.bottom, 24)
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: "搜索卡片")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { dismiss() } label: { Image(systemName: "books.vertical") }
+                    .accessibilityLabel("返回资料庫")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button { modal = .editor(nil) } label: { Label("新增卡片", systemImage: "plus") }
+                    Button { modal = .agent(selectedIDs) } label: { Label("发给 AI", systemImage: "sparkles") }
+                        .disabled(selectedIDs.isEmpty)
+                } label: {
+                    Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
+                }
+                .accessibilityLabel("新增或发给 AI")
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { selectionBar }
+        .overlay {
+            if let modal {
+                GeometryReader { proxy in
+                    ZStack {
+                        Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
+                        modalContent(modal)
+                            .frame(maxWidth: 620, maxHeight: proxy.size.height * 0.86)
+                            .padding(.horizontal, 22)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
+                            .transition(.scale(scale: 0.97).combined(with: .opacity))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .zIndex(10)
+            }
+        }
+        .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
+        .onAppear { store.update { try $0.selectBoard(boardID) } }
+    }
+
+    @ViewBuilder
+    private func modalContent(_ modal: CanvasModal) -> some View {
+        switch modal {
+        case .reader(let card):
+            let currentCard = current(card)
+            CardReaderPanel(card: currentCard, relatedCards: relatedCards(for: card.id),
+                            edit: { self.modal = .editor(currentCard) },
+                            openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
+        case .editor(let card):
+            MarkdownCardEditor(card: card, onClose: { self.modal = nil }, onSave: { title, body, source in
+                store.update { document in
+                    if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
+                    else { _ = try document.addCard(title: title, body: body) }
+                }
+                if store.error == nil { self.modal = nil }
+            })
+        case .agent(let ids):
+            AgentPanel(boardID: boardID, selectedIDs: ids, cards: store.document.cards(on: boardID),
+                       close: { self.modal = nil }, applied: { self.modal = nil; selectedIDs.removeAll() })
+        }
+    }
+
+    private var selectionBar: some View {
+        HStack(spacing: 12) {
+            if let linkSourceID {
+                Label("选择要连接的卡片", systemImage: "arrow.triangle.branch")
+                    .font(.caption.weight(.medium)).foregroundStyle(.indigo)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("取消") { self.linkSourceID = nil }.font(.subheadline)
+            } else if selectedIDs.isEmpty {
+                Label("长按卡片，选中内容后发给 AI", systemImage: "hand.tap")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Button("取消选择") { withAnimation { selectedIDs.removeAll() } }
+                    .font(.subheadline)
+                Text("已选 \(selectedIDs.count) 张").font(.caption).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            if linkSourceID == nil {
+                Button { modal = .agent(selectedIDs) } label: {
+                    Label("发给 AI", systemImage: "sparkles")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 15).padding(.vertical, 10)
+                        .background(Color.indigo, in: Capsule())
+                        .foregroundStyle(.white)
+                }
+                .disabled(selectedIDs.isEmpty)
+                .opacity(selectedIDs.isEmpty ? 0.48 : 1)
+            }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 10)
+        .background(.regularMaterial)
+        .overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.07)).frame(height: 0.5) }
+    }
+
+    private func relatedIDs(for id: String) -> Set<String> {
+        Set((board["flow"]?["links"]?.array ?? []).compactMap { link -> String? in
+            guard let from = link["from"]?.string, let to = link["to"]?.string else { return nil }
+            if from == id { return to }
+            if to == id { return from }
+            return nil
+        })
+    }
+
+    private func relatedCards(for id: String) -> [CanvasCard] {
+        let ids = relatedIDs(for: id)
+        return store.document.cards(on: boardID).filter { ids.contains($0.id) }
+    }
+
+    private func toggleSelection(_ id: String) {
+        if selectedIDs.contains(id) { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
+    }
+
+    private func markSelected(_ id: String) {
+        longPressHandledID = id
+        UISelectionFeedbackGenerator().selectionChanged()
+        withAnimation(.snappy(duration: 0.2)) { toggleSelection(id) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            if longPressHandledID == id { longPressHandledID = nil }
+        }
+    }
+
+    private func open(_ card: CanvasCard) {
+        if longPressHandledID == card.id { longPressHandledID = nil; return }
+        if let linkSourceID {
+            store.update { try $0.linkCards(from: linkSourceID, to: card.id) }
+            if store.error == nil { self.linkSourceID = nil }
+            return
+        }
+        if selectedIDs.isEmpty { modal = .reader(card) }
+        else { toggleSelection(card.id) }
+    }
+
+    private func current(_ old: CanvasCard) -> CanvasCard {
+        store.document.cards(on: boardID).first(where: { $0.id == old.id }) ?? old
+    }
+
+    private func move(_ card: CanvasCard, by delta: Int) {
+        store.update { try $0.moveCard(card.id, delta: delta) }
+    }
+}
+
+private struct CardRow: View {
+    let card: CanvasCard
+    let relationCount: Int
+    let selected: Bool
+    let open: () -> Void
+    let select: () -> Void
+    let connect: () -> Void
+    let edit: () -> Void
+    let moveUp: () -> Void
+    let moveDown: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 8) {
+                        Image(systemName: icon).font(.caption.weight(.semibold)).foregroundStyle(color)
+                        Text(kindName).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                        if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(.indigo) }
+                    }
+                    Text(card.title)
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.primary).multilineTextAlignment(.leading)
+                        if !card.body.isEmpty {
+                            Text(card.body.replacingOccurrences(of: "\n", with: " "))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .lineLimit(3).multilineTextAlignment(.leading)
+                        }
+                        if relationCount > 0 {
+                            Label("与 \(relationCount) 张卡片相连", systemImage: "arrow.triangle.branch")
+                                .font(.caption2.weight(.medium)).foregroundStyle(.indigo.opacity(0.8))
+                                .padding(.top, 2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .padding(.vertical, 13).padding(.horizontal, 14)
+                .background(selected ? Color.indigo.opacity(0.09) : Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.indigo.opacity(0.45) : Color.primary.opacity(0.045), lineWidth: selected ? 1.5 : 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("canvas-card-\(card.id)")
+            .accessibilityHint("点按查看，长按选择给 AI 使用")
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
+
+            VStack(spacing: 5) {
+                Button(action: connect) {
+                    Image(systemName: relationCount > 0 ? "arrow.triangle.branch" : "point.topleft.down.to.point.bottomright.curvepath")
+                        .font(.caption.weight(.medium)).foregroundStyle(relationCount > 0 ? Color.indigo : Color.gray)
+                        .frame(width: 34, height: 32).contentShape(Rectangle())
+                }
+                .accessibilityLabel("连接卡片")
+                Menu {
+                    Button(action: edit) { Label("编辑卡片", systemImage: "pencil") }
+                    Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }
+                    Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.medium)).foregroundStyle(.secondary)
+                        .frame(width: 34, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("卡片操作")
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var icon: String {
+        switch card.kind {
+        case "audio": "waveform"
+        case "image": "photo"
+        case "video": "play.rectangle"
+        case "file": "doc"
+        case "link": "link"
+        case "custom": "square.grid.2x2"
+        case "result", "summary": "sparkles"
+        default: "text.alignleft"
+        }
+    }
+    private var color: Color { card.kind == "audio" ? .orange : card.kind == "image" ? .pink : .indigo }
+    private var kindName: String {
+        switch card.kind {
+        case "audio": "音频"
+        case "image": "圖片"
+        case "video": "影片"
+        case "file": "文件"
+        case "link": "链接"
+        case "custom": "自定义"
+        case "result": "结果"
+        case "summary": "摘要"
+        default: "卡片"
+        }
+    }
+}
+
+private enum CanvasModal: Identifiable {
+    case reader(CanvasCard)
+    case editor(CanvasCard?)
+    case agent(Set<String>)
+    var id: String {
+        switch self {
+        case .reader(let card): "reader-\(card.id)"
+        case .editor(let card): "editor-\(card?.id ?? "new")"
+        case .agent(let ids): "agent-\(ids.sorted().joined(separator: "-"))"
+        }
+    }
+}
+
+private struct CardReaderPanel: View {
+    let card: CanvasCard
+    let relatedCards: [CanvasCard]
+    let edit: () -> Void
+    let openRelated: (CanvasCard) -> Void
+    let close: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Label(kindName, systemImage: "point.3.connected.trianglepath.dotted")
+                    .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                Spacer()
+                Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary) }.accessibilityLabel("关闭")
+            }
+            .padding(.bottom, 15)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(card.title).font(.system(.title2, design: .rounded, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
+                    if card.body.isEmpty {
+                        Text("还没有正文。需要补充时可以直接编辑。")
+                            .font(.body).foregroundStyle(.secondary)
+                    } else {
+                        MarkdownPreview(text: card.body)
+                    }
+                    if !relatedCards.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("相关卡片").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            ForEach(relatedCards) { related in
+                                Button { openRelated(related) } label: {
+                                    Label(related.title, systemImage: "arrow.triangle.branch")
+                                        .font(.subheadline.weight(.medium))
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                .buttonStyle(.plain).foregroundStyle(.indigo)
+                            }
+                        }
+                        .padding(.top, 10)
+                    }
+                }
+                .padding(.bottom, 10)
+            }
+            Divider().padding(.vertical, 13)
+            HStack {
+                Text("第 \(card.rev) 版").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button(action: edit) { Label("编辑", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityIdentifier("canvas-card-reader")
+    }
+
+    private var kindName: String {
+        switch card.kind {
+        case "audio": "音频"
+        case "image": "图片"
+        case "video": "视频"
+        case "file": "文件"
+        case "link": "链接"
+        case "custom": "自定义"
+        case "result": "结果"
+        case "summary": "摘要"
+        default: "卡片"
+        }
+    }
+}
+
+private struct MarkdownCardEditor: View {
+    let card: CanvasCard?
+    let onClose: () -> Void
+    let onSave: (String, String, CanvasCard?) -> Void
+
+    @State private var title: String
+    @State private var bodyText: String
+    @State private var selection = NSRange(location: 0, length: 0)
+    @State private var showingPreview = false
+    @FocusState private var titleFocused: Bool
+
+    init(card: CanvasCard?, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
+        self.card = card
+        self.onClose = onClose
+        self.onSave = onSave
+        _title = State(initialValue: card?.title ?? "")
+        _bodyText = State(initialValue: card?.body ?? "")
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
+                Spacer()
+                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }.accessibilityLabel("关闭")
+            }
+            TextField("卡片标题", text: $title)
+                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .textFieldStyle(.plain).focused($titleFocused)
+                .padding(.vertical, 5)
+                .accessibilityIdentifier("markdown-card-title")
+            HStack(spacing: 9) {
+                Picker("正文模式", selection: $showingPreview) {
+                    Text("编辑").tag(false)
+                    Text("预览").tag(true)
+                }
+                .pickerStyle(.segmented).frame(maxWidth: 190)
+                .accessibilityIdentifier("markdown-mode-picker")
+                Spacer()
+                Text("\(bodyText.count) / 18,000").font(.caption2.monospacedDigit()).foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.gray)
+            }
+            if !showingPreview {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 6) {
+                        ForEach(MarkdownFormat.allCases) { format in
+                            Button { apply(format) } label: {
+                                Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 36, height: 34)
+                                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .accessibilityLabel(format.label)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .font(.caption)
+                .help("选中文本后套用格式")
+                MarkdownTextEditor(text: $bodyText, selection: $selection)
+                    .frame(minHeight: 180, maxHeight: .infinity)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
+                    .clipShape(RoundedRectangle(cornerRadius: 17))
+                    .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+                    .accessibilityIdentifier("ios-markdown-editor")
+            } else {
+                ScrollView {
+                    MarkdownPreview(text: bodyText).frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                }
+                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
+                .accessibilityIdentifier("ios-markdown-preview")
+            }
+            HStack {
+                Text("Markdown 原文与预览分开，保存时正文仍是可移植的 Markdown。")
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                Spacer(minLength: 8)
+                Button("保存", action: save).buttonStyle(.borderedProminent)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000)
+                    .accessibilityIdentifier("markdown-card-save")
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { if card == nil { titleFocused = true } }
+    }
+
+    private func apply(_ format: MarkdownFormat) {
+        let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: selection)
+        bodyText = formatted.text
+        selection = formatted.selection
+    }
+
+    private func save() {
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, bodyText.count <= 18_000 else { return }
+        onSave(clean, bodyText, card)
+    }
+}

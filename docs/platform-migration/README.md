@@ -4,14 +4,14 @@
 
 ## 当前状态
 
-覆盖矩阵以 `d8b63ba3690d8579cd43280decb7d0ae67fc0de0`（2026-12-07）为核对基线；最新代码与验收进度见[跨端进度](progress.md)。
+覆盖矩阵以 `bd037dbd00767bddb6fe0dbd2c09b7e9de31ed30`（2026-12-07）为核对基线；最新代码与验收进度见[跨端进度](progress.md)。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归 | 持续作为行为基准；每项改动都要核对原生端差异 |
 | Android | Kotlin / Jetpack Compose | 本地 Library/Canvas、备份恢复、卡片阅读编辑、模型 API 和选区写回；JVM 与模拟器 CI | 媒体原件与播放、自定义元素、思维导图/PDF、更多无障碍与大屏验收 |
-| iOS | 目前只有 `apps/ios/README.md` | 暂无可构建工程 | SwiftUI 工程、文件访问、Keychain、本地恢复、Agent API 和完整画板流程 |
-| macOS | 目前只有 `apps/macos/README.md` | 暂无可构建工程 | 桌面应用工程、窗口/键盘/拖放、同一份本地数据与 MCP、自动构建 |
+| iOS | SwiftUI + XcodeGen（`apps/ios`） | 本地资料库/加密恢复、关系画板、Markdown、HTTPS Agent；iOS CI 待首次运行 | 媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
+| macOS | 当前仅有 `apps/macos/README.md` 与 Tauri 共用 Host 计划 | 暂无 macOS target | 提取共享 Tauri host、窗口/键盘/拖放、打包 Node/MCP、本地数据恢复、`.app`/`.dmg` CI |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | 安装包、Agent 读写、恢复、桌面布局；CI 自动发布预览版 | 原生窗口多尺寸和系统 DPI 人工验收；持续同步共用 Web 能力 |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
@@ -49,7 +49,7 @@ flowchart LR
 
 ## 自动化与隐私
 
-`.github/workflows/repo-quality.yml` 扫描当前提交中的常见 API/访问令牌和私钥，并验证 Schema、独立 HTML 与平台矩阵。Android 和 Windows 保留各自的构建/端到端/预览发布流水线；Apple 工程加入后增加 macOS runner 的 iOS Simulator、macOS App、单元测试和不签名构建。
+`.github/workflows/repo-quality.yml` 扫描当前提交中的常见 API/访问令牌和私钥，并验证 Schema、独立 HTML 与平台矩阵。Android 和 Windows 保留各自的构建/端到端/预览发布流水线；[iOS workflow](../../.github/workflows/ios.yml) 已加入 macOS runner 构建和测试，macOS App 的共享 host、构建与发布仍待实现。
 
 公开产物只能使用 `examples/` 中的虚构资料。个人数据库、`.sager.json` 备份、`.env`、本机设置、Keystore、Apple Provisioning Profile 与私钥均由根 `.gitignore` 排除；扫描报告只打印路径与规则类型，不打印命中内容。对已经推送的秘密，不能只删当前文件，必须撤销凭证并按安全流程清理历史。
 
