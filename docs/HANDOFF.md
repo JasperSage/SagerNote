@@ -17,7 +17,7 @@
 - 版本化的 Canvas、Element、Insight 契约在 `packages/contracts`。类型版本、卡片内容版本和关系版本独立。自定义卡片与 AI 分析都支持导入、预览和采用。旧数据可继续读取。
 - [本机 MCP](../prototype/bridge/README.md) 可授权一份资料、一个文件夹或全库，提供跨资料查找、版本化上下文、原件分页与目录整理。 [Agent Skill](../.agents/skills/sagernote/SKILL.md)
 - Android 已加入 Gradle 9.6.0 Wrapper、Kotlin/Compose 工程、Library JSON 解析/迁移、未知字段保留、本机原子快照和三代恢复点。Compose 主路径包括文件夹/画板、流程卡片、单步阅读、Markdown 编辑/预览、长按选区、系统分享 Agent 上下文、修改 JSON 预览写回、全库备份恢复。Android 单测及 Compose 模拟器测试已写，需看 GitHub Actions 的真实构建结果后才能标通过。
-- Android 自动发布在 `.github/workflows/android.yml`：每次 `main` 推送经过 JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease。Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
+- Android 自动发布在 `.github/workflows/android.yml`：每次 `main` 推送经 Android 37.2 编译、JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease。当前 compile SDK 为 37.2、target SDK 为 36；Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
 - 当前执行环境没有 JDK、Gradle、Android SDK 或模拟器，不能声明本机编译、模拟器或真机已验收。使用 `apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug`、`connectedDebugAndroidTest` 和 `python packages/contracts/verify.py` 在合适环境验证。Windows 共享契约脚本要先把 Node 24 加入 PATH，避免系统 Node 缺少 Web Crypto。
 - 尚未接入原生 MCP server/API key；Agent 用系统分享进 Agent，用 selection-edit JSON 回传并由 rev 校验后写回。本轮只实现常见卡片和元数据展示，不等同完整媒体播放、自定义 Renderer、思维导图/PDF。真机权限、SAF 文件、TalkBack、大字和跨设备恢复待后续任务。
 - 原生顺序为 Android → iOS → macOS。托管 ChatGPT MCP、内置模型接入、媒体原件授权、思维导图/PDF 与跨端增量同步均按 Android 执行计划推进，不能在交接中误报已实现。

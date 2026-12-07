@@ -18,3 +18,9 @@
 - 本轮静态与共享检查结果：`python apps/web/pack.py --check` 通过；Node 24 下 `packages/contracts/verify.cjs` 与 `packages/contracts/verify.py` 通过；32 项任务依赖图和 YAML 解析通过；Gradle Wrapper JAR ZIP 完整性检查通过。
 - `node apps/web/review-smoke.cjs` 未能启动，因为本机 Playwright 的 Chromium headless shell 未安装；这不是测试通过，留给配置浏览器或 CI 的后续基线复验。
 - 下一步：提交并推送触发 Android CI。若 CI 失败，读取该提交的 job steps/logs，按构建、依赖或断言定位最小错误，修复后重跑失败项和完整单测/模拟器测试，记录最终 run URL。
+
+## 2026-12-07 · Android CI 第一轮反馈
+
+- GitHub Actions run `47749714366`（job `146399522943`）启动成功，但在 Android Gradle Plugin 的 `checkDebugAarMetadata` 失败；Compose BOM `2026.12.00` 依赖要求 API 37.1+，原工程仅以 API 36 编译。源码编译、JVM 测试、模拟器测试和 Release 都尚未运行，不能视为通过。
+- 修正为 compile SDK API 37.2、target SDK 继续为 36；CI 安装 `platforms;android-37.2` 与 Build Tools 37.0.0。原因和兼容策略记入 [Android 决策记录](../product/android-decisions.md)。
+- 下一步：推送修复提交，检查新的 Gradle 编译、JSON/存储单测、API 35 Compose E2E 和 main prerelease；只按成功的 job/Release 记录通过状态。

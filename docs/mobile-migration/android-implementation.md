@@ -107,4 +107,4 @@ python packages/contracts/verify.py
 
 ## 自动构建与发布
 
-`.github/workflows/android.yml` 对 `main` 推送和指向 `main` 的 PR 运行 JDK 17 + Gradle Wrapper + Android 36 构建、JVM 测试和 API 35 模拟器测试。只有 `main` 的推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。
+`.github/workflows/android.yml` 对 `main` 推送和指向 `main` 的 PR 运行 JDK 17 + Gradle Wrapper + Android 37.2 编译 SDK 构建、JVM 测试和 API 35 模拟器测试。`targetSdk` 仍为 36，避免未经专项验证就启用 Android 17 的新运行行为。只有 `main` 的推送通过后才创建 `android-preview-v...` prerelease。该 APK 使用临时 Debug 签名，能安装试用，不能升级覆盖所有旧预览，也不是 Play 商店发布。
