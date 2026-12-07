@@ -14,17 +14,19 @@ const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAQUlEQ
 const button = (p, label, root="body") => p.locator(root).getByRole("button", { name: label, exact: true });
 const bottom = (p,label) => button(p,label,"#bottom-nav").tap();
 async function boardMenu(p,label){
-  await button(p,"画板菜单").tap();
+  await button(p,"查看","#board-screen").tap();
   await button(p,label,"#sheet").tap();
 }
 async function nav(p,label){
   if(label==="列表"){
-    if(await p.locator("#notes-screen").isHidden())await boardMenu(p,"卡片列表");
+    if(await p.locator("#notes-screen").isHidden()){
+      if(await p.locator("#board-screen").isHidden())await bottom(p,"画板");
+      await boardMenu(p,"卡片列表");
+    }
   }else if(label==="设置"){
-    if(await p.locator("#library-screen").isVisible()){
-      await button(p,"资料库菜单","#library-screen").tap();
-      await button(p,"设置","#sheet").tap();
-    }else await boardMenu(p,"设置");
+    if(await p.locator("#library-screen").isHidden())await bottom(p,"资料库");
+    await button(p,"资料库菜单","#library-screen").tap();
+    await button(p,"设置","#sheet").tap();
   }else await bottom(p,label);
 }
 async function addCardMenu(p,label){
@@ -70,8 +72,7 @@ async function noteFlow(p,tag) {
   await p.locator("#search").fill("");
   await capture(p,tag+"-notes");
   await switchTo(p,"P");
-  await nav(p,"列表");
-  assert.equal(await list(p).locator(".list-item").count(),0);
+  assert.equal(await p.locator(".flow-card").count(),0);
   await addCardMenu(p,"写笔记");
   await p.getByLabel("标题",{exact:true}).fill("研发周记");
   await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。");
@@ -79,6 +80,7 @@ async function noteFlow(p,tag) {
   assert.equal(await p.locator("#sheet-title").innerText(),"更改尚未保存");
   await button(p,"继续编辑","#sheet").tap();
   await button(p,"保存","#editor-screen").tap();
+  await nav(p,"列表");
   await openNote(p,/研发周记/);
   await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
   await button(p,"保存","#editor-screen").tap();
@@ -100,6 +102,7 @@ async function noteFlow(p,tag) {
   await button(p,"操作记录","#sheet").tap();
   await button(p,"恢复","#sheet").tap();
   await close(p);
+  await nav(p,"列表");
   assert.equal(await list(p).locator(".list-item").count(),1);
   say("笔记：新建、修改、正文搜索、未保存保护、Markdown 导出、删除和恢复");
 }
@@ -280,14 +283,14 @@ async function boardFlow(p,context,engine,tag) {
     await nav(p,"画板");
     say("圈选与 Agent：只打包选中的两张卡片，拒绝越界改动，预览后更新原卡并保留可播放的来源");
 
-    await button(p,"大纲","#board-screen").tap();
-    await button(p,"目录","#sheet").tap();
-    await p.getByLabel("搜索大纲").fill("提纲");
+    await button(p,"概览","#board-screen").tap();
+    await button(p,"卡片","#sheet").tap();
+    await shown(p).getByLabel("搜索卡片").fill("提纲");
     assert.equal(await shown(p).locator(".outline-item").count(),1);
     await shown(p).getByRole("button",{name:/访谈提纲/}).tap();
     assert.equal(await tile("l_11").getAttribute("class"),"flow-card is-focused");
-    await button(p,"大纲","#board-screen").tap();
-    await button(p,"目录","#sheet").tap();
+    await button(p,"概览","#board-screen").tap();
+    await button(p,"卡片","#sheet").tap();
     await capture(p,tag+"-outline");
     await close(p);
 
@@ -418,6 +421,7 @@ async function agentFlow(p,tag) {
   await button(p,"断开连接","#sheet").tap();
   assert.equal(await p.locator("#agent-write").count(),0);
   await close(p);
+  await nav(p,"列表");
   await p.locator("#search").fill("访谈更新了反馈证据");
   assert.equal(await list(p).locator(".list-item").count(),1);
   await p.locator("#search").fill("");
@@ -487,7 +491,10 @@ async function canvasFlow(p,engine,tag) {
   await shown(p).locator("img").evaluate(img=>img.decode());
   await close(p);
   const download=p.waitForEvent("download");
-  await boardMenu(p,"导出画板");
+  await button(p,"文件菜单","#board-screen").tap();
+  await button(p,"导出…","#sheet").tap();
+  await button(p,"画板包（JSON）","#sheet").tap();
+  await close(p);
   const bundle=JSON.parse(await fs.readFile(await (await download).path(),"utf8"));
   assert.equal(bundle.version,2);
   const item=bundle.board.cards.find(item=>item.title==="车站现场记录");
@@ -512,31 +519,56 @@ async function analysisFlow(p,tag) {
   await nav(p,"画板");
   const root=shown(p), boardButton=(label)=>button(p,label,"#board-screen");
   const sheetButton=(label)=>button(p,label,"#sheet");
-  const open=()=>boardButton("大纲").tap();
+  const open=()=>boardButton("概览").tap();
   await open();
   assert.equal(await root.locator(".takeaways li").count(),3);
+  const tabs=root.locator(".insight-views");
+  await root.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+  const tabsY=(await tabs.boundingBox()).y;
   await capture(p,tag+"-keypoints");
-  await sheetButton("思维导图").tap();
+  const disclosure=root.locator(".takeaways details").first();
+  await disclosure.locator("summary").tap();
+  const firstSource=disclosure.getByRole("button").first();
+  const sourceName=await firstSource.innerText();
+  await firstSource.tap();
+  await root.getByRole("button",{name:"返回上一级"}).tap();
+  assert.ok(await disclosure.evaluate(el=>el.open));
+  assert.equal(await p.locator(":focus").innerText(),sourceName);
+  await sheetButton("主题").tap();
+  assert.ok(Math.abs((await tabs.boundingBox()).y-tabsY)<1);
   assert.ok((await root.locator(".mind-branch").count())>=2);
   await capture(p,tag+"-mindmap");
   await root.locator(".mind-map [data-act=outline-preview]").first().tap();
   assert.ok(await root.isVisible());
   await root.getByRole("button",{name:"返回上一级"}).tap();
   assert.equal(await root.locator('[data-view="map"]').getAttribute("aria-pressed"),"true");
-  await sheetButton("流程图").tap();
+  await sheetButton("流程").tap();
   await root.locator("#workflow-focus").selectOption("n_10");
   assert.ok(await root.locator(".workflow-focus [data-id=e_12]").count()>0);
+  assert.ok(Math.abs((await tabs.boundingBox()).y-tabsY)<1);
+  assert.equal(await root.locator('[data-act="preview-source"][data-id="e_12"]').count(),1);
+  assert.equal(await root.locator('[data-act="preview-source"][data-id="e_13"]').count(),1);
   await capture(p,tag+"-workflow");
+  await root.locator('[data-act="preview-source"][data-id="e_12"]').tap();
+  await root.locator("audio.audio-view").waitFor();
+  await root.getByRole("button",{name:"返回上一级"}).tap();
+  assert.equal(await root.locator("#workflow-focus").inputValue(),"n_10");
 
+  await close(p);
+  await boardButton("文件菜单").tap();
+  assert.deepEqual(await root.locator(".menu-item").allTextContents(),["重命名","移动到…","导出…","移到回收站"]);
+  await capture(p,tag+"-file-menu");
+  await sheetButton("导出…").tap();
   const pdfDownload=p.waitForEvent("download");
-  await sheetButton("导出画板速览").tap();
+  await sheetButton("画板速览（PDF）").tap();
   const pdf=await fs.readFile(await (await pdfDownload).path());
   assert.match(pdf.toString("latin1",0,1024),/^%PDF-1\.4\n[\s\S]*\/Type \/Pages \/Count [1-9]/);
   assert.ok(pdf.includes(Buffer.from("/ActualText <FEFF")),"the PDF must include its Unicode text layer");
   assert.ok(pdf.length>15000);
   if(process.env.SAGER_SHOTS)await fs.writeFile(path.join(process.env.SAGER_SHOTS,tag+"-report.pdf"),pdf);
 
-  await sheetButton("要点").tap();
+  await close(p);
+  await open();
   await sheetButton("用 AI 分析").tap();
   const packetDownload=p.waitForEvent("download");
   await sheetButton("导出给 AI").tap();
@@ -547,7 +579,7 @@ async function analysisFlow(p,tag) {
   const ref=packet.cards[0].ref;
   const result={format:"sagernote.insight",version:1,basis:packet.basis,
     takeaways:[{title:"先解决确认成本",text:"让用户完成提交后能直接看到可信的状态。",sources:[ref]}],
-    branches:[{title:"状态反馈",sources:[ref]}]};
+    branches:[{title:"状态反馈",sources:[ref]}],presentation:{view:"map",reason:"需要比较不同主题的来源。"}};
   const input=root.getByLabel("或粘贴 JSON");
   await input.fill(JSON.stringify({...result,branches:[{title:"虚构",sources:["missing@1"]}]}));
   await sheetButton("预览分析").tap();
@@ -562,7 +594,7 @@ async function analysisFlow(p,tag) {
   await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
   await p.reload();await ready(p);await open();
   assert.match(await root.innerText(),/先解决确认成本/);
-  await sheetButton("思维导图").tap();
+  await sheetButton("看主题").tap();
   assert.match(await root.locator(".mind-branch").innerText(),/状态反馈/);
   await close(p);
 
@@ -571,6 +603,7 @@ async function analysisFlow(p,tag) {
   await button(p,"添加","#quick-text").tap();
   await open();
   assert.match(await root.innerText(),/画板已更新，以下分析基于旧版本/);
+  assert.equal(await sheetButton("看主题").count(),0);
   await close(p);
   say("多视图大纲：要点回查、思维导图、真实依赖流程、PDF 文件、AI JSON 预览采用、刷新和过期回退");
 }

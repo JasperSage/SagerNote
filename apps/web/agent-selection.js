@@ -21,6 +21,7 @@ async function restoreAgentRequests(){
 
 function rememberAgentRequest(item){
   agentRequests[item.id]=item;
+  syncBoardTools();
   return uiStorage.writeUI("agent:"+item.id,item);
 }
 

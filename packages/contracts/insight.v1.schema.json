@@ -6,9 +6,16 @@
   "properties": {
     "format": {"const": "sagernote.insight"},
     "version": {"const": 1},
-    "basis": {"type": "string", "pattern": "^[A-Za-z0-9._-]+:[1-9][0-9]*:[a-f0-9]{8}$", "maxLength": 96},
+    "basis": {"type": "string", "pattern": "^[A-Za-z0-9._-]+:[1-9][0-9]*:[a-f0-9]{8}(~([1-9][0-9]*|all))?$", "maxLength": 106},
     "takeaways": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/takeaway"}},
-    "branches": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/branch"}}
+    "branches": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/branch"}},
+    "presentation": {
+      "type": "object", "additionalProperties": false, "required": ["view", "reason"],
+      "properties": {
+        "view": {"enum": ["key", "list", "map", "flow"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 80}
+      }
+    }
   },
   "$defs": {
     "sources": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,

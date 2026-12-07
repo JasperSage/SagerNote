@@ -48,7 +48,10 @@
       <section class="notes page" id="notes-screen" hidden aria-labelledby="notes-title">
         <div class="page-heading">
           <div><h1 id="notes-title">卡片列表</h1><p id="note-count"></p></div>
-          <button class="icon-button" data-act="board-menu" aria-label="画板菜单"><span data-icon="more"></span></button>
+          <div class="board-heading-actions">
+            <button type="button" class="plain" data-act="board"><span data-icon="back"></span>返回画板</button>
+            <button type="button" class="icon-button" data-act="board-menu" aria-label="文件菜单" aria-haspopup="dialog"><span data-icon="more"></span></button>
+          </div>
         </div>
         <label class="search"><span data-icon="search"></span><span class="sr-only">搜索卡片</span><input id="search" type="search" placeholder="搜索卡片" maxlength="120"></label>
         <div class="list-header">
@@ -65,9 +68,14 @@
         <div class="board-heading">
           <div class="board-heading-copy"><h1 id="board-title">画板</h1><p id="board-description"></p></div>
           <div class="board-heading-actions">
-            <button class="plain outline-trigger" data-act="outline">大纲</button>
-            <button class="icon-button" data-act="board-menu" aria-label="画板菜单"><span data-icon="more"></span></button>
+            <button type="button" class="plain outline-trigger" data-act="outline" aria-haspopup="dialog">概览</button>
+            <button type="button" class="icon-button" data-act="board-menu" aria-label="文件菜单" aria-haspopup="dialog"><span data-icon="more"></span></button>
           </div>
+        </div>
+        <div id="board-tools" class="board-tools" role="group" aria-label="画板操作" hidden>
+          <button type="button" id="board-view-options" class="plain board-tool" data-act="board-view" aria-haspopup="dialog" hidden><span data-icon="view"></span>查看</button>
+          <button type="button" id="board-select" class="plain board-tool" data-act="multi" aria-label="选择卡片" aria-pressed="false" aria-controls="flow-cards selection-bar" hidden><span data-icon="selection"></span>选择</button>
+          <button type="button" id="board-agent-requests" class="plain board-tool" data-act="selection-list" aria-haspopup="dialog" hidden><span data-icon="clock"></span>Agent 请求</button>
         </div>
         <button id="recent-agent" class="plain agent-arrival" data-act="agent-arrival" hidden>查看更新<span data-icon="right"></span></button>
         <section class="board" id="board" tabindex="0" aria-label="画板">

@@ -30,7 +30,9 @@ sort @2
 
 提交时同时核对资料权限、原选区和版本，冲突时整批回退。请求可取消，24 小时后过期。同一连接以相同请求和修改重试，会得到原结果。直接打开单文件时，用户可把复制的 Prompt 交给任何 Agent，再粘贴同样格式的修改 JSON，预览后应用。
 
-外部 Agent 也可通过文件交换。大纲的「用 AI 分析 → 导出给 AI」每批提供最多 28 张卡片的短摘录、`basis` 和返回 Schema。多批汇总使用共同的 `aggregate_basis`，导回后核对来源再采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
+外部 Agent 也可通过文件交换。概览的「用 AI 分析 → 导出给 AI」每批提供最多 28 张卡片的短摘录、`basis` 和返回 Schema。多批汇总使用共同的 `aggregate_basis`，导回后核对来源再采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
+
+分析可以附带 `presentation`，其中 `view` 为 `key`（顺读结论）、`list`（定位原卡）、`map`（按主题对照）或 `flow`（画板已有依赖时查先后），`reason` 是最多 80 字的纯文本。建议随分析一起预览和采用，打开建议视图由用户决定。版本过期后隐藏建议。布局由客户端渲染，分析写回只影响概览。 [功能闭环审计](mobile-feature-audit.md)
 
 读取结果中的 `external_refs` 为获准访问的跨资料引用提供目标资料 ID 和版本。超出授权范围的引用显示为不可用。`sager_write` 的 `refs` 可混合同资料内的 `"n_001@1"` 和跨资料的 `{"board_id":"资料ID","id":"卡片ID","rev":1}`。跨资料来源必须在连接授权范围内，且版本有效。
 

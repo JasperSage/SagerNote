@@ -37,6 +37,14 @@ const insight={format:"sagernote.insight",version:1,basis:packet.basis,takeaways
   branches:[{title:"线索",sources:[packet.cards[1].ref]}]};
 assert.throws(()=>I.validate(board,"P",insight),/画板内容或顺序/);
 assert.throws(()=>I.validate(board,"A",{...insight,branches:[{title:"线索",sources:["unknown@1"]}]}),/未导出的来源/);
+const presentation={view:"flow",reason:"需要核对提交前的依赖。"};
+assert.deepEqual(I.validate(board,"A",{...insight,presentation}).presentation,presentation);
+assert.throws(()=>I.validate(board,"A",{...insight,presentation:{view:"grid",reason:"视图"}}),/阅读建议/);
+assert.throws(()=>I.validate(board,"A",{...insight,presentation:{...presentation,reason:"字".repeat(81)}}),/阅读建议的理由/);
+const noLinks=M.fresh().boards.A;
+noLinks.flow.links=[];
+const noLinksPacket=I.exportContext(noLinks,"A");
+assert.throws(()=>I.validate(noLinks,"A",{...insight,basis:noLinksPacket.basis,presentation}),/已有依赖连线/);
 board.insight=I.validate(board,"A",insight);
 assert.equal(I.project(board,"A").mode,"ai");
 assert.ok(I.project(board,"A").flow.some(row=>row.to.id==="n_10"&&row.from.length===2));
@@ -48,12 +56,14 @@ assert.equal(I.exportContext(board,"A").cards.length,28);
 assert.ok(I.exportContext(board,"A").total>60);
 const page=I.exportContext(board,"A",{offset:28});
 assert.equal(page.cards[0].ref,board.flow.order[28]+"@"+M.getCard(board,board.flow.order[28]).rev);
-assert.equal(I.validate(board,"A",{...insight,basis:page.basis,
+const paginatedInsight=I.validate(board,"A",{...insight,basis:page.basis,
   takeaways:[{title:"后段",text:"后续内容",sources:[page.cards[0].ref]}],
-  branches:[{title:"主题",sources:[page.cards[0].ref]}]}).basis,page.basis);
-assert.equal(I.validate(board,"A",{...insight,basis:page.aggregate_basis,
+  branches:[{title:"主题",sources:[page.cards[0].ref]}]});
+const aggregateInsight=I.validate(board,"A",{...insight,basis:page.aggregate_basis,presentation,
   takeaways:[{title:"汇总",text:"跨批次",sources:[packet.cards[0].ref,page.cards[0].ref]}],
-  branches:[{title:"主题",sources:[page.cards[0].ref]}]}).basis,page.aggregate_basis);
+  branches:[{title:"主题",sources:[page.cards[0].ref]}]});
+assert.equal(paginatedInsight.basis,page.basis);
+assert.equal(aggregateInsight.basis,page.aggregate_basis);
 F.validate(board);
 
 const library=M.fresh();
@@ -147,5 +157,5 @@ for(const theme of palettes){
   }
 }
 
-if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,libraryBackup,selectionEdit}));
+if(process.argv.includes("--fixtures"))process.stdout.write(JSON.stringify({portable,insight,paginatedInsight,aggregateInsight,libraryBackup,selectionEdit}));
 else console.log("PASS cards, selection patches, compact context, contrast, library hierarchy and migration");

@@ -206,8 +206,8 @@ async function desktopInspector(browser){
     await page.goto(url);await page.locator("#app").waitFor({state:"visible"});
     await page.locator(".sidebar").getByRole("button",{name:"资料库",exact:true}).click();
     await page.locator('[data-act="library-open"][data-id="A"]').click();
-    await page.locator("#board-screen").getByRole("button",{name:"大纲",exact:true}).click();
-    await sheet(page).getByRole("button",{name:"流程图",exact:true}).click();
+    await page.locator("#board-screen").getByRole("button",{name:"概览",exact:true}).click();
+    await sheet(page).getByRole("button",{name:"流程",exact:true}).click();
     assert.equal(await sheet(page).evaluate(el=>el.classList.contains("side-inspector")),true);
     const board=await page.locator("#board").boundingBox(), panel=await sheet(page).boundingBox();
     assert.ok(board.x+board.width<=panel.x);
@@ -223,7 +223,8 @@ async function appearance(browser){
   const {page,context}=await openPage(browser);
   try{
     assert.equal(await page.locator("html").getAttribute("data-theme"),"cloud");
-    await tap(page,"画板菜单","#board-screen");
+    await tap(page,"资料库","#bottom-nav");
+    await tap(page,"资料库菜单","#library-screen");
     await tap(page,"设置","#sheet");
     await tap(page,"外观","#sheet");
     const choices=[["cloud","light"],["sage","light"],["prism-dark","dark"],["night","dark"]];
@@ -262,7 +263,7 @@ async function agentRequests(browser){
   const {page,context}=await openPage(browser);
   try{
     await openBoard(page,"A");
-    await tap(page,"画板菜单","#board-screen");await tap(page,"选择卡片","#sheet");
+    await tap(page,"选择卡片","#board-screen");
     await page.locator('.card[data-id="e_12"]').tap();
     await page.locator('.card[data-id="e_13"]').tap();
     await tap(page,"交给 Agent","#board-screen");
@@ -281,7 +282,7 @@ async function agentRequests(browser){
     await sheet(page).getByLabel("想改什么？").fill("第二项修改");
     await tap(page,"复制指令","#sheet");await close(page);
     await page.reload();await page.locator("#app").waitFor({state:"visible"});
-    await tap(page,"画板菜单","#board-screen");await tap(page,"Agent 请求","#sheet");
+    await tap(page,"Agent 请求","#board-screen");
     await page.waitForFunction(()=>document.querySelector("#sheet-title").textContent==="Agent 请求");
     assert.match(await sheet(page).innerText(),/修改录音标题/);
     assert.match(await sheet(page).innerText(),/第二项修改/);

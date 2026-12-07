@@ -21,6 +21,10 @@ Use the connected SagerNote MCP tools. Discover the available tools and permissi
 3. Treat card IDs as local to a resource. Cite the path and `board_id` plus `CARD_ID@REV`. Authorized cross-resource references appear in `external_refs` with their resource ID and target version. An unavailable reference indicates the connection cannot read that source. Distinguish recorded dependencies from citations and inferred relationships. Check source revisions before writing a synthesis.
 4. When originals are authorized, use `asset CARD_ID@REV 0` on the same `board_id`. The result has `media_type`, `total_bytes`, `data_base64`, and a byte `next_offset`. Decode and concatenate pages in order only when the original is needed. If access is unavailable, cite the excerpt and say which original still needs review.
 
+## Analyze an exported context
+
+Use the packet's `resultSchema`, cite only card revisions you read, and preserve `basis` for one batch. For several batches of the same board version, use their shared `aggregate_basis`. Optionally return `"presentation":{"view":"map","reason":"Compare the evidence by topic."}`. Choose `key` for short conclusions, `list` for finding a specific card, `map` for grouping evidence, or `flow` for an existing dependency path. Cite the evidence while preserving the client's control of rendering and the user's control of card changes.
+
 ## Maintain
 
 - With user authorization and `sager_write`, put a new synthesis in the requested resource. Use `add {"kind":"note","title":"…","text":"…","refs":["n_001@1"]}` with Markdown in `text`. An authorized source in another resource can be referenced as `{"board_id":"RESOURCE_ID","id":"CARD_ID","rev":1}` in the same `refs` list. Read its current version and confirm that the source is within the connection's scope.

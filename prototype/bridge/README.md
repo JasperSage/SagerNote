@@ -1,6 +1,6 @@
 # SagerNote 本机 MCP
 
-在仓库根目录运行下面的命令（Node.js 24 或更新版本）。打开输出的回环地址，从「画板菜单 → 设置 → 连接 Agent」选择访问范围和权限，再复制配置。网页和客户端共用同一个 SQLite 库。 [Canvas DSL](../../docs/product/agent-protocol.md) · [SagerNote Skill](../../.agents/skills/sagernote/SKILL.md)
+在仓库根目录运行下面的命令（Node.js 24 或更新版本）。打开输出的回环地址，从「资料库菜单 → 设置 → 连接 Agent」选择访问范围和权限，再复制配置。网页和客户端共用同一个 SQLite 库。 [Canvas DSL](../../docs/product/agent-protocol.md) · [SagerNote Skill](../../.agents/skills/sagernote/SKILL.md)
 
 ```sh
 node prototype/bridge/bridge.cjs serve

@@ -1,19 +1,19 @@
 # SagerNote 纵向画板设计
 
-打开画板就能从上往下看卡片。左侧连线表示哪张卡在前、哪张在后。手机屏幕保留标题、类型和一行预览。大纲默认展示带来源的要点，切到目录可搜索并定位。 [主题与阅读设计](prism.md) · [Apple 滚动视图指南](https://developer.apple.com/design/human-interface-guidelines/scroll-views)
+打开画板就能从上往下看卡片。左侧连线表示哪张卡在前、哪张在后。手机屏幕保留标题、类型和一行预览。「概览」默认展示带来源的要点，切到「卡片」可搜索并定位。 [主题与阅读设计](prism.md) · [Apple 滚动视图指南](https://developer.apple.com/design/human-interface-guidelines/scroll-views)
 
-手机底部固定「画板」「资料库」两个去处，右侧在画板显示「添加」，在资料库显示「新建」。资料库是独立页面，新资料保存在当前文件夹。画板菜单放卡片列表、展开文字、Agent 请求和排序。 [Apple Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) · [Apple Menus](https://developer.apple.com/design/human-interface-guidelines/menus)
+手机底部固定「画板」「资料库」两个去处，右侧在画板显示「添加」，在资料库显示「新建」。资料库是独立页面，新资料保存在当前文件夹。文件菜单只管重命名、移动、导出和回收。卡片列表、展开文字与排序归入画板的「查看」，在资料库菜单中进入设置。 [Apple Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) · [Apple Menus](https://developer.apple.com/design/human-interface-guidelines/menus)
 
 | 操作 | 交互 |
 | --- | --- |
-| 浏览 | 上下滑动。要点、目录、思维导图和流程图都能回到对应卡片。目录可搜索，也可只看关联卡片。 |
-| 阅读正文 | 点文字卡片看完整正文。画板菜单的「展开文字」显示所有文字卡片的正文，收起尽量留在原位。 |
+| 浏览 | 上下滑动。要点是带来源的正文，卡片是可搜索的顺序列表，主题按组显示，流程围绕当前卡片展示前置和后续。打开来源后返回原视图。 |
+| 阅读正文 | 点文字卡片看完整正文。「查看 → 展开文字」显示所有文字卡片的正文，收起尽量留在原位。 |
 | 编辑 | 阅读页顶部固定「编辑」。编辑器写 Markdown，可切换预览。保存现有笔记后回到阅读页，返回时提示未保存的改动。附件保留预览和下载。 |
-| 圈选 | 从边缘向任一方向画圈，松手时选中卡头中心在圈内的卡片。再次圈选会累加。画板菜单也可以开启「选择卡片」，逐张点选。 |
+| 圈选 | 从边缘向任一方向画圈，松手时选中卡头中心在圈内的卡片。再次圈选会累加。画板上的「选择」可逐张点选。 |
 | 排序 | 按住卡片约 320 ms，进度条走完后卡片抬起。拖动时显示插入线。也可以从卡片操作菜单「上移」「下移」。 |
 | 连线 | 点卡片右侧的连线图标，再选目标。也可从图标直接拖到目标，过程中显示预览线和目标高亮。点左侧图标可以定位、更换或移除已有连线。 |
-| 交给 Agent | 写下要改什么，取消勾选仅供参考的卡片。请求按 ID 保存在当前浏览器，画板菜单可恢复或取消。MCP 可直接写回获准的原卡，单文件页面粘贴修改 JSON 并预览后应用。 |
-| 分享与扩展 | 支持大纲导出 PDF。导入符合 Schema 的自定义元素，预览后加入画板或更新已有卡片。 |
+| 交给 Agent | 写下要改什么，取消勾选仅供参考的卡片。当前画板有请求时可通过「Agent 请求」恢复或取消。MCP 可直接写回获准的原卡，单文件页面粘贴修改 JSON 并预览后应用。 |
+| 分享与扩展 | 从文件菜单导出 PDF 速览或可恢复的 JSON 画板包。导入符合 Schema 的自定义元素，预览后加入画板或更新已有卡片。 |
 
 ```mermaid
 flowchart LR
@@ -26,10 +26,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["素材和卡片"] --> B["大纲要点与来源"]
-    B --> C["目录 · 思维导图 · 流程图 · PDF"]
+    A["素材和卡片"] --> B["概览要点与来源"]
+    B --> C["卡片 · 主题 · 流程"]
     B --> D["导出带版本的上下文"] --> E["Agent 返回 JSON"]
     E --> F["校验来源并预览"] --> G["用户采用"] --> B
+    G --> I["可选：打开建议视图"] --> C
     C --> H["定位回原卡"] --> A
 ```
 
@@ -39,4 +40,4 @@ flowchart LR
 
 连线有方向并防止循环。自动排序和手动调整都可以撤销上一步。
 
-[新版截图和验收](mobile-web.md) · [数据与命令](data-design.md)
+[当前概览和菜单](figures/mobile-overview-menu.webp) · [功能闭环审计](mobile-feature-audit.md) · [历史截图和验收](mobile-web.md) · [数据与命令](data-design.md)

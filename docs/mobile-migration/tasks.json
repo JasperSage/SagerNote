@@ -1,0 +1,792 @@
+{
+  "schema_version": 1,
+  "profile": "iOS-first",
+  "task_order": "Dependencies must appear before dependents. Actual execution status is recorded in progress.md.",
+  "tasks": [
+    {
+      "id": "BASE-01",
+      "title": "固定 Web 与契约基线",
+      "dependsOn": [],
+      "environment": "Windows / macOS",
+      "scope": [
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/web/README.md",
+        "packages/contracts/verify.cjs",
+        "packages/contracts/verify.py"
+      ],
+      "steps": [
+        "记录当前提交、现有工作树状态及 Node、Python 版本。",
+        "运行打包一致性、JS 契约和 Python Schema 检查。",
+        "从新的浏览器上下文打开 HTML，用虚构资料记录选区、阅读、备份和来源跳转的当前入口。",
+        "执行 --fixtures，将 portable、libraryBackup、insight、selectionEdit 分别存入本次测试临时目录。"
+      ],
+      "verify": {
+        "automatic": [
+          "python apps/web/pack.py --check",
+          "node packages/contracts/verify.cjs",
+          "python packages/contracts/verify.py",
+          "node packages/contracts/verify.cjs --fixtures"
+        ],
+        "manual": [
+          "保存当前入口与结果截图，证据包写明基线 SHA。"
+        ]
+      },
+      "acceptance": [
+        "契约检查通过，验收记录能定位基线提交和样例。"
+      ]
+    },
+    {
+      "id": "BASE-02",
+      "title": "记录产品交互基准",
+      "dependsOn": [
+        "BASE-01"
+      ],
+      "environment": "Windows / macOS",
+      "scope": [
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "docs/product/mobile-feature-audit.md",
+        "docs/HANDOFF.md",
+        "apps/web/review-smoke.cjs"
+      ],
+      "steps": [
+        "走一遍资料库 → 画板 → 卡片来源 → 原位返回。",
+        "走一遍整理选区 → 仅参考和可编辑范围 → 预览结果 → 写回原卡。",
+        "记录文件菜单、视图切换和直接选区各自的入口，保存空白、小样例和长标题截图。",
+        "用一张卡核对内容和视图身份。记下以后可能改变的呈现和需要保留的业务能力。"
+      ],
+      "verify": {
+        "automatic": [
+          "node apps/web/review-smoke.cjs"
+        ],
+        "manual": [
+          "用键盘重复一次进入、退出和返回。用窄屏实际触控或触摸模拟复验选区。"
+        ]
+      },
+      "acceptance": [
+        "有可重放的操作路径、预期导航位置和状态。"
+      ]
+    },
+    {
+      "id": "IOS-01",
+      "title": "建立可构建 iOS 工程",
+      "dependsOn": [
+        "BASE-01"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/ios/README.md",
+        "docs/architecture.md"
+      ],
+      "steps": [
+        "采集 Xcode 与可用模拟器信息。",
+        "在 apps/ios 建立可启动的最小工程和测试宿主，实际项目、方案和目的地写入 apps/ios/README.md。",
+        "加入可复用的构建与测试命令，记录采用的部署目标及理由。",
+        "记录下一次接手者需要的工具与模拟器，签名等私密配置留在本机。"
+      ],
+      "verify": {
+        "automatic": [
+          "xcode-select -p",
+          "xcodebuild -version",
+          "xcrun simctl list devices booted",
+          "按 apps/ios/README.md 中记录的真实 project/scheme/destination 运行 build 和 test"
+        ],
+        "manual": [
+          "从启动器打开，看到具备可访问标题的空白画板页面。"
+        ]
+      },
+      "acceptance": [
+        "新克隆可得到同一工程，能在已记录的模拟器上启动并执行首个测试。"
+      ]
+    },
+    {
+      "id": "IOS-02",
+      "title": "实现画板数据解码和旧版识别",
+      "dependsOn": [
+        "IOS-01"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/contracts/canvas.v2.schema.json",
+        "packages/canvas/canvas.js",
+        "packages/canvas/model.js"
+      ],
+      "steps": [
+        "在 UI 之外定义 Codable 边界和未知元数据透传。",
+        "先解码当前版画板样例，再读旧坐标与无目录的 A/B/P 样例。",
+        "对未知主版本、缺字段和错误字段分类返回可显示的错误。",
+        "记录迁移后需要保持的 ID、rev、Markdown、未知值和原始附件摘要。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行原生测试中当前版、旧版、未来主版本和畸形 JSON 四组 fixture"
+        ],
+        "manual": []
+      },
+      "acceptance": [
+        "当前版能往返。旧版迁移后身份与内容保持。未知主版本失败时没有写磁盘。"
+      ]
+    },
+    {
+      "id": "IOS-03",
+      "title": "实现完整资料库备份与跨资料映射",
+      "dependsOn": [
+        "IOS-02"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/contracts/library.v1.schema.json",
+        "packages/canvas/library.js",
+        "docs/product/data-design.md"
+      ],
+      "steps": [
+        "解码目录条目、可见性、主卡及空目录。",
+        "导入前验证父节点、目录循环、主卡与资产依赖。",
+        "支持预览恢复计划并创建副本。重映射新资料 ID 和跨资料目标。",
+        "给缺失、回收或来自其他资料库的目标返回不可用状态。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行当前备份、目录环、缺主卡、完整备份重映射和单板外链情形的测试"
+        ],
+        "manual": [
+          "使用虚构库导出后再次导入，检查原库和副本都可打开。"
+        ]
+      },
+      "acceptance": [
+        "恢复副本的引用可追到对应副本，原库 ID 和内容未受影响。损坏包导入后原库仍可读取。"
+      ]
+    },
+    {
+      "id": "IOS-04",
+      "title": "实现本地存储事务、代数与恢复点",
+      "dependsOn": [
+        "IOS-03"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/storage.js",
+        "prototype/bridge/store.cjs",
+        "docs/product/review-implementation.md"
+      ],
+      "steps": [
+        "用本机测试目录实现快照代数的读写和冲突回执。",
+        "先完成原子提交和有限恢复点，再接 UI。",
+        "加入测试注入点，复现提交前失败、写临时文件后终止和启动时读不到最新状态。",
+        "将附件与索引提交并入一致性边界，或在重开后从已提交内容重建派生数据。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行并发冲突、保存中断、记录损坏恢复及新旧格式回放测试"
+        ],
+        "manual": [
+          "在虚构库中强制关闭应用并重启，确认显示最后一份完整已提交状态或可理解的恢复入口。"
+        ]
+      },
+      "acceptance": [
+        "失败后仍能读到上一完整代数。冲突请求无半写入。永久损坏的库可以从独立导出恢复。"
+      ]
+    },
+    {
+      "id": "IOS-05",
+      "title": "建立画板、资料库与返回栈",
+      "dependsOn": [
+        "IOS-04",
+        "BASE-02"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/shell.html",
+        "apps/web/library.js",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "用原生导航呈现画板和资料库，创建动作随上下文显示。",
+        "按资料 ID 打开目录和画板，进入根目录后可回到上级。",
+        "让内容路由保存搜索词、筛选和滚动锚点。",
+        "实现空白、加载、无法读取与可重试状态。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行导航路径、资料 ID 稳定性和返回锚点 UI 测试"
+        ],
+        "manual": [
+          "窄屏触控打开第二层文件夹和画板，再按系统返回回到原列表。"
+        ]
+      },
+      "acceptance": [
+        "底部导航和应用返回不会丢失当前资料路径或误打开其他资料。"
+      ]
+    },
+    {
+      "id": "IOS-06",
+      "title": "接资料创建、归档与名称一致性",
+      "dependsOn": [
+        "IOS-05"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/canvas/library.js",
+        "apps/web/library.js",
+        "docs/product/library.md"
+      ],
+      "steps": [
+        "提供新建、重命名、移动、标签、移到回收站和恢复的入口。",
+        "从同一事务同步资料名称与主卡标题。",
+        "移动前验证目标和目录循环，资料 ID 沿用。回收导致引用不可用时保留原引用。",
+        "调试日志记录范围与版本以便复核。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行归档、改名、移动、恢复和外部引用不可用的行为测试"
+        ],
+        "manual": [
+          "用 6 层目录、长中文标题和重名资料验证当前路径和源位置可辨认。"
+        ]
+      },
+      "acceptance": [
+        "同一资料在列表、阅读和搜索中使用同一名称。主卡归属不变。"
+      ]
+    },
+    {
+      "id": "IOS-07",
+      "title": "接资料库正文搜索",
+      "dependsOn": [
+        "IOS-06"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/library.js",
+        "prototype/bridge/store.cjs",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "先实现名称、标签和卡片正文检索，再接全库及当前目录范围。",
+        "按稳定 ID 打开命中卡片，显示该命中所在目录。",
+        "验证回收对象和选定范围。首次、空结果、清空与索引重建各有入口。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行正文实质命中、改名更新、回收过滤、当前目录与返回定位测试"
+        ],
+        "manual": [
+          "从搜索页打开卡片并返回，确认命中条位置和原筛选保留。"
+        ]
+      },
+      "acceptance": [
+        "使用旧库与新库都可检索，刷新后回收资料不在正常结果中。"
+      ]
+    },
+    {
+      "id": "IOS-08",
+      "title": "接卡片阅读、Markdown 编辑与格式",
+      "dependsOn": [
+        "IOS-05"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/markdown.js",
+        "apps/web/writing.js",
+        "apps/web/smoke.cjs",
+        "docs/product/design.md"
+      ],
+      "steps": [
+        "提供阅读、编辑、预览与保存分开的入口。",
+        "按 Markdown 原文保存，按契约渲染常用块级和行内格式，检查链接与不可用资源。",
+        "用卡片 rev 防止覆盖修改，支持从阅读页点进编辑后返回原位。",
+        "保留完整标题、字号设置和系统文本操作。"
+      ],
+      "verify": {
+        "automatic": [
+          "用相同 Markdown 样例比较保存前后原文，并验证链接、格式、长标题和 rev 冲突"
+        ],
+        "manual": [
+          "打开键盘输入、中途切换阅读和预览、用系统返回返回阅读。"
+        ]
+      },
+      "acceptance": [
+        "文本、顺序和引用存取一致，键盘与预览切换没有覆盖草稿。"
+      ]
+    },
+    {
+      "id": "IOS-09",
+      "title": "接草稿、附件暂存与中断恢复",
+      "dependsOn": [
+        "IOS-04",
+        "IOS-08"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/storage.js",
+        "apps/web/review-smoke.cjs",
+        "docs/product/review-implementation.md"
+      ],
+      "steps": [
+        "快速输入按资料 ID 隔离。卡片草稿使用资料 ID、卡片 ID 和基础版本组合定位。",
+        "上传文件先暂存并登记归属，采用时同事务写库，取消清理对应临时文件。",
+        "恢复草稿时对比基础版本，用户可查看旧稿并决定如何处理。",
+        "设计测试用故障注入点模拟后台终止和提交中断。"
+      ],
+      "verify": {
+        "automatic": [
+          "回放两个画板分别写稿、进程终止、取消上传、旧草稿基础版本过期"
+        ],
+        "manual": [
+          "模拟器退出重开后找到各自草稿，真机用系统文件选择器走一次中断。"
+        ]
+      },
+      "acceptance": [
+        "手动终止或退出后草稿可区分。取消的附件没有孤立卡片。过期草稿不会替换新正文。"
+      ]
+    },
+    {
+      "id": "IOS-10",
+      "title": "接媒体预览与来源回查",
+      "dependsOn": [
+        "IOS-06",
+        "IOS-09"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "docs/product/data-design.md",
+        "apps/web/smoke.cjs",
+        "apps/web/review-smoke.cjs"
+      ],
+      "steps": [
+        "接本机文件选择、预览、导出以及支持的录音和视频播放。",
+        "跨资料引用按资料库 ID、资料 ID、目标卡 ID 和版本解析。引用更新时显示当前版本入口。",
+        "播放时间锚转换与错误提示分别验证。不可用源保留标题、版本和可读原因。",
+        "处理系统分享、取消授权、删除后的占位和重新打开。"
+      ],
+      "verify": {
+        "automatic": [
+          "执行字节一致性、跨资料 rev、失效引用和时间锚测试"
+        ],
+        "manual": [
+          "用真机打开系统文件选择器和分享表，在可播放样例上检查时间锚。"
+        ]
+      },
+      "acceptance": [
+        "导出的原始文件字节匹配，来源更新可查看当前版，旧版本界面不会冒充当前内容。"
+      ]
+    },
+    {
+      "id": "IOS-11",
+      "title": "接直接选择、长按拖动和触控替代",
+      "dependsOn": [
+        "IOS-05"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/gestures.js",
+        "apps/web/smoke.cjs",
+        "apps/web/review-smoke.cjs",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "先用可访问的选区入口做单选、多选、退出和提示，再增加边缘圈选。",
+        "分别建模等待、滚动、圈选、拖动与连线的状态。长按约 320 ms 才允许移动。",
+        "支持侧边任一方向、越过视口的补选、进入边缘停留和取消。",
+        "点按连线端口与点按移动为触控替代。对焦、选中、行进度在减少动态效果时保持可辨。"
+      ],
+      "verify": {
+        "automatic": [
+          "测试点按、从两边方向起笔、纵向滚动、长按早松、系统取消、相邻控件和重排"
+        ],
+        "manual": [
+          "iPhone 真机用左手和右手分别测试。测试系统返回边缘及 VoiceOver 带来的手势优先级。"
+        ]
+      },
+      "acceptance": [
+        "直划、拖动与选区状态不会互相误触。无复杂手势也可完成选择和调整顺序。"
+      ]
+    },
+    {
+      "id": "IOS-12",
+      "title": "实现依赖、顺序与撤销",
+      "dependsOn": [
+        "IOS-04",
+        "IOS-11"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/canvas/flow.js",
+        "packages/contracts/canvas.v2.schema.json",
+        "docs/product/data-design.md"
+      ],
+      "steps": [
+        "用独立的依赖边和顺序读写，保存时核对 flow.rev。",
+        "支持手动重排、显式连线、重试冲突和取消。",
+        "建新引用时不会自动添加依赖。保留旧板已有边。",
+        "验证分叉、汇合、自环、环路和顺序冲突时的提示与可撤销结果。"
+      ],
+      "verify": {
+        "automatic": [
+          "用同一有向图 fixture 对照浏览器顺序。运行成环拒绝及一次撤销后快照对照"
+        ],
+        "manual": [
+          "从卡片关系点回节点，再返回图上原位置。"
+        ]
+      },
+      "acceptance": [
+        "拒绝无效写入后图和版本一致，合法变更可撤销。"
+      ]
+    },
+    {
+      "id": "IOS-13",
+      "title": "实现按目的选择的阅读与关系视图",
+      "dependsOn": [
+        "IOS-08",
+        "IOS-12",
+        "BASE-02"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/outline.js",
+        "docs/product/mobile-feature-audit.md",
+        "packages/canvas/insight.js"
+      ],
+      "steps": [
+        "先完成阅读视图的标题、正文和可展开来源，再接目录搜索、主题分组和依赖视图。",
+        "对线性任务用可回查图，对抄录与定位用列表，对空状态给出可用入口。",
+        "关系图和列表节点共享原卡 ID。切视图保留所选内容，深链返回恢复来源位置。",
+        "把推荐呈现与原始内容独立存放。用连接稀疏、依赖汇合、长标题、纯文本与多媒体样例检查默认视图。"
+      ],
+      "verify": {
+        "automatic": [
+          "测试切换投影不写原卡、稀疏关系和引用失效时回退、节点往返"
+        ],
+        "manual": [
+          "窄屏、大字体、VoiceOver 操作流程图及其列表替代，使用像素截图和焦点日志复核。"
+        ]
+      },
+      "acceptance": [
+        "用户能理解视图用途，在任意视图点开来源后返回。流程不依赖颜色表达方向。"
+      ]
+    },
+    {
+      "id": "IOS-14",
+      "title": "接自定义卡片导入、预览与更新",
+      "dependsOn": [
+        "IOS-08",
+        "IOS-10"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/contracts/element.v1.schema.json",
+        "apps/web/elements.js",
+        "examples/decision-element.json",
+        "examples/site-visit-card.json"
+      ],
+      "steps": [
+        "实现内置字段组件、预览字段顺序和主题色映射。",
+        "校验声明、实例值、已填媒体的范围与版本。错误时提示具体字段。",
+        "在同一界面比较更新内容，确认后更新原卡并支持撤销。",
+        "用旧类型、未知扩展和错误文件检查降级行为。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行同一示例的校验、预览、更新、撤销和非法字段测试"
+        ],
+        "manual": [
+          "切换长文本、未填写字段和四种配色，检查内容可读。"
+        ]
+      },
+      "acceptance": [
+        "同 ID 同版本可复用。有冲突时旧卡、旧类型及引用依然可用。"
+      ]
+    },
+    {
+      "id": "IOS-15",
+      "title": "接外部 Agent 请求的准备、恢复和回写",
+      "dependsOn": [
+        "IOS-09",
+        "IOS-12",
+        "IOS-14"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "apps/web/agent-selection.js",
+        "packages/canvas/selection.js",
+        "packages/contracts/selection-edit.v1.schema.json",
+        "docs/product/agent-protocol.md"
+      ],
+      "steps": [
+        "先实现本地请求与复制上下文，写明资料、基础版本、目标卡与仅参考卡。",
+        "为每个请求保存状态，允许恢复、取消、显式重试，并保留返回入口。",
+        "导回补丁后先比较字段和顺序再由用户确认。事务中重验权限、rev 和请求凭证。",
+        "对移动端闭环先验证文件交换。独立验证本机 MCP 与移动端之间的数据边界，再决定可选连接。"
+      ],
+      "verify": {
+        "automatic": [
+          "用过期 rev、越权写、同请求重试和服务不可达的 fixture 验证原卡与回执"
+        ],
+        "manual": [
+          "真机经系统分享或复制导出，再从文件导回，核对原位返回和请求恢复。"
+        ]
+      },
+      "acceptance": [
+        "失败允许恢复或重新生成，原卡没有部分写入，已应用请求再次提交不会重复修改。"
+      ]
+    },
+    {
+      "id": "IOS-16",
+      "title": "接有来源的分析与呈现建议",
+      "dependsOn": [
+        "IOS-13",
+        "IOS-15"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/canvas/insight.js",
+        "packages/contracts/insight.v1.schema.json",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "复用 28 张分批上下文规则，按契约生成 basis 和 aggregate_basis。",
+        "导入分析时核对画板与来源版本，旧分析保留并标出差异。",
+        "先实现允许范围内的呈现建议和可撤销预览。限制建议到宿主注册的视图及对应字段，并允许用户选择其他视图。",
+        "设计任何新建议契约前先记录一个可复现正例、无候选和恶意输入。"
+      ],
+      "verify": {
+        "automatic": [
+          "测试中文和代理对的 basis 结果、缺失来源、未来版本及非法视图候选回退"
+        ],
+        "manual": [
+          "对同一画板比较列表和关系图。确认建议来源可查看，用户可取消或撤回。"
+        ]
+      },
+      "acceptance": [
+        "分析与建议均能回查来源，未经确认的建议不会修改卡片、关系或文件。"
+      ]
+    },
+    {
+      "id": "IOS-17",
+      "title": "接系统导入、导出和离线摘要",
+      "dependsOn": [
+        "IOS-03",
+        "IOS-10",
+        "IOS-16"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "docs/product/library.md",
+        "apps/web/export-pdf.js",
+        "prototype/bridge/README.md"
+      ],
+      "steps": [
+        "清楚区分整库备份、画板交换包、原件、Markdown 和 PDF 速览。",
+        "使用系统文件入口进行导入预览和导出，处理无权限、取消、空间不足和同名。",
+        "把资料库导出后交给 Web 和本机桥接核验。PDF 检查中文、引用和分页。",
+        "用户数据迁移预览显示已有库和待导入库，使用副本完成首轮验证。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行原件哈希、目录 ID 重映射、Web↔原生往返与 PDF 文本提取测试"
+        ],
+        "manual": [
+          "真机用系统 Files 导入旧样例与新备份，再把新备份交给另一台设备打开。"
+        ]
+      },
+      "acceptance": [
+        "生成的文件能在其预期入口打开，取消或写入失败时原资料完整。"
+      ]
+    },
+    {
+      "id": "IOS-18",
+      "title": "整合四套主题和原生可访问状态",
+      "dependsOn": [
+        "IOS-08",
+        "IOS-11",
+        "IOS-13"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/ios"
+      ],
+      "references": [
+        "packages/design-tokens/themes.json",
+        "packages/design-tokens/prism.json",
+        "docs/product/prism.md",
+        "docs/product/mobile-feature-audit.md"
+      ],
+      "steps": [
+        "给共享颜色令牌写原生适配。原生系统字体、动态字体和颜色模式接入用户设置。",
+        "用分组列表、轻量分隔线和内联来源组织阅读内容，根据内容选组件。",
+        "在各主题校验状态对比度、边缘图和长列表，减少动态效果时保留状态。",
+        "为读屏核对标题、焦点、四种直接操作及授权范围描述。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行主题持久化、可访问标签、布局可达性和旋转状态验证"
+        ],
+        "manual": [
+          "真机测试系统大字体、深色、减少动态效果、VoiceOver 与底部安全区。"
+        ]
+      },
+      "acceptance": [
+        "照片和纯文字均能正常排版，全部操作用读屏可辨，缩放后重点动作可达。"
+      ]
+    },
+    {
+      "id": "IOS-19",
+      "title": "发布前核对完整闭环与回退",
+      "dependsOn": [
+        "IOS-07",
+        "IOS-17",
+        "IOS-18"
+      ],
+      "environment": "macOS / Xcode + iPhone",
+      "scope": [
+        "apps/ios",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "docs/product/mobile-feature-audit.md",
+        "docs/HANDOFF.md"
+      ],
+      "steps": [
+        "从干净检出构建并运行所有原生自动化。并行保留 Web 与 MCP 对照。",
+        "用空库、现有大库及旧库副本回放准备、整理、阅读、回查、分享、失败重试。",
+        "记录真机崩溃、内存、磁盘、不可用权限、背景时间限制和弱网回退。",
+        "标明首发支持矩阵、未验证边界和可回退的备份方式，请产品确认。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行 apps/ios/README.md 登记的 build/test 及所有相关 Web/契约/MCP 验收"
+        ],
+        "manual": [
+          "至少一台实际 iPhone 执行真机清单，导出库并在独立地址/端验证可恢复。"
+        ]
+      },
+      "acceptance": [
+        "发布判断记录列出可用范围、已通过场景、仍待处理的明确条件和证据路径。"
+      ]
+    },
+    {
+      "id": "ANDROID-01",
+      "title": "确定 Android 工程与端差异验收",
+      "dependsOn": [
+        "BASE-02",
+        "IOS-02"
+      ],
+      "environment": "Windows / macOS + Android SDK",
+      "scope": [
+        "apps/android",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/android/README.md",
+        "apps/ios/README.md",
+        "docs/architecture.md"
+      ],
+      "steps": [
+        "先把 Android 工程及可运行测试方案固定下来，记录实际工具版本与启动命令。",
+        "将 iOS 任务 02–18 逐项复制为 Android 分支清单，沿用相同 fixture 与数据判断。",
+        "另列返回、系统文件提供者、分享、字号、权限撤销及手势冲突的 Android 验收。",
+        "首轮先做本地库和纵向阅读，随后按依赖逐项交付。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行 Gradle Wrapper 的实际构建和测试目标，按 docs/mobile-migration/README.md 记录"
+        ],
+        "manual": [
+          "在一台 Android 真机验证文件入口、系统返回与阅读。"
+        ]
+      },
+      "acceptance": [
+        "Android 后续任务具备独立步骤、身份映射和可运行测试入口。"
+      ]
+    },
+    {
+      "id": "MAC-01",
+      "title": "确定 macOS 工程与桌面交互验收",
+      "dependsOn": [
+        "BASE-02",
+        "IOS-02"
+      ],
+      "environment": "macOS / Xcode",
+      "scope": [
+        "apps/macos",
+        "docs/mobile-migration/progress.md"
+      ],
+      "references": [
+        "apps/macos/README.md",
+        "docs/architecture.md",
+        "apps/web/review-smoke.cjs"
+      ],
+      "steps": [
+        "建立可运行原生工程并记录方案及实际部署目标。",
+        "将 iOS 任务 02–18 逐项映射到 macOS，沿用核心 fixture。",
+        "补窗口导航、键盘、拖放、选区与并排来源预览的验证。",
+        "明确 MCP 测试用本机数据位置和桌面客户端权限。"
+      ],
+      "verify": {
+        "automatic": [
+          "运行实际 macOS build/test，执行跨端导入/导出 fixture"
+        ],
+        "manual": [
+          "键盘、鼠标、拖放和多窗口各走一次，并核对范围授权。"
+        ]
+      },
+      "acceptance": [
+        "macOS 后续任务具备可构建入口、桌面验证清单和可迁移测试库。"
+      ]
+    }
+  ]
+}

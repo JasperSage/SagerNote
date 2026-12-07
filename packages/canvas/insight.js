@@ -42,7 +42,7 @@
   function validate(board,key,data) {
     const only=(value,keys)=>value && typeof value==="object" && !Array.isArray(value) &&
       Object.keys(value).every(key=>keys.includes(key));
-    if(!only(data,["format","version","basis","takeaways","branches"])||data.format!=="sagernote.insight"||data.version!==1){
+    if(!only(data,["format","version","basis","takeaways","branches","presentation"])||data.format!=="sagernote.insight"||data.version!==1){
       throw new Error("请导入第 1 版 SagerNote 分析 JSON。");
     }
     const aggregate=typeof data.basis==="string"&&data.basis.endsWith("~all");
@@ -67,9 +67,18 @@
       if(new Set(sources).size!==sources.length||sources.some(source=>!live.has(source)))throw new Error("分析引用了重复、过期或未导出的来源。");
       return withText?{title,text:required(value.text,220,"正文"),sources:[...sources]}:{title,sources:[...sources]};
     }
+    let presentation;
+    if(Object.hasOwn(data,"presentation")){
+      const {view,reason}=data.presentation||{};
+      if(!only(data.presentation,["view","reason"])||!["key","list","map","flow"].includes(view)){
+        throw new Error("阅读建议须使用要点、卡片、主题或流程。");
+      }
+      if(view==="flow"&&!board.flow.links.length)throw new Error("画板已有依赖连线时才能建议流程视图。");
+      presentation={view,reason:required(reason,80,"阅读建议的理由")};
+    }
     return {format:data.format,version:1,basis:data.basis,
       takeaways:list(data.takeaways,3,"要点").map(value=>entry(value,true)),
-      branches:list(data.branches,6,"主题").map(value=>entry(value,false))};
+      branches:list(data.branches,6,"主题").map(value=>entry(value,false)),...(presentation?{presentation}:{})};
   }
 
   function project(board,key) {
@@ -90,9 +99,12 @@
     const groups=[["发现与记录",new Set(["summary","result","note","custom"])],
       ["原始材料",new Set(["image","audio","video","file"])],["相关网页",new Set(["link"])]];
     const branches=groups.map(([title,kinds])=>({title,sources:order.filter(item=>kinds.has(item.kind)).map(ref)})).filter(group=>group.sources.length);
-    let adopted=null;
+    let adopted=null, presentation;
     if(board.insight){
-      try{adopted=validate(board,key,board.insight);}catch{/* Keep stale analysis out of the live projection. */}
+      try{
+        adopted=validate(board,key,board.insight);
+        presentation=adopted.presentation;
+      }catch{/* Keep stale reading recommendations out of the current projection. */}
     }
     if(!adopted&&board.insight){
       const old=board.insight;
@@ -102,7 +114,7 @@
     }
     const stale=Boolean(adopted&&adopted.basis!==basis(board,key)&&!adopted.basis.startsWith(basis(board,key)+"~"));
     const flow=order.filter(item=>previous.has(item.id)).map(item=>({to:item,from:previous.get(item.id).map(id=>index.get(id))}));
-    return {title:board.title,order,index,flow,mode:stale?"stale":adopted?"ai":board.insight?"stale":"local",takeaways:adopted?.takeaways||takeaways,branches:adopted?.branches||branches};
+    return {title:board.title,order,index,flow,mode:stale?"stale":adopted?"ai":board.insight?"stale":"local",takeaways:adopted?.takeaways||takeaways,branches:adopted?.branches||branches,presentation};
   }
 
   const api={exportContext,validate,project,ref};

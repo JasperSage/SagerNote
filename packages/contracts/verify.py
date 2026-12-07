@@ -29,7 +29,8 @@ def main():
     exported = json.loads(subprocess.check_output(["node", str(HERE / "verify.cjs"), "--fixtures"], encoding="utf-8"))
     validator("canvas.v2.schema.json").validate(exported["portable"])
     validator("library.v1.schema.json").validate(exported["libraryBackup"])
-    validator("insight.v1.schema.json").validate(exported["insight"])
+    for sample in ("insight", "paginatedInsight", "aggregateInsight"):
+        validator("insight.v1.schema.json").validate(exported[sample])
     validator("selection-edit.v1.schema.json").validate(exported["selectionEdit"])
     validator("element.v1.schema.json").validate(load(ROOT / "examples/decision-element.json"))
     validator("element.v1.schema.json", "#/$defs/cardType").validate(load(ROOT / "examples/site-visit-card.json"))

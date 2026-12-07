@@ -266,7 +266,8 @@ async function browserFlow(url){
     const page=await browser.newPage({...devices["iPhone 13"]}), sheet=page.locator("#sheet");
     await page.goto(url);
     await page.locator("#board-screen").waitFor({state:"visible"});
-    await page.getByRole("button",{name:"画板菜单"}).tap();
+    await page.locator("#bottom-nav").getByRole("button",{name:"资料库",exact:true}).tap();
+    await page.getByRole("button",{name:"资料库菜单"}).tap();
     await sheet.getByRole("button",{name:"设置",exact:true}).tap();
     await sheet.getByRole("button",{name:"连接 Agent"}).tap();
     await sheet.getByLabel("访问范围").selectOption("library");
@@ -280,6 +281,7 @@ async function browserFlow(url){
     client=await connect(command,args);
     assert.ok(client.list.includes("sager_arrange"));
     await sheet.getByRole("button",{name:"关闭"}).tap();
+    await page.locator("#bottom-nav").getByRole("button",{name:"画板",exact:true}).tap();
     const write='add {"kind":"summary","title":"MCP 当场写入","text":"画板读到这条证据。","refs":["e_12@1"]}';
     const item=await client.call("sager_write",write,"web-first");
     await page.getByRole("button",{name:"查看更新"}).tap();
@@ -313,8 +315,7 @@ async function browserFlow(url){
     await page.waitForFunction(()=>[...document.querySelectorAll(".storage-label")].some(node=>node.textContent==="已保存到本机画板"));
     assert.equal((await client.call("sager_read",'find "盖章" 5')).cards.length,1);
     console.log("PASS browser + MCP: add/edit with sources, authorize and arrange links and order, refresh in browser, and immediately search browser writes");
-    await page.getByRole("button",{name:"画板菜单"}).tap();
-    await sheet.getByRole("button",{name:"选择卡片"}).tap();
+    await page.getByRole("button",{name:"选择卡片"}).tap();
     await page.locator('.card[data-id="n_10"]').tap();
     await page.locator("#agent-selection").tap();
     await sheet.getByLabel("想改什么？").fill("把访谈结论改成可执行的下一步。");

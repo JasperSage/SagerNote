@@ -73,6 +73,11 @@ a { color:var(--accent) }
 .board-heading { flex:none; padding:1px 0 11px }
 .board-heading-copy,.page-heading>div { min-width:0 }
 .board-heading-actions { display:flex; align-items:center; gap:2px; flex:none }
+.board-tools { display:flex; flex:none; align-items:center; gap:4px; margin:0 0 6px; border-bottom:1px solid var(--line) }
+.board-tools .board-tool { padding-inline:9px; color:var(--muted); font-weight:550 }
+.board-tools .board-tool[aria-pressed="true"] { color:var(--accent); background:var(--accent-soft) }
+.board-tool .ico { width:16px; height:16px }
+.file-location { color:var(--muted); font-size:13px; padding:0 3px }
 .outline-trigger { min-width:56px; font-size:13px; background:var(--raised) }
 .board-heading h1 { font-size:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .agent-arrival { align-self:flex-start; margin-bottom:6px }
@@ -219,13 +224,13 @@ a { color:var(--accent) }
 .sheet-body { display:grid; gap:9px; padding:13px 14px max(15px,env(safe-area-inset-bottom)); overflow-wrap:anywhere }
 .sheet-body h3 { color:var(--accent); font:600 24px/1.27 var(--heading) }
 .sheet-body .sheet-subheading { font:650 14px var(--body); margin-top:4px }
-.outline-list { display:grid; gap:4px }
+.outline-list { display:grid }
 #outline-search { min-height:44px; width:100%; font-size:16px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface) }
-.outline-item { display:grid; grid-template-columns:22px minmax(0,1fr) 18px; align-items:center; gap:8px; min-height:49px; text-align:left; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface) }
-.outline-item[aria-current] { border-color:var(--focus); background:var(--raised) }
+.outline-item { display:grid; grid-template-columns:22px minmax(0,1fr) 18px; align-items:center; gap:12px; min-height:56px; text-align:left; padding:8px 4px; border-bottom:1px solid var(--line) }
+.outline-item[aria-current] { color:var(--accent); background:var(--accent-soft) }
 .outline-item strong,.outline-item small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .outline-item small { color:var(--muted); font-size:11px }
-.sheet:has(.insight-views) { width:min(100%,660px) }
+.sheet:has(.insight-views) { width:min(100%,660px); height:min(calc(var(--app-height,100dvh) * .86),780px) }
 .menu-list { display:grid; align-content:start }
 .menu-list .menu-item { min-height:46px; width:100%; padding:8px 3px; border-bottom:1px solid var(--line); text-align:start; font-size:15px; overflow-wrap:anywhere }
 .menu-list .menu-item:last-child { border-bottom-color:transparent }
@@ -253,38 +258,38 @@ a { color:var(--accent) }
 .selection-diff pre { white-space:pre-wrap; max-height:9em; overflow:auto; font:13px/1.45 var(--body); padding:5px 7px; background:var(--surface) }
 .selection-diff del { color:var(--muted) }
 .selection-diff ins { color:var(--mint); text-decoration:none }
-.outline-toolbar,.insight-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0 }
-.outline-toolbar>span { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.insight-views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; background:var(--side); border:1px solid var(--line); border-radius:10px }
-.insight-views button { padding-inline:3px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:13px }
-.insight-views button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--control); color:var(--text) }
-.sheet-body .insight-heading h3 { color:var(--text); font-size:20px; letter-spacing:-.025em }
-.takeaways { display:grid; gap:8px; margin:0; padding:0; list-style:none }
-.takeaways li { display:flex; gap:12px; align-items:flex-start; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--surface) }
-.takeaways li>div { min-width:0; flex:1 }
-.takeaway-number { font:650 13px/22px ui-monospace,Consolas,monospace; color:var(--accent); font-variant-numeric:tabular-nums }
-.takeaways h4,.mind-branch h4,.analysis-branches h4 { margin:0; color:var(--text); font-size:14px; line-height:1.4 }
-.takeaways p,.analysis-branches p { margin-top:4px; color:var(--muted); font-size:13px }
-.outline-sources { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px }
-.outline-source,.workflow-node { min-height:44px; max-width:100%; padding:5px 9px; border:1px solid var(--control); border-radius:7px; color:var(--accent); background:var(--raised); font-size:12px; line-height:1.32; text-align:left; overflow-wrap:anywhere }
-.outline-source:active,.workflow-node:active { border-color:var(--focus); background:var(--accent-soft) }
-.mind-map { display:grid; gap:12px; padding:15px 12px; border:1px solid var(--line); border-radius:10px; background:radial-gradient(circle,var(--board-dot) .7px,transparent 1px) 0 0/14px 14px,var(--side) }
-.sheet-body .mind-map>h3 { justify-self:start; padding:9px 12px; font-size:16px; color:var(--text); border:1px solid var(--accent-strong); border-radius:8px; background:var(--accent-soft) }
-.mind-branches { position:relative; display:grid; gap:10px; margin-left:18px; padding-left:14px; border-left:1px solid var(--edge) }
-.mind-branch { position:relative; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--canvas) }
-.mind-branch::before { content:""; position:absolute; width:15px; height:1px; left:-16px; top:19px; background:var(--edge) }
-.mind-branch:nth-child(3n + 1) h4 { color:var(--accent) }
-.mind-branch:nth-child(3n + 2) h4 { color:var(--cyan) }
-.mind-branch:nth-child(3n + 3) h4 { color:var(--mint) }
-.workflow-labels { display:grid; grid-template-columns:1fr 1fr; gap:30px; color:var(--muted); font-size:12px; padding:0 9px }
-.workflow-map { display:grid; gap:6px }
-.workflow-row { display:grid; grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr); align-items:center; padding:6px; border:1px solid var(--line); border-radius:9px; background:var(--side) }
-.workflow-inputs,.workflow-output { display:grid; gap:4px }
-.workflow-output .workflow-node { color:var(--cyan); border-color:var(--edge); background:var(--cyan-soft) }
-.workflow-arrow { width:30px; stroke:var(--focus); stroke-width:1.4 }
-.workflow-focus { display:grid; gap:6px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--side) }
-.workflow-focus .workflow-node { width:100% }
-.workflow-focus .current { color:var(--text); border-color:var(--focus); background:var(--accent-soft); font-weight:650 }
+.insight-heading,.reading-suggestion { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0 }
+.reading-suggestion { padding:2px 0 2px 10px; border-inline-start:2px solid var(--focus) }
+.insight-views { position:sticky; top:54px; z-index:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line); background:var(--canvas) }
+.insight-views button { border-radius:0; border-bottom:2px solid transparent; color:var(--muted); font-size:14px }
+.insight-views button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:650 }
+.takeaways { margin:0; padding:0; list-style:none }
+.takeaways li { padding:14px 0; border-bottom:1px solid var(--line) }
+.takeaways li:first-child { padding-top:3px }
+.takeaways li:last-child { border-bottom:0 }
+.takeaways h4,.mind-branch h4,.analysis-branches h4 { margin:0; color:var(--text); font-size:16px; line-height:1.4 }
+.takeaways li:first-child h4 { font-size:20px }
+.takeaways p,.analysis-branches p { margin-top:6px; color:var(--muted); font-size:14px; line-height:1.65 }
+.takeaway-sources summary { width:fit-content; min-height:44px; padding:10px 6px 8px 0; color:var(--accent); cursor:pointer; font-size:13px }
+.outline-source,.workflow-node { width:100%; min-height:44px; padding:7px 4px; color:var(--text); font-size:14px; line-height:1.45; text-align:left; overflow-wrap:anywhere }
+.outline-source { display:grid; grid-template-columns:18px minmax(0,1fr) 16px; align-items:center; gap:9px; border-bottom:1px solid var(--line) }
+.outline-source .ico { width:16px; height:16px; color:var(--muted) }
+.outline-source small,.mind-branch small { color:var(--muted); font-size:12px; font-weight:400 }
+.outline-source:active,.workflow-node:active { background:var(--accent-soft) }
+.mind-branches { display:grid; gap:18px; margin:8px 0 8px 5px; padding-inline-start:17px; border-inline-start:1px solid var(--edge) }
+.mind-branch { position:relative; min-width:0 }
+.mind-branch::before { content:""; position:absolute; width:17px; height:1px; inset-inline-start:-18px; top:11px; background:var(--edge) }
+.mind-branch h4 { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline }
+.branch-items { margin-top:4px }
+.workflow-focus { display:grid; justify-items:stretch; gap:5px; margin:6px 0 }
+.flow-lane { padding-inline-start:12px; border-inline-start:1px solid var(--edge) }
+.flow-lane .workflow-node { display:block; border-bottom:1px solid var(--line) }
+.flow-direction { justify-self:start; padding-inline-start:9px; color:var(--accent); line-height:1 }
+.workflow-focus .current { padding-inline:12px; border-inline-start:3px solid var(--focus); background:var(--accent-soft); font-weight:650 }
+.flow-picker select { min-width:0; text-overflow:ellipsis }
+.flow-sources { border-top:1px solid var(--line); padding-top:8px }
+.flow-sources .ref-preview { border:0; border-radius:0; background:none; padding-inline:4px }
+.flow-sources .ref-preview+.ref-preview { border-top:1px solid var(--line) }
 .analysis-branches { display:grid; gap:5px }
 .analysis-branches>div { padding:9px; border-left:2px solid var(--cyan); background:var(--raised) }
 .value-list { margin:0; padding-left:20px }

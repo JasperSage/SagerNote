@@ -27,6 +27,8 @@ const icons = {
   search:'<circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.2 4.2"/>',
   paperclip:'<path d="M19 11.8 11 20a4.2 4.2 0 1 1-6-6l9.3-9.3a2.8 2.8 0 0 1 4 4l-9 9a1.1 1.1 0 0 1-1.6-1.6l8-8"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  view:'<path d="M4 6h16M4 12h11M4 18h8m9-5 2 2 2-2" transform="translate(-.5)"/>',
+  selection:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.7 2.7L16 9.5"/>',
   back:'<path d="m14.5 5-7 7 7 7"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   right:'<path d="m9 5 7 7-7 7"/>',
@@ -194,7 +196,7 @@ function renderBoard() {
   const inputs=new Map();
   for(const edge of flow.links)inputs.set(edge.to,(inputs.get(edge.to)||0)+1);
   $("board-title").textContent=L.entry(model,model.current)?.name||current().title;
-  $("board-description").textContent=flow.order.length+" 张卡片"+(flow.order.length?" · 从边缘画圈选中":"");
+  $("board-description").textContent=flow.order.length+" 张卡片";
   if(!hasBoardText())expandedText=false;
   $("flow-cards").innerHTML=flow.order.length?flow.order.map(id=>{
     const item=items.get(id);
@@ -220,7 +222,17 @@ function renderBoard() {
         ' aria-label="'+esc("查看「"+item.title+"」的前置连线")+'"><span>'+svg("connect")+'</span></button>':"")+
       text+'<span class="drag-hint" aria-hidden="true">可拖动</span></article>';
   }).join(""):'<div class="empty board-empty"><h2>画板是空的</h2><p>记下一个想法，或添加资料。</p>'+btn("quick-text","写文字","primary")+'</div>';
+  syncBoardTools();
   selectionUI();
+}
+
+function syncBoardTools(){
+  const hasCards=current().cards.length>0;
+  const hasRequests=Object.values(agentRequests).some(request=>request.board_id===model.current);
+  $("board-view-options").hidden=!hasCards;
+  $("board-select").hidden=!hasCards;
+  $("board-agent-requests").hidden=!hasRequests;
+  $("board-tools").hidden=!hasCards&&!hasRequests;
 }
 
 function toggleBoardText(){
@@ -259,6 +271,7 @@ function drawLinks() {
 }
 
 function selectionUI() {
+  $("board-select").setAttribute("aria-pressed",mode==="multi");
   for (const item of stage.querySelectorAll(".card")) {
     const selecting=mode==="multi";
     if (!selecting) item.removeAttribute("aria-pressed");
@@ -612,11 +625,11 @@ function openPrimary(editDocument=false,returnToLibrary=false){
 }
 
 const titles={settings:"设置",appearance:"外观",libraryMenu:"资料库",libraryPath:"路径",libraryManage:"资料操作",libraryTrash:"回收站",libraryArchive:"移到回收站？",libraryBackup:"备份与恢复",libraryRestore:"预览恢复",
-  import:"导入文件",preview:"卡片详情",attach:"添加附件",createMenu:"新建",cardTypes:"卡片类型",boardMenu:"画板菜单",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",
+  import:"导入文件",preview:"卡片详情",attach:"添加附件",createMenu:"新建",cardTypes:"卡片类型",boardMenu:"文件菜单",boardView:"查看",boardExport:"导出",activity:"操作记录",delete:"删除卡片？",unsaved:"更改尚未保存",
   agent:"Agent 演示",bridgeConfig:"连接 Agent",selectionPrompt:"交给 Agent",selectionImport:"导入修改",selectionReview:"预览修改",selectionSent:"Agent 请求",selectionList:"Agent 请求",
-  typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",oldDraft:"旧草稿",librarySources:"选择资料",cardActions:"卡片菜单",gestureGuide:"手势",outline:"大纲",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"连线",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
+  typeImport:"导入卡片 JSON",elementReview:"预览卡片",custom:"编辑卡片",oldDraft:"旧草稿",librarySources:"选择资料",cardActions:"卡片菜单",gestureGuide:"手势",outline:"概览",outlineAi:"用 AI 分析",outlineReview:"预览分析",relations:"连线",incomingLinks:"前置连线",edge:"连线详情",sortMenu:"排序"};
 const renderers={settings:settingsView,appearance:appearanceView,libraryMenu:libraryMenuView,libraryPath:libraryPathView,libraryManage:libraryManageView,libraryTrash:()=>libraryItems({trash:true}),libraryForm,libraryArchive:libraryArchiveView,libraryBackup:libraryBackupView,libraryRestore:libraryRestoreView,
-  import:importView,preview:previewView,attach:attachView,createMenu:createMenuView,cardTypes:cardTypesView,boardMenu:boardMenuView,activity:activityView,delete:deleteView,unsaved:unsavedView,
+  import:importView,preview:previewView,attach:attachView,createMenu:createMenuView,cardTypes:cardTypesView,boardMenu:boardMenuView,boardView:boardViewMenu,boardExport:boardExportView,activity:activityView,delete:deleteView,unsaved:unsavedView,
   agent:agentView,bridgeConfig:bridgeConfigView,selectionPrompt:selectionPromptView,selectionImport:selectionImportView,selectionReview:selectionReviewView,selectionSent:selectionSentView,selectionList:selectionListView,
   typeImport:typeImportView,elementReview:elementReviewView,custom:customView,oldDraft:oldDraftView,librarySources:librarySourcesView,cardActions:cardActionsView,gestureGuide:guideView,outline:outlineView,outlineAi:outlineAiView,outlineReview:outlineReviewView,relations:relationsView,incomingLinks:incomingLinksView,edge:edgeView,sortMenu:sortMenuView};
 
@@ -639,7 +652,8 @@ function renderModal(focus=true,keep=false) {
   const {kind,field}=modal.data;
   const formTitle=modal.type==="libraryForm"?(field?{name:"重命名",tags:"标签",parent:"移动到"}[field]:
     kind==="file"?"导入文件":"新建"+libraryKinds[kind]):null;
-  $("sheet-title").textContent=note?.title||formTitle||(modal.type==="custom"&&!modal.data.id?"添加卡片":titles[modal.type]);
+  const fileTitle=modal.type==="boardMenu"?L.entry(model,modal.data.id)?.name:null;
+  $("sheet-title").textContent=note?.title||formTitle||fileTitle||(modal.type==="custom"&&!modal.data.id?"添加卡片":titles[modal.type]);
   $("sheet-back").hidden=!modal.parent;
   $("sheet-body").innerHTML=renderers[modal.type](modal.data);
   sheet.scrollTop=keep?pos:0;
@@ -657,6 +671,20 @@ function show(type,data={},parent=null) {
   modal={type,data,parent};
   renderModal();
 }
+
+function sheetButtons(action,id){
+  return Array.from($("sheet-body").querySelectorAll("button[data-act]"))
+    .filter(button=>button.dataset.act===action&&button.dataset.id===id);
+}
+
+function showOutlineReader(data,button){
+  if(modal?.type==="outline"){
+    const {act,id}=button.dataset;
+    modal.returnFocus={action:act,id,index:sheetButtons(act,id).indexOf(button)};
+  }
+  show("preview",data,modal);
+}
+
 function close() {
   if(!sheet.open)return;
   stopMedia();modal=null;
@@ -674,6 +702,11 @@ function back() {
   }
   modal=modal.parent;renderModal();
   sheet.scrollTop=modal.scrollTop||0;
+  if(modal.returnFocus){
+    const {action,id,index}=modal.returnFocus;
+    sheetButtons(action,id)[index]?.focus({preventScroll:true});
+    delete modal.returnFocus;
+  }
 }
 
 function settingsView() {
@@ -718,12 +751,21 @@ function cardTypesView(){
   return menu(...types,menuItem("type-import","导入卡片 JSON"));
 }
 const hasBoardText=()=>current().cards.some(item=>isNote(item)&&item.body?.trim());
-function boardMenuView(){
-  return menu(view==="notes"?menuItem("board","返回画板"):menuItem("notes","卡片列表"),
-    hasBoardText()&&view==="board"?menuItem("expand-text",expandedText?"收起文字":"展开文字",' aria-controls="flow-cards" aria-expanded="'+expandedText+'"'):"",
-    menuItem("multi","选择卡片"),menuItem("sort-menu","排序"),
-    menuItem("selection-list","Agent 请求"),
-    menuItem("export-board","导出画板"),menuItem("settings","设置"));
+function boardMenuView({id}){
+  const location=L.lineage(model,id).slice(0,-1).map(item=>item.name);
+  return '<p class="file-location">'+esc(["资料库",...location].join(" / "))+'</p>'+menu(
+    menuItem("library-edit","重命名",' data-field="name"'),
+    menuItem("library-edit","移动到…",' data-field="parent"'),
+    menuItem("board-export","导出…"),
+    btn("library-archive","移到回收站","menu-item danger",idAttr(id)));
+}
+function boardViewMenu(){
+  return menu(menuItem("notes","卡片列表"),
+    hasBoardText()?menuItem("expand-text",expandedText?"收起文字":"展开文字",' aria-controls="flow-cards" aria-expanded="'+expandedText+'"'):"",
+    current().cards.length>1?menuItem("sort-menu","排序"):"");
+}
+function boardExportView(){
+  return menu(menuItem("export-board","画板包（JSON）"),menuItem("outline-pdf","画板速览（PDF）"));
 }
 function bridgeConfigView({scope="board",permission="read",arrange=false,assets=false,manage=false,value="",error=""}) {
   const item=L.entry(model,model.current), folder=L.entry(model,item?.parent);
@@ -753,8 +795,8 @@ async function configureBridge({permission="read",scope="board",arrange=false,as
   }catch(error){if(active===modal){active.data.error=error.message;renderModal(false,true);}}
 }
 function guideView(){
-  return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从大纲跳到卡片。</dd></div>'+
-    '<div><dt>选择卡片</dt><dd>从画板边缘画圈，选中后点「交给 Agent」。也可以从画板菜单开始点选。</dd></div>'+
+  return '<dl class="detail-fields"><div><dt>浏览画板</dt><dd>上下滚动，或从概览跳到卡片。</dd></div>'+
+    '<div><dt>选择卡片</dt><dd>从画板边缘画圈，也可以点画板上方的「选择」后逐张点选。选中后点「交给 Agent」。</dd></div>'+
     '<div><dt>调整顺序</dt><dd>按住卡片，等进度条走完或出现「可拖动」，再上下拖动。</dd></div>'+
     '<div><dt>连接卡片</dt><dd>点卡片右侧的连线图标，再选另一张卡片。也可以直接拖出连线。点左侧图标查看或修改已有连线。</dd></div></dl>';
 }
@@ -1018,7 +1060,9 @@ function act(name,node) {
       renderModal(false,true);
       sheet.querySelector('[data-theme="'+activeTheme+'"]')?.focus({preventScroll:true});
       break;
-    case "board-menu": show("boardMenu");break;
+    case "board-menu": show("boardMenu",{id:model.current});break;
+    case "board-view": show("boardView");break;
+    case "board-export": show("boardExport",{},modal);break;
     case "create-menu":
       show("createMenu",{folder:view==="library"?libraryFolder??null:L.entry(model,model.current).parent});
       break;
@@ -1044,7 +1088,7 @@ function act(name,node) {
       const selectedView=node.dataset.view;
       if(modal?.type!=="outline"||!Object.hasOwn(outlineViews,selectedView))break;
       modal.data.view=selectedView;renderModal(false);
-      sheet.querySelector('[data-view="'+selectedView+'"]').focus({preventScroll:true});
+      sheet.querySelector('.insight-views [data-view="'+selectedView+'"]')?.focus({preventScroll:true});
       break;
     }
     case "outline-map-more":{
@@ -1057,7 +1101,7 @@ function act(name,node) {
       modal.data.flowFocus=id;renderModal(false,true);
       $("workflow-focus")?.focus({preventScroll:true});break;
     case "outline-preview":
-      if(card(id))show("preview",{id},modal);
+      if(card(id))showOutlineReader({id},node);
       break;
     case "outline-ai": show("outlineAi",{},modal);break;
     case "outline-context": outlineContext();break;
@@ -1093,8 +1137,13 @@ function act(name,node) {
       else close();
       break;
     case "back": back();break;
-    case "multi":
-      close();screen("board");clearSelection();mode="multi";selectionUI();break;
+    case "multi":{
+      const enable=mode!=="multi";
+      clearSelection();
+      if(enable)mode="multi";
+      selectionUI();
+      break;
+    }
     case "clear-selection": clearSelection();selectionUI();break;
     case "card-actions":
       if(card(id))show("cardActions",{id},modal);
@@ -1212,7 +1261,7 @@ function act(name,node) {
     case "remove-ref": edit.refs=edit.refs.filter(ref=>ref.id!==id||(ref.board_id||"")!==node.dataset.board);renderReferences();saveEditorDraft();break;
     case "preview-source":{
       const boardId=node.dataset.board||model.current;
-      if(L.visible(model,boardId)&&model.boards[boardId]&&M.getCard(model.boards[boardId],id))show("preview",{id,boardId,anchor:node.dataset.anchor||""},modal);
+      if(L.visible(model,boardId)&&model.boards[boardId]&&M.getCard(model.boards[boardId],id))showOutlineReader({id,boardId,anchor:node.dataset.anchor||""},node);
       break;
     }
     case "preview": show("preview",{id},modal);break;
