@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.jasper.sagernote.desktop",
   "build": {
-    "frontendDist": "../bootstrap"
+    "frontendDist": "../../desktop/bootstrap"
   },
   "app": {
     "withGlobalTauri": true,

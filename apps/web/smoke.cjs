@@ -75,6 +75,14 @@ async function noteFlow(p,tag) {
   assert.equal(await p.locator(".flow-card").count(),0);
   await addCardMenu(p,"写笔记");
   assert.equal(await p.locator(".live-preview").evaluate(node=>getComputedStyle(node).display),"none","Mobile uses a focused editor and a separate preview mode.");
+  const boldTool=await button(p,"粗体","#editor-screen").boundingBox();
+  assert.ok(boldTool.width>=44&&boldTool.height>=44,"Markdown tools should have comfortable mobile touch targets.");
+  assert.ok(await p.locator(".format-bar").evaluate(node=>node.scrollWidth<=node.clientWidth+1),"The primary Markdown tools should fit on a standard mobile screen.");
+  const phoneViewport=p.viewportSize();
+  await p.setViewportSize({width:320,height:740});
+  const compactToolbar=await p.locator(".format-bar").evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth,buttons:[...node.querySelectorAll(".format-tool")].map(item=>item.getBoundingClientRect().width)}));
+  assert.ok(compactToolbar.scroll<=compactToolbar.client+1&&compactToolbar.buttons.length===8&&compactToolbar.buttons.every(width=>width>=44),"All Markdown tools should wrap into reachable 44px targets on compact phones.");
+  await p.setViewportSize(phoneViewport);
   await p.getByLabel("标题",{exact:true}).fill("研发周记");
   const body=p.getByRole("textbox",{name:"正文",exact:true});
   await body.fill("检查提交状态时需要保留原话。");
@@ -675,6 +683,19 @@ async function markdownFlow(p,tag) {
     '<span data-md-raw="true">原始标签</span>', "", Array.from({length:12},(_,i)=>`第 ${i+1} 段。`).join("\n\n"), ""].join("\n");
   await addCardMenu(p,"写笔记");
   await p.getByLabel("标题",{exact:true}).fill(title);
+  await text.fill(raw);
+  const mobileEditor=await text.boundingBox();
+  assert.ok(mobileEditor.height>300&&mobileEditor.height<600,"The mobile Markdown source should grow to a readable height, then keep long text scrollable.");
+  await text.fill("- [x] 完成");
+  await text.press("End");await text.press("Enter");await text.type("下一步");
+  await text.press("Enter");await text.press("Enter");
+  assert.equal(await text.inputValue(),"- [x] 完成\n- [ ] 下一步\n\n","Enter continues a Markdown task with a fresh unchecked marker, and an empty item exits the list.");
+  await text.fill("第一行\n第二行");
+  await text.evaluate(el=>el.setSelectionRange(0,el.value.length));
+  await text.press("Tab");
+  assert.equal(await text.inputValue(),"  第一行\n  第二行","Tab should indent selected Markdown lines.");
+  await text.press("Shift+Tab");
+  assert.equal(await text.inputValue(),"第一行\n第二行","Shift+Tab should remove the editor indentation.");
   await text.fill(raw);
   await text.evaluate(el=>{
     const start=el.value.indexOf("粗体词");

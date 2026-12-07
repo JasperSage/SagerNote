@@ -1,6 +1,6 @@
 # SagerNote 开发接手摘要
 
-2026-12-07 · Windows 桌面端主线；Android 本地资料库 MVP
+2026-12-07 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
 接手后按 [文档索引](README.md) 查对应任务的设计、源码和验收。当前先读 [Windows 迁移进度](desktop-migration/progress.md)，再按 Windows [执行计划](desktop-migration/windows-implementation.md) 与 [任务清单](desktop-migration/tasks.json) 接着做。
 
@@ -14,7 +14,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 
 [功能审计](product/mobile-feature-audit.md)列出 Web 已验证的闭环和原生首发缺口。[Android 执行计划](mobile-migration/android-implementation.md)是当前原生唯一主线；[任务清单](mobile-migration/tasks.json)按 `BASE-01 → ANDROID-01…10 → iOS → macOS` 排列。新设备先读本文件、[迁移进度](mobile-migration/progress.md)和[工程说明](../apps/android/README.md)，再依任务记录接着做。失败时更新进度和[决策日志](product/android-decisions.md)。此前的草稿、跨资料引用和桌面并排阅读见[实现记录](product/review-implementation.md)。
 
-当前长期目标已扩展为 Web、Android、iOS、macOS、Windows 五端。先读[跨端路线与覆盖矩阵](platform-migration/README.md)和[跨端进度](platform-migration/progress.md)，再动对应平台代码。Web/Windows 共用一份 UI 与 MCP/SQLite，Android 是 Compose MVP；iOS 已加入 SwiftUI/XcodeGen 初始工程、AES-GCM/Keychain 本地资料库、Markdown、画板交互和 HTTPS Agent。`ac6000d` 的 iOS macOS-runner Action 正排队，发现并修正了 UI 测试未从首页菜单创建画板的路径问题；媒体、PDF/思维导图与真实 iPhone 验收仍未完成。macOS 尚无可构建 target。Android run #24、Windows run #5、仓库质量 run #1 已通过。继续查 [跨端进度](platform-migration/progress.md) 和 [覆盖矩阵](platform-migration/coverage.json)，Android/Windows 本次 run 与 iOS 后续 run 均以最新 SHA 实际结果为准；平台状态只在构建、测试证据产生后更新。
+当前代码基线为 e92c4c10136af1c39122cefcee0e5d717e5d463d。Web/Windows 复用 UI 与 MCP/SQLite，Android 为 Compose MVP；iOS SwiftUI 初始切片已提交但 run #2 的两个 attempt 都被取消且无步骤日志，未取得构建/测试结论。当前工作树已提取 Windows/macOS 共用 Tauri host，并加入 macOS app target、app/dmg workflow 与 MCP/存储恢复验收脚本；Mac runner 结果待推送后核实。本轮另行整理 Markdown 编辑器与原生编辑面板。Android run #26、Windows run #7、仓库质量 run #3 在基线上通过；下一步读跨端进度、覆盖矩阵和 macOS 计划，按最新 CI 证据推进。未验收端不升级状态。
 
 - 默认使用浅色「云白」，可在「设置 → 外观」切换「森绿」「深海」和原有「棱镜」。主题选择存于当前浏览器，字体使用平台系统字体。 [主题和截图](product/prism.md)
 - [独立 Web](../prototype/iphone/index.html) 可直接打开。源码在 [`apps/web`](../apps/web/README.md)，原生工程入口在 `apps/ios`、`apps/android`、`apps/macos`。主题和 Schema 供各端共用。 [目录与职责](architecture.md)

@@ -3,8 +3,8 @@
 | 目录 | 责任 |
 | --- | --- |
 | `apps/web` | 响应式 UI、手势、IndexedDB、PDF 导出和浏览器验收。`pack.py` 生成可独立打开的 `prototype/iphone/index.html`。 |
-| `apps/android`、`apps/ios`、`apps/macos` | 各端自己的工程入口和平台适配。Android 为 Compose MVP，iOS 为 SwiftUI/XcodeGen 初始工程，macOS Tauri host 尚待提取；权限、依赖、测试和构建产物放各自目录。 |
-| `apps/windows` | Windows 桌面壳、原生菜单与快捷键；启动打包的 Node 服务，复用 Web UI、本机 SQLite 和 MCP 桥接。 |
+| `apps/android`、`apps/ios`、`apps/macos` | 各端自己的工程入口和平台适配。Android 为 Compose MVP，iOS 为 SwiftUI/XcodeGen 初始工程，macOS 为 Tauri 2 初始 target；权限、依赖、测试和构建产物放各自目录。 |
+| `apps/desktop`、`apps/windows` | 共享 Tauri Rust host 与桌面启动页位于 `apps/desktop`；`apps/windows` 和 `apps/macos` 保留平台窗口、菜单、样式及安装包配置。两端启动随包 Node 服务，复用 Web UI、本机 SQLite 和 MCP 桥接。 |
 | `packages/canvas` | Web 与 Node 共用的目录、画板、卡片、关系、版本迁移和大纲投影。 |
 | `packages/contracts`、`packages/design-tokens` | 各端遵守的 JSON Schema、交接样例和主题色。Swift、Kotlin 可实现各自的渲染与存储。 |
 | `prototype/bridge` | 已可运行的本机 MCP、HTTP 与 SQLite/FTS5 适配。客户端通过 API 或文件交换数据。 |
@@ -31,7 +31,7 @@ flowchart LR
 
 ## 实现顺序
 
-Web 链路继续作为行为和数据验收基准。Windows 复用 Web、Node MCP 和 SQLite；Android 用 Compose 与本机 JSON 库并由应用调用用户配置的模型 API；iOS 使用 SwiftUI、本机加密快照和 HTTPS Agent。macOS 仍按[跨端路线](platform-migration/README.md)逐步提取 Windows Tauri host。各端共用 schema、fixture 和数据安全约定；原生界面按各平台习惯设计，不共用 Web 布局。跨设备同步、原件流式存取与大型画板增量索引仍需独立实现。
+Web 链路继续作为行为和数据验收基准。Windows/macOS 复用共享 Tauri host、Web、Node MCP 和 SQLite；Android 用 Compose 与本机 JSON 库并由应用调用用户配置的模型 API；iOS 使用 SwiftUI、本机加密快照和 HTTPS Agent。各端共用 schema、fixture 和数据安全约定；原生界面按各平台习惯设计，不共用 Web 布局。跨设备同步、原件流式存取与大型画板增量索引仍需独立实现。
 
 每次修改业务功能都检查 [五端覆盖矩阵](platform-migration/coverage.json)。PR 要通过仓库隐私/契约检查和目标平台构建；未实测的平台保留为 `partial` 或 `planned`，并明确下一步。所有公开样例用虚构资料，不能提交用户数据库、笔记备份、API Key 或签名证书。
 

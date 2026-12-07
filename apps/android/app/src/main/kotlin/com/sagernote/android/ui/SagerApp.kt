@@ -520,10 +520,7 @@ private fun CardDialog(card: JsonObject, onClose: () -> Unit, onSave: (String, S
             Column(Modifier.fillMaxWidth().height(460.dp).verticalScroll(rememberScrollState())) {
                 if (editing) {
                     OutlinedTextField(title, { title = it }, label = { Text("标题") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                        TextButton(onClick = { preview = false }) { Text(if (!preview) "● 编辑 Markdown" else "编辑 Markdown") }
-                        TextButton(onClick = { preview = true }) { Text(if (preview) "● 预览" else "预览") }
-                    }
+                    MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 8.dp))
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
                 } else {
@@ -616,7 +613,7 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
         ) {
             tools.forEach { (action, tool) ->
@@ -629,10 +626,9 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
                             lengthWarning = false
                         } else lengthWarning = true
                     },
-                    modifier = Modifier.size(40.dp).semantics { contentDescription = label },
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                    modifier = Modifier.size(44.dp).semantics { contentDescription = label },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
@@ -643,40 +639,79 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)),
             modifier = Modifier.fillMaxWidth()
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = { next ->
-                    if (next.text.length <= 18_000) {
-                        onValueChange(next)
-                        lengthWarning = false
-                    } else lengthWarning = true
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 270.dp, max = 390.dp).padding(16.dp)
-                    .semantics { contentDescription = "Markdown 正文" },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 28.sp
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (value.text.isEmpty()) {
-                            Text("写下想法，直接使用 Markdown……", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        innerTextField()
-                    }
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Markdown", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        (if (lengthWarning) "已达上限 · " else "") + "${value.text.length} / 18,000",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (lengthWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+                Text(
+                    "保留原文，预览负责呈现格式。",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 14.dp, top = 9.dp, end = 14.dp)
+                )
+                BasicTextField(
+                    value = value,
+                    onValueChange = { next ->
+                        if (next.text.length <= 18_000) {
+                            onValueChange(next)
+                            lengthWarning = false
+                        } else lengthWarning = true
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 270.dp, max = 390.dp).padding(horizontal = 14.dp, vertical = 11.dp)
+                        .semantics { contentDescription = "Markdown 正文" },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 28.sp
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    decorationBox = { innerTextField ->
+                        Box {
+                            if (value.text.isEmpty()) {
+                                Text("写下内容，支持 Markdown 格式", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+            }
         }
-        Text(
-            (if (lengthWarning) "已达到长度上限 · " else "") + "${value.text.length} / 18,000",
-            style = MaterialTheme.typography.labelSmall,
-            color = if (lengthWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.End)
-        )
+    }
+}
+
+@Composable
+private fun MarkdownModeSwitch(preview: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        listOf(false to "编辑", true to "预览").forEach { (isPreview, label) ->
+            val selected = preview == isPreview
+            Surface(
+                onClick = { onChange(isPreview) },
+                modifier = Modifier.weight(1f).heightIn(min = 40.dp),
+                shape = RoundedCornerShape(9.dp),
+                color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(label, color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+                }
+            }
+        }
     }
 }
 
@@ -887,10 +922,7 @@ private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String,
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 OutlinedTextField(title, { title = it }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (kind == "card") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { preview = false }) { Text("编辑 Markdown") }
-                        TextButton(onClick = { preview = true }) { Text("预览") }
-                    }
+                    MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 6.dp))
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
                 }

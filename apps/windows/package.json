@@ -7,7 +7,7 @@
     "dev": "node scripts/run-tauri.mjs dev",
     "build": "node scripts/run-tauri.mjs build",
     "check": "cargo check --manifest-path src-tauri/Cargo.toml",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test": "cargo test --manifest-path ../desktop/src-tauri/Cargo.toml && cargo test --manifest-path src-tauri/Cargo.toml",
     "test:e2e": "node scripts/run-web-tests.mjs",
     "test:desktop-layout": "node scripts/verify-desktop-layout.mjs",
     "test:desktop-storage": "node scripts/verify-desktop-storage.mjs",

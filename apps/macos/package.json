@@ -1,0 +1,18 @@
+{
+  "name": "@sagernote/macos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SagerNote macOS desktop application",
+  "scripts": {
+    "icons": "tauri icon ../windows/assets/sagernote.svg --output src-tauri/icons",
+    "dev": "node ../desktop/scripts/run-tauri.mjs macos dev",
+    "build": "node ../desktop/scripts/run-tauri.mjs macos build",
+    "precheck": "npm run icons && node ../desktop/scripts/prepare-resources.mjs macos",
+    "check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "pretest": "npm run icons && node ../desktop/scripts/prepare-resources.mjs macos",
+    "test": "cargo test --manifest-path ../desktop/src-tauri/Cargo.toml && cargo test --manifest-path src-tauri/Cargo.toml"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

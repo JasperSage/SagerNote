@@ -1,0 +1,167 @@
+name: macOS desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/macos/**"
+      - "apps/desktop/**"
+      - "apps/windows/assets/sagernote.svg"
+      - "apps/web/**"
+      - "packages/canvas/**"
+      - "packages/contracts/**"
+      - "prototype/bridge/**"
+      - "docs/platform-migration/**"
+      - "docs/architecture.md"
+      - "docs/HANDOFF.md"
+      - ".github/workflows/macos.yml"
+  pull_request:
+    paths:
+      - "apps/macos/**"
+      - "apps/desktop/**"
+      - "apps/windows/assets/sagernote.svg"
+      - "apps/web/**"
+      - "packages/canvas/**"
+      - "packages/contracts/**"
+      - "prototype/bridge/**"
+      - "docs/platform-migration/**"
+      - "docs/architecture.md"
+      - "docs/HANDOFF.md"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24.23.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.23.0
+          cache: npm
+          cache-dependency-path: apps/macos/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          rust-src-dir: apps/macos/src-tauri
+          cache-workspaces: apps/macos/src-tauri -> apps/macos/src-tauri/target
+
+      - name: Install macOS app dependencies
+        run: npm ci
+        working-directory: apps/macos
+
+      - name: Install browser test dependencies
+        run: npm ci
+        working-directory: apps/windows
+
+      - name: Install Chromium for shared Web checks
+        run: npx playwright install chromium
+        working-directory: apps/windows
+
+      - name: Verify packed Web app
+        run: python apps/web/pack.py --check
+
+      - name: Verify shared contracts
+        run: node packages/contracts/verify.cjs
+
+      - name: Verify local MCP and storage contract
+        run: node prototype/bridge/verify.cjs
+
+      - name: Run shared browser and desktop layout checks
+        run: |
+          npm run test:e2e
+          npm run test:desktop-layout
+        working-directory: apps/windows
+        env:
+          SAGER_ENGINE: Chromium
+          SAGER_DESKTOP_PLATFORM: macos
+
+      - name: Prepare macOS resources
+        run: node apps/desktop/scripts/prepare-resources.mjs macos
+
+      - name: Check macOS Tauri target
+        run: npm run check
+        working-directory: apps/macos
+
+      - name: Run shared desktop host unit tests
+        run: npm test
+        working-directory: apps/macos
+
+      - name: Build macOS app and DMG
+        run: npm run build
+        working-directory: apps/macos
+        env:
+          SAGER_BUILD_VERSION: 0.1.${{ github.run_number }}
+
+      - name: Verify app bundle, packaged MCP and storage recovery
+        run: |
+          APP="$(find apps/macos/src-tauri/target/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP"
+          node apps/desktop/scripts/verify-bundle-mcp.mjs "$APP/Contents/Resources/resources"
+          node apps/windows/scripts/verify-desktop-storage.mjs "$APP/Contents/Resources/resources"
+
+      - name: Package app and create checksums
+        run: |
+          APP="$(find apps/macos/src-tauri/target/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
+          DMG="$(find apps/macos/src-tauri/target/release/bundle/dmg -name '*.dmg' -print -quit)"
+          test -n "$APP"
+          test -n "$DMG"
+          mkdir -p macos-release
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "macos-release/$(basename "$APP").zip"
+          cp "$DMG" macos-release/
+          cd macos-release
+          shasum -a 256 *.dmg *.zip > SHA256SUMS.txt
+
+      - name: Upload macOS preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-macos-preview
+          path: macos-release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS preview
+        uses: actions/download-artifact@v4
+        with:
+          name: sagernote-macos-preview
+          path: macos-release
+
+      - name: Publish unsigned preview Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          version="0.1.${GITHUB_RUN_NUMBER}"
+          tag="macos-preview-v${version}-r${GITHUB_RUN_ATTEMPT}"
+          cat > macos-release-notes.md <<'NOTES'
+          SagerNote macOS unsigned preview build.
+
+          This build is not signed or notarized. macOS may block the app until it is explicitly allowed in System Settings. Only run it on a Mac you control. The bundle includes the Node.js runtime and stores the library in `~/Library/Application Support/SagerNote/canvas.sqlite`.
+
+          Verify the downloaded assets with `SHA256SUMS.txt`. Export a `.sager.json` backup before trying a preview.
+          NOTES
+          gh release create "$tag" macos-release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "SagerNote macOS ${version} preview" --notes-file macos-release-notes.md

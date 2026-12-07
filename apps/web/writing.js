@@ -10,13 +10,77 @@ function refreshNotePreview(){
   $("draft-title").textContent=title;
   $("draft-body").innerHTML=rendered;
   $("markdown-count").textContent=body.length.toLocaleString("zh-CN")+" / 18,000";
+  resizeMarkdownEditor();
+}
+
+function resizeMarkdownEditor(){
+  const body=$("edit-body");
+  if(!body)return;
+  if(!matchMedia("(max-width:780px)").matches){body.style.removeProperty("height");return;}
+  const style=getComputedStyle(body), minimum=parseFloat(style.minHeight)||300, maximum=parseFloat(style.maxHeight)||minimum;
+  body.style.height="auto";
+  body.style.height=Math.min(Math.max(body.scrollHeight,minimum),maximum)+"px";
+}
+
+function changeIndent(body,outdent){
+  const value=body.value, start=body.selectionStart, end=body.selectionEnd;
+  if(start===end){
+    const lineStart=value.lastIndexOf("\n",start-1)+1;
+    if(!outdent){
+      if(value.length+2>body.maxLength)return;
+      body.setRangeText("  ",start,end,"end");
+      body.dispatchEvent(new Event("input",{bubbles:true}));
+      return;
+    }
+    const match=/^ {1,2}/.exec(value.slice(lineStart));
+    if(!match)return;
+    body.setRangeText("",lineStart,lineStart+match[0].length,"end");
+    body.setSelectionRange(Math.max(lineStart,start-match[0].length),Math.max(lineStart,start-match[0].length));
+    body.dispatchEvent(new Event("input",{bubbles:true}));
+    return;
+  }
+  const lineStart=value.lastIndexOf("\n",start-1)+1;
+  const selectedEnd=end>lineStart&&value[end-1]==="\n"?end-1:end;
+  const lineEnd=value.indexOf("\n",selectedEnd);
+  const stop=lineEnd<0?value.length:lineEnd;
+  const lines=value.slice(lineStart,stop).split("\n");
+  const changed=lines.map(line=>{
+    if(!outdent)return "  "+line;
+    return line.replace(/^ {1,2}/,"");
+  }).join("\n");
+  if(value.length-(stop-lineStart)+changed.length>body.maxLength)return;
+  body.setRangeText(changed,lineStart,stop,"end");
+  body.setSelectionRange(lineStart,lineStart+changed.length);
+  body.dispatchEvent(new Event("input",{bubbles:true}));
+}
+
+function continueMarkdownLine(event,body){
+  if(event.isComposing||event.keyCode===229||body.selectionStart!==body.selectionEnd)return false;
+  const value=body.value, caret=body.selectionStart, lineStart=value.lastIndexOf("\n",caret-1)+1;
+  const lineEnd=value.indexOf("\n",caret), stop=lineEnd<0?value.length:lineEnd;
+  const line=value.slice(lineStart,stop);
+  const list=/^(\s*)([-+*]|\d+[.)]|>)(\s+)(\[[ xX]\]\s+)?(.*)$/.exec(line);
+  const heading=/^ {0,3}#{1,6}\s+$/.test(line)&&caret>=stop;
+  if(!list&&!heading)return false;
+  event.preventDefault();
+  if(heading||!list[5]?.trim()){
+    body.setRangeText("\n",lineStart,caret,"end");
+  }else{
+    let marker=list[2];
+    if(/^\d/.test(marker))marker=String(Number.parseInt(marker,10)+1)+marker.slice(-1);
+    const next=list[1]+marker+list[3]+(list[4]?"[ ] ":"");
+    if(value.length+1+next.length>body.maxLength)return true;
+    body.setRangeText("\n"+next,caret,caret,"end");
+  }
+  body.dispatchEvent(new Event("input",{bubbles:true}));
+  return true;
 }
 
 function noteMode(next,returnFocus=false){
   if(!edit||!["write","preview"].includes(next))return;
   const frame=$("editor-screen"), body=$("edit-body"), reading=next==="preview";
   if(reading){
-    if(edit.mode!=="preview")edit.sourceScroll=frame.scrollTop;
+    if(edit.mode!=="preview"){edit.sourceScroll=frame.scrollTop;edit.textScroll=body.scrollTop;}
   }
   refreshNotePreview();
   edit.mode=next;
@@ -27,6 +91,7 @@ function noteMode(next,returnFocus=false){
     mode.setAttribute("aria-pressed",String(mode.dataset.noteMode===next));
   }
   frame.scrollTop=reading?0:edit.sourceScroll||0;
+  if(!reading)body.scrollTop=edit.textScroll||0;
   if(returnFocus){
     if(reading)frame.querySelector('[data-note-mode="preview"]').focus({preventScroll:true});
     else body.focus({preventScroll:true});

@@ -141,8 +141,10 @@ function serve(store,port,dbPath) {
   let page=source.replace("connect-src 'none'","connect-src 'self'")
     .replace("</head>",'<meta name="sager-bridge" content="'+session+'">\n</head>');
   if(process.env.SAGER_DESKTOP==="1"){
-    const desktopCss=readFileSync(path.resolve(__dirname,"../../apps/windows/desktop.css"),"utf8");
-    page=page.replace("<body>",'<body data-app-shell="windows">')
+    const platform=process.env.SAGER_DESKTOP_PLATFORM||"windows";
+    if(!["windows","macos"].includes(platform))throw new Error("Unsupported desktop UI platform.");
+    const desktopCss=readFileSync(path.resolve(__dirname,`../../apps/${platform}/desktop.css`),"utf8");
+    page=page.replace("<body>",`<body data-app-shell="${platform}">`)
       .replace("</head>","<style>"+desktopCss+"</style>\n</head>");
   }
   const server=createServer(async (request,response)=>{

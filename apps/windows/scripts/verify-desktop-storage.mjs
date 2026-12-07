@@ -8,20 +8,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const resources = path.join(appDir, "src-tauri", "resources");
-const node = path.join(resources, "runtime", "node.exe");
+const resources = path.resolve(process.argv[2] || path.join(appDir, "src-tauri", "resources"));
+const node = path.join(resources, "runtime", process.platform === "win32" ? "node.exe" : "node");
 const bridge = path.join(resources, "prototype", "bridge", "bridge.cjs");
 const require = createRequire(import.meta.url);
 const L = require(path.join(resources, "packages", "canvas", "library.js"));
 const M = require(path.join(resources, "packages", "canvas", "model.js"));
-const tempBase = path.resolve(process.env.SAGER_WINDOWS_STORAGE_TMP || os.tmpdir());
+const tempBase = path.resolve(process.env.SAGER_DESKTOP_STORAGE_TMP || process.env.SAGER_WINDOWS_STORAGE_TMP || os.tmpdir());
 await mkdir(tempBase, { recursive: true });
-const tempRoot = await mkdtemp(path.join(tempBase, "sagernote-windows-storage-"));
+const tempRoot = await mkdtemp(path.join(tempBase, "sagernote-desktop-storage-"));
 const children = new Set();
-
-function pathToFileURL(file) {
-  return new URL(`file:///${path.resolve(file).replaceAll("\\", "/")}`);
-}
 
 function spawnBridge(db, importFile) {
   const args = [bridge, "serve", "--db", db, "--port", "0"];
@@ -99,7 +95,7 @@ try {
   const board = initial.state.boards[boardId];
   assert.ok(board, "The new local library should have an active canvas.");
 
-  const note = M.append(board, { kind: "note", title: "Windows restart check", body: "Saved before closing SagerNote." });
+  const note = M.append(board, { kind: "note", title: "Desktop restart check", body: "Saved before closing SagerNote." });
   const write = await fetch(client.stateUrl, {
     method: "PUT",
     headers: client.headers,
@@ -141,12 +137,12 @@ try {
   children.delete(server.child);
   assert.equal(await readFile(corruptDb, "utf8"), damagedContent, "A startup failure must not replace the damaged database with an empty library.");
 
-  console.log("PASS Windows storage: SQLite survives close/reopen, the prior recovery point remains, .sager.json restores into a new database, and damaged data fails with a diagnostic.");
+  console.log("PASS desktop storage: SQLite survives close/reopen, the prior recovery point remains, .sager.json restores into a new database, and damaged data fails with a diagnostic.");
 } finally {
   for (const child of children) {
     if (child.exitCode === null && child.signalCode === null) child.kill();
   }
   const target = path.resolve(tempRoot);
-  if (!target.startsWith(`${tempBase}${path.sep}`)) throw new Error("Refusing to remove a Windows storage test database outside its dedicated temporary folder.");
+  if (!target.startsWith(`${tempBase}${path.sep}`)) throw new Error("Refusing to remove a desktop storage test database outside its dedicated temporary folder.");
   await rm(target, { recursive: true, force: true });
 }

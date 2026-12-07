@@ -1,6 +1,6 @@
 # SagerNote for Windows
 
-This desktop shell keeps the existing Canvas format, Web interface, local SQLite library, and stdio MCP server. The app starts the local bridge on `127.0.0.1`; other Agents start the packaged MCP process and access the same `%USERPROFILE%\\.sagernote\\canvas.sqlite` file.
+This desktop shell keeps the existing Canvas format, Web interface, local SQLite library, and stdio MCP server. The shared Tauri Rust host and launch page live in `apps/desktop`; this directory owns the Windows window configuration, styles, and NSIS packaging. The app starts the local bridge on `127.0.0.1`; other Agents start the packaged MCP process and access the same `%USERPROFILE%\\.sagernote\\canvas.sqlite` file.
 
 ## Development
 

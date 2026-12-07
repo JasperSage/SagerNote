@@ -75,7 +75,7 @@ class SagerAppTest {
 
         compose.onNodeWithText("预览").performClick()
         compose.onNodeWithText("确认内容").assertIsDisplayed()
-        compose.onNodeWithText("编辑 Markdown").performClick()
+        compose.onNodeWithText("编辑").performClick()
         editor.assertTextEquals("**确认**内容")
     }
 

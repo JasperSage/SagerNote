@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "ac6000d657f6d0e45118035706b8268d605683ed",
+  "last_audited_commit": "e92c4c10136af1c39122cefcee0e5d717e5d463d",
   "audit_date": "2026-12-07",
   "platforms": [
     "web",
@@ -40,9 +40,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/macos/src-tauri/src/lib.rs"
         ]
       },
       "windows": {
@@ -75,9 +76,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/macos/desktop.css",
+          "apps/web/gestures.js"
         ]
       },
       "windows": {
@@ -99,20 +101,23 @@
       "android": {
         "status": "partial",
         "evidence": [
-          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
         ]
       },
       "ios": {
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/macos/desktop.css",
+          "apps/web/writing.js"
         ]
       },
       "windows": {
@@ -145,9 +150,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/desktop/src-tauri/src/lib.rs",
+          "prototype/bridge/bridge.cjs"
         ]
       },
       "windows": {
@@ -179,9 +185,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/macos/desktop.css",
+          "apps/web/elements.js"
         ]
       },
       "windows": {
@@ -213,9 +220,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/macos/desktop.css",
+          "apps/web/prototype.js"
         ]
       },
       "windows": {
@@ -249,9 +257,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          "apps/desktop/src-tauri/src/lib.rs",
+          "prototype/bridge/bridge.cjs"
         ]
       },
       "windows": {
@@ -283,9 +292,10 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
-          "apps/macos/README.md"
+          ".github/workflows/macos.yml",
+          "apps/macos/package.json"
         ]
       },
       "windows": {

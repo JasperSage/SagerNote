@@ -1364,6 +1364,10 @@ $("editor-screen").addEventListener("input",event=>{
   }
 });
 $("edit-body").addEventListener("keydown",event=>{
+  if(event.key==="Tab"){
+    event.preventDefault();changeIndent(event.currentTarget,event.shiftKey);return;
+  }
+  if(event.key==="Enter"&&continueMarkdownLine(event,event.currentTarget))return;
   if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
   const format={b:"bold",i:"italic",k:"link"}[event.key.toLowerCase()];
   if(!format)return;
@@ -1573,7 +1577,9 @@ function desktopAction(action){
 
 window.addEventListener("sagernote:desktop-action",event=>desktopAction(event.detail));
 window.addEventListener("keydown",event=>{
-  if(document.body.dataset.appShell!=="windows"||!event.ctrlKey||event.altKey||event.shiftKey)return;
+  const shell=document.body.dataset.appShell;
+  const primary=shell==="macos"?event.metaKey:event.ctrlKey;
+  if(!["windows","macos"].includes(shell)||!primary||event.altKey||event.shiftKey)return;
   if(event.key.toLowerCase()==="k"){
     event.preventDefault();desktopAction("search");
   }

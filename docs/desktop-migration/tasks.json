@@ -7,7 +7,7 @@
       "title": "原生窗口与本机桥接",
       "status": "done",
       "depends_on": [],
-      "entry": ["apps/windows/src-tauri", "apps/windows/bootstrap", "prototype/bridge/bridge.cjs"],
+      "entry": ["apps/windows/src-tauri", "apps/desktop/bootstrap", "prototype/bridge/bridge.cjs"],
       "acceptance": [
         "Tauri 窗口显示明确的启动中、错误和日志路径状态",
         "Node HTTP 服务使用随机可用端口且只监听 127.0.0.1",

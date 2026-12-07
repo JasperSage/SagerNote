@@ -4,35 +4,36 @@
 
 ## 活动目标
 
-持续补齐 Web、Android、iOS、macOS 和 Windows，保持共享数据契约、Agent 权限、安全本地存储、回归测试和自动构建一致。状态以[覆盖矩阵](coverage.json)为准，执行入口见[统一路线](README.md)。
+持续补齐 Web、Android、iOS、macOS 和 Windows，保持共享数据契约、Agent 权限、安全本地存储、回归测试和自动构建一致。状态以覆盖矩阵为准，执行入口见统一路线。
 
 ## 最近主线和验收
 
-- 当前基线为 `bd037dbd00767bddb6fe0dbd2c09b7e9de31ed30`。本轮 Android Markdown Composer、五端矩阵校验和隐私扫描已推送；工作树已与 `main` 对齐。
-- Android Actions [run #24](https://github.com/JasperSage/SagerNote/actions/runs/47814991836) 通过：JVM 单测、Debug APK 构建和 Android 35 Compose 模拟器 E2E。
-- Windows Actions [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47814991693) 通过：Web/MCP E2E、桌面布局、Tauri 检查、安装程序和本机存储恢复；主干预览版由既有 workflow 发布。
-- 仓库隐私与共享契约 Actions [run #1](https://github.com/JasperSage/SagerNote/actions/runs/47814991731) 通过；它扫描当前提交，不代表历史从未有过秘密。
-- iOS 原生首轮切片已推送至 `ac6000d657f6d0e45118035706b8268d605683ed`：SwiftUI 资料库、纵向关系画板、卡片阅读与 Markdown 编辑、AES-GCM 本地快照和 Keychain 密钥、备份导入/导出，以及用户配置的 HTTPS Agent。旧版迁移保留卡片 ID、引用关系和未知字段；恢复只接受整库备份并二次确认。iOS Action 首轮排队中，UI 测试的初始创建路径已按实际首页菜单修正，等待下一次 macOS runner 构建；iOS 继续标为 `partial`。
-- macOS 仍没有应用工程；现有 Windows Tauri 构建通过不等于 macOS 构建或本机 MCP 已实现。
+- 本轮从 e92c4c10136af1c39122cefcee0e5d717e5d463d 接续：提取 Windows/macOS 共用 Tauri host、增加 macOS app 配置/CI、权限收紧与 bundle 数据恢复检查；当前 Mac/Windows runner 结果仍须看本轮 push actions。
+- Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
+- Android run #26、Windows run #7 和仓库质量 run #3 在基线提交通过。
+- iOS run #2 的首次运行和单 job rerun 都被 GitHub 标记为 cancelled，job 均无步骤日志。它不是源码失败证据；本轮 iOS 修改会由新 commit 触发新的 runner 验收。iOS 继续保持 partial。
+- macOS 首版 target 位于 apps/macos，共享 host 位于 apps/desktop。本机不能运行 Xcode；macOS 构建、app/dmg 产物、随包 MCP 和恢复行为都尚未获得 runner 证据。
+- 共享 host 已在 Windows 本机通过 cargo check；首次 Windows cargo test 只跑到 wrapper 中的 0 个测试，因此测试命令已改为显式运行共享 crate 测试，必须等新 CI 结果确认。
 
-## 本轮已完成的本地检查
+## 本轮本地验证结果
 
-| 检查 | 结果 |
+| 检查 | 状态 |
 | --- | --- |
-| `python apps/web/pack.py --check` | 通过，Web 打包产物和源码一致。 |
-| `node packages/contracts/verify.cjs` | 通过，共享 Canvas、选区、索引、迁移和层级契约。 |
-| `python scripts/check_sensitive_data.py` | 通过，当前工作区未发现扫描器支持的常见令牌/私钥格式。 |
-| `python scripts/verify_platform_coverage.py` | 通过，8 项能力 × 5 端均有状态和现存证据。 |
-| Android JVM + 模拟器测试 | GitHub run #24 通过；本机没有 Java/Android SDK。 |
-| Windows 桌面 | GitHub run #5 通过；本机之前也已完成隔离数据与 MCP 验收。 |
-| iOS/macOS 编译 | 尚未通过或未执行；本机没有 Xcode/Swift。这轮 iOS 代码须以新建的 iOS Actions 和人工 iPhone 验收为准。 |
+| 隐私扫描、五端证据矩阵 | 通过；当前工作树没有扫描器识别的凭证或私钥，8 项能力均有五端状态和现存证据。 |
+| Web 单文件打包与共享契约 | 通过；Node 24 合约检查、Draft 2020-12 JSON Schema 检查均通过。 |
+| Web/MCP 浏览器 E2E | Chromium 通过，涵盖画板/手势、Markdown、目录、Agent 修改、MCP、媒体、PDF、恢复与多视图；编辑器覆盖 390px/320px 触控布局、工具选择、Tab 缩进和列表续写。 |
+| Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
+| Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
+| SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
+| Android 本机 JVM 单测 | 未运行：本机没有 `java` 命令或有效 `JAVA_HOME`，Gradle 在测试启动前退出；不得记录为通过。新的 Android runner 结果待本轮 push。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #2 的初始 attempt 与 rerun 均 cancelled，GitHub 未提供步骤日志，不能作为通过或源码失败证据。本轮 iOS 修改需由新 commit 触发验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；等待新 workflow 首轮构建及 Unix 专属 0700/0600 权限单测。 |
 
-## 接下来按这个顺序
+## 下一步
 
-1. 推送 iOS SwiftUI 工程、macOS runner CI 与单测/UI 测试；修复 Actions 暴露的首个 Swift、XcodeGen 或模拟器问题，重复到 CI 全绿。
-2. iOS 补齐媒体导入/预览、自定义字段、目录索引、PDF/思维导图和 VoiceOver/动态字体；在真实 iPhone 核对导入、导出、密钥恢复及 Agent API 回写。
-3. 按 [Android 计划](../mobile-migration/android-implementation.md)完成 `ANDROID-07…ANDROID-10`：媒体与 SAF、自定义元素、关系投影/PDF、无障碍和发行安全。
-4. 按 [macOS 计划](macos-implementation.md)从已通过的 Windows Tauri host 提取共享层，添加 macOS App、系统菜单、打包 Node/MCP、恢复验证、`.app`/`.dmg` 和 GitHub Actions。
-5. 每次多端变更更新[覆盖矩阵](coverage.json)、相应平台任务、此进度和[接手摘要](../HANDOFF.md)。未构建、未测试或未人工验收的平台保留为 `partial`/`planned`。
+1. 推送本轮共享 host、macOS target、跨端 Markdown 编辑体验、预览发布 workflow 和同步后的计划。
+2. 按新 commit 的 Android、iOS、Windows、macOS、仓库质量 Actions 首个失败步骤修复并重跑；未取得 runner 结果的平台继续标记 partial。
+3. 继续按 Android 计划完成媒体、自定义元素、PDF/思维导图、无障碍和发行安全；Android run #26 只覆盖现有 MVP 闭环。
+4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
-所有分享的资料都使用 `examples/` 虚构内容。iOS 本地数据库、API Key、用户导出的 `.sager.json`、Android 签名材料、Apple 证书和本机路径不能提交。扫描器只报告路径和规则、不输出秘密；若已公开的凭证泄漏，先撤销再处理 Git 历史。
+所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。

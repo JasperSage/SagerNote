@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/vB66G4+98uiNjPg3nj7biQYZ5PMhXjC/izSuUfWLRk='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lvVet78maKEGOY8rUfTwm89+/XfGzKKINCkfSVoN72o='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -361,7 +361,10 @@ a { color:var(--accent) }
 .theme-selected { color:var(--accent); font-size:12px; white-space:nowrap }
 
 .editor { width:min(100%,1280px); padding:20px clamp(18px,3vw,42px) 32px }
-.editor-top { position:sticky; top:0; z-index:4; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:3px 0 9px; margin-bottom:12px; border-bottom:1px solid var(--line); background:var(--canvas) }
+.editor-top { position:sticky; top:0; z-index:4; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; padding:3px 0 9px; margin-bottom:12px; border-bottom:1px solid var(--line); background:var(--canvas) }
+.editor-top>[data-act="leave-editor"] { justify-self:start }
+.editor-top>.writing-modes { justify-self:center }
+.editor-top>[data-act="save-note"] { justify-self:end }
 .writing-modes { display:flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:11px; background:var(--side) }
 .writing-modes button { min-width:58px; min-height:38px; padding:0 11px; border-radius:8px; color:var(--muted); font-size:13px }
 .writing-modes button[aria-pressed="true"] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px var(--shadow) }
@@ -370,21 +373,28 @@ a { color:var(--accent) }
 .edit-title,.edit-body { width:100%; padding:3px 4px; border:0; background:transparent; color:var(--text) }
 .edit-title { display:block; min-height:58px; font:650 clamp(25px,3.2vw,34px)/1.3 var(--heading); margin:0 0 6px; letter-spacing:-.025em }
 .edit-title::placeholder { color:var(--muted); opacity:.7 }
-.format-bar { position:sticky; top:61px; z-index:3; display:flex; align-items:center; gap:3px; min-height:50px; margin:0 0 10px; padding:4px 6px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:none; border:1px solid var(--line); border-radius:13px; background:var(--surface); box-shadow:0 4px 14px var(--shadow) }
+.format-bar { position:sticky; top:61px; z-index:3; display:flex; align-items:center; gap:3px; min-height:48px; margin:0 0 10px; padding:3px 0; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:none; border-bottom:1px solid var(--line); background:var(--canvas) }
 .format-bar::-webkit-scrollbar { display:none }
-.format-tool { display:grid; flex:none; place-items:center; width:40px; min-height:40px; border-radius:9px; color:var(--muted); transition:background-color .14s ease,color .14s ease }
+.format-tool { display:grid; flex:none; place-items:center; width:42px; min-height:42px; border-radius:9px; color:var(--muted); transition:background-color .14s ease,color .14s ease }
 .format-tool .ico { width:18px; height:18px; flex-basis:18px }
 .format-tool:hover { color:var(--accent); background:var(--accent-soft) }
 .format-tool:focus-visible { color:var(--accent); background:transparent; outline:2px solid var(--focus); outline-offset:-3px }
 .format-tool:active { transform:scale(.96); background:var(--accent-soft) }
 .format-divider { flex:none; width:1px; height:23px; margin:0 4px; background:var(--line) }
-.format-count { margin:0 8px 0 auto; padding-left:8px; color:var(--muted); font-size:11px; white-space:nowrap }
-.writing-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:clamp(360px,62dvh,720px); border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--surface); box-shadow:0 8px 28px var(--shadow) }
-.edit-body { display:block; min-width:0; min-height:clamp(360px,62dvh,720px); height:100%; resize:none; overflow:auto; padding:24px clamp(16px,2vw,30px); border:0; border-radius:0; background:var(--surface); color:var(--text); font:16px/1.82 var(--body); caret-color:var(--focus); tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere }
-.edit-body:focus-visible { outline:0; box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--focus) 65%,transparent) }
+.writing-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); min-height:clamp(400px,64dvh,760px); border:1px solid var(--line); border-radius:15px; overflow:hidden; background:var(--surface); box-shadow:0 5px 20px var(--shadow) }
+.source-pane { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--surface) }
+.source-pane:focus-within { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--focus) 36%,transparent) }
+.editor-pane-head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:42px; padding:7px clamp(15px,2vw,25px); color:var(--muted); border-bottom:1px solid var(--line); font-size:12px }
+.editor-pane-head strong { color:var(--text); font-size:13px; font-weight:650 }
+.format-count { margin-left:auto; color:var(--muted); font-size:11px; font-weight:400; white-space:nowrap }
+.editor-pane-hint { padding:8px clamp(15px,2vw,25px) 0; color:var(--muted); font-size:11px; line-height:1.5 }
+.writing-columns>.source-pane .edit-body { flex:1; min-width:0; min-height:clamp(350px,59dvh,715px); height:auto; resize:none; overflow:auto; padding:17px clamp(15px,2vw,25px) 24px; border:0; border-radius:0; background:transparent; color:var(--text); font:16px/1.82 var(--body); caret-color:var(--focus); tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere }
+.writing-columns>.source-pane .edit-body:focus-visible { outline:0; box-shadow:none }
 .edit-body::placeholder { color:var(--muted); opacity:.7 }
-.live-preview { min-width:0; min-height:100%; padding:19px clamp(16px,2vw,28px) 26px; overflow:auto; border-left:1px solid var(--line); background:color-mix(in srgb,var(--surface) 83%,var(--canvas)) }
-.live-preview-label { margin-bottom:16px; color:var(--muted); font-size:11px; font-weight:650; letter-spacing:.04em }
+.live-preview { min-width:0; min-height:100%; padding:0 0 26px; overflow:auto; border-left:1px solid var(--line); background:color-mix(in srgb,var(--surface) 83%,var(--canvas)) }
+.live-preview .editor-pane-head { position:sticky; top:0; z-index:1; background:color-mix(in srgb,var(--surface) 83%,var(--canvas)) }
+.preview-updated { color:var(--muted); font-size:11px }
+.live-preview .live-title,.live-preview .live-copy { margin-inline:clamp(16px,2vw,28px) }
 .live-title { margin:0 0 18px; color:var(--text); font:650 clamp(22px,2.4vw,30px)/1.3 var(--heading); letter-spacing:-.025em; overflow-wrap:anywhere }
 .live-copy { font-size:15px; line-height:1.8 }
 .note-draft { width:min(100%,780px); margin:0 auto; padding:26px clamp(12px,2vw,24px) 34px; border-bottom:1px solid var(--line) }
@@ -398,7 +408,7 @@ a { color:var(--accent) }
 .ref-preview .ico:last-child { margin-left:auto }
 .editor-footer { margin-top:12px }
 .danger { color:var(--danger) }
-.sheet { position:fixed; inset:var(--viewport-center,50dvh) auto auto 50%; transform:translate(-50%,-50%); margin:0; width:min(calc(100vw - 28px),535px); max-width:100%; max-height:min(calc(var(--app-height,100dvh) * .86),780px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:20px; overscroll-behavior:contain; color:var(--text); background:var(--canvas); box-shadow:0 24px 90px color-mix(in srgb,var(--text) 20%,transparent) }
+.sheet { position:fixed; inset:auto; top:var(--viewport-center,50dvh); left:50%; right:auto; bottom:auto; transform:translate(-50%,-50%); margin:0; width:min(calc(100vw - 28px),535px); max-width:100%; max-height:min(calc(var(--app-height,100dvh) * .86),780px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:20px; overscroll-behavior:contain; color:var(--text); background:var(--canvas); box-shadow:0 24px 90px color-mix(in srgb,var(--text) 20%,transparent) }
 .sheet::backdrop { background:var(--backdrop) }
 .sheet[open] { animation:sheet-pop .17s cubic-bezier(.2,.7,.25,1) both }
 .sheet::backdrop { animation:backdrop-in .16s ease-out both }
@@ -545,6 +555,11 @@ a { color:var(--accent) }
   .primary:not(:disabled):hover { background:var(--accent) }
   .outline-source:hover,.workflow-node:hover { border-color:var(--focus) }
 }
+@media (min-width:1100px) {
+  body:has(.sheet.side-inspector[open]) .screen { padding-right:420px }
+  .sheet.side-inspector { top:0; bottom:0; left:auto; right:0; margin:0; transform:none; width:420px; max-width:36vw; height:100dvh; max-height:100dvh; border-radius:0; box-shadow:-12px 0 48px color-mix(in srgb,var(--text) 12%,transparent) }
+  .sheet.side-inspector[open] { animation:none }
+}
 @media (max-width:780px) {
   .app { grid-template-columns:1fr; min-height:360px; padding-top:env(safe-area-inset-top) }
   .sidebar { display:none }
@@ -564,25 +579,32 @@ a { color:var(--accent) }
   .board-heading p { font-size:12px }
   #app:has(.selection-bar:not([hidden])) ~ .toast { bottom:calc(122px + env(safe-area-inset-bottom)) }
   .editor { width:100%; padding:10px 12px 20px }
-  .editor-top { top:0; padding:2px 0 7px; margin-bottom:8px }
+  .editor-top { top:0; gap:4px; padding:2px 0 7px; margin-bottom:8px }
   .writing-columns { grid-template-columns:minmax(0,1fr); min-height:0; border:0; border-radius:0; overflow:visible; box-shadow:none; background:transparent }
+  .source-pane { min-height:0; border:1px solid var(--line); border-radius:15px; overflow:hidden; box-shadow:0 2px 10px var(--shadow) }
+  .source-pane:focus-within { border-color:color-mix(in srgb,var(--focus) 48%,var(--line)); box-shadow:0 0 0 2px color-mix(in srgb,var(--focus) 10%,transparent),0 2px 10px var(--shadow) }
+  .editor-pane-head { min-height:42px; padding:6px 13px }
+  .editor-pane-hint { padding:7px 13px 0 }
   .edit-title { min-height:54px; font-size:26px }
-  .format-bar { top:57px; margin-bottom:8px; border-radius:12px; box-shadow:0 3px 10px var(--shadow) }
-  .format-count { margin-right:2px }
-  .edit-body { min-height:max(320px,calc(var(--app-height,100dvh) * .52)); padding:17px 16px; border:1px solid var(--line); border-radius:14px; box-shadow:0 4px 16px var(--shadow); font-size:16px; line-height:1.78 }
+  .format-bar { top:57px; display:grid; grid-template-columns:repeat(8,minmax(44px,1fr)); gap:0; min-height:50px; margin-bottom:8px; padding-block:3px; overflow:visible; background:var(--canvas) }
+  .format-tool { justify-self:center; width:44px; min-height:44px }
+  .format-divider { display:none }
+  .format-count { font-size:10px }
+  .writing-columns>.source-pane .edit-body { min-height:min(420px,max(290px,calc(var(--app-height,100dvh) * .46))); max-height:max(300px,calc(var(--app-height,100dvh) * .68)); padding:12px 14px 18px; font-size:16px; line-height:1.75 }
   .live-preview { display:none }
   .note-draft { padding:20px 4px 26px }
   .sheet.note-reader { max-height:calc(var(--app-height,100dvh) * .92) }
-}
-@media (min-width:1100px) {
-  body:has(.sheet.side-inspector[open]) .screen { padding-right:420px }
-  .sheet.side-inspector { top:0; bottom:0; left:auto; right:0; margin:0; transform:none; width:420px; max-width:36vw; height:100dvh; max-height:100dvh; border-radius:0; box-shadow:-12px 0 48px color-mix(in srgb,var(--text) 12%,transparent) }
-  .sheet.side-inspector[open] { animation:none }
 }
 @media (max-width:340px) {
   .list-item { padding:8px; grid-template-columns:30px minmax(0,1fr) auto; gap:6px }
   .list-icon { width:30px;height:30px }
   .filters button { padding-inline:7px }
+}
+@media (max-width:380px) {
+  .editor { padding-inline:11px }
+}
+@media (max-width:360px) {
+  .format-bar { width:max-content; grid-template-columns:repeat(4,44px); margin:0 auto 8px }
 }
 @media (max-width:300px) {
   .format-bar { justify-content:flex-start }
@@ -712,13 +734,16 @@ a { color:var(--accent) }
             <button class="format-tool" type="button" data-act="format-note" data-format="quote" aria-label="引用" title="引用"><span data-icon="quote"></span></button>
             <button class="format-tool" type="button" data-act="format-note" data-format="link" aria-label="插入链接" title="插入链接 · Ctrl/⌘ K"><span data-icon="link"></span></button>
             <button class="format-tool" type="button" data-act="format-note" data-format="code" aria-label="代码" title="代码"><span data-icon="code"></span></button>
-            <span class="format-count" id="markdown-count" aria-live="polite">0 / 18,000</span>
           </div>
           <label class="sr-only" for="edit-body">正文</label>
           <div class="writing-columns">
-            <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="写下想法，直接使用 Markdown……"></textarea>
+            <section class="source-pane" aria-label="Markdown 原文">
+              <div class="editor-pane-head"><strong>Markdown</strong><span id="markdown-count" class="format-count" aria-live="polite">0 / 18,000</span></div>
+              <p class="editor-pane-hint">保存为 Markdown，可随时复制或交给 Agent 修改。</p>
+              <textarea class="edit-body" id="edit-body" maxlength="18000" placeholder="写下内容，支持 Markdown 格式" spellcheck="true" autocapitalize="sentences"></textarea>
+            </section>
             <aside class="live-preview" aria-label="Markdown 实时预览">
-              <p class="live-preview-label">实时预览</p>
+              <div class="editor-pane-head"><strong>预览</strong><span class="preview-updated">实时更新</span></div>
               <h2 id="live-title" class="live-title"></h2>
               <article id="live-body" class="markdown live-copy"></article>
             </aside>
@@ -2482,13 +2507,77 @@ function refreshNotePreview(){
   $("draft-title").textContent=title;
   $("draft-body").innerHTML=rendered;
   $("markdown-count").textContent=body.length.toLocaleString("zh-CN")+" / 18,000";
+  resizeMarkdownEditor();
+}
+
+function resizeMarkdownEditor(){
+  const body=$("edit-body");
+  if(!body)return;
+  if(!matchMedia("(max-width:780px)").matches){body.style.removeProperty("height");return;}
+  const style=getComputedStyle(body), minimum=parseFloat(style.minHeight)||300, maximum=parseFloat(style.maxHeight)||minimum;
+  body.style.height="auto";
+  body.style.height=Math.min(Math.max(body.scrollHeight,minimum),maximum)+"px";
+}
+
+function changeIndent(body,outdent){
+  const value=body.value, start=body.selectionStart, end=body.selectionEnd;
+  if(start===end){
+    const lineStart=value.lastIndexOf("\n",start-1)+1;
+    if(!outdent){
+      if(value.length+2>body.maxLength)return;
+      body.setRangeText("  ",start,end,"end");
+      body.dispatchEvent(new Event("input",{bubbles:true}));
+      return;
+    }
+    const match=/^ {1,2}/.exec(value.slice(lineStart));
+    if(!match)return;
+    body.setRangeText("",lineStart,lineStart+match[0].length,"end");
+    body.setSelectionRange(Math.max(lineStart,start-match[0].length),Math.max(lineStart,start-match[0].length));
+    body.dispatchEvent(new Event("input",{bubbles:true}));
+    return;
+  }
+  const lineStart=value.lastIndexOf("\n",start-1)+1;
+  const selectedEnd=end>lineStart&&value[end-1]==="\n"?end-1:end;
+  const lineEnd=value.indexOf("\n",selectedEnd);
+  const stop=lineEnd<0?value.length:lineEnd;
+  const lines=value.slice(lineStart,stop).split("\n");
+  const changed=lines.map(line=>{
+    if(!outdent)return "  "+line;
+    return line.replace(/^ {1,2}/,"");
+  }).join("\n");
+  if(value.length-(stop-lineStart)+changed.length>body.maxLength)return;
+  body.setRangeText(changed,lineStart,stop,"end");
+  body.setSelectionRange(lineStart,lineStart+changed.length);
+  body.dispatchEvent(new Event("input",{bubbles:true}));
+}
+
+function continueMarkdownLine(event,body){
+  if(event.isComposing||event.keyCode===229||body.selectionStart!==body.selectionEnd)return false;
+  const value=body.value, caret=body.selectionStart, lineStart=value.lastIndexOf("\n",caret-1)+1;
+  const lineEnd=value.indexOf("\n",caret), stop=lineEnd<0?value.length:lineEnd;
+  const line=value.slice(lineStart,stop);
+  const list=/^(\s*)([-+*]|\d+[.)]|>)(\s+)(\[[ xX]\]\s+)?(.*)$/.exec(line);
+  const heading=/^ {0,3}#{1,6}\s+$/.test(line)&&caret>=stop;
+  if(!list&&!heading)return false;
+  event.preventDefault();
+  if(heading||!list[5]?.trim()){
+    body.setRangeText("\n",lineStart,caret,"end");
+  }else{
+    let marker=list[2];
+    if(/^\d/.test(marker))marker=String(Number.parseInt(marker,10)+1)+marker.slice(-1);
+    const next=list[1]+marker+list[3]+(list[4]?"[ ] ":"");
+    if(value.length+1+next.length>body.maxLength)return true;
+    body.setRangeText("\n"+next,caret,caret,"end");
+  }
+  body.dispatchEvent(new Event("input",{bubbles:true}));
+  return true;
 }
 
 function noteMode(next,returnFocus=false){
   if(!edit||!["write","preview"].includes(next))return;
   const frame=$("editor-screen"), body=$("edit-body"), reading=next==="preview";
   if(reading){
-    if(edit.mode!=="preview")edit.sourceScroll=frame.scrollTop;
+    if(edit.mode!=="preview"){edit.sourceScroll=frame.scrollTop;edit.textScroll=body.scrollTop;}
   }
   refreshNotePreview();
   edit.mode=next;
@@ -2499,6 +2588,7 @@ function noteMode(next,returnFocus=false){
     mode.setAttribute("aria-pressed",String(mode.dataset.noteMode===next));
   }
   frame.scrollTop=reading?0:edit.sourceScroll||0;
+  if(!reading)body.scrollTop=edit.textScroll||0;
   if(returnFocus){
     if(reading)frame.querySelector('[data-note-mode="preview"]').focus({preventScroll:true});
     else body.focus({preventScroll:true});
@@ -4703,6 +4793,10 @@ $("editor-screen").addEventListener("input",event=>{
   }
 });
 $("edit-body").addEventListener("keydown",event=>{
+  if(event.key==="Tab"){
+    event.preventDefault();changeIndent(event.currentTarget,event.shiftKey);return;
+  }
+  if(event.key==="Enter"&&continueMarkdownLine(event,event.currentTarget))return;
   if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
   const format={b:"bold",i:"italic",k:"link"}[event.key.toLowerCase()];
   if(!format)return;
@@ -4912,7 +5006,9 @@ function desktopAction(action){
 
 window.addEventListener("sagernote:desktop-action",event=>desktopAction(event.detail));
 window.addEventListener("keydown",event=>{
-  if(document.body.dataset.appShell!=="windows"||!event.ctrlKey||event.altKey||event.shiftKey)return;
+  const shell=document.body.dataset.appShell;
+  const primary=shell==="macos"?event.metaKey:event.ctrlKey;
+  if(!["windows","macos"].includes(shell)||!primary||event.altKey||event.shiftKey)return;
   if(event.key.toLowerCase()==="k"){
     event.preventDefault();desktopAction("search");
   }

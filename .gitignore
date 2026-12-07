@@ -28,6 +28,9 @@
 **/target/
 **/DerivedData/
 apps/ios/SagerNote.xcodeproj/
+apps/macos/src-tauri/icons/
+apps/macos/src-tauri/gen/
+apps/macos/src-tauri/resources/
 *.xcresult
 **/xcuserdata/
 **/*.xcuserstate

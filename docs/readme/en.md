@@ -8,6 +8,7 @@
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/android.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml"><img alt="iOS CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml"><img alt="Windows desktop CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/JasperSage/SagerNote/actions/workflows/macos.yml"><img alt="macOS desktop CI" src="https://github.com/JasperSage/SagerNote/actions/workflows/macos.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/JasperSage/SagerNote/releases"><img alt="Android preview" src="https://img.shields.io/badge/Android-preview-2855A0"></a>
 </p>
 
@@ -23,7 +24,7 @@
   <img src="canvas-preview.png" alt="SagerNote Web prototype: a vertical canvas of connected text, audio, image, and link cards" width="410">
 </p>
 
-<p align="center"><sub>Shown: the Web prototype. Android and Windows previews are available. The first SwiftUI iOS simulator project is awaiting CI validation; a macOS desktop target is still planned.</sub></p>
+<p align="center"><sub>Shown: the Web prototype. Android and Windows previews are available. The iOS simulator project still needs CI validation; the initial macOS Tauri target is in place and awaiting its first runner build and MCP check.</sub></p>
 
 ## Work with an agent
 
@@ -96,9 +97,9 @@ Read [AGENTS.md](../../AGENTS.md), the [handoff summary](../HANDOFF.md), and the
 
 | Directory | Contents |
 | --- | --- |
-| `apps/windows` | Tauri desktop window and packaging configuration |
+| `apps/desktop`, `apps/windows` | Shared Tauri host, Windows desktop window, and packaging configuration |
 | `apps/android` | Native Android app in Kotlin and Jetpack Compose |
-| `apps/ios`, `apps/macos` | Initial SwiftUI iOS project with unit/UI tests; macOS Tauri host remains planned |
+| `apps/ios`, `apps/macos` | Initial SwiftUI iOS project with tests; initial macOS Tauri target awaits CI validation |
 | `apps/web`, `prototype/iphone` | Web source and directly runnable prototype |
 | `packages/contracts`, `packages/canvas` | Shared JSON schemas, data model, and rules |
 | `prototype/bridge`, `.agents/skills` | Local MCP bridge and agent guidance |

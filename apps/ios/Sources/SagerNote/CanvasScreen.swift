@@ -446,38 +446,60 @@ private struct MarkdownCardEditor: View {
                 .pickerStyle(.segmented).frame(maxWidth: 190)
                 .accessibilityIdentifier("markdown-mode-picker")
                 Spacer()
-                Text("\(bodyText.count) / 18,000").font(.caption2.monospacedDigit()).foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.gray)
             }
             if !showingPreview {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 4)], alignment: .leading, spacing: 4) {
                         ForEach(MarkdownFormat.allCases) { format in
                             Button { apply(format) } label: {
-                                Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 36, height: 34)
-                                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                                Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
+                                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                             }
                             .accessibilityLabel(format.label)
                         }
-                    }
                 }
-                .scrollIndicators(.hidden)
-                .font(.caption)
                 .help("选中文本后套用格式")
-                MarkdownTextEditor(text: $bodyText, selection: $selection)
-                    .frame(minHeight: 180, maxHeight: .infinity)
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Markdown").font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("\(bodyText.count) / 18,000")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    Divider()
+                    Text("保留原文，预览负责呈现格式。")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 14).padding(.top, 9)
+                    MarkdownTextEditor(text: $bodyText, selection: $selection)
+                        .frame(minHeight: 180, maxHeight: .infinity)
+                        .padding(.horizontal, 2)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
                     .clipShape(RoundedRectangle(cornerRadius: 17))
                     .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.primary.opacity(0.06), lineWidth: 1))
                     .accessibilityIdentifier("ios-markdown-editor")
             } else {
-                ScrollView {
-                    MarkdownPreview(text: bodyText).frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("预览").font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("渲染结果").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    Divider()
+                    ScrollView {
+                        MarkdownPreview(text: bodyText).frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                    }
                 }
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
+                .clipShape(RoundedRectangle(cornerRadius: 17))
                 .accessibilityIdentifier("ios-markdown-preview")
             }
             HStack {
-                Text("Markdown 原文与预览分开，保存时正文仍是可移植的 Markdown。")
+                Text("原文支持 Markdown，预览与编辑分开。")
                     .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
                 Spacer(minLength: 8)
                 Button("保存", action: save).buttonStyle(.borderedProminent)

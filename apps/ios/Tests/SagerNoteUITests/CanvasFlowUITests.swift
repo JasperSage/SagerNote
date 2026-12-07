@@ -28,6 +28,10 @@ final class CanvasFlowUITests: XCTestCase {
         title.typeText("Interview notes")
         let editor = app.textViews["ios-markdown-editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Markdown"].exists)
+        let boldTool = app.buttons["粗体"]
+        XCTAssertTrue(boldTool.exists)
+        XCTAssertGreaterThanOrEqual(boldTool.frame.height, 44)
         editor.tap()
         editor.typeText("## Finding\nA clear finding.")
         app.buttons["预览"].tap()
