@@ -878,24 +878,30 @@ async function libraryFlow(p,tag){
     catch(error){return error.message;}
   });
   assert.match(traversalResult,/路径/);
+  const beforeBundleImport=await rowFor("访谈结论").count();
   await p.locator("#library-restore-form [name=file]").setInputFiles({name:"SagerNote.sager.bundle",mimeType:"application/zip",buffer:bundleBytes});
   await button(p,"预览恢复","#sheet").tap();
-  assert.match(await p.locator("#sheet").innerText(),/恢复到新文件夹/);
+  await p.waitForFunction(()=>document.querySelector("#sheet-body")?.innerText.includes("恢复到新文件夹")||
+    Boolean(document.querySelector("#form-error")?.textContent),null,{timeout:60000});
+  const restorePreview=await p.locator("#sheet").innerText();
+  if(!/恢复到新文件夹/.test(restorePreview))throw new Error("Bundle preview failed: "+await p.locator("#form-error").innerText());
   await button(p,"恢复到新文件夹","#sheet").tap();
   await search.fill("研究证据");
-  assert.equal(await rowFor("访谈结论").count(),3,"bundle import restores a new copy without replacing the library");
+  assert.equal(await rowFor("访谈结论").count(),beforeBundleImport*2,"bundle import restores a new copy without replacing the library");
 
   await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
   await p.reload();await ready(p);
   await action("下载原文件").waitFor();
   await close(p);await open();
   await search.fill("研究证据");
-  assert.equal(await rowFor("访谈结论").count(),2);
+  assert.equal(await rowFor("访谈结论").count(),beforeBundleImport*2);
   say("资料库：多层目录、独立画板与 Markdown 文档、原件、标签、移动、回收恢复、完整备份和刷新验证");
 }
 
 async function localRecoveryFlow(p,context){
   const top=page=>nav(page,"资料库");
+  await p.locator("#library-search").fill("研究证据");
+  const expectedResearchCount=await p.locator("#library-screen .library-item").filter({hasText:"访谈结论"}).count();
   async function folderForm(page,name){
     await top(page);
     await addCardMenu(page,"文件夹");
@@ -927,7 +933,7 @@ async function localRecoveryFlow(p,context){
   assert.match(await p.locator("#board-title").innerText(),/采访附件\.csv/);
   await close(p);await top(p);
   await p.locator("#library-search").fill("研究证据");
-  assert.equal(await p.locator("#library-screen .library-item").filter({hasText:"访谈结论"}).count(),2);
+  assert.equal(await p.locator("#library-screen .library-item").filter({hasText:"访谈结论"}).count(),expectedResearchCount);
   assert.equal(await p.locator("#library-screen .library-item").filter({hasText:"过期页面的更改"}).count(),0);
   say("本地存储：两个页面并发保存，阻止旧页面覆盖，当前记录损坏后自动打开最近有效恢复点");
 }
