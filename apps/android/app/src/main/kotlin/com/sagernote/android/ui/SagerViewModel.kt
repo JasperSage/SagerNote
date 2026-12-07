@@ -57,6 +57,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                         boardId = null,
                         loading = false,
                         recoveredFrom = loaded.recoveredFrom,
+                        message = loaded.migrationWarning,
                         agentConnection = agentConnectionStore.settings()
                     )
                 }

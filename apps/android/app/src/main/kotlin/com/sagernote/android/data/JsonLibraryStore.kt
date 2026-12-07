@@ -2,33 +2,61 @@ package com.sagernote.android.data
 
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.nio.channels.FileChannel
 import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import java.security.MessageDigest
+import java.util.Base64
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
-data class LoadedLibrary(val state: JsonObject, val recoveredFrom: String? = null)
+data class LoadedLibrary(
+    val state: JsonObject,
+    val recoveredFrom: String? = null,
+    val migrationWarning: String? = null
+)
 
-/** Small-file snapshot store. It keeps three known-good snapshots and never replaces a good file before encoding succeeds. */
+/**
+ * Stores the library index atomically and media as private, content-addressed files.
+ * The UI still receives hydrated data URLs until the lazy media API is implemented.
+ */
 class JsonLibraryStore(
     private val file: File,
-    private val seedJson: () -> String
+    private val seedJson: () -> String,
+    private val assetsDirectory: File = File(file.parentFile, "${file.name}.assets")
 ) {
+    private data class StoredRead(val state: JsonObject, val hasInlineAssets: Boolean)
+    private data class StagedAsset(val path: File, val byteSize: Long, val sha256: String, val mimeType: String)
+
     private val lock = Any()
     private val backupFiles get() = (1..3).map { File(file.parentFile, "${file.name}.bak$it") }
+    private val stagingDirectory get() = File(assetsDirectory, "staging")
 
     fun load(): LoadedLibrary = synchronized(lock) {
         val primaryExists = file.exists()
-        if (file.isFile) {
-            runCatching { LibraryDocument.parse(file.readText(Charsets.UTF_8)) }
-                .onSuccess { return@synchronized LoadedLibrary(it) }
+        if (isRegularFile(file)) {
+            val primary = runCatching { readStored(file) }.getOrNull()
+            if (primary != null) {
+                if (primary.hasInlineAssets) {
+                    val warning = runCatching { saveLocked(primary.state) }.fold(
+                        onSuccess = { null },
+                        onFailure = { "附件已安全打开，但旧格式迁移未完成；请检查本机可用空间后再次保存。" }
+                    )
+                    return@synchronized LoadedLibrary(primary.state, migrationWarning = warning)
+                }
+                return@synchronized LoadedLibrary(primary.state)
+            }
         }
         for (candidate in backupFiles) {
-            if (!candidate.isFile) continue
-            val backup = runCatching { LibraryDocument.parse(candidate.readText(Charsets.UTF_8)) }.getOrNull() ?: continue
-            return@synchronized LoadedLibrary(backup, candidate.name)
+            if (!isRegularFile(candidate)) continue
+            val backup = runCatching { readStored(candidate) }.getOrNull() ?: continue
+            return@synchronized LoadedLibrary(backup.state, candidate.name)
         }
         require(!primaryExists) { "本机资料库和恢复点都无法读取。原文件仍保留在应用私有目录，请先导出目录中的副本再处理。" }
         val seed = LibraryDocument.parse(seedJson())
@@ -43,34 +71,231 @@ class JsonLibraryStore(
     fun export(state: JsonObject): String = LibraryDocument.backup(state)
 
     private fun saveLocked(state: JsonObject) {
-        val encoded = LibraryDocument.backup(state)
         val parent = file.parentFile ?: error("资料库保存位置无效。")
         if (!parent.exists() && !parent.mkdirs()) error("无法创建资料库目录。")
+        val storedState = makeStorageState(LibraryDocument.normalize(state))
+        val encoded = LibraryDocument.storageSnapshot(storedState)
         val temp = File(parent, "${file.name}.tmp")
-        FileOutputStream(temp).use { output ->
-            output.write(encoded.toByteArray(Charsets.UTF_8))
-            output.fd.sync()
-        }
-
-        // Keep only parseable backups. A corrupt primary is deliberately not allowed to evict a good recovery point.
-        val primaryIsGood = file.isFile && runCatching { LibraryDocument.parse(file.readText(Charsets.UTF_8)) }.isSuccess
-        if (primaryIsGood) {
-            val backups = backupFiles
-            for (index in backups.lastIndex downTo 1) {
-                val source = backups[index - 1]
-                if (source.isFile && runCatching { LibraryDocument.parse(source.readText(Charsets.UTF_8)) }.isSuccess) {
-                    Files.copy(source.toPath(), backups[index].toPath(), REPLACE_EXISTING)
-                } else backups[index].delete()
-            }
-            Files.copy(file.toPath(), backups.first().toPath(), REPLACE_EXISTING)
-        }
-
         try {
-            Files.move(temp.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
-        } catch (_: Exception) {
-            Files.move(temp.toPath(), file.toPath(), REPLACE_EXISTING)
+            FileOutputStream(temp).use { output ->
+                output.write(encoded.toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+
+            // Keep only parseable snapshots whose referenced private assets still verify.
+            val primaryIsGood = isRegularFile(file) && runCatching { readStored(file) }.isSuccess
+            if (primaryIsGood) {
+                val backups = backupFiles
+                for (index in backups.lastIndex downTo 1) {
+                    val source = backups[index - 1]
+                    if (isRegularFile(source) && runCatching { readStored(source) }.isSuccess) {
+                        Files.copy(source.toPath(), backups[index].toPath(), REPLACE_EXISTING)
+                    } else backups[index].delete()
+                }
+                Files.copy(file.toPath(), backups.first().toPath(), REPLACE_EXISTING)
+                syncFile(backups.first())
+            }
+
+            moveIntoPlace(temp, file)
+            syncDirectory(parent)
+        } finally {
+            if (temp.exists()) temp.delete()
         }
-        // Best effort directory sync on platforms that allow opening a directory channel.
-        runCatching { FileChannel.open(parent.toPath()).use { it.force(true) } }
+    }
+
+    private fun makeStorageState(state: JsonObject): JsonObject {
+        val boards = state.objectOrEmpty("boards")
+        val storedBoards = boards.mapValues { (_, rawBoard) ->
+            val board = rawBoard as? JsonObject ?: error("画板数据格式无效。")
+            val assets = board.objectOrEmpty("assets")
+            val storedAssets = assets.mapValues { (_, rawAsset) ->
+                val asset = rawAsset as? JsonObject ?: error("附件元数据格式无效。")
+                when {
+                    asset.text("storage") == "sidecar" -> {
+                        verifySidecar(asset)
+                        asset
+                    }
+                    asset.text("dataUrl") != null -> {
+                        val staged = stageDataUrl(asset.text("dataUrl")!!)
+                        if (staged.byteSize == 0L) {
+                            staged.path.delete()
+                            asset // Keep pre-existing empty attachments inline; the shared sidecar schema requires >= 1 byte.
+                        } else {
+                            val target = File(assetsDirectory, staged.sha256)
+                            if (isRegularFile(target) && target.length() == staged.byteSize && sha256(target) == staged.sha256) {
+                                staged.path.delete()
+                            } else {
+                                moveIntoPlace(staged.path, target)
+                                syncDirectory(assetsDirectory)
+                            }
+                            JsonObject(
+                                asset.filterKeys { it !in setOf("dataUrl", "blob", "localPath") } + mapOf(
+                                    "storage" to JsonPrimitive("sidecar"),
+                                    "filename" to (asset["filename"] ?: JsonPrimitive("attachment.bin")),
+                                    "mimeType" to JsonPrimitive(staged.mimeType),
+                                    "byteSize" to JsonPrimitive(staged.byteSize),
+                                    "sha256" to JsonPrimitive(staged.sha256)
+                                )
+                            )
+                        }
+                    }
+                    else -> asset // Preserve future/remote asset representations verbatim.
+                }
+            }
+            JsonObject(board + ("assets" to JsonObject(storedAssets)))
+        }
+        return JsonObject(state + ("boards" to JsonObject(storedBoards)))
+    }
+
+    private fun readStored(candidate: File): StoredRead {
+        require(isRegularFile(candidate)) { "资料库快照不是普通文件。" }
+        val raw = candidate.readText(Charsets.UTF_8)
+        val normalized = runCatching { LibraryDocument.parseBackup(raw, allowSidecarAssets = true) }
+            .getOrElse { LibraryDocument.parse(raw) }
+        val hasInlineAssets = normalized.hasInlineAssets()
+        return StoredRead(hydrateSidecars(normalized), hasInlineAssets)
+    }
+
+    private fun hydrateSidecars(state: JsonObject): JsonObject {
+        val boards = state.objectOrEmpty("boards")
+        val hydratedBoards = boards.mapValues { (_, rawBoard) ->
+            val board = rawBoard as? JsonObject ?: error("画板数据格式无效。")
+            val assets = board.objectOrEmpty("assets")
+            val hydrated = assets.mapValues { (_, rawAsset) ->
+                val asset = rawAsset as? JsonObject ?: error("附件元数据格式无效。")
+                if (asset.text("storage") != "sidecar") asset else {
+                    val path = verifySidecar(asset)
+                    val bytes = path.readBytes()
+                    val mime = asset.text("mimeType") ?: error("附件缺少 MIME 类型。")
+                    JsonObject(
+                        asset.filterKeys { it !in setOf("storage", "byteSize", "sha256", "blob", "localPath") } +
+                            ("dataUrl" to JsonPrimitive("data:$mime;base64,${Base64.getEncoder().encodeToString(bytes)}"))
+                    )
+                }
+            }
+            JsonObject(board + ("assets" to JsonObject(hydrated)))
+        }
+        return JsonObject(state + ("boards" to JsonObject(hydratedBoards)))
+    }
+
+    private fun verifySidecar(asset: JsonObject): File {
+        val sha = asset.text("sha256") ?: error("侧车附件缺少 SHA-256。")
+        require(sha.matches(Regex("^[a-f0-9]{64}$"))) { "侧车附件摘要格式无效。" }
+        val size = asset.long("byteSize") ?: error("侧车附件缺少字节数。")
+        require(size in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
+        val mime = asset.text("mimeType") ?: error("侧车附件缺少 MIME 类型。")
+        require(MIME_PATTERN.matches(mime)) { "侧车附件 MIME 类型无效。" }
+        require(asset.text("filename")?.isNotBlank() == true) { "侧车附件缺少文件名。" }
+        require(asset["dataUrl"] == null) { "侧车附件不能同时包含内嵌数据。" }
+        val path = File(assetsDirectory, sha)
+        require(isRegularFile(path) && path.length() == size && sha256(path) == sha) { "侧车附件校验失败：${asset.text("filename")}." }
+        return path
+    }
+
+    private fun stageDataUrl(dataUrl: String): StagedAsset {
+        val comma = dataUrl.indexOf(',')
+        require(comma > 5 && dataUrl.substring(0, comma).startsWith("data:", ignoreCase = true)) { "附件编码无效。" }
+        val header = dataUrl.substring(5, comma)
+        require(header.endsWith(";base64", ignoreCase = true)) { "附件必须使用 Base64 编码。" }
+        val mime = header.dropLast(";base64".length).lowercase()
+        require(MIME_PATTERN.matches(mime)) { "附件 MIME 类型无效。" }
+        require(dataUrl.length - comma - 1 <= MAX_ENCODED_BYTES) { "附件超过 8 MiB，原文件未导入。" }
+        ensureStorageDirectories()
+        val temp = File.createTempFile("asset-stage-", ".tmp", stagingDirectory)
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var total = 0L
+            val encoded = AsciiStringInputStream(dataUrl, comma + 1)
+            Base64.getDecoder().wrap(encoded).use { input ->
+                FileOutputStream(temp).use { output ->
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total in 1..MediaAssetImport.MAX_BYTES.toLong()) { "附件超过 8 MiB，原文件未导入。" }
+                        digest.update(buffer, 0, count)
+                        output.write(buffer, 0, count)
+                    }
+                    output.fd.sync()
+                }
+            }
+            return StagedAsset(temp, total, digest.digest().toHex(), mime)
+        } catch (error: Throwable) {
+            temp.delete()
+            throw error
+        }
+    }
+
+    private fun ensureStorageDirectories() {
+        if (!assetsDirectory.exists() && !assetsDirectory.mkdirs()) error("无法创建本机附件目录。")
+        require(assetsDirectory.isDirectory) { "本机附件目录不可用。" }
+        if (!stagingDirectory.exists() && !stagingDirectory.mkdirs()) error("无法创建附件暂存目录。")
+        require(stagingDirectory.isDirectory) { "附件暂存目录不可用。" }
+        // Only remove abandoned files created by this store; no recursive cleanup of user data.
+        stagingDirectory.listFiles()?.filter { it.isFile && it.name.startsWith("asset-stage-") }?.forEach(File::delete)
+    }
+
+    private fun moveIntoPlace(source: File, destination: File) {
+        try {
+            Files.move(source.toPath(), destination.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+        } catch (_: Exception) {
+            Files.move(source.toPath(), destination.toPath(), REPLACE_EXISTING)
+        }
+    }
+
+    private fun syncFile(target: File) {
+        runCatching { FileOutputStream(target, true).use { it.fd.sync() } }
+    }
+
+    private fun syncDirectory(directory: File) {
+        runCatching { FileChannel.open(directory.toPath()).use { it.force(true) } }
+    }
+
+    private fun sha256(target: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(target).use { input ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().toHex()
+    }
+
+    private fun isRegularFile(target: File): Boolean =
+        Files.isRegularFile(target.toPath(), NOFOLLOW_LINKS)
+
+    private fun JsonObject.hasInlineAssets(): Boolean = objectValues("boards").any { board ->
+        board.objectValues("assets").any { asset ->
+            asset.text("dataUrl")?.substringAfter(',', "")?.isNotEmpty() == true
+        }
+    }
+
+    private fun JsonObject.objectValues(key: String): List<JsonObject> =
+        (this[key] as? JsonObject)?.values?.mapNotNull { it as? JsonObject }.orEmpty()
+
+    private fun JsonObject.objectOrEmpty(key: String): JsonObject = this[key] as? JsonObject ?: JsonObject(emptyMap())
+    private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    private fun JsonObject.long(key: String): Long? = (this[key] as? JsonPrimitive)?.longOrNull
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
+    private class AsciiStringInputStream(private val value: String, private val start: Int) : InputStream() {
+        private var index = start
+        override fun read(): Int = if (index >= value.length) -1 else value[index++].code
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            if (length == 0) return 0
+            if (index >= value.length) return -1
+            val count = minOf(length, value.length - index)
+            for (position in 0 until count) buffer[offset + position] = value[index++].code.toByte()
+            return count
+        }
+    }
+
+    private companion object {
+        const val MAX_ENCODED_BYTES = ((MediaAssetImport.MAX_BYTES + 2) / 3) * 4
+        val MIME_PATTERN = Regex("^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$", RegexOption.IGNORE_CASE)
     }
 }

@@ -53,6 +53,13 @@ object LibraryDocument {
     fun backup(state: JsonObject): String {
         val valid = normalize(state)
         require(!containsSidecarAssets(valid)) { "资料库包含独立附件，请导出 .sager.bundle 完整备份。" }
+        return encodeSnapshot(valid)
+    }
+
+    /** Internal on-device snapshot. Sidecar metadata points only to content-addressed private files. */
+    fun storageSnapshot(state: JsonObject): String = encodeSnapshot(normalize(state))
+
+    private fun encodeSnapshot(valid: JsonObject): String {
         return codec.encodeToString(
             JsonObject.serializer(),
             jsonObject(

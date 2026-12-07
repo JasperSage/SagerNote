@@ -3,9 +3,13 @@ package com.sagernote.android.data
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
 import java.nio.file.Files
+import java.security.MessageDigest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -72,5 +76,136 @@ class JsonLibraryStoreTest {
         assertEquals(before, file.readBytes().toList())
     }
 
+    @Test
+    fun savesMediaAsVerifiedPrivateSidecarAndRehydratesItForTheUi() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val (withMedia, _) = LibraryDocument.addMedia(
+            initial, initial.string("current"), "测试图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
+        )
+
+        store.save(withMedia)
+
+        val disk = file.readText()
+        assertFalse(disk.contains("data:image/png;base64"))
+        val persisted = LibraryDocument.parseBackup(disk, allowSidecarAssets = true)
+        val persistedAsset = firstAsset(persisted)
+        assertEquals("sidecar", persistedAsset.string("storage"))
+        assertNull(persistedAsset["dataUrl"])
+        val sha = persistedAsset.string("sha256")
+        val assetFile = File(directory, "${file.name}.assets/$sha")
+        assertTrue(assetFile.isFile)
+        assertEquals(listOf(0, 1, 2, 3), assetFile.readBytes().map { it.toInt() })
+        assertEquals(sha, assetFile.readBytes().sha256())
+
+        val reopened = store.load().state
+        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(reopened).string("dataUrl"))
+    }
+
+    @Test
+    fun keepsLegacyZeroByteAttachmentReadableWhenSidecarSchemaCannotRepresentIt() {
+        val directory = Files.createTempDirectory("sagernote-empty-asset-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val (withEmptyAsset, _) = LibraryDocument.addMedia(
+            initial, initial.string("current"), "空附件", "file", "empty.bin", "data:application/octet-stream;base64,"
+        )
+
+        store.save(withEmptyAsset)
+
+        assertEquals("data:application/octet-stream;base64,", firstAsset(store.load().state).string("dataUrl"))
+        assertFalse(File(directory, "${file.name}.assets/staging").listFiles()?.any { it.name.startsWith("asset-stage-") } == true)
+    }
+
+    @Test
+    fun migratesInlineSnapshotWithoutDiscardingTheLegacyRecoveryCopy() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-migration-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val seed = LibraryDocument.parse(fixture)
+        val (withMedia, _) = LibraryDocument.addMedia(
+            seed, seed.string("current"), "旧格式图片", "image", "legacy.png", "data:image/png;base64,AAECAwQ="
+        )
+        val legacy = LibraryDocument.backup(withMedia)
+        file.writeText(legacy, Charsets.UTF_8)
+        val store = JsonLibraryStore(file) { fixture }
+
+        val loaded = store.load()
+
+        assertNull(loaded.migrationWarning)
+        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(loaded.state).string("dataUrl"))
+        assertEquals("sidecar", firstAsset(LibraryDocument.parseBackup(file.readText(), true)).string("storage"))
+        assertEquals(legacy, File(directory, "${file.name}.bak1").readText())
+    }
+
+    @Test
+    fun corruptSidecarFallsBackToAValidSnapshotWithoutTheAttachment() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-recovery-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val (withMedia, _) = LibraryDocument.addMedia(
+            initial, initial.string("current"), "图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
+        )
+        store.save(withMedia)
+        val persisted = LibraryDocument.parseBackup(file.readText(), allowSidecarAssets = true)
+        val sidecar = File(directory, "${file.name}.assets/${firstAsset(persisted).string("sha256")}")
+        sidecar.writeText("corrupt")
+
+        val recovered = store.load()
+
+        assertEquals("${file.name}.bak1", recovered.recoveredFrom)
+        assertTrue(firstBoard(recovered.state).objectAt("assets").isEmpty())
+    }
+
+    @Test
+    fun failedSidecarStagingLeavesTheCurrentSnapshotUntouched() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-failure-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val blockedAssetsPath = directory.resolve("assets-is-a-file")
+        blockedAssetsPath.writeText("not a directory")
+        val store = JsonLibraryStore(file, { fixture }, blockedAssetsPath)
+        val state = store.load().state
+        val before = file.readBytes().toList()
+        val (withMedia, _) = LibraryDocument.addMedia(
+            state, state.string("current"), "图片", "image", "sample.png", "data:image/png;base64,AAECAwQ="
+        )
+
+        runCatching { store.save(withMedia) }.onSuccess { error("Unavailable attachment storage must reject the save.") }
+
+        assertEquals(before, file.readBytes().toList())
+    }
+
+    @Test
+    fun failedLegacyMigrationKeepsTheOriginalReadableAndReportsTheProblem() {
+        val directory = Files.createTempDirectory("sagernote-sidecar-migration-failure-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val seed = LibraryDocument.parse(fixture)
+        val (withMedia, _) = LibraryDocument.addMedia(
+            seed, seed.string("current"), "旧格式图片", "image", "legacy.png", "data:image/png;base64,AAECAwQ="
+        )
+        val legacy = LibraryDocument.backup(withMedia)
+        file.writeText(legacy, Charsets.UTF_8)
+        val blockedAssetsPath = directory.resolve("assets-is-a-file")
+        blockedAssetsPath.writeText("not a directory")
+        val store = JsonLibraryStore(file, { fixture }, blockedAssetsPath)
+
+        val loaded = store.load()
+
+        assertNotNull(loaded.migrationWarning)
+        assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(loaded.state).string("dataUrl"))
+        assertEquals(legacy, file.readText())
+    }
+
     private fun JsonObject.objectAt(key: String) = this[key] as JsonObject
+    private fun JsonObject.string(key: String) = (this[key] as JsonPrimitive).content
+    private fun firstBoard(state: JsonObject): JsonObject {
+        val current = state.string("current")
+        return ((state["boards"] as JsonObject)[current] as JsonObject)
+    }
+    private fun firstAsset(state: JsonObject) = firstBoard(state).objectAt("assets").values.first() as JsonObject
+    private fun ByteArray.sha256() = MessageDigest.getInstance("SHA-256").digest(this)
+        .joinToString("") { "%02x".format(it) }
 }
