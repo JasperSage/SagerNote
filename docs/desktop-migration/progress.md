@@ -45,4 +45,6 @@
 | `npm run test:desktop-layout`（Node 24.23.0 / Playwright Chromium） | 通过；实际 `SAGER_DESKTOP=1` 桥接页面在 1000×700、1366×768、1920×1080、125% device scale 下检查宽度与卡片；验证减少动态效果、Ctrl+K 快捷键和搜索按钮 |
 | `.github/workflows/windows.yml` YAML 语法 | 通过 |
 
-仍未验收：Windows GitHub Actions、上传安装包和主干预览 Release；安装窗口的 1000×700、1366×768、1920×1080 多尺寸和操作系统 125% 缩放人工复核（当前自动化使用桌面实际桥接页和 1.25 device scale，原生窗口已目视检查默认尺寸）。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。
+首次 Windows GitHub Actions (#1) 的契约、浏览器/MCP E2E 和桌面布局步骤通过；Tauri 检查暴露干净 Runner 尚未创建 `resources` 目录。工作流已改为在 Rust 检查前生成资源，并明确 Rust 子项目/缓存路径，修复后的主干工作流仍待观察。
+
+仍未验收：Windows GitHub Actions 重跑、上传安装包和主干预览 Release；安装窗口的 1000×700、1366×768、1920×1080 多尺寸和操作系统 125% 缩放人工复核（当前自动化使用桌面实际桥接页和 1.25 device scale，原生窗口已目视检查默认尺寸）。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。

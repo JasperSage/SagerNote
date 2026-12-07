@@ -52,6 +52,8 @@ jobs:
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: stable
+          rust-src-dir: apps/windows/src-tauri
+          cache-workspaces: apps/windows/src-tauri -> apps/windows/src-tauri/target
 
       - name: Set up NSIS
         uses: nsis-dev/setup-nsis@v1
@@ -68,6 +70,9 @@ jobs:
 
       - name: Verify packed Web app
         run: python apps/web/pack.py --check
+
+      - name: Prepare desktop resources for Rust checks
+        run: node apps/windows/scripts/prepare-resources.mjs
 
       - name: Verify shared contracts
         run: node packages/contracts/verify.cjs
