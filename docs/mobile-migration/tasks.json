@@ -307,8 +307,12 @@
         "保留旧 inline dataUrl 合同；sidecar 使用 storage、filename、mimeType、byteSize、sha256，.sager.bundle 是根 manifest.json 加 assets/<sha256>。Android 已有有界 ZIP 导入/导出和 SAF 入口；目前每个附件最多 8 MiB、总量 32 MiB，导入会验证成员、对应关系、大小和 SHA-256，再交给恢复确认。",
         "Android 本机快照已使用应用私有 content-addressed sidecar：旧 inline JSON 在原快照保留为恢复点后迁移；附件分块解码到专属暂存文件，限 8 MiB，计算 SHA-256 并 fsync，再原子移动附件、原子替换索引。运行时当前仍把附件 hydrate 回 dataUrl。",
         "导入时拒绝额外/重复成员、路径穿越、绝对路径、符号链接、加密包和未知压缩方式；按 boardId + assetId 对齐清单与 Library，流式校验字节数和 SHA-256，不使用 extractall。当前 Android 有界兼容导入器不解压到文件系统；提升为文件 staging 前，仍需补充符号链接/加密标记等 ZIP 中央目录元数据拒绝检查。",
-        "bundle 导入现仍在内存中读取最多 32 MiB，再 hydrate 回 inline 模型；后续改为直接写专属 staging，确认后原子切换附件索引。实现按需媒体读取和安全 GC 时，必须保留引用于三代恢复快照的文件。",
-        "JVM 已覆盖旧 inline 迁移与副本保留、sidecar 字节和 SHA、重开、摘要损坏后回退、暂存目录故障不改原索引、迁移失败提示及 0 字节兼容；Android run #47 的 JVM、APK、Android 35 Compose E2E 和预览 Release 全通过。下一步增加 bundle 直写 staging、低存储/进程中断、文件缺失、Compose SAF 流程、删除/恢复点和真机 provider 验收。覆盖矩阵在这些边界完成前保持 partial。"
+        "bundle 导入使用有界 ZIP 文件式 staging；本轮实现了待确认的文件暂存与 SHA 校验，等待 Android CI。用户确认后写入 sidecar 并原子切换索引。运行时仍全量 hydrate，后续需实现媒体按需读取和恢复点安全 GC。",
+        "JVM 已覆盖旧 inline 迁移、sidecar 字节和 SHA、重开、损坏回退、staging 故障、迁移失败提醒和 0 字节兼容；本轮另加 prepared bundle 文件暂存/恢复/坏附件不改索引/取消清理测试，等待 Android CI。之后补低空间、进程中断、文件缺失、Compose SAF、删除与恢复点保留、真机 provider 验收。",
+        "把 .sager.bundle 的 ZIP 附件逐项流式写入应用私有 cache staging；不要先把整包附件收集成 ByteArray 或 Base64。",
+        "限制单附件、总解压量、manifest 大小和附件数量；校验路径、清单完整成员集、声明长度与 SHA-256。",
+        "用户确认恢复后，逐项校验并复制到应用私有 content-addressed sidecar，再原子替换资料库索引；出错时旧索引与三代恢复点仍可读。",
+        "取消/导入失败立即清理 staging；启动时清理上次进程中断留下的 staging，并为这些路径添加故障注入测试。"
       ],
       "verify": {
         "automatic": [
@@ -323,7 +327,8 @@
         ]
       },
       "acceptance": [
-        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。",
+        "bundle 附件先完成文件式暂存与 SHA 校验，用户确认后才替换资料库；取消、校验失败或写入失败均保留当前索引，且三代恢复点有效。"
       ]
     },
     {

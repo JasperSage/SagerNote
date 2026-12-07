@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-08 · bundle 文件式暂存与确认恢复（实现待 CI）
+
+- `.sager.bundle` 导入现在逐项流式解压到应用私有 cache staging，校验路径、manifest、成员集、声明长度与 SHA-256；每项 8 MiB、附件合计 32 MiB、manifest 4 MiB、最多 4096 项。用户确认后，附件进入持久的 SHA-256 sidecar，再切换资料库索引；取消和进程遗留暂存会清理。
+- 新增 JVM 测试检查暂存状态不含 Base64，确认后持久化并向当前 UI 读回；无效暂存附件不会替换现有资料库。Android CI、模拟器 E2E 与预览 Release 等本轮 main push 结果后再补录；该能力保持 `partial`。
+- 本机完成敏感数据扫描、`apps/web/pack.py --check`、五端覆盖检查、Node 24 + Python 共享契约校验。当前 Windows 没有 JDK/Android SDK，不能声称本地 Android 构建或模拟器通过。
+- 后续顺序：分析 Actions 失败并修复；再实现按需媒体读取与恢复点引用保护的侧车回收；验证低空间、强杀、丢失文件和真机 SAF。之后迁移 Web、iOS、macOS、Windows；未构建/未验收端继续保持未完成。
+
 ## 2026-12-07 · BASE-01 续跑入口
 
 - 迁移输入是包含本记录的提交。执行 `git log -1 --format=%H -- docs/mobile-migration/progress.md` 可定位本次交付，再运行 `git rev-parse HEAD` 记录实际接手起点。

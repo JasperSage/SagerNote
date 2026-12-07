@@ -50,6 +50,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { MediaPreviewCache.clearAfterProcessRestart(application.cacheDir) }
+            runCatching { LibraryBundle.cleanupAbandonedStaging(File(application.cacheDir, LibraryBundle.STAGING_ROOT)) }
             runCatching { store.load() }
                 .onSuccess { loaded ->
                     mutableState.value = SagerUiState(
@@ -192,7 +193,13 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         true
     }.onFailure { showError(it) }.getOrDefault(false)
 
-    fun importBundle(input: InputStream): String = LibraryBundle.import(input)
+    fun prepareBundleImport(input: InputStream): LibraryBundle.PreparedImport =
+        LibraryBundle.prepareImport(input, File(getApplication<Application>().cacheDir, LibraryBundle.STAGING_ROOT))
+
+    fun describePreparedImport(prepared: LibraryBundle.PreparedImport): String =
+        "备份包含 ${prepared.boardCount} 张画板和 ${prepared.itemCount} 个目录项目。确认后会替换当前资料库，并在本机保留恢复点。"
+
+    fun discardPreparedImport(prepared: LibraryBundle.PreparedImport) = LibraryBundle.discardPrepared(prepared)
 
     fun describeBackup(raw: String): String? = runCatching {
         val imported = LibraryDocument.parseBackup(raw)
@@ -222,6 +229,33 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                     .onFailure { showError(it) }
+            }
+        }
+    }
+
+    fun restoreBundle(prepared: LibraryBundle.PreparedImport) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                mutex.withLock {
+                    val restored = store.restorePrepared(prepared.state, prepared.assetFiles)
+                    val id = restored["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    mutableState.value = mutableState.value.copy(
+                        library = restored,
+                        boardId = id,
+                        loading = false,
+                        recoveredFrom = null,
+                        agentPreview = null,
+                        agentResponse = null,
+                        agentBusy = false,
+                        message = "已恢复备份。"
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                showError(error)
+            } finally {
+                LibraryBundle.discardPrepared(prepared)
             }
         }
     }

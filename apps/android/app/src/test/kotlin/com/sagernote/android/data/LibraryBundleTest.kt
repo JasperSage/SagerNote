@@ -4,6 +4,7 @@ import com.sagernote.android.domain.LibraryDocument
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.nio.file.Files
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.zip.ZipEntry
@@ -65,6 +66,36 @@ class LibraryBundleTest {
         val restored = LibraryDocument.parseBackup(LibraryBundle.import(ByteArrayInputStream(bundle)))
         val asset = restored.objectAt("boards").objectAt("board-1").objectAt("assets").objectAt("asset-hello")
         assertEquals("data:text/plain;base64,aGVsbG8=", asset.string("dataUrl"))
+    }
+
+    @Test
+    fun preparedImportKeepsAssetsFileBackedUntilConfirmedAndCanBeDiscarded() {
+        val stagingRoot = Files.createTempDirectory("sagernote-prepared-bundle-test").toFile()
+        val bundle = javaClass.classLoader!!.getResource("sagernote.bundle")!!.openStream().use { it.readBytes() }
+        val prepared = LibraryBundle.prepareImport(ByteArrayInputStream(bundle), stagingRoot)
+
+        assertFalse(prepared.state.toString().contains("data:text/plain;base64"))
+        assertEquals("hello", prepared.assetFiles.values.single().readText())
+        assertEquals(1, prepared.boardCount)
+        assertEquals(1, prepared.itemCount)
+        LibraryBundle.discardPrepared(prepared)
+        assertTrue(stagingRoot.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun startupCleanupRemovesOnlyKnownBundleStagingDirectories() {
+        val stagingRoot = Files.createTempDirectory("sagernote-bundle-cleanup-test").toFile()
+        val abandoned = stagingRoot.resolve("sagernote-bundle-stage-abandoned").apply { mkdir() }
+        abandoned.resolve("payload").writeText("temporary")
+        val unrelated = stagingRoot.resolve("keep").apply { mkdir() }
+        unrelated.resolve("payload").writeText("keep")
+        val similarlyNamedFile = stagingRoot.resolve("sagernote-bundle-stage-file").apply { writeText("keep") }
+
+        LibraryBundle.cleanupAbandonedStaging(stagingRoot)
+
+        assertFalse(abandoned.exists())
+        assertTrue(unrelated.resolve("payload").isFile)
+        assertTrue(similarlyNamedFile.isFile)
     }
 
     @Test

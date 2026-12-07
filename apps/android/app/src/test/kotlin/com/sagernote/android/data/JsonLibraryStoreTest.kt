@@ -2,6 +2,7 @@ package com.sagernote.android.data
 
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
+import java.io.ByteArrayInputStream
 import java.nio.file.Files
 import java.security.MessageDigest
 import kotlinx.serialization.json.JsonObject
@@ -102,6 +103,58 @@ class JsonLibraryStoreTest {
 
         val reopened = store.load().state
         assertEquals("data:image/png;base64,AAECAwQ=", firstAsset(reopened).string("dataUrl"))
+    }
+
+    @Test
+    fun restoresPreparedBundleAssetsBeforeSwitchingTheLibraryIndex() {
+        val directory = Files.createTempDirectory("sagernote-prepared-restore-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val original = store.load().state
+        val dataUrl = "data:image/png;base64,AAECAwQ="
+        val withMedia = LibraryDocument.addMedia(original, original.string("current"), "封面", "image", "cover.png", dataUrl).first
+        val packed = LibraryBundle.export(withMedia)
+        val prepared = LibraryBundle.prepareImport(
+            ByteArrayInputStream(packed), directory.resolve("bundle-imports")
+        )
+
+        try {
+            assertTrue(prepared.assetFiles.values.all { it.isFile })
+            assertFalse(prepared.state.toString().contains("data:image/png;base64"))
+            val restored = store.restorePrepared(prepared.state, prepared.assetFiles)
+
+            assertEquals(dataUrl, firstAsset(restored).string("dataUrl"))
+            assertFalse(file.readText().contains("data:image/png;base64"))
+            val diskState = LibraryDocument.parseBackup(file.readText(), allowSidecarAssets = true)
+            assertTrue(File(directory, "${file.name}.assets/${firstAsset(diskState).string("sha256")}").isFile)
+        } finally {
+            LibraryBundle.discardPrepared(prepared)
+        }
+        assertTrue(directory.resolve("bundle-imports").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun invalidPreparedAssetDoesNotReplaceTheCurrentLibrarySnapshot() {
+        val directory = Files.createTempDirectory("sagernote-prepared-restore-failure-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val original = store.load().state
+        val withMedia = LibraryDocument.addMedia(
+            original, original.string("current"), "封面", "image", "cover.png", "data:image/png;base64,AAECAwQ="
+        ).first
+        val prepared = LibraryBundle.prepareImport(
+            ByteArrayInputStream(LibraryBundle.export(withMedia)), directory.resolve("bundle-imports")
+        )
+        val before = file.readBytes().toList()
+        prepared.assetFiles.values.first().writeBytes(byteArrayOf(4, 3, 2, 1))
+
+        try {
+            runCatching { store.restorePrepared(prepared.state, prepared.assetFiles) }
+                .onSuccess { error("Invalid staged bytes must not be restored.") }
+            assertEquals(before, file.readBytes().toList())
+        } finally {
+            LibraryBundle.discardPrepared(prepared)
+        }
     }
 
     @Test

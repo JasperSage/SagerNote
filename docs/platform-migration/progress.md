@@ -8,9 +8,13 @@
 
 ## 最近主线和验收
 
-- 当前 Android 私有附件存储代码提交为 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062)；覆盖状态和审计 SHA 见 [五端矩阵](coverage.json)。
+- 本轮待验收切片从 Android main 基线 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062) 延续：bundle 导入改为应用私有文件式 staging → 校验 → 等待确认 → 复制到 sidecar → 原子切换资料库索引；增加正常恢复与坏暂存不改索引的 JVM 测试。代码及交接已准备，本轮 Android/仓库 CI 尚待 main push，故覆盖矩阵不改完成状态。
+- 已实现的导入保护：每附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、最多 4096 项；取消/异常及重启孤儿 staging 清理。运行时仍会将 sidecar 全部 hydrate 为 `dataUrl`，没有 lazy asset API、安全 GC、低存储/强杀/真实 SAF 真机证据。Android `sidecar_bundle_import_export` 仍 `partial`，其他四端仍 `planned`。
+- 本机结果：敏感数据扫描、Web standalone 一致性、覆盖矩阵检查、Node 24 + Python 合同校验通过；Windows 主机无 Java/JDK 和 Android SDK，因此 Android JVM/APK/Android 35 Compose E2E 仅由此次 CI 作为验收依据。
+
+- Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 是上一个完整验收基线 [`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062)；本轮文件式 bundle staging 已开发，CI 待 main push。
 - Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 全步骤通过：JVM 数据/存储测试、APK、Android 35 Compose E2E、APK 上传与 main 预览发布。发布 [android-preview-v0.1.47.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.47.1)，APK SHA-256 `096246e91549a70d0d7e6667f20637fe6b3b92cbcad223eae03f03b21f526491`。新测试验证私有 SHA 侧车、旧 inline 迁移、重开读取、损坏回退、stage 失败保留原索引和 0 字节兼容。
-- Android 侧车读写仍是阶段性能力：每项 8 MiB；bundle 导入最多 32 MiB 且当前经内存回填；运行时会全量 hydrate 成 `dataUrl`；没有附件 GC/lazy load、低存储/进程强杀和真机 provider 证据。矩阵只将 Android `sidecar_bundle_import_export` 保持 `partial`，其他四端继续 `planned`。
+- Android 侧车读写仍是阶段性能力：每项 8 MiB；bundle 导入现为有界文件式 staging，再在确认后写入 app-private sidecar；运行时仍会全量 hydrate 成 `dataUrl`，也没有附件 GC/lazy load、低存储/进程强杀和真机 provider 证据。矩阵只将 Android `sidecar_bundle_import_export` 保持 `partial`，其他四端继续 `planned`。
 - Android run #45 因加入可选目录参数后破坏 `JsonLibraryStore(file) { seed }` 尾随 lambda 而在编译失败；[`c1a8884`](https://github.com/JasperSage/SagerNote/commit/c1a8884e3213a28bd0eb4cd5c7b7e3f2715816da) 调整构造函数形状后，run #46 编译通过但测试暴露示例 fixture 含其他画板附件、以及内部快照需要允许 sidecar 的测试假设。[`b0150eb`](https://github.com/JasperSage/SagerNote/commit/b0150ebb0585342bf4dc4bb077a3cdbb9ab3a062) 修正后 run #47 全绿；两个失败轮均未发布预览。
 - repository-quality [run #28](https://github.com/JasperSage/SagerNote/actions/runs/47912831301) 和实现提交上的 [run #29](https://github.com/JasperSage/SagerNote/actions/runs/47913437482) 通过隐私扫描与共享合同检查。本机 Node 24 下共享合同和 Python JSON Schema、Web 包一致性与五端矩阵脚本也通过；本机无 JDK/Android SDK，原生编译以 Actions 为证。
 - 之前的 `.sager.bundle` 基线仍由 [run #44](https://github.com/JasperSage/SagerNote/actions/runs/47904383760) 和 [android-preview-v0.1.44.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.44.1) 作为历史证据。
@@ -91,7 +95,7 @@
 
 ## 下一步
 
-1. Android `.sager.bundle` 有界兼容桥已由 run #42 验证。接下来实现应用私有 sidecar staging、旧 inline `dataUrl` 迁移、流式读写与原子清单切换，覆盖中断/低存储/恢复；完成前 Android 仍 partial。然后在 Web 复用同一 bundle 合同，并逐个迁移 iOS、macOS 和 Windows。
+1. 在当前 Android bundle 文件式 staging 代码通过完整 CI 后，继续实现媒体 lazy read/export 与恢复点引用安全 GC，再覆盖中断/低存储/恢复和真机 SAF。之后 Web、iOS、macOS、Windows 按同一 bundle 合同逐端迁移；完成各端构建与验收前不能标记完成。
 2. docs-only 路径已由 run #16 验证只触发 repository-quality；本次交接提交需重跑该检查。下一次涉及平台代码的提交继续观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
 3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。

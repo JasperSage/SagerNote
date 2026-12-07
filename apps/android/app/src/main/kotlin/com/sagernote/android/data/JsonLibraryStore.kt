@@ -68,6 +68,14 @@ class JsonLibraryStore(
         saveLocked(LibraryDocument.normalize(state))
     }
 
+    /** Installs verified bundle assets first, then atomically swaps the library index. */
+    fun restorePrepared(state: JsonObject, stagedAssets: Map<String, File>): JsonObject = synchronized(lock) {
+        val normalized = LibraryDocument.normalize(state)
+        installPreparedAssets(normalized, stagedAssets)
+        saveLocked(normalized)
+        hydrateSidecars(normalized)
+    }
+
     fun export(state: JsonObject): String = LibraryDocument.backup(state)
 
     private fun saveLocked(state: JsonObject) {
@@ -145,6 +153,70 @@ class JsonLibraryStore(
             JsonObject(board + ("assets" to JsonObject(storedAssets)))
         }
         return JsonObject(state + ("boards" to JsonObject(storedBoards)))
+    }
+
+    private fun installPreparedAssets(state: JsonObject, stagedAssets: Map<String, File>) {
+        val expected = linkedMapOf<String, Pair<Long, String>>()
+        for (board in state.objectValues("boards")) {
+            for (asset in board.objectValues("assets")) {
+                if (asset.text("storage") != "sidecar") continue
+                val sha = asset.text("sha256") ?: error("附件缺少 SHA-256。")
+                val size = asset.long("byteSize") ?: error("附件缺少字节数。")
+                verifySidecarMetadata(asset)
+                val existing = expected.put(sha, size to (asset.text("filename") ?: ""))
+                require(existing == null || existing.first == size) { "相同摘要的附件记录字节数不一致。" }
+            }
+        }
+        require(stagedAssets.keys == expected.keys) { "备份包附件与资料库引用不匹配。" }
+        if (expected.isEmpty()) return
+        ensureStorageDirectories()
+
+        for ((sha, metadata) in expected) {
+            val (expectedSize, filename) = metadata
+            val source = stagedAssets[sha] ?: error("备份附件缺失：$filename。")
+            require(isRegularFile(source) && source.length() == expectedSize && sha256(source) == sha) {
+                "备份附件校验失败：$filename。"
+            }
+            val target = File(assetsDirectory, sha)
+            if (isRegularFile(target) && target.length() == expectedSize && sha256(target) == sha) continue
+
+            val temp = File.createTempFile("bundle-stage-", ".tmp", stagingDirectory)
+            try {
+                val digest = MessageDigest.getInstance("SHA-256")
+                var total = 0L
+                FileInputStream(source).use { input ->
+                    FileOutputStream(temp).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= expectedSize && total <= MediaAssetImport.MAX_BYTES) { "备份附件大小超过声明值：$filename。" }
+                            digest.update(buffer, 0, count)
+                            output.write(buffer, 0, count)
+                        }
+                        output.fd.sync()
+                    }
+                }
+                require(total == expectedSize && digest.digest().toHex() == sha) { "备份附件校验失败：$filename。" }
+                moveIntoPlace(temp, target)
+                syncFile(target)
+                syncDirectory(assetsDirectory)
+            } finally {
+                if (temp.exists()) temp.delete()
+            }
+        }
+    }
+
+    private fun verifySidecarMetadata(asset: JsonObject) {
+        val sha = asset.text("sha256") ?: error("侧车附件缺少 SHA-256。")
+        require(sha.matches(Regex("^[a-f0-9]{64}$"))) { "侧车附件摘要格式无效。" }
+        val size = asset.long("byteSize") ?: error("侧车附件缺少字节数。")
+        require(size in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
+        val mime = asset.text("mimeType") ?: error("侧车附件缺少 MIME 类型。")
+        require(MIME_PATTERN.matches(mime)) { "侧车附件 MIME 类型无效。" }
+        require(asset.text("filename")?.isNotBlank() == true) { "侧车附件缺少文件名。" }
+        require(asset["dataUrl"] == null) { "侧车附件不能同时包含内嵌数据。" }
     }
 
     private fun readStored(candidate: File): StoredRead {

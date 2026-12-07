@@ -1,12 +1,17 @@
 package com.sagernote.android.data
 
 import com.sagernote.android.domain.LibraryDocument
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.security.MessageDigest
 import java.util.Base64
+import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -19,17 +24,30 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
-/** Portable ZIP sidecar backup. The app currently hydrates verified sidecars into its legacy inline model. */
+/** Portable ZIP sidecar backup. Prepared imports stay file-backed until the user confirms recovery. */
 object LibraryBundle {
+    const val STAGING_ROOT = "sagernote-bundle-imports"
+    private const val STAGING_PREFIX = "sagernote-bundle-stage-"
     private const val FORMAT = "sagernote.bundle"
     private const val MAX_MANIFEST_BYTES = 4 * 1024 * 1024
     private const val MAX_TOTAL_BYTES = 32L * 1024 * 1024
+    private const val MAX_ASSET_COUNT = 4096
     private val idPattern = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
     private val mimePattern = Regex("^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$")
     private val assetPathPattern = Regex("^assets/[a-f0-9]{64}$")
     private val codec = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     private data class ExportAsset(val path: String, val sha256: String, val byteSize: Long)
+    private data class StagedMember(val file: File, val byteSize: Long, val sha256: String)
+
+    class PreparedImport internal constructor(
+        val state: JsonObject,
+        val assetFiles: Map<String, File>,
+        val boardCount: Int,
+        val itemCount: Int,
+        internal val stagingRoot: File,
+        internal val stagingDirectory: File
+    )
 
     fun export(state: JsonObject): ByteArray {
         val output = ByteArrayOutputStream()
@@ -126,90 +144,204 @@ object LibraryBundle {
         }
     }
 
+    fun prepareImport(input: InputStream, stagingRoot: File): PreparedImport {
+        if (!stagingRoot.exists() && !stagingRoot.mkdirs()) error("无法创建附件暂存目录。")
+        require(Files.isDirectory(stagingRoot.toPath(), NOFOLLOW_LINKS)) { "附件暂存位置不可用。" }
+        val canonicalRoot = stagingRoot.canonicalFile
+        val stagingDirectory = File(canonicalRoot, "$STAGING_PREFIX${UUID.randomUUID()}")
+        require(stagingDirectory.mkdir()) { "无法创建本次附件暂存目录。" }
+        val seenMembers = linkedSetOf<String>()
+        val stagedMembers = linkedMapOf<String, StagedMember>()
+        var manifestBytes: ByteArray? = null
+        var totalAssetBytes = 0L
+        try {
+            ZipInputStream(input).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    val name = entry.name
+                    require(!entry.isDirectory && (name == "manifest.json" || assetPathPattern.matches(name))) {
+                        "备份包中包含不支持的文件路径。"
+                    }
+                    require(!name.contains("\\") && !name.split('/').any { it == ".." || it == "." || it.isEmpty() }) {
+                        "备份包中包含不安全的文件路径。"
+                    }
+                    require(seenMembers.add(name)) { "备份包中有重复文件。" }
+                    require(seenMembers.size <= MAX_ASSET_COUNT + 1) { "备份包附件数量过多。" }
+                    if (name == "manifest.json") {
+                        val bytes = readLimited(zip, MAX_MANIFEST_BYTES, "清单")
+                        manifestBytes = bytes
+                    } else {
+                        val shaFromPath = name.removePrefix("assets/")
+                        val file = File(stagingDirectory, shaFromPath)
+                        val remaining = MAX_TOTAL_BYTES - totalAssetBytes
+                        require(remaining > 0) { "备份包附件总量超过 32 MiB。" }
+                        val entryLimit = minOf(MediaAssetImport.MAX_BYTES.toLong(), remaining).toInt()
+                        val staged = stageZipEntry(zip, file, entryLimit, "附件")
+                        totalAssetBytes += staged.byteSize
+                        require(staged.sha256 == shaFromPath) { "附件校验失败：归档路径与内容摘要不匹配。" }
+                        stagedMembers[name] = staged
+                    }
+                    val totalBytes = totalAssetBytes + (manifestBytes?.size ?: 0)
+                    require(totalBytes <= MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES) { "备份包附件总量超过 32 MiB。" }
+                    zip.closeEntry()
+                }
+            }
+
+            val parsedManifest = manifestBytes ?: error("备份包缺少 manifest.json。")
+            val manifest = codec.parseToJsonElement(parsedManifest.toString(Charsets.UTF_8)) as? JsonObject
+                ?: error("备份包清单格式无效。")
+            require(manifest["format"].stringOrNull() == FORMAT && manifest["version"].intOrNull() == 1) {
+                "不支持这个资料库附件包版本。"
+            }
+            val libraryEnvelope = manifest.objectAt("library")
+            require(libraryEnvelope["format"].stringOrNull() == "sagernote.library" && libraryEnvelope["version"].intOrNull() == 1) {
+                "附件包中的资料库格式无效。"
+            }
+            val state = LibraryDocument.parseBackup(codec.encodeToString(JsonObject.serializer(), libraryEnvelope), allowSidecarAssets = true)
+            val boards = state.objectAt("boards")
+            val expected = linkedMapOf<Pair<String, String>, JsonObject>()
+            for ((boardId, boardElement) in boards) {
+                val board = boardElement as JsonObject
+                for ((assetId, assetElement) in board.objectAt("assets")) {
+                    val asset = assetElement as? JsonObject ?: error("附件记录无效。")
+                    if (asset["storage"].stringOrNull() == "sidecar") expected[boardId to assetId] = asset
+                }
+            }
+
+            val descriptors = manifest["assets"] as? JsonArray ?: error("备份包缺少附件清单。")
+            val described = mutableSetOf<Pair<String, String>>()
+            val expectedMembers = mutableSetOf("manifest.json")
+            val restoredAssets = linkedMapOf<String, File>()
+            for (rawDescriptor in descriptors) {
+                val descriptor = rawDescriptor as? JsonObject ?: error("附件清单项目无效。")
+                val boardId = descriptor["boardId"].stringOrNull() ?: error("附件清单缺少画板标识。")
+                val assetId = descriptor["assetId"].stringOrNull() ?: error("附件清单缺少附件标识。")
+                require(idPattern.matches(boardId) && idPattern.matches(assetId)) { "附件清单标识格式无效。" }
+                val key = boardId to assetId
+                require(described.add(key)) { "附件清单中有重复项目。" }
+                val asset = expected[key] ?: error("附件清单指向不存在的侧车原件。")
+                val sha = asset["sha256"].stringOrNull() ?: error("侧车原件缺少 SHA-256。")
+                val byteSize = asset["byteSize"].longOrNull() ?: error("侧车原件缺少字节数。")
+                val mimeType = asset["mimeType"].stringOrNull() ?: error("侧车原件缺少 MIME 类型。")
+                val filename = asset["filename"].stringOrNull() ?: error("侧车原件缺少文件名。")
+                require(sha.matches(Regex("^[a-f0-9]{64}$")) && mimePattern.matches(mimeType) && filename.length in 1..255) {
+                    "侧车原件元数据无效。"
+                }
+                require(byteSize in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
+                require(asset["dataUrl"] == null) { "侧车原件不能同时包含内嵌数据。" }
+                require(descriptor["sha256"].stringOrNull() == sha && descriptor["byteSize"].longOrNull() == byteSize) {
+                    "附件清单与画板数据不匹配。"
+                }
+                val path = descriptor["path"].stringOrNull() ?: error("附件清单缺少路径。")
+                require(assetPathPattern.matches(path) && path == "assets/$sha") { "附件路径必须由 SHA-256 生成。" }
+                val staged = stagedMembers[path] ?: error("备份包缺少原件：$filename。")
+                require(staged.byteSize == byteSize && staged.sha256 == sha) { "附件校验失败：$filename。" }
+                expectedMembers += path
+                restoredAssets[sha] = staged.file
+            }
+            require(described == expected.keys) { "备份包的附件清单不完整。" }
+            require(seenMembers == expectedMembers) { "备份包包含未声明的文件。" }
+            return PreparedImport(
+                state = state,
+                assetFiles = restoredAssets,
+                boardCount = boards.size,
+                itemCount = state.objectAt("library").objectAt("entries").size,
+                stagingRoot = canonicalRoot,
+                stagingDirectory = stagingDirectory.canonicalFile
+            )
+        } catch (error: Throwable) {
+            deleteStagingDirectory(canonicalRoot, stagingDirectory)
+            throw error
+        }
+    }
+
+    /** Compatibility helper for tests and callers that explicitly need a portable inline JSON backup. */
     fun import(input: InputStream): String {
-        val members = linkedMapOf<String, ByteArray>()
-        var totalBytes = 0L
-        ZipInputStream(input).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                val name = entry.name
-                require(!entry.isDirectory && (name == "manifest.json" || assetPathPattern.matches(name))) {
-                    "备份包中包含不支持的文件路径。"
-                }
-                require(!name.contains("\\") && !name.split('/').any { it == ".." || it == "." || it.isEmpty() }) {
-                    "备份包中包含不安全的文件路径。"
-                }
-                require(name !in members) { "备份包中有重复文件。" }
-                val limit = if (name == "manifest.json") MAX_MANIFEST_BYTES else MediaAssetImport.MAX_BYTES
-                val bytes = readLimited(zip, limit, if (name == "manifest.json") "清单" else "附件")
-                totalBytes += bytes.size
-                require(totalBytes <= MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES) { "备份包附件总量超过 32 MiB。" }
-                members[name] = bytes
-                zip.closeEntry()
+        val root = Files.createTempDirectory("sagernote-bundle-import-").toFile()
+        try {
+            val prepared = prepareImport(input, root)
+            return try {
+                inlineBackup(prepared)
+            } finally {
+                discardPrepared(prepared)
             }
+        } finally {
+            root.deleteRecursively()
         }
+    }
 
-        val manifestBytes = members["manifest.json"] ?: error("备份包缺少 manifest.json。")
-        val manifest = codec.parseToJsonElement(manifestBytes.toString(Charsets.UTF_8)) as? JsonObject
-            ?: error("备份包清单格式无效。")
-        require(manifest["format"].stringOrNull() == FORMAT && manifest["version"].intOrNull() == 1) {
-            "不支持这个资料库附件包版本。"
-        }
-        val libraryEnvelope = manifest.objectAt("library")
-        require(libraryEnvelope["format"].stringOrNull() == "sagernote.library" && libraryEnvelope["version"].intOrNull() == 1) {
-            "附件包中的资料库格式无效。"
-        }
-        val state = LibraryDocument.parseBackup(codec.encodeToString(JsonObject.serializer(), libraryEnvelope), allowSidecarAssets = true)
-        val boards = state.objectAt("boards")
-        val expected = linkedMapOf<Pair<String, String>, JsonObject>()
-        for ((boardId, boardElement) in boards) {
+    fun discardPrepared(prepared: PreparedImport) {
+        deleteStagingDirectory(prepared.stagingRoot, prepared.stagingDirectory)
+    }
+
+    fun cleanupAbandonedStaging(stagingRoot: File) {
+        if (!Files.isDirectory(stagingRoot.toPath(), NOFOLLOW_LINKS)) return
+        val root = stagingRoot.canonicalFile
+        stagingRoot.listFiles()
+            ?.filter { it.name.startsWith(STAGING_PREFIX) && Files.isDirectory(it.toPath(), NOFOLLOW_LINKS) }
+            ?.filter { it.canonicalFile.parentFile == root }
+            ?.forEach { deleteStagingDirectory(root, it) }
+    }
+
+    private fun inlineBackup(prepared: PreparedImport): String {
+        val boards = prepared.state.objectAt("boards")
+        val inlineBoards = boards.mapValues { (_, boardElement) ->
             val board = boardElement as JsonObject
-            for ((assetId, assetElement) in board.objectAt("assets")) {
-                val asset = assetElement as? JsonObject ?: error("附件记录无效。")
-                if (asset["storage"].stringOrNull() == "sidecar") expected[boardId to assetId] = asset
+            var assets = board.objectAt("assets")
+            for ((assetId, rawAsset) in assets) {
+                val asset = rawAsset as? JsonObject ?: error("附件记录无效。")
+                if (asset["storage"].stringOrNull() != "sidecar") continue
+                val sha = asset["sha256"].stringOrNull() ?: error("侧车原件缺少 SHA-256。")
+                val file = prepared.assetFiles[sha] ?: error("备份包暂存附件缺失。")
+                val bytes = file.readBytes()
+                require(bytes.size.toLong() == asset["byteSize"].longOrNull() && sha256(bytes) == sha) { "附件校验失败。" }
+                val mime = asset["mimeType"].stringOrNull() ?: error("侧车原件缺少 MIME 类型。")
+                val inline = JsonObject(asset.filterKeys { it !in setOf("storage", "byteSize", "sha256", "localPath") } + (
+                    "dataUrl" to JsonPrimitive("data:$mime;base64,${Base64.getEncoder().encodeToString(bytes)}")
+                ))
+                assets = assets.with(assetId, inline)
             }
+            board.with("assets", assets)
         }
+        return LibraryDocument.backup(prepared.state.with("boards", JsonObject(inlineBoards)))
+    }
 
-        val descriptors = manifest["assets"] as? JsonArray ?: error("备份包缺少附件清单。")
-        val described = mutableSetOf<Pair<String, String>>()
-        val restoredBoards = boards.toMutableMap()
-        val expectedMembers = mutableSetOf("manifest.json")
-        for (rawDescriptor in descriptors) {
-            val descriptor = rawDescriptor as? JsonObject ?: error("附件清单项目无效。")
-            val boardId = descriptor["boardId"].stringOrNull() ?: error("附件清单缺少画板标识。")
-            val assetId = descriptor["assetId"].stringOrNull() ?: error("附件清单缺少附件标识。")
-            require(idPattern.matches(boardId) && idPattern.matches(assetId)) { "附件清单标识格式无效。" }
-            val key = boardId to assetId
-            require(described.add(key)) { "附件清单中有重复项目。" }
-            val asset = expected[key] ?: error("附件清单指向不存在的侧车原件。")
-            val sha256 = asset["sha256"].stringOrNull() ?: error("侧车原件缺少 SHA-256。")
-            val byteSize = asset["byteSize"].longOrNull() ?: error("侧车原件缺少字节数。")
-            val mimeType = asset["mimeType"].stringOrNull() ?: error("侧车原件缺少 MIME 类型。")
-            val filename = asset["filename"].stringOrNull() ?: error("侧车原件缺少文件名。")
-            require(sha256.matches(Regex("^[a-f0-9]{64}$")) && mimePattern.matches(mimeType) && filename.length in 1..255) {
-                "侧车原件元数据无效。"
+    private fun stageZipEntry(input: InputStream, file: File, limit: Int, label: String): StagedMember {
+        val digest = MessageDigest.getInstance("SHA-256")
+        var total = 0L
+        FileOutputStream(file).use { output ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    val next = input.read()
+                    if (next < 0) break
+                    require(total < limit) { "$label 超过大小限制，未恢复资料库。" }
+                    output.write(next)
+                    digest.update(next.toByte())
+                    total++
+                } else {
+                    require(total + count <= limit) { "$label 超过大小限制，未恢复资料库。" }
+                    output.write(buffer, 0, count)
+                    digest.update(buffer, 0, count)
+                    total += count
+                }
             }
-            require(byteSize in 1..MediaAssetImport.MAX_BYTES.toLong()) { "Android 当前单附件上限为 8 MiB。" }
-            require(asset["dataUrl"] == null) { "侧车原件不能同时包含内嵌数据。" }
-            require(descriptor["sha256"].stringOrNull() == sha256 && descriptor["byteSize"].longOrNull() == byteSize) {
-                "附件清单与画板数据不匹配。"
-            }
-            val path = descriptor["path"].stringOrNull() ?: error("附件清单缺少路径。")
-            require(assetPathPattern.matches(path) && path == "assets/$sha256") { "附件路径必须由 SHA-256 生成。" }
-            val bytes = members[path] ?: error("备份包缺少原件：$filename。")
-            require(bytes.size.toLong() == byteSize && sha256(bytes) == sha256) { "附件校验失败：$filename。" }
-            expectedMembers += path
-
-            val inlineAsset = JsonObject(asset.filterKeys { it !in setOf("storage", "byteSize", "sha256", "localPath") } + (
-                "dataUrl" to JsonPrimitive("data:$mimeType;base64,${Base64.getEncoder().encodeToString(bytes)}")
-            ))
-            val board = restoredBoards[boardId] as? JsonObject ?: error("附件所属画板不存在。")
-            restoredBoards[boardId] = board.with("assets", board.objectAt("assets").with(assetId, inlineAsset))
+            output.fd.sync()
         }
-        require(described == expected.keys) { "备份包的附件清单不完整。" }
-        require(members.keys == expectedMembers) { "备份包包含未声明的文件。" }
-        val restored = state.with("boards", JsonObject(restoredBoards))
-        return LibraryDocument.backup(restored)
+        require(total > 0) { "$label 不能为空。" }
+        return StagedMember(file, total, digest.digest().joinToString("") { "%02x".format(it) })
+    }
+
+    private fun deleteStagingDirectory(stagingRoot: File, directory: File) {
+        runCatching {
+            val root = stagingRoot.canonicalFile
+            val target = directory.canonicalFile
+            require(target.name.startsWith(STAGING_PREFIX) && target.parentFile == root)
+            require(Files.isDirectory(target.toPath(), NOFOLLOW_LINKS))
+            target.deleteRecursively()
+        }
     }
 
     internal fun readLimited(input: InputStream, limit: Int, label: String): ByteArray {

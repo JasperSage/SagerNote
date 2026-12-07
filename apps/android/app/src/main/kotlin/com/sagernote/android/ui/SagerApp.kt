@@ -84,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sagernote.android.data.MediaAssetImport
+import com.sagernote.android.data.LibraryBundle
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -99,6 +100,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+
+private sealed class PendingLibraryRestore {
+    data class JsonBackup(val raw: String) : PendingLibraryRestore()
+    data class BundleBackup(val prepared: LibraryBundle.PreparedImport) : PendingLibraryRestore()
+}
 
 private val SageLight = lightColorScheme(
     primary = androidx.compose.ui.graphics.Color(0xFF335C58),
@@ -122,9 +128,15 @@ fun SagerApp(model: SagerViewModel) {
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
     var openedCard by remember { mutableStateOf<JsonObject?>(null) }
-    var pendingBackup by remember { mutableStateOf<String?>(null) }
+    var pendingRestore by remember { mutableStateOf<PendingLibraryRestore?>(null) }
     var backupDescription by remember { mutableStateOf<String?>(null) }
     val selectedIds = remember(state.boardId) { mutableStateSetOf<String>() }
+
+    fun discardPendingRestore() {
+        (pendingRestore as? PendingLibraryRestore.BundleBackup)?.let { model.discardPreparedImport(it.prepared) }
+        pendingRestore = null
+        backupDescription = null
+    }
 
     BackHandler(enabled = state.boardId != null || folderId != null || showAgent || openedCard != null) {
         when {
@@ -157,7 +169,7 @@ fun SagerApp(model: SagerViewModel) {
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
-            val raw = runCatching {
+            val imported = runCatching {
                 withContext(Dispatchers.IO) {
                     val source = context.contentResolver.openInputStream(uri) ?: error("无法读取这个文件。")
                     BufferedInputStream(source).use { input ->
@@ -166,15 +178,24 @@ fun SagerApp(model: SagerViewModel) {
                         val count = input.read(signature)
                         input.reset()
                         if (count >= 4 && signature[0] == 0x50.toByte() && signature[1] == 0x4b.toByte()) {
-                            model.importBundle(input)
+                            PendingLibraryRestore.BundleBackup(model.prepareBundleImport(input))
                         } else {
-                            readBackupText(input)
+                            PendingLibraryRestore.JsonBackup(readBackupText(input))
                         }
                     }
                 }
             }.onFailure(model::reportError).getOrNull() ?: return@launch
-            val description = withContext(Dispatchers.IO) { model.describeBackup(raw) } ?: return@launch
-            pendingBackup = raw
+            val description = withContext(Dispatchers.IO) {
+                when (imported) {
+                    is PendingLibraryRestore.JsonBackup -> model.describeBackup(imported.raw)
+                    is PendingLibraryRestore.BundleBackup -> model.describePreparedImport(imported.prepared)
+                }
+            }
+            if (description == null) {
+                if (imported is PendingLibraryRestore.BundleBackup) model.discardPreparedImport(imported.prepared)
+                return@launch
+            }
+            pendingRestore = imported
             backupDescription = description
         }
     }
@@ -253,20 +274,24 @@ fun SagerApp(model: SagerViewModel) {
                 }
             )
         }
-        if (pendingBackup != null) {
+        if (pendingRestore != null) {
             AlertDialog(
-                onDismissRequest = { pendingBackup = null; backupDescription = null },
+                onDismissRequest = ::discardPendingRestore,
                 title = { Text("恢复资料库备份？") },
                 text = { Text(backupDescription.orEmpty()) },
                 confirmButton = {
                     TextButton(onClick = {
-                        pendingBackup?.let(model::restoreBackup)
-                        pendingBackup = null
+                        when (val restore = pendingRestore) {
+                            is PendingLibraryRestore.JsonBackup -> model.restoreBackup(restore.raw)
+                            is PendingLibraryRestore.BundleBackup -> model.restoreBundle(restore.prepared)
+                            null -> Unit
+                        }
+                        pendingRestore = null
                         backupDescription = null
                         folderId = null
                     }) { Text("恢复") }
                 },
-                dismissButton = { TextButton(onClick = { pendingBackup = null; backupDescription = null }) { Text("取消") } }
+                dismissButton = { TextButton(onClick = ::discardPendingRestore) { Text("取消") } }
             )
         }
         openedCard?.let { card ->
