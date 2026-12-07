@@ -4,6 +4,8 @@
 
 - 本轮已在本地工作树实现 Android sidecar 按需读取：索引态保留 sidecar 元数据，打开媒体卡片后在后台校验摘要并交给图片/音视频预览；图片按显示尺寸采样，普通启动/保存不再对全库 sidecar 逐字节哈希扫描。
 - `.sager.bundle` sidecar 导出改为逐文件流式 ZIP，并在导出时检查摘要；inline JSON 备份媒体合计限制 8 MiB，超出提示改用 bundle。新增了对应 JVM 用例，但此环境无 JDK/Android SDK，必须等本次 Android Actions 完整通过后才记验收。
+- 首次 Android [run #49](https://github.com/JasperSage/SagerNote/actions/runs/47927221539) 中源码/APK编译通过，但 59 项 JVM 测试有 2 项失败：旧的测试 seed 已包含一个迁移后的 sidecar，而测试调用的兼容 `LibraryBundle.export` 只接受 inline。当前将这两条测试改为无附件 seed，确保测试输入与目标合同一致；下一个代码提交必须重跑全部 JVM、APK、Compose E2E 和 Release。
+- repository-quality [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47927221564) 的敏感扫描通过，矩阵步骤因一次 Git Data API blob 编码错误失败；矩阵已重传为有效 UTF-8，并由 [run #34](https://github.com/JasperSage/SagerNote/actions/runs/47927441682) 完成敏感扫描、覆盖矩阵、Web pack、Node/Python 契约检查。
 - 下一步先看这个代码提交对应的 Android JVM、APK、Android 35 Compose E2E 和 prerelease，再更新矩阵审计 SHA 与最终 run 链接。repo-quality 仍需确认敏感扫描和共享契约。ANDROID-07 继续 partial；后续首项是 sidecar GC 对当前快照和三代恢复点引用安全，其次低空间/强杀/真机 SAF。其它四平台尚未实现该 sidecar bundle 文件合同，不得标完成。
 - 具体变更、限额和可重跑命令见 [Android 执行计划](mobile-migration/android-implementation.md)、[任务清单](mobile-migration/tasks.json)、[移动端进度](mobile-migration/progress.md) 与 [Android README](../apps/android/README.md)。
 

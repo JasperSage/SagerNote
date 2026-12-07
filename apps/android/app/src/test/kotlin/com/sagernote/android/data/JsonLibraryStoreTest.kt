@@ -149,7 +149,8 @@ class JsonLibraryStoreTest {
     fun restoresPreparedBundleAssetsBeforeSwitchingTheLibraryIndex() {
         val directory = Files.createTempDirectory("sagernote-prepared-restore-test").toFile()
         val file = directory.resolve("library.sager.json")
-        val store = JsonLibraryStore(file) { fixture }
+        val seed = fixtureWithoutAssets()
+        val store = JsonLibraryStore(file) { seed }
         val original = store.load().state
         val dataUrl = "data:image/png;base64,AAECAwQ="
         val (withMedia, assetId) = LibraryDocument.addMedia(original, original.string("current"), "封面", "image", "cover.png", dataUrl)
@@ -181,7 +182,8 @@ class JsonLibraryStoreTest {
     fun invalidPreparedAssetDoesNotReplaceTheCurrentLibrarySnapshot() {
         val directory = Files.createTempDirectory("sagernote-prepared-restore-failure-test").toFile()
         val file = directory.resolve("library.sager.json")
-        val store = JsonLibraryStore(file) { fixture }
+        val seed = fixtureWithoutAssets()
+        val store = JsonLibraryStore(file) { seed }
         val original = store.load().state
         val withMedia = LibraryDocument.addMedia(
             original, original.string("current"), "封面", "image", "cover.png", "data:image/png;base64,AAECAwQ="

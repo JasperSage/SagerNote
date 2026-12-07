@@ -4,7 +4,8 @@
 
 - Android worktree 加入 sidecar 延迟读取：资料库启动和普通保存只校验侧车元数据/文件长度；打开图片、音频或视频卡片时才校验 SHA-256 并打开私有原件，关闭时仅清理 legacy inline 格式生成的临时缓存。图片按最大显示尺寸采样解码。
 - `.sager.bundle` 导出从 content-addressed sidecar 逐文件流式写入 ZIP，并在写入时校验长度/摘要；`.sager.json` inline 备份的媒体合计上限为 8 MiB，超过时提示改用 bundle，避免低内存设备一次展开整库媒体。
-- 新增存储回归：重开后状态不含 Base64、按需打开读取原件、损坏附件在打开时拒绝、JSON 备份与 bundle 仍能往返、JSON 媒体限额提示。Android CI 尚未跑；本机没有 JDK/Android SDK，不把源码修改当成验收。
+- 新增存储回归：重开后状态不含 Base64、按需打开读取原件、损坏附件在打开时拒绝、JSON 备份与 bundle 仍能往返、JSON 媒体限额提示。Android [run #49](https://github.com/JasperSage/SagerNote/actions/runs/47927221539) 编译成功，59 项 JVM 测试中 2 项失败：测试用 fixture 含一个已有附件，迁移成 sidecar 后仍交给只支持 inline 输入的 `LibraryBundle.export`；已在本地改用无附件 fixture，等待下一次完整 CI。Compose E2E 与 Release 因单测失败被跳过。
+- repo-quality [run #33](https://github.com/JasperSage/SagerNote/actions/runs/47927221564) 的敏感数据扫描通过，但矩阵 JSON 读取失败：提交时经 Git blob API 生成的文件编码错误。已修复为 UTF-8 blob；[run #34](https://github.com/JasperSage/SagerNote/actions/runs/47927441682) 的敏感扫描、覆盖矩阵、Web pack、Node/Python 契约均通过。本机没有 JDK/Android SDK，不把源码修改当作验收。
 - 若 Actions 失败，查看 Android workflow 的 JVM 编译/存储单测/APK/Android 35 Compose E2E job；修复后重新完整跑。还未解决： sidecar GC 与三代恢复点引用保护、低空间/强杀、真机 SAF provider、PDF/思维导图、无障碍、自定义元素编辑，以及 iOS/macOS/Windows/Web 对 sidecar bundle 的一致迁移。覆盖矩阵继续保持 Android partial、其余按当前各自证据登记。
 
 ## 2026-12-08 · bundle 文件式暂存与确认恢复（Android CI 全通过）
