@@ -81,9 +81,9 @@ class SagerAppTest {
         compose.onNodeWithText("配置 API Key").performClick()
 
         compose.onNodeWithText("API 地址").performTextInput("https://api.example.com/v1/chat/completions")
-        compose.onNodeWithText("模型名称").performScrollTo().performTextInput("test-model")
-        compose.onNodeWithText("API Key").performScrollTo().performTextInput("test-key-not-a-real-secret")
-        compose.onNodeWithText("保存").performScrollTo().performClick()
+        compose.onNodeWithText("模型名称").performTextInput("test-model")
+        compose.onNodeWithText("API Key").performTextInput("test-key-not-a-real-secret")
+        compose.onNodeWithText("保存").performClick()
 
         compose.onNodeWithText("已连接 test-model", substring = true).assertIsDisplayed()
         compose.onNodeWithText("让 AI 修改").assertIsEnabled()
