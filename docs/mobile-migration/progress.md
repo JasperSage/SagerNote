@@ -65,3 +65,4 @@
 - `main` 推送自动生成 [android-preview-v0.1.10.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.10.1)，含 `app-debug.apk` 与 `app-debug.apk.sha256`。该包是 Debug 签名预览版；真机、商店签名和系统媒体权限仍未验收。
 - Agent 确认步骤已移至固定的原生预览对话框，预览成功后自动收起键盘；资料库与无选区的画板显示填充色 Agent 入口，有选区时由「交给 Agent」作为唯一上下文操作。
 - 当前 Android 不是功能完备版：系统分享+JSON 往返已打通；原生 MCP/API Key、自定义 Schema Renderer、媒体原件/播放、PDF/思维导图和同步尚未实现。继续先读 Android 计划和任务依赖；建议下一步审计 `ANDROID-05` 与 `ANDROID-07` 的剩余验收，再按 `ANDROID-07` 媒体/自定义元素任务开始。
+- run `47761686100`（第十一轮）中 Android app/JVM 测试和 APK 成功，Compose 测试源码编译失败：当前 Compose 测试依赖未提供 `assertDoesNotExist`。未启动 Compose 用例、未发布新版本。将 Agent 隐藏状态断言改成已支持的 `onAllNodesWithText(...).assertCountEquals(0)`，提交后重跑。

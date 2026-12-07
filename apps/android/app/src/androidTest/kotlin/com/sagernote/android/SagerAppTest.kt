@@ -1,7 +1,6 @@
 package com.sagernote.android
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -59,7 +58,7 @@ class SagerAppTest {
         compose.onNodeWithText("Agent").assertIsDisplayed()
         compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
         compose.onNodeWithText("已选 1 张").assertIsDisplayed()
-        compose.onNodeWithText("Agent").assertDoesNotExist()
+        compose.onAllNodesWithText("Agent").assertCountEquals(0)
         compose.onNodeWithText("交给 Agent").performClick()
         compose.onNodeWithText("已选 1 张卡片。选中的内容会附带 ID、版本和依赖关系。").assertIsDisplayed()
         compose.onNodeWithText("发送选中内容").assertIsDisplayed()
