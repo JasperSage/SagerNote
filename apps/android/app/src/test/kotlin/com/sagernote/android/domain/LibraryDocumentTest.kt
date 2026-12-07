@@ -45,7 +45,7 @@ class LibraryDocumentTest {
         assertEquals("session.wav", card.string("filename"))
         assertEquals("session.wav", asset.string("filename"))
         assertEquals(payload, asset.string("dataUrl"))
-        assertEquals(id, board.objectAt("flow").array("order").last().jsonPrimitive.content)
+        assertEquals(id, board.objectAt("flow").arrayAt("order").last().jsonPrimitive.content)
 
         val context = LibraryDocument.agentContext(updated, "A", setOf(id), "整理录音")
         assertTrue(!context.contains(payload))
