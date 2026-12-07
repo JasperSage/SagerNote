@@ -50,3 +50,11 @@
 
 - run `47756041523` 的 KVM 权限与模拟器启动成功，Gradle JVM 单测和 APK 构建通过；设备测试未真正执行，因为 `compileDebugAndroidTestKotlin` 无法解析 `longClick()` 测试扩展。
 - 为 UI 测试补上 Compose `longClick` 扩展导入，并清除一个多余类型转换及新版 Compose `Divider` 弃用警告。下一轮需确认三条 Compose 路径实际通过。
+
+## 2026-12-07 · Android CI 第七、八轮反馈
+
+- run `47756771654`（第七轮）中 Kotlin、JVM 单测、APK 和模拟器均成功；三条 Compose E2E 都启动。报告显示首页路径断言用了与 seed 不同的正文；另有首页加载尚未与测试同步，以及键盘场景下 Agent 预览按钮被滚动内容遮住的测试/交互风险。修复为等待首页卡片出现、按实际 fixture 断言并显式滚动。
+- run `47758667177`（第八轮）中长按选区与 Agent 入口通过。阅读路径暴露同一正文同时存在于画板卡片和详情弹窗，单节点断言不成立；Agent 预览按钮仍不能稳定显示在长滚动 Sheet 的可视区域。
+- 第九轮将 Agent 修改预览改为关闭键盘后的原生确认对话框，固定显示修改摘要、「返回修改」和「应用到画板」；阅读测试改为验证重复正文节点数量，Agent E2E 等待修改摘要后再确认。run `47759758791` 的 JVM、APK 与模拟器均成功；首页阅读和长按选择通过。Agent 修改也完成预览、确认、标题写回并重新打开详情，仅最后一条正文断言因为画板和详情各展示一次而匹配到 2 个节点。第十轮改为明确验证两个正文展示位置，并确认详情页仍打开。
+- README 中英文版已同步改为介绍 Android-first 主线，说明 Web 零构建试用、Agent 接入、当前本地数据边界、项目目录和 Windows/macOS/Linux 开发入口；不宣传尚未实现的 MCP/API Key 原生接入。
+- 本机没有 JDK、Gradle 或 Android SDK，因此原生编译及设备测试以 Actions 结果为准。Windows 本机已用 Node 24.22.3 运行 Web 打包一致性、JavaScript 契约、Python JSON Schema 与 32 项任务依赖检查，均通过；系统 Node 16 不支持仓库所需的 Web Crypto，不能用它跑共享契约。

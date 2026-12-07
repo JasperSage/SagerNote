@@ -1,15 +1,15 @@
 package com.sagernote.android
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -83,7 +83,8 @@ class SagerAppTest {
         waitForText("Agent 已核对")
         compose.onNodeWithText("Agent 已核对").assertIsDisplayed()
         compose.onNodeWithText("Agent 已核对").performClick()
-        compose.onNodeWithText("列表仍需确认。").assertIsDisplayed()
+        compose.onNodeWithText("编辑").assertIsDisplayed()
+        compose.onAllNodesWithText("列表仍需确认。").assertCountEquals(2)
     }
 
     private fun waitForText(text: String) {
