@@ -8,6 +8,7 @@
 
 ## 最近主线和验收
 
+- Android 私有附件目录防符号链接由代码提交 [`12e5461`](https://github.com/JasperSage/SagerNote/commit/12e5461d6f488cb96d95ac1db3bce273d79411d7) 实现：sidecar 根目录和 staging 必须为非链接目录，JVM 回归确认写入被拒绝时快照及链接外部目标均不变。Android [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47936600790) 与 repository-quality [run #43](https://github.com/JasperSage/SagerNote/actions/runs/47936600747) 全通过，预览包 [android-preview-v0.1.55.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.55.1)，SHA-256 `f9e1bc0a54c99760287c278ca3e311bd30d8b0eac6cb284a520dc1c98380ed45`。Android 整体和 sidecar 均保持 `partial`；仍需真机 SAF、低存储、设备中断恢复，并将合同迁移至其他端。
 - Android sidecar staging 强杀后清理的代码基线为 [`ea8d55e`](https://github.com/JasperSage/SagerNote/commit/ea8d55e8533ded97022a6feb66957bbb9588afd2)。Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 全绿，发布 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`；repository-quality [run #41](https://github.com/JasperSage/SagerNote/actions/runs/47934708894) 通过隐私和五端契约。GC 与 staging 两项仍属于 Android sidecar 部分验收；真机、低存储及其它四端未验收。
 - Android 启动清理只删除应用 staging 直接子级、已知前缀且 `.tmp` 结尾的普通文件；不递归/跟随链接，未知内容保留。实现和测试见 [JsonLibraryStore](../../apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt) 与 [JsonLibraryStoreTest](../../apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt)。
 

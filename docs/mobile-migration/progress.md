@@ -1,5 +1,11 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android 私有附件目录拒绝符号链接（CI 全通过；ANDROID-07 仍 partial）
+
+- [`12e5461`](https://github.com/JasperSage/SagerNote/commit/12e5461d6f488cb96d95ac1db3bce273d79411d7) 将写入前的 assets/staging 验证改为 `NOFOLLOW_LINKS`；若任一目录是符号链接则拒绝导入/恢复写入，不修改当前快照或外部目标。
+- Android [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47936600790) 的 JVM 单测、APK、Android 35 Compose E2E、artifact 与 main 预览 Release 全通过，产物 [android-preview-v0.1.55.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.55.1)，APK SHA-256 `f9e1bc0a54c99760287c278ca3e311bd30d8b0eac6cb284a520dc1c98380ed45`；repo-quality [run #43](https://github.com/JasperSage/SagerNote/actions/runs/47936600747) 全绿。
+- 新增 JVM 回归覆盖 sidecar 根目录与 staging 链接；确认保存失败且主快照和外部 marker 内容不变。矩阵审计 SHA 以 `12e5461` 更新；仍需在真机确认 SAF、低存储和系统强杀行为。
+
 ## 2026-12-08 · Android 清理中断暂存文件（CI 全通过；ANDROID-07 仍 partial）
 
 - [`ea8d55e`](https://github.com/JasperSage/SagerNote/commit/ea8d55e8533ded97022a6feb66957bbb9588afd2) 在成功加载后清理 sidecar staging 直接子级中已知 `asset-stage-*.tmp` 与 `bundle-stage-*.tmp`。只处理普通文件，不跟随链接或递归；非 SagerNote 文件保留。运行中存储锁仍串行保护写入。

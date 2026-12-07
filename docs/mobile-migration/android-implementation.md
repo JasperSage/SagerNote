@@ -71,6 +71,10 @@ GC 在 `JsonLibraryStore.load()` 成功选定主文件、恢复点或首次初�
 
 回归覆盖：卡片从主库移除但 `.bak1` 仍引用时必须保留；经过三次有效保存使引用离开全部恢复点后，下一次启动才回收；未来版本快照存在时必须跳过回收；staging 与其他命名文件保持不变。Android [run #53](https://github.com/JasperSage/SagerNote/actions/runs/47932889033) 的 JVM 单测、APK、Android 35 Compose E2E 与预览 Release 全通过；[android-preview-v0.1.53.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.53.1)，APK SHA-256 `b061a77417da0aa28a4432e8bd135e088cadc45ff510a7141a3512723f0320b1`。GC 代码已验收，但 ANDROID-07 整体仍 partial，原因包括真机 SAF/媒体播放、低存储/强杀、自定义字段编辑等缺口。
 
+#### 私有目录拒绝符号链接（Android CI #55 通过）
+
+写入 sidecar 前，附件根目录与 `staging/` 需分别通过 `Files.isDirectory(path, NOFOLLOW_LINKS)`；不存在时创建目录后仍进行同样检查。链接文件或链接目录会拒绝写入，避免用户附件跟随意外路径写到应用私有目录之外。staging 清理只检查直属普通文件，不递归、不删除符号链接。JVM 回归在 sidecar 根目录和 staging 各放置一个指向外部临时目录的链接，确认保存失败且当前快照/外部 marker 未改变。Android [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47936600790) 的 JVM、APK、Android 35 Compose E2E 与预览 Release 全通过；[android-preview-v0.1.55.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.55.1)，APK SHA-256 `f9e1bc0a54c99760287c278ca3e311bd30d8b0eac6cb284a520dc1c98380ed45`。真实设备文件提供者、低存储和恢复点仍待验收。
+
 #### 进程中断后的 staging 清理（Android CI #54 通过）
 
 `JsonLibraryStore.load()` 成功选定可用快照后，会在安全 GC 前清理附件目录 `staging/` 的直接子文件，仅接受普通文件且文件名符合 `asset-stage-*.tmp` 或 `bundle-stage-*.tmp`。目录本身必须是非链接目录；未知文件、链接、子目录及其内容均保留，错误不阻断加载。JVM 测试模拟两个已知前缀的部分写入文件并确认用户文件不被删除。Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过，版本 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`。这仅覆盖可确定来源的应用临时文件；低空间恢复、系统 SAF 真实 provider 与真机强杀仍需单独验收。
