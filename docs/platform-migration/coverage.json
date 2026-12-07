@@ -1,1 +1,373 @@
-=™Ïz±+ÆäÀäw∂Ω„⁄∂lMÏmw(v)‡Q1|ÎR∂∏ßÅ¥^¶VúzπÁ2+,äx"ûg≠Üá\jY
+{
+  "schema_version": 1,
+  "last_audited_commit": "4569f12c60d573f1f1b824f580b37ae65776a0e6",
+  "audit_date": "2026-12-08",
+  "platforms": [
+    "web",
+    "android",
+    "ios",
+    "macos",
+    "windows"
+  ],
+  "statuses": [
+    "verified",
+    "partial",
+    "planned",
+    "platform_limited"
+  ],
+  "features": [
+    {
+      "id": "library_and_backup",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/library.js",
+          "apps/web/storage.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/LibraryScreen.swift",
+          "apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/desktop/src-tauri/src/lib.rs",
+          "apps/macos/src-tauri/src/lib.rs"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-storage.mjs"
+        ]
+      }
+    },
+    {
+      "id": "canvas_cards_and_gestures",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/gestures.js",
+          "apps/web/prototype.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/desktop.css",
+          "apps/web/gestures.js"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-layout.mjs"
+        ]
+      }
+    },
+    {
+      "id": "markdown_reading_and_editing",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/writing.js",
+          "docs/product/markdown-editor.md"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/desktop.css",
+          "apps/web/writing.js"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-desktop-layout.mjs"
+        ]
+      }
+    },
+    {
+      "id": "agent_api_and_mcp",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "prototype/bridge/README.md",
+          "apps/web/agent-selection.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/AgentClient.swift",
+          "apps/ios/Sources/SagerNote/AgentPanel.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/desktop/src-tauri/src/lib.rs",
+          "prototype/bridge/bridge.cjs"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-bundled-mcp.mjs"
+        ]
+      }
+    },
+    {
+      "id": "media_and_custom_elements",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/elements.js",
+          "apps/web/smoke.cjs"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/CustomCardPresentation.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CustomCardPresentationTest.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/MediaAssetImport.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MediaPreview.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/data/MediaAssetImportTest.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/LibraryDocumentTest.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+          "docs/mobile-migration/android-implementation.md"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "apps/ios/README.md"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/desktop.css",
+          "apps/web/elements.js"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/README.md"
+        ]
+      }
+    },
+    {
+      "id": "outline_mindmap_workflow_pdf",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/outline.js",
+          "apps/web/export-pdf.js"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "docs/mobile-migration/android-implementation.md"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "apps/ios/README.md"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/desktop.css",
+          "apps/web/prototype.js"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/README.md"
+        ]
+      }
+    },
+    {
+      "id": "local_mcp_host",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "prototype/bridge/README.md"
+        ]
+      },
+      "android": {
+        "status": "platform_limited",
+        "reason": "Android app does not host desktop stdio MCP; use the in-app HTTPS model API or Android share workflow.",
+        "evidence": [
+          "apps/android/README.md"
+        ]
+      },
+      "ios": {
+        "status": "platform_limited",
+        "reason": "iOS does not host the desktop stdio MCP server; on-device Agent calls use HTTPS and other Agents exchange structured backups through the system file/share flow.",
+        "evidence": [
+          "apps/ios/README.md",
+          "apps/ios/Sources/SagerNote/AgentClient.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/desktop/src-tauri/src/lib.rs",
+          "prototype/bridge/bridge.cjs"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/windows/scripts/verify-bundled-mcp.mjs"
+        ]
+      }
+    },
+    {
+      "id": "automated_build_and_release",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/README.md"
+        ]
+      },
+      "android": {
+        "status": "verified",
+        "evidence": [
+          ".github/workflows/android.yml"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          ".github/workflows/ios.yml",
+          "apps/ios/project.yml"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          ".github/workflows/macos.yml",
+          "apps/macos/package.json"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          ".github/workflows/windows.yml"
+        ]
+      }
+    },
+    {
+      "id": "sidecar_bundle_import_export",
+      "web": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/LibraryBundle.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerViewModel.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MediaPreview.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/data/LibraryBundleTest.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt",
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py",
+          "docs/mobile-migration/android-implementation.md"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "windows": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      }
+    }
+  ]
+}
