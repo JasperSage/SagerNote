@@ -1,3 +1,5 @@
 # Browser dependency
 
 `markdown-it.umd.min.js` is the unmodified browser UMD distribution from the `markdown-it@15.0.3` npm release. Its SHA-256 is `391f2aa638e75e6c7859d0a5c5650ef0956722a45998f17e05b83bc655778e1e`. `markdown-it.LICENSE` is the release's MIT license. The standalone packer includes the license and drops the reference to the external source map. [Upstream release notes](https://github.com/markdown-it/markdown-it/blob/15.0.3/CHANGELOG.md)
+
+`fflate.umd.js` is the unmodified browser UMD distribution from `fflate@0.8.3`. Its SHA-256 is `462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83`. `fflate.LICENSE` is the release's MIT license. It provides local ZIP handling for `.sager.bundle`; the app validates archive paths, entry sizes, checksums, and the shared manifest before accepting data. The standalone packer embeds the library and its notice. [Upstream package](https://www.npmjs.com/package/fflate), [license](https://github.com/101arrowz/fflate/blob/v0.8.3/LICENSE).

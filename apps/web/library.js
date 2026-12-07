@@ -113,10 +113,11 @@ function libraryArchiveView({id}){
 
 function libraryBackupView({items=[],message=""}){
   const checkpoints=items.map(item=>btn("library-checkpoint",new Date(item.savedAt).toLocaleString(),"ref-preview",` data-generation="${item.generation}"`)).join("");
-  return sub(bridgeToken?"资料库存储在本机。将备份文件另存到其他磁盘可以跨设备恢复。":
-    "资料库存储在当前浏览器和地址下。清除站点数据前请导出备份。")+row(btn("export-library","导出资料库","primary"),
+  return sub(bridgeToken?"资料库保存在本机。完整资料包包含附件，可在其他设备恢复。":
+    "资料库保存在当前浏览器和地址下。清除站点数据前请导出备份。完整资料包包含附件，可在其他设备恢复。")+
+    row(btn("export-library-bundle","导出完整资料包","primary"),btn("export-library","导出 JSON","plain"),
     ...(!bridgeToken&&navigator.storage?.persist?[btn("persist-library","申请持久存储","plain")]:[]))+
-    '<form id="library-restore-form"><label class="field">备份或画板包<input name="file" type="file" accept=".json,application/json" required></label>'+
+    '<form id="library-restore-form"><label class="field">备份或画板包<input name="file" type="file" accept=".json,.sager.bundle,.bundle,application/json,application/zip" required></label>'+
     error+'<button class="secondary" type="submit">预览恢复</button></form>'+
     '<h3 class="sheet-subheading">本机恢复点</h3>'+(checkpoints||sub(message||"暂无恢复点。"));
 }
@@ -154,6 +155,14 @@ async function exportLibrary(){
   }catch{toast("资料库暂时无法导出，请重试。");}
 }
 
+async function exportLibraryBundle(){
+  try{
+    const archive=await SagerBundle.pack(model);
+    download(new Blob([archive],{type:"application/zip"}),"SagerNote-资料库-"+new Date().toISOString().slice(0,10)+".sager.bundle");
+    toast("完整资料包已导出");
+  }catch(error){toast(error.message||"资料包暂时无法导出，请重试。");}
+}
+
 async function submitLibrary(form,values){
   const active=modal;
   const submit=form.querySelector('[type="submit"]');submit.disabled=true;
@@ -161,7 +170,8 @@ async function submitLibrary(form,values){
     if(form.id==="library-restore-form"){
       const file=values.get("file");
       if(!file?.size)throw new Error("请选择备份文件。");
-      const backup=L.unpack(JSON.parse(await file.text()));
+      const backup=file.name.toLowerCase().endsWith(".bundle")?
+        await SagerBundle.unpack(file):L.unpack(JSON.parse(await file.text()));
       if(modal===active)show("libraryRestore",{backup,folder:active.data.folder},active);
       return;
     }
@@ -230,6 +240,7 @@ function libraryAction(name,node){
         L.recover(model,id);refreshBehind();renderModal(false,true);saveLibraryChange("已恢复资料");return true;
       case "library-backup": show("libraryBackup",{folder:libraryFolder??null},modal);fillCheckpoints();return true;
       case "export-library": exportLibrary();return true;
+      case "export-library-bundle": exportLibraryBundle();return true;
       case "persist-library":
         navigator.storage.persist().then(value=>toast(value?"浏览器已授予持久存储。":"浏览器未授予持久存储，请保留备份。"),()=>toast("当前浏览器无法申请持久存储。"));
         return true;

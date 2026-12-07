@@ -842,6 +842,45 @@ async function libraryFlow(p,tag){
   await search.fill("研究证据");
   assert.equal(await rowFor("访谈结论").count(),2);
   assert.match(await library.locator("#library-items").innerText(),/恢复的资料库/);
+
+  const bundlePending=p.waitForEvent("download");
+  await button(p,"资料库菜单","#library-screen").tap();
+  await action("备份与恢复").tap();
+  await button(p,"导出完整资料包","#sheet").tap();
+  const bundleFile=await bundlePending, bundleBytes=await fs.readFile(await bundleFile.path());
+  const inspected=await p.evaluate(encoded=>{
+    const binary=atob(encoded), bytes=Uint8Array.from(binary,character=>character.charCodeAt(0));
+    const entries=window.fflate.unzipSync(bytes), manifest=JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
+    return {names:Object.keys(entries).sort(),format:manifest.format,version:manifest.version,
+      sidecars:Object.values(manifest.library.state.boards).flatMap(board=>Object.values(board.assets||{}))
+        .filter(asset=>asset.storage==="sidecar").map(asset=>asset.sha256),descriptors:manifest.assets.length};
+  },bundleBytes.toString("base64"));
+  assert.equal(inspected.format,"sagernote.bundle");
+  assert.equal(inspected.version,1);
+  assert.equal(inspected.descriptors,2,"each restored file points to the shared attachment member");
+  assert.equal(new Set(inspected.sidecars).size,1,"identical file bytes are stored only once");
+  assert.equal(inspected.names.filter(name=>name.startsWith("assets/")).length,1);
+  const corruptResult=await p.evaluate(async encoded=>{
+    const binary=atob(encoded), bytes=Uint8Array.from(binary,character=>character.charCodeAt(0));
+    const members=window.fflate.unzipSync(bytes), asset=Object.keys(members).find(name=>name.startsWith("assets/"));
+    members[asset][0]^=1;
+    try{await window.SagerBundle.unpack(new File([window.fflate.zipSync(members,{level:0})],"corrupt.sager.bundle"));return "";}
+    catch(error){return error.message;}
+  },bundleBytes.toString("base64"));
+  assert.match(corruptResult,/摘要校验/);
+  const traversalResult=await p.evaluate(async()=>{
+    const archive=window.fflate.zipSync({"manifest.json":new TextEncoder().encode("{}"),"../outside":new Uint8Array([1])});
+    try{await window.SagerBundle.unpack(new File([archive],"unsafe.sager.bundle"));return "";}
+    catch(error){return error.message;}
+  });
+  assert.match(traversalResult,/路径/);
+  await p.locator("#library-restore-form [name=file]").setInputFiles({name:"SagerNote.sager.bundle",mimeType:"application/zip",buffer:bundleBytes});
+  await button(p,"预览恢复","#sheet").tap();
+  assert.match(await p.locator("#sheet").innerText(),/恢复到新文件夹/);
+  await button(p,"恢复到新文件夹","#sheet").tap();
+  await search.fill("研究证据");
+  assert.equal(await rowFor("访谈结论").count(),3,"bundle import restores a new copy without replacing the library");
+
   await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
   await p.reload();await ready(p);
   await action("下载原文件").waitFor();
