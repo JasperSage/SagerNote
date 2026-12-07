@@ -139,4 +139,5 @@
 - Android 启动资料库 ViewModel 时，在 IO 线程清理 `cacheDir` 顶层仅以 `sagernote-preview-` 命名的普通文件。不会递归删目录，也不会删除其他应用缓存；进程重启后没有存活的预览播放器，可以安全回收这些临时副本。
 - 新增 JVM 测试覆盖专属前缀清理、无关缓存保留、字节原样写出、无效 data URL 和超限载荷拒绝。Android CI 尚未运行此改动；当前工作环境无 JDK，不能本机编译。仓库隐私扫描与覆盖矩阵检查通过；本机 Node 16 缺少 Web Crypto，合同脚本不能运行，等待 CI 的 Node 24 检查。
 - 此切片只处理预览缓存，不解决附件内嵌 JSON 的体积、删除回收、文件系统侧车、流式备份、真实 SAF 提供者和真机播放验收。ANDROID-07 保持进行中。
+- Android [run #38](https://github.com/JasperSage/SagerNote/actions/runs/47888451986) 在 `compileDebugKotlin` 停止，错误是移走预览文件创建逻辑时一并删掉了 `MediaPreview.kt` 仍用于图片解码的 `Base64` import；JVM 单测和 Compose E2E 未开始。现已补回 import，等待下一次 CI，不能把本次失败当作测试通过。
 

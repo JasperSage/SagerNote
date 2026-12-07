@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import java.io.File
+import java.util.Base64
 
 @Composable
 internal fun InlineMediaPreview(card: JsonObject, board: JsonObject) {
