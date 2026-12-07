@@ -1,0 +1,52 @@
+{
+  "format": "sagernote.bundle",
+  "version": 1,
+  "library": {
+    "format": "sagernote.library",
+    "version": 1,
+    "savedAt": "2026-12-08T00:00:00Z",
+    "state": {
+      "version": 2,
+      "current": "board-1",
+      "boards": {
+        "board-1": {
+          "title": "Bundle fixture",
+          "next": 1,
+          "cards": [
+            {"id": "file-1", "rev": 1, "kind": "file", "title": "hello.txt", "assetId": "asset-hello"}
+          ],
+          "types": {},
+          "assets": {
+            "asset-hello": {
+              "storage": "sidecar",
+              "filename": "hello.txt",
+              "mimeType": "text/plain",
+              "byteSize": 5,
+              "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            }
+          },
+          "layout": {"file-1": {"x": 0, "y": 0, "width": 180}},
+          "flow": {"rev": 1, "order": ["file-1"], "links": []},
+          "activity": []
+        }
+      },
+      "library": {
+        "version": 1,
+        "rev": 1,
+        "id": "library-1",
+        "entries": {
+          "board-1": {"id": "board-1", "kind": "canvas", "name": "Bundle fixture", "parent": null, "tags": []}
+        }
+      }
+    }
+  },
+  "assets": [
+    {
+      "boardId": "board-1",
+      "assetId": "asset-hello",
+      "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "byteSize": 5,
+      "path": "assets/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    }
+  ]
+}

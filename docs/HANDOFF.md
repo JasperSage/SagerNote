@@ -2,6 +2,12 @@
 
 2026-12-08 · 五端迁移主线（Web、Android、iOS、macOS、Windows）
 
+## 2026-12-08 · 附件侧车包合同（本地校验通过，GitHub CI 待运行）
+
+- 新增 `sagernote.bundle@1`：保留旧 inline `dataUrl` 与 `.sager.json`；sidecar 以 SHA-256 作为成员路径，清单逐项关联 `boardId + assetId`。
+- 已建立 Draft 2020-12 Schema、真实 ZIP 样例、路径/校验和/sidecar 对应关系检查；五端运行时读写状态均未提升，覆盖矩阵为 planned。
+- 本地通过敏感数据扫描、9 项 × 5 端覆盖检查、Web 打包一致性、Node 24 行为契约和 Python Schema/ZIP 检查。此次尚未跑各平台构建；Android/Apple 仍以 GitHub runner 证据为准。
+
 ## 最近一次已验证状态
 
 - 最近通过的平台代码基线 [`9598163`](https://github.com/JasperSage/SagerNote/commit/9598163e7d9e73d15b83af2422e07fd47df62048)：Android [run #39](https://github.com/JasperSage/SagerNote/actions/runs/47890150891) 的 JVM、APK、Android 35 Compose E2E 全部通过，并发布 [android-preview-v0.1.39.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.39.1)；Windows [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47883131469) 和 repository-quality [run #17](https://github.com/JasperSage/SagerNote/actions/runs/47890150970) 也成功。
@@ -40,7 +46,7 @@ Markdown 编辑器与通用弹层已完成一轮改版：桌面使用原文加�
 - Android 自动发布在 `.github/workflows/android.yml`：影响 Android/共享契约与资源的 `main` 代码推送经 Android 37.2 编译、JVM 和 Android 35 模拟器测试后创建 Debug APK prerelease；纯文档更新只跑仓库隐私/契约检查，不生成重复发布。当前 compile SDK 为 37.2、target SDK 为 36；Runner Debug 签名不能代表正式发行，部分系统升级安装需先卸载旧预览；安装前先导出 `.sager.json`。
 - 当前执行环境没有 JDK、Gradle、Android SDK 或模拟器，不能声明本机编译、模拟器或真机已验收。使用 `apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug`、`connectedDebugAndroidTest` 和 `python packages/contracts/verify.py` 在合适环境验证。Windows 共享契约脚本要先把 Node 24 加入 PATH，避免系统 Node 缺少 Web Crypto。
 - Android 已支持应用内 OpenAI 兼容 HTTPS 模型调用；API Key 经 Android Keystore AES-GCM 加密后存于应用私有偏好，Agent 修改须经过范围/rev 校验、预览和用户确认。外部 Agent 系统分享仍可用。桌面 stdio MCP 尚未移植为 Android MCP server/client。自定义卡片按 schema 显示未知字段；SAF 首片可将不超过 8 MiB 的附件复制到 Canvas v2 `dataUrl` 并提供图片/音频/视频详情预览，run #34 已通过模拟器主路径和相关 JVM 测试。真实文件选择、播放/恢复设备路径、大文件侧车、删除回收、自定义字段编辑、PDF/思维导图、TalkBack、大字号和同步仍待完成。
-- 接续时先读 [跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)与[Android 进度](mobile-migration/progress.md)。下一项先定义兼容旧 Canvas inline 资产的附件侧车与便携备份，再完善原子恢复和真机媒体权限；同时继续取得 iOS/macOS runner 的实际构建和测试证据。未构建/未验收的平台继续标 partial。
+- 接续时先读 [跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 执行计划](mobile-migration/android-implementation.md)与[Android 进度](mobile-migration/progress.md)。下一项按已定义的 `sagernote.bundle@1` 合同先实现 Android 流式导入/导出和原子回滚，再让 Web、iOS、macOS、Windows 逐端读写同一格式；测试证据出来前矩阵保持 planned/partial。另持续取得 iOS/macOS runner 的实际构建结果。
 
 ```sh
 python apps/web/pack.py --check
@@ -50,7 +56,6 @@ node apps/web/review-smoke.cjs
 node prototype/bridge/verify.cjs --browser
 ```
 
-改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `jsonschema` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
+改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
-

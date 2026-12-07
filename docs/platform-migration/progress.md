@@ -88,3 +88,11 @@
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
 
+
+## 2026-12-08 · sagernote.bundle v1 shared contract (CI pending)
+
+- Added additive Canvas v2 sidecar metadata while preserving legacy inline `dataUrl` assets and `.sager.json` library backups. The new ZIP envelope stores `manifest.json` and files only at `assets/<sha256>`; manifest descriptors are checked against each board/asset reference.
+- Added a tiny synthetic `.sager.bundle` fixture (`hello` payload), Draft 2020-12 schema validation, checksum/byte-size checks, and rejection checks for traversal, duplicate/missing descriptors, inline/sidecar conflicts, extra ZIP paths, and tampered payloads. The GitHub repository-quality workflow installs pinned `jsonschema` dependencies and runs this verifier.
+- The shared contract does not implement app import/export. Web, Android, iOS, macOS, and Windows bundle support remain planned; ANDROID-07 now spells out staging, atomic replacement, rollback, and explicit `.sager.json` rejection when sidecars exist.
+- Local checks passed: sensitive-data scan; platform matrix (9 features × 5 platforms); standalone Web pack consistency; `node packages/contracts/verify.cjs`; Python Draft 2020-12 and ZIP fixture verification; JSON parse and `git diff --check`. This Windows host has no JDK or Xcode, so no mobile or Apple build was claimed. GitHub CI is pending.
+- Next: implement actual streaming bundle import/export, stage and validate before atomic library replacement, then add platform-specific tests before updating any platform status.

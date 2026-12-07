@@ -43,7 +43,25 @@
       "then": {"required": ["type", "values"]}
     },
     "asset": {
-      "type": "object", "properties": {"filename": {"type": "string"}, "dataUrl": {"type": "string", "pattern": "^data:"}}
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"filename": {"type": "string"}, "dataUrl": {"type": "string", "pattern": "^data:"}},
+          "not": {"required": ["storage"], "properties": {"storage": {"const": "sidecar"}}}
+        },
+        {
+          "type": "object",
+          "required": ["storage", "filename", "mimeType", "byteSize", "sha256"],
+          "properties": {
+            "storage": {"const": "sidecar"},
+            "filename": {"type": "string", "minLength": 1, "maxLength": 255},
+            "mimeType": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$"},
+            "byteSize": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+            "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          },
+          "not": {"required": ["dataUrl"]}
+        }
+      ]
     },
     "position": {
       "type": "object", "required": ["x", "y", "width"],

@@ -149,3 +149,11 @@
 - docs-only 修复提交 [`23e4f31`](https://github.com/JasperSage/SagerNote/commit/23e4f317b86219e2662fa3b49a598db81be3ca08) 只触发 repository-quality [run #16](https://github.com/JasperSage/SagerNote/actions/runs/47889032976)，实际证明文档更新不会发布重复 APK/Windows 安装包。
 - iOS [run #5](https://github.com/JasperSage/SagerNote/actions/runs/47883131588) 和 macOS [run #10](https://github.com/JasperSage/SagerNote/actions/runs/47883131410) 的第二次 attempt 已重新排队，但仍没有 runner 步骤；两端继续标记 partial。
 
+
+## 2026-12-08 · sagernote.bundle v1 shared contract (CI pending)
+
+- Added additive Canvas v2 sidecar metadata while preserving legacy inline `dataUrl` assets and `.sager.json` library backups. The new ZIP envelope stores `manifest.json` and files only at `assets/<sha256>`; manifest descriptors are checked against each board/asset reference.
+- Added a tiny synthetic `.sager.bundle` fixture (`hello` payload), Draft 2020-12 schema validation, checksum/byte-size checks, and rejection checks for traversal, duplicate/missing descriptors, inline/sidecar conflicts, extra ZIP paths, and tampered payloads. The GitHub repository-quality workflow installs pinned `jsonschema` dependencies and runs this verifier.
+- The shared contract does not implement app import/export. Web, Android, iOS, macOS, and Windows bundle support remain planned; ANDROID-07 now spells out staging, atomic replacement, rollback, and explicit `.sager.json` rejection when sidecars exist.
+- Local checks passed: sensitive-data scan; platform matrix (9 features × 5 platforms); standalone Web pack consistency; `node packages/contracts/verify.cjs`; Python Draft 2020-12 and ZIP fixture verification; JSON parse and `git diff --check`. This Windows host has no JDK or Xcode, so no mobile or Apple build was claimed. GitHub CI is pending.
+- Next: implement actual streaming bundle import/export, stage and validate before atomic library replacement, then add platform-specific tests before updating any platform status.

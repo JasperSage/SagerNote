@@ -13,7 +13,11 @@
 | Layout | 保留旧画板坐标，用于迁移和兼容已导出的画板包。 |
 | Insight | 用户已采用的要点和主题。提交时核对 `basis` 和来源版本，内容或关系更新后可从当前 Canvas 重算本地视图。 |
 
-Assets 在模型中与卡片分开，Canvas v2 便携包当前以 `assets[id].dataUrl` 携带原件。Android 首片用系统文件选择器读取后立即复制进资料库，不保存 `content://` 地址或长期系统授权；单个原件限制为 8 MiB，拒绝超限文件时不创建卡片。图片、音频和视频详情在应用内预览，播放缓存只写应用私有临时目录并在详情关闭时清理。该边界能让现有 `.sager.json` 备份跨端恢复，但每个小附件仍随整库快照保存；大文件分块侧车、流式备份与媒体回收尚未实现，不能据此宣称大文件能力已完成。
+Assets 在模型中与卡片分开。旧 Canvas v2 的 `assets[id].dataUrl` 和 `.sager.json` 继续可读、可写，供小型内嵌附件和旧版本恢复。大附件使用新增的 `.sager.bundle` ZIP：根目录 `manifest.json` 是 `sagernote.bundle@1`，包含完整 `sagernote.library@1` 快照和 sidecar 索引；原件按 `assets/<lowercase-sha256>` 存储。Canvas asset 使用 `storage: "sidecar"` 并记录 `filename`、`mimeType`、`byteSize`、`sha256`，不在 JSON 内携带 Base64。规范定义见 [library-bundle.v1](../../packages/contracts/library-bundle.v1.schema.json) 和[样例包](../../examples/sagernote.bundle)。
+
+导入必须拒绝重复或未声明的成员、路径穿越、绝对路径、符号链接、加密 ZIP 与未知压缩方式。不要直接解压到资料目录；读取 manifest 后先校验 Schema 和每个 `boardId + assetId` 对应关系，再流式写入应用私有暂存目录并验证文件长度和 SHA-256。所有数据通过检查后才切换资料库快照；中断、磁盘不足或哈希失败时保留旧库。`.sager.json` 遇到 sidecar 必须给出清楚提示并停止，不能静默丢弃附件。运行时按平台剩余空间设定流量与容量上限。共享 Schema、ZIP 示例和仓库 CI 校验已落地；Web、Android、iOS、macOS、Windows 的实际 bundle 读写与回滚仍是未完成工作。
+
+Android 当前仍将系统文件选择器中的小附件复制到私有资料库，限制 8 MiB，旧 JSON 往返保持一致。侧车合同尚未接入各端存储，不能把该限制描述成已解除。播放缓存只写应用私有临时目录并在详情关闭或下一次启动时清理。
 
 旧画板取原来的纵向坐标作为初始顺序，已有连线保持不变。新建或编辑笔记时，引用不会自动生成连线。连线表示依赖，删掉连线时仍可查看原有来源。来源版本变化时保留旧版本标识，并提供当前版本入口。
 

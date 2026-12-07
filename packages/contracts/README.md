@@ -5,6 +5,7 @@
 | Schema | 验证对象 |
 | --- | --- |
 | [library.v1](library.v1.schema.json) | 完整资料库备份，包含目录、标签、原文件与每份资料的 Canvas 内容。 |
+| [library-bundle.v1](library-bundle.v1.schema.json) | `.sager.bundle` 清单，描述完整资料库和经过校验的附件路径。 |
 | [selection-edit.v1](selection-edit.v1.schema.json) | Agent 对选区的修改，含画板和卡片版本，可以附带顺序或连线。 |
 | [canvas.v2](canvas.v2.schema.json) | 画板包及保存的变更历史。加载时注册同目录的 schema 供相对引用解析。 |
 | [element.v1](element.v1.schema.json) | 类型声明、实例值和可选的 `{id,rev}` 更新目标。顶层 `$defs.cardType` 也可单独导入。 |
@@ -30,6 +31,12 @@
 
 `sagernote.library@1` 包含导出时间、目录和按资料 ID 索引的内容。`library.entries` 的 `kind` 包括 `folder`、`canvas`、`document` 和 `file`。文件夹形成无环的父子关系。标签可以跨目录使用。`primary` 连接到文档正文或文件原件。回收状态通过 `trashedAt` 表达，资料和子树保留在可恢复区域。
 
-目录写入校验 `library.rev`。卡片的 `rev` 和依赖的 `flow.rev` 独立。资料改名、换文件夹或打标签时，资料 ID 保持稳定。恢复副本会为库条目分配新 ID，原有卡片 ID、卡片内容、连线和附件继续随各自资料保存。附件随备份以 Base64 载入。
+目录写入校验 `library.rev`。卡片的 `rev` 和依赖的 `flow.rev` 独立。资料改名、换文件夹或打标签时，资料 ID 保持稳定。恢复副本会为库条目分配新 ID，原有卡片 ID、卡片内容、连线和附件继续随各自资料保存。旧 `.sager.json` 中 inline 附件随备份以 Base64 载入；sidecar 规则见下文。
 
 旧版 A/B/P 快照从原 ID 建目录，旧版 Canvas 辅助包可以单独导入。新的主版本先识别再决定迁移，未知版本提示升级。结构校验之外，导入器检查目录循环、主卡位置、类型和值等关系。
+
+## 附件侧车包
+
+旧 `.sager.json` 继续以内嵌 `dataUrl` 携带附件。新增 `.sager.bundle` 是 ZIP 包：根目录 `manifest.json` 保存 `sagernote.bundle@1` 清单，附件成员只允许 `assets/<lowercase-sha256>`。Canvas v2 sidecar 记录 `storage: "sidecar"`、原文件名、MIME、字节数和 SHA-256，不含原始字节或 Base64。每个清单条目以 `boardId + assetId` 唯一指回一项 sidecar，并重复声明哈希和字节数供交叉校验。规范样例：[清单](../../examples/sagernote-bundle-manifest.v1.json)、[ZIP 包](../../examples/sagernote.bundle)。
+
+导入端先校验 Schema 与清单/Canvas 一一对应关系，再按安全成员名流式校验长度和 SHA-256；拒绝重复路径、路径穿越、符号链接、额外成员、加密或不支持的压缩方式。不要使用 `extractall`，也不要依赖用户文件名构造路径。所有附件写入私有 staging 区并验证完成后，才原子替换资料库；任何失败都保留原资料库。只有 inline 资产的旧资料仍可导出 `.sager.json`；包含 sidecar 的资料导出 JSON 时须明确提示无法携带原件，完整备份走 `.sager.bundle`。目前 Schema、ZIP 夹具和 CI 安全校验已经建立，各平台读写、原子恢复和大附件能力仍待实现，不能据此标记为已支持。

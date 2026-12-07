@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "9598163e7d9e73d15b83af2422e07fd47df62048",
+  "last_audited_commit": "2e91711bb483312c51cc59a17f6997d4bf4c1cdb",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -310,6 +310,54 @@
         "status": "verified",
         "evidence": [
           ".github/workflows/windows.yml"
+        ]
+      }
+    },
+    {
+      "id": "sidecar_bundle_import_export",
+      "web": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "android": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "ios": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "macos": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
+        ]
+      },
+      "windows": {
+        "status": "planned",
+        "evidence": [
+          "packages/contracts/library-bundle.v1.schema.json",
+          "examples/sagernote-bundle-manifest.v1.json",
+          "examples/sagernote.bundle",
+          "packages/contracts/verify.py"
         ]
       }
     }
