@@ -8,12 +8,14 @@
 
 ## 最近主线和验收
 
-- 本轮从 e92c4c10136af1c39122cefcee0e5d717e5d463d 接续：提取 Windows/macOS 共用 Tauri host、增加 macOS app 配置/CI、权限收紧与 bundle 数据恢复检查；当前 Mac/Windows runner 结果仍须看本轮 push actions。
+- 本轮代码已推送为 [`a33f201`](https://github.com/JasperSage/SagerNote/commit/a33f201c4dd4c44410ded492980b146b1cf3011c)：从 e92c4c1 提取 Windows/macOS 共用 Tauri host，加入 macOS target、app/dmg workflow、MCP 和恢复检查，并改进五端 Markdown 编辑体验。
 - Web 编辑器本轮改为清晰的 Markdown 原文面板与实时预览、触控尺寸完整的格式工具；手机窄屏会重排工具栏，补入 Tab 缩进和列表续写。Android/iOS 同步整理编辑面板层级与工具尺寸。
-- Android run #26、Windows run #7 和仓库质量 run #3 在基线提交通过。
-- iOS run #2 的首次运行和单 job rerun 都被 GitHub 标记为 cancelled，job 均无步骤日志。它不是源码失败证据；本轮 iOS 修改会由新 commit 触发新的 runner 验收。iOS 继续保持 partial。
-- macOS 首版 target 位于 apps/macos，共享 host 位于 apps/desktop。本机不能运行 Xcode；macOS 构建、app/dmg 产物、随包 MCP 和恢复行为都尚未获得 runner 证据。
-- 共享 host 已在 Windows 本机通过 cargo check；首次 Windows cargo test 只跑到 wrapper 中的 0 个测试，因此测试命令已改为显式运行共享 crate 测试，必须等新 CI 结果确认。
+- Android [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47847194746) 通过 JVM 测试、APK 构建及 Android 35 Compose E2E，并发布 [0.1.27 预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.27.1)。
+- Windows [run #8](https://github.com/JasperSage/SagerNote/actions/runs/47847194613) 通过 Web/MCP E2E、桌面布局、Rust 检查/单测、NSIS 安装包及随包 MCP、SQLite 恢复检查，并发布 [0.1.8 安装包](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.8-r1)。
+- 仓库隐私和契约 [run #4](https://github.com/JasperSage/SagerNote/actions/runs/47847194510) 通过。
+- iOS [run #3](https://github.com/JasperSage/SagerNote/actions/runs/47847194405) 的 attempt 1 被取消且没有步骤日志；取消的单 job 已重试，attempt 2 当前排队。两次都没有源代码执行结果，因此不能算通过或源码失败。
+- macOS [run #1](https://github.com/JasperSage/SagerNote/actions/runs/47847194727) 的 attempt 1 同样被取消且没有步骤日志；单 job rerun 的 attempt 2 当前排队。macOS build、app/dmg、随包 MCP 与恢复仍未取得 runner 证据。
+- 共享 host 已在 Windows 本机通过 cargo check/test；Windows CI 也通过显式共享 crate 单测。Mac Tauri crate 在 Windows host 的检查不视为 macOS 构建。
 
 ## 本轮本地验证结果
 
@@ -25,15 +27,15 @@
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android 本机 JVM 单测 | 未运行：本机没有 `java` 命令或有效 `JAVA_HOME`，Gradle 在测试启动前退出；不得记录为通过。新的 Android runner 结果待本轮 push。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #2 的初始 attempt 与 rerun 均 cancelled，GitHub 未提供步骤日志，不能作为通过或源码失败证据。本轮 iOS 修改需由新 commit 触发验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；等待新 workflow 首轮构建及 Unix 专属 0700/0600 权限单测。 |
+| Android JVM/Compose runner | 本机无 JDK，不能本地启动 Gradle；run #27 已在 GitHub 通过 JVM、APK 与 Android 35 模拟器闭环。 |
+| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #3 attempt 1 被取消且无步骤日志，attempt 2 排队中，仍未验收。 |
+| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #1 attempt 1 被取消且无步骤日志，attempt 2 排队中，仍未验收。 |
 
 ## 下一步
 
-1. 推送本轮共享 host、macOS target、跨端 Markdown 编辑体验、预览发布 workflow 和同步后的计划。
-2. 按新 commit 的 Android、iOS、Windows、macOS、仓库质量 Actions 首个失败步骤修复并重跑；未取得 runner 结果的平台继续标记 partial。
-3. 继续按 Android 计划完成媒体、自定义元素、PDF/思维导图、无障碍和发行安全；Android run #26 只覆盖现有 MVP 闭环。
+1. 继续等待 iOS run #3 与 macOS run #1 的 attempt 2；如果失败，先读取实际日志再修代码；如果再次无日志取消，记录 runner 调度问题并保留 partial。
+2. 若 Apple runner 构建通过，检查 iOS 模拟器 UI 结果、macOS app/dmg、随包 MCP 读写和存储恢复 artifact；签名、真实设备与权限体验继续单独验收。
+3. 按 Android 计划推进媒体、自定义元素、PDF/思维导图、无障碍和发行安全；run #27 通过的是现有 MVP 闭环，不代表 Android 全功能完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
