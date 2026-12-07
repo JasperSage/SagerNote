@@ -237,7 +237,7 @@
     },
     {
       "id": "ANDROID-06",
-      "title": "Agent 选区、分享上下文、预览和安全写回",
+      "title": "应用内模型 API、外部 Agent 备用、预览和安全写回",
       "dependsOn": [
         "ANDROID-05"
       ],
@@ -253,9 +253,11 @@
         "packages/contracts/README.md"
       ],
       "steps": [
-        "长按多选；Agent 入口明显；调用 Android 系统分享。",
-        "接收 selection-edit v1，预览后确认写回。",
-        "stale rev、超出选区或格式错误整批拒绝；不宣传未实现的本机 MCP。"
+        "长按多选并写清修改要求；主操作直连用户配置的 HTTPS OpenAI 兼容 Chat Completions 接口。",
+        "模型 API 地址、模型名称和 Key 配置清楚；Key 用 Android Keystore 加密，清除时删除偏好值和密钥别名，应用备份不包含连接密钥。",
+        "请求只包含已选卡片数据、其类型定义、选区内连线和用户指令，不包含整份资料库或媒体原件。",
+        "解析 selection-edit v1；核对 board_id、targets、卡片 rev 和字段范围；先显示预览，用户确认后才原位写回。",
+        "系统分享给 ChatGPT/Cursor 等外部 Agent 作为可选备用，返回 JSON 后使用相同的预览和校验路径。"
       ],
       "verify": {
         "automatic": [
@@ -266,6 +268,8 @@
         "manual": []
       },
       "acceptance": [
+        "用户能在应用内配置 API 并直接发送选区，不需要在主流程复制粘贴；Key 不进入资料库导出或日志。",
+        "请求失败、取消或返回越权/过期修改时，原卡不改变；有效修改必须经过用户预览确认。",
         "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
       ]
     },
@@ -396,7 +400,7 @@
       "steps": [
         "重跑 Android、Schema、Web/MCP 验收；测恢复、跨设备和进程回收。",
         "记录设备、耗时、附件限制、支持范围和回退方法。",
-        "API Key / 原生 MCP 先定密钥、权限、scope 和撤销，再实现。",
+        "复核模型 API 的密钥加密、备份排除、清除、HTTPS、请求 scope 和过期修改拒绝；原生 MCP 仍需单独定义 transport、认证与数据 scope 后再实现。",
         "区分 Debug 预览和正式签名。"
       ],
       "verify": {

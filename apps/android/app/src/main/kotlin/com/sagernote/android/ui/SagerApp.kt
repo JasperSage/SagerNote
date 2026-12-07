@@ -33,6 +33,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +41,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -49,6 +51,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +70,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -567,7 +571,21 @@ private fun AgentSheet(
     var prompt by rememberSaveable { mutableStateOf("") }
     var response by rememberSaveable { mutableStateOf("") }
     var previewed by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var externalAgentOpen by rememberSaveable { mutableStateOf(false) }
+    var endpoint by rememberSaveable(state.agentConnection.endpoint) { mutableStateOf(state.agentConnection.endpoint) }
+    var modelName by rememberSaveable(state.agentConnection.model) { mutableStateOf(state.agentConnection.model) }
+    var apiKey by remember { mutableStateOf("") }
+    var settingsError by remember { mutableStateOf<String?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(state.agentResponse, state.agentPreview) {
+        if (state.agentResponse != null && state.agentPreview != null) {
+            response = state.agentResponse
+            previewed = true
+            keyboard?.hide()
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
         Column(
             Modifier.fillMaxWidth().imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp),
@@ -575,40 +593,149 @@ private fun AgentSheet(
         ) {
             Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Text(
-                if (boardId == null) "打開一張畫板，長按卡片選出上下文，再從這裡交給 Agent。"
-                else "已选 ${selectedIds.size} 张卡片。选中的内容会附带 ID、版本和依赖关系。",
+                if (boardId == null) "打开画板，长按卡片选择内容，再交给 Agent。"
+                else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
             Button(
-                enabled = boardId != null && selectedIds.isNotEmpty(),
+                enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
                 onClick = {
-                    val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
-                    if (context != null) onShare(context)
+                    model.requestAgentEdit(boardId!!, selectedIds, prompt)
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("发送选中内容") }
-            HorizontalDivider()
-            Text("Agent 返回修改 JSON 后，在这里粘贴并预览。版本不匹配时不会写回。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                response,
-                { response = it; previewed = false },
-                modifier = Modifier.fillMaxWidth().height(180.dp),
-                label = { Text("粘贴 Agent 的 JSON 回复") },
-                placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
-                minLines = 5
+            ) {
+                if (state.agentBusy) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("正在处理…")
+                } else {
+                    Text("让 AI 修改")
+                }
+            }
+            if (state.agentConnection.hasApiKey) {
+                Text(
+                    "已连接 " + state.agentConnection.model + " · " + state.agentConnection.endpoint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text("连接自己的模型 API Key，即可在应用内直接处理选中内容。", style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = { settingsError = null; settingsOpen = true }) {
+                Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
+            }
+            Text(
+                "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Button(
-                enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
-                onClick = {
-                    previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
-                    if (previewed) keyboard?.hide()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("预览修改") }
+            HorizontalDivider()
+            TextButton(onClick = { externalAgentOpen = !externalAgentOpen }) {
+                Text(if (externalAgentOpen) "收起外部 Agent" else "交给其他 Agent")
+            }
+            if (externalAgentOpen) {
+                Text("通过系统分享发送选区；外部 Agent 返回 JSON 后，在这里粘贴并预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    enabled = boardId != null && selectedIds.isNotEmpty(),
+                    onClick = {
+                        val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
+                        if (context != null) onShare(context)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("分享选中内容") }
+                OutlinedTextField(
+                    response,
+                    { response = it; previewed = false },
+                    modifier = Modifier.fillMaxWidth().height(180.dp),
+                    label = { Text("粘贴外部 Agent 的 JSON 回复") },
+                    placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
+                    minLines = 5
+                )
+                Button(
+                    enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
+                    onClick = {
+                        previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
+                        if (previewed) keyboard?.hide()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("预览修改") }
+            }
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Spacer(Modifier.height(22.dp))
         }
+    }
+    if (settingsOpen) {
+        AlertDialog(
+            onDismissRequest = { settingsOpen = false },
+            title = { Text("连接模型 API") },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+            Text("支持 OpenAI 兼容的 Chat Completions 接口。填写接口完整地址、模型名称和 API Key；只接受 HTTPS。")
+                    OutlinedTextField(
+                        endpoint,
+                        { endpoint = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("API 地址") },
+                        placeholder = { Text("https://api.example.com/v1/chat/completions") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        modelName,
+                        { modelName = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("模型名称") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        apiKey,
+                        { apiKey = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = {
+                            Text(when {
+                                !state.agentConnection.hasApiKey -> "API Key"
+                                endpoint.trim() != state.agentConnection.endpoint -> "新地址的 API Key"
+                                else -> "替换 API Key（留空保留）"
+                            })
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true
+                    )
+                    Text(
+                        "Key 使用 Android Keystore 加密后保存在本机，不进入 SagerNote 文件备份。点击「让 AI 修改」后，才会把选中卡片数据、相关类型说明、选区内连线和你的任务发送到此服务。整份资料库和媒体原件不会上传。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    settingsError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    settingsError = model.saveAgentConnection(endpoint, modelName, apiKey.ifBlank { null })
+                    if (settingsError == null) {
+                        apiKey = ""
+                        settingsOpen = false
+                    }
+                }) { Text("保存") }
+            },
+            dismissButton = {
+                Row {
+                    if (state.agentConnection.hasApiKey) {
+                        TextButton(onClick = {
+                            model.clearAgentConnection()
+                            endpoint = ""
+                            modelName = ""
+                            apiKey = ""
+                            settingsOpen = false
+                        }) { Text("移除 Key") }
+                    }
+                    TextButton(onClick = { settingsOpen = false }) { Text("取消") }
+                }
+            }
+        )
     }
     if (state.agentPreview != null && previewed) {
         AlertDialog(

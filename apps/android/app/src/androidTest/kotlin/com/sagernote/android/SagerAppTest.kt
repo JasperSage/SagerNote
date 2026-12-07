@@ -1,6 +1,8 @@
 package com.sagernote.android
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.sagernote.android.data.AgentConnectionStore
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +31,7 @@ class SagerAppTest {
     val isolatedCompose: TestRule = RuleChain.outerRule(object : ExternalResource() {
         override fun before() {
             val filesDir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+            AgentConnectionStore(InstrumentationRegistry.getInstrumentation().targetContext).clear()
             listOf(
                 "library.sager.json",
                 "library.sager.json.tmp",
@@ -60,8 +64,29 @@ class SagerAppTest {
         compose.onNodeWithText("已选 1 张").assertIsDisplayed()
         compose.onAllNodesWithText("Agent").assertCountEquals(0)
         compose.onNodeWithText("交给 Agent").performClick()
-        compose.onNodeWithText("已选 1 张卡片。选中的内容会附带 ID、版本和依赖关系。").assertIsDisplayed()
-        compose.onNodeWithText("发送选中内容").assertIsDisplayed()
+        compose.onNodeWithText("已选中 1 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。")
+            .assertIsDisplayed()
+        compose.onNodeWithText("让 AI 修改").assertIsNotEnabled()
+        compose.onNodeWithText("配置 API Key").assertIsDisplayed()
+        compose.onNodeWithText("交给其他 Agent").assertIsDisplayed()
+    }
+
+    @Test
+    fun modelApiCanBeConfiguredInAppWithoutLeavingForCopyPaste() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
+        compose.onNodeWithText("交给 Agent").performClick()
+        compose.onNodeWithText("配置 API Key").performClick()
+
+        compose.onNodeWithText("API 地址").performTextInput("https://api.example.com/v1/chat/completions")
+        compose.onNodeWithText("模型名称").performScrollTo().performTextInput("test-model")
+        compose.onNodeWithText("API Key").performScrollTo().performTextInput("test-key-not-a-real-secret")
+        compose.onNodeWithText("保存").performScrollTo().performClick()
+
+        compose.onNodeWithText("已连接 test-model", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("让 AI 修改").assertIsEnabled()
     }
 
     @Test
@@ -71,8 +96,9 @@ class SagerAppTest {
         waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
         compose.onNodeWithText("交给 Agent").performClick()
-        compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performClick()
-        compose.onNodeWithText("粘贴 Agent 的 JSON 回复").performTextInput(
+        compose.onNodeWithText("交给其他 Agent").performClick()
+        compose.onNodeWithText("粘贴外部 Agent 的 JSON 回复").performClick()
+        compose.onNodeWithText("粘贴外部 Agent 的 JSON 回复").performTextInput(
             """{"format":"sagernote.selection-edit","version":1,"board_id":"A","changes":[{"id":"e_12","rev":1,"title":"Agent 已核对","text":"列表仍需确认。"}]}"""
         )
         compose.onNodeWithText("预览修改").performScrollTo().performClick()

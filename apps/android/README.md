@@ -1,17 +1,19 @@
 # SagerNote for Android
 
-Android is the first native delivery track. The app is a Kotlin + Jetpack Compose client for the shared SagerNote Library/Canvas JSON formats. It keeps user data on-device and does not need an account or network permission.
+Android is the first native delivery track. The app is a Kotlin + Jetpack Compose client for the shared SagerNote Library/Canvas JSON formats. It keeps the library on-device and does not need a SagerNote account. Network access is used only when the user explicitly sends selected cards to a configured model API.
 
 ## MVP paths
 
 - Browse folders and canvases in a native, vertical library. Create folders, canvases and cards.
 - Read a card in one tap. Edit Markdown separately from its rendered preview.
 - Follow the board's dependency order. The list shows incoming and outgoing links; manual moves that break a link are rejected.
-- Long-press cards to select context. Share their IDs, revisions, Markdown and links to ChatGPT, Cursor or another Agent with Android's system share sheet.
-- Paste an Agent `sagernote.selection-edit@1` response, preview it, then apply only if every selected card still has the expected revision.
+- Long-press cards, write an instruction and send only that selection to an OpenAI-compatible Chat Completions API from inside the app.
+- Review the returned `sagernote.selection-edit@1` patch, then apply only if every target is in the selection and still has the expected revision.
+- Store the API key encrypted with Android Keystore. The key is not part of a `.sager.json` library backup; Android app backup is disabled. Remove the key at any time in API settings.
+- Use Android's share sheet to send the same scoped context to ChatGPT, Cursor or another external Agent when you want to use its tools. Pasting the returned patch remains available as a fallback.
 - Save locally with an atomic file replacement and up to three recoverable snapshots. Export or restore a complete `.sager.json` library backup with Android's document picker.
 
-The Android preview currently renders text and common media metadata. In-app photo/audio/video playback, a native MCP/API-key host, PDF and mind-map projection, arbitrary custom-card renderers, cloud sync, and signed production publishing are next tasks in [the Android execution plan](../../docs/mobile-migration/android-implementation.md). The web MCP bridge remains the available MCP server today.
+This API-key flow calls a model provider's API; it does not sign into ChatGPT or invoke Cursor's Agent/tool workflow. Providers may bill API usage separately from their chat subscriptions. The current adapter accepts a full HTTPS endpoint, model name and API key for OpenAI-compatible Chat Completions services. The web MCP bridge remains the MCP server; a native Android MCP host/client, media playback, PDF and mind-map projection, arbitrary custom-card renderers, cloud sync, and signed production publishing remain future work in [the Android execution plan](../../docs/mobile-migration/android-implementation.md).
 
 ## Build and run
 
@@ -43,7 +45,8 @@ The prerelease APK is signed with the runner's temporary Android Debug key. It i
 - The app stores one library snapshot in its private application files directory. It never uploads it.
 - `LibraryDocument` is a lossless JSON boundary for fields it does not understand. Do not convert board/card records to narrower DTOs or drop unknown keys.
 - Card `rev`, flow `rev`, and library `rev` are independent. Agent writes must check current IDs and revisions before commit.
+- A direct model request contains only selected card data, their type definitions, links within the selection, and the user's instruction. The app does not send the entire library or upload media originals. Requests use HTTPS; credentials remain local and are never written to app logs.
 - New fields are additive and need an update to the shared Schema, a synthetic fixture, and migration tests before use.
 - A backup restore is previewed and confirmed. The store retains the current valid snapshot before replacement. Corrupt primary data is not copied over a good recovery point.
 
-See [Android task plan](../../docs/mobile-migration/android-implementation.md), [cross-platform architecture](../../docs/architecture.md), [data format](../../docs/product/data-design.md), and [handoff](../../docs/HANDOFF.md).
+See [Android task plan](../../docs/mobile-migration/android-implementation.md), [Agent protocol](../../docs/product/agent-protocol.md), [cross-platform architecture](../../docs/architecture.md), [data format](../../docs/product/data-design.md), and [handoff](../../docs/HANDOFF.md).

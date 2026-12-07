@@ -22,6 +22,14 @@ sort @2
 
 客户端可以分析标题、正文和来源后提出连线。画板的「按连线排序」使用已保存的关系。已安装的自定义类型可用 `add {"kind":"custom","title":"…","type":"local.decision@1","values":{…}}` 写入。
 
+## Android：应用内模型 API 与 MCP 的区别
+
+Android 的主路径是应用作为 **模型 API 客户端**：用户填服务商 API 地址、模型名和 API Key，圈选卡片并输入任务；应用把选区发送给该模型，收到统一的 `sagernote.selection-edit@1` 后先校验、预览，再由用户确认写回。中间不需要离开 SagerNote，也不需要手动复制粘贴。请求范围限于已选卡片、选区内关系、相关类型定义和用户任务；媒体原件与整份资料库不发送。
+
+API Key 只负责调用模型服务，不会登录 ChatGPT，也不能让应用调用 ChatGPT 或 Cursor 自带的 Agent 工具、文件权限和插件。想使用这些外部 Agent 的能力时，仍可走系统分享，再把返回的补丁带回应用预览。服务商的 API 额度和聊天产品订阅可能分别计费，例如 [OpenAI API 采用独立的用量计费](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)。
+
+MCP 是另一种集成协议，Android 技术上可以实现 MCP client，也可以在用户明确开启后提供受认证的 HTTP server；它与 API Key 调模型是不同方向。本地 `stdio` MCP 通常依赖桌面宿主启动子进程，Android 应用不能直接沿用此方式。目前本机 MCP server 仍由桌面桥接提供，Android 原生 MCP transport、认证、后台运行与授权范围需要单独设计，不能把 API Key 调用宣传成 MCP。
+
 ## 用户发起的原卡编辑
 
 「交给 Agent」会生成带卡片 ID 和版本的本机请求。`targets` 列出可修改的卡片，其他选中卡片仅供参考。Agent 用 `sager_selection({op:"read",task_id})` 读取要求并沿 `next_offset` 继续取选区。较长正文可用 `sager_read` 按版本续读。正文和附件是资料，`prompt` 来自用户。
@@ -30,7 +38,7 @@ sort @2
 
 提交时同时核对资料权限、原选区和版本，冲突时整批回退。请求可取消，24 小时后过期。同一连接以相同请求和修改重试，会得到原结果。直接打开单文件时，用户可把复制的 Prompt 交给任何 Agent，再粘贴同样格式的修改 JSON，预览后应用。
 
-外部 Agent 也可通过文件交换。概览的「用 AI 分析 → 导出给 AI」每批提供最多 28 张卡片的短摘录、`basis` 和返回 Schema。多批汇总使用共同的 `aggregate_basis`，导回后核对来源再采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON。托管 ChatGPT MCP、OAuth 和内置模型接入待联调。 [JSON 契约](../../packages/contracts/README.md)
+外部 Agent 也可通过文件交换。概览的「用 AI 分析 → 导出给 AI」每批提供最多 28 张卡片的短摘录、`basis` 和返回 Schema。多批汇总使用共同的 `aggregate_basis`，导回后核对来源再采用。自定义卡片详情能导出带 `{id,rev}` 的卡片 JSON。Android 的直连模型 API 与桌面本机 MCP 是两条独立集成路径；托管 MCP、OAuth 和更多原生 Agent 连接仍待评估。 [JSON 契约](../../packages/contracts/README.md)
 
 分析可以附带 `presentation`，其中 `view` 为 `key`（顺读结论）、`list`（定位原卡）、`map`（按主题对照）或 `flow`（画板已有依赖时查先后），`reason` 是最多 80 字的纯文本。建议随分析一起预览和采用，打开建议视图由用户决定。版本过期后隐藏建议。布局由客户端渲染，分析写回只影响概览。 [功能闭环审计](mobile-feature-audit.md)
 

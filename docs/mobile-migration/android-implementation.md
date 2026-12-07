@@ -1,6 +1,6 @@
 # Android 开发执行计划
 
-Android 是当前原生主线。先把 Web 已有的 Library、Canvas、卡片、流程和 Agent 修改契约搬到 Kotlin/Compose，再增加 SAF、系统分享、系统返回、触觉等 Android 交互。所有平台写同一套版本化 JSON；Android 不单独发明数据格式。
+Android 是当前原生主线。先把 Web 已有的 Library、Canvas、卡片、流程和 Agent 修改契约搬到 Kotlin/Compose，再增加 SAF、系统分享、系统返回、触觉等 Android 交互。Agent 主流程在应用内调用用户配置的模型 API，结果经过原有契约校验、预览后写回。所有平台写同一套版本化 JSON；Android 不单独发明数据格式。
 
 下一位开发者从仓库根目录开始，先读 [接手摘要](../HANDOFF.md)、[本进度](progress.md)、[仓库约定](../../AGENTS.md)，再按本文件任务和 [任务图](tasks.json) 一次只做一个可验收切片。
 
@@ -15,14 +15,18 @@ flowchart TD
   D --> E{编辑}
   E -->|编辑| F[写 Markdown / 预览]
   F --> G[本地保存并增加卡片版本]
-  C -->|长按| H[选择 Agent 上下文]
-  H --> I[系统分享：ChatGPT / Cursor / 其他 Agent]
-  I --> J[返回修改 JSON]
-  J --> K[核对目标、依赖和 rev 并预览]
-  K -->|确认| L[原位写回 + 本地恢复点]
+  C -->|长按| H[选择要交给 AI 的卡片]
+  H --> I[写下修改要求]
+  I --> J[应用直连 HTTPS 模型 API]
+  J --> K[校验选区、目标和卡片 rev]
+  K -->|有效| L[预览修改]
+  L -->|确认| M[原位写回 + 本地恢复点]
   K -->|冲突或无效| H
-  A --> M[导出完整备份]
-  M --> N[另一台设备选择备份恢复]
+  I -. 可选备用 .-> N[系统分享给 ChatGPT / Cursor 等 Agent]
+  N --> O[返回 JSON 并预览]
+  O --> L
+  A --> P[导出完整备份]
+  P --> Q[另一台设备选择备份恢复]
 ```
 
 ## 当前代码分层
@@ -32,6 +36,8 @@ flowchart TD
 | Android 入口 | `apps/android/app/src/main/.../MainActivity.kt` | 启动 Compose，注册不涉及业务的系统入口。 |
 | 领域数据 | `.../domain/LibraryDocument.kt` | 读写 Schema 版本、旧版迁移、连线有效性、卡片版本、Agent 修改预览。保留未知 JSON 字段。 |
 | 本机存储 | `.../data/JsonLibraryStore.kt` | 私有文件、原子保存、三代恢复点和损坏后的只读恢复。 |
+| API 凭证 | `.../data/AgentConnectionStore.kt` | 连接设置保存在应用私有偏好；API Key 用 Android Keystore 的 AES-GCM 密钥加密。 |
+| 模型请求 | `.../agent/OpenAiCompatibleAgentClient.kt` | 只发选中上下文到用户配置的 HTTPS OpenAI 兼容接口；解析结构化修改，不落盘、不记录密钥。 |
 | 页面状态 | `.../ui/SagerViewModel.kt` | 串行化本地变更，向 Compose 暴露状态流，调用系统外的领域动作。 |
 | 手机交互 | `.../ui/SagerApp.kt` | 资料库、纵向流程、阅读/编辑、Agent Sheet、文件选择和分享。 |
 | 行为测试 | `app/src/test`、`app/src/androidTest` | JVM 数据/存储测试与 Android Compose 交互测试。 |
@@ -49,11 +55,11 @@ flowchart TD
 | ANDROID-03 | 完成本地原子保存、故障恢复、备份导入/导出。 | 主文件损坏时从有效副本打开；恢复前确认；文件写入失败不丢原件。 |
 | ANDROID-04 | 完成文件夹、画板和资料条目导航。 | 空库、根目录、多层目录、返回和重启仍可用；无横向滚动。 |
 | ANDROID-05 | 完成卡片类型、Markdown 阅读/编辑和本地附件引用。 | 点卡直接读；编辑态与预览态分离；图片、音频、视频、链接、文件和自定义卡片未知字段不被删除。 |
-| ANDROID-06 | 完成选区、Agent 请求、预览写回、冲突重试。 | 分享内容限于选中卡片；修改目标需显式给出；stale rev 和跨范围操作整批拒绝。 |
+| ANDROID-06 | 完成应用内模型 API、外部 Agent 备用入口、预览写回和冲突重试。 | 选中内容直接发给配置的 HTTPS 模型 API；Key 使用 Keystore 加密；越出选区或 stale rev 的修改整批拒绝；未确认的预览不写回。 |
 | ANDROID-07 | 实现 Android 媒体原件与自定义组件。 | SAF 授权、撤销、后台恢复和大文件分页；组件按 Element Schema 验证，未知类型仍可读可导出。 |
 | ANDROID-08 | 生成并浏览要点、目录、思维导图、流程图和 PDF。 | 分析标注来源卡 ID/rev；派生视图可重新生成；PDF 可离线导出并可回查来源。 |
 | ANDROID-09 | 收敛手势、系统导航、无障碍与大屏适配。 | 长按/圈选/滚动互不误触；返回、触觉、TalkBack、系统字号和折叠屏有设备证据。 |
-| ANDROID-10 | 干净克隆发布验收及 MCP/API 接入决策。 | CI、数据恢复、Agent 往返、低内存与进程回收闭环有结果；生产签名和权限边界经单独审阅。 |
+| ANDROID-10 | 干净克隆发布验收及 MCP/Agent 安全边界复核。 | CI、数据恢复、Agent 往返、低内存与进程回收闭环有结果；API Key 备份/清除、请求范围、生产签名和权限边界经单独审阅。 |
 
 ### 逐项执行步骤
 

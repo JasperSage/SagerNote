@@ -3,10 +3,15 @@ package com.sagernote.android.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.sagernote.android.agent.OpenAiCompatibleAgentClient
+import com.sagernote.android.data.AgentConnectionSettings
+import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,16 +26,20 @@ data class SagerUiState(
     val loading: Boolean = true,
     val recoveredFrom: String? = null,
     val message: String? = null,
-    val agentPreview: String? = null
+    val agentPreview: String? = null,
+    val agentResponse: String? = null,
+    val agentBusy: Boolean = false,
+    val agentConnection: AgentConnectionSettings = AgentConnectionSettings()
 )
 
 class SagerViewModel(application: Application) : AndroidViewModel(application) {
-    private val app = application
     private val store = JsonLibraryStore(File(application.filesDir, "library.sager.json")) {
         application.assets.open("sagernote-library.v1.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
+    private val agentConnectionStore = AgentConnectionStore(application)
     private val mutex = Mutex()
-    private val mutableState = MutableStateFlow(SagerUiState())
+    private var agentJob: Job? = null
+    private val mutableState = MutableStateFlow(SagerUiState(agentConnection = agentConnectionStore.settings()))
     val state: StateFlow<SagerUiState> = mutableState.asStateFlow()
 
     init {
@@ -41,10 +50,16 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                         library = loaded.state,
                         boardId = null,
                         loading = false,
-                        recoveredFrom = loaded.recoveredFrom
+                        recoveredFrom = loaded.recoveredFrom,
+                        agentConnection = agentConnectionStore.settings()
                     )
                 }
-                .onFailure { error -> mutableState.value = SagerUiState(loading = false, message = error.message ?: "无法打开本地资料库。") }
+                .onFailure { error ->
+                    mutableState.value = mutableState.value.copy(
+                        loading = false,
+                        message = error.message ?: "无法打开本地资料库。"
+                    )
+                }
         }
     }
 
@@ -83,6 +98,66 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         LibraryDocument.agentContext(current, boardId, selected, prompt)
     }.onFailure { showError(it) }.getOrNull()
 
+    fun saveAgentConnection(endpoint: String, model: String, apiKey: String?): String? = runCatching {
+        agentConnectionStore.save(endpoint, model, apiKey)
+        mutableState.value = mutableState.value.copy(
+            agentConnection = agentConnectionStore.settings(),
+            message = null
+        )
+    }.exceptionOrNull()?.message
+
+    fun clearAgentConnection() {
+        agentJob?.cancel()
+        agentJob = null
+        agentConnectionStore.clear()
+        mutableState.value = mutableState.value.copy(
+            agentConnection = agentConnectionStore.settings(),
+            agentResponse = null,
+            agentPreview = null,
+            agentBusy = false,
+            message = "已移除 API Key。"
+        )
+    }
+
+    fun requestAgentEdit(boardId: String, selected: Set<String>, prompt: String) {
+        if (agentJob?.isActive == true) return
+        val credentials = runCatching {
+            agentConnectionStore.credentials() ?: error("先配置模型 API Key，再让 AI 处理选中的卡片。")
+        }.onFailure(::showError).getOrNull() ?: return
+        val context = runCatching {
+            val current = mutableState.value.library ?: error("资料库尚未加载。")
+            LibraryDocument.agentContext(current, boardId, selected, prompt)
+        }.onFailure(::showError).getOrNull() ?: return
+
+        mutableState.value = mutableState.value.copy(
+            agentBusy = true,
+            agentResponse = null,
+            agentPreview = null,
+            message = null
+        )
+        agentJob = viewModelScope.launch {
+            try {
+                val patch = OpenAiCompatibleAgentClient.request(credentials, context)
+                val current = mutableState.value.library ?: error("资料库尚未加载。")
+                val (_, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, patch)
+                mutableState.value = mutableState.value.copy(
+                    agentBusy = false,
+                    agentResponse = patch,
+                    agentPreview = summary,
+                    message = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(agentBusy = false)
+                throw cancelled
+            } catch (error: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    agentBusy = false,
+                    message = error.message ?: "无法连接模型服务，请检查网络和 API 设置后重试。"
+                )
+            }
+        }
+    }
+
     fun previewAgentPatch(boardId: String, selected: Set<String>, raw: String): String? = runCatching {
         val current = mutableState.value.library ?: error("资料库尚未加载。")
         val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, raw)
@@ -116,7 +191,16 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching { store.save(imported) }
                     .onSuccess {
                         val id = imported["current"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
-                        mutableState.value = SagerUiState(library = imported, boardId = id, loading = false, message = "已恢复备份。")
+                        mutableState.value = mutableState.value.copy(
+                            library = imported,
+                            boardId = id,
+                            loading = false,
+                            recoveredFrom = null,
+                            agentPreview = null,
+                            agentResponse = null,
+                            agentBusy = false,
+                            message = "已恢复备份。"
+                        )
                     }
                     .onFailure { showError(it) }
             }
