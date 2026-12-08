@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "f0289cf86f4c7fed536a1b01ad933f3f02ae71e0",
+  "last_audited_commit": "0def4584f1c2c838c7e14f41c43ccc642432074c",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -110,7 +110,9 @@
       "android": {
         "status": "partial",
         "evidence": [
-          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+          "docs/mobile-migration/android-implementation.md"
         ]
       },
       "ios": {

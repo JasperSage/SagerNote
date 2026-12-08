@@ -2,6 +2,14 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
+## 2026-12-08 · Android-09 卡片手势反馈与无障碍语义（Android run #75 全通过；真机待验）
+
+- 代码提交 [b72d79d](https://github.com/JasperSage/SagerNote/commit/b72d79d783fd6f869335c51931c1df4c10efcda2) 增加跟随系统长按时限的线性进度反馈，并让卡片公布标题、选中状态和长按动作；卡片菜单只保留上移/下移。点按仍直接阅读，滚动手势由 combinedClickable 取消，选择仍有原有触觉反馈。
+- Compose E2E 新增滚动不误选与菜单职责测试，并在长按测试中断言选中语义。Android [run #72](https://github.com/JasperSage/SagerNote/actions/runs/48085261036) 首次失败于 FlowCard 新增外层容器缺少闭合括号；修复后 [run #73](https://github.com/JasperSage/SagerNote/actions/runs/48085913240) 又暴露进度条还处在 Card 的 ColumnScope，Modifier.align 无法解析；将其移到卡片上层 Box 后进入 #74。
+- Android [run #74](https://github.com/JasperSage/SagerNote/actions/runs/48086572106) 的 JVM 与 APK 构建通过，Compose Android 35 测试编译时发现当前依赖版本没有 assertDoesNotExist；替换为既有 assertCountEquals 后，[run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 的 JVM、APK、全部 Compose E2E、artifact 和预览发布通过。预览 [android-preview-v0.1.75.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.75.1)，APK SHA-256 `00617764f5e684146895f9b54c66d4d05aabd93c17f189fc282d81948f04755f`。
+- Android Compose 自动化目前覆盖手势选择、滚动取消和菜单动作；TalkBack 焦点顺序、系统大字号、横竖屏、分屏与折叠屏还没有实机记录，因此 Android 的 canvas_cards_and_gestures 和 Android 平台整体继续标记为 partial。不可用取消或排队的 Apple runner 结果替代 iOS/macOS 构建证据。
+- Repository Quality [run #178](https://github.com/JasperSage/SagerNote/actions/runs/48087410500) 对最终代码和交接更新之前的主干完成敏感数据扫描、五端矩阵和共享 Schema 检查；本轮文档提交的 Quality 结果另行追记。下一步先完成 ANDROID-09 的 TalkBack/大字号/方向/大屏设备检查，再执行 ANDROID-10 干净克隆恢复与 Agent 权限验收；其后按矩阵依赖继续补 iOS、macOS 与 Windows，不把 Android 结果外推为其它平台通过。
+
 ## 2026-12-08 · iOS Markdown 编辑/预览闭环（UI #43 attempt 9 取消；iOS partial）
 
 - iOS 加密快照和内容寻址附件 sidecar 的模拟器单测通过；整端仍为 `partial`。重点是键盘显示时可编辑，并完成输入 → 预览 → 保存 → 阅读的 UI 闭环。

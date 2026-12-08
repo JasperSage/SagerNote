@@ -1,13 +1,13 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android-08 大纲视图与离线 PDF（CI #70 已通过）
+## 最新交接 · Android-09 卡片手势首片（CI #75 全通过；真机待验）
 
-- 代码提交 [f0289cf](https://github.com/JasperSage/SagerNote/commit/f0289cf86f4c7fed536a1b01ad933f3f02ae71e0) 完成 Android 四类大纲投影：要点、目录、纵向思维导图、流程图；每个来源显示卡片 ID@rev，点按能回到原卡。投影由当前 Canvas JSON 即时重建，不写入 canonical 数据，也不把本地速览伪装成 AI 摘要。
-- PDF 使用 Android 系统保存选择器离线生成，按页排版，包含四种视图、卡片正文与来源版本，不嵌入媒体原件。Android [run #70](https://github.com/JasperSage/SagerNote/actions/runs/48080405953) 的 JVM 单测、APK 构建、Android 35 Compose E2E、APK artifact 和主干预览发布全部通过；覆盖视图切换/来源回跳、长正文分页、PdfRenderer 打开与渲染。
-- Repository Quality [run #170](https://github.com/JasperSage/SagerNote/actions/runs/48080405866) 的敏感数据扫描、平台矩阵与共享 Schema 通过；修正矩阵 evidence 引用后，文档复验 [run #172](https://github.com/JasperSage/SagerNote/actions/runs/48082497783) 也通过。预览版 [android-preview-v0.1.70.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.70.1)；APK SHA-256：9e44c581baca9ef43100ad75fbbb895d5ef8906212d4d44a92c51966c7646362。这是 Debug 签名预览包，不是正式商店包。
-- 调试环路已记入 progress.md：#67 修正可空自定义字段与 PdfDocument 包名；#68 发现保存文件未完成就被测试读取；#69 发现完成状态 Toast 线程错误；#70 明确切回主线程后全套通过。
-- iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 已取消，0 steps；iOS 最近的 bundle 改动仍无编译证据，矩阵保持 partial。macOS #20 同样在 runner 启动前取消。不能用 queued/cancelled 结果升级覆盖状态。
-- Android 平台整体仍是 partial：真机 SAF provider、低存储/进程强杀、媒体播放、自定义元素编辑、TalkBack/大屏仍待验收。接续优先做 ANDROID-09 手势/无障碍，再完成 ANDROID-10 干净克隆与发布检查；之后按矩阵继续 iOS/macOS/Windows。本轮只将 outline_mindmap_workflow_pdf.android 标为 verified。
+- 代码提交 [b72d79d](https://github.com/JasperSage/SagerNote/commit/b72d79d783fd6f869335c51931c1df4c10efcda2) 为卡片长按加入匹配系统时限的进度条；点按阅读、长按选择/取消选择、上滑滚动取消选择。卡片语义增加标题、选中状态和长按操作；溢出菜单只负责上移/下移。
+- 测试提交 [ab6c4ed](https://github.com/JasperSage/SagerNote/commit/ab6c4ed235beac411fe29ba52a2f9ddafa5a13bf) 增加滚动防误选、菜单不包含选择和 selected 语义断言；修复提交 [254cb8b](https://github.com/JasperSage/SagerNote/commit/254cb8b595e76ea1177a9d2089aa0b74765c3caa) 补齐容器、[5deb366](https://github.com/JasperSage/SagerNote/commit/5deb366647ecd14c6e9c1fe230a60f4b6eef01b6) 将进度条移到上层覆盖容器、[0def458](https://github.com/JasperSage/SagerNote/commit/0def4584f1c2c838c7e14f41c43ccc642432074c) 改用当前 Compose 测试版本支持的节点数量断言。
+- Android [run #72](https://github.com/JasperSage/SagerNote/actions/runs/48085261036) 因新增容器少闭合括号在 Kotlin 编译失败；#73 修复后暴露进度条对齐作用域问题；#74 的 JVM/APK 通过，但 Compose 测试编译缺少 `assertDoesNotExist`。修复后 Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 的 JVM、APK、Android 35 Compose E2E、artifact 和主干预览发布全通过。预览 [android-preview-v0.1.75.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.75.1)，APK SHA-256 `00617764f5e684146895f9b54c66d4d05aabd93c17f189fc282d81948f04755f`。
+- Repository Quality [run #178](https://github.com/JasperSage/SagerNote/actions/runs/48087410500) 对最终代码通过敏感数据扫描、共享 Schema 与五端矩阵检查；本轮交接文档提交后的检查结果需再回填。
+- **边界**：Android gesture E2E 通过后仍不能表示 TalkBack、系统大字号、旋转、分屏或折叠屏已人工通过；这些设备检查完成前，Android 手势能力与 Android 平台整体保持 partial。iOS/macOS 最近的 runner 取消记录继续保留，不作为成功证据。
+- 接续步骤：按 ANDROID-09 手册完成 TalkBack、系统字号、方向/分屏和实体触屏检查，记录设备信息；再转 ANDROID-10 干净克隆/恢复/Agent 权限。继续保持五端覆盖矩阵、隐私扫描、数据契约与 release 证据逐次同步。
 
 ## 历史交接 · iOS bundle CRC/SHA 校验补强，CI 待验收
 

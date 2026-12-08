@@ -400,7 +400,9 @@
       "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
-        "docs/mobile-migration/progress.md"
+        "docs/mobile-migration/progress.md",
+        "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+        "docs/mobile-migration/android-implementation.md"
       ],
       "references": [
         "apps/android/README.md",
@@ -409,19 +411,26 @@
         "packages/contracts/README.md"
       ],
       "steps": [
-        "校准滚动、长按、圈选和卡片菜单；加短提示与触觉。",
-        "验证 TalkBack、系统字号、横竖屏、分屏与折叠屏。",
-        "产品争议记入 Android 决策日志后再改设计。"
+        "让卡片点按继续直达阅读；长按在系统时限内显示线性进度，触发后选择/取消选择并保留触觉反馈；列表滚动取消长按。",
+        "把选区操作留在卡片手势中，溢出菜单只提供排序；补齐卡片标题、选中状态与长按动作的无障碍语义。",
+        "用 Compose E2E 验证长按选区、滑动不误选、菜单无选择入口；在真机完成 TalkBack、系统字号、方向变化、分屏和折叠屏检查。",
+        "如设备检查暴露产品行为冲突，先记录 Android 决策日志，再继续其余不受影响的工作。"
       ],
       "verify": {
         "automatic": [
           "apps/android/gradlew -p apps/android testDebugUnitTest",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
         ],
-        "manual": []
+        "manual": [
+          "真机 TalkBack：读出卡片标题、是否选中和长按动作；仅用无障碍操作选择/取消卡片并打开详情。",
+          "使用系统最大字号和横竖屏、分屏；确认卡片、Agent 选区和居中对话框不被裁切，长内容仍可滚动。",
+          "实体触屏复验短点按、保持到进度完成、上滑列表、松手/取消；记录机型、Android 版本、字号与结果。可折叠设备可用时增加折叠/展开状态检查。"
+        ]
       },
       "acceptance": [
-        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+        "点按卡片打开阅读详情；长按进度按系统长按时限运行并选择/取消选区；滑动卡片列表不会误选，且保留触觉反馈。",
+        "卡片菜单只包含可用的上移/下移操作；卡片无障碍语义公布标题、选中状态和长按动作。",
+        "Compose E2E 通过，并在 progress.md 记录提交与 Actions 结果；在本任务 manual 检查全部记录前保持 Android 手势/平台覆盖为 partial。"
       ]
     },
     {
