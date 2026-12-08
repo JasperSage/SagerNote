@@ -1653,4 +1653,3 @@ async function updateFromBridge() {
     }
   }catch{}finally{checkingBridge=false;}
 }
-

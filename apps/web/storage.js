@@ -265,4 +265,3 @@ function createSagerStorage() {
     mediaMigrationPending:()=>mediaMigrationPending
   };
 }
-

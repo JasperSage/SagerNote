@@ -362,4 +362,3 @@
 
   window.SagerBundle = { pack, unpack };
 })();
-
