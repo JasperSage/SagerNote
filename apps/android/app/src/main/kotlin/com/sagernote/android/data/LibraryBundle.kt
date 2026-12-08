@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
@@ -31,6 +32,7 @@ object LibraryBundle {
     private const val FORMAT = "sagernote.bundle"
     private const val MAX_MANIFEST_BYTES = 4 * 1024 * 1024
     private const val MAX_TOTAL_BYTES = 32L * 1024 * 1024
+    private const val MAX_ARCHIVE_BYTES = 38L * 1024 * 1024
     private const val MAX_ASSET_COUNT = 4096
     private val idPattern = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
     private val mimePattern = Regex("^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$")
@@ -39,6 +41,46 @@ object LibraryBundle {
 
     private data class ExportAsset(val path: String, val sha256: String, val byteSize: Long, val sourceFile: File? = null)
     private data class StagedMember(val file: File, val byteSize: Long, val sha256: String)
+
+    /** Counts the complete archive, including central-directory and trailing bytes. */
+    private class BoundedArchiveInputStream(input: InputStream) : FilterInputStream(input) {
+        private var bytesRead = 0L
+
+        override fun read(): Int {
+            val value = super.read()
+            if (value >= 0) record(1)
+            return value
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            if (length == 0) return 0
+            val remainingWithProbe = MAX_ARCHIVE_BYTES - bytesRead + 1
+            val boundedLength = minOf(length.toLong(), remainingWithProbe).toInt()
+            val count = super.read(buffer, offset, boundedLength)
+            if (count > 0) record(count)
+            return count
+        }
+
+        private fun record(count: Int) {
+            bytesRead += count
+            require(bytesRead <= MAX_ARCHIVE_BYTES) { "资料包压缩文件超过 38 MiB。" }
+        }
+
+        fun drain() {
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                val count = read(buffer)
+                if (count < 0) return
+                if (count == 0 && read() < 0) return
+            }
+        }
+
+        fun closeSource() = super.close()
+
+        override fun close() {
+            // ZipInputStream stops at the central directory; the caller drains the remaining bytes.
+        }
+    }
 
     class PreparedImport internal constructor(
         val state: JsonObject,
@@ -203,8 +245,9 @@ object LibraryBundle {
         val stagedMembers = linkedMapOf<String, StagedMember>()
         var manifestBytes: ByteArray? = null
         var totalAssetBytes = 0L
+        val boundedInput = BoundedArchiveInputStream(input)
         try {
-            ZipInputStream(input).use { zip ->
+            ZipInputStream(boundedInput).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
@@ -235,6 +278,7 @@ object LibraryBundle {
                     zip.closeEntry()
                 }
             }
+            boundedInput.drain()
 
             val parsedManifest = manifestBytes ?: error("备份包缺少 manifest.json。")
             val manifest = codec.parseToJsonElement(parsedManifest.toString(Charsets.UTF_8)) as? JsonObject
@@ -301,6 +345,8 @@ object LibraryBundle {
         } catch (error: Throwable) {
             deleteStagingDirectory(canonicalRoot, stagingDirectory)
             throw error
+        } finally {
+            boundedInput.closeSource()
         }
     }
 

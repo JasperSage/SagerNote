@@ -4,6 +4,7 @@ import com.sagernote.android.domain.LibraryDocument
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.SequenceInputStream
 import java.nio.file.Files
 import java.security.MessageDigest
 import java.util.Base64
@@ -171,6 +172,37 @@ class LibraryBundleTest {
         assertFailsWithMessage("清单 超过大小限制") {
             LibraryBundle.import(ByteArrayInputStream(output.toByteArray()))
         }
+    }
+
+    @Test
+    fun refusesArchiveAboveThirtyEightMibWithoutAllocatingThePadding() {
+        val bundle = javaClass.classLoader!!.getResource("sagernote.bundle")!!.openStream().use { it.readBytes() }
+        val archiveLimit = 38L * 1024 * 1024
+        val paddingLength = archiveLimit + 1 - bundle.size
+        var remaining = paddingLength
+        val virtualPadding = object : InputStream() {
+            override fun read(): Int {
+                if (remaining <= 0) return -1
+                remaining--
+                return 0
+            }
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (length == 0) return 0
+                if (remaining <= 0) return -1
+                val count = minOf(length.toLong(), remaining).toInt()
+                buffer.fill(0, offset, offset + count)
+                remaining -= count
+                return count
+            }
+        }
+        val oversizedArchive = SequenceInputStream(ByteArrayInputStream(bundle), virtualPadding)
+        val stagingRoot = Files.createTempDirectory("sagernote-oversized-bundle-test").toFile()
+
+        assertFailsWithMessage("38 MiB") {
+            LibraryBundle.prepareImport(oversizedArchive, stagingRoot)
+        }
+        assertTrue("A rejected archive must not leave staged files behind.", stagingRoot.listFiles().orEmpty().isEmpty())
     }
 
     private fun readZip(bytes: ByteArray): LinkedHashMap<String, ByteArray> {
