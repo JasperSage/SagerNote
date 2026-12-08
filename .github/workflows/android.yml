@@ -89,30 +89,43 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          from subprocess import run, TimeoutExpired
 
           found = False
-          for report in Path("apps/android/app/build").rglob("*.xml"):
-              try:
-                  root = ET.parse(report).getroot()
-              except ET.ParseError:
+          report_roots = [
+              Path("apps/android/app/build/outputs/androidTest-results/connected"),
+              Path("apps/android/app/build/reports/androidTests/connected"),
+          ]
+          for report_root in report_roots:
+              if not report_root.exists():
                   continue
-              if root.tag not in {"testsuite", "testsuites"}:
-                  continue
-              for case in root.iter("testcase"):
-                  for failure in list(case.findall("failure")) + list(case.findall("error")):
-                      found = True
-                      print(f"FAILED {case.get('classname', '')}.{case.get('name', '')}")
-                      print(failure.get("message", ""))
-                      print((failure.text or "").strip())
+              for report in report_root.rglob("*.xml"):
+                  try:
+                      root = ET.parse(report).getroot()
+                  except ET.ParseError:
+                      continue
+                  if root.tag not in {"testsuite", "testsuites"}:
+                      continue
+                  for case in root.iter("testcase"):
+                      for failure in list(case.findall("failure")) + list(case.findall("error")):
+                          found = True
+                          print(f"FAILED {case.get('classname', '')}.{case.get('name', '')}")
+                          print(failure.get("message", ""))
+                          print((failure.text or "").strip())
           if not found:
               print("No JUnit XML failure entries were written; inspect the Android test HTML report and emulator logs.")
           diagnostics = Path("apps/android/app/build/diagnostics")
           diagnostics.mkdir(parents=True, exist_ok=True)
-          from subprocess import run
-          devices = run(["adb", "devices", "-l"], capture_output=True, text=True)
-          (diagnostics / "adb-devices.txt").write_text(devices.stdout + devices.stderr, encoding="utf-8")
-          logcat = run(["adb", "logcat", "-d", "-t", "4000"], capture_output=True, text=True)
-          (diagnostics / "emulator-logcat.txt").write_text(logcat.stdout + logcat.stderr, encoding="utf-8")
+          for name, command in [
+              ("adb-devices.txt", ["adb", "devices", "-l"]),
+              ("emulator-logcat.txt", ["adb", "logcat", "-d", "-t", "500"]),
+          ]:
+              try:
+                  result = run(command, capture_output=True, text=True, timeout=10)
+                  content = result.stdout + result.stderr
+              except (OSError, TimeoutExpired) as error:
+                  content = f"{type(error).__name__}: emulator diagnostics unavailable\n"
+              (diagnostics / name).write_text(content, encoding="utf-8")
           PY
 
       - name: Upload APK and test reports

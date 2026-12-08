@@ -1,13 +1,13 @@
 # 跨端迁移进度
 
-最后更新：2026-12-08
+最后更新：2026-12-09
 
 ## 2026-12-08 · Android Agent 凭证回归（验证待 CI）
 
 - 为 Android Keystore/API 设置补齐真实应用存储仪器测试：验证明文不会进入 SharedPreferences，API Key 不进入便携资料库备份，自动备份保持关闭；同地址复用、跨地址重输和清除路径纳入回归。清除偏好改为同步提交，ViewModel 对系统 Keystore/写入错误提供可重试反馈。
 - 请求传输 HTTPS、仅生成选中卡片上下文、补丁卡片范围和 rev 冲突仍分别由 endpoint 规则、数据层测试约束；Android 原生 stdio MCP 仍是平台限制，模型 API 不是 MCP 主机。
-- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归和 `git diff --check` 均通过（契约/MCP 使用临时 Node 24）。Android run [#76](https://github.com/JasperSage/SagerNote/actions/runs/48095653697) 的 JVM 与 APK 通过，但 Android 35 instrumentation 在初次和重跑时都以 shell exit 1 失败；artifact 未包含 AndroidTest XML，尚不能判定新用例、测试编译或模拟器哪一层出错。当前分支已为下一轮 CI 加入 Gradle 文件日志、失败时设备/logcat 与 instrumentation XML 上传。
-- 当前无本地 JDK/SDK，`agent_api_and_mcp.android` 继续为 `partial`；新 workflow 通过且安全测试实际执行后再补 run 和状态。iOS、macOS、Windows/Web 状态没有因 Android 变更而外推。
+- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归和 `git diff --check` 均通过（契约/MCP 使用临时 Node 24）。Android run [#76](https://github.com/JasperSage/SagerNote/actions/runs/48095653697) 的 JVM 与 APK 通过，但 Android 35 instrumentation 在初次和重跑时都以 shell exit 1 失败；artifact 未包含 AndroidTest XML，尚不能判定新用例、测试编译或模拟器哪一层出错。run [#77](https://github.com/JasperSage/SagerNote/actions/runs/48099061654) 的 instrumentation 也失败，后续诊断步骤卡住、未上传报告。
+- 当前 PR 已进一步限制 XML 扫描到 AndroidTest 报告目录，并为 adb/logcat 加 10 秒上限；新 workflow 通过且安全测试实际执行后再补 run 和状态。当前无本地 JDK/SDK，`agent_api_and_mcp.android` 继续为 `partial`。iOS、macOS、Windows/Web 状态没有因 Android 变更而外推。
 
 ## 活动目标
 

@@ -67,7 +67,7 @@ API Key 与画板资料分开保存：连接参数放在应用私有偏好，密
 
 `apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt` 在 Android 环境直接检查这些边界。另有数据层测试校验 HTTPS、只发圈选上下文、拒绝越选区写入和 stale rev；模型 API 是应用主动请求能力，不能描述成 Android 原生 MCP Host。Android 原生 stdio MCP 的 transport、认证与授权 scope 尚未设计，保持平台限制。
 
-Android CI 的 instrumentation 步骤需把 Gradle 输出写入 artifact，失败时附带设备列表和有限长度 logcat，并上传 AndroidTest XML。遇到 shell exit 1 时先区分测试编译失败、具体用例失败与模拟器启动失败，再决定重跑或修改；空报告、取消和排队都不等于通过。
+Android CI 将 Gradle 输出写入 artifact，失败时附带 AndroidTest 结果目录中的 XML、设备列表和有限长度 logcat；adb 采集必须有超时。遇到 shell exit 1 时先区分测试编译失败、具体用例失败与模拟器启动失败，再决定重跑或修改；空报告、取消和排队都不等于通过。
 
 ### ANDROID-08 大纲投影与离线 PDF
 
