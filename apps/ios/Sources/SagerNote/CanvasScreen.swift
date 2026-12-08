@@ -233,7 +233,8 @@ private struct CardOrderRail: View {
                 .frame(width: 27, height: 28)
             RoundedRectangle(cornerRadius: 2)
                 .fill(isLast ? Color.clear : Color.indigo.opacity(0.18))
-                .frame(width: 2, maxHeight: .infinity)
+                .frame(maxHeight: .infinity)
+                .frame(width: 2)
         }
     }
 }
