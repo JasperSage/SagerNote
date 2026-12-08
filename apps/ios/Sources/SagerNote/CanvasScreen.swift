@@ -308,6 +308,7 @@ private struct CardRow: View {
                 .padding(.vertical, 13).padding(.horizontal, 14)
                 .background(selected ? Color.indigo.opacity(0.09) : Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.indigo.opacity(0.45) : Color.primary.opacity(0.045), lineWidth: selected ? 1.5 : 1))
+            .accessibilityElement(children: .combine)
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
             .accessibilityHint("点按查看，长按选择给 AI 使用")
@@ -531,7 +532,6 @@ private struct MarkdownCardEditor: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
                     .clipShape(RoundedRectangle(cornerRadius: 17))
                     .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.primary.opacity(0.06), lineWidth: 1))
-                    .accessibilityIdentifier("ios-markdown-editor")
             } else {
                 VStack(spacing: 0) {
                     HStack {

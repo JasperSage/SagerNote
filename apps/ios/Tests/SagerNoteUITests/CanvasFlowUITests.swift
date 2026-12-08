@@ -48,13 +48,16 @@ final class CanvasFlowUITests: XCTestCase {
         let boldTool = app.buttons["粗体"]
         XCTAssertTrue(boldTool.exists)
         XCTAssertGreaterThanOrEqual(boldTool.frame.height, 44)
+        let markdownBody = "## Finding\nA clear finding."
         editor.tap()
-        editor.typeText("## Finding\nA clear finding.")
+        editor.typeText(markdownBody)
+        XCTAssertTrue((editor.value as? String ?? "").contains("A clear finding."), "Typed Markdown must reach the body editor; editor=\(String(describing: editor.value)), title=\(String(describing: title.value))")
+        XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["预览"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
         previewButton.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Finding")).firstMatch.waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Finding")).firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
         app.buttons["编辑"].tap()
         app.buttons["markdown-card-save"].tap()
 
@@ -62,7 +65,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(savedCard.waitForExistence(timeout: 5))
         savedCard.tap()
         XCTAssertTrue(app.buttons["编辑"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
         app.buttons["关闭"].tap()
 
         savedCard.press(forDuration: 0.45)

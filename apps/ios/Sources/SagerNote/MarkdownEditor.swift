@@ -116,6 +116,7 @@ struct MarkdownTextEditor: UIViewRepresentable {
         view.textContainer.lineFragmentPadding = 0
         view.keyboardDismissMode = .interactive
         view.accessibilityLabel = "Markdown 正文"
+        view.accessibilityIdentifier = "ios-markdown-editor"
         return view
     }
 
