@@ -944,6 +944,7 @@ private fun FlowCard(
                 )
             }
         }
+        }
     }
 }
 
