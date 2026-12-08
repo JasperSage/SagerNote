@@ -139,3 +139,9 @@
 - 调试闭环保留了真实失败原因：run #62/#63 暴露 picker IntentFilter 缺少 OPENABLE 类别和 MIME 匹配；run #64 的导入路径通过，导出成功提示在测试 dispatcher 上触发 Toast 线程异常。[7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247) 将成功提示明确派发到 Android Main dispatcher。
 - Android [run #65](https://github.com/JasperSage/SagerNote/actions/runs/48054945258) 的 JVM 单测、APK、Android 35 Compose E2E、artifact 和主干 preview release 全通过；预览包 [android-preview-v0.1.65.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.65.1)。Repository Quality [run #139](https://github.com/JasperSage/SagerNote/actions/runs/48054945255) 的敏感数据扫描、平台矩阵和共享 Schema 检查通过。
 - 新 E2E 验证的是模拟器里的系统 picker 调用/结果与应用数据闭环；它不替代真机 SAF provider、撤销 URI、低存储、进程强杀、真实文件管理器与媒体播放验收。ANDROID-07 和 sidecar_bundle_import_export.android 仍为 partial。接续继续设备故障恢复验收，再做 Android-08 投影，并以 iOS 真实 runner 状态推进后续端。
+
+## 2026-12-08 · Android 附件包取消保护 E2E（CI #66 通过）
+
+- Compose 流程现在先导入附件包并取消恢复确认，断言原画板仍可见且备份内容未写入；随后再次选择同一附件包并确认，断言切换到备份中的画板。与 #65 的保存/打开选择器和 ZIP 成员检查合并，覆盖导出、预览前保护、取消和确认恢复。
+- Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 Kotlin/JVM、APK、Android 35 Compose E2E 和 main preview 全通过，发布 [android-preview-v0.1.66.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.66.1)。Repository Quality [run #145](https://github.com/JasperSage/SagerNote/actions/runs/48057738826) 的隐私扫描与矩阵/共享合同通过。
+- 模拟器测试不覆盖真机 SAF provider、URI 撤销、低存储、进程强杀和实际媒体播放；Android bundle 覆盖仍为 partial。下一步仍是设备故障恢复，再推进 Android-08 投影和 iOS runner 验收。
