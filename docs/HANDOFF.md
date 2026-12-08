@@ -1,5 +1,11 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Windows/macOS 桌面资料包 UI（平台构建进行中）
+
+- 代码基线 [974fda0](https://github.com/JasperSage/SagerNote/commit/974fda0cd8105ad2d0e880edd4bef4874b5c4324)；桌面 UI 回归在 apps/windows/scripts/verify-desktop-layout.mjs，Windows/macOS workflow 均会运行。测试通过 UI 导入虚构附件、导出 .sager.bundle、取消恢复并核对原条目、确认恢复到新文件夹，再直接验证 SQLite 的两个 sidecar 引用共享 SHA 且附件字节未变。
+- 本机 Windows 与 macOS 目标布局模拟通过。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 的新桌面 UI 步骤成功，完整构建还在执行；macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) queued 且 0 steps。Repository Quality [run #155](https://github.com/JasperSage/SagerNote/actions/runs/48062135691) 已通过隐私扫描与共享契约。
+- sidecar_bundle_import_export.windows/macos 暂标 partial。UI 在 Chromium + 桌面 bridge/SQLite 中验收，不等于已验证 Windows WebView2、macOS WKWebView、系统文件选择器、安装版升级/真实设备迁移。后续先确认 run #26/#20，再做原生宿主验收；iOS bundle 仍 planned。
+
 ## 最新交接 · Android 附件包取消保护（CI #66 已通过）
 
 - 验收基线 [5d54771](https://github.com/JasperSage/SagerNote/commit/5d54771a295d43c7b305766c58f9c248096f33d5)，应用代码修复见 [7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247)。Compose E2E 覆盖 ACTION_CREATE_DOCUMENT 导出 ZIP、ACTION_OPEN_DOCUMENT 导入、确认前维持旧库、点取消后旧库仍在，以及重新导入确认后恢复备份。
