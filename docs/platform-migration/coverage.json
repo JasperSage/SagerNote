@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "82e9cfa74b1d6b0851154c08bc3e248e1a15f451",
+  "last_audited_commit": "f0289cf86f4c7fed536a1b01ad933f3f02ae71e0",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -262,9 +262,14 @@
         ]
       },
       "android": {
-        "status": "partial",
+        "status": "verified",
         "evidence": [
-          "docs/mobile-migration/android-implementation.md"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/OutlineProjection.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/OutlinePdfWriter.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/OutlineProjectionTest.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+          "https://github.com/JasperSage/SagerNote/actions/runs/48080405953"
         ]
       },
       "ios": {

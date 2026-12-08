@@ -1,8 +1,17 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS bundle CRC/SHA 校验补强，CI 待验收
+## 最新交接 · Android-08 大纲视图与离线 PDF（CI #70 已通过）
 
-- 最新代码 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451) 对 ZIP 解压结果增加 CRC32 比较，并补齐 CRC 与 SHA-256 篡改拒绝测试。Repository Quality [#163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 与 docs-only [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过；iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps。此前 run #43 failure；当前 iOS 代码必须等待 #45 真正启动并通过后才能升级覆盖状态。
+- 代码提交 [f0289cf](https://github.com/JasperSage/SagerNote/commit/f0289cf86f4c7fed536a1b01ad933f3f02ae71e0) 完成 Android 四类大纲投影：要点、目录、纵向思维导图、流程图；每个来源显示卡片 ID@rev，点按能回到原卡。投影由当前 Canvas JSON 即时重建，不写入 canonical 数据，也不把本地速览伪装成 AI 摘要。
+- PDF 使用 Android 系统保存选择器离线生成，按页排版，包含四种视图、卡片正文与来源版本，不嵌入媒体原件。Android [run #70](https://github.com/JasperSage/SagerNote/actions/runs/48080405953) 的 JVM 单测、APK 构建、Android 35 Compose E2E、APK artifact 和主干预览发布全部通过；覆盖视图切换/来源回跳、长正文分页、PdfRenderer 打开与渲染。
+- Repository Quality [run #170](https://github.com/JasperSage/SagerNote/actions/runs/48080405866) 的敏感数据扫描、平台矩阵与共享 Schema 通过。预览版 [android-preview-v0.1.70.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.70.1)；APK SHA-256：9e44c581baca9ef43100ad75fbbb895d5ef8906212d4d44a92c51966c7646362。这是 Debug 签名预览包，不是正式商店包。
+- 调试环路已记入 progress.md：#67 修正可空自定义字段与 PdfDocument 包名；#68 发现保存文件未完成就被测试读取；#69 发现完成状态 Toast 线程错误；#70 明确切回主线程后全套通过。
+- iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 已取消，0 steps；iOS 最近的 bundle 改动仍无编译证据，矩阵保持 partial。macOS #20 同样在 runner 启动前取消。不能用 queued/cancelled 结果升级覆盖状态。
+- Android 平台整体仍是 partial：真机 SAF provider、低存储/进程强杀、媒体播放、自定义元素编辑、TalkBack/大屏仍待验收。接续优先做 ANDROID-09 手势/无障碍，再完成 ANDROID-10 干净克隆与发布检查；之后按矩阵继续 iOS/macOS/Windows。本轮只将 outline_mindmap_workflow_pdf.android 标为 verified。
+
+## 历史交接 · iOS bundle CRC/SHA 校验补强，CI 待验收
+
+- 最新代码 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451) 对 ZIP 解压结果增加 CRC32 比较，并补齐 CRC 与 SHA-256 篡改拒绝测试。Repository Quality [#163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 与 docs-only [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过；记录此段时 iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) queued、0 steps，之后已取消。此前 run #43 failure；iOS 代码仍无这批改动的构建证据，覆盖保持 partial。
 - iOS 新增 ZIP Foundation 锁定版本的 `SagerBundle` codec，与 Web/Android 共用 `sagernote.bundle` v1；完整备份保留附件原件、校验 SHA-256，支持跨平台样例导入。JSON 整库备份继续作为兼容选项。
 - 文件导入先校验 ZIP 路径、成员集合、CRC、大小限制、MIME 和哈希，再展示既有恢复确认；取消不会改动资料库，确认继续使用本机加密恢复点。导入后资产仍通过 iOS 加密 sidecar 保存。
 - XCTest 已增加 round-trip、重复附件去重、Web/Android 样例、路径穿越、ZIP CRC 与 SHA-256 附件篡改用例。iOS 没有本地 Xcode；覆盖矩阵保持 partial，真机 Files provider、低存储与恢复验收仍未完成。

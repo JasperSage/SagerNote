@@ -85,7 +85,7 @@ Android CreateDocument(application/pdf) 打开系统保存位置选择器；生�
 - JVM：画板顺序、卡片 rev、flow rev、Markdown 标题/首段、依赖层级、媒体/自定义卡片摘要。
 - Compose E2E：打开四个投影、在流程图中打开来源卡、通过 Android 系统保存选择器导出。
 - PdfRenderer：检查文件签名、页面数量，并真实渲染第一页，避免只验证非空文件。
-- ANDROID-08 只有 Android 单测、APK 构建、Compose E2E 均通过后才能标记 verified；真机的系统文件提供者验收仍记入平台级发布检查。
+- Android [run #70](https://github.com/JasperSage/SagerNote/actions/runs/48080405953) 的 OutlineProjection JVM 测试、APK、Android 35 Compose E2E、PdfRenderer 文件/长文分页验收全部通过；[preview ${tag}](https://github.com/JasperSage/SagerNote/releases/tag/${tag})。因此 outline_mindmap_workflow_pdf.android 标记 verified。真机的系统文件提供者验收仍记入平台级发布检查，Android 整体保持 partial。
 
 ### ANDROID-07 分阶段边界
 

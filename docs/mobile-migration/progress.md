@@ -247,3 +247,15 @@
 - Compose 流程现在先导入附件包并取消恢复确认，断言原画板仍可见且备份内容未写入；随后再次选择同一附件包并确认，断言切换到备份中的画板。与 #65 的保存/打开选择器和 ZIP 成员检查合并，覆盖导出、预览前保护、取消和确认恢复。
 - Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 Kotlin/JVM、APK、Android 35 Compose E2E 和 main preview 全通过，发布 [android-preview-v0.1.66.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.66.1)。Repository Quality [run #145](https://github.com/JasperSage/SagerNote/actions/runs/48057738826) 的隐私扫描与矩阵/共享合同通过。
 - 模拟器测试不覆盖真机 SAF provider、URI 撤销、低存储、进程强杀和实际媒体播放；Android bundle 覆盖仍为 partial。下一步仍是设备故障恢复，再推进 Android-08 投影和 iOS runner 验收。
+
+## 2026-12-08 · Android-08 大纲投影与离线 PDF（CI #70 通过）
+
+- 实现提交 [0cad8ba](https://github.com/JasperSage/SagerNote/commit/0cad8bae247a2f5120f492ca3bbc72a293e3481d)，编译修正 [9a53195](https://github.com/JasperSage/SagerNote/commit/9a53195bc57e901c4e1bb9e4392e68337e563cb0)，PDF 保存完成态与测试等待修正 [0dd3833](https://github.com/JasperSage/SagerNote/commit/0dd38338d6c3f33c51a40d0ac0d41b623da61f40)，主线程反馈修正 [f0289cf](https://github.com/JasperSage/SagerNote/commit/f0289cf86f4c7fed536a1b01ad933f3f02ae71e0)。
+- OutlineProjection 从 flow.order、Markdown 标题/正文、flow.links 计算要点、目录、单列思维导图和流程图；每项带 cardId@rev，投影带 flow.rev。数据只读，不写回原画板；修改原卡或连线后重算。媒体卡显示附件描述，自定义卡显示字段摘要。
+- Android 大纲以居中对话框打开；各视图可直接打开来源卡。系统保存选择器输出离线 PDF，包含四个视图、完整 Markdown 正文、卡片和标题的来源版本；多页保持页眉/页序，PDF 不嵌入附件原件。保存成功/失败状态在主线程反馈。
+- 测试迭代记录：run #67 首次 Kotlin 编译发现 nullable entries 和 PdfDocument 包名错误；run #68 的编译、JVM 和 APK 已通过，但 PdfRenderer 在文件写完前读取；run #69 又发现 Toast 在线程错误时调用。分别修复后 Android [run #70](https://github.com/JasperSage/SagerNote/actions/runs/48080405953) 的 JVM、APK、Android 35 Compose E2E、artifact 和预览发布全通过。E2E 覆盖四个 tab、来源回卡、系统选择器导出、PDF 签名/渲染与 280 段长文分页。
+- Repository Quality [run #170](https://github.com/JasperSage/SagerNote/actions/runs/48080405866) 的隐私扫描、平台矩阵和共享 JSON Schema 全通过。预览 [android-preview-v0.1.70.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.70.1)，APK SHA-256：9e44c581baca9ef43100ad75fbbb895d5ef8906212d4d44a92c51966c7646362；不是正式签名分发包。
+- Android outline_mindmap_workflow_pdf 现有自动验收完整，coverage.android 可标 verified；Android 平台整体仍 partial。真机 SAF、低存储/强杀、媒体播放、自定义元素编辑、无障碍与大屏仍需后续 ANDROID-07/09/10 验收。
+- iOS [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 已取消且 0 steps；不计作构建通过。iOS bundle 改动仍 partial。macOS #20 也在 runner 分配前取消，需重跑并验证，不改变 macOS 状态。
+- 下一步：按依赖继续 ANDROID-09 的滚动/长按/圈选、系统返回、TalkBack、大字和大屏；再做 ANDROID-10 干净克隆、恢复故障、Agent 权限与发布边界。之后按 coverage 的 iOS/macOS/Windows 缺口逐项迁移，保持同一 JSON 合同。
+
