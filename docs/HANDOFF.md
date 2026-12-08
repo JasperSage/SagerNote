@@ -1,10 +1,10 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Windows/macOS 桌面资料包 UI（平台构建进行中）
+## 最新交接 · Windows 桌面通过，macOS runner 重试中
 
 - 代码基线 [974fda0](https://github.com/JasperSage/SagerNote/commit/974fda0cd8105ad2d0e880edd4bef4874b5c4324)；桌面 UI 回归在 apps/windows/scripts/verify-desktop-layout.mjs，Windows/macOS workflow 均会运行。测试通过 UI 导入虚构附件、导出 .sager.bundle、取消恢复并核对原条目、确认恢复到新文件夹，再直接验证 SQLite 的两个 sidecar 引用共享 SHA 且附件字节未变。
-- 本机 Windows 与 macOS 目标布局模拟通过。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 的新桌面 UI 步骤成功，完整构建还在执行；macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) queued 且 0 steps。Repository Quality [run #155](https://github.com/JasperSage/SagerNote/actions/runs/48062135691) 已通过隐私扫描与共享契约。
-- sidecar_bundle_import_export.windows/macos 暂标 partial。UI 在 Chromium + 桌面 bridge/SQLite 中验收，不等于已验证 Windows WebView2、macOS WKWebView、系统文件选择器、安装版升级/真实设备迁移。后续先确认 run #26/#20，再做原生宿主验收；iOS bundle 仍 planned。
+- 本机 Windows 与 macOS 目标布局模拟通过。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流与 preview 发布通过，安装包 artifact [16169540366](https://github.com/JasperSage/SagerNote/actions/runs/48061577377/artifacts/16169540366)，artifact ZIP SHA-256：d07f56fadbdfc993d402a394bbee86bb5e0fdbdaae68192d312d2886f3452eaf。macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 首次尝试结论为 cancelled，build 0 steps、preview skipped；单 job 重试当前 queued。Repository Quality [run #155](https://github.com/JasperSage/SagerNote/actions/runs/48062135691) 已通过隐私扫描与共享契约。
+- sidecar_bundle_import_export.windows/macos 暂标 partial。UI 在 Chromium + 桌面 bridge/SQLite 中验收，不等于已验证 Windows WebView2、macOS WKWebView、系统文件选择器、安装版升级/真实设备迁移。后续先等待 run #20 重试；原生 WebView 与系统文件选择器仍需单独验收。iOS bundle 仍 planned。
 
 ## 最新交接 · Android 附件包取消保护（CI #66 已通过）
 
