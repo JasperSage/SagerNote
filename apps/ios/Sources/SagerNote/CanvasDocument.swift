@@ -80,6 +80,12 @@ struct LibraryItem: Identifiable, Equatable, Sendable {
     let parent: String?
 }
 
+struct CanvasAssetEntry: Equatable, Sendable {
+    let boardID: String
+    let assetID: String
+    let values: [String: JSONValue]
+}
+
 struct CanvasDocument: Equatable, Sendable {
     private(set) var raw: JSONValue
 
@@ -140,6 +146,29 @@ struct CanvasDocument: Equatable, Sendable {
     var currentBoard: JSONValue { boards[currentID] ?? .object([:]) }
     var currentTitle: String { currentBoard["title"]?.string ?? "我的画板" }
 
+    var assetEntries: [CanvasAssetEntry] {
+        boards.keys.sorted().flatMap { boardID in
+            let assets = boards[boardID]?["assets"]?.object ?? [:]
+            return assets.keys.sorted().compactMap { assetID in
+                guard let values = assets[assetID]?.object else { return nil }
+                return CanvasAssetEntry(boardID: boardID, assetID: assetID, values: values)
+            }
+        }
+    }
+
+    mutating func setAsset(_ values: [String: JSONValue]?, boardID: String, assetID: String) throws {
+        guard var root = raw.object, var boardMap = root["boards"]?.object,
+              var board = boardMap[boardID]?.object, var assets = board["assets"]?.object else {
+            throw DocumentError.invalid("附件所属的画板不存在。")
+        }
+        if let values { assets[assetID] = .object(values) }
+        else { assets.removeValue(forKey: assetID) }
+        board["assets"] = .object(assets)
+        boardMap[boardID] = .object(board)
+        root["boards"] = .object(boardMap)
+        raw = .object(root)
+    }
+
     var cards: [CanvasCard] {
         let byID = Dictionary((currentBoard["cards"]?.array ?? []).compactMap { value -> (String, CanvasCard)? in
             guard let card = CanvasCard(value) else { return nil }
@@ -182,6 +211,22 @@ struct CanvasDocument: Equatable, Sendable {
         let output = JSONEncoder()
         output.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         return try output.encode(wrapper)
+    }
+
+    func portableBackupData() throws -> Data {
+        var portable = self
+        for asset in assetEntries where asset.values["storage"]?.string == "sidecar" {
+            guard asset.values["dataUrl"]?.string != nil else {
+                throw DocumentError.invalid("附件尚未读取，无法生成完整备份。")
+            }
+            var values = asset.values
+            values.removeValue(forKey: "storage")
+            values.removeValue(forKey: "sha256")
+            values.removeValue(forKey: "byteSize")
+            values.removeValue(forKey: "localPath")
+            try portable.setAsset(values, boardID: asset.boardID, assetID: asset.assetID)
+        }
+        return try portable.backupData()
     }
 
     mutating func selectBoard(_ id: String) throws {

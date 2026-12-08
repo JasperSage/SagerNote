@@ -84,6 +84,94 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertTrue(recovered.document.cards.isEmpty)
     }
 
+    func testEncryptedSidecarHydratesAndPortableBackupInlinesMedia() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let key = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let store = try EncryptedLibraryStore(directory: directory, keyProvider: { key })
+        let payload = Data("private voice transcript fixture".utf8)
+        let base64 = payload.base64EncodedString()
+        var document = CanvasDocument.empty()
+        let boardID = document.currentID
+        try document.setAsset([
+            "filename": .string("voice.txt"),
+            "dataUrl": .string("data:text/plain;charset=utf-8;base64,\(base64)")
+        ], boardID: boardID, assetID: "asset_voice")
+
+        try store.save(document)
+        let sha = SHA256.hash(data: payload).map { String(format: "%02x", $0) }.joined()
+        let sidecarURL = directory.appendingPathComponent("assets", isDirectory: true).appendingPathComponent(sha)
+        let ciphertext = try Data(contentsOf: sidecarURL)
+        XCTAssertTrue(ciphertext.starts(with: Data([0x53, 0x4e, 0x41, 0x31])))
+        XCTAssertNil(ciphertext.range(of: payload), "The app-private asset sidecar must not contain plaintext media.")
+        let snapshot = try Data(contentsOf: directory.appendingPathComponent("library.sne"))
+        XCTAssertNil(snapshot.range(of: Data("data:text/plain".utf8)), "The encrypted snapshot must store only sidecar metadata.")
+
+        let loaded = try XCTUnwrap(store.load()).document
+        let runtimeAsset = try XCTUnwrap(loaded.assetEntries.first)
+        XCTAssertEqual(runtimeAsset.values["storage"]?.string, "sidecar")
+        XCTAssertEqual(runtimeAsset.values["sha256"]?.string, sha)
+        XCTAssertEqual(runtimeAsset.values["dataUrl"]?.string, "data:text/plain;base64,\(base64)")
+
+        let portable = try CanvasDocument(backupData: loaded.portableBackupData())
+        let portableAsset = try XCTUnwrap(portable.assetEntries.first)
+        XCTAssertEqual(portableAsset.values["dataUrl"]?.string, "data:text/plain;base64,\(base64)")
+        XCTAssertNil(portableAsset.values["storage"])
+        XCTAssertNil(portableAsset.values["sha256"])
+    }
+
+    func testSidecarSurvivesPrimaryCorruptionWhenRecoveryPointReferencesIt() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let key = SymmetricKey(data: Data(repeating: 5, count: 32))
+        let store = try EncryptedLibraryStore(directory: directory, keyProvider: { key })
+        let payload = Data("recoverable asset".utf8)
+        let base64 = payload.base64EncodedString()
+        var withAsset = CanvasDocument.empty()
+        let boardID = withAsset.currentID
+        try withAsset.setAsset(["filename": .string("source.bin"),
+                                "dataUrl": .string("data:application/octet-stream;base64,\(base64)")],
+                               boardID: boardID, assetID: "asset_recovery")
+        try store.save(withAsset)
+        let sha = SHA256.hash(data: payload).map { String(format: "%02x", $0) }.joined()
+        let sidecarURL = directory.appendingPathComponent("assets", isDirectory: true).appendingPathComponent(sha)
+
+        var withoutAsset = withAsset
+        try withoutAsset.setAsset(nil, boardID: boardID, assetID: "asset_recovery")
+        try store.save(withoutAsset)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: sidecarURL.path))
+        try Data("damaged snapshot".utf8).write(to: directory.appendingPathComponent("library.sne"))
+
+        let recovered = try XCTUnwrap(store.load())
+        XCTAssertEqual(recovered.recoveredFrom, "library.sne.bak1")
+        XCTAssertEqual(recovered.document.assetEntries.first?.values["dataUrl"]?.string,
+                       "data:application/octet-stream;base64,\(base64)")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: sidecarURL.path))
+    }
+
+    func testSidecarIsCollectedOnlyAfterRecoveryCopiesExpire() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let key = SymmetricKey(data: Data(repeating: 4, count: 32))
+        let store = try EncryptedLibraryStore(directory: directory, keyProvider: { key })
+        let payload = Data("old attachment".utf8)
+        var document = CanvasDocument.empty()
+        let boardID = document.currentID
+        try document.setAsset(["dataUrl": .string("data:text/plain;base64,\(payload.base64EncodedString())")],
+                              boardID: boardID, assetID: "asset_old")
+        try store.save(document)
+        let sha = SHA256.hash(data: payload).map { String(format: "%02x", $0) }.joined()
+        let sidecarURL = directory.appendingPathComponent("assets", isDirectory: true).appendingPathComponent(sha)
+
+        try document.setAsset(nil, boardID: boardID, assetID: "asset_old")
+        try store.save(document)
+        for _ in 0..<3 {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: sidecarURL.path))
+            try store.save(document)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sidecarURL.path))
+    }
+
     private func fixture() throws -> Data {
         Data(#"{"version":2,"current":"b1","futureState":"preserve-me","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"n_one","rev":1,"kind":"note","title":"一条记录","body":"事实","externalRef":"ref-1"},{"id":"n_two","rev":1,"kind":"note","title":"第二条","body":"依据"}],"types":{},"assets":{},"layout":{},"flow":{"rev":1,"order":["n_one","n_two"],"links":[{"from":"n_one","to":"n_two"}]},"futureBoardField":"also-preserve"}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
     }

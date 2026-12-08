@@ -2,6 +2,7 @@ import CryptoKit
 import Combine
 import Foundation
 import Security
+import Darwin
 
 enum SecureVault {
     static func data(account: String) throws -> Data? {
@@ -64,13 +65,17 @@ struct LibraryLoadResult {
     let recoveredFrom: String?
 }
 
-/// AES-GCM encrypted local snapshot plus three validated recovery copies.
+/// AES-GCM encrypted library plus encrypted content-addressed assets and three recovery copies.
 final class EncryptedLibraryStore {
     private let directory: URL
     private let fileURL: URL
+    private let assetDirectory: URL
+    private let stagingDirectory: URL
     private let fileManager: FileManager
     private let keyProvider: () throws -> SymmetricKey
     private let prefix = Data([0x53, 0x4e, 0x45, 0x31]) // SNE1
+    private let assetPrefix = Data([0x53, 0x4e, 0x41, 0x31]) // SNA1
+    private let maxAssetBytes = 8 * 1024 * 1024
 
     init(directory: URL? = nil, fileManager: FileManager = .default,
          keyProvider: @escaping () throws -> SymmetricKey = { try SecureVault.libraryKey() }) throws {
@@ -83,26 +88,35 @@ final class EncryptedLibraryStore {
             self.directory = support.appendingPathComponent("SagerNote", isDirectory: true)
         }
         self.fileURL = self.directory.appendingPathComponent("library.sne")
+        self.assetDirectory = self.directory.appendingPathComponent("assets", isDirectory: true)
+        self.stagingDirectory = self.assetDirectory.appendingPathComponent("staging", isDirectory: true)
         try fileManager.createDirectory(at: self.directory, withIntermediateDirectories: true)
-        try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: self.directory.path)
+        try protect(self.directory)
+        try ensureAssetDirectories()
+        cleanStaging()
+        try? collectSidecars()
     }
 
     func load() throws -> LibraryLoadResult? {
         if fileManager.fileExists(atPath: fileURL.path) {
             do {
-                guard let primary = fileManager.contents(atPath: fileURL.path) else { throw DocumentError.invalid("无法读取本机资料库文件。") }
-                return LibraryLoadResult(document: try decode(primary), recoveredFrom: nil)
+                guard isRegularFile(fileURL), let primary = fileManager.contents(atPath: fileURL.path) else {
+                    throw DocumentError.invalid("本机资料库不是普通文件，已停止读取。")
+                }
+                return LibraryLoadResult(document: try hydrateAssets(decode(primary)), recoveredFrom: nil)
             }
             catch {
                 for backup in backups {
-                    guard let data = fileManager.contents(atPath: backup.path), let document = try? decode(data) else { continue }
+                    guard isRegularFile(backup), let data = fileManager.contents(atPath: backup.path),
+                          let document = try? hydrateAssets(decode(data)) else { continue }
                     return LibraryLoadResult(document: document, recoveredFrom: backup.lastPathComponent)
                 }
                 throw DocumentError.invalid("本地资料库和恢复副本都无法读取。原文件已保留；请尝试导入之前导出的备份。")
             }
         }
         for backup in backups {
-            guard let data = fileManager.contents(atPath: backup.path), let document = try? decode(data) else { continue }
+            guard isRegularFile(backup), let data = fileManager.contents(atPath: backup.path),
+                  let document = try? hydrateAssets(decode(data)) else { continue }
             return LibraryLoadResult(document: document, recoveredFrom: backup.lastPathComponent)
         }
         return nil
@@ -110,12 +124,17 @@ final class EncryptedLibraryStore {
 
     func save(_ document: CanvasDocument) throws {
         try document.validate()
-        let sealed = try encrypt(document.backupData())
-        if let current = fileManager.contents(atPath: fileURL.path), (try? decode(current)) != nil {
+        if fileManager.fileExists(atPath: fileURL.path), !isRegularFile(fileURL) {
+            throw DocumentError.invalid("本机资料库不是普通文件，已停止写入。")
+        }
+        var storedDocument = document
+        try prepareSidecars(&storedDocument)
+        let sealed = try encrypt(storedDocument.backupData())
+        if isRegularFile(fileURL), let current = fileManager.contents(atPath: fileURL.path), (try? decode(current)) != nil {
             for index in (2...3).reversed() {
                 let source = backupURL(index - 1)
                 let destination = backupURL(index)
-                guard let content = fileManager.contents(atPath: source.path), (try? decode(content)) != nil else {
+                guard isRegularFile(source), let content = fileManager.contents(atPath: source.path), (try? decode(content)) != nil else {
                     try? fileManager.removeItem(at: destination)
                     continue
                 }
@@ -125,18 +144,19 @@ final class EncryptedLibraryStore {
             let first = backupURL(1)
             try? fileManager.removeItem(at: first)
             try fileManager.copyItem(at: fileURL, to: first)
-        } else if fileManager.fileExists(atPath: fileURL.path) {
-            let quarantine = directory.appendingPathComponent("library.sne.corrupt-\(Int(Date().timeIntervalSince1970))")
+        } else if fileManager.fileExists(atPath: fileURL.path), isRegularFile(fileURL) {
+            let quarantine = directory.appendingPathComponent("library.sne.corrupt-\(UUID().uuidString.lowercased())")
             if !fileManager.fileExists(atPath: quarantine.path) {
                 try fileManager.copyItem(at: fileURL, to: quarantine)
-                try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: quarantine.path)
+                try protect(quarantine)
             }
         }
         try sealed.write(to: fileURL, options: .atomic)
-        try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: fileURL.path)
+        try protect(fileURL)
         for backup in backups where fileManager.fileExists(atPath: backup.path) {
-            try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: backup.path)
+            try protect(backup)
         }
+        try? collectSidecars()
     }
 
     private var backups: [URL] { (1...3).map(backupURL) }
@@ -153,6 +173,216 @@ final class EncryptedLibraryStore {
         let box = try AES.GCM.SealedBox(combined: Data(data.dropFirst(prefix.count)))
         let plaintext = try AES.GCM.open(box, using: keyProvider())
         return try CanvasDocument(data: plaintext)
+    }
+
+    private func prepareSidecars(_ document: inout CanvasDocument) throws {
+        for asset in document.assetEntries {
+            var values = asset.values
+            guard let dataURL = values["dataUrl"]?.string else {
+                if values["storage"]?.string == "sidecar" {
+                    let sha = values["sha256"]?.string ?? ""
+                    let byteSize = values["byteSize"]?.int ?? 0
+                    let mimeType = values["mimeType"]?.string ?? ""
+                    _ = try readSidecar(sha256: sha, byteSize: byteSize, mimeType: mimeType)
+                } else if values["storage"] != nil {
+                    throw DocumentError.invalid("附件使用了不支持的本机存储格式。")
+                }
+                continue
+            }
+            let (bytes, mimeType) = try parseDataURL(dataURL)
+            guard bytes.count <= maxAssetBytes else { throw DocumentError.invalid("单个附件不能超过 8 MiB。") }
+            let filename = values["filename"]?.string ?? "attachment.bin"
+            guard filename.count <= 255 else { throw DocumentError.invalid("附件文件名不能超过 255 个字符。") }
+            if bytes.isEmpty {
+                values.removeValue(forKey: "storage")
+                values.removeValue(forKey: "sha256")
+                values.removeValue(forKey: "byteSize")
+                values.removeValue(forKey: "localPath")
+                values["filename"] = .string(filename)
+                values["mimeType"] = .string(mimeType)
+                try document.setAsset(values, boardID: asset.boardID, assetID: asset.assetID)
+                continue
+            }
+            let sha = digest(bytes)
+            if values["storage"]?.string == "sidecar" {
+                if let prior = values["sha256"]?.string, prior != sha { throw DocumentError.invalid("附件摘要与原件不匹配。") }
+                if let prior = values["byteSize"]?.int, prior != Int64(bytes.count) { throw DocumentError.invalid("附件字节数与原件不匹配。") }
+            } else if values["storage"] != nil {
+                throw DocumentError.invalid("附件使用了不支持的本机存储格式。")
+            }
+            try writeSidecar(bytes, sha256: sha)
+            values["storage"] = .string("sidecar")
+            values["filename"] = .string(filename)
+            values["mimeType"] = .string(mimeType)
+            values["byteSize"] = .integer(Int64(bytes.count))
+            values["sha256"] = .string(sha)
+            values.removeValue(forKey: "dataUrl")
+            values.removeValue(forKey: "blob")
+            values.removeValue(forKey: "localPath")
+            try document.setAsset(values, boardID: asset.boardID, assetID: asset.assetID)
+        }
+    }
+
+    private func hydrateAssets(_ document: CanvasDocument) throws -> CanvasDocument {
+        var hydrated = document
+        for asset in document.assetEntries where asset.values["storage"]?.string == "sidecar" {
+            let sha = asset.values["sha256"]?.string ?? ""
+            let byteSize = asset.values["byteSize"]?.int ?? 0
+            let mimeType = asset.values["mimeType"]?.string ?? ""
+            let bytes = try readSidecar(sha256: sha, byteSize: byteSize, mimeType: mimeType)
+            var values = asset.values
+            values["dataUrl"] = .string("data:\(mimeType);base64,\(bytes.base64EncodedString())")
+            try hydrated.setAsset(values, boardID: asset.boardID, assetID: asset.assetID)
+        }
+        return hydrated
+    }
+
+    private func parseDataURL(_ value: String) throws -> (Data, String) {
+        guard let comma = value.firstIndex(of: ","), value[..<comma].hasPrefix("data:") else {
+            throw DocumentError.invalid("附件格式无效，未保存资料库。")
+        }
+        let header = String(value[value.index(value.startIndex, offsetBy: 5)..<comma])
+        let parts = header.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count >= 2, parts.last?.lowercased() == "base64" else {
+            throw DocumentError.invalid("附件必须使用 Base64 编码。")
+        }
+        let mimeType = parts[0].isEmpty ? "application/octet-stream" : parts[0].lowercased()
+        guard isMIMEType(mimeType), parts.dropFirst().dropLast().allSatisfy({ matches($0, pattern: #"^[a-z0-9!#$&^_.+-]+=[a-z0-9!#$&^_.+-]+$"#) }) else {
+            throw DocumentError.invalid("附件 MIME 类型无效。")
+        }
+        let encoded = String(value[value.index(after: comma)...])
+        guard encoded.utf8.count <= ((maxAssetBytes + 2) / 3) * 4,
+              let bytes = Data(base64Encoded: encoded) else {
+            throw DocumentError.invalid("附件内容无效或超过 8 MiB。")
+        }
+        return (bytes, mimeType)
+    }
+
+    private func writeSidecar(_ bytes: Data, sha256: String) throws {
+        let destination = assetURL(sha256)
+        if fileManager.fileExists(atPath: destination.path) {
+            let existing = try readSidecar(sha256: sha256, byteSize: Int64(bytes.count), mimeType: "application/octet-stream")
+            guard existing == bytes else { throw DocumentError.invalid("附件摘要重复但原件内容不一致。") }
+            return
+        }
+        try ensureAssetDirectories()
+        let temporary = stagingDirectory.appendingPathComponent("asset-stage-\(UUID().uuidString.lowercased()).tmp")
+        defer { try? fileManager.removeItem(at: temporary) }
+        try encryptAsset(bytes, sha256: sha256).write(to: temporary, options: .atomic)
+        try protect(temporary)
+        let handle = try FileHandle(forWritingTo: temporary)
+        try handle.synchronize()
+        try handle.close()
+        do {
+            try fileManager.moveItem(at: temporary, to: destination)
+        } catch {
+            guard fileManager.fileExists(atPath: destination.path) else { throw error }
+            let existing = try readSidecar(sha256: sha256, byteSize: Int64(bytes.count), mimeType: "application/octet-stream")
+            guard existing == bytes else { throw DocumentError.invalid("附件摘要重复但原件内容不一致。") }
+        }
+        try protect(destination)
+    }
+
+    private func readSidecar(sha256: String, byteSize: Int64, mimeType: String) throws -> Data {
+        guard matches(sha256, pattern: #"^[a-f0-9]{64}$"#), byteSize > 0, byteSize <= Int64(maxAssetBytes), isMIMEType(mimeType) else {
+            throw DocumentError.invalid("本机附件索引无效。")
+        }
+        let url = assetURL(sha256)
+        guard isRegularFile(url), let stored = fileManager.contents(atPath: url.path), stored.starts(with: assetPrefix) else {
+            throw DocumentError.invalid("本机附件文件缺失或格式无效。")
+        }
+        let box = try AES.GCM.SealedBox(combined: Data(stored.dropFirst(assetPrefix.count)))
+        let plain = try AES.GCM.open(box, using: keyProvider(), authenticating: assetAAD(sha256: sha256, byteSize: byteSize))
+        guard plain.count == byteSize, digest(plain) == sha256 else { throw DocumentError.invalid("本机附件校验失败。") }
+        return plain
+    }
+
+    private func encryptAsset(_ bytes: Data, sha256: String) throws -> Data {
+        let box = try AES.GCM.seal(bytes, using: keyProvider(), authenticating: assetAAD(sha256: sha256, byteSize: Int64(bytes.count)))
+        guard let combined = box.combined else { throw DocumentError.invalid("无法加密本机附件。") }
+        return assetPrefix + combined
+    }
+
+    private func assetAAD(sha256: String, byteSize: Int64) -> Data {
+        Data("SagerNote.asset.v1:\(sha256):\(byteSize)".utf8)
+    }
+
+    private func assetURL(_ sha256: String) -> URL { assetDirectory.appendingPathComponent(sha256, isDirectory: false) }
+
+    private func ensureAssetDirectories() throws {
+        for url in [assetDirectory, stagingDirectory] {
+            if fileManager.fileExists(atPath: url.path) {
+                guard isDirectory(url) else { throw DocumentError.invalid("附件目录不是安全的普通目录。") }
+            } else {
+                try fileManager.createDirectory(at: url, withIntermediateDirectories: false)
+                guard isDirectory(url) else { throw DocumentError.invalid("无法创建安全的附件目录。") }
+            }
+            try protect(url)
+        }
+    }
+
+    private func cleanStaging() {
+        guard isDirectory(stagingDirectory),
+              let files = try? fileManager.contentsOfDirectory(at: stagingDirectory, includingPropertiesForKeys: nil) else { return }
+        for file in files where matches(file.lastPathComponent, pattern: #"^asset-stage-[a-f0-9-]{36}\.tmp$"#) && isRegularFile(file) {
+            try? fileManager.removeItem(at: file)
+        }
+    }
+
+    private func collectSidecars() throws {
+        try ensureAssetDirectories()
+        var referenced: Set<String> = []
+        let quarantines = (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil))?.filter {
+            $0.lastPathComponent.hasPrefix("library.sne.corrupt-")
+        } ?? []
+        for snapshot in [fileURL] + backups + quarantines {
+            guard fileManager.fileExists(atPath: snapshot.path) else { continue }
+            guard isRegularFile(snapshot), let data = fileManager.contents(atPath: snapshot.path) else {
+                throw DocumentError.invalid("恢复快照不是普通文件，已跳过附件回收。")
+            }
+            let stored = try decode(data)
+            for asset in stored.assetEntries where asset.values["storage"]?.string == "sidecar" {
+                let sha = asset.values["sha256"]?.string ?? ""
+                let size = asset.values["byteSize"]?.int ?? 0
+                let mime = asset.values["mimeType"]?.string ?? ""
+                guard matches(sha, pattern: #"^[a-f0-9]{64}$"#), size > 0, size <= Int64(maxAssetBytes), isMIMEType(mime) else {
+                    throw DocumentError.invalid("恢复快照含无效的附件索引，已跳过附件回收。")
+                }
+                referenced.insert(sha)
+            }
+        }
+        let files = try fileManager.contentsOfDirectory(at: assetDirectory, includingPropertiesForKeys: nil)
+        for file in files {
+            let name = file.lastPathComponent
+            guard matches(name, pattern: #"^[a-f0-9]{64}$"#), isRegularFile(file), !referenced.contains(name) else { continue }
+            try fileManager.removeItem(at: file)
+        }
+    }
+
+    private func protect(_ url: URL) throws {
+        try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
+    }
+
+    private func isRegularFile(_ url: URL) -> Bool {
+        var info = stat()
+        return lstat(url.path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFREG
+    }
+
+    private func isDirectory(_ url: URL) -> Bool {
+        var info = stat()
+        return lstat(url.path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR
+    }
+
+    private func isMIMEType(_ value: String) -> Bool {
+        matches(value, pattern: #"^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"#)
+    }
+
+    private func matches(_ value: String, pattern: String) -> Bool {
+        value.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    private func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -211,7 +441,7 @@ final class LibraryStore: ObservableObject {
 
     func export() throws -> Data {
         guard !preservingUnreadableSource else { throw DocumentError.invalid("资料库无法读取。为避免导出空白资料，请先恢复本地数据或导入其他备份。") }
-        return try document.backupData()
+        return try document.portableBackupData()
     }
 
     func importBackup(_ data: Data) {
