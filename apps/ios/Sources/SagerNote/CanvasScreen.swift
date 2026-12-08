@@ -15,6 +15,12 @@ struct CanvasScreen: View {
 
     private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
     private var title: String { board["title"]?.string ?? "画板" }
+    private var activeWindow: UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: \.isKeyWindow)
+    }
     private var cards: [CanvasCard] {
         let values = store.document.cards(on: boardID)
         guard !query.isEmpty else { return values }
@@ -99,8 +105,9 @@ struct CanvasScreen: View {
             if let modal {
                 GeometryReader { proxy in
                     let viewport = proxy.frame(in: .global)
+                    let viewportInScreen = activeWindow.map { $0.convert(viewport, to: $0.screen.coordinateSpace) } ?? viewport
                     let keyboardOverlap = keyboardFrameInScreen.map { frame in
-                        max(0, min(viewport.maxY, frame.maxY) - max(viewport.minY, frame.minY))
+                        max(0, min(viewportInScreen.maxY, frame.maxY) - max(viewportInScreen.minY, frame.minY))
                     } ?? 0
                     let keyboardVisible = modal.isEditor && keyboardOverlap > 0
                     let modalHeight = keyboardVisible
