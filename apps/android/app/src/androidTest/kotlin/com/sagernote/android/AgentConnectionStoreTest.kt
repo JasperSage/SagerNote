@@ -56,7 +56,8 @@ class AgentConnectionStoreTest {
         assertFalse("JSON 资料库备份不应包含独立的 Agent 凭证", portableBackup.contains(API_KEY))
 
         val bundle = ByteArrayOutputStream()
-        JsonLibraryStore(File(context.cacheDir, "agent-security-test.sager.json")).writeBundle(state, bundle)
+        JsonLibraryStore(File(context.cacheDir, "agent-security-test.sager.json")) { sample }
+            .writeBundle(state, bundle)
         val bundleText = buildString {
             ZipInputStream(ByteArrayInputStream(bundle.toByteArray())).use { archive ->
                 while (true) {
@@ -115,3 +116,4 @@ class AgentConnectionStoreTest {
         const val API_KEY = "test-key-not-a-real-secret"
     }
 }
+
