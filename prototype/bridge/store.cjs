@@ -2,6 +2,8 @@
 
 const {DatabaseSync}=require("node:sqlite");
 const {createHash,randomBytes}=require("node:crypto");
+const fs=require("node:fs");
+const path=require("node:path");
 const C=require("../../packages/canvas/canvas.js");
 const D=require("../../packages/canvas/commands.js");
 const F=require("../../packages/canvas/flow.js");
@@ -25,14 +27,19 @@ const schema = [
 const cardRef = item => item.id+"@"+item.rev;
 const historyLimit=3;
 const assetChunk=24576;
+const maxAssetBytes=8*1024*1024;
+const assetHash=/^[a-f0-9]{64}$/;
+const assetMime=/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/;
 function lens(item) {
   const { id, rev, kind, title, refs, type, values, anchor, assetId, filename }=item;
   return { id, rev, kind, title, refs, type, values, anchor, assetId, filename };
 }
 
 class Store {
-  constructor(path, seed) {
-    this.db=new DatabaseSync(path);
+  constructor(dbPath, seed) {
+    this.dbPath=dbPath;
+    this.assetRoot=dbPath!==":memory:"?dbPath+".assets":null;
+    this.db=new DatabaseSync(dbPath);
     this.db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
     this.db.exec(schema);
     this.transaction(true,()=>{
@@ -46,6 +53,8 @@ class Store {
       }
       this.save(1,state);
     });
+    this.cleanAssetStaging();
+    this.gcAssets();
   }
 
   sql(query) {return this.db.prepare(query);}
@@ -57,11 +66,12 @@ class Store {
       source=JSON.parse(existing.document);
       if(source==null)throw new Error("本机资料库记录为空。");
       state=M.restore(source);
+      this.verifyAssets(state);
     }
     catch(error){
       if(error.code==="SAGER_VERSION")throw error;
       for(const checkpoint of this.sql("SELECT document FROM checkpoints ORDER BY generation DESC").all()){
-        try{const prior=JSON.parse(checkpoint.document);if(prior!=null){state=M.restore(prior);recovered=true;break;}}
+        try{const prior=JSON.parse(checkpoint.document);if(prior!=null){state=M.restore(prior);this.verifyAssets(state);recovered=true;break;}}
         catch{ /* Try the next checkpoint. */ }
       }
       if(!state)throw error;
@@ -69,7 +79,8 @@ class Store {
     const files=Object.keys(state.boards).length;
     const flows=this.sql("SELECT COUNT(*) AS count FROM canvas_flow").get().count;
     const catalog=this.sql("SELECT 1 FROM library_catalog WHERE id=1").get();
-    if(recovered||flows!==files||!catalog||existing.document!==JSON.stringify(state)){
+    const migrateInline=this.hasInlineAssets(state);
+    if(recovered||flows!==files||!catalog||migrateInline||existing.document!==JSON.stringify(state)){
       if(recovered)this.sql("INSERT OR REPLACE INTO damaged_snapshot VALUES(1,?,?)").run(existing.generation,existing.document);
       this.save(existing.generation+1,state,{checkpoint:!recovered});
     }
@@ -80,6 +91,7 @@ class Store {
     try {
       const result=run();
       this.db.exec("COMMIT");
+      if(write)this.gcAssets();
       return result;
     } catch(error) {
       this.db.exec("ROLLBACK");
@@ -93,10 +105,11 @@ class Store {
 
   load() {
     const {generation, document}=this.sql("SELECT generation,document FROM snapshot WHERE id=1").get();
-    return {generation,state:JSON.parse(document)};
+    return {generation,state:this.hydrateAssets(M.restore(JSON.parse(document)))};
   }
 
   save(generation,state,{checkpoint=true}={}) {
+    this.prepareAssets(state);
     L.check(state);
     if(checkpoint){
       this.sql("INSERT OR REPLACE INTO checkpoints SELECT generation, ?, document FROM snapshot WHERE id=1").run(Date.now());
@@ -108,6 +121,169 @@ class Store {
     }
     this.sql("INSERT OR REPLACE INTO library_catalog VALUES(1,?)").run(JSON.stringify(state.library));
     this.sql("INSERT OR REPLACE INTO snapshot VALUES (1,?,?)").run(generation,JSON.stringify(state));
+  }
+
+  ensureAssetDirectories(){
+    if(!this.assetRoot)return null;
+    const staging=path.join(this.assetRoot,"staging");
+    for(const directory of [this.assetRoot,staging]){
+      try{fs.mkdirSync(directory,{mode:0o700});}
+      catch(error){if(error.code!=="EEXIST")throw new Error("无法创建附件侧车目录："+error.message);}
+      let stat;
+      try{stat=fs.lstatSync(directory);}catch(error){throw new Error("无法检查附件侧车目录："+error.message);}
+      if(!stat.isDirectory()||stat.isSymbolicLink())throw new Error("附件侧车目录不是安全的普通目录。");
+      if(process.platform!=="win32")try{fs.chmodSync(directory,0o700);}catch(error){throw new Error("无法限制附件侧车目录权限："+error.message);}
+    }
+    return staging;
+  }
+
+  assetPath(sha){
+    if(!this.assetRoot||!assetHash.test(sha||""))throw new Error("附件侧车摘要无效。");
+    return path.join(this.assetRoot,sha);
+  }
+
+  readSidecar(sha,byteSize,mimeType="application/octet-stream"){
+    const target=this.assetPath(sha);
+    let stat;
+    try{stat=fs.lstatSync(target);}catch(error){throw new Error("找不到附件侧车原件："+error.message);}
+    if(!stat.isFile()||stat.isSymbolicLink())throw new Error("附件侧车原件不是普通文件。");
+    if(!Number.isSafeInteger(byteSize)||byteSize<1||stat.size!==byteSize||byteSize>maxAssetBytes)
+      throw new Error("附件侧车字节数校验失败。");
+    const bytes=fs.readFileSync(target);
+    if(createHash("sha256").update(bytes).digest("hex")!==sha)throw new Error("附件侧车 SHA-256 校验失败。");
+    return bytes;
+  }
+
+  verifyAssets(state){
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(asset.storage!=="sidecar")continue;
+      if(!assetHash.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||
+        !assetMime.test((asset.mimeType||"").toLowerCase()))throw new Error("资料库含无效的附件侧车索引。");
+      this.readSidecar(asset.sha256,asset.byteSize,asset.mimeType);
+    }
+  }
+
+  hasInlineAssets(state){
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(typeof asset.dataUrl==="string"&&asset.dataUrl.length>asset.dataUrl.indexOf(",")+1)return true;
+    }
+    return false;
+  }
+
+  writeSidecar(sha,bytes){
+    const staging=this.ensureAssetDirectories(), target=this.assetPath(sha);
+    if(fs.existsSync(target)){
+      const existing=this.readSidecar(sha,bytes.length);
+      if(!existing.equals(bytes))throw new Error("附件摘要重复但原件内容不一致。");
+      return;
+    }
+    const temporary=path.join(staging,"asset-stage-"+randomBytes(16).toString("hex")+".tmp");
+    let fd;
+    try{
+      fd=fs.openSync(temporary,"wx",0o600);
+      fs.writeFileSync(fd,bytes);
+      fs.fsyncSync(fd);
+      fs.closeSync(fd);fd=undefined;
+      if(process.platform!=="win32")try{fs.chmodSync(temporary,0o600);}catch{}
+      try{fs.renameSync(temporary,target);}
+      catch(error){
+        if(!fs.existsSync(target))throw error;
+        const existing=this.readSidecar(sha,bytes.length);
+        if(!existing.equals(bytes))throw new Error("附件摘要重复但原件内容不一致。");
+        fs.unlinkSync(temporary);
+      }
+      if(process.platform!=="win32")try{const dir=fs.openSync(this.assetRoot,"r");try{fs.fsyncSync(dir);}finally{fs.closeSync(dir);}}catch{}
+    }finally{
+      if(fd!==undefined)try{fs.closeSync(fd);}catch{}
+      if(fs.existsSync(temporary))try{fs.unlinkSync(temporary);}catch{}
+    }
+  }
+
+  prepareAssets(state){
+    if(!this.assetRoot)return;
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(asset.dataUrl===undefined){
+        if(asset.storage==="sidecar"){
+          if(!assetHash.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||
+            !assetMime.test((asset.mimeType||"").toLowerCase()))throw new Error("资料库含无效的附件侧车索引。");
+          this.readSidecar(asset.sha256,asset.byteSize,asset.mimeType);
+        }else if(asset.storage!==undefined)throw new Error("不支持的附件存储格式。");
+        continue;
+      }
+      if(typeof asset.dataUrl!=="string")throw new Error("附件内容无效，未保存资料库。");
+      const comma=asset.dataUrl.indexOf(","), header=comma>0&&/^data:(.*);base64$/i.exec(asset.dataUrl.slice(0,comma));
+      const [declaredMime,...parameters]=header?.[1]?.split(";")||[];
+      const mimeType=(declaredMime||"application/octet-stream").toLowerCase();
+      if(!header||!assetMime.test(mimeType)||parameters.some(value=>! /^[a-z0-9!#$&^_.+-]+=[a-z0-9!#$&^_.+-]+$/i.test(value)))
+        throw new Error("附件格式无效，未保存资料库。");
+      const encoded=asset.dataUrl.slice(comma+1);
+      if(encoded.length>Math.ceil(maxAssetBytes/3)*4)throw new Error("单个附件超过 8 MiB。");
+      const bytes=Buffer.from(encoded,"base64");
+      if(bytes.toString("base64")!==encoded)throw new Error("附件内容损坏，未保存资料库。");
+      if(bytes.length>maxAssetBytes)throw new Error("单个附件超过 8 MiB。");
+      if(bytes.length===0){
+        delete asset.storage;delete asset.sha256;delete asset.byteSize;delete asset.localPath;
+        asset.mimeType=mimeType;
+        continue;
+      }
+      const sha=createHash("sha256").update(bytes).digest("hex");
+      if(asset.storage==="sidecar"&&((asset.sha256&&asset.sha256!==sha)||
+        (asset.byteSize!=null&&asset.byteSize!==bytes.length)))throw new Error("附件校验失败，未保存资料库。");
+      if(asset.storage!==undefined&&asset.storage!=="sidecar")throw new Error("不支持的附件存储格式。");
+      const filename=String(asset.filename||"attachment.bin");
+      if(filename.length>255)throw new Error("附件文件名超过 255 个字符。");
+      this.writeSidecar(sha,bytes);
+      asset.storage="sidecar";asset.filename=filename;asset.mimeType=mimeType;asset.byteSize=bytes.length;asset.sha256=sha;
+      delete asset.dataUrl;delete asset.blob;delete asset.localPath;
+    }
+  }
+
+  hydrateAssets(state){
+    if(!this.assetRoot)return state;
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(asset.storage!=="sidecar")continue;
+      const bytes=this.readSidecar(asset.sha256,asset.byteSize,asset.mimeType);
+      asset.dataUrl="data:"+asset.mimeType+";base64,"+bytes.toString("base64");
+    }
+    return state;
+  }
+
+  cleanAssetStaging(){
+    if(!this.assetRoot)return;
+    try{
+      const staging=this.ensureAssetDirectories();
+      for(const entry of fs.readdirSync(staging,{withFileTypes:true})){
+        if(!/^asset-stage-[a-f0-9]{32}\.tmp$/.test(entry.name)||!entry.isFile()||entry.isSymbolicLink())continue;
+        const target=path.join(staging,entry.name),stat=fs.lstatSync(target);
+        if(stat.isFile()&&!stat.isSymbolicLink())fs.unlinkSync(target);
+      }
+    }catch{ /* A cleanup problem must not replace the last committed library. */ }
+  }
+
+  gcAssets(){
+    if(!this.assetRoot)return;
+    try{
+      this.ensureAssetDirectories();
+      const current=this.sql("SELECT document FROM snapshot WHERE id=1").get();
+      if(!current)return;
+      const documents=[current.document,...this.sql("SELECT document FROM checkpoints").all().map(row=>row.document)];
+      const damaged=this.sql("SELECT document FROM damaged_snapshot WHERE id=1").get();
+      if(damaged)documents.push(damaged.document);
+      const keep=new Set();
+      for(const document of documents){
+        const state=M.restore(JSON.parse(document));
+        for(const board of Object.values(state.boards||{}))for(const asset of Object.values(board.assets||{})){
+          if(asset.storage!=="sidecar")continue;
+          if(!assetHash.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||asset.byteSize<1)return;
+          keep.add(asset.sha256);
+        }
+      }
+      for(const entry of fs.readdirSync(this.assetRoot,{withFileTypes:true})){
+        if(!assetHash.test(entry.name)||!entry.isFile()||entry.isSymbolicLink()||keep.has(entry.name))continue;
+        const target=path.join(this.assetRoot,entry.name),stat=fs.lstatSync(target);
+        if(stat.isFile()&&!stat.isSymbolicLink())fs.unlinkSync(target);
+      }
+    }catch{ /* Unknown or damaged snapshots disable collection so recovery files remain safe. */ }
   }
 
   replace(expected,state) {
@@ -127,7 +303,7 @@ class Store {
   checkpoint(id){
     const item=this.sql("SELECT document FROM checkpoints WHERE generation=?").get(id);
     if(!item)throw new Error("这个恢复点已不可用。");
-    return M.restore(JSON.parse(item.document));
+    return this.hydrateAssets(M.restore(JSON.parse(item.document)));
   }
 
   catalogState(){
@@ -323,14 +499,21 @@ class Store {
 
   asset(board,item,offset){
     if(!L.validId(item.assetId))throw new Error("此卡没有已保存的原件。");
-    const path=`$.boards."${board}".assets."${item.assetId}".dataUrl`;
-    const url=this.sql("SELECT json_extract(document,?) AS url FROM snapshot WHERE id=1").get(path)?.url;
-    const match=/^data:([^,]*?);base64,([\s\S]+)$/.exec(url||"");
-    if(!match)throw new Error("此卡没有可读的原件。");
-    const bytes=Buffer.from(match[2],"base64");
+    const document=this.sql("SELECT document FROM snapshot WHERE id=1").get()?.document;
+    const media=document&&JSON.parse(document).boards?.[board]?.assets?.[item.assetId];
+    if(!media)throw new Error("此卡没有可读的原件。");
+    let bytes,mimeType;
+    if(media.storage==="sidecar"){
+      mimeType=media.mimeType||"application/octet-stream";
+      bytes=this.readSidecar(media.sha256,media.byteSize,mimeType);
+    }else{
+      const match=/^data:([^,]*);base64,([A-Za-z0-9+/]*={0,2})$/i.exec(media.dataUrl||"");
+      if(!match)throw new Error("此卡没有可读的原件。");
+      mimeType=match[1].split(";")[0]||"application/octet-stream";bytes=Buffer.from(match[2],"base64");
+    }
     if(offset>bytes.length)throw new Error("原件位置超出范围。");
     const end=Math.min(offset+assetChunk,bytes.length);
-    return {ref:cardRef(item),filename:item.filename||"附件",media_type:match[1].split(";")[0],
+    return {ref:cardRef(item),filename:media.filename||item.filename||"附件",media_type:mimeType,
       total_bytes:bytes.length,offset,data_base64:bytes.subarray(offset,end).toString("base64"),next_offset:end<bytes.length?end:null};
   }
 

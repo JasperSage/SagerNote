@@ -125,6 +125,20 @@ function save() {
 
 function bridgeStorage(token) {
   let generation=0, pending=0, queue=Promise.resolve();
+  function snapshotForBridge(state){
+    const boards={};
+    for(const [id,board] of Object.entries(state.boards||{})){
+      const assets={};
+      for(const [assetId,asset] of Object.entries(board.assets||{})){
+        if(asset.storage==="sidecar"){
+          const metadata={...asset};delete metadata.dataUrl;delete metadata.blob;
+          assets[assetId]=metadata;
+        }else assets[assetId]=asset;
+      }
+      boards[id]={...board,assets};
+    }
+    return {...state,boards};
+  }
   function request(url,options={}) {
     return fetch(url,{...options,headers:{"X-Sager-Session":token,"Content-Type":"application/json"},cache:"no-store"});
   }
@@ -138,7 +152,7 @@ function bridgeStorage(token) {
     supportsSidecar:false,
     async load(){const initial=await checked(await request("/api/state"));generation=initial.generation;return initial.state;},
     save(state){
-      const snapshot=JSON.stringify(state);
+      const snapshot=JSON.stringify(snapshotForBridge(state));
       pending++;
       queue=queue.then(async()=>{
         const result=await checked(await request("/api/state",{method:"PUT",body:'{"generation":'+generation+',"state":'+snapshot+'}'}));

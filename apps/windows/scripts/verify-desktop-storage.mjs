@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { DatabaseSync } from "node:sqlite";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,6 +63,23 @@ function spawnBridge(db, importFile) {
   return { child, ready, closed, stderr: () => stderr, stop, closeLines: () => lines.close() };
 }
 
+async function verifySidecar(db, boardId, cardId, bytes, sha256) {
+  const sqlite = new DatabaseSync(db, { readOnly: true });
+  let document;
+  try {
+    document = JSON.parse(sqlite.prepare("SELECT document FROM snapshot WHERE id=1").get().document);
+  } finally {
+    sqlite.close();
+  }
+  const asset = document.boards[boardId]?.assets?.[cardId];
+  assert.equal(asset.storage, "sidecar", "Desktop SQLite should store binary data in an adjacent sidecar.");
+  assert.equal(asset.sha256, sha256);
+  assert.equal(asset.byteSize, bytes.length);
+  assert.equal(Object.hasOwn(asset, "dataUrl"), false, "Desktop snapshots must contain metadata rather than embedded attachment bytes.");
+  const persisted = await readFile(path.join(`${db}.assets`, sha256));
+  assert.deepEqual(persisted, bytes, "The sidecar bytes must match the original attachment.");
+}
+
 async function connect(server) {
   const url = await server.ready;
   const page = await (await fetch(url)).text();
@@ -95,7 +114,15 @@ try {
   const board = initial.state.boards[boardId];
   assert.ok(board, "The new local library should have an active canvas.");
 
-  const note = M.append(board, { kind: "note", title: "Desktop restart check", body: "Saved before closing SagerNote." });
+  const attachment = Buffer.from("SagerNote desktop sidecar restart and backup fixture.");
+  const attachmentSha = createHash("sha256").update(attachment).digest("hex");
+  const note = M.append(board, {
+    kind: "note",
+    title: "Desktop restart check",
+    body: "Saved before closing SagerNote.",
+    filename: "restart-check.txt",
+    dataUrl: `data:text/plain;base64,${attachment.toString("base64")}`,
+  });
   const write = await fetch(client.stateUrl, {
     method: "PUT",
     headers: client.headers,
@@ -103,6 +130,7 @@ try {
   });
   assert.equal(write.status, 200, "The test note should save to the packaged SQLite library.");
   const written = await write.json();
+  await verifySidecar(db, boardId, note.id, attachment, attachmentSha);
   await server.stop();
 
   server = spawnBridge(db);
@@ -110,6 +138,22 @@ try {
   let reopened = await client.state();
   assert.equal(reopened.generation, written.generation, "The saved generation should survive process exit.");
   assert.equal(reopened.state.boards[boardId].cards.find((item) => item.id === note.id)?.body, "Saved before closing SagerNote.");
+  assert.equal(reopened.state.boards[boardId].assets[note.id].dataUrl, `data:text/plain;base64,${attachment.toString("base64")}`);
+  await verifySidecar(db, boardId, note.id, attachment, attachmentSha);
+
+  const metadataOnly = structuredClone(reopened.state);
+  delete metadataOnly.boards[boardId].assets[note.id].dataUrl;
+  metadataOnly.boards[boardId].cards.find((item) => item.id === note.id).body = "Updated without resending attachment bytes.";
+  const metadataWrite = await fetch(client.stateUrl, {
+    method: "PUT",
+    headers: client.headers,
+    body: JSON.stringify({ generation: reopened.generation, state: metadataOnly }),
+  });
+  assert.equal(metadataWrite.status, 200, "A metadata-only update should reuse the verified sidecar file.");
+  reopened = await client.state();
+  assert.equal(reopened.state.boards[boardId].cards.find((item) => item.id === note.id)?.body, "Updated without resending attachment bytes.");
+  assert.equal(reopened.state.boards[boardId].assets[note.id].dataUrl, `data:text/plain;base64,${attachment.toString("base64")}`);
+  await verifySidecar(db, boardId, note.id, attachment, attachmentSha);
 
   const recoveryResponse = await fetch(new URL(`/api/checkpoints?generation=${initial.generation}`, await server.ready), { headers: client.headers });
   assert.equal(recoveryResponse.status, 200, "The last committed state should remain available as a recovery point.");
@@ -125,7 +169,9 @@ try {
   server = spawnBridge(restoredDb, backupFile);
   client = await connect(server);
   reopened = await client.state();
-  assert.equal(reopened.state.boards[boardId].cards.find((item) => item.id === note.id)?.body, "Saved before closing SagerNote.");
+  assert.equal(reopened.state.boards[boardId].cards.find((item) => item.id === note.id)?.body, "Updated without resending attachment bytes.");
+  assert.equal(reopened.state.boards[boardId].assets[note.id].dataUrl, `data:text/plain;base64,${attachment.toString("base64")}`);
+  await verifySidecar(restoredDb, boardId, note.id, attachment, attachmentSha);
   await server.stop();
 
   const corruptDb = path.join(tempRoot, "damaged.sqlite");
@@ -137,7 +183,7 @@ try {
   children.delete(server.child);
   assert.equal(await readFile(corruptDb, "utf8"), damagedContent, "A startup failure must not replace the damaged database with an empty library.");
 
-  console.log("PASS desktop storage: SQLite survives close/reopen, the prior recovery point remains, .sager.json restores into a new database, and damaged data fails with a diagnostic.");
+  console.log("PASS desktop storage: sidecar bytes survive close/reopen and .sager.json restore, the prior recovery point remains, and damaged data fails with a diagnostic.");
 } finally {
   for (const child of children) {
     if (child.exitCode === null && child.signalCode === null) child.kill();

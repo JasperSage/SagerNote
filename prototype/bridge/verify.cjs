@@ -2,6 +2,7 @@
 
 const assert=require("node:assert/strict");
 const fs=require("node:fs/promises");
+const fsSync=require("node:fs");
 const os=require("node:os");
 const path=require("node:path");
 const {spawn}=require("node:child_process");
@@ -147,6 +148,74 @@ function verifyRecovery(db){
     assert.ok(repaired.checkpoints().length<=3);
     assert.throws(()=>repaired.replace(repaired.generation(),null),/缺少资料库内容/);
   }finally{repaired.close();}
+}
+
+function verifyAssetSidecars(db){
+  const bytes=Buffer.from(Array.from({length:32771},(_,index)=>(index*37+11)&255));
+  const sha=require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+  let store=new Store(db), {state,generation}=store.load();
+  const card=M.append(state.boards.P,{kind:"file",title:"侧车原件",filename:"source.bin",
+    dataUrl:"data:application/octet-stream;base64,"+bytes.toString("base64")});
+  const charsetCard=M.append(state.boards.P,{kind:"file",title:"旧 MIME 原件",filename:"legacy.txt",
+    dataUrl:"data:text/plain;charset=utf-8;base64,bGVnYWN5"});
+  assert.equal(store.replace(generation,state).generation,generation+1);
+  const snapshot=JSON.parse(store.sql("SELECT document FROM snapshot WHERE id=1").get().document);
+  const media=snapshot.boards.P.assets[card.id];
+  assert.equal(media.storage,"sidecar");
+  assert.equal(media.sha256,sha);
+  assert.equal(media.byteSize,bytes.length);
+  assert.equal(Object.hasOwn(media,"dataUrl"),false,"Persistent SQLite snapshots must not embed attachment bytes.");
+  assert.equal(snapshot.boards.P.assets[charsetCard.id].mimeType,"text/plain","Existing charset parameters should survive migration.");
+  assert.deepEqual(fsSync.readFileSync(path.join(db+".assets",sha)),bytes);
+  const page=store.read("P",D.parse(`asset ${card.id}@1 0`),{board:"P",permission:"read",assets:true});
+  assert.deepEqual(Buffer.from(page.data_base64,"base64"),bytes.subarray(0,24576));
+  assert.equal(store.read("P",D.parse(`asset ${charsetCard.id}@1 0`),{board:"P",permission:"read",assets:true}).media_type,"text/plain");
+  store.close();
+
+  store=new Store(db);
+  try{
+    const reopened=store.load();
+    assert.equal(reopened.state.boards.P.assets[card.id].dataUrl,"data:application/octet-stream;base64,"+bytes.toString("base64"));
+    const full=store.read("P",D.parse(`asset ${card.id}@1 24576`),{board:"P",permission:"read",assets:true});
+    assert.deepEqual(Buffer.from(full.data_base64,"base64"),bytes.subarray(24576));
+    assert.equal(full.next_offset,null);
+    const nextState=reopened.state;
+    M.removeCard(nextState.boards.P,card.id);
+    delete nextState.boards.P.assets[card.id];
+    store.replace(reopened.generation,nextState);
+    assert.ok(fsSync.existsSync(path.join(db+".assets",sha)),"An attachment referenced by a recovery point must be retained.");
+  }finally{store.close();}
+
+  const raw=new DatabaseSync(db);
+  raw.prepare("UPDATE snapshot SET document=? WHERE id=1").run("null");
+  raw.close();
+  store=new Store(db);
+  try{
+    const recovered=store.load();
+    assert.ok(recovered.state.boards.P.cards.some(item=>item.id===card.id),"A valid recovery point must restore its attachment card.");
+    assert.equal(recovered.state.boards.P.assets[card.id].dataUrl,"data:application/octet-stream;base64,"+bytes.toString("base64"));
+    assert.equal(store.sql("SELECT document FROM damaged_snapshot WHERE id=1").get().document,"null");
+  }finally{store.close();}
+
+  const gcDb=db+"-gc", collected=new Store(gcDb);
+  try{
+    let current=collected.load();
+    const gcCard=M.append(current.state.boards.P,{kind:"file",title:"待回收原件",filename:"gc.bin",
+      dataUrl:"data:application/octet-stream;base64,"+bytes.toString("base64")});
+    collected.replace(current.generation,current.state);
+    const gcSnapshot=JSON.parse(collected.sql("SELECT document FROM snapshot WHERE id=1").get().document);
+    const gcSha=gcSnapshot.boards.P.assets[gcCard.id].sha256;
+    current=collected.load();
+    M.removeCard(current.state.boards.P,gcCard.id);
+    delete current.state.boards.P.assets[gcCard.id];
+    collected.replace(current.generation,current.state);
+    for(let index=0;index<4;index++){
+      current=collected.load();
+      collected.replace(current.generation,current.state);
+    }
+    assert.equal(fsSync.existsSync(path.join(gcDb+".assets",gcSha)),false,"Unreferenced attachments should be collected after recovery points expire.");
+  }finally{collected.close();}
+  console.log("PASS desktop attachment sidecars: SQLite metadata only, verified MCP paging, restart hydration, recovery retention, and safe collection");
 }
 
 async function verifyLibraryScopes(open,stateURL,headers){
@@ -343,6 +412,7 @@ async function main(){
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
   verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));
   verifyRecovery(path.join(temp,"recovery.sqlite"));
+  verifyAssetSidecars(path.join(temp,"assets.sqlite"));
   const db=path.join(temp,"canvas.sqlite");
   const server=localProcess(["serve","--db",db,"--port","0"]);
   const clients=[];
@@ -421,8 +491,7 @@ async function main(){
   }finally{
     await Promise.all(clients.map(client=>client.close()));
     if(server.exitCode===null&&server.signalCode===null){const done=once(server,"exit");server.kill();await done;}
-    for(const file of await fs.readdir(temp))await fs.unlink(path.join(temp,file));
-    await fs.rmdir(temp);
+    await fs.rm(temp,{recursive:true,force:true});
   }
 }
 

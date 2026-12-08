@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n33WENhbWovs+nONzKDoyAOTSMf51HoMtcxQNaPSXaM='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahspUS40hX0tT3+TBlJEW9gXPoTvYCOlgAHAcZe7nk4='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -4100,6 +4100,20 @@ function save() {
 
 function bridgeStorage(token) {
   let generation=0, pending=0, queue=Promise.resolve();
+  function snapshotForBridge(state){
+    const boards={};
+    for(const [id,board] of Object.entries(state.boards||{})){
+      const assets={};
+      for(const [assetId,asset] of Object.entries(board.assets||{})){
+        if(asset.storage==="sidecar"){
+          const metadata={...asset};delete metadata.dataUrl;delete metadata.blob;
+          assets[assetId]=metadata;
+        }else assets[assetId]=asset;
+      }
+      boards[id]={...board,assets};
+    }
+    return {...state,boards};
+  }
   function request(url,options={}) {
     return fetch(url,{...options,headers:{"X-Sager-Session":token,"Content-Type":"application/json"},cache:"no-store"});
   }
@@ -4113,7 +4127,7 @@ function bridgeStorage(token) {
     supportsSidecar:false,
     async load(){const initial=await checked(await request("/api/state"));generation=initial.generation;return initial.state;},
     save(state){
-      const snapshot=JSON.stringify(state);
+      const snapshot=JSON.stringify(snapshotForBridge(state));
       pending++;
       queue=queue.then(async()=>{
         const result=await checked(await request("/api/state",{method:"PUT",body:'{"generation":'+generation+',"state":'+snapshot+'}'}));
