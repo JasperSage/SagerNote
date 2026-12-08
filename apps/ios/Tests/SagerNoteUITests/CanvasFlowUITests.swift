@@ -15,7 +15,11 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 3))
         name.tap()
         name.typeText("Research")
-        app.buttons["name-create"].tap()
+        XCTAssertEqual(name.value as? String, "Research")
+        XCTAssertTrue(app.buttons["name-create"].isEnabled)
+        let keyboardDone = app.keyboards.buttons["done"]
+        if keyboardDone.waitForExistence(timeout: 2) { keyboardDone.tap() }
+        else { app.buttons["name-create"].tap() }
 
         let menu = app.buttons["新增或发给 AI"]
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
