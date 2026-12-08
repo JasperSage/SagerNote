@@ -54,9 +54,11 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue((editor.value as? String ?? "").contains("A clear finding."), "Typed Markdown must reach the body editor; editor=\(String(describing: editor.value)), title=\(String(describing: title.value))")
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
-        XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
+        XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open; title=\(title.frame), preview=\(previewButton.frame), keyboard=\(app.keyboards.firstMatch.frame)")
+        XCTAssertFalse(title.frame.intersects(previewButton.frame), "The title input must not overlap the preview control; title=\(title.frame), preview=\(previewButton.frame)")
         previewButton.tap()
         XCTAssertEqual(previewButton.value as? String, "已选择", "Preview mode should become selected after the tap")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Switching to preview should dismiss the keyboard")
         let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
@@ -80,3 +82,4 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
     }
 }
+

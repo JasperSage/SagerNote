@@ -490,7 +490,7 @@ private struct MarkdownCardEditor: View {
 
     var body: some View {
         GeometryReader { geometry in
-        VStack(spacing: keyboardVisible ? 6 : 10) {
+        VStack(spacing: keyboardVisible ? 4 : 10) {
             HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
                 Spacer(minLength: 8)
@@ -501,19 +501,26 @@ private struct MarkdownCardEditor: View {
                 Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
                     .accessibilityLabel("关闭")
             }
-            HStack(spacing: 8) {
-                TextField("卡片标题", text: $title)
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .textFieldStyle(.plain)
-                    .padding(.vertical, 5)
-                    .accessibilityIdentifier("markdown-card-title")
+            TextField("卡片标题", text: $title)
+                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .textFieldStyle(.plain)
+                .padding(.vertical, 5)
+                .accessibilityIdentifier("markdown-card-title")
+            HStack(spacing: 10) {
                 HStack(spacing: 2) {
-                    modeButton("编辑", selected: !showingPreview) { showingPreview = false }
-                    modeButton("预览", selected: showingPreview) { showingPreview = true }
+                    modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
+                    modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
                 }
                 .padding(3)
                 .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
                 .frame(width: 150)
+                Spacer(minLength: 4)
+                if !showingPreview {
+                    Text("\(bodyText.count) / 18,000")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
+                        .accessibilityIdentifier("markdown-character-count")
+                }
             }
             if !showingPreview {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -533,14 +540,13 @@ private struct MarkdownCardEditor: View {
                     HStack {
                         Text("Markdown").font(.subheadline.weight(.semibold))
                         Spacer()
-                        Text("\(bodyText.count) / 18,000")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .padding(.horizontal, 14).padding(.vertical, keyboardVisible ? 8 : 11)
                     Divider()
                     MarkdownTextEditor(text: $bodyText, selection: $selection)
-                        .frame(height: min(220, max(100, geometry.size.height * (keyboardVisible ? 0.24 : 0.42))))
+                        .frame(height: keyboardVisible
+                            ? min(190, max(80, geometry.size.height * 0.19))
+                            : min(220, max(140, geometry.size.height * 0.42)))
                         .padding(.horizontal, 2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -565,13 +571,8 @@ private struct MarkdownCardEditor: View {
                 .accessibilityIdentifier("ios-markdown-preview")
             }
         }
-        .padding(keyboardVisible ? 12 : 16)
+        .padding(keyboardVisible ? 10 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-        .onChange(of: showingPreview) { _, isPreview in
-            if isPreview {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            }
         }
     }
 
@@ -587,17 +588,27 @@ private struct MarkdownCardEditor: View {
         onSave(clean, bodyText, card)
     }
 
+    private func setPreviewMode(_ isPreview: Bool) {
+        if isPreview {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+        showingPreview = isPreview
+    }
+
     private func modeButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(selected ? .semibold : .medium))
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 34)
+                .frame(height: 44)
                 .background(selected ? Color(uiColor: .systemBackground) : .clear, in: Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
         .accessibilityIdentifier(title == "预览" ? "markdown-preview-toggle" : "markdown-edit-toggle")
         .accessibilityValue(selected ? "已选择" : "未选择")
     }
 }
+
