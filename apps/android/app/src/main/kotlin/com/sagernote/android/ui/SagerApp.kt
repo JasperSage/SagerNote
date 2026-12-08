@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +85,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.sagernote.android.data.LibraryBundle
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
@@ -91,6 +95,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
+import com.sagernote.android.domain.OutlineHeading
+import com.sagernote.android.domain.OutlineProjection
+import com.sagernote.android.domain.OutlineSourceCard
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -460,6 +467,28 @@ private fun BoardScreen(
     val ordered = flow.array("order").mapNotNull { cardMap[it.asTextOrNull()] }
     val links = flow.array("links").mapNotNull { it as? JsonObject }
     val haptics = LocalHapticFeedback.current
+    var showOutline by rememberSaveable(boardId) { mutableStateOf(false) }
+    var outlineTab by rememberSaveable(boardId) { mutableStateOf("要点") }
+    val projection = remember(boardId, board) { OutlineProjection.from(boardId, board) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val output = context.contentResolver.openOutputStream(uri) ?: error("无法创建 PDF 文件。")
+                        output.use { OutlinePdfWriter.write(it, projection) }
+                    }
+                }
+                result.onSuccess {
+                    Toast.makeText(context, "PDF 已保存", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(context, it.message ?: "PDF 导出失败", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -471,6 +500,7 @@ private fun BoardScreen(
                 },
                 navigationIcon = { TextButton(onClick = onBack) { Text("‹") } },
                 actions = {
+                    TextButton(onClick = { showOutline = true }, modifier = Modifier.padding(end = 2.dp)) { Text("大纲") }
                     if (selected.isEmpty()) FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent") }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -532,6 +562,260 @@ private fun BoardScreen(
             }
         }
     }
+
+    if (showOutline) {
+        OutlineDialog(
+            projection = projection,
+            activeTab = outlineTab,
+            onTabChange = { outlineTab = it },
+            onDismiss = { showOutline = false },
+            onOpenSource = { sourceId ->
+                showOutline = false
+                cardMap[sourceId]?.let(onOpenCard)
+            },
+            onExportPdf = { pdfLauncher.launch("SagerNote-outline.pdf") }
+        )
+    }
+}
+
+@Composable
+private fun OutlineDialog(
+    projection: OutlineProjection,
+    activeTab: String,
+    onTabChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onOpenSource: (String) -> Unit,
+    onExportPdf: () -> Unit
+) {
+    val tabs = listOf("要点", "目录", "思维导图", "流程图")
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.86f),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("画板大纲", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text("来自当前卡片与连线，点来源可回到原卡", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = onDismiss) { Text("关闭大纲") }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    tabs.forEach { tab ->
+                        TextButton(
+                            onClick = { onTabChange(tab) },
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                        ) {
+                            Text(
+                                tab,
+                                maxLines = 1,
+                                fontSize = 12.sp,
+                                color = if (activeTab == tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = if (activeTab == tab) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider()
+                if (projection.cards.isEmpty()) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text("画板还没有卡片", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else when (activeTab) {
+                    "目录" -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                        item {
+                            Text(
+                                "卡片标题和正文中的 Markdown 标题",
+                                Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        itemsIndexed(projection.headings, key = { index, heading -> heading.cardId + ":" + heading.level + ":" + index }) { _, heading ->
+                            OutlineHeadingRow(heading, onOpenSource)
+                        }
+                    }
+                    "思维导图" -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                        item {
+                            Text(
+                                "按依赖关系纵向阅读；缩进表示层级",
+                                Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        items(projection.cards, key = { it.cardId }) { source ->
+                            OutlineSourceRow(
+                                source = source,
+                                index = null,
+                                detail = relationDescription(source),
+                                depth = source.depth,
+                                onOpenSource = { onOpenSource(source.cardId) }
+                            )
+                        }
+                    }
+                    "流程图" -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                        item {
+                            Text(
+                                "依照当前顺序展示卡片和上下游连线",
+                                Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        itemsIndexed(projection.cards, key = { _, source -> source.cardId }) { index, source ->
+                            OutlineSourceRow(
+                                source = source,
+                                index = index + 1,
+                                detail = relationDescription(source),
+                                onOpenSource = { onOpenSource(source.cardId) }
+                            )
+                        }
+                    }
+                    else -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                        item {
+                            Text(
+                                "每条速览取自卡片正文首段；这是可重建视图，不会覆盖原笔记。",
+                                Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        items(projection.cards, key = { it.cardId }) { source ->
+                            OutlineSourceRow(
+                                source = source,
+                                index = null,
+                                detail = null,
+                                onOpenSource = { onOpenSource(source.cardId) }
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider()
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 6.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        projection.cards.size.toString() + " 张卡片 · 离线生成",
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FilledTonalButton(onClick = onExportPdf) { Text("导出 PDF") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlineSourceRow(
+    source: OutlineSourceCard,
+    index: Int?,
+    detail: String?,
+    depth: Int = 0,
+    onOpenSource: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = (12 + depth.coerceIn(0, 3) * 12).dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f))
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (index != null) {
+                    Text(
+                        index.toString().padStart(2, '0'),
+                        Modifier.padding(end = 8.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Text(source.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            }
+            if (source.excerpt.isNotBlank()) {
+                Text(
+                    source.excerpt,
+                    Modifier.padding(top = 5.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (!detail.isNullOrBlank()) {
+                Text(
+                    detail,
+                    Modifier.padding(top = 5.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "来源 " + source.cardId + "@" + source.rev,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(
+                    onClick = onOpenSource,
+                    modifier = Modifier.semantics { contentDescription = "打开来源：" + source.title }
+                ) { Text("看原卡") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlineHeadingRow(heading: OutlineHeading, onOpenSource: (String) -> Unit) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(start = (16 + heading.level.coerceAtMost(4) * 12).dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.padding(end = 10.dp).width(3.dp).height(26.dp).clip(RoundedCornerShape(2.dp))
+                    .background(if (heading.level == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+            )
+            Column(Modifier.weight(1f)) {
+                Text(heading.label, style = if (heading.level == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+                Text(
+                    "来源 " + heading.cardId + "@" + heading.rev,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(
+                onClick = { onOpenSource(heading.cardId) },
+                modifier = Modifier.semantics { contentDescription = "打开来源：" + heading.label }
+            ) { Text("打开") }
+        }
+        HorizontalDivider(Modifier.padding(start = 16.dp))
+    }
+}
+
+private fun relationDescription(source: OutlineSourceCard): String {
+    val incoming = source.incoming.joinToString("、") { it.title }.ifBlank { "起点" }
+    val outgoing = source.outgoing.joinToString("、") { it.title }.ifBlank { "无后续卡片" }
+    if (source.incoming.isEmpty() && source.outgoing.isEmpty()) return "尚未设置连线"
+    return "来自 $incoming  →  指向 $outgoing"
 }
 
 @OptIn(ExperimentalFoundationApi::class)

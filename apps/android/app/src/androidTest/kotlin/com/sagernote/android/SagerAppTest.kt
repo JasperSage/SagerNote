@@ -5,6 +5,10 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -25,6 +29,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sagernote.android.data.AgentConnectionStore
+import com.sagernote.android.domain.OutlineProjection
+import com.sagernote.android.ui.OutlinePdfWriter
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -274,6 +280,105 @@ class SagerAppTest {
         compose.onAllNodesWithText("导入前画板").assertCountEquals(0)
         input.delete()
         assertEquals(2, picker.hits)
+    }
+
+
+    @Test
+    fun outlineSwitchesBetweenFourProjectionsAndReturnsToSourceCard() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("大纲").performClick()
+        waitForText("画板大纲")
+
+        compose.onNodeWithText("要点").assertIsDisplayed()
+        compose.onNodeWithText("目录").performClick()
+        compose.onNodeWithText("卡片标题和正文中的 Markdown 标题").assertIsDisplayed()
+        compose.onNodeWithText("思维导图").performClick()
+        compose.onNodeWithText("按依赖关系纵向阅读；缩进表示层级").assertIsDisplayed()
+        compose.onNodeWithText("流程图").performClick()
+        compose.onNodeWithText("依照当前顺序展示卡片和上下游连线").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("打开来源：表单提交访谈").performClick()
+        compose.onNodeWithText("编辑").assertIsDisplayed()
+    }
+
+    @Test
+    fun outlineExportsAnOfflinePdfThatAndroidCanRender() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        val output = File(compose.activity.cacheDir, "sagernote-outline-e2e.pdf").apply { delete() }
+        val picker = interceptDocumentPicker(Intent.ACTION_CREATE_DOCUMENT, output)
+
+        compose.onNodeWithText("大纲").performClick()
+        waitForText("画板大纲")
+        compose.onNodeWithText("导出 PDF").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 && output.length() > 100L }
+
+        val signature = output.inputStream().use { input -> ByteArray(5).also { input.read(it) }.decodeToString() }
+        assertEquals("%PDF-", signature)
+        ParcelFileDescriptor.open(output, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            PdfRenderer(descriptor).use { renderer ->
+                assertTrue("PDF 至少包含一页", renderer.pageCount >= 1)
+                renderer.openPage(0).use { page ->
+                    val bitmap = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    var hasInk = false
+                    for (y in 0 until bitmap.height step 8) {
+                        for (x in 0 until bitmap.width step 8) {
+                            if (bitmap.getPixel(x, y) != Color.WHITE) {
+                                hasInk = true
+                                break
+                            }
+                        }
+                        if (hasInk) break
+                    }
+                    bitmap.recycle()
+                    assertTrue("PDF 页面应包含排版内容", hasInk)
+                }
+            }
+        }
+        assertEquals(1, picker.hits)
+        output.delete()
+    }
+
+
+    @Test
+    fun pdfWriterPaginatesLongMarkdownBodyAndRetainsRevisionSource() {
+        val body = (1..280).joinToString("\n\n") { index ->
+            "第 $index 段：研究结论需要保留完整上下文，再逐步检查边界条件、证据来源与后续行动。"
+        }
+        val card = JsonObject(mapOf(
+            "id" to JsonPrimitive("long-note"),
+            "rev" to JsonPrimitive(12),
+            "kind" to JsonPrimitive("note"),
+            "title" to JsonPrimitive("长文分页测试"),
+            "body" to JsonPrimitive(body)
+        ))
+        val board = JsonObject(mapOf(
+            "title" to JsonPrimitive("长文画板"),
+            "cards" to JsonArray(listOf(card)),
+            "flow" to JsonObject(mapOf(
+                "rev" to JsonPrimitive(6),
+                "order" to JsonArray(listOf(JsonPrimitive("long-note"))),
+                "links" to JsonArray(emptyList())
+            ))
+        ))
+        val projection = OutlineProjection.from("board-long", board)
+        assertEquals(12L, projection.cards.single().rev)
+
+        val output = File(compose.activity.cacheDir, "sagernote-long-outline.pdf").apply { delete() }
+        java.io.FileOutputStream(output).use { OutlinePdfWriter.write(it, projection) }
+        ParcelFileDescriptor.open(output, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
+            PdfRenderer(descriptor).use { renderer ->
+                assertTrue("长正文应跨页排版", renderer.pageCount > 1)
+                renderer.openPage(renderer.pageCount - 1).use { page ->
+                    assertTrue(page.width > 0 && page.height > 0)
+                }
+            }
+        }
+        output.delete()
     }
 
     private fun waitForText(text: String) {

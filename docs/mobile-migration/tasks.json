@@ -368,19 +368,25 @@
         "packages/contracts/README.md"
       ],
       "steps": [
-        "投影为可重建派生数据，来源带卡片 ID/rev。",
-        "支持离线 PDF 并可回查来源。",
-        "检查手机信息密度、长内容和分页。"
+        "派生视图只读取当前画板，不把大纲结果写入 canonical JSON；每个来源携带 cardId、card.rev，投影携带 flow.rev。",
+        "要点从正文首段生成，目录读取卡片标题和 Markdown 标题；思维导图按依赖关系纵向缩进，流程图按 flow.order 展示上下游。",
+        "所有投影保留打开原卡入口；原卡变更后从当前 JSON 重新生成，不缓存过期结果。",
+        "通过 Android 系统保存选择器离线导出包含四个视图的 PDF；每项标注来源 id@rev，PDF 不内嵌媒体原件。"
       ],
       "verify": {
         "automatic": [
           "apps/android/gradlew -p apps/android testDebugUnitTest",
-          "apps/android/gradlew -p apps/android connectedDebugAndroidTest"
+          "apps/android/gradlew -p apps/android assembleDebug",
+          "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "OutlineProjectionTest 覆盖阅读顺序、rev、Markdown 标题/摘要、图关系与自定义/媒体卡片。",
+          "Compose E2E 切换四种视图、从投影视图返回原卡，并用 PdfRenderer 打开系统导出的 PDF。"
         ],
         "manual": []
       },
       "acceptance": [
-        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+        "大纲为可重建派生数据，不修改画板或卡片版本。",
+        "四种视图均按当前 flow.order 显示；关系和目录项能回到来源卡，来源标注 cardId@rev。",
+        "离线 PDF 覆盖四种视图、长文本可分页，并能由 Android PdfRenderer 正常打开。"
       ]
     },
     {
