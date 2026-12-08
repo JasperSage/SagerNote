@@ -482,13 +482,15 @@ private fun BoardScreen(
                         output.use { OutlinePdfWriter.write(it, projection) }
                     }
                 }
-                result.onSuccess {
-                    pdfExportStatus = "PDF 已保存"
-                    Toast.makeText(context, "PDF 已保存", Toast.LENGTH_SHORT).show()
-                }.onFailure {
-                    val message = it.message ?: "PDF 导出失败"
-                    pdfExportStatus = message
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                withContext(Dispatchers.Main) {
+                    result.onSuccess {
+                        pdfExportStatus = "PDF 已保存"
+                        Toast.makeText(context, "PDF 已保存", Toast.LENGTH_SHORT).show()
+                    }.onFailure {
+                        val message = it.message ?: "PDF 导出失败"
+                        pdfExportStatus = message
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
