@@ -207,6 +207,7 @@ private struct NamePromptSheet: View {
     private func submit() {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
+        focused = false
         onCreate(clean)
     }
 }
