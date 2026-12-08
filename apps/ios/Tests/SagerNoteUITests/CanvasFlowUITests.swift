@@ -5,6 +5,13 @@ final class CanvasFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
+        let storageAlert = app.alerts["无法完成操作"]
+        if storageAlert.waitForExistence(timeout: 2) {
+            let details = storageAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
+            XCTFail("App storage initialization error: \(details)")
+            return
+        }
+
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.tap()
