@@ -441,7 +441,8 @@ private struct MarkdownCardEditor: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        GeometryReader { geometry in
+        VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
                 Spacer(minLength: 8)
@@ -467,7 +468,8 @@ private struct MarkdownCardEditor: View {
                 Spacer()
             }
             if !showingPreview {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 4)], alignment: .leading, spacing: 4) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 5) {
                         ForEach(MarkdownFormat.allCases) { format in
                             Button { apply(format) } label: {
                                 Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
@@ -475,7 +477,9 @@ private struct MarkdownCardEditor: View {
                             }
                             .accessibilityLabel(format.label)
                         }
+                    }
                 }
+                .frame(height: 44)
                 .help("选中文本后套用格式")
                 VStack(spacing: 0) {
                     HStack {
@@ -492,7 +496,7 @@ private struct MarkdownCardEditor: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14).padding(.top, 9)
                     MarkdownTextEditor(text: $bodyText, selection: $selection)
-                        .frame(minHeight: 180, maxHeight: .infinity)
+                        .frame(height: min(220, max(130, geometry.size.height * 0.28)))
                         .padding(.horizontal, 2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -517,10 +521,10 @@ private struct MarkdownCardEditor: View {
                 .clipShape(RoundedRectangle(cornerRadius: 17))
                 .accessibilityIdentifier("ios-markdown-preview")
             }
-
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
         .onChange(of: showingPreview) { _, isPreview in
             if isPreview {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -540,3 +544,4 @@ private struct MarkdownCardEditor: View {
         onSave(clean, bodyText, card)
     }
 }
+

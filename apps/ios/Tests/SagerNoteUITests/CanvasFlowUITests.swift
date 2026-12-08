@@ -42,6 +42,7 @@ final class CanvasFlowUITests: XCTestCase {
         title.typeText("Interview notes")
         let editor = app.textViews["ios-markdown-editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        XCTAssertTrue(editor.isHittable, "Markdown input must stay visible after the keyboard opens; frame: \(editor.frame)")
         XCTAssertTrue(app.staticTexts["Markdown"].exists)
         let boldTool = app.buttons["粗体"]
         XCTAssertTrue(boldTool.exists)
@@ -68,3 +69,4 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
     }
 }
+
