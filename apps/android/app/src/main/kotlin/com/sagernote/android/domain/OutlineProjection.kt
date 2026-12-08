@@ -131,7 +131,7 @@ data class OutlineProjection(
                 .joinToString(" ")
             if (paragraph.isNotBlank()) return paragraph.take(240)
 
-            val values = (card["values"] as? JsonObject)?.entries
+            val values = ((card["values"] as? JsonObject)?.entries).orEmpty()
                 .mapNotNull { (key, value) ->
                     val text = value.compactText()
                     if (text.isNullOrBlank()) null else "$key：$text"
