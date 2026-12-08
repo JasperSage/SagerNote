@@ -135,7 +135,7 @@ class SagerAppTest {
         compose.onNodeWithContentDescription("粗体").performClick()
         editor.assertTextEquals("**确认**内容")
         compose.onNodeWithContentDescription("更多格式").performClick()
-        compose.onNodeWithText("待办列表", exact = true).performClick()
+        compose.onNodeWithText("待办列表").performClick()
         editor.assertTextEquals("- [ ] **确认**内容")
 
         compose.onNodeWithText("预览").performClick()
