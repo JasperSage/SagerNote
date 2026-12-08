@@ -146,3 +146,9 @@
 - Compose 流程现在先导入附件包并取消恢复确认，断言原画板仍可见且备份内容未写入；随后再次选择同一附件包并确认，断言切换到备份中的画板。与 #65 的保存/打开选择器和 ZIP 成员检查合并，覆盖导出、预览前保护、取消和确认恢复。
 - Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 Kotlin/JVM、APK、Android 35 Compose E2E 和 main preview 全通过，发布 [android-preview-v0.1.66.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.66.1)。Repository Quality [run #145](https://github.com/JasperSage/SagerNote/actions/runs/48057738826) 的隐私扫描与矩阵/共享合同通过。
 - 模拟器测试不覆盖真机 SAF provider、URI 撤销、低存储、进程强杀和实际媒体播放；Android bundle 覆盖仍为 partial。下一步仍是设备故障恢复，再推进 Android-08 投影和 iOS runner 验收。
+
+## 2026-12-08 · iOS .sager.bundle 跨端导入导出（CI 待验收）
+
+- iOS 新增 ZIP bundle codec，导出与 Web/Android 相同的 `sagernote.bundle` v1 清单和 `assets/<sha256>` 内容寻址附件；导入限制 38 MiB 完整归档、4 MiB 清单、8 MiB 单附件、32 MiB 附件总量和 4096 项，并检查路径、成员映射、ZIP CRC 与 SHA-256。
+- 系统文件入口接受 `.json` 和 `.sager.bundle`；默认提供完整 bundle，同时保留 JSON 兼容备份。导入成功后显示现有确认恢复弹层，取消不写库；确认仍走本机加密快照/恢复点路径。
+- 新增 XCTest 覆盖共享附件去重、bundle 往返、Web/Android 样例读取、路径穿越与附件篡改。当前环境没有 Xcode；iOS simulator workflow 结果出来前，`sidecar_bundle_import_export.ios` 仅标 partial，不能宣称平台通过。真实 iPhone 文件提供方和低存储恢复仍需手工验收。

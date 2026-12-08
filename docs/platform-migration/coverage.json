@@ -398,12 +398,17 @@
         ]
       },
       "ios": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
+          "apps/ios/Sources/SagerNote/SagerBundle.swift",
+          "apps/ios/Sources/SagerNote/LibraryScreen.swift",
+          "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
+          "apps/ios/Info.plist",
+          "apps/ios/project.yml",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
           "packages/contracts/library-bundle.v1.schema.json",
           "examples/sagernote-bundle-manifest.v1.json",
-          "examples/sagernote.bundle",
-          "packages/contracts/verify.py"
+          "examples/sagernote.bundle"
         ]
       },
       "macos": {

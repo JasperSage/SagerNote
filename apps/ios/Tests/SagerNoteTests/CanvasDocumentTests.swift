@@ -1,5 +1,6 @@
 import CryptoKit
 import XCTest
+import ZIPFoundation
 @testable import SagerNote
 
 final class CanvasDocumentTests: XCTestCase {
@@ -170,6 +171,80 @@ final class CanvasDocumentTests: XCTestCase {
             try store.save(document)
         }
         XCTAssertFalse(FileManager.default.fileExists(atPath: sidecarURL.path))
+    }
+
+
+    func testBundleRoundTripsAndDeduplicatesSharedAttachmentBytes() throws {
+        var document = try CanvasDocument(data: fixture())
+        let bytes = Data("same attachment".utf8)
+        let dataURL = "data:text/plain;base64,\(bytes.base64EncodedString())"
+        try document.setAsset(["dataUrl": .string(dataURL), "filename": .string("note.txt")],
+                              boardID: document.currentID, assetID: "asset_one")
+        try document.setAsset(["dataUrl": .string(dataURL), "filename": .string("copy.txt")],
+                              boardID: document.currentID, assetID: "asset_two")
+
+        let bundle = try SagerBundle.pack(document.portableBackupData())
+        let archive = try Archive(data: bundle, accessMode: .read)
+        let expectedAssetPath = "assets/" + SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(Set(archive.map(\.path)), ["manifest.json", expectedAssetPath])
+
+        let restored = try CanvasDocument(backupData: SagerBundle.unpack(bundle))
+        XCTAssertEqual(restored.assetEntries.count, 2)
+        XCTAssertEqual(restored.assetEntries.map { $0.values["dataUrl"]?.string }, [dataURL, dataURL])
+        XCTAssertNil(restored.assetEntries.first?.values["storage"])
+    }
+
+    func testBundleReadsSharedWebAndAndroidFixture() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let fixtureURL = root.appendingPathComponent("examples/sagernote.bundle")
+        let backup = try SagerBundle.unpack(try Data(contentsOf: fixtureURL))
+        let restored = try CanvasDocument(backupData: backup)
+        XCTAssertFalse(restored.boards.isEmpty)
+    }
+
+    func testBundleRejectsUnsafePathsAndTamperedAttachmentBytes() throws {
+        let unsafe = try makeArchive([
+            "manifest.json": Data("{}".utf8),
+            "../outside.txt": Data("not allowed".utf8)
+        ])
+        XCTAssertThrowsError(try SagerBundle.unpack(unsafe))
+
+        var document = CanvasDocument.empty()
+        let bytes = Data("original".utf8)
+        try document.setAsset(["dataUrl": .string("data:text/plain;base64,\(bytes.base64EncodedString())")],
+                              boardID: document.currentID, assetID: "asset_one")
+        let bundle = try SagerBundle.pack(document.portableBackupData())
+        let sourceArchive = try Archive(data: bundle, accessMode: .read)
+        var members: [String: Data] = [:]
+        for entry in sourceArchive {
+            var contents = Data()
+            _ = try sourceArchive.extract(entry, consumer: { contents.append($0) })
+            members[entry.path] = contents
+        }
+        let assetPath = try XCTUnwrap(members.keys.first(where: { $0.hasPrefix("assets/") }))
+        var corrupted = try XCTUnwrap(members[assetPath])
+        corrupted[corrupted.startIndex] ^= 0xff
+        members[assetPath] = corrupted
+        XCTAssertThrowsError(try SagerBundle.unpack(makeArchive(members)))
+    }
+
+    private func makeArchive(_ members: [String: Data]) throws -> Data {
+        let archive = try Archive(accessMode: .create)
+        for path in members.keys.sorted() {
+            guard let bytes = members[path] else { continue }
+            try archive.addEntry(
+                with: path,
+                type: .file,
+                uncompressedSize: Int64(bytes.count),
+                provider: { position, size in
+                    let start = Int(position)
+                    guard size > 0, start >= 0, start < bytes.count else { return Data() }
+                    return bytes.subdata(in: start..<min(start + size, bytes.count))
+                }
+            )
+        }
+        return archive.data
     }
 
     private func fixture() throws -> Data {

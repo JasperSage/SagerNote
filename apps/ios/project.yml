@@ -4,12 +4,18 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   bundleIdPrefix: app.sagernote
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.21
 targets:
   SagerNote:
     type: application
     platform: iOS
     sources:
       - Sources/SagerNote
+    dependencies:
+      - package: ZIPFoundation
     info:
       path: Info.plist
     settings:
@@ -27,6 +33,7 @@ targets:
       - Tests/SagerNoteTests
     dependencies:
       - target: SagerNote
+      - package: ZIPFoundation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.sagernote.ios.tests

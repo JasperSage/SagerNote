@@ -163,8 +163,12 @@ struct MarkdownPreview: View {
     }
 }
 
+extension UTType {
+    static let sagerBundle = UTType(exportedAs: "app.sagernote.bundle", conformingTo: .zip)
+}
+
 struct SagerBackupFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
+    static var readableContentTypes: [UTType] { [.json, .sagerBundle] }
     var data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws {

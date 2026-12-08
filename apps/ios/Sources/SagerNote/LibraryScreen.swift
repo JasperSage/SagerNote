@@ -10,6 +10,8 @@ struct LibraryScreen: View {
 
     @State private var creation: CreationPrompt?
     @State private var exportDocument: SagerBackupFile?
+    @State private var exportContentType: UTType = .json
+    @State private var exportFilename = "SagerNote-backup"
     @State private var showExporter = false
     @State private var showImporter = false
     @State private var importMessage: String?
@@ -80,7 +82,12 @@ struct LibraryScreen: View {
                     Button { creation = CreationPrompt(kind: .folder, parent: folderID) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
                     Divider()
                     Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }
-                    Button(action: prepareExport) { Label("导出备份", systemImage: "square.and.arrow.up") }
+                    Menu {
+                        Button { prepareExport(asBundle: true) } label: { Text("完整备份（.sager.bundle）") }
+                        Button { prepareExport(asBundle: false) } label: { Text("JSON 备份（.json）") }
+                    } label: {
+                        Label("导出备份", systemImage: "square.and.arrow.up")
+                    }
                 } label: {
                     Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
                 }
@@ -122,12 +129,18 @@ struct LibraryScreen: View {
                 .zIndex(2)
             }
         }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .sagerBundle], allowsMultipleSelection: false) { result in
             do {
                 guard let url = try result.get().first else { return }
                 let accessed = url.startAccessingSecurityScopedResource()
                 defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                let data = try Data(contentsOf: url)
+                let isBundle = url.pathExtension.lowercased() == "bundle"
+                let data: Data
+                if isBundle {
+                    data = try SagerBundle.unpack(SagerBundle.read(from: url))
+                } else {
+                    data = try Data(contentsOf: url, options: .mappedIfSafe)
+                }
                 let backup = try CanvasDocument(backupData: data)
                 pendingBoardCount = backup.boards.count
                 pendingBackup = data
@@ -135,7 +148,7 @@ struct LibraryScreen: View {
                 if (error as? CocoaError)?.code != .userCancelled { importMessage = error.localizedDescription }
             }
         }
-        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json, defaultFilename: "SagerNote-backup") { result in
+        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: exportContentType, defaultFilename: exportFilename) { result in
             if case .failure(let error) = result { importMessage = error.localizedDescription }
         }
         .alert("文件操作", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
@@ -143,9 +156,17 @@ struct LibraryScreen: View {
         } message: { Text(importMessage ?? "") }
     }
 
-    private func prepareExport() {
-        do { exportDocument = SagerBackupFile(data: try store.export()); showExporter = true }
-        catch { importMessage = error.localizedDescription }
+    private func prepareExport(asBundle: Bool) {
+        do {
+            let backup = try store.export()
+            let data = asBundle ? try SagerBundle.pack(backup) : backup
+            exportContentType = asBundle ? .sagerBundle : .json
+            exportFilename = asBundle ? "SagerNote-backup.sager" : "SagerNote-backup"
+            exportDocument = SagerBackupFile(data: data)
+            showExporter = true
+        } catch {
+            importMessage = error.localizedDescription
+        }
     }
 
     private func icon(for kind: String) -> String {

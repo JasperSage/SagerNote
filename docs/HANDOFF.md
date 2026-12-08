@@ -1,5 +1,13 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · iOS 跨端资料库备份已实现，CI 待验收
+
+- iOS 新增 ZIP Foundation 锁定版本的 `SagerBundle` codec，与 Web/Android 共用 `sagernote.bundle` v1；完整备份保留附件原件、校验 SHA-256，支持跨平台样例导入。JSON 整库备份继续作为兼容选项。
+- 文件导入先校验 ZIP 路径、成员集合、CRC、大小限制、MIME 和哈希，再展示既有恢复确认；取消不会改动资料库，确认继续使用本机加密恢复点。导入后资产仍通过 iOS 加密 sidecar 保存。
+- XCTest 已增加 round-trip、重复附件去重、Web/Android 样例、路径穿越及附件篡改用例。iOS 没有本地 Xcode；代码和测试已提交但须等待 iOS simulator workflow。覆盖矩阵保持 partial，真机 Files provider、低存储与恢复验收仍未完成。
+- 下一步先查看此提交触发的 iOS workflow；编译/测试失败要按 CI 日志修复并重跑。Apple runner 未启动或排队的结果都不能算通过。仍需继续 Android 设备验收、macOS 原生 WebView 与 Windows WebView2 宿主验收，以及跨平台 AI/MCP、PDF/思维导图和发布闭环。
+
+
 ## 最新交接 · Windows 桌面通过，macOS runner 重试中
 
 - 代码基线 [974fda0](https://github.com/JasperSage/SagerNote/commit/974fda0cd8105ad2d0e880edd4bef4874b5c4324)；桌面 UI 回归在 apps/windows/scripts/verify-desktop-layout.mjs，Windows/macOS workflow 均会运行。测试通过 UI 导入虚构附件、导出 .sager.bundle、取消恢复并核对原条目、确认恢复到新文件夹，再直接验证 SQLite 的两个 sidecar 引用共享 SHA 且附件字节未变。
