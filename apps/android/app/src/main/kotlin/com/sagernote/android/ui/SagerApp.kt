@@ -56,6 +56,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -110,6 +111,7 @@ import com.sagernote.android.domain.OutlineSourceCard
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -331,7 +333,12 @@ fun SagerApp(model: SagerViewModel) {
                 mediaAsset = state.mediaAssetFile?.takeIf { it.boardId == boardId && it.assetId == card.stringOrNull("assetId") },
                 mediaAssetError = state.mediaAssetError,
                 onClose = { openedCard = null },
-                onSave = { title, body -> boardId?.let { model.editCard(it, card.string("id"), card.number("rev"), title, body) } }
+                onSave = { title, body, customValues ->
+                    boardId?.let { id ->
+                        if (customValues != null) model.editCustomCard(id, card.string("id"), card.number("rev"), title, body, customValues)
+                        else model.editCard(id, card.string("id"), card.number("rev"), title, body)
+                    }
+                }
             )
         }
     }
@@ -969,7 +976,7 @@ private fun CardDialog(
     mediaAsset: com.sagernote.android.data.LocalMediaAssetFile?,
     mediaAssetError: String?,
     onClose: () -> Unit,
-    onSave: (String, String) -> Unit
+    onSave: (String, String, JsonObject?) -> Unit
 ) {
     val customView = CustomCardPresentation.describe(board, card)
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
@@ -978,6 +985,10 @@ private fun CardDialog(
     var body by rememberSaveable(card.string("id"), stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(card.stringOrNull("body").orEmpty()))
     }
+    var customValues by remember(card.string("id")) {
+        mutableStateOf(card["values"] as? JsonObject ?: JsonObject(emptyMap()))
+    }
+    val customValuesValid = customView?.let { customDraftIsValid(it, customValues) } ?: true
     AlertDialog(
         onDismissRequest = onClose,
         title = {
@@ -1009,6 +1020,9 @@ private fun CardDialog(
                             }
                         }
                     )
+                    if (card.string("kind") == "custom" && customView?.typeAvailable == true) {
+                        CustomCardEditor(board, customView, customValues) { customValues = it }
+                    }
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 8.dp))
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
@@ -1025,11 +1039,172 @@ private fun CardDialog(
             }
         },
         confirmButton = {
-            if (editing) TextButton(onClick = { onSave(title, body.text); onClose() }) { Text("保存") }
+            if (editing) TextButton(
+                onClick = {
+                    onSave(title, body.text, customView?.takeIf { it.typeAvailable }?.let { customValues })
+                    onClose()
+                },
+                enabled = title.isNotBlank() && body.text.length <= 18_000 && customValuesValid
+            ) { Text("保存") }
             else TextButton(onClick = { editing = true; preview = false }) { Text("编辑") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
     )
+}
+
+@Composable
+private fun CustomCardEditor(
+    board: JsonObject,
+    view: CustomCardView,
+    values: JsonObject,
+    onValuesChange: (JsonObject) -> Unit
+) {
+    val mediaCards = (board["cards"] as? JsonArray).orEmpty()
+        .filterIsInstance<JsonObject>()
+        .filter { it.string("kind") in setOf("image", "audio", "video", "file") }
+
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("自定义字段", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        view.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        view.fields.forEach { field ->
+            val raw = values[field.key]
+            val textValue = (raw as? JsonPrimitive)?.takeIf { it != JsonNull }?.contentOrNull.orEmpty()
+            when (field.type) {
+                "flag" -> Row(
+                    Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(field.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = textValue == "true",
+                        onCheckedChange = { checked -> onValuesChange(JsonObject(values + (field.key to JsonPrimitive(checked)))) }
+                    )
+                }
+                "choice" -> {
+                    var expanded by remember(field.key) { mutableStateOf(false) }
+                    Column {
+                        Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box {
+                            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.testTag("custom-field-${field.key}")) {
+                                Text(textValue.ifBlank { "选择${field.label}" })
+                            }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                field.options.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option) },
+                                        onClick = {
+                                            onValuesChange(JsonObject(values + (field.key to JsonPrimitive(option))))
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("清除") },
+                                    onClick = {
+                                        onValuesChange(JsonObject(values + (field.key to JsonNull)))
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                "list" -> {
+                    val listText = (raw as? JsonArray).orEmpty().joinToString("\n") { (it as? JsonPrimitive)?.content.orEmpty() }
+                    OutlinedTextField(
+                        value = listText,
+                        onValueChange = { input ->
+                            val items = input.lines().map(String::trim).filter { it.isNotBlank() }
+                            val next: JsonElement = if (items.isEmpty()) JsonNull else JsonArray(items.map { JsonPrimitive(it) })
+                            onValuesChange(JsonObject(values + (field.key to next)))
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                        label = { Text(field.label) },
+                        supportingText = { Text("每行一项，最多 12 项，每项 160 字") },
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                }
+                "media" -> {
+                    var expanded by remember(field.key) { mutableStateOf(false) }
+                    val selectedID = (raw as? JsonObject)?.get("id")?.let { (it as? JsonPrimitive)?.content }
+                    val selectedLabel = mediaCards.firstOrNull { it.string("id") == selectedID }?.string("title")
+                        ?: if (selectedID == null) "选择画板中的附件" else field.value
+                    Column {
+                        Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box {
+                            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.testTag("custom-field-${field.key}")) {
+                                Text(selectedLabel)
+                            }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                mediaCards.forEach { media ->
+                                    DropdownMenuItem(
+                                        text = { Text(media.string("title")) },
+                                        onClick = {
+                                            val reference = JsonObject(mapOf(
+                                                "id" to JsonPrimitive(media.string("id")),
+                                                "rev" to JsonPrimitive(media["rev"]?.let { (it as? JsonPrimitive)?.longOrNull } ?: 1L)
+                                            ))
+                                            onValuesChange(JsonObject(values + (field.key to reference)))
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("清除") },
+                                    onClick = {
+                                        onValuesChange(JsonObject(values + (field.key to JsonNull)))
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                        if (mediaCards.isEmpty()) Text("先把附件添加到画板，再关联到此字段。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                "text", "number", "url" -> OutlinedTextField(
+                    value = textValue,
+                    onValueChange = { input ->
+                        val next: JsonElement = when {
+                            input.isBlank() -> JsonNull
+                            field.type == "number" -> input.toDoubleOrNull()?.let(::JsonPrimitive) ?: JsonPrimitive(input)
+                            else -> JsonPrimitive(input)
+                        }
+                        onValuesChange(JsonObject(values + (field.key to next)))
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                    label = { Text(field.label) },
+                    singleLine = field.type != "text"
+                )
+                else -> Column(Modifier.fillMaxWidth().testTag("custom-field-${field.key}")) {
+                    Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(field.value, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+private fun customDraftIsValid(view: CustomCardView, values: JsonObject): Boolean = view.fields.all { field ->
+    if (field.type == "unknown") return@all true
+    val value = values[field.key] ?: JsonNull
+    if (value == JsonNull) return@all true
+    when (field.type) {
+        "text", "url" -> (value as? JsonPrimitive)?.let { it.isString && it.content.length <= 1_200 } == true
+        "number" -> (value as? JsonPrimitive)?.let { !it.isString && it.content.toDoubleOrNull() != null } == true
+        "flag" -> (value as? JsonPrimitive)?.let { !it.isString && it.content in setOf("true", "false") } == true
+        "choice" -> (value as? JsonPrimitive)?.let { it.isString && it.content in field.options } == true
+        "list" -> (value as? JsonArray)?.let { items ->
+            items.isNotEmpty() && items.size <= 12 && items.all { item ->
+                (item as? JsonPrimitive)?.let { it.isString && it.content.isNotBlank() && it.content.length <= 160 } == true
+            } && items.distinct().size == items.size
+        } == true
+        "media" -> (value as? JsonObject)?.let { reference ->
+            (reference["id"] as? JsonPrimitive)?.isString == true &&
+                (reference["rev"] as? JsonPrimitive)?.longOrNull?.let { it > 0 } == true
+        } == true
+        else -> true
+    }
 }
 
 @Composable

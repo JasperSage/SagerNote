@@ -4,6 +4,7 @@ struct CustomCardFieldPresentation: Identifiable, Equatable, Sendable {
     let key: String
     let label: String
     let type: String
+    let options: [String]
     let value: String
 
     var id: String { key }
@@ -39,6 +40,7 @@ struct CustomCardPresentation: Equatable, Sendable {
                     key: key,
                     label: String(key.prefix(24)),
                     type: "unknown",
+                    options: [],
                     value: fieldDisplay(key, value: values[key] ?? .null, board: board)
                 )
             }
@@ -57,8 +59,9 @@ struct CustomCardPresentation: Equatable, Sendable {
                   !key.isEmpty else { return nil }
             let label = definition["label"]?.string ?? key
             let type = definition["type"]?.string ?? "text"
+            let options = definition["options"]?.array?.compactMap(\.string) ?? []
             let value = values[key].map { display($0, board: board, fieldType: type) } ?? "未填写"
-            return CustomCardFieldPresentation(key: key, label: label, type: type, value: value)
+            return CustomCardFieldPresentation(key: key, label: label, type: type, options: options, value: value)
         }
 
         let knownKeys = Set(definitions.map(\.key))
@@ -67,6 +70,7 @@ struct CustomCardPresentation: Equatable, Sendable {
                 key: key,
                 label: String(key.prefix(24)),
                 type: "unknown",
+                options: [],
                 value: fieldDisplay(key, value: values[key] ?? .null, board: board)
             )
         }

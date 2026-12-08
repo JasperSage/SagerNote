@@ -2,6 +2,7 @@ package com.sagernote.android.domain
 
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -91,6 +92,42 @@ class LibraryDocumentTest {
         assertEquals(rev + 1, nextCard["rev"]!!.jsonPrimitive.longOrNull)
         assertEquals(card["sample"], nextCard["sample"])
         assertEquals(findCard(state, "A", "e_13"), findCard(updated, "A", "e_13"))
+    }
+
+    @Test
+    fun customCardEditorUpdatesValuesBodyAndRevisionWithoutDroppingUnknownFields() {
+        val board = state.objectAt("boards").objectAt("A")
+        val type = Json.parseToJsonElement(
+            """{"id":"local.decision","version":1,"label":"决策卡","fields":[{"key":"status","label":"状态","type":"choice","options":["待确认","已决定"]},{"key":"owner","label":"负责人","type":"text"}],"presentation":{"preview":["status"]}}"""
+        ) as JsonObject
+        val card = Json.parseToJsonElement(
+            """{"id":"custom-decision","rev":1,"kind":"custom","type":"local.decision@1","title":"提交结果","body":"原正文","values":{"status":"待确认","owner":"研究团队","future_note":"保留"},"externalRef":"future-card-field"}"""
+        ) as JsonObject
+        val flow = board.objectAt("flow")
+        val nextFlow = JsonObject(flow + ("order" to JsonArray(flow.arrayAt("order") + JsonPrimitive("custom-decision"))))
+        val nextTypes = JsonObject(board.objectAt("types") + ("local.decision@1" to type))
+        val nextBoard = JsonObject(board + mapOf(
+            "cards" to JsonArray(board.arrayAt("cards") + card),
+            "flow" to nextFlow,
+            "types" to nextTypes
+        ))
+        val initial = JsonObject(state + ("boards" to JsonObject(state.objectAt("boards") + ("A" to nextBoard))))
+        val edited = LibraryDocument.editCustomCard(
+            initial, "A", "custom-decision", 1, "提交决策", "补充后的正文",
+            JsonObject(card.objectAt("values") + mapOf("status" to JsonPrimitive("已决定"), "owner" to JsonPrimitive("产品团队")))
+        )
+        val updated = findCard(edited, "A", "custom-decision")
+
+        assertEquals("提交决策", updated.string("title"))
+        assertEquals("补充后的正文", updated.string("body"))
+        assertEquals(2L, updated["rev"]!!.jsonPrimitive.longOrNull)
+        assertEquals("已决定", updated.objectAt("values").string("status"))
+        assertEquals("产品团队", updated.objectAt("values").string("owner"))
+        assertEquals("保留", updated.objectAt("values").string("future_note"))
+        assertEquals("future-card-field", updated.string("externalRef"))
+        assertFails {
+            LibraryDocument.editCustomCard(edited, "A", "custom-decision", 1, "冲突", "", JsonObject(emptyMap()))
+        }
     }
 
     @Test

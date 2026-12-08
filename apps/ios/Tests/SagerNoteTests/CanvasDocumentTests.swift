@@ -43,6 +43,24 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertThrowsError(try document.editCard("n_one", expectedRev: 1, title: "冲突", body: ""))
     }
 
+    func testCustomCardEditWritesTypedValuesAndPreservesUnknownFields() throws {
+        var document = try CanvasDocument(data: customFixture())
+        try document.editCustomCard(
+            "c_one", expectedRev: 1, title: "已确认决策", body: "补充正文",
+            values: ["status": .string("已决定"), "future_note": .string("保留原值")]
+        )
+
+        let card = try XCTUnwrap(document.cards.first)
+        XCTAssertEqual(card.title, "已确认决策")
+        XCTAssertEqual(card.body, "补充正文")
+        XCTAssertEqual(card.rev, 2)
+        XCTAssertEqual(card.raw["values"]?["status"]?.string, "已决定")
+        XCTAssertEqual(card.raw["values"]?["future_note"]?.string, "保留原值")
+        XCTAssertEqual(card.raw["externalRef"]?.string, "ref-custom")
+        XCTAssertThrowsError(try document.editCustomCard("c_one", expectedRev: 1, title: "冲突", body: "", values: [:]))
+        try document.validate()
+    }
+
     func testAgentPatchCanEditOnlySelectedCardAndBodyOnly() throws {
         let patch = try AgentPatch(data: Data(#"{"format":"sagernote.selection-edit","version":1,"board_id":"b1","changes":[{"id":"n_one","rev":1,"text":"更新后的正文"}]}"#.utf8))
         var document = try CanvasDocument(data: fixture())
@@ -254,6 +272,10 @@ final class CanvasDocumentTests: XCTestCase {
 
     private func fixture() throws -> Data {
         Data(#"{"version":2,"current":"b1","futureState":"preserve-me","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"n_one","rev":1,"kind":"note","title":"一条记录","body":"事实","externalRef":"ref-1"},{"id":"n_two","rev":1,"kind":"note","title":"第二条","body":"依据"}],"types":{},"assets":{},"layout":{},"flow":{"rev":1,"order":["n_one","n_two"],"links":[{"from":"n_one","to":"n_two"}]},"futureBoardField":"also-preserve"}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
+    }
+
+    private func customFixture() -> Data {
+        Data(#"{"version":2,"current":"b1","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"c_one","rev":1,"kind":"custom","type":"local.decision@1","title":"决策","body":"原正文","values":{"status":"待确认","future_note":"保留原值"},"externalRef":"ref-custom"}],"types":{"local.decision@1":{"id":"local.decision","version":1,"label":"决策卡","fields":[{"key":"status","label":"状态","type":"choice","options":["待确认","已决定"]}],"presentation":{"preview":["status"]}}},"assets":{},"layout":{},"flow":{"rev":1,"order":["c_one"],"links":[]}}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
     }
 }
 

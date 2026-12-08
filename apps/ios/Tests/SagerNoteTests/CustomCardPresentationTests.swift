@@ -14,6 +14,7 @@ final class CustomCardPresentationTests: XCTestCase {
         XCTAssertEqual(presentation.typeLabel, "决策卡")
         XCTAssertEqual(presentation.preview.map(\.key), ["status", "criteria"])
         XCTAssertEqual(presentation.fields.map(\.key), ["status", "criteria", "owner"])
+        XCTAssertEqual(presentation.fields[0].options, ["待确认", "已决定"])
         XCTAssertEqual(presentation.preview[1].value, "先确认结果 · 再回看记录")
         XCTAssertNil(presentation.notice)
     }
@@ -78,7 +79,7 @@ final class CustomCardPresentationTests: XCTestCase {
             "version": .integer(1),
             "label": .string("决策卡"),
             "fields": .array([
-                field("status", label: "状态", type: "choice"),
+                field("status", label: "状态", type: "choice", options: ["待确认", "已决定"]),
                 field("criteria", label: "判断依据", type: "list"),
                 field("owner", label: "负责人", type: "text")
             ]),
@@ -86,8 +87,10 @@ final class CustomCardPresentationTests: XCTestCase {
         ])
     }
 
-    private func field(_ key: String, label: String, type: String) -> JSONValue {
-        .object(["key": .string(key), "label": .string(label), "type": .string(type)])
+    private func field(_ key: String, label: String, type: String, options: [String] = []) -> JSONValue {
+        var value: [String: JSONValue] = ["key": .string(key), "label": .string(label), "type": .string(type)]
+        if !options.isEmpty { value["options"] = .array(options.map(JSONValue.string)) }
+        return .object(value)
     }
 
     private func customCard(type: String, values: [String: JSONValue]) throws -> CanvasCard {

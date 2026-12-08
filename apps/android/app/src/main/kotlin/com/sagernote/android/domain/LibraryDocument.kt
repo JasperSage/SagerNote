@@ -305,6 +305,44 @@ object LibraryDocument {
         return next
     }
 
+    fun editCustomCard(
+        state: JsonObject,
+        boardId: String,
+        cardId: String,
+        expectedRev: Long,
+        titleInput: String,
+        body: String,
+        values: JsonObject
+    ): JsonObject {
+        val title = cleanTitle(titleInput)
+        require(body.length <= 18_000) { "正文不能超过 18,000 个字符。" }
+        val boards = state.objectAt("boards")
+        val board = boards.objectAt(boardId)
+        var found = false
+        val cards = board.arrayAt("cards").map { raw ->
+            val card = raw as JsonObject
+            if (card.stringAt("id") != cardId) card else {
+                found = true
+                require(card["rev"]?.longOrNull() == expectedRev) { "卡片已更新，请重新打开后再编辑。" }
+                require(card["kind"]?.stringOrNull() == "custom") { "只有自定义卡片可以编辑字段。" }
+                card.with("title", s(title)).with("body", s(body)).with("values", values).with("rev", n(expectedRev + 1))
+            }
+        }
+        require(found) { "找不到这张卡片。" }
+        var nextBoard = board.with("cards", JsonArray(cards))
+        var nextLibrary = state.objectAt("library")
+        val entry = nextLibrary.objectAt("entries")[boardId] as? JsonObject
+        if (entry != null && entry["kind"]?.stringOrNull() in setOf("document", "file") && entry["primary"]?.stringOrNull() == cardId) {
+            nextBoard = nextBoard.with("title", s(title))
+            nextLibrary = nextLibrary
+                .with("rev", n((nextLibrary["rev"]?.longOrNull() ?: 1L) + 1))
+                .with("entries", nextLibrary.objectAt("entries").with(boardId, entry.with("name", s(title))))
+        }
+        val next = state.with("boards", boards.with(boardId, nextBoard)).with("library", nextLibrary)
+        validate(next)
+        return next
+    }
+
     fun moveCard(state: JsonObject, boardId: String, cardId: String, delta: Int): JsonObject {
         require(delta == -1 || delta == 1) { "只支持向前或向后移动一格。" }
         val board = state.objectAt("boards").objectAt(boardId)

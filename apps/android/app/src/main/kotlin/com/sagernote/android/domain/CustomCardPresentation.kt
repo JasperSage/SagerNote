@@ -9,7 +9,9 @@ import kotlinx.serialization.json.contentOrNull
 data class CustomCardFieldValue(
     val key: String,
     val label: String,
-    val value: String
+    val value: String,
+    val type: String = "unknown",
+    val options: List<String> = emptyList()
 )
 
 data class CustomCardView(
@@ -55,11 +57,16 @@ object CustomCardPresentation {
             if (key.isBlank()) return@mapNotNull null
             val label = field.stringValue("label").ifBlank { key }
             val fieldType = field.stringValue("type")
+            val options = (field["options"] as? JsonArray).orEmpty().mapNotNull { option ->
+                (option as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content
+            }
             val rawValue = values[key]
             CustomCardFieldValue(
                 key = key,
                 label = label,
-                value = rawValue?.let { displayValue(it, board, fieldType) } ?: "未填写"
+                value = rawValue?.let { displayValue(it, board, fieldType) } ?: "未填写",
+                type = fieldType,
+                options = options
             )
         }
         val knownKeys = fieldDefinitions.mapTo(mutableSetOf()) { it.key }

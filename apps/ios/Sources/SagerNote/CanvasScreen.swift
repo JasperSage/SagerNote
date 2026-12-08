@@ -168,9 +168,16 @@ struct CanvasScreen: View {
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
-            MarkdownCardEditor(card: card, keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode, onClose: { self.modal = nil }, onSave: { title, body, source in
+            let customPresentation = card.flatMap { CustomCardPresentation.describe(board: board, card: $0) }
+                .flatMap { $0.typeAvailable ? $0 : nil }
+            let mediaCards = store.document.cards(on: boardID).filter { ["image", "audio", "video", "file"].contains($0.kind) }
+            MarkdownCardEditor(card: card, customPresentation: customPresentation, mediaCards: mediaCards,
+                               keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode,
+                               onClose: { self.modal = nil }, onSave: { title, body, source, customValues in
                 store.update { document in
-                    if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
+                    if let source, let customValues {
+                        try document.editCustomCard(source.id, expectedRev: source.rev, title: title, body: body, values: customValues)
+                    } else if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
                 }
                 if store.error == nil { self.modal = nil }
@@ -469,6 +476,8 @@ private struct CardReaderPanel: View {
                 Spacer()
                 if card.kind != "custom" {
                     Button(action: edit) { Label("编辑", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+                } else if customPresentation?.typeAvailable == true {
+                    Button(action: edit) { Label("编辑卡片", systemImage: "pencil") }.buttonStyle(.borderedProminent)
                 } else if !card.body.isEmpty {
                     Button(action: edit) { Label("编辑正文", systemImage: "pencil") }.buttonStyle(.borderedProminent)
                 }
@@ -533,24 +542,155 @@ private struct CustomCardFieldsView: View {
     }
 }
 
+private struct CustomCardEditorFields: View {
+    let presentation: CustomCardPresentation
+    let mediaCards: [CanvasCard]
+    @Binding var values: [String: JSONValue]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Text(presentation.typeLabel).font(.caption.weight(.semibold))
+                Spacer()
+                Text("卡片字段").font(.caption2).foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(presentation.fields) { field in
+                        fieldEditor(field)
+                        if field.id != presentation.fields.last?.id { Divider() }
+                    }
+                }
+                .padding(.trailing, 2)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(11)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .accessibilityIdentifier("custom-card-editor-fields")
+    }
+
+    @ViewBuilder
+    private func fieldEditor(_ field: CustomCardFieldPresentation) -> some View {
+        switch field.type {
+        case "flag":
+            Toggle(field.label, isOn: flagBinding(field))
+                .accessibilityIdentifier("custom-field-\(field.key)")
+        case "choice":
+            Picker(field.label, selection: stringBinding(field)) {
+                Text("未填写").tag("")
+                ForEach(field.options, id: \.self) { option in Text(option).tag(option) }
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("custom-field-\(field.key)")
+        case "list":
+            VStack(alignment: .leading, spacing: 4) {
+                Text(field.label).font(.caption).foregroundStyle(.secondary)
+                TextEditor(text: listBinding(field))
+                    .frame(minHeight: 54, maxHeight: 76)
+                    .scrollContentBackground(.hidden)
+                    .padding(5)
+                    .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityIdentifier("custom-field-\(field.key)")
+                Text("每行一项，最多 12 项，每项 160 字").font(.caption2).foregroundStyle(.secondary)
+            }
+        case "media":
+            Picker(field.label, selection: mediaBinding(field)) {
+                Text("未填写").tag("")
+                ForEach(mediaCards) { media in Text(media.title).tag(media.id) }
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("custom-field-\(field.key)")
+        case "text", "number", "url":
+            TextField(field.label, text: stringBinding(field))
+                .textFieldStyle(.roundedBorder)
+                .keyboardType(field.type == "number" ? .decimalPad : .default)
+                .accessibilityIdentifier("custom-field-\(field.key)")
+        default:
+            VStack(alignment: .leading, spacing: 3) {
+                Text(field.label).font(.caption).foregroundStyle(.secondary)
+                Text(field.value).font(.subheadline).textSelection(.enabled)
+                Text("此字段由其他版本添加，保存时会原样保留。").font(.caption2).foregroundStyle(.secondary)
+            }
+            .accessibilityIdentifier("custom-field-\(field.key)")
+        }
+    }
+
+    private func stringBinding(_ field: CustomCardFieldPresentation) -> Binding<String> {
+        Binding(
+            get: {
+                switch values[field.key] {
+                case .string(let value): value
+                case .integer(let value): String(value)
+                case .number(let value): String(value)
+                default: ""
+                }
+            },
+            set: { input in
+                if input.isEmpty { values[field.key] = .null }
+                else if field.type == "number", let number = Double(input) { values[field.key] = .number(number) }
+                else { values[field.key] = .string(input) }
+            }
+        )
+    }
+
+    private func flagBinding(_ field: CustomCardFieldPresentation) -> Binding<Bool> {
+        Binding(
+            get: { values[field.key]?.bool ?? false },
+            set: { values[field.key] = .bool($0) }
+        )
+    }
+
+    private func listBinding(_ field: CustomCardFieldPresentation) -> Binding<String> {
+        Binding(
+            get: { values[field.key]?.array?.compactMap(\.string).joined(separator: "\n") ?? "" },
+            set: { input in
+                let items = input.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+                values[field.key] = items.isEmpty ? .null : .array(items.map(JSONValue.string))
+            }
+        )
+    }
+
+    private func mediaBinding(_ field: CustomCardFieldPresentation) -> Binding<String> {
+        Binding(
+            get: { values[field.key]?.object?["id"]?.string ?? "" },
+            set: { selectedID in
+                guard let selected = mediaCards.first(where: { $0.id == selectedID }) else {
+                    values[field.key] = .null
+                    return
+                }
+                values[field.key] = .object(["id": .string(selected.id), "rev": .integer(selected.rev)])
+            }
+        )
+    }
+}
+
 private struct MarkdownCardEditor: View {
     let card: CanvasCard?
+    let customPresentation: CustomCardPresentation?
+    let mediaCards: [CanvasCard]
     let keyboardVisible: Bool
     @Binding var showingPreview: Bool
     let onClose: () -> Void
-    let onSave: (String, String, CanvasCard?) -> Void
+    let onSave: (String, String, CanvasCard?, [String: JSONValue]?) -> Void
 
     @State private var title: String
     @State private var bodyText: String
+    @State private var customValues: [String: JSONValue]
     @State private var selection = NSRange(location: 0, length: 0)
-    init(card: CanvasCard?, keyboardVisible: Bool, showingPreview: Binding<Bool>, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
+    init(card: CanvasCard?, customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
+         showingPreview: Binding<Bool>, onClose: @escaping () -> Void,
+         onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?) -> Void) {
         self.card = card
+        self.customPresentation = customPresentation
+        self.mediaCards = mediaCards
         self.keyboardVisible = keyboardVisible
         self._showingPreview = showingPreview
         self.onClose = onClose
         self.onSave = onSave
         _title = State(initialValue: card?.title ?? "")
         _bodyText = State(initialValue: card?.body ?? "")
+        _customValues = State(initialValue: card?.raw["values"]?.object ?? [:])
     }
 
     var body: some View {
@@ -561,7 +701,7 @@ private struct MarkdownCardEditor: View {
                 Spacer(minLength: 8)
                 Button("保存", action: save)
                     .buttonStyle(.borderedProminent)
-                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000 || !customValuesValid)
                     .accessibilityIdentifier("markdown-card-save")
                 Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
                     .accessibilityLabel("关闭")
@@ -571,6 +711,10 @@ private struct MarkdownCardEditor: View {
                 .textFieldStyle(.plain)
                 .padding(.vertical, 5)
                 .accessibilityIdentifier("markdown-card-title")
+            if !showingPreview, let customPresentation {
+                CustomCardEditorFields(presentation: customPresentation, mediaCards: mediaCards, values: $customValues)
+                    .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
+            }
             HStack(spacing: 10) {
                 HStack(spacing: 2) {
                     modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
@@ -662,8 +806,35 @@ private struct MarkdownCardEditor: View {
 
     private func save() {
         let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty, bodyText.count <= 18_000 else { return }
-        onSave(clean, bodyText, card)
+        guard !clean.isEmpty, bodyText.count <= 18_000, customValuesValid else { return }
+        onSave(clean, bodyText, card, customPresentation == nil ? nil : customValues)
+    }
+
+    private var customValuesValid: Bool {
+        guard let customPresentation else { return true }
+        return customPresentation.fields.allSatisfy { field in
+            guard field.type != "unknown" else { return true }
+            guard let value = customValues[field.key] else { return true }
+            switch (field.type, value) {
+            case ("text", .string(let text)), ("url", .string(let text)):
+                return text.count <= 1_200
+            case ("number", .integer(_)), ("number", .number(_)), ("flag", .bool(_)):
+                return true
+            case ("choice", .string(let choice)):
+                return field.options.contains(choice)
+            case ("list", .array(let items)):
+                let strings = items.compactMap(\.string)
+                return items.count == strings.count && !strings.isEmpty && strings.count <= 12 &&
+                    strings.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.count <= 160 } &&
+                    Set(strings).count == strings.count
+            case ("media", .object(let reference)):
+                return reference["id"]?.string != nil && (reference["rev"]?.int ?? 0) > 0
+            case (_, .null):
+                return true
+            default:
+                return false
+            }
+        }
     }
 
     private func setPreviewMode(_ isPreview: Bool) {

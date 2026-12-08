@@ -114,6 +114,10 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         LibraryDocument.editCard(current, boardId, cardId, rev, title, body) to { updated -> mutableState.value = updated.copy(message = "已保存。") }
     }
 
+    fun editCustomCard(boardId: String, cardId: String, rev: Long, title: String, body: String, values: JsonObject) = mutate { current ->
+        LibraryDocument.editCustomCard(current, boardId, cardId, rev, title, body, values) to { updated -> mutableState.value = updated.copy(message = "已保存。") }
+    }
+
     fun moveCard(boardId: String, cardId: String, delta: Int) = mutate { current ->
         LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> mutableState.value = updated.copy(message = "流程顺序已更新。") }
     }

@@ -117,6 +117,13 @@ class SagerAppTest {
         compose.onNodeWithText("研究团队").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("migration_note").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("旧版导入字段").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("编辑").performClick()
+        compose.onNodeWithTag("custom-field-owner").performScrollTo().performTextClearance()
+        compose.onNodeWithTag("custom-field-owner").performTextInput("产品小组")
+        compose.onNodeWithText("保存").performClick()
+        waitForText("已保存。")
+        compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
+        compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
     }
 
     @Test

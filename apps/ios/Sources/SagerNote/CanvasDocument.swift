@@ -314,6 +314,37 @@ struct CanvasDocument: Equatable, Sendable {
         }
     }
 
+    mutating func editCustomCard(_ id: String, expectedRev: Int64, title input: String, body: String, values: [String: JSONValue]) throws {
+        let title = try cleanTitle(input)
+        guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
+        let isPrimary = raw["library"]?["entries"]?[currentID]?["primary"]?.string == id
+        try updateBoard(currentID) { board in
+            guard var cards = board["cards"]?.array,
+                  let index = cards.firstIndex(where: { $0["id"]?.string == id }) else { throw DocumentError.invalid("找不到这张卡片。") }
+            let old = cards[index]
+            guard old["rev"]?.int == expectedRev else { throw DocumentError.invalid("卡片已更新，请重新打开后再编辑。") }
+            guard old["kind"]?.string == "custom" else { throw DocumentError.invalid("只有自定义卡片可以编辑字段。") }
+            var updated = old.object ?? [:]
+            updated["title"] = .string(title)
+            updated["body"] = .string(body)
+            updated["values"] = .object(values)
+            updated["rev"] = .integer(expectedRev + 1)
+            cards[index] = .object(updated)
+            board["cards"] = .array(cards)
+            if isPrimary { board["title"] = .string(title) }
+        }
+        if isPrimary,
+           var root = raw.object, var library = root["library"]?.object,
+           var entries = library["entries"]?.object, var entry = entries[currentID]?.object {
+            entry["name"] = .string(title)
+            library["rev"] = .integer((library["rev"]?.int ?? 1) + 1)
+            entries[currentID] = .object(entry)
+            library["entries"] = .object(entries)
+            root["library"] = .object(library)
+            raw = .object(root)
+        }
+    }
+
     mutating func moveCard(_ id: String, delta: Int) throws {
         guard delta == -1 || delta == 1 else { return }
         try updateBoard(currentID) { board in
