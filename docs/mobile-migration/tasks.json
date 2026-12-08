@@ -446,6 +446,7 @@
       "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
+        ".github/workflows/android.yml",
         "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
         "docs/mobile-migration/progress.md"
       ],
