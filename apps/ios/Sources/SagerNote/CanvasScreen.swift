@@ -126,6 +126,9 @@ struct CanvasScreen: View {
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .onChange(of: keyboardFrameInScreen) { _, frame in
+                        print("SagerNote keyboard-layout viewport=\(viewport) screenViewport=\(viewportInScreen) keyboard=\(String(describing: frame)) overlap=\(keyboardOverlap) safeInsets=\(proxy.safeAreaInsets) window=\(String(describing: activeWindow?.frame))")
+                    }
                 }
                 .zIndex(10)
             }
