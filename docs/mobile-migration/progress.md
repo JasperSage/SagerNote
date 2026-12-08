@@ -234,3 +234,10 @@
 - repo-quality [run #28](https://github.com/JasperSage/SagerNote/actions/runs/47912831301) 与 [run #29](https://github.com/JasperSage/SagerNote/actions/runs/47913437482) 均通过。Node 24/Python 共享合同、隐私扫描、Web 包一致性与平台覆盖矩阵本机检查通过；当前设备没有 JDK/Android SDK，Android 编译证据来自 Actions。
 - 仍有明确缺口：SAF 导入器和 `.sager.bundle` 先把附件读入内存（8/32 MiB 上限），加载 UI 时侧车又 hydrate 回 Base64，尚无懒加载或安全 GC；bundle 直写 staging、进程中断/低空间、附件删除回收、真实文件 provider/播放和真机验证未完成。Android `sidecar_bundle_import_export` 保持 partial，其余 Web、iOS、macOS、Windows 仍为 planned。
 - 下一步先将 `.sager.bundle` 导入从 `ByteArray` 桥接改为私有 staging → 校验 → 用户确认 → 原子快照指针切换；确保 3 代恢复点仍引用的 SHA 文件不被回收。随后实现按卡片读取/导出的 lazy asset API 和引用安全 GC，再覆盖文件缺失/低空间/进程强杀与真机 SAF，完成后再把共享合同迁到 Web、iOS、macOS、Windows。
+
+## 2026-12-08 · Android 资料包 SAF 界面闭环（CI #65 通过）
+
+- 提交 [0ca53a2](https://github.com/JasperSage/SagerNote/commit/0ca53a264581f2a89ba68c469c26ec00d7eb6530) 新增两个 Compose E2E：通过系统保存选择器导出 ZIP 并核对共享 manifest/SHA 附件成员；通过系统打开选择器导入 ZIP，验证确认前旧资料库保留、确认后切换到备份库。
+- 调试闭环保留了真实失败原因：run #62/#63 暴露 picker IntentFilter 缺少 OPENABLE 类别和 MIME 匹配；run #64 的导入路径通过，导出成功提示在测试 dispatcher 上触发 Toast 线程异常。[7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247) 将成功提示明确派发到 Android Main dispatcher。
+- Android [run #65](https://github.com/JasperSage/SagerNote/actions/runs/48054945258) 的 JVM 单测、APK、Android 35 Compose E2E、artifact 和主干 preview release 全通过；预览包 [android-preview-v0.1.65.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.65.1)。Repository Quality [run #139](https://github.com/JasperSage/SagerNote/actions/runs/48054945255) 的敏感数据扫描、平台矩阵和共享 Schema 检查通过。
+- 新 E2E 验证的是模拟器里的系统 picker 调用/结果与应用数据闭环；它不替代真机 SAF provider、撤销 URI、低存储、进程强杀、真实文件管理器与媒体播放验收。ANDROID-07 和 sidecar_bundle_import_export.android 仍为 partial。接续继续设备故障恢复验收，再做 Android-08 投影，并以 iOS 真实 runner 状态推进后续端。
