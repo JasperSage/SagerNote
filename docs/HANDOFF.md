@@ -1,10 +1,10 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS Markdown 编辑、键盘与保存闭环（#38 排队中；平台仍 partial）
+## 最新交接 · iOS Markdown 输入与阅读闭环（#39 验证中；平台仍 partial）
 
-- 当前代码基线 [`44b6358`](https://github.com/JasperSage/SagerNote/commit/44b6358464ee693f9807aeb9b9db6dfa3f703bf2)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 和 [run #37](https://github.com/JasperSage/SagerNote/actions/runs/48008418928) 的模拟器构建及领域/存储单测通过；#36 的键盘后输入框 `isHittable` 断言通过，但正文未在预览和卡片列表中找到。#37 改为标签包含匹配后仍失败。
-- #35 的坐标确认键盘遮住正文；#36 将弹窗改为显式高度、读取键盘重叠与安全区并上移，在 UI 中正文可点。#37 表明测试仍可能把输入打到标题：#38 已把标识直接放到原生 `UITextView`、输入后断言正文值，并让卡片按钮合并无障碍子项标签。#38 [iOS run](https://github.com/JasperSage/SagerNote/actions/runs/48010220295) 截至交接时仍在 macOS runner 队列。
-- repository-quality [run #96](https://github.com/JasperSage/SagerNote/actions/runs/48008418966) 与 [run #97](https://github.com/JasperSage/SagerNote/actions/runs/48010220446) 已通过敏感扫描、覆盖矩阵和共享契约。先完成 #38；若正文值断言失败，依据 `editor.value` 与 `title.value` 查明焦点落点。若后续预览/保存断言失败，再基于该值检查 SwiftUI Markdown 可访问标签和保存错误。完整通过后更新此处和矩阵基线。
+- 当前代码基线 [`c506d52`](https://github.com/JasperSage/SagerNote/commit/c506d52a2ea4586a8c1a003b40a2132f9b976435)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372)、[#37](https://github.com/JasperSage/SagerNote/actions/runs/48008418928) 和 [#38](https://github.com/JasperSage/SagerNote/actions/runs/48010220295) 的模拟器构建及领域/存储单测通过；#36 起键盘后正文 `isHittable` 断言通过。#38 的正文值包含所输入 Markdown、标题保持为 `Interview notes`，但预览文本和保存后卡片查询失败。
+- #35 证明键盘盖住输入区；#36 以显式高度、安全区/键盘重叠和上移修复正文可点。#38 将测试标识移至原生 `UITextView` 后，确认正文实际收到文本，进一步定位到预览/卡片可访问标签。#39 给 Markdown 渲染文本明确暴露纯文本标签、卡片按钮暴露标题，并验证保存关闭编辑器；[iOS run #39](https://github.com/JasperSage/SagerNote/actions/runs/48012981173) 正在执行。
+- repository-quality #96–#98 已通过敏感扫描、矩阵和共享契约；#99 正在执行。等 #39 完成后检查预览、保存、回读、选区的每个断言。失败时先读 `editor.value`、标题值、保存是否关闭，再调整有证据的失败点。
 - iOS 本机 AES-GCM 快照及附件 sidecar 有模拟器单测证据；iOS 整体仍为 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
 
 ## 已验收交接 · Windows/macOS SQLite 附件侧车
