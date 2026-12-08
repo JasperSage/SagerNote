@@ -306,12 +306,15 @@ enum SagerBundle {
     private static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
         var output = Data()
         do {
-            _ = try archive.extract(entry, bufferSize: 64 * 1024, consumer: { chunk in
+            let checksum = try archive.extract(entry, bufferSize: 64 * 1024, consumer: { chunk in
                 guard chunk.count <= limit - output.count else {
                     throw DocumentError.invalid("附件包内容超过允许大小。")
                 }
                 output.append(chunk)
             })
+            guard checksum == entry.checksum else {
+                throw DocumentError.invalid("附件包文件校验失败。")
+            }
         } catch let error as DocumentError {
             throw error
         } catch {

@@ -215,6 +215,11 @@ final class CanvasDocumentTests: XCTestCase {
         try document.setAsset(["dataUrl": .string("data:text/plain;base64,\(bytes.base64EncodedString())")],
                               boardID: document.currentID, assetID: "asset_one")
         let bundle = try SagerBundle.pack(document.portableBackupData())
+        var brokenCRC = bundle
+        let payloadRange = try XCTUnwrap(brokenCRC.range(of: bytes))
+        brokenCRC[payloadRange.lowerBound] ^= 0xff
+        XCTAssertThrowsError(try SagerBundle.unpack(brokenCRC))
+
         let sourceArchive = try Archive(data: bundle, accessMode: .read)
         var members: [String: Data] = [:]
         for entry in sourceArchive {
