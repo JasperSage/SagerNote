@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "0def4584f1c2c838c7e14f41c43ccc642432074c",
-  "audit_date": "2026-12-08",
+  "last_audited_commit": "755ed3626ce59e660a9df55bff2ddafb2c3321c4",
+  "audit_date": "2026-12-09",
   "platforms": [
     "web",
     "android",
@@ -188,7 +188,8 @@
         "status": "partial",
         "evidence": [
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
-          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt",
+          "docs/mobile-migration/progress.md"
         ]
       },
       "ios": {

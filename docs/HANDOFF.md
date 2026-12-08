@@ -1,12 +1,12 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android Agent 凭证清理回归待验收
+## 最新交接 · Android Agent 仪器测试通过，CI Runner 修复待验收
 
-- 基线 [f093680](https://github.com/JasperSage/SagerNote/commit/f093680f3c75e861899f2142c8cd9f74fff80a55)。本轮在 `AgentConnectionStore.clear()` 中同步写入偏好删除，再删除 Android Keystore 密钥；清理异常不会让 UI 伪报成功。新增 `AgentConnectionStoreTest` 覆盖密文存储、资料库备份不含 API Key、应用自动备份关闭、同地址复用、换地址重输与清除。
+- 基线 [f093680](https://github.com/JasperSage/SagerNote/commit/f093680f3c75e861899f2142c8cd9f74fff80a55)。本轮在 `AgentConnectionStore.clear()` 中同步写入偏好删除，再删除 Android Keystore 密钥；清理异常不会让 UI 伪报成功。新增 `AgentConnectionStoreTest` 覆盖密文存储、资料库备份不含 API Key、应用自动备份关闭、同地址复用、换地址重输与清除。变更在 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
 - 现有数据层仍拒绝非 HTTPS 请求，只向模型发送圈选上下文，并在预览写回时核对卡片范围及 rev；原生 Android stdio MCP 没有实现，继续使用应用内 HTTPS 模型 API和系统分享入口。
-- Repository Quality [#181](https://github.com/JasperSage/SagerNote/actions/runs/48095653674) 与本地隐私、共享契约、MCP stdio/权限回归通过（Node 24）。Android run [#76](https://github.com/JasperSage/SagerNote/actions/runs/48095653697) 的 JVM 与 APK 通过；Android 35 instrumentation 初次和重跑均 shell exit 1，artifact 未包含 AndroidTest XML。
-- run [#77](https://github.com/JasperSage/SagerNote/actions/runs/48099061654) 的 instrumentation 步骤再次失败，随后诊断步骤未结束、没有 artifact。PR 已把 XML 搜索限制在 AndroidTest 输出目录，并给 adb/logcat 增加 10 秒超时；下一次 CI 先读 Gradle 日志和 AndroidTest XML，再确定是测试编译、断言还是模拟器失败。
-- 本机没有 JDK/Android SDK；Android `agent_api_and_mcp` 继续保持 `partial`。凭证安全用例实际执行并通过前，不更新为 verified；真机、进程中断和正式签名仍未验收。
+- Repository Quality [#184](https://github.com/JasperSage/SagerNote/actions/runs/48103191534) 和 [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 通过。run [#78](https://github.com/JasperSage/SagerNote/actions/runs/48101041250) 的测试编译发现新增用例漏传 `seedJson`；run [#79](https://github.com/JasperSage/SagerNote/actions/runs/48103191596) 修复后已编译并执行 17 项 Android 35 测试，0 failures，exit code 0。artifact [16188175308](https://github.com/JasperSage/SagerNote/actions/runs/48103191596/artifacts/16188175308) 留存 APK、XML、HTML 和诊断日志。
+- #79 工作流最后仍因 CI 脚本失败：Emulator Runner 把每行拆成独立 shell，导致 `$result` 未定义并令退出命令以 2 结束。修复提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 合并退出码捕获与 `exit` 到一行；run [#80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 正等待 runner。旧 run [#77](https://github.com/JasperSage/SagerNote/actions/runs/48099061654) 仍卡在未设超时的旧诊断步骤，未作为验收证据。
+- 本机没有 JDK/Android SDK；Android `agent_api_and_mcp` 仍为 `partial`，等 #80 全工作流通过后再确认该回归。真机、系统恢复、进程中断、正式签名及原生 Android MCP Host 仍未验收。
 - 继续顺序：先完成 ANDROID-09 TalkBack/大字号/方向/大屏设备人工检查，再完成 ANDROID-10 干净克隆、恢复和 Agent 安全边界；其后逐项推进 iOS、macOS、Windows/Web 的实际缺口。当前未提供的设备验收不能由 Agent 或 CI 推断。
 
 ## 最新交接 · Android-09 卡片手势首片（CI #75 全通过；真机待验）
