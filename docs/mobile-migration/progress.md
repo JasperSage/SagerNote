@@ -1,13 +1,14 @@
 # 移动端迁移进度
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
-## 2026-12-08 · iOS Markdown 预览状态（UI #42 排队）
 
-- iOS 加密快照和内容寻址附件 sidecar 的模拟器单测通过；整端仍为 `partial`。当前重点是键盘出现时正文可编辑，并完成输入→预览→保存→阅读的 UI 闭环。
-- #36 起键盘后的正文 `isHittable` 通过；#38 已确认正文值包含测试输入且标题不变。#40/41 点击预览都没有让编辑框消失，问题从分段 Picker 缩小到预览状态未稳定反映。
-- 当前代码 [`33e581d`](https://github.com/JasperSage/SagerNote/commit/33e581d1801aebdced8338eea2f98250899776da) 将预览状态提升到 `CanvasScreen`，按钮增加已选值；测试检查已选反馈、编辑器隐藏和预览内容。iOS [run #42](https://github.com/JasperSage/SagerNote/actions/runs/48017552778) 排队中。通过前不提升功能状态。
-- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
-- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
+## 2026-12-08 · iOS Markdown 编辑/预览闭环（UI #43 attempt 4 排队；iOS partial）
+
+- iOS 加密快照和内容寻址附件 sidecar 的模拟器单测通过；整端仍为 `partial`。重点是键盘显示时可编辑，并完成输入 → 预览 → 保存 → 阅读的 UI 闭环。
+- #36 起键盘后的正文 `isHittable` 通过；#38 确认正文输入和标题保持正确。#42 attempt 2 的模拟器构建和领域/存储单测通过，但 UI 点击「预览」后按钮值仍为「未选择」，编辑器未切换，预览内容未出现。
+- #43 代码提交 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807) 将标题输入与编辑/预览分行，触控目标扩大到 44pt，先收键盘再切换模式；UI 测试增加控件不重叠和切换后键盘收起断言。attempt 1–3 均在 runner 队列约 15 分钟后取消，0 步骤启动；attempt 4 job `147361965634` 截至 09:46 UTC 排队，尚无该代码的构建/UI 证据。
+- 下一步检查 UI [run #43](https://github.com/JasperSage/SagerNote/actions/runs/48024857818)：先确认 runner 获取与编译，再验收编辑器、预览、保存回读和 Agent 圈选。任何环节未通过都保持 `partial`。
+- 真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径仍待验收；模拟器通过不等于 iOS 整体完成。
 
 ## 2026-12-08 · Android SAF 媒体流式进入 sidecar（CI #61 全通过）
 
