@@ -11,6 +11,7 @@ struct CanvasScreen: View {
     @State private var longPressHandledID: String?
     @State private var linkSourceID: String?
     @State private var modal: CanvasModal?
+    @State private var keyboardFrameInScreen: CGRect?
 
     private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
     private var title: String { board["title"]?.string ?? "画板" }
@@ -97,15 +98,24 @@ struct CanvasScreen: View {
         .overlay {
             if let modal {
                 GeometryReader { proxy in
+                    let viewport = proxy.frame(in: .global)
+                    let keyboardOverlap = keyboardFrameInScreen.map { frame in
+                        max(0, min(viewport.maxY, frame.maxY) - max(viewport.minY, frame.minY))
+                    } ?? 0
+                    let keyboardVisible = modal.isEditor && keyboardOverlap > 0
+                    let modalHeight = keyboardVisible
+                        ? max(240, proxy.size.height - keyboardOverlap - 12)
+                        : proxy.size.height * 0.86
                     ZStack {
                         Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
-                        modalContent(modal)
-                            .frame(maxWidth: 620, maxHeight: proxy.size.height * 0.86, alignment: modal.contentAlignment)
+                        modalContent(modal, keyboardVisible: keyboardVisible)
+                            .frame(maxWidth: 620, maxHeight: modalHeight, alignment: modal.contentAlignment)
                             .padding(.horizontal, 22)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
+                            .offset(y: keyboardVisible ? -keyboardOverlap * 0.55 : 0)
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -114,11 +124,17 @@ struct CanvasScreen: View {
             }
         }
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            keyboardFrameInScreen = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardFrameInScreen = nil
+        }
         .onAppear { store.update { try $0.selectBoard(boardID) } }
     }
 
     @ViewBuilder
-    private func modalContent(_ modal: CanvasModal) -> some View {
+    private func modalContent(_ modal: CanvasModal, keyboardVisible: Bool) -> some View {
         switch modal {
         case .reader(let card):
             let currentCard = current(card)
@@ -126,7 +142,7 @@ struct CanvasScreen: View {
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
-            MarkdownCardEditor(card: card, onClose: { self.modal = nil }, onSave: { title, body, source in
+            MarkdownCardEditor(card: card, keyboardVisible: keyboardVisible, onClose: { self.modal = nil }, onSave: { title, body, source in
                 store.update { document in
                     if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
@@ -352,6 +368,10 @@ private enum CanvasModal: Identifiable {
     var contentAlignment: Alignment {
         if case .editor = self { .top } else { .center }
     }
+
+    var isEditor: Bool {
+        if case .editor = self { true } else { false }
+    }
 }
 
 private struct CardReaderPanel: View {
@@ -425,6 +445,7 @@ private struct CardReaderPanel: View {
 
 private struct MarkdownCardEditor: View {
     let card: CanvasCard?
+    let keyboardVisible: Bool
     let onClose: () -> Void
     let onSave: (String, String, CanvasCard?) -> Void
 
@@ -442,7 +463,7 @@ private struct MarkdownCardEditor: View {
 
     var body: some View {
         GeometryReader { geometry in
-        VStack(spacing: 10) {
+        VStack(spacing: keyboardVisible ? 6 : 10) {
             HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
                 Spacer(minLength: 8)
@@ -453,19 +474,18 @@ private struct MarkdownCardEditor: View {
                 Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
                     .accessibilityLabel("关闭")
             }
-            TextField("卡片标题", text: $title)
-                .font(.system(.title3, design: .rounded, weight: .semibold))
-                .textFieldStyle(.plain)
-                .padding(.vertical, 5)
-                .accessibilityIdentifier("markdown-card-title")
-            HStack(spacing: 9) {
+            HStack(spacing: 8) {
+                TextField("卡片标题", text: $title)
+                    .font(.system(.title3, design: .rounded, weight: .semibold))
+                    .textFieldStyle(.plain)
+                    .padding(.vertical, 5)
+                    .accessibilityIdentifier("markdown-card-title")
                 Picker("正文模式", selection: $showingPreview) {
                     Text("编辑").tag(false)
                     Text("预览").tag(true)
                 }
-                .pickerStyle(.segmented).frame(maxWidth: 190)
+                .pickerStyle(.segmented).frame(width: 150)
                 .accessibilityIdentifier("markdown-mode-picker")
-                Spacer()
             }
             if !showingPreview {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -491,12 +511,8 @@ private struct MarkdownCardEditor: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 11)
                     Divider()
-                    Text("保留原文，预览负责呈现格式。")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 14).padding(.top, 9)
                     MarkdownTextEditor(text: $bodyText, selection: $selection)
-                        .frame(height: min(220, max(130, geometry.size.height * 0.28)))
+                        .frame(height: min(220, max(100, geometry.size.height * (keyboardVisible ? 0.24 : 0.42))))
                         .padding(.horizontal, 2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -522,7 +538,7 @@ private struct MarkdownCardEditor: View {
                 .accessibilityIdentifier("ios-markdown-preview")
             }
         }
-        .padding(16)
+        .padding(keyboardVisible ? 12 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .onChange(of: showingPreview) { _, isPreview in
