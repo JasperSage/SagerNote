@@ -149,7 +149,7 @@ struct CanvasDocument: Equatable, Sendable {
     var assetEntries: [CanvasAssetEntry] {
         boards.keys.sorted().flatMap { boardID in
             let assets = boards[boardID]?["assets"]?.object ?? [:]
-            return assets.keys.sorted().compactMap { assetID in
+            return assets.keys.sorted().compactMap { assetID -> CanvasAssetEntry? in
                 guard let values = assets[assetID]?.object else { return nil }
                 return CanvasAssetEntry(boardID: boardID, assetID: assetID, values: values)
             }
