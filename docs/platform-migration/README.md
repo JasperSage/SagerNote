@@ -11,8 +11,8 @@
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 双引擎；IndexedDB 侧车、JSON 与 `.sager.bundle` 备份恢复 | 8 MiB/附件、32 MiB/bundle、4096 项；当前启动时 hydrate 全部附件；浏览器存储不加密、可能被清理 |
 | Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57/#58 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导入/导出、38 MiB 完整 ZIP 上限、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
 | iOS | SwiftUI + XcodeGen (`apps/ios`) | ad-hoc simulator build、15 项领域/加密存储单测通过；run #27 复测顶栏保存、预览可达及创建/编辑/阅读流程 | `.sager.bundle`、系统媒体采集、外部 MCP、PDF/思维导图、读屏、大字体与真机验证 |
-| macOS | Tauri 2 (apps/macos) + 共享 host (apps/desktop) | SQLite sidecar 与桌面 UI .sager.bundle 取消/恢复流程有共享 CI 覆盖；[run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 仍排队 | 原生 WKWebView/文件选择器、真实 Mac 手动体验、签名/公证 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | SQLite sidecar；Chromium 桌面 UI .sager.bundle 取消/恢复及原件哈希；[run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 桌面 UI 步骤已通过、全量构建中 | WebView2/系统文件选择器与安装包升级手工验收；原生宿主覆盖仍 partial |
+| macOS | Tauri 2 (apps/macos) + 共享 host (apps/desktop) | SQLite sidecar 与桌面 UI .sager.bundle 取消/恢复用例已接入；[run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 首次执行 cancelled、0 steps，重试 queued | 原生 WKWebView/文件选择器、真实 Mac 手动体验、签名/公证 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | SQLite sidecar；Chromium 桌面 UI .sager.bundle 取消/恢复与原件哈希；[run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流与 preview 发布通过，安装包 artifact [16169540366](https://github.com/JasperSage/SagerNote/actions/runs/48061577377/artifacts/16169540366) | WebView2/系统文件选择器与安装包升级手工验收；原生宿主覆盖仍 partial |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
 
