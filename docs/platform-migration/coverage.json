@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "5d54771a295d43c7b305766c58f9c248096f33d5",
+  "last_audited_commit": "974fda0cd8105ad2d0e880edd4bef4874b5c4324",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -407,21 +407,27 @@
         ]
       },
       "macos": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
           "packages/contracts/library-bundle.v1.schema.json",
           "examples/sagernote-bundle-manifest.v1.json",
           "examples/sagernote.bundle",
-          "packages/contracts/verify.py"
+          "packages/contracts/verify.py",
+          "apps/windows/scripts/verify-desktop-layout.mjs",
+          "apps/windows/scripts/verify-desktop-storage.mjs",
+          ".github/workflows/macos.yml"
         ]
       },
       "windows": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
           "packages/contracts/library-bundle.v1.schema.json",
           "examples/sagernote-bundle-manifest.v1.json",
           "examples/sagernote.bundle",
-          "packages/contracts/verify.py"
+          "packages/contracts/verify.py",
+          "apps/windows/scripts/verify-desktop-layout.mjs",
+          "apps/windows/scripts/verify-desktop-storage.mjs",
+          ".github/workflows/windows.yml"
         ]
       }
     }
