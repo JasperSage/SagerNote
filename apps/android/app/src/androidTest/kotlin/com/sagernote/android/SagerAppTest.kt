@@ -255,12 +255,25 @@ class SagerAppTest {
         compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 }
         waitForText("恢复资料库备份？")
         compose.onNodeWithText("导入前画板").assertIsDisplayed()
+
+        compose.onNodeWithText("取消").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("恢复资料库备份？").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText("导入前画板").assertIsDisplayed()
+        compose.onAllNodesWithText("Bundle fixture").assertCountEquals(0)
+
+        compose.onNodeWithText("•••").performClick()
+        compose.onNodeWithText("从备份恢复").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 2 }
+        waitForText("恢复资料库备份？")
+        compose.onNodeWithText("导入前画板").assertIsDisplayed()
         compose.onNodeWithText("恢复").performClick()
 
         waitForText("Bundle fixture")
         compose.onAllNodesWithText("导入前画板").assertCountEquals(0)
         input.delete()
-        assertEquals(1, picker.hits)
+        assertEquals(2, picker.hits)
     }
 
     private fun waitForText(text: String) {
