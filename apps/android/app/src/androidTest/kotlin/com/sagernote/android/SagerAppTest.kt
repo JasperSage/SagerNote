@@ -126,7 +126,7 @@ class SagerAppTest {
         waitForText("已保存。")
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("标识需要调整", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("标识需要调整", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
