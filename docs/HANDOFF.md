@@ -1,9 +1,9 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android-09 无障碍导航入口补强（CI 待验）
+## 最新交接 · Android-09 无障碍导航与大纲切换修复（复验待跑）
 
-- 资料库的“•••”操作菜单和画板“‹”返回按钮分别公布“资料库操作菜单”“返回资料库”，Compose E2E 通过可访问名称打开菜单、确认新建入口并返回资料库。代码和文档同步在 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
-- 本地敏感数据扫描、五端覆盖矩阵、共享契约、MCP 回归和 `git diff --check` 通过；共享契约/MCP 回归使用 Node 22.22.1。Android Actions 尚待验证。没有本机 Android SDK，不能声称本地完成 Android 构建。
+- 资料库的“•••”操作菜单和画板“‹”返回按钮分别公布“资料库操作菜单”“返回资料库”。Compose E2E #83 的资料库菜单测试通过；画板返回测试未执行到。CI 在既有大纲切换测试后于 Compose `SlotWriter.moveSlotGapTo` 崩溃。代码修订 `4d270b5` 改为先关闭大纲 Dialog，等待一帧后再打开来源卡片 Dialog，修复待同步到 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
+- Repository Quality [#188](https://github.com/JasperSage/SagerNote/actions/runs/48112074114) 通过；Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 的 JVM 单测和 APK 构建通过，但 Compose E2E 未通过，artifact [16189634248](https://github.com/JasperSage/SagerNote/actions/runs/48112074110/artifacts/16189634248) 保存诊断。敏感扫描、五端覆盖矩阵、共享契约、MCP 回归和 `git diff --check` 本地通过；共享 JS 检查使用 Node 22.22.1。没有本机 Android SDK。
 - ANDROID-09 与 Android 手势覆盖继续保持 `partial`，直至真机 TalkBack、系统最大字号、方向/分屏、折叠屏和实体触控检查有记录。CI 的语义自动化不能替代设备验收。
 - 后续继续完成 Android-09 设备验收和 ANDROID-10 干净克隆、恢复、安全边界；再逐项推进 iOS、macOS、Windows/Web 缺口。
 

@@ -73,6 +73,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -594,7 +595,12 @@ private fun BoardScreen(
             exportStatus = pdfExportStatus,
             onOpenSource = { sourceId ->
                 showOutline = false
-                cardMap[sourceId]?.let(onOpenCard)
+                cardMap[sourceId]?.let { sourceCard ->
+                    scope.launch {
+                        withFrameNanos { }
+                        onOpenCard(sourceCard)
+                    }
+                }
             },
             onExportPdf = {
                 pdfExportStatus = "正在导出 PDF…"
