@@ -2,7 +2,16 @@
 
 最后更新：2026-12-09
 
-## 2026-12-09 · Markdown 编辑和弹层体验改造（Android/Windows 通过；Apple runner 排队）
+## 2026-12-09 · iOS 自定义卡片安全展示与 Apple runner 回退（构建待验）
+
+- iOS 现在按画板 `types` 注册表展示自定义卡片：列表采用 `presentation.preview`，详情按类型字段顺序展示；媒体引用解析为来源标题，URL 只开放带主机名的 HTTP/HTTPS 地址。未知类型仍展示可读字段并保留原始 JSON；`dataUrl`、Base64、bytes、binary 和 payload 不作为文字展示。
+- 新增 `CustomCardPresentationTests` 覆盖字段/预览顺序、未知类型、附件载荷隐藏、媒体引用解析和不安全 URL。自定义字段目前只读；iOS 类型导入/管理、字段编辑与原生附件采集仍未完成，所以 `media_and_custom_elements.ios` 只从 planned 提升到 partial。
+- iOS [run #51](https://github.com/JasperSage/SagerNote/actions/runs/48137239895) 和 macOS [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48137239970) 在 `macos-26` 队列 15 分钟后被取消：两个 job 都是 `runner_id=0`、`steps=[]`，没有运行源码或测试。这是 runner 未分配，不能归类为代码通过或代码失败。
+- 两个 Apple workflow 改为仍受 GitHub 支持的 `macos-15` 标签后随本次提交重跑；该标签变化只是改善调度机会，不代替构建证据。当前开发机无 Xcode，iOS/macOS 仍待 Actions 构建和测试；真机验收仍需单独记录。
+- 使用 Node 22.22.1 的本机回归：Chromium/WebKit `file://` 与 HTTP smoke 全部通过；review-smoke 两引擎通过；Windows/macOS 模拟窗口布局、Markdown、桌面资料包闭环通过；共享契约、覆盖矩阵、隐私扫描和 standalone pack check 通过。Node 16 原先缺少 `node:sqlite` 且无法加载 Playwright，已用本机 Node 22 与已安装依赖完成相同检查。
+- 下一步读取新提交的 iOS/macOS run。任何 Apple runner 再次无步骤取消时，继续保留 partial 并给出明确缺口；有 runner 才按编译/XCTest 日志修复。
+
+## 历史记录 · 2026-12-09 Markdown 编辑和弹层体验改造（Android/Windows 通过）
 
 - Web、Windows、macOS 共用编辑界面改为四个常用格式直接可用，其余格式收进「更多」菜单；手机保留单屏编辑/预览切换，桌面保留左右即时预览。工具栏不再用八格布局，正文保持无边框 Markdown 输入区。
 - Android 将 Agent 操作面板从底部抽屉改成视口居中的 Dialog；Markdown 工具栏改为常用项加菜单，标题输入改成文档标题样式。iOS 将编辑弹层改为居中，并使用相同的工具层级。

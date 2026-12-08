@@ -69,6 +69,7 @@ struct CanvasScreen: View {
                                 HStack(alignment: .top, spacing: 13) {
                                     CardOrderRail(number: index + 1, isLast: index == cards.count - 1)
                                     CardRow(card: card,
+                                            customPresentation: CustomCardPresentation.describe(board: board, card: card),
                                             relationCount: relationCount,
                                             selected: selectedIDs.contains(card.id),
                                             open: { open(card) },
@@ -161,7 +162,9 @@ struct CanvasScreen: View {
         switch modal {
         case .reader(let card):
             let currentCard = current(card)
-            CardReaderPanel(card: currentCard, relatedCards: relatedCards(for: card.id),
+            CardReaderPanel(card: currentCard,
+                            customPresentation: CustomCardPresentation.describe(board: board, card: currentCard),
+                            relatedCards: relatedCards(for: card.id),
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
@@ -281,6 +284,7 @@ private struct CardOrderRail: View {
 
 private struct CardRow: View {
     let card: CanvasCard
+    let customPresentation: CustomCardPresentation?
     let relationCount: Int
     let selected: Bool
     let open: () -> Void
@@ -296,13 +300,23 @@ private struct CardRow: View {
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(spacing: 8) {
                         Image(systemName: icon).font(.caption.weight(.semibold)).foregroundStyle(color)
-                        Text(kindName).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                        Text(customPresentation?.typeLabel ?? kindName).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         Spacer(minLength: 0)
                         if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(.indigo) }
                     }
                     Text(card.title)
                         .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.primary).multilineTextAlignment(.leading)
+                        if let customPresentation, !customPresentation.preview.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(customPresentation.preview) { field in
+                                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                        Text(field.label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                                        Text(field.value).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                }
+                            }
+                        }
                         if !card.body.isEmpty {
                             Text(card.body.replacingOccurrences(of: "\n", with: " "))
                                 .font(.subheadline).foregroundStyle(.secondary)
@@ -321,7 +335,7 @@ private struct CardRow: View {
                 .background(selected ? Color.indigo.opacity(0.09) : Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.indigo.opacity(0.45) : Color.primary.opacity(0.045), lineWidth: selected ? 1.5 : 1))
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(card.title), \(kindName)")
+            .accessibilityLabel("\(card.title), \(customPresentation?.typeLabel ?? kindName)")
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
             .accessibilityHint("点按查看，长按选择给 AI 使用")
@@ -335,7 +349,11 @@ private struct CardRow: View {
                 }
                 .accessibilityLabel("连接卡片")
                 Menu {
-                    Button(action: edit) { Label("编辑卡片", systemImage: "pencil") }
+                    if card.kind != "custom" {
+                        Button(action: edit) { Label("编辑卡片", systemImage: "pencil") }
+                    } else if !card.body.isEmpty {
+                        Button(action: edit) { Label("编辑正文", systemImage: "pencil") }
+                    }
                     Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }
                     Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }
                 } label: {
@@ -401,6 +419,7 @@ private enum CanvasModal: Identifiable {
 
 private struct CardReaderPanel: View {
     let card: CanvasCard
+    let customPresentation: CustomCardPresentation?
     let relatedCards: [CanvasCard]
     let edit: () -> Void
     let openRelated: (CanvasCard) -> Void
@@ -409,7 +428,7 @@ private struct CardReaderPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Label(kindName, systemImage: "point.3.connected.trianglepath.dotted")
+                Label(customPresentation?.typeLabel ?? kindName, systemImage: "point.3.connected.trianglepath.dotted")
                     .font(.caption.weight(.medium)).foregroundStyle(.secondary)
                 Spacer()
                 Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary) }.accessibilityLabel("关闭")
@@ -418,11 +437,14 @@ private struct CardReaderPanel: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(card.title).font(.system(.title2, design: .rounded, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
-                    if card.body.isEmpty {
+                    if !card.body.isEmpty {
+                        MarkdownPreview(text: card.body)
+                    } else if customPresentation?.fields.isEmpty ?? true {
                         Text("还没有正文。需要补充时可以直接编辑。")
                             .font(.body).foregroundStyle(.secondary)
-                    } else {
-                        MarkdownPreview(text: card.body)
+                    }
+                    if let customPresentation {
+                        CustomCardFieldsView(presentation: customPresentation)
                     }
                     if !relatedCards.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -445,7 +467,11 @@ private struct CardReaderPanel: View {
             HStack {
                 Text("第 \(card.rev) 版").font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button(action: edit) { Label("编辑", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+                if card.kind != "custom" {
+                    Button(action: edit) { Label("编辑", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+                } else if !card.body.isEmpty {
+                    Button(action: edit) { Label("编辑正文", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+                }
             }
         }
         .padding(22)
@@ -465,6 +491,45 @@ private struct CardReaderPanel: View {
         case "summary": "摘要"
         default: "卡片"
         }
+    }
+}
+
+private struct CustomCardFieldsView: View {
+    let presentation: CustomCardPresentation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(presentation.typeLabel).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Text("只读").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+            }
+            if let notice = presentation.notice {
+                Text(notice).font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(Array(presentation.fields.enumerated()), id: \.element.id) { index, field in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(field.label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    if let url = field.safeURL {
+                        Link(field.value, destination: url)
+                            .font(.body)
+                            .tint(.indigo)
+                            .lineLimit(3)
+                    } else {
+                        Text(field.value.isEmpty ? "未填写" : field.value)
+                            .font(.body)
+                            .foregroundStyle(.primary)
+                            .textSelection(.enabled)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if index < presentation.fields.count - 1 { Divider() }
+            }
+        }
+        .padding(15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityIdentifier("custom-card-fields")
     }
 }
 

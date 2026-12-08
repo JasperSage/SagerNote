@@ -244,8 +244,11 @@
         ]
       },
       "ios": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
+          "apps/ios/Sources/SagerNote/CustomCardPresentation.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteTests/CustomCardPresentationTests.swift",
           "apps/ios/README.md"
         ]
       },

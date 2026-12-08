@@ -1,6 +1,14 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Markdown 编辑与弹层布局（Android/Windows 通过；Apple runner 排队）
+## 最新交接 · iOS 自定义元素展示与 Apple 构建待验
+
+- iOS `CustomCardPresentation` 把共享 `types` 注册表投影成卡片预览/详情：遵循字段定义顺序和 `presentation.preview`，解析媒体引用为来源标题，仅允许 HTTP/HTTPS 外链；未知类型保留并展示可读值。附件原始数据不会混入文本。相关回归见 `apps/ios/Tests/SagerNoteTests/CustomCardPresentationTests.swift`。
+- 自定义字段在 iOS 暂时只读；当前不能在 iPhone 管理类型、编辑字段或采集媒体。矩阵 `media_and_custom_elements.ios` 为 `partial`，不因 Web/Android 的能力外推。
+- iOS #51、macOS #26 在 `macos-26` 队列 15 分钟后以 `runner_id=0`、无步骤取消，没有编译结果。两个 workflow 本轮调整为 `macos-15` 以重试调度；只有实际构建/XCTest 日志才是平台证据。开发机没有 Xcode。
+- Node 22.22.1 下本地 Chromium/WebKit 完整 smoke、review-smoke、桌面布局、共享契约、附件校验、敏感扫描和覆盖矩阵均通过。命令与边界见 [跨端进度](platform-migration/progress.md)。
+- 接续先查看这次提交生成的 iOS/macOS workflow。runner 启动后修复真实日志问题并重跑；若仍无 runner，就记录基础设施取消并保持 Apple 平台 partial。随后继续 iOS 的自定义字段编辑/类型导入，再补 iOS PDF/思维导图和原生附件采集。
+
+## 历史交接 · Markdown 编辑与弹层布局（Android/Windows 通过；Apple build 未启动）
 
 - 编辑器固定展示小标题、粗体、斜体和列表；待办、引用、链接、代码收进「更多格式」。正文仍保存标准 Markdown；手机用「编辑 / 预览」切换，桌面保留并排预览。Web、Windows、macOS 复用同一实现，Android 和 iOS 用原生工具栏保持相同动作层级。参考 EasyMDE 的常用格式栏和源码/预览关系，不引入运行依赖。
 - Web 通用弹层按当前可见视口居中；Android Agent 面板从底部抽屉改为居中 Dialog；iOS 编辑弹层居中。桌面固定检查器保留侧边布局，因为它是常驻面板而非弹窗。相关设计与约束见 [Markdown 编辑器方案](product/markdown-editor.md)。
