@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "eff2f03f3fd5e659474b4fc5ca62ac1c20202807",
+  "last_audited_commit": "7e12e2a4e6f166464a8f51ca84baa5aed9680247",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -155,8 +155,8 @@
         "evidence": [
           "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
-      "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
-      "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ]
       },
       "macos": {
@@ -393,7 +393,8 @@
           "examples/sagernote-bundle-manifest.v1.json",
           "examples/sagernote.bundle",
           "packages/contracts/verify.py",
-          "docs/mobile-migration/android-implementation.md"
+          "docs/mobile-migration/android-implementation.md",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
         ]
       },
       "ios": {
