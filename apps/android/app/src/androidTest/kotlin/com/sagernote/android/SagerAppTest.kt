@@ -10,12 +10,15 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -126,7 +129,7 @@ class SagerAppTest {
         waitForText("已保存。")
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("标识需要调整", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("markdown-body-preview").performScrollTo().assertIsDisplayed().assert(hasAnyDescendant(hasText("标识需要调整", substring = true)))
     }
 
     @Test

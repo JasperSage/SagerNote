@@ -1226,7 +1226,7 @@ private fun CustomCardFields(view: CustomCardView) {
 
 @Composable
 private fun MarkdownPreview(markdown: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth().testTag("markdown-body-preview")) {
         if (markdown.isBlank()) Text("还没有正文。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         var inCodeBlock = false
         val codeLines = mutableListOf<String>()
