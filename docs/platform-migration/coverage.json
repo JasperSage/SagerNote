@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "7773f705be7100ea48c30cc2754338be5739ccff",
+  "last_audited_commit": "f617a2f09496e8c56e213a99dac804ecb01b9f39",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -318,11 +318,13 @@
     {
       "id": "sidecar_bundle_import_export",
       "web": {
-        "status": "partial",
+        "status": "verified",
         "evidence": [
+          "apps/web/storage.js",
           "apps/web/bundle.js",
           "apps/web/library.js",
           "apps/web/smoke.cjs",
+          "apps/web/review-smoke.cjs",
           "apps/web/vendor/fflate.umd.js",
           "apps/web/vendor/fflate.LICENSE",
           "apps/web/pack.py",

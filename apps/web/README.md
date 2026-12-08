@@ -6,7 +6,9 @@
 
 `library.js` 负责目录交互与备份预览，领域规则在 `packages/canvas/library.js`。`storage.js` 在 IndexedDB 同事务内保存代数和恢复点。 [资料库契约](../../packages/contracts/README.md)
 
-资料库的「备份与恢复」提供两种格式：JSON 适合检查和自动化处理；`.sager.bundle` 使用共享 ZIP 契约携带附件，可在另一台设备预览后恢复为新文件夹。浏览器会在导出时从内联数据生成 SHA-256 侧车成员，导入时校验路径、ZIP 成员、CRC、附件摘要和版本。当前上限为单附件 8 MiB、唯一附件总计 32 MiB、4096 个附件、清单 4 MiB、压缩包 38 MiB。Web 本地仍将附件内联保存在 IndexedDB；资料包不是云同步或本机侧车存储。
+资料库的「备份与恢复」提供两种格式：JSON 适合检查和自动化处理；`.sager.bundle` 使用共享 ZIP 契约携带附件，可在另一台设备预览后恢复为新文件夹。浏览器导出时从本地附件生成 SHA-256 侧车成员，导入时校验路径、ZIP 成员、CRC、附件摘要和版本。当前限制为单附件 8 MiB、唯一附件总计 32 MiB、4096 个附件、清单 4 MiB、压缩包 38 MiB。
+
+独立浏览器资料库使用 IndexedDB `boards` 与 `assets` 两个 object store：快照只存附件侧车描述，二进制按 SHA-256 分开保存；保存时将附件、当前快照和恢复点放在同一事务内，旧 inline 附件会在下次保存时迁移。运行时仍会一次 hydrate 当前资料库的附件，尚未实现懒加载。JSON 导出会还原为可移植的 inline 数据，`.sager.bundle` 保存为侧车成员。浏览器本地数据未加密，也不是云同步；请定期导出完整备份，避免浏览器数据被清理后丢失。
 
 `agent-selection.js` 管选区指令、导入差异预览和本机请求状态。共享的 `packages/canvas/selection.js` 校验选区与版本，并用同一套规则在 Web 和桥接上应用修改。
 

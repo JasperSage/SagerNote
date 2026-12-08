@@ -8,6 +8,7 @@
 
 ## 最近主线和验收
 
+- Web 浏览器本地附件现使用 SHA-256 内容寻址的 IndexedDB `assets` 侧车；快照仅保留附件描述，附件字节、当前快照与恢复点在同一事务写入，旧 inline 数据在下一次保存时迁移。JSON 备份仍可移植，`.sager.bundle` 负责带附件跨设备恢复。草稿附件单独序列化，兼容 WebKit `file://`。代码基线 [`f617a2f`](https://github.com/JasperSage/SagerNote/commit/f617a2f09496e8c56e213a99dac804ecb01b9f39)。Chromium/WebKit 的 `file://`、HTTP 两种传输均通过完整 smoke、review 和浏览器/MCP 桥接 E2E。GitHub Repository Quality [run #47966533218](https://github.com/JasperSage/SagerNote/actions/runs/47966533218)、Windows 全工作流 [run #47966533075](https://github.com/JasperSage/SagerNote/actions/runs/47966533075) 与 macOS 全工作流 [run #47966533057](https://github.com/JasperSage/SagerNote/actions/runs/47966533057) 全部成功；macOS 预览版 [0.1.17](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1) 已发布。浏览器存储不加密，当前会在启动时 hydrate 全部附件，定期导出备份仍必要。Web `sidecar_bundle_import_export` 已在矩阵标为 verified；Android partial，iOS/macOS/Windows planned。
 - Android SAF 媒体导入现以 IO 线程流式写入私有 staging，边写边限额/哈希，校验后直接进入 content-addressed sidecar，再原子提交索引；非空原件不再经历整文件 Base64 双份内存。代码 [提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff)，Android [run #61](https://github.com/JasperSage/SagerNote/actions/runs/47957546961) 的 JVM、APK、Android 35 Compose E2E 与预览 Release 全通过，产物 [android-preview-v0.1.61.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.61.1)，SHA-256 `f1d1282092cff020b2fa86c492d4d0acb47e85cecdcac8920e996859f390b2be`；repository-quality [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47957546981) 全通过。真实 SAF、低存储/强杀未验收，Android 仍 partial；其余四端状态不变。
 - Android bundle 现在拒绝超过 38 MiB 的完整 ZIP 输入流（含中央目录和尾随字节）；JVM 虚拟流回归覆盖超限与 staging 清理。提交 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07) 的 Android [run #58](https://github.com/JasperSage/SagerNote/actions/runs/47952538965) 全步骤通过并发布 [预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.58.1)；repository-quality [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47952538824) 全通过。Android 仍是 `partial`，真实设备与 SAF 验收未完成，其他平台状态不变。
 - Android 恢复快照轮换已由 [`be926e6`](https://github.com/JasperSage/SagerNote/commit/be926e6996878d0550426d383c975ed7009e7783) 改为同目录移动，降低低空间保存时的额外占用；Android run #56 因测试夹具未移除已存在的 `.bak2` 文件失败且未发布，夹具修复见 [`0eb5ee2`](https://github.com/JasperSage/SagerNote/commit/0eb5ee2d086fa20a4ddd6406066449c4f5f6eba1)。Android [run #57](https://github.com/JasperSage/SagerNote/actions/runs/47939716818) 的 JVM、APK、Android 35 Compose E2E 与预览 Release 全通过；[android-preview-v0.1.57.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.57.1)，SHA-256 `3a9033ffd319ea21c2dd1b19fa74193af17cc5f15ca147b46101a1140d9c99a6`。repo-quality [run #46](https://github.com/JasperSage/SagerNote/actions/runs/47939716804) 通过。故障用例阻断 `.bak2` 并确认主库/.bak1不变；实际低存储、断电和其它平台仍未验收。
@@ -95,7 +96,7 @@
 | --- | --- |
 | 隐私扫描、五端证据矩阵 | 通过；当前工作树没有扫描器识别的凭证或私钥，8 项能力均有五端状态和现存证据。 |
 | Web 单文件打包与共享契约 | 通过；Node 24 合约检查、Draft 2020-12 JSON Schema 检查均通过。 |
-| Web/MCP 浏览器 E2E | Chromium 通过，涵盖画板/手势、Markdown、目录、Agent 修改、MCP、媒体、PDF、恢复与多视图；编辑器覆盖 390px/320px 触控布局、工具选择、Tab 缩进和列表续写。 |
+| Web/MCP 浏览器 E2E | Chromium 与 WebKit 均通过 `file://`、HTTP 的 smoke、review 和浏览器/MCP 桥接；覆盖画板/手势、Markdown、目录、Agent 修改、媒体、PDF、恢复、并发冲突、损坏回退与多视图；编辑器覆盖 390px/320px 触控布局。 |
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
@@ -105,7 +106,7 @@
 
 ## 下一步
 
-1. 在当前 Android bundle 文件式 staging 代码通过完整 CI 后，继续实现媒体 lazy read/export 与恢复点引用安全 GC，再覆盖中断/低存储/恢复和真机 SAF。之后 Web、iOS、macOS、Windows 按同一 bundle 合同逐端迁移；完成各端构建与验收前不能标记完成。
+1. Web 侧车已验证；下一步先在 `apps/desktop`/Windows/macOS 共享 host 设计并测试文件式 sidecar 与原子索引，再移植到 iOS，最后完成 Android 真机 SAF、低空间/进程中断验收。每端都按同一 bundle 合同独立实现；完成各端构建与验收前不能标记完成。
 2. docs-only 路径已由 run #16 验证只触发 repository-quality；本次交接提交需重跑该检查。下一次涉及平台代码的提交继续观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
 3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。

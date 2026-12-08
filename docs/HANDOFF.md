@@ -1,5 +1,13 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Web IndexedDB 附件侧车
+
+- 最新代码基线 [`f617a2f`](https://github.com/JasperSage/SagerNote/commit/f617a2f09496e8c56e213a99dac804ecb01b9f39)。浏览器 IndexedDB v2 使用 `boards` 保存资料库快照、`assets` 保存按 SHA-256 寻址的 `Uint8Array`；保存附件、当前快照、恢复点与安全回收在同一读写事务内提交。启动时还原 Blob 供画板/预览使用，旧 inline 附件下次保存时迁移；JSON 备份仍含可移植 inline 内容，`.sager.bundle` 携带侧车文件。
+- 草稿附件现在保存为数据 URL，避免 WebKit 文件来源页面对 `File/Blob` IndexedDB 序列化的兼容问题；重复写入带版本保护，过期草稿不会覆盖新输入。单附件仍限 8 MiB；启动时会 hydrate 全部媒体，懒加载未做。浏览器库不加密、可能被清理；定期导出完整备份。
+- 本机完整 E2E：Node 24 + Chromium 和 WebKit，`file://` 及本地 HTTP 均通过 `apps/web/smoke.cjs`、`apps/web/review-smoke.cjs` 与 `prototype/bridge/verify.cjs --browser`。覆盖媒体导入/原件校验、草稿附件刷新恢复、手势/撤销、Agent/MCP 授权和写回、Markdown、PDF/多视图、并发写入、损坏恢复。
+- GitHub 曾有一个仅为 API 文本上传时换行转换而失败的中间提交 `7a0393`：run [#47965163455](https://github.com/JasperSage/SagerNote/actions/runs/47965163455) 的隐私扫描通过、矩阵通过，但 `pack.py --check` 报 `index.html` 不匹配。已用原始字节校验后修正至 `f617a2f`。修复后的 Repository Quality [run #47966533218](https://github.com/JasperSage/SagerNote/actions/runs/47966533218) 和 Windows [run #47966533075](https://github.com/JasperSage/SagerNote/actions/runs/47966533075) 全部通过。Windows workflow 生成 artifact `sagernote-windows-installer`，SHA-256 `6256e124c6c930b27e4ee3bc60c89395d32e8bc85c7b30e87df15f01d3b59f25`。macOS [run #47966533057](https://github.com/JasperSage/SagerNote/actions/runs/47966533057) 全工作流通过，发布 [macOS 0.1.17 preview](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1)，并上传 artifact `sagernote-macos-preview`（SHA-256 `47a3898485318072c39479c736f4b8a4e6a7d60956ac9d557bd1a4b6dccfec3a`）。
+- 覆盖矩阵 `sidecar_bundle_import_export.web` 已标 verified，仅代表上述浏览器测试范围；Android 仍 partial，iOS/macOS/Windows 仍 planned。下一项优先查 `apps/desktop` 与 Windows/macOS 共用 host 的媒体存储，定义 sidecar 文件、原子索引、恢复点保留与 GC；随后移植 iOS，Android 真机 SAF/低空间验收不能遗漏。
+
 ## 最新交接 · Android SAF 媒体流式导入（CI #61 全通过）
 
 - Android [代码提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff) 完成系统文件选择器媒体的流式导入：在 IO 线程以 16 KiB 缓冲复制到私有 staging，边读边计算 SHA-256、限制单附件 8 MiB 并同步文件；随后去重/安装到 content-addressed sidecar，再原子写入资料库索引。非空媒体不再经过内存 `ByteArray` 和 Base64 双重转换，不保存长期 SAF URI 授权。保存失败保留旧索引，孤儿附件由已验证的启动回收流程清理；空文件仍走旧 inline 兼容结构。
