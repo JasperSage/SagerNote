@@ -1,5 +1,10 @@
 package com.sagernote.android
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -26,7 +31,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import java.util.zip.ZipInputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -37,6 +46,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SagerAppTest {
     private val compose = createAndroidComposeRule<MainActivity>()
+    private val pickerMonitors = mutableListOf<Instrumentation.ActivityMonitor>()
 
     @get:Rule
     val isolatedCompose: TestRule = RuleChain.outerRule(object : ExternalResource() {
@@ -50,7 +60,18 @@ class SagerAppTest {
                 "library.sager.json.bak2",
                 "library.sager.json.bak3"
             ).forEach { File(filesDir, it).delete() }
+            InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+                .listFiles()
+                ?.filter {
+                    it.name.startsWith("sagernote-export-e2e") || it.name.startsWith("sagernote-import-e2e")
+                }
+                ?.forEach { it.delete() }
             seedCustomCard(filesDir)
+        }
+        override fun after() {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            pickerMonitors.forEach(instrumentation::removeMonitor)
+            pickerMonitors.clear()
         }
     }).around(compose)
 
@@ -176,9 +197,85 @@ class SagerAppTest {
         compose.onAllNodesWithText("列表仍需确认。").assertCountEquals(2)
     }
 
+    @Test
+    fun bundleExportUsesSystemSavePickerAndWritesSharedArchive() {
+        waitForText("访谈示例")
+        val output = File(compose.activity.cacheDir, "sagernote-export-e2e.sager.bundle").apply { delete() }
+        val picker = interceptDocumentPicker(Intent.ACTION_CREATE_DOCUMENT, output)
+
+        compose.onNodeWithText("•••").performClick()
+        compose.onNodeWithText("导出附件包").performClick()
+
+        compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 && output.length() > 0L }
+        val entries = mutableSetOf<String>()
+        var manifest: JsonObject? = null
+        ZipInputStream(output.inputStream().buffered()).use { zip ->
+            var entry = zip.nextEntry
+            while (entry != null) {
+                entries += entry.name
+                if (entry.name == "manifest.json") {
+                    manifest = Json.parseToJsonElement(zip.readBytes().decodeToString()).jsonObject
+                }
+                zip.closeEntry()
+                entry = zip.nextEntry
+            }
+        }
+
+        assertTrue("manifest.json" in entries)
+        assertEquals(JsonPrimitive("sagernote.bundle"), manifest?.get("format"))
+        assertEquals(JsonPrimitive(1), manifest?.get("version"))
+        val assets = manifest?.get("assets") as? JsonArray ?: error("导出清单缺少附件列表。")
+        assertTrue("导出包应包含样例附件", assets.isNotEmpty())
+        assets.forEach { descriptor ->
+            val sha256 = descriptor.jsonObject.getValue("sha256").jsonPrimitive.content
+            assertTrue("assets/$sha256" in entries)
+        }
+        assertEquals(1, picker.hits)
+        output.delete()
+    }
+
+    @Test
+    fun bundleImportKeepsCurrentLibraryUntilRestoreIsConfirmed() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("＋ 新建画板").performClick()
+        compose.onNodeWithText("画板名称").performTextInput("导入前画板")
+        compose.onNodeWithText("创建").performClick()
+        waitForText("导入前画板")
+
+        val input = File(compose.activity.cacheDir, "sagernote-import-e2e.sager.bundle")
+        compose.activity.assets.open("sagernote.bundle").use { source ->
+            input.outputStream().use { output -> source.copyTo(output) }
+        }
+        val picker = interceptDocumentPicker(Intent.ACTION_OPEN_DOCUMENT, input)
+        compose.onNodeWithText("•••").performClick()
+        compose.onNodeWithText("从备份恢复").performClick()
+
+        compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 }
+        waitForText("恢复资料库备份？")
+        compose.onNodeWithText("导入前画板").assertIsDisplayed()
+        compose.onNodeWithText("恢复").performClick()
+
+        waitForText("Bundle fixture")
+        compose.onAllNodesWithText("导入前画板").assertCountEquals(0)
+        input.delete()
+        assertEquals(1, picker.hits)
+    }
+
     private fun waitForText(text: String) {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun interceptDocumentPicker(action: String, file: File): Instrumentation.ActivityMonitor {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val result = Instrumentation.ActivityResult(
+            Activity.RESULT_OK,
+            Intent().setData(Uri.fromFile(file))
+        )
+        return Instrumentation.ActivityMonitor(IntentFilter(action), result, true).also {
+            pickerMonitors += it
+            instrumentation.addMonitor(it)
         }
     }
 
@@ -207,3 +304,4 @@ class SagerAppTest {
         File(filesDir, "library.sager.json").writeText(Json.encodeToString(JsonObject.serializer(), updatedEnvelope))
     }
 }
+
