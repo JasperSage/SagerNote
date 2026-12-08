@@ -8,7 +8,8 @@
 - Android 将 Agent 操作面板从底部抽屉改成视口居中的 Dialog；Markdown 工具栏改为常用项加菜单，标题输入改成文档标题样式。iOS 将编辑弹层改为居中，并使用相同的工具层级。
 - 本机 Chromium 与 WebKit 均通过 `file://` 和 HTTP 完整 smoke；review-smoke 双引擎通过。Windows 三种窗口尺寸和 macOS 三种窗口尺寸的桌面布局模拟通过，含 44px 工具目标、更多格式菜单、Markdown 即时预览和视口居中断言。
 - `python apps/web/pack.py --check`、共享数据契约、五端覆盖矩阵、敏感信息扫描和 `git diff --check` 通过。Android Compose E2E 已增加 Agent Dialog 居中断言；iOS UI test 已增加编辑弹层居中及更多格式菜单断言。
-- 当前环境没有本机 JDK/Android SDK 或 Xcode；Android/iOS 尚无本轮构建证据。Web/桌面本机回归不能代替 Android、iOS 或平台原生 WebView 构建。**覆盖矩阵状态保持不变，CI 成功也不会自动替代真机验收。**
+- 代码提交 [90785b9](https://github.com/JasperSage/SagerNote/commit/90785b9332dc6420ada5370e9224747a3b70e69f) 已推送 PR #1。Repository Quality [#191](https://github.com/JasperSage/SagerNote/actions/runs/48127801008) 通过；Android [#86](https://github.com/JasperSage/SagerNote/actions/runs/48127801938) 和 Windows [#27](https://github.com/JasperSage/SagerNote/actions/runs/48127801988) 运行中；iOS [#46](https://github.com/JasperSage/SagerNote/actions/runs/48127800962) 与 macOS [#21](https://github.com/JasperSage/SagerNote/actions/runs/48127801486) 排队中。
+- 当前环境没有本机 JDK/Android SDK 或 Xcode；Web/桌面本机回归不能代替 Android、iOS 或平台原生 WebView 构建。**覆盖矩阵状态保持不变，CI 成功也不会自动替代真机验收。**
 - 交互参考 EasyMDE 的常用格式按钮、快捷键和源码/预览切换；不引入额外编辑器运行依赖，以保持离线 HTML 和原生端共享标准 Markdown 数据。
 - 下一步：将改动推送到 GitHub 后核对 Android、iOS、macOS、Windows 与 Repository Quality 工作流的实际结果；失败时按平台日志修复并重跑，再更新矩阵与交接摘要。
 
