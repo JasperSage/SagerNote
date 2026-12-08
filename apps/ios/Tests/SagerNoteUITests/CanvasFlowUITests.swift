@@ -36,7 +36,8 @@ final class CanvasFlowUITests: XCTestCase {
 
         let title = app.textFields["markdown-card-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 3))
-        XCTAssertTrue(title.isHittable, "The editor must remain visible after the name prompt dismisses the keyboard")
+        XCTAssertTrue(title.isHittable, "The editor must remain visible when it opens")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Opening a card editor should not force text entry")
         title.tap()
         title.typeText("Interview notes")
         let editor = app.textViews["ios-markdown-editor"]
