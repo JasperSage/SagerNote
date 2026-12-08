@@ -1,12 +1,26 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Web IndexedDB 附件侧车
+## 最新交接 · iOS 编辑器键盘避让（UI 复测中，平台仍 partial）
+
+- 最新代码基线 [`8d64265`](https://github.com/JasperSage/SagerNote/commit/8d64265b165268f6409887022a863209fdf17657)。iOS 模拟器 App 构建通过；repository-quality [run #93](https://github.com/JasperSage/SagerNote/actions/runs/48004560188) 正在跑。iOS [run #34](https://github.com/JasperSage/SagerNote/actions/runs/48002227119) 构建通过但 UI 测试仍因正文框无法命中失败；[run #35](https://github.com/JasperSage/SagerNote/actions/runs/48004560684) 正在验证几何日志。
+- 已确认 #32–#34 失败坐标：窗口 `(0,135.5,402,603)`、键盘 `(0,472.175,402,266.325)`、正文框 `(50.25,542.525,301.5,125.625)`，键盘覆盖输入框中心。#33 尝试转换视口坐标没有改变布局；#34 在嵌套几何视图的 `onChange` 中加日志但日志未进入 Actions 输出，说明视图更新时机不可靠。
+- #35 在键盘通知回调和视图首次出现时采集原始 frame、window bounds、SwiftUI viewport、screen viewport 和 safe area。先读取这些日志，再确定一致的坐标系或采用 `keyboardLayoutGuide`；修复后删除临时 `print`，保留键盘弹出后的正文 `isHittable` 断言，再完整验证建板→输入→预览→保存→阅读→Agent 选区。
+- iOS 本机 AES-GCM 快照及附件 sidecar 仍以模拟器构建与单测证据标记；iOS 整体保持 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
+
+## 已验收交接 · Windows/macOS SQLite 附件侧车
+
+- 代码基线 [`a529096`](https://github.com/JasperSage/SagerNote/commit/a5290965f9ce68e0a54dddf315635484f2d86505)。Windows/macOS 共用 `prototype/bridge/store.cjs`：持久附件放在 `<database>.assets/<sha256>`，SQLite 主快照、最多三份恢复点和损坏快照只留附件索引。旧 inline Data URL 在保存时迁移；暂存文件 `fsync` 后原子改名；加载及 MCP 原件分页校验字节数和 SHA-256。最近恢复点或损坏快照仍引用的文件不会回收，未知快照会禁用 GC。后续浏览器写入对已迁移附件只提交索引，不重复传 Base64。
+- 本机 Node 24 `apps/windows/scripts/run-web-tests.mjs` 全部通过：Chromium `file://`/HTTP smoke 与 review、浏览器/MCP 写入和选区往返。`apps/windows/scripts/verify-desktop-storage.mjs` 的随包 Node 测试覆盖无内联 Base64、字节校验、重启、metadata-only 更新、JSON 备份重建、恢复点保留与损坏数据不覆盖。`prototype/bridge/verify.cjs` 额外覆盖恢复快照轮换和安全 GC。隐私扫描、五端矩阵格式、共享 Node/Python Schema 和 `apps/web/pack.py --check` 均通过。
+- Repository Quality [run #47972778863](https://github.com/JasperSage/SagerNote/actions/runs/47972778863)、Windows [run #47972778910](https://github.com/JasperSage/SagerNote/actions/runs/47972778910) 与 macOS [run #47972779040](https://github.com/JasperSage/SagerNote/actions/runs/47972779040) 均通过。Windows 发布 [preview 0.1.25](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.25-r1)，macOS 发布 [preview 0.1.18](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.18-r1)。桌面附件目录未静态加密，只依赖操作系统用户目录权限；跨设备优先使用 `.sager.bundle`。手动复制必须完全退出 SagerNote，并同时复制 SQLite 数据库和 `<database>.assets`。
+- Windows/macOS 的 `local_asset_sidecars` 可标 verified，但 bundle 导入导出仍是另一项能力。iOS 侧车实施见上方交接；Android 仍需真机 SAF、低存储和进程中断测试。
+
+## 已完成交接 · Web IndexedDB 附件侧车
 
 - 最新代码基线 [`f617a2f`](https://github.com/JasperSage/SagerNote/commit/f617a2f09496e8c56e213a99dac804ecb01b9f39)。浏览器 IndexedDB v2 使用 `boards` 保存资料库快照、`assets` 保存按 SHA-256 寻址的 `Uint8Array`；保存附件、当前快照、恢复点与安全回收在同一读写事务内提交。启动时还原 Blob 供画板/预览使用，旧 inline 附件下次保存时迁移；JSON 备份仍含可移植 inline 内容，`.sager.bundle` 携带侧车文件。
 - 草稿附件现在保存为数据 URL，避免 WebKit 文件来源页面对 `File/Blob` IndexedDB 序列化的兼容问题；重复写入带版本保护，过期草稿不会覆盖新输入。单附件仍限 8 MiB；启动时会 hydrate 全部媒体，懒加载未做。浏览器库不加密、可能被清理；定期导出完整备份。
 - 本机完整 E2E：Node 24 + Chromium 和 WebKit，`file://` 及本地 HTTP 均通过 `apps/web/smoke.cjs`、`apps/web/review-smoke.cjs` 与 `prototype/bridge/verify.cjs --browser`。覆盖媒体导入/原件校验、草稿附件刷新恢复、手势/撤销、Agent/MCP 授权和写回、Markdown、PDF/多视图、并发写入、损坏恢复。
 - GitHub 曾有一个仅为 API 文本上传时换行转换而失败的中间提交 `7a0393`：run [#47965163455](https://github.com/JasperSage/SagerNote/actions/runs/47965163455) 的隐私扫描通过、矩阵通过，但 `pack.py --check` 报 `index.html` 不匹配。已用原始字节校验后修正至 `f617a2f`。修复后的 Repository Quality [run #47966533218](https://github.com/JasperSage/SagerNote/actions/runs/47966533218) 和 Windows [run #47966533075](https://github.com/JasperSage/SagerNote/actions/runs/47966533075) 全部通过。Windows workflow 生成 artifact `sagernote-windows-installer`，SHA-256 `6256e124c6c930b27e4ee3bc60c89395d32e8bc85c7b30e87df15f01d3b59f25`。macOS [run #47966533057](https://github.com/JasperSage/SagerNote/actions/runs/47966533057) 全工作流通过，发布 [macOS 0.1.17 preview](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1)，并上传 artifact `sagernote-macos-preview`（SHA-256 `47a3898485318072c39479c736f4b8a4e6a7d60956ac9d557bd1a4b6dccfec3a`）。
-- 覆盖矩阵 `sidecar_bundle_import_export.web` 已标 verified，仅代表上述浏览器测试范围；Android 仍 partial，iOS/macOS/Windows 仍 planned。下一项优先查 `apps/desktop` 与 Windows/macOS 共用 host 的媒体存储，定义 sidecar 文件、原子索引、恢复点保留与 GC；随后移植 iOS，Android 真机 SAF/低空间验收不能遗漏。
+- 覆盖矩阵 `sidecar_bundle_import_export.web` 标为 verified，仅代表浏览器端资料包范围；Android 为 partial，iOS/macOS/Windows 的资料包导入导出仍 planned。桌面本机文件式附件存储已在后续交接中实现；iOS 和 Android 真机验收仍未完成。
 
 ## 最新交接 · Android SAF 媒体流式导入（CI #61 全通过）
 
@@ -132,3 +146,4 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
+

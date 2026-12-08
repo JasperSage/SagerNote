@@ -17,7 +17,9 @@ node prototype/bridge/bridge.cjs serve
 
 ## 本地存储
 
-浏览器写入基于库代数提交，MCP 写入在数据库事务里复核版本、权限与重试凭证。最近三份恢复点与资料库在同一 SQLite 文件。请把导出的 JSON 文件放到独立位置。直接复制正在使用的数据库文件时，数据库和它的 WAL 一起构成持久状态，优先使用网页导出。 [SQLite WAL](https://www.sqlite.org/wal.html)
+Web 与 MCP 共用同一资料库代数、权限检查和版本冲突规则。桌面附件字节存于 SQLite 旁的 `<database>.assets/<sha256>`；当前快照、三个恢复点及损坏快照的引用都会保护所需原件，其他摘要文件在安全检查后回收。导入旧 inline 附件会在保存时迁移，MCP 读取原件时按大小与 SHA-256 校验。
+
+请优先导出完整 `.sager.bundle` 并放到独立位置。手动迁移时先退出应用，再完整复制数据库及 `<database>.assets` 目录；只复制 SQLite、遗漏侧车或在应用运行期间复制，都不能保证备份完整。浏览器和桌面本地数据未加密，保护依赖本机账户目录权限；定期保留独立备份。 [SQLite WAL](https://www.sqlite.org/wal.html)
 
 ## 验收
 
@@ -27,3 +29,4 @@ node prototype/bridge/verify.cjs --browser
 ```
 
 第二条使用 Playwright 从网页复制配置启动独立的 MCP 进程，验证写卡和整理连线的往返。可使用 `PLAYWRIGHT_MODULE` 与 `CHROME_EXECUTABLE`。
+

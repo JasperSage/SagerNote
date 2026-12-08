@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-08 · iOS Markdown 编辑器键盘避让（UI #35 调试中）
+
+- iOS 本机加密快照和内容寻址附件 sidecar 的实现与单测已有证据；整端仍为 `partial`。当前处理创建/编辑卡片时软键盘遮住 Markdown 输入区的问题。
+- run #27–#31 逐步发现编辑器框越出视口、键盘遮挡正文、尺寸压缩及顶部对齐没有改变命中区域。#32 UI 报告精确得到窗口 `y=135.5..738.5`、键盘 `y=472.175..738.5`、正文框 `y=542.525..667.15`；#33 的坐标转换没有改善。#34 在相同正文坐标再次失败，嵌套 `onChange` 几何日志未出现在 Actions 日志中。
+- 当前代码 [`8d64265`](https://github.com/JasperSage/SagerNote/commit/8d64265b165268f6409887022a863209fdf17657) 在键盘通知回调和弹层首次显示时采集原始几何；[iOS run #35](https://github.com/JasperSage/SagerNote/actions/runs/48004560684) 正在验证。根据日志统一窗口/屏幕坐标或改用键盘安全区，删除诊断输出，再完整回归正文编辑、预览、保存、阅读和选区。
+- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
+
 ## 2026-12-08 · Android SAF 媒体流式进入 sidecar（CI #61 全通过）
 
 - Android [代码提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff) 将 SAF 文件导入改为 IO 线程流式暂存：16 KiB 分块、SHA-256 校验、单附件 8 MiB 限制、fsync 后直接安装到私有 content-addressed sidecar，再原子替换 JSON 索引。非空媒体不再先完整读入内存再编码 Base64；相同 SHA 可复用有效原件，不保存永久 URI 权限。0 字节保留 inline 兼容。
@@ -224,3 +231,4 @@
 - repo-quality [run #28](https://github.com/JasperSage/SagerNote/actions/runs/47912831301) 与 [run #29](https://github.com/JasperSage/SagerNote/actions/runs/47913437482) 均通过。Node 24/Python 共享合同、隐私扫描、Web 包一致性与平台覆盖矩阵本机检查通过；当前设备没有 JDK/Android SDK，Android 编译证据来自 Actions。
 - 仍有明确缺口：SAF 导入器和 `.sager.bundle` 先把附件读入内存（8/32 MiB 上限），加载 UI 时侧车又 hydrate 回 Base64，尚无懒加载或安全 GC；bundle 直写 staging、进程中断/低空间、附件删除回收、真实文件 provider/播放和真机验证未完成。Android `sidecar_bundle_import_export` 保持 partial，其余 Web、iOS、macOS、Windows 仍为 planned。
 - 下一步先将 `.sager.bundle` 导入从 `ByteArray` 桥接改为私有 staging → 校验 → 用户确认 → 原子快照指针切换；确保 3 代恢复点仍引用的 SHA 文件不被回收。随后实现按卡片读取/导出的 lazy asset API 和引用安全 GC，再覆盖文件缺失/低空间/进程强杀与真机 SAF，完成后再把共享合同迁到 Web、iOS、macOS、Windows。
+

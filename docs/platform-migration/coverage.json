@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "f617a2f09496e8c56e213a99dac804ecb01b9f39",
+  "last_audited_commit": "8d64265b165268f6409887022a863209fdf17657",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -16,6 +16,49 @@
     "platform_limited"
   ],
   "features": [
+    {
+      "id": "local_asset_sidecars",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/storage.js",
+          "apps/web/smoke.cjs",
+          "apps/web/review-smoke.cjs"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt"
+        ]
+      },
+      "ios": {
+        "status": "verified",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
+          ".github/workflows/ios.yml",
+          "apps/ios/README.md"
+        ]
+      },
+      "macos": {
+        "status": "verified",
+        "evidence": [
+          "prototype/bridge/store.cjs",
+          "apps/windows/scripts/verify-desktop-storage.mjs",
+          ".github/workflows/macos.yml"
+        ]
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "prototype/bridge/store.cjs",
+          "apps/windows/scripts/verify-desktop-storage.mjs",
+          ".github/workflows/windows.yml"
+        ]
+      }
+    },
     {
       "id": "library_and_backup",
       "web": {
@@ -382,3 +425,4 @@
     }
   ]
 }
+

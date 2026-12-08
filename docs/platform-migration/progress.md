@@ -8,6 +8,8 @@
 
 ## 最近主线和验收
 
+- iOS Markdown 编辑器仍在修复键盘遮挡：#32–#34 均显示正文中心被键盘覆盖，#33 的 viewport 换算无效，#34 嵌套几何日志未输出。iOS [run #35](https://github.com/JasperSage/SagerNote/actions/runs/48004560684) 记录通知、window、SwiftUI viewport/safe-area 几何，尚未完成。iOS 整体保持 `partial`，快照/sidecar 的单测不能替代 UI 和真机验收。
+- Windows/macOS 桌面共享宿主已加入持久附件侧车，代码提交 [`a529096`](https://github.com/JasperSage/SagerNote/commit/a5290965f9ce68e0a54dddf315635484f2d86505)。SQLite 不再保存非空附件 Base64；附件写入校验后以 SHA-256 文件名存入 `<database>.assets`，加载与 MCP 分页读取验证大小和摘要。迁移旧 inline 附件、重启、JSON 备份恢复、三代恢复点保护、损坏库回退与过期附件回收均有测试。Repository Quality [run #47972778863](https://github.com/JasperSage/SagerNote/actions/runs/47972778863)、Windows [run #47972778910](https://github.com/JasperSage/SagerNote/actions/runs/47972778910) 与 macOS [run #47972779040](https://github.com/JasperSage/SagerNote/actions/runs/47972779040) 全部通过；发布 Windows [preview 0.1.25](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.25-r1) 与 macOS [preview 0.1.18](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.18-r1)。桌面/浏览器附件未做静态加密；跨设备需导出 `.sager.bundle`，手动迁移必须复制数据库与 sidecar 文件夹。
 - Web 浏览器本地附件现使用 SHA-256 内容寻址的 IndexedDB `assets` 侧车；快照仅保留附件描述，附件字节、当前快照与恢复点在同一事务写入，旧 inline 数据在下一次保存时迁移。JSON 备份仍可移植，`.sager.bundle` 负责带附件跨设备恢复。草稿附件单独序列化，兼容 WebKit `file://`。代码基线 [`f617a2f`](https://github.com/JasperSage/SagerNote/commit/f617a2f09496e8c56e213a99dac804ecb01b9f39)。Chromium/WebKit 的 `file://`、HTTP 两种传输均通过完整 smoke、review 和浏览器/MCP 桥接 E2E。GitHub Repository Quality [run #47966533218](https://github.com/JasperSage/SagerNote/actions/runs/47966533218)、Windows 全工作流 [run #47966533075](https://github.com/JasperSage/SagerNote/actions/runs/47966533075) 与 macOS 全工作流 [run #47966533057](https://github.com/JasperSage/SagerNote/actions/runs/47966533057) 全部成功；macOS 预览版 [0.1.17](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1) 已发布。浏览器存储不加密，当前会在启动时 hydrate 全部附件，定期导出备份仍必要。Web `sidecar_bundle_import_export` 已在矩阵标为 verified；Android partial，iOS/macOS/Windows planned。
 - Android SAF 媒体导入现以 IO 线程流式写入私有 staging，边写边限额/哈希，校验后直接进入 content-addressed sidecar，再原子提交索引；非空原件不再经历整文件 Base64 双份内存。代码 [提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff)，Android [run #61](https://github.com/JasperSage/SagerNote/actions/runs/47957546961) 的 JVM、APK、Android 35 Compose E2E 与预览 Release 全通过，产物 [android-preview-v0.1.61.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.61.1)，SHA-256 `f1d1282092cff020b2fa86c492d4d0acb47e85cecdcac8920e996859f390b2be`；repository-quality [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47957546981) 全通过。真实 SAF、低存储/强杀未验收，Android 仍 partial；其余四端状态不变。
 - Android bundle 现在拒绝超过 38 MiB 的完整 ZIP 输入流（含中央目录和尾随字节）；JVM 虚拟流回归覆盖超限与 staging 清理。提交 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07) 的 Android [run #58](https://github.com/JasperSage/SagerNote/actions/runs/47952538965) 全步骤通过并发布 [预览 APK](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.58.1)；repository-quality [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47952538824) 全通过。Android 仍是 `partial`，真实设备与 SAF 验收未完成，其他平台状态不变。
@@ -94,21 +96,23 @@
 
 | 检查 | 状态 |
 | --- | --- |
-| 隐私扫描、五端证据矩阵 | 通过；当前工作树没有扫描器识别的凭证或私钥，8 项能力均有五端状态和现存证据。 |
+| 隐私扫描、五端证据矩阵 | 通过；当前工作树没有扫描器识别的凭证或私钥，10 项能力均有五端状态和现存证据。 |
 | Web 单文件打包与共享契约 | 通过；Node 24 合约检查、Draft 2020-12 JSON Schema 检查均通过。 |
 | Web/MCP 浏览器 E2E | Chromium 与 WebKit 均通过 `file://`、HTTP 的 smoke、review 和浏览器/MCP 桥接；覆盖画板/手势、Markdown、目录、Agent 修改、媒体、PDF、恢复、并发冲突、损坏回退与多视图；编辑器覆盖 390px/320px 触控布局。 |
 | Windows/macOS 桌面布局 | Chromium 通过；Windows 1000/1366/1920 窗口尺寸、居中弹层、Markdown 双栏和缩进。macOS 800/1024/1440 宽度通过样式回归，不能替代真实 Mac 编译。 |
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
-| Android JVM/Compose runner | 本机无 JDK；run #34/#35 和 run #36 rerun 的 Kotlin/JVM、APK、Android 35 Compose E2E 通过并生成预览 APK。#36 首次出现一例时序问题，当前工作区已加入明确弹层关闭同步，待下一次 CI。SAF 媒体真机选择/播放、恢复和大附件仍未验收。 |
-| iOS 模拟器构建和 UI 测试 | 本地没有 Xcode；run #4 多次在 runner 启动前取消，当前再次重跑排队、无步骤，仍未验收。 |
-| macOS app/dmg 与真实权限测试 | 本地没有 macOS SDK；run #7/#8 在 runner 开始前取消，run #9 仍排队、无步骤；app/dmg、MCP 与恢复均未验收。 |
+| Android JVM/Compose runner | run #61 的 JVM、APK、Android 35 Compose E2E 与预览 Release 通过。真实 SAF、低存储、强杀恢复、屏幕阅读和大屏待验收。 |
+| iOS 模拟器构建和 UI 测试 | run #17 模拟器构建和 15 项单测通过；run #21/#22 暴露自动聚焦，run #24 暴露预览被裁切，run #26 暴露标题不可命中；run #27 正在验证外层弹层对齐后的编辑/阅读流程。真实 iPhone 尚未测试。 |
+| macOS app/dmg 与真实权限测试 | run #47972779040 的 Tauri/Rust、App/DMG、随包恢复和共享 MCP 流程通过；preview 0.1.18。真实 Mac 手工体验、签名/公证和 bundle 仍待验收。 |
+| Windows 安装包与本机 Agent | run #47972778910 的 Chromium/MCP E2E、Tauri/Rust、安装包、SQLite 恢复和随包 MCP 通过；preview 0.1.25。原生 DPI/多尺寸人工验收及 bundle 仍待完成。 |
 
 ## 下一步
 
-1. Web 侧车已验证；下一步先在 `apps/desktop`/Windows/macOS 共享 host 设计并测试文件式 sidecar 与原子索引，再移植到 iOS，最后完成 Android 真机 SAF、低空间/进程中断验收。每端都按同一 bundle 合同独立实现；完成各端构建与验收前不能标记完成。
-2. docs-only 路径已由 run #16 验证只触发 repository-quality；本次交接提交需重跑该检查。下一次涉及平台代码的提交继续观察 iOS/macOS job 是否实际获得 `macos-26` runner，未执行步骤的作业继续保留 partial。
-3. 后续按任务依赖补齐 Android PDF/思维导图、无障碍/大屏与发行安全，再推进 iOS 和 macOS 的共享契约实现；Web/Windows 已验证不代表其余平台同步完成。
+1. 等 iOS run #21 最终日志；UI 通过后实现并测试 iOS `.sager.bundle` 的流式导入/导出、原生媒体选择和真实 API/Agent 请求闭环，维持 Keychain 与权限预览。
+2. Android 补真机 SAF、低存储/强杀恢复、读屏与大屏；macOS 补真实设备手工验收、签名/公证和资料包导入；Windows 补原生 DPI/多尺寸体验与资料包导入。
+3. 每次跨端修改先映射到覆盖矩阵中的功能 ID，再分别跑目标平台构建/E2E。docs-only 提交仍跑 repository-quality；没有真实 runner 步骤的 Apple job 不能作为构建证据。
+4. 同步更新矩阵、本页、对应移动任务、数据设计和接手摘要，记录 SHA、CI 链接、隐私扫描结果与未完成边界。
 4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
@@ -129,3 +133,4 @@
 - 本机 Node 24 验证 Android fixture 可导入并能完成附件导出/再导入；Chromium file:// 与 localhost 全量 `apps/web/smoke.cjs` 通过，覆盖 ZIP 去重、损坏附件拒绝、路径穿越拒绝、新副本恢复与刷新保存。Repository-quality [run #51](https://github.com/JasperSage/SagerNote/actions/runs/47948344255) 通过。Windows [run #22](https://github.com/JasperSage/SagerNote/actions/runs/47948344246) 全工作流通过：浏览器/MCP E2E、共享契约、存储检查、桌面布局、Tauri、Rust 单测、NSIS 安装包、重启恢复和随包 MCP；发布 [windows-preview-v0.1.22-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.22-r1)，安装包 SHA-256 `41a7c6ca5f0d9d5213307f1d3ecf66f92feff1c2b67376e25398cc2166bade26`。
 - CI 反馈修正了旧 JSON 导出按钮名、资料库含多类附件时的去重断言、异步摘要校验后的等待，以及整库恢复后数量的期望。最终测试提交 [`35f1ace`](https://github.com/JasperSage/SagerNote/commit/35f1ace15b45ac7577e9363848452deb67028b68)。
 - Android `.sager.bundle` 仍是有限缓冲导入并转回内联，Android 整体仍 partial；iOS/macOS/Windows 的侧车导入导出仍 planned。Repository-quality [run #52](https://github.com/JasperSage/SagerNote/actions/runs/47950348616) 通过 docs-only 的隐私和矩阵检查。下一步按同一 Schema 推进 Android 持久侧车、iOS 文件式导入、macOS/Windows 共用 host 接入；macOS [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47948344196) 在 runner 启动前取消、无执行步骤，不视为构建证据。
+

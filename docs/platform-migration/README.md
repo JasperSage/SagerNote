@@ -4,19 +4,21 @@
 
 ## 当前状态
 
-覆盖矩阵以 [`f617a2f`](https://github.com/JasperSage/SagerNote/commit/f617a2f09496e8c56e213a99dac804ecb01b9f39)（2026-12-08）为本轮核对基线。Android sidecar GC、中断暂存清理、私有目录符号链接防护、恢复快照无复制轮换和完整 ZIP 输入流 38 MiB 限额由 run #53/#54/#55/#57/#58 验收。Web IndexedDB 现使用独立 SHA-256 附件侧车，并在 Chromium/WebKit 的 `file://` 与本地 HTTP 完成画板、备份、恢复和 Agent 回归。Repository Quality [run #47966533218](https://github.com/JasperSage/SagerNote/actions/runs/47966533218)、Windows 全工作流 [run #47966533075](https://github.com/JasperSage/SagerNote/actions/runs/47966533075) 与 macOS 全工作流 [run #47966533057](https://github.com/JasperSage/SagerNote/actions/runs/47966533057) 均通过；macOS 发布 [预览版 0.1.17](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1)。Android 整体仍为 partial，实际低存储、真机媒体访问和设备中断尚未验收。
+覆盖矩阵以 [`4e6f6bf`](https://github.com/JasperSage/SagerNote/commit/4e6f6bf14e5b68b384e3b6151b52bb7a2f461c26)（2026-12-08）为本轮核对基线。Windows/macOS 共享 SQLite 宿主的内容寻址附件、哈希校验、恢复点保护和安全回收已由全工作流验收；Windows [run #47972778910](https://github.com/JasperSage/SagerNote/actions/runs/47972778910) 发布 [preview 0.1.25](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.25-r1)，macOS [run #47972779040](https://github.com/JasperSage/SagerNote/actions/runs/47972779040) 发布 [preview 0.1.18](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.18-r1)。iOS App Support 现有 AES-GCM 加密快照与附件 sidecar；15 项 Swift 单测和模拟器构建已通过，run #26 的 UI 命中失败正在 [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47992610414) 复测。Web 双浏览器/双来源端到端回归通过；Android 等待真机 SAF、低存储与设备中断验收。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 双引擎；IndexedDB 侧车、JSON 与 `.sager.bundle` 备份恢复 | 8 MiB/附件、32 MiB/bundle、4096 项；当前启动时 hydrate 全部附件；浏览器存储不加密、可能被清理 |
 | Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57/#58 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导入/导出、38 MiB 完整 ZIP 上限、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
-| iOS | SwiftUI + XcodeGen (`apps/ios`) | run #6 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
-| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #47966533057 全工作流通过：共享浏览器/MCP E2E、Tauri 检查、Rust 测试、App/DMG 构建和随包恢复验证；已发布 [macOS 0.1.17 preview](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.17-r1) | 真实 Mac 手动体验、签名/公证 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #22 全工作流通过：Chromium/MCP E2E、Tauri、Rust 单测、安装包、SQLite 恢复与随包 MCP；发布 preview | 原生窗口多尺寸和系统 DPI 人工验收；Windows 的 bundle 文件式存储仍 planned |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | ad-hoc simulator build、15 项领域/加密存储单测通过；run #27 复测顶栏保存、预览可达及创建/编辑/阅读流程 | `.sager.bundle`、系统媒体采集、外部 MCP、PDF/思维导图、读屏、大字体与真机验证 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | [run #47972779040](https://github.com/JasperSage/SagerNote/actions/runs/47972779040) 全流程通过：共享浏览器/MCP E2E、Tauri、Rust、App/DMG、随包恢复；preview 0.1.18 | 真实 Mac 手动体验、签名/公证；bundle 导入导出 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | [run #47972778910](https://github.com/JasperSage/SagerNote/actions/runs/47972778910) 全流程通过：Chromium/MCP E2E、Tauri、Rust、安装包、恢复和随包 MCP；preview 0.1.25 | 原生多尺寸与系统 DPI 人工验收；bundle 导入导出 |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
 
 `sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android 为 partial，iOS、macOS、Windows 仍为 planned。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车在 IndexedDB 中以 `Uint8Array` 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
+
+`local_asset_sidecars` 单独跟踪运行时本机附件保存：Web 使用 IndexedDB 对象仓库，Android/Windows/macOS 使用应用私有文件，iOS 使用以 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照保护规则保持一致。此能力不代表各端 `.sager.bundle` 导入导出都已完成；iOS 整个平台仍为 partial，真机和系统媒体能力没有 CI 证据。
 
 ## 实施顺序
 
@@ -58,3 +60,4 @@ flowchart LR
 ## 入口
 
 [覆盖矩阵](coverage.json) · [跨端进度](progress.md) · [Android 任务](../mobile-migration/android-implementation.md) · [iOS 工程说明](../../apps/ios/README.md) · [macOS 任务](macos-implementation.md) · [Windows 任务](../desktop-migration/windows-implementation.md) · [跨端架构](../architecture.md) · [Agent 协议](../product/agent-protocol.md)
+

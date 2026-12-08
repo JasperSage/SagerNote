@@ -11,22 +11,25 @@ cd apps/ios
 brew install xcodegen
 xcodegen generate --spec project.yml
 xcodebuild -project SagerNote.xcodeproj -scheme SagerNote \
-  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]{36})\).*/\1/p' | head -n 1)"
 xcodebuild -project SagerNote.xcodeproj -scheme SagerNote \
-  -destination "platform=iOS Simulator,id=$DEVICE_ID" CODE_SIGNING_ALLOWED=NO test
+  -destination "platform=iOS Simulator,id=$DEVICE_ID" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 ```
 
-GitHub Actions 的 [iOS workflow](../../.github/workflows/ios.yml) 在干净 macOS runner 生成工程、构建模拟器 App，并运行领域/存储单测和创建、编辑、阅读、选区操作 UI 测试。没有 Apple 签名凭证时不生成可安装的 `.ipa`；模拟器构建通过也不代表真实 iPhone 验收完成。
+GitHub Actions 的 [iOS workflow](../../.github/workflows/ios.yml) 对模拟器构建使用 ad-hoc 签名，让 Keychain entitlement 在测试中真实可用；不需要或保存 Apple Distribution 证书，也不生成可分发的 `.ipa`。工作流生成工程、构建模拟器 App，并运行领域/存储单测与创建、编辑、阅读、选区操作 UI 测试。模拟器通过不代表真实 iPhone 验收完成。
 
 ## 本地数据和 Agent
 
 - 资料库使用 `packages/contracts` 的 `sagernote.library` / Canvas v2 JSON 结构；读写未知字段时尽量原样保留。画板顺序和有向关联共用同一套 `flow` 数据。
-- App Support 中的本机快照使用 AES-GCM 加密；主密钥在 `ThisDeviceOnly` Keychain，主文件之外保留三个可读恢复点。文件损坏或密钥不可用时保留原件，先导入用户选定的备份再恢复写入。
+- 图片和媒体原件使用 SHA-256 内容寻址 sidecar 单独保存；快照和附件都用 AES-GCM 加密，解密密钥仅存 `ThisDeviceOnly` Keychain。写入先进入暂存区并校验，再原子切换索引；恢复点引用的附件不会被回收，旧 inline 附件会在安全保存时迁移。
+- App Support 中的本机快照使用 AES-GCM 加密；主文件之外保留三个恢复点。文件损坏或密钥不可用时保留原件，先导入用户选定的备份再恢复写入。
 - 用户主动导出的 `.json` 备份是可移植明文文件；导入只接受完整资料库，先显示画板数量和替换说明，再由用户确认。本机当前加密快照会成为恢复点；单张画板包不会误触发整库替换。本机快照和 API Key 不加入云同步或仓库。
+- 新建卡片编辑器打开时不自动唤起键盘；用户点标题或正文后再输入，保持画板优先。保存始终放在顶栏；键盘弹出时编辑区从可视区顶部排布，切换到预览会收起键盘。
 - API Key 只放 Keychain；地址和模型名存于本机偏好。发出请求前用户圈选卡片并确认要求；最多 28 张、上下文不超过 512 KB。AI 回复按 `sagernote.selection-edit` 和卡片 `rev` 校验，显示预览并由用户点击「套用修改」后保存。
 - iOS 不运行桌面 stdio MCP Server。iPhone 上用 App 内 HTTPS Agent；外部 Agent 可通过系统文件/分享交换结构化备份。桌面本机 MCP 仍由 Windows/macOS 宿主提供。
 
 ## 当前缺口
 
 媒体原件采集和播放、自定义元素、PDF/思维导图、读屏和大字体真机验收、后台恢复及 App Store 签名仍未完成。不要把平台矩阵中的 `partial` 提升为 `verified`，直到对应模拟器 CI 和人工设备验收均完成。
+
