@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "0eb5ee2d086fa20a4ddd6406066449c4f5f6eba1",
+  "last_audited_commit": "35f1ace15b45ac7577e9363848452deb67028b68",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -317,12 +317,19 @@
     {
       "id": "sidecar_bundle_import_export",
       "web": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
+          "apps/web/bundle.js",
+          "apps/web/library.js",
+          "apps/web/smoke.cjs",
+          "apps/web/vendor/fflate.umd.js",
+          "apps/web/vendor/fflate.LICENSE",
+          "apps/web/pack.py",
           "packages/contracts/library-bundle.v1.schema.json",
           "examples/sagernote-bundle-manifest.v1.json",
           "examples/sagernote.bundle",
-          "packages/contracts/verify.py"
+          "packages/contracts/verify.py",
+          "prototype/iphone/index.html"
         ]
       },
       "android": {
