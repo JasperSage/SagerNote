@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9HWGZGk1BAhCMg2FdU1E9FuvGlTXabiyG11P+HP89wg='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aMnmEkAUm//x1eSfh6DBjYdImgCan8sF1OUeRDtgETc='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -1671,14 +1671,15 @@ SOFTWARE.
     return existing==null?fresh():L.migrate(existing);
   }
 
-  function saveCustom(board, key, title, fields, prior) {
+  function saveCustom(board, key, title, fields, prior, bodyInput) {
     const values = C.customValues(board,key,fields);
+    const body = C.bodyText(bodyInput ?? prior?.body ?? "");
     const oldMedia = new Set(Object.values(prior?.values || {}).map(value=>value?.id).filter(Boolean));
     const refs = new Map((prior?.refs || []).filter(ref=>!oldMedia.has(ref.id)).map(ref=>[ref.id,ref]));
     for(const ref of C.mediaRefs(board,values))refs.set(ref.id,ref);
-    const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,type:key,values,refs:[...refs.values()]};
+    const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,body,type:key,values,refs:[...refs.values()]};
     if (!prior) return append(board,data,"添加卡片");
-    const previous = {title:prior.title,type:prior.type,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
+    const previous = {title:prior.title,body:prior.body||"",type:prior.type,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
     Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now(),owner:null});
     log(board,"编辑卡片",prior,previous);
     return prior;
@@ -2580,6 +2581,7 @@ function customView({key,id}){
     return label+'<input '+type+name+' value="'+esc(value)+'"></label>';
   }).join("");
   return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
+    '<label class="field">正文（Markdown）<textarea name="card_body" maxlength="18000" placeholder="补充说明，可使用 Markdown 格式">'+esc(item?.body||"")+'</textarea></label>'+
     fields+error+'<button class="primary" type="submit">保存</button></form>';
 }
 function customPreview(item, compact, spec=current().types[item.type], interactive=true,scope=current(),boardId=model.current){
@@ -4913,8 +4915,9 @@ function previewView({id,boardId=model.current,anchor=""}) {
     if(boardId===model.current)controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
   }
   return '<p class="subline">'+esc(kindName(item,scope)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+    (item.kind==="custom"&&item.body?.trim()?'<article class="read-copy markdown">'+Markdown.render(item.body)+"</article>":"")+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id)+' data-board="'+esc(boardId)+'"')):"")+
-    (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
+    (item.body&&item.kind!=="custom"?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
     (controls?row(controls):"");
 }
 function activityView() {
@@ -5516,7 +5519,7 @@ sheet.addEventListener("submit",async event=>{
       }));
       const existing=card(id);
       if(id&&!existing)throw new Error("卡片已删除。");
-      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing));
+      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing,String(values.get("card_body")||"")));
     }catch(error){$("form-error").textContent=error.message;}
   }else if(form.id==="import-form"){
     const scope=current();

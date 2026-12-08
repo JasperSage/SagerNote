@@ -511,6 +511,7 @@ async function canvasFlow(p,engine,tag) {
   await button(p,"导入","#sheet").tap();
   await button(p,"现场记录卡","#sheet").tap();
   await shown(p).getByLabel("标题").fill("车站现场记录");
+  await shown(p).getByLabel("正文（Markdown）").fill("现场判断 **入口方向**，需要回看。");
   await shown(p).getByLabel("观察",{exact:true}).fill("入口路牌挡住了指示");
   await shown(p).getByLabel("优先级").fill("2");
   await shown(p).getByLabel("参考地址").fill("https://example.org/location");
@@ -520,6 +521,12 @@ async function canvasFlow(p,engine,tag) {
   assert.match(await custom.innerText(),/入口路牌挡住了指示/);
   await capture(p,tag+"-custom");
   await custom.tap();
+  assert.equal(await shown(p).locator(".read-copy.markdown strong").innerText(),"入口方向");
+  await button(p,"编辑","#sheet").tap();
+  await shown(p).getByLabel("正文（Markdown）").fill("结论已复核：**指示牌需要移动**。");
+  await button(p,"保存","#sheet").tap();
+  await custom.tap();
+  assert.equal(await shown(p).locator(".read-copy.markdown strong").innerText(),"指示牌需要移动");
   await button(p,"勾选","#sheet").tap();
   assert.equal(await button(p,"取消勾选","#sheet").count(),1);
   await shown(p).getByRole("button",{name:/工单截图/}).tap();
@@ -536,6 +543,7 @@ async function canvasFlow(p,engine,tag) {
   assert.equal(item.values.verified,true);
   assert.equal(item.values.score,2);
   assert.equal(item.type,"local.site-visit@1");
+  assert.equal(item.body,"结论已复核：**指示牌需要移动**。");
   assert.deepEqual(Object.keys(bundle.board.layout[item.id]).sort(),["width","x","y"]);
   assert.ok(bundle.board.flow.order.includes(item.id));
   assert.equal(Object.hasOwn(item,"x"),false);

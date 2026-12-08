@@ -931,8 +931,9 @@ function previewView({id,boardId=model.current,anchor=""}) {
     if(boardId===model.current)controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
   }
   return '<p class="subline">'+esc(kindName(item,scope)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+    (item.kind==="custom"&&item.body?.trim()?'<article class="read-copy markdown">'+Markdown.render(item.body)+"</article>":"")+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id)+' data-board="'+esc(boardId)+'"')):"")+
-    (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
+    (item.body&&item.kind!=="custom"?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
     (controls?row(controls):"");
 }
 function activityView() {
@@ -1534,7 +1535,7 @@ sheet.addEventListener("submit",async event=>{
       }));
       const existing=card(id);
       if(id&&!existing)throw new Error("卡片已删除。");
-      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing));
+      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing,String(values.get("card_body")||"")));
     }catch(error){$("form-error").textContent=error.message;}
   }else if(form.id==="import-form"){
     const scope=current();
