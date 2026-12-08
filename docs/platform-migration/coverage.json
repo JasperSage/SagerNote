@@ -141,7 +141,10 @@
       "web": {
         "status": "verified",
         "evidence": [
+          "apps/web/shell.html",
+          "apps/web/style.css",
           "apps/web/writing.js",
+          "apps/web/smoke.cjs",
           "docs/product/markdown-editor.md"
         ]
       },
@@ -149,7 +152,8 @@
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt",
-          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
         ]
       },
       "ios": {
@@ -165,12 +169,15 @@
         "status": "partial",
         "evidence": [
           "apps/macos/desktop.css",
-          "apps/web/writing.js"
+          "apps/web/writing.js",
+          "apps/windows/scripts/verify-desktop-layout.mjs"
         ]
       },
       "windows": {
         "status": "verified",
         "evidence": [
+          "apps/web/shell.html",
+          "apps/web/style.css",
           "apps/windows/scripts/verify-desktop-layout.mjs"
         ]
       }

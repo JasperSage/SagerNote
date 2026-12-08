@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,6 +43,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import kotlin.math.abs
 import java.util.zip.ZipInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -132,11 +134,14 @@ class SagerAppTest {
         editor.performTextInputSelection(TextRange(0, 2))
         compose.onNodeWithContentDescription("粗体").performClick()
         editor.assertTextEquals("**确认**内容")
+        compose.onNodeWithContentDescription("更多格式").performClick()
+        compose.onNodeWithText("待办列表", exact = true).performClick()
+        editor.assertTextEquals("- [ ] **确认**内容")
 
         compose.onNodeWithText("预览").performClick()
         compose.onNodeWithText("确认内容").assertIsDisplayed()
         compose.onNodeWithText("编辑").performClick()
-        editor.assertTextEquals("**确认**内容")
+        editor.assertTextEquals("- [ ] **确认**内容")
     }
 
     @Test
@@ -153,6 +158,12 @@ class SagerAppTest {
         compose.onNodeWithText("交给 Agent").performClick()
         compose.onNodeWithText("已选中 1 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。")
             .assertIsDisplayed()
+        val agentDialog = compose.onNodeWithTag("agent-dialog")
+        agentDialog.assertIsDisplayed()
+        val dialogBounds = agentDialog.fetchSemanticsNode().boundsInRoot
+        val display = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics
+        assertTrue("Agent dialog should be horizontally centered", abs(dialogBounds.center.x - display.widthPixels / 2f) < display.density * 16)
+        assertTrue("Agent dialog should be vertically centered", abs(dialogBounds.center.y - display.heightPixels / 2f) < display.density * 80)
         compose.onNodeWithText("让 AI 修改").assertIsNotEnabled()
         compose.onNodeWithText("配置 API Key").assertIsDisplayed()
         compose.onNodeWithText("交给其他 Agent").assertIsDisplayed()

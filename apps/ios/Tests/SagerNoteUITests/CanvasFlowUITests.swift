@@ -37,6 +37,9 @@ final class CanvasFlowUITests: XCTestCase {
         let title = app.textFields["markdown-card-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 3))
         XCTAssertTrue(title.isHittable, "The editor must remain visible when it opens")
+        let editorPanel = app.descendants(matching: .any).matching(identifier: "markdown-card-editor-panel").firstMatch
+        XCTAssertTrue(editorPanel.exists)
+        XCTAssertLessThan(abs(editorPanel.frame.midY - app.frame.midY), 60, "The editor opens centered in the visible app window.")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Opening a card editor should not force text entry")
         title.tap()
         title.typeText("Interview notes")
@@ -48,10 +51,17 @@ final class CanvasFlowUITests: XCTestCase {
         let boldTool = app.buttons["粗体"]
         XCTAssertTrue(boldTool.exists)
         XCTAssertGreaterThanOrEqual(boldTool.frame.height, 44)
+        let moreFormats = app.buttons["markdown-more-tools"]
+        XCTAssertTrue(moreFormats.isHittable)
         let markdownBody = "## Finding\nA clear finding."
         editor.tap()
         editor.typeText(markdownBody)
         XCTAssertTrue((editor.value as? String ?? "").contains("A clear finding."), "Typed Markdown must reach the body editor; editor=\(String(describing: editor.value)), title=\(String(describing: title.value))")
+        moreFormats.tap()
+        let quoteFormat = app.buttons["引用"]
+        XCTAssertTrue(quoteFormat.waitForExistence(timeout: 2))
+        quoteFormat.tap()
+        XCTAssertTrue((editor.value as? String ?? "").contains("> A clear finding."))
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open; title=\(title.frame), preview=\(previewButton.frame), keyboard=\(app.keyboards.firstMatch.frame)")

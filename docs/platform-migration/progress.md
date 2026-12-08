@@ -2,6 +2,16 @@
 
 最后更新：2026-12-09
 
+## 2026-12-09 · Markdown 编辑和弹层体验改造（Web/桌面本地通过；原生 CI 待验）
+
+- Web、Windows、macOS 共用编辑界面改为四个常用格式直接可用，其余格式收进「更多」菜单；手机保留单屏编辑/预览切换，桌面保留左右即时预览。工具栏不再用八格布局，正文保持无边框 Markdown 输入区。
+- Android 将 Agent 操作面板从底部抽屉改成视口居中的 Dialog；Markdown 工具栏改为常用项加菜单，标题输入改成文档标题样式。iOS 将编辑弹层改为居中，并使用相同的工具层级。
+- 本机 Chromium 与 WebKit 均通过 `file://` 和 HTTP 完整 smoke；review-smoke 双引擎通过。Windows 三种窗口尺寸和 macOS 三种窗口尺寸的桌面布局模拟通过，含 44px 工具目标、更多格式菜单、Markdown 即时预览和视口居中断言。
+- `python apps/web/pack.py --check`、共享数据契约、五端覆盖矩阵、敏感信息扫描和 `git diff --check` 通过。Android Compose E2E 已增加 Agent Dialog 居中断言；iOS UI test 已增加编辑弹层居中及更多格式菜单断言。
+- 当前环境没有本机 JDK/Android SDK 或 Xcode；Android/iOS 尚无本轮构建证据。Web/桌面本机回归不能代替 Android、iOS 或平台原生 WebView 构建。**覆盖矩阵状态保持不变，CI 成功也不会自动替代真机验收。**
+- 交互参考 EasyMDE 的常用格式按钮、快捷键和源码/预览切换；不引入额外编辑器运行依赖，以保持离线 HTML 和原生端共享标准 Markdown 数据。
+- 下一步：将改动推送到 GitHub 后核对 Android、iOS、macOS、Windows 与 Repository Quality 工作流的实际结果；失败时按平台日志修复并重跑，再更新矩阵与交接摘要。
+
 ## 2026-12-09 · Android-09 无障碍导航与 Dialog 切换（Android #84 全通过；真机待验）
 
 - 资料库菜单和画板返回按钮补上 TalkBack 名称；Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 暴露大纲 Dialog 与来源卡片 Dialog 同帧切换时的 Compose 崩溃。PR head [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 将两者切换错开一帧。

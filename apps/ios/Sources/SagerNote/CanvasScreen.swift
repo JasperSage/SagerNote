@@ -391,7 +391,7 @@ private enum CanvasModal: Identifiable {
     }
 
     var contentAlignment: Alignment {
-        if case .editor = self { .top } else { .center }
+        .center
     }
 
     var isEditor: Bool {
@@ -523,16 +523,28 @@ private struct MarkdownCardEditor: View {
                 }
             }
             if !showingPreview {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 5) {
-                        ForEach(MarkdownFormat.allCases) { format in
-                            Button { apply(format) } label: {
-                                Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
-                                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
-                            }
-                            .accessibilityLabel(format.label)
+                HStack(spacing: 5) {
+                    ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
+                        Button { apply(format) } label: {
+                            Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
+                                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(format.label)
                     }
+                    Menu {
+                        ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
+                            Button { apply(format) } label: {
+                                Label(format.label, systemImage: format.symbol)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
+                            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("更多格式")
+                    .accessibilityIdentifier("markdown-more-tools")
                 }
                 .frame(height: 44)
                 .help("选中文本后套用格式")
@@ -573,6 +585,7 @@ private struct MarkdownCardEditor: View {
         }
         .padding(keyboardVisible ? 10 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .accessibilityIdentifier("markdown-card-editor-panel")
         }
     }
 

@@ -33,6 +33,11 @@ async function addCardMenu(p,label){
   const libraryItems=["画板","文档","文件夹","导入文件"];
   if(libraryItems.includes(label)&&await p.locator("#library-screen").isHidden())await bottom(p,"资料库");
   await bottom(p,await p.locator("#library-screen").isVisible()?"新建":"添加");
+  const dialogRect=await shown(p).boundingBox(), viewport=p.viewportSize();
+  assert.ok(dialogRect&&Math.abs(dialogRect.x+dialogRect.width/2-viewport.width/2)<3,
+    "Mobile menus should stay centered horizontally.");
+  assert.ok(Math.abs(dialogRect.y+dialogRect.height/2-viewport.height/2)<3,
+    "Mobile menus should stay centered in the visible viewport.");
   const names={"文字卡片":"写文字","导入到画板":"加文件"};
   await button(p,names[label]||label,"#sheet").tap();
 }
@@ -78,14 +83,23 @@ async function noteFlow(p,tag) {
   assert.equal(await p.locator(".live-preview").evaluate(node=>getComputedStyle(node).display),"none","Mobile uses a focused editor and a separate preview mode.");
   const boldTool=await button(p,"粗体","#editor-screen").boundingBox();
   assert.ok(boldTool.width>=44&&boldTool.height>=44,"Markdown tools should have comfortable mobile touch targets.");
-  assert.ok(await p.locator(".format-bar").evaluate(node=>node.scrollWidth<=node.clientWidth+1),"The primary Markdown tools should fit on a standard mobile screen.");
+  const toolbar=await p.locator(".format-bar").evaluate(node=>({
+    scroll:node.scrollWidth,client:node.clientWidth,
+    buttons:[...node.querySelectorAll(":scope > .format-tool, :scope > .format-more > summary")].map(item=>item.getBoundingClientRect().width)
+  }));
+  assert.ok(toolbar.scroll<=toolbar.client+1&&toolbar.buttons.length===5&&toolbar.buttons.every(width=>width>=44),
+    "The common Markdown tools and overflow menu should fit without squashing touch targets.");
   const phoneViewport=p.viewportSize();
   await p.setViewportSize({width:320,height:740});
-  const compactToolbar=await p.locator(".format-bar").evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth,buttons:[...node.querySelectorAll(".format-tool")].map(item=>item.getBoundingClientRect().width)}));
-  assert.ok(compactToolbar.scroll<=compactToolbar.client+1&&compactToolbar.buttons.length===8&&compactToolbar.buttons.every(width=>width>=44),"All Markdown tools should wrap into reachable 44px targets on compact phones.");
+  const compactToolbar=await p.locator(".format-bar").evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth,buttons:[...node.querySelectorAll(":scope > .format-tool, :scope > .format-more > summary")].map(item=>item.getBoundingClientRect().width)}));
+  assert.ok(compactToolbar.scroll<=compactToolbar.client+1&&compactToolbar.buttons.length===5&&compactToolbar.buttons.every(width=>width>=44),"Compact phones should keep the primary toolbar and overflow control within the screen.");
   await p.setViewportSize(phoneViewport);
   await p.getByLabel("标题",{exact:true}).fill("研发周记");
   const body=p.getByRole("textbox",{name:"正文",exact:true});
+  await p.locator("#editor-screen .format-more > summary").tap();
+  assert.ok(await button(p,"待办列表","#editor-screen").isVisible(),"Less common Markdown actions should stay available from the overflow menu.");
+  await button(p,"待办列表","#editor-screen").tap();
+  assert.equal(await body.inputValue(),"- [ ] ","The overflow menu must apply the selected Markdown format.");
   await body.fill("检查提交状态时需要保留原话。");
   await body.evaluate(node=>node.setSelectionRange(0,2));
   await button(p,"粗体","#editor-screen").tap();

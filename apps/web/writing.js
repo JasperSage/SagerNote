@@ -146,6 +146,7 @@ function formatNote(action){
   }
   body.setRangeText(replacement,start,end,"end");
   body.dispatchEvent(new Event("input",{bubbles:true}));
+  document.querySelector(".format-more")?.removeAttribute("open");
   body.focus({preventScroll:true});
   body.setSelectionRange(selectionStart,selectionEnd);
   body.scrollTop=top;

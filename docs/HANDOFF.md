@@ -1,5 +1,13 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Markdown 编辑与弹层布局（本地 Web/桌面回归通过；原生 CI 待验）
+
+- 编辑器固定展示小标题、粗体、斜体和列表；待办、引用、链接、代码收进「更多格式」。正文仍保存标准 Markdown；手机用「编辑 / 预览」切换，桌面保留并排预览。Web、Windows、macOS 复用同一实现，Android 和 iOS 用原生工具栏保持相同动作层级。参考 EasyMDE 的常用格式栏和源码/预览关系，不引入运行依赖。
+- Web 通用弹层按当前可见视口居中；Android Agent 面板从底部抽屉改为居中 Dialog；iOS 编辑弹层居中。桌面固定检查器保留侧边布局，因为它是常驻面板而非弹窗。相关设计与约束见 [Markdown 编辑器方案](product/markdown-editor.md)。
+- 本机 Web 完整 smoke 在 Chromium/WebKit `file://` 与 HTTP 均通过；review-smoke 双引擎通过。Windows/macOS 布局模拟检查编辑器分栏、工具点击目标和中心弹层通过。Standalone HTML、共享契约、平台矩阵、敏感扫描与 diff 检查通过。
+- Android Compose E2E 已加入 Agent Dialog 中心位置检查；iOS UI test 覆盖编辑弹层中心和「更多格式」。本机没有 Android SDK/JDK 或 Xcode，本轮原生构建需看推送后 Actions。Web/桌面模拟通过不代表 Android/iOS 或 Windows WebView2/macOS WKWebView 已验收；各平台状态见[覆盖矩阵](platform-migration/coverage.json)，不得提前标记完成。
+- 接续顺序：先看本轮代码对应 Android、iOS、macOS、Windows 和 Repository Quality 的 Actions；若某个 runner 取消或未启动，不算通过。失败时根据平台日志修复和重跑；成功后只更新有证据的平台状态，再更新本摘要。
+
 ## 最新交接 · Android-09 无障碍导航与大纲切换（CI #84 全通过；设备验收待做）
 
 - Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 暴露旧大纲切换路径在 Dialog 同帧替换时的 Compose SlotWriter 崩溃。代码提交 [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 让大纲先关闭，再等一帧打开来源卡片；Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 随后全流程通过，19 tests、0 failures。报告 artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346) 中资料库菜单、画板返回与大纲投影回归均通过。

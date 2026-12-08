@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -52,7 +51,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -87,6 +85,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
@@ -287,7 +286,7 @@ fun SagerApp(model: SagerViewModel) {
             )
         }
         if (showAgent) {
-            AgentSheet(
+            AgentDialog(
                 boardId = state.boardId,
                 selectedIds = selectedIds,
                 state = state,
@@ -989,7 +988,26 @@ private fun CardDialog(
         text = {
             Column(Modifier.fillMaxWidth().height(460.dp).verticalScroll(rememberScrollState())) {
                 if (editing) {
-                    OutlinedTextField(title, { title = it }, label = { Text("标题") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    BasicTextField(
+                        value = title,
+                        onValueChange = { title = it.take(90) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
+                            .semantics { contentDescription = "标题" },
+                        textStyle = MaterialTheme.typography.titleLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        singleLine = true,
+                        decorationBox = { innerTextField ->
+                            Box {
+                                if (title.isBlank()) {
+                                    Text("卡片标题", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 8.dp))
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it })
@@ -1090,37 +1108,52 @@ private fun MarkdownCodeBlock(lines: List<String>) {
 @Composable
 private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit) {
     var lengthWarning by remember { mutableStateOf(false) }
-    val tools = listOf(
+    var moreFormatsOpen by remember { mutableStateOf(false) }
+    val primaryTools = listOf(
         "heading" to ("H2" to "小标题"),
         "bold" to ("B" to "粗体"),
         "italic" to ("I" to "斜体"),
-        "list" to ("•" to "项目列表"),
+        "list" to ("☷" to "项目列表")
+    )
+    val moreTools = listOf(
         "task" to ("☑" to "待办列表"),
         "quote" to ("❝" to "引用"),
         "link" to ("↗" to "插入链接"),
         "code" to ("</>" to "代码")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            tools.forEach { (action, tool) ->
+            primaryTools.forEach { (action, tool) ->
                 val (symbol, label) = tool
-                Surface(
-                    onClick = {
-                        val next = formatMarkdown(value, action)
-                        if (next.text.length <= 18_000) {
-                            onValueChange(next)
-                            lengthWarning = false
-                        } else lengthWarning = true
-                    },
-                    modifier = Modifier.size(44.dp).semantics { contentDescription = label },
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                MarkdownTool(symbol, label) {
+                    val next = formatMarkdown(value, action)
+                    if (next.text.length <= 18_000) {
+                        onValueChange(next)
+                        lengthWarning = false
+                    } else lengthWarning = true
+                }
+            }
+            Box {
+                MarkdownTool("···", "更多格式") { moreFormatsOpen = true }
+                DropdownMenu(expanded = moreFormatsOpen, onDismissRequest = { moreFormatsOpen = false }) {
+                    moreTools.forEach { (action, tool) ->
+                        val (symbol, label) = tool
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            leadingIcon = { Text(symbol, style = MaterialTheme.typography.labelLarge) },
+                            onClick = {
+                                moreFormatsOpen = false
+                                val next = formatMarkdown(value, action)
+                                if (next.text.length <= 18_000) {
+                                    onValueChange(next)
+                                    lengthWarning = false
+                                } else lengthWarning = true
+                            }
+                        )
                     }
                 }
             }
@@ -1139,18 +1172,12 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
                     Text("Markdown", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text(
-                        (if (lengthWarning) "已达上限 · " else "") + "${value.text.length} / 18,000",
+                        (if (lengthWarning) "已达上限 · " else "") + value.text.length.toString() + " / 18,000",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (lengthWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
-                Text(
-                    "保留原文，预览负责呈现格式。",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 14.dp, top = 9.dp, end = 14.dp)
-                )
                 BasicTextField(
                     value = value,
                     onValueChange = { next ->
@@ -1169,13 +1196,27 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
                     decorationBox = { innerTextField ->
                         Box {
                             if (value.text.isEmpty()) {
-                                Text("写下内容，支持 Markdown 格式", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("写下 Markdown 笔记", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             innerTextField()
                         }
                     }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MarkdownTool(symbol: String, label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(44.dp).semantics { contentDescription = label },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -1204,9 +1245,8 @@ private fun MarkdownModeSwitch(preview: Boolean, onChange: (Boolean) -> Unit, mo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AgentSheet(
+private fun AgentDialog(
     boardId: String?,
     selectedIds: Set<String>,
     state: SagerUiState,
@@ -1232,83 +1272,94 @@ private fun AgentSheet(
             keyboard?.hide()
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
-        Column(
-            Modifier.fillMaxWidth().imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp).heightIn(max = 760.dp).imePadding()
+                .testTag("agent-dialog"),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp
         ) {
-            Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                if (boardId == null) "打开画板，长按卡片选择内容，再交给 Agent。"
-                else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
-            Button(
-                enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
-                onClick = {
-                    model.requestAgentEdit(boardId!!, selectedIds, prompt)
-                },
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (state.agentBusy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text("正在处理…")
-                } else {
-                    Text("让 AI 修改")
-                }
-            }
-            if (state.agentConnection.hasApiKey) {
+                Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "已连接 " + state.agentConnection.model + " · " + state.agentConnection.endpoint,
+                    if (boardId == null) "打开画板，长按卡片选择内容，再交给 Agent。"
+                    else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
+                Button(
+                    enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
+                    onClick = {
+                        model.requestAgentEdit(boardId!!, selectedIds, prompt)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (state.agentBusy) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("正在处理…")
+                    } else {
+                        Text("让 AI 修改")
+                    }
+                }
+                if (state.agentConnection.hasApiKey) {
+                    Text(
+                        "已连接 " + state.agentConnection.model + " · " + state.agentConnection.endpoint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text("连接自己的模型 API Key，即可在应用内直接处理选中内容。", style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { settingsError = null; settingsOpen = true }) {
+                    Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
+                }
+                Text(
+                    "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            } else {
-                Text("连接自己的模型 API Key，即可在应用内直接处理选中内容。", style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider()
+                TextButton(onClick = { externalAgentOpen = !externalAgentOpen }) {
+                    Text(if (externalAgentOpen) "收起外部 Agent" else "交给其他 Agent")
+                }
+                if (externalAgentOpen) {
+                    Text("通过系统分享发送选区；外部 Agent 返回 JSON 后，在这里粘贴并预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(
+                        enabled = boardId != null && selectedIds.isNotEmpty(),
+                        onClick = {
+                            val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
+                            if (context != null) onShare(context)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("分享选中内容") }
+                    OutlinedTextField(
+                        response,
+                        { response = it; previewed = false },
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        label = { Text("粘贴外部 Agent 的 JSON 回复") },
+                        placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
+                        minLines = 5
+                    )
+                    Button(
+                        enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
+                        onClick = {
+                            previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
+                            if (previewed) keyboard?.hide()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("预览修改") }
+                }
+                state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                Spacer(Modifier.height(8.dp))
             }
-            TextButton(onClick = { settingsError = null; settingsOpen = true }) {
-                Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
-            }
-            Text(
-                "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            HorizontalDivider()
-            TextButton(onClick = { externalAgentOpen = !externalAgentOpen }) {
-                Text(if (externalAgentOpen) "收起外部 Agent" else "交给其他 Agent")
-            }
-            if (externalAgentOpen) {
-                Text("通过系统分享发送选区；外部 Agent 返回 JSON 后，在这里粘贴并预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(
-                    enabled = boardId != null && selectedIds.isNotEmpty(),
-                    onClick = {
-                        val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
-                        if (context != null) onShare(context)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("分享选中内容") }
-                OutlinedTextField(
-                    response,
-                    { response = it; previewed = false },
-                    modifier = Modifier.fillMaxWidth().height(180.dp),
-                    label = { Text("粘贴外部 Agent 的 JSON 回复") },
-                    placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
-                    minLines = 5
-                )
-                Button(
-                    enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
-                    onClick = {
-                        previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
-                        if (previewed) keyboard?.hide()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("预览修改") }
-            }
-            state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(22.dp))
         }
     }
     if (settingsOpen) {
@@ -1320,7 +1371,7 @@ private fun AgentSheet(
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-            Text("支持 OpenAI 兼容的 Chat Completions 接口。填写接口完整地址、模型名称和 API Key；只接受 HTTPS。")
+                    Text("支持 OpenAI 兼容的 Chat Completions 接口。填写接口完整地址、模型名称和 API Key；只接受 HTTPS。")
                     OutlinedTextField(
                         endpoint,
                         { endpoint = it },
