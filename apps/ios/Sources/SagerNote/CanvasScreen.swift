@@ -453,8 +453,9 @@ private struct MarkdownCardEditor: View {
     @State private var bodyText: String
     @State private var selection = NSRange(location: 0, length: 0)
     @State private var showingPreview = false
-    init(card: CanvasCard?, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
+    init(card: CanvasCard?, keyboardVisible: Bool, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
         self.card = card
+        self.keyboardVisible = keyboardVisible
         self.onClose = onClose
         self.onSave = onSave
         _title = State(initialValue: card?.title ?? "")
