@@ -369,7 +369,10 @@ private fun LibraryHome(
                 actions = {
                     FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
                     Box {
-                        TextButton(onClick = { menu = true }) { Text("•••") }
+                        TextButton(
+                            onClick = { menu = true },
+                            modifier = Modifier.semantics { contentDescription = "资料库操作菜单" }
+                        ) { Text("•••") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("导出 JSON 备份") }, onClick = { menu = false; onExport() })
                             DropdownMenuItem(text = { Text("导出附件包") }, onClick = { menu = false; onExportBundle() })
@@ -512,7 +515,12 @@ private fun BoardScreen(
                         Text("${ordered.size} 张卡片 · 按关联顺序阅读", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { TextButton(onClick = onBack) { Text("‹") } },
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBack,
+                        modifier = Modifier.semantics { contentDescription = "返回资料库" }
+                    ) { Text("‹") }
+                },
                 actions = {
                     TextButton(onClick = { showOutline = true }, modifier = Modifier.padding(end = 2.dp)) { Text("大纲") }
                     if (selected.isEmpty()) FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent") }

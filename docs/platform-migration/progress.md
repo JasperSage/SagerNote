@@ -2,6 +2,11 @@
 
 最后更新：2026-12-09
 
+## 2026-12-09 · Android-09 无障碍导航语义（CI 待验）
+
+- 资料库菜单和画板返回按钮补上可读的 TalkBack 名称；新增 Compose E2E 验证语义入口会执行打开菜单与返回动作。代码和交接文档正同步到 PR [#1](https://github.com/JasperSage/SagerNote/pull/1)。隐私扫描、共享契约、MCP/权限、平台矩阵和差异检查本地通过；共享契约/MCP 使用 Node 22.22.1，Android CI 待跑。
+- Android 的 `canvas_cards_and_gestures` 继续为 `partial`，因为真实 TalkBack、系统字号、方向/分屏、折叠屏尚无设备记录；其余四端状态未外推。
+
 ## 2026-12-09 · Android Agent 凭证回归（CI #80 全通过；真机验收待做）
 
 - 为 Android Keystore/API 设置补齐真实应用存储仪器测试：验证明文不会进入 SharedPreferences，API Key 不进入便携资料库备份，自动备份保持关闭；同地址复用、跨地址重输和清除路径纳入回归。清除偏好改为同步提交，ViewModel 对系统 Keystore/写入错误提供可重试反馈。

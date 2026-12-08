@@ -1,6 +1,13 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android Agent 凭证回归与 CI #80 全通过
+## 最新交接 · Android-09 无障碍导航入口补强（CI 待验）
+
+- 资料库的“•••”操作菜单和画板“‹”返回按钮分别公布“资料库操作菜单”“返回资料库”，Compose E2E 通过可访问名称打开菜单、确认新建入口并返回资料库。代码和文档同步在 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
+- 本地敏感数据扫描、五端覆盖矩阵、共享契约、MCP 回归和 `git diff --check` 通过；共享契约/MCP 回归使用 Node 22.22.1。Android Actions 尚待验证。没有本机 Android SDK，不能声称本地完成 Android 构建。
+- ANDROID-09 与 Android 手势覆盖继续保持 `partial`，直至真机 TalkBack、系统最大字号、方向/分屏、折叠屏和实体触控检查有记录。CI 的语义自动化不能替代设备验收。
+- 后续继续完成 Android-09 设备验收和 ANDROID-10 干净克隆、恢复、安全边界；再逐项推进 iOS、macOS、Windows/Web 缺口。
+
+## 已验收交接 · Android Agent 凭证回归与 CI #80 全通过
 
 - 基线 [f093680](https://github.com/JasperSage/SagerNote/commit/f093680f3c75e861899f2142c8cd9f74fff80a55)。本轮在 `AgentConnectionStore.clear()` 中同步写入偏好删除，再删除 Android Keystore 密钥；清理异常不会让 UI 伪报成功。新增 `AgentConnectionStoreTest` 覆盖密文存储、资料库备份不含 API Key、应用自动备份关闭、同地址复用、换地址重输与清除。变更在 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
 - 现有数据层仍拒绝非 HTTPS 请求，只向模型发送圈选上下文，并在预览写回时核对卡片范围及 rev；原生 Android stdio MCP 没有实现，继续使用应用内 HTTPS 模型 API和系统分享入口。

@@ -2,6 +2,12 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
+## 2026-12-09 · Android-09 无障碍导航入口补强（CI 待验）
+
+- 资料库的“•••”操作菜单和画板的“‹”返回箭头现分别公布“资料库操作菜单”“返回资料库”语义名称，避免屏幕阅读器只读出图形符号。
+- 新增 Compose E2E，通过可访问名称打开资料库菜单并确认新建入口可见，以及通过返回语义从画板回到资料库。代码和交接文档正在同步至 PR [#1](https://github.com/JasperSage/SagerNote/pull/1)。本地敏感数据、跨端矩阵、共享契约、MCP 回归和 `git diff --check` 已通过；共享契约/MCP 回归使用 Node 22.22.1，Android 构建待 GitHub Actions 验证。
+- Android-09 仍为 `partial`：真机 TalkBack、最大系统字号、方向/分屏和折叠屏检查未完成；自动化语义测试不代替设备验收。
+
 ## 2026-12-09 · Android Agent 凭证清理与备份边界（CI #80 全通过；真机待验）
 
 - `AgentConnectionStore.clear()` 现在先同步提交凭证删除，再移除 Keystore 密钥；删除写入失败会保留可见错误，不会在界面上误报成功。ViewModel 捕获清理失败并保留当前连接状态供用户重试。

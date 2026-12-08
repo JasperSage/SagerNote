@@ -184,6 +184,29 @@ class SagerAppTest {
     }
 
     @Test
+    fun libraryMenuHasAnAccessibleNameAndOpensItsActions() {
+        waitForText("访谈示例")
+
+        compose.onNodeWithContentDescription("资料库操作菜单")
+            .assertIsDisplayed()
+            .performClick()
+        compose.onNodeWithText("新建文件夹").assertIsDisplayed()
+        compose.onNodeWithText("＋ 新建画板").assertIsDisplayed()
+    }
+
+    @Test
+    fun canvasBackControlHasAnAccessibleNameAndReturnsToLibrary() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithContentDescription("返回资料库")
+            .assertIsDisplayed()
+            .performClick()
+        waitForText("访谈示例")
+    }
+
+    @Test
     fun modelApiCanBeConfiguredInAppWithoutLeavingForCopyPaste() {
         waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()
