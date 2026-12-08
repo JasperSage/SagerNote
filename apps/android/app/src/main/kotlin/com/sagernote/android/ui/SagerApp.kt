@@ -469,6 +469,7 @@ private fun BoardScreen(
     val haptics = LocalHapticFeedback.current
     var showOutline by rememberSaveable(boardId) { mutableStateOf(false) }
     var outlineTab by rememberSaveable(boardId) { mutableStateOf("要点") }
+    var pdfExportStatus by rememberSaveable(boardId) { mutableStateOf<String?>(null) }
     val projection = remember(boardId, board) { OutlineProjection.from(boardId, board) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -482,9 +483,12 @@ private fun BoardScreen(
                     }
                 }
                 result.onSuccess {
+                    pdfExportStatus = "PDF 已保存"
                     Toast.makeText(context, "PDF 已保存", Toast.LENGTH_SHORT).show()
                 }.onFailure {
-                    Toast.makeText(context, it.message ?: "PDF 导出失败", Toast.LENGTH_LONG).show()
+                    val message = it.message ?: "PDF 导出失败"
+                    pdfExportStatus = message
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -569,11 +573,15 @@ private fun BoardScreen(
             activeTab = outlineTab,
             onTabChange = { outlineTab = it },
             onDismiss = { showOutline = false },
+            exportStatus = pdfExportStatus,
             onOpenSource = { sourceId ->
                 showOutline = false
                 cardMap[sourceId]?.let(onOpenCard)
             },
-            onExportPdf = { pdfLauncher.launch("SagerNote-outline.pdf") }
+            onExportPdf = {
+                pdfExportStatus = "正在导出 PDF…"
+                pdfLauncher.launch("SagerNote-outline.pdf")
+            }
         )
     }
 }
@@ -584,6 +592,7 @@ private fun OutlineDialog(
     activeTab: String,
     onTabChange: (String) -> Unit,
     onDismiss: () -> Unit,
+    exportStatus: String?,
     onOpenSource: (String) -> Unit,
     onExportPdf: () -> Unit
 ) {
@@ -708,12 +717,22 @@ private fun OutlineDialog(
                     Modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 6.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        projection.cards.size.toString() + " 张卡片 · 离线生成",
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            projection.cards.size.toString() + " 张卡片 · 离线生成",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (exportStatus != null) {
+                            Text(
+                                exportStatus,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                     FilledTonalButton(onClick = onExportPdf) { Text("导出 PDF") }
                 }
             }

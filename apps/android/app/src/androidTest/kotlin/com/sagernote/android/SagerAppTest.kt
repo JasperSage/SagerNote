@@ -315,6 +315,7 @@ class SagerAppTest {
         waitForText("画板大纲")
         compose.onNodeWithText("导出 PDF").performClick()
         compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 && output.length() > 100L }
+        waitForText("PDF 已保存")
 
         val signature = output.inputStream().use { input -> ByteArray(5).also { input.read(it) }.decodeToString() }
         assertEquals("%PDF-", signature)
