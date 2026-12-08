@@ -43,7 +43,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
-import java.util.zip.ZipInputStream
+import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -270,29 +270,22 @@ class SagerAppTest {
         compose.onNodeWithText("•••").performClick()
         compose.onNodeWithText("导出附件包").performClick()
 
-        compose.waitUntil(timeoutMillis = 10_000) { picker.hits == 1 && output.length() > 0L }
-        val entries = mutableSetOf<String>()
-        var manifest: JsonObject? = null
-        ZipInputStream(output.inputStream().buffered()).use { zip ->
-            var entry = zip.nextEntry
-            while (entry != null) {
-                entries += entry.name
-                if (entry.name == "manifest.json") {
-                    manifest = Json.parseToJsonElement(zip.readBytes().decodeToString()).jsonObject
-                }
-                zip.closeEntry()
-                entry = zip.nextEntry
-            }
+        var exportedBundle: BundleSnapshot? = null
+        compose.waitUntil(timeoutMillis = 10_000) {
+            if (picker.hits != 1 || output.length() == 0L) return@waitUntil false
+            exportedBundle = inspectCompletedBundle(output)
+            exportedBundle != null
         }
+        val snapshot = checkNotNull(exportedBundle) { "附件包写入完成前未生成有效 ZIP。" }
 
-        assertTrue("manifest.json" in entries)
-        assertEquals(JsonPrimitive("sagernote.bundle"), manifest?.get("format"))
-        assertEquals(JsonPrimitive(1), manifest?.get("version"))
-        val assets = manifest?.get("assets") as? JsonArray ?: error("导出清单缺少附件列表。")
+        assertTrue("manifest.json" in snapshot.entries)
+        assertEquals(JsonPrimitive("sagernote.bundle"), snapshot.manifest["format"])
+        assertEquals(JsonPrimitive(1), snapshot.manifest["version"])
+        val assets = snapshot.manifest["assets"] as? JsonArray ?: error("导出清单缺少附件列表。")
         assertTrue("导出包应包含样例附件", assets.isNotEmpty())
         assets.forEach { descriptor ->
             val sha256 = descriptor.jsonObject.getValue("sha256").jsonPrimitive.content
-            assertTrue("assets/$sha256" in entries)
+            assertTrue("assets/$sha256" in snapshot.entries)
         }
         assertEquals(1, picker.hits)
         output.delete()
@@ -445,6 +438,21 @@ class SagerAppTest {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
+
+    private data class BundleSnapshot(val entries: Set<String>, val manifest: JsonObject)
+
+    private fun inspectCompletedBundle(file: File): BundleSnapshot? = runCatching {
+        ZipFile(file).use { archive ->
+            val entries = linkedSetOf<String>()
+            val names = archive.entries()
+            while (names.hasMoreElements()) entries += names.nextElement().name
+            val manifestEntry = archive.getEntry("manifest.json") ?: return@use null
+            val manifest = archive.getInputStream(manifestEntry).bufferedReader(Charsets.UTF_8).use {
+                Json.parseToJsonElement(it.readText()).jsonObject
+            }
+            BundleSnapshot(entries, manifest)
+        }
+    }.getOrNull()
 
     private fun interceptDocumentPicker(action: String, file: File): Instrumentation.ActivityMonitor {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
