@@ -56,18 +56,22 @@ final class CanvasFlowUITests: XCTestCase {
         let previewButton = app.buttons["预览"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
         previewButton.tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Finding")).firstMatch.waitForExistence(timeout: 2))
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
+        let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
+        XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
+        XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
+        XCTAssertFalse(editor.exists, "Preview mode should hide the text editor")
         app.buttons["编辑"].tap()
         let saveButton = app.buttons["markdown-card-save"]
         saveButton.tap()
-        XCTAssertFalse(saveButton.waitForExistence(timeout: 2), "Saving a valid card should close the editor")
+        XCTAssertFalse(saveButton.waitForExistence(timeout: 2), "Saving should close the editor; storage error=\(app.staticTexts["canvas-error-message"].label)")
 
         let savedCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview notes")).firstMatch
         XCTAssertTrue(savedCard.waitForExistence(timeout: 5))
         savedCard.tap()
         XCTAssertTrue(app.buttons["编辑"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
+        let readBack = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
+        XCTAssertTrue(readBack.exists)
+        XCTAssertTrue(readBack.label.contains("A clear finding."), "Saved Markdown label=\(readBack.label)")
         app.buttons["关闭"].tap()
 
         savedCard.press(forDuration: 0.45)

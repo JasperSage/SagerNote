@@ -29,7 +29,17 @@ struct CanvasScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let message = store.message {
+            if let error = store.error {
+                HStack(spacing: 7) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text(error).lineLimit(2).accessibilityIdentifier("canvas-error-message")
+                    Spacer(minLength: 0)
+                }
+                .font(.caption).foregroundStyle(.red)
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.red.opacity(0.08))
+            } else if let message = store.message {
                 HStack(spacing: 7) {
                     Image(systemName: "lock.fill")
                     Text(message).lineLimit(2)

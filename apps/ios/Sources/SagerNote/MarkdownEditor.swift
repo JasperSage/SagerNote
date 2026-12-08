@@ -146,12 +146,16 @@ struct MarkdownPreview: View {
         Group {
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("还没有正文").foregroundStyle(.secondary)
+                    .accessibilityIdentifier("markdown-preview-content")
             } else if let rendered = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .full)) {
                 Text(rendered)
                     .accessibilityLabel(String(rendered.characters))
+                    .accessibilityIdentifier("markdown-preview-content")
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text(text).frame(maxWidth: .infinity, alignment: .leading)
+                Text(text)
+                    .accessibilityIdentifier("markdown-preview-content")
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .lineSpacing(5)
