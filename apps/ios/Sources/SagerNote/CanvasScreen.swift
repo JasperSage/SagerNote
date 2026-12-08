@@ -47,10 +47,12 @@ struct CanvasScreen: View {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
                             let relationCount = relatedIDs(for: card.id).count
+                            let cardNumber = index + 1
+                            let cardNumberLabel = cardNumber < 10 ? "0" + String(cardNumber) : String(cardNumber)
                             VStack(spacing: 0) {
                                 HStack(alignment: .top, spacing: 13) {
                                     VStack(spacing: 0) {
-                                        Text(String(format: "%02d", index + 1))
+                                        Text(cardNumberLabel)
                                             .font(.system(.caption2, design: .rounded, weight: .bold).monospacedDigit())
                                             .foregroundStyle(.tertiary)
                                             .frame(width: 27, height: 28)
@@ -148,7 +150,7 @@ struct CanvasScreen: View {
 
     private var selectionBar: some View {
         HStack(spacing: 12) {
-            if let linkSourceID {
+            if linkSourceID != nil {
                 Label("选择要连接的卡片", systemImage: "arrow.triangle.branch")
                     .font(.caption.weight(.medium)).foregroundStyle(.indigo)
                     .frame(maxWidth: .infinity, alignment: .leading)

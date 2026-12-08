@@ -436,7 +436,7 @@ final class LibraryStore: ObservableObject {
             document = next
             error = nil
             message = "已保存在本机。"
-        } catch { error = error.localizedDescription }
+        } catch let failure { self.error = failure.localizedDescription }
     }
 
     func export() throws -> Data {
@@ -453,6 +453,6 @@ final class LibraryStore: ObservableObject {
             preservingUnreadableSource = false
             error = nil
             message = "备份已恢复到本机。"
-        } catch { error = error.localizedDescription }
+        } catch let failure { self.error = failure.localizedDescription }
     }
 }
