@@ -71,6 +71,41 @@ class JsonLibraryStore(
         saveLocked(LibraryDocument.normalize(state))
     }
 
+    /** Streams a SAF attachment into a private staging file, then commits its sidecar reference. */
+    fun importMedia(
+        state: JsonObject,
+        boardId: String,
+        title: String,
+        input: InputStream,
+        displayName: String,
+        contentType: String?
+    ): JsonObject = synchronized(lock) {
+        ensureStorageDirectories()
+        val staged = MediaAssetImport.stage(input, displayName, contentType, stagingDirectory)
+        try {
+            if (staged.byteSize == 0L) {
+                val emptyInline = "data:${staged.mimeType};base64,"
+                val (next, _) = LibraryDocument.addMedia(state, boardId, title, staged.kind, staged.filename, emptyInline)
+                return@synchronized saveLocked(next)
+            }
+
+            val (next, _) = LibraryDocument.addSidecarMedia(
+                state, boardId, title, staged.kind, staged.filename, staged.mimeType, staged.byteSize, staged.sha256
+            )
+            val target = File(assetsDirectory, staged.sha256)
+            if (isRegularFile(target) && target.length() == staged.byteSize && sha256(target) == staged.sha256) {
+                staged.file.delete()
+            } else {
+                moveIntoPlace(staged.file, target)
+                syncFile(target)
+                syncDirectory(assetsDirectory)
+            }
+            saveLocked(next)
+        } finally {
+            if (staged.file.exists()) staged.file.delete()
+        }
+    }
+
     /** Installs verified bundle assets first, then atomically swaps the library index. */
     fun restorePrepared(state: JsonObject, stagedAssets: Map<String, File>): JsonObject = synchronized(lock) {
         val normalized = LibraryDocument.normalize(state)

@@ -153,6 +153,72 @@ class JsonLibraryStoreTest {
     }
 
     @Test
+    fun importsSafMediaDirectlyIntoSidecarWithoutInlineBase64() {
+        val directory = Files.createTempDirectory("sagernote-streamed-media-import-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val bytes = byteArrayOf(0, 1, 2, 3, 4, 5)
+
+        val imported = store.importMedia(
+            initial, initial.string("current"), "访谈录音", ByteArrayInputStream(bytes), "访谈.wav", "audio/wav"
+        )
+
+        val raw = file.readText()
+        assertFalse(raw.contains("data:audio/wav;base64"))
+        val persisted = LibraryDocument.parseBackup(raw, allowSidecarAssets = true)
+        val asset = firstAsset(persisted)
+        assertEquals("sidecar", asset.string("storage"))
+        assertEquals("访谈.wav", asset.string("filename"))
+        assertEquals("audio/wav", asset.string("mimeType"))
+        assertEquals(bytes.size.toLong(), asset.long("byteSize"))
+        assertNull(asset["dataUrl"])
+        val sidecar = File(directory, "${file.name}.assets/${asset.string("sha256")}")
+        assertEquals(bytes.toList(), sidecar.readBytes().toList())
+
+        assertTrue("The streamed asset must be stored before its card is opened.", sidecar.isFile)
+        val boardId = imported.string("current")
+        val card = (firstBoard(imported)["cards"] as kotlinx.serialization.json.JsonArray).last() as JsonObject
+        val opened = store.openMediaFile(imported, boardId, card.string("assetId"), directory.resolve("cache"))
+        assertTrue(opened != null && !opened.temporary)
+        assertEquals(bytes.toList(), opened!!.file.readBytes().toList())
+    }
+
+    @Test
+    fun failedStreamedMediaSaveKeepsOldIndexAndCollectsOrphanAfterRecovery() {
+        val directory = Files.createTempDirectory("sagernote-streamed-media-failure-test").toFile()
+        val file = directory.resolve("library.sager.json")
+        val store = JsonLibraryStore(file) { fixture }
+        val initial = store.load().state
+        val first = store.save(LibraryDocument.createFolder(initial, "one"))
+        val current = store.save(LibraryDocument.createFolder(first, "two"))
+        val primaryBefore = file.readBytes().toList()
+        val blockedBackup = File(directory, "${file.name}.bak3").apply { mkdir() }
+        val marker = blockedBackup.resolve("preserve.txt").apply { writeText("keep") }
+        val bytes = byteArrayOf(7, 8, 9)
+        val sha = bytes.sha256()
+
+        val result = runCatching {
+            store.importMedia(current, current.string("current"), "临时附件", ByteArrayInputStream(bytes), "sample.bin", null)
+        }
+
+        assertTrue(result.isFailure)
+        assertEquals(primaryBefore, file.readBytes().toList())
+        assertEquals("keep", marker.readText())
+        val assetsDirectory = File(directory, "${file.name}.assets")
+        val orphan = File(assetsDirectory, sha)
+        assertTrue("The staged bytes may finish before the index commit and remain an unreferenced sidecar.", orphan.isFile)
+        assertTrue(assetsDirectory.resolve("staging").listFiles().orEmpty().isEmpty())
+
+        marker.delete()
+        blockedBackup.delete()
+        val recovered = store.load()
+        assertEquals(primaryBefore, file.readBytes().toList())
+        assertFalse("Startup GC must remove the unreferenced attachment after a failed index commit.", orphan.exists())
+        assertTrue(firstBoard(recovered.state).objectAt("assets").isEmpty())
+    }
+
+    @Test
     fun largeJsonMediaBackupDirectsTheUserToTheStreamingBundleFormat() {
         val directory = Files.createTempDirectory("sagernote-json-backup-limit-test").toFile()
         val store = JsonLibraryStore(directory.resolve("library.sager.json")) { fixture }

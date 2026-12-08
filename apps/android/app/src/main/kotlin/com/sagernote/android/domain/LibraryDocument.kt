@@ -217,10 +217,49 @@ object LibraryDocument {
         filename: String,
         dataUrl: String
     ): Pair<JsonObject, String> {
+        require(dataUrl.matches(Regex("(?i)^data:[^,\\r\\n]+;base64,[A-Za-z0-9+/]*={0,2}$"))) { "附件数据格式无效。" }
+        return addMediaAsset(
+            state, boardId, titleInput, kind, filename,
+            jsonObject("filename" to s(filename), "dataUrl" to s(dataUrl))
+        )
+    }
+
+    fun addSidecarMedia(
+        state: JsonObject,
+        boardId: String,
+        titleInput: String,
+        kind: String,
+        filename: String,
+        mimeType: String,
+        byteSize: Long,
+        sha256: String
+    ): Pair<JsonObject, String> {
+        require(byteSize > 0) { "空附件不能保存为侧车文件。" }
+        require(mimeType.matches(Regex("^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$"))) { "附件 MIME 类型无效。" }
+        require(sha256.matches(Regex("^[a-f0-9]{64}$"))) { "附件摘要格式无效。" }
+        return addMediaAsset(
+            state, boardId, titleInput, kind, filename,
+            jsonObject(
+                "filename" to s(filename),
+                "storage" to s("sidecar"),
+                "mimeType" to s(mimeType),
+                "byteSize" to n(byteSize),
+                "sha256" to s(sha256)
+            )
+        )
+    }
+
+    private fun addMediaAsset(
+        state: JsonObject,
+        boardId: String,
+        titleInput: String,
+        kind: String,
+        filename: String,
+        asset: JsonObject
+    ): Pair<JsonObject, String> {
         val title = cleanTitle(titleInput)
         require(kind in setOf("image", "audio", "video", "file")) { "不支持这种附件类型。" }
         require(filename.isNotBlank() && filename.length <= 180) { "附件文件名无效。" }
-        require(dataUrl.matches(Regex("(?i)^data:[^,\\r\\n]+;base64,[A-Za-z0-9+/]*={0,2}$"))) { "附件数据格式无效。" }
         val boards = state.objectAt("boards")
         val board = boards.objectAt(boardId)
         val id = newId("n")
@@ -229,7 +268,7 @@ object LibraryDocument {
             "assetId" to s(id), "filename" to s(filename)
         )
         val cards = board.arrayAt("cards") + card
-        val assets = board.objectAt("assets").with(id, jsonObject("filename" to s(filename), "dataUrl" to s(dataUrl)))
+        val assets = board.objectAt("assets").with(id, asset)
         val flow = board.objectAt("flow")
             .with("rev", n((board.objectAt("flow")["rev"]?.longOrNull() ?: 1L) + 1))
             .with("order", JsonArray(board.objectAt("flow").arrayAt("order") + s(id)))

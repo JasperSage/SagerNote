@@ -83,7 +83,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sagernote.android.data.MediaAssetImport
 import com.sagernote.android.data.LibraryBundle
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
@@ -211,15 +210,17 @@ fun SagerApp(model: SagerViewModel) {
     }
     val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val boardId = state.boardId
-        if (uri != null && boardId != null) runCatching {
-            val filename = contentDisplayName(context, uri)
-            val mimeType = context.contentResolver.getType(uri)
-            val media = context.contentResolver.openInputStream(uri)?.use { input ->
-                MediaAssetImport.read(input, filename, mimeType)
-            } ?: error("无法读取这个附件。")
-            val title = media.filename.substringBeforeLast('.', media.filename).ifBlank { media.filename }
-            model.addMedia(boardId, title, media)
-        }.onFailure(model::reportError)
+        if (uri != null && boardId != null) scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val filename = contentDisplayName(context, uri)
+                    val mimeType = context.contentResolver.getType(uri)
+                    val title = filename.substringBeforeLast('.', filename).ifBlank { filename }
+                    val input = context.contentResolver.openInputStream(uri) ?: error("无法读取这个附件。")
+                    input.use { model.importMedia(boardId, title, it, filename, mimeType) }
+                }
+            }.onFailure(model::reportError)
+        }
     }
 
     MaterialTheme(colorScheme = SageLight) {

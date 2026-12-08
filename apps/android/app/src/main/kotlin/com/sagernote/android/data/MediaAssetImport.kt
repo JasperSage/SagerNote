@@ -1,24 +1,29 @@
 package com.sagernote.android.data
 
-import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
 import java.net.URLConnection
-import java.util.Base64
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.security.MessageDigest
 
-data class ImportedMedia(
+data class StagedMediaAsset(
+    val file: File,
     val filename: String,
     val mimeType: String,
     val kind: String,
-    val byteSize: Int,
-    val dataUrl: String
+    val byteSize: Long,
+    val sha256: String
 )
 
-/** Copies a SAF stream into the existing portable Canvas asset representation. */
+/** Copies one SAF stream to a private temporary file without buffering or Base64-encoding its payload. */
 object MediaAssetImport {
     const val MAX_BYTES = 8 * 1024 * 1024
     private val mimePattern = Regex("^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$")
 
-    fun read(input: InputStream, displayName: String, contentType: String?): ImportedMedia {
+    fun stage(input: InputStream, displayName: String, contentType: String?, stagingDirectory: File): StagedMediaAsset {
+        require(Files.isDirectory(stagingDirectory.toPath(), NOFOLLOW_LINKS)) { "附件暂存目录不可用。" }
         val filename = safeFilename(displayName)
         val declaredMimeType = contentType
             ?.substringBefore(';')
@@ -29,32 +34,43 @@ object MediaAssetImport {
             .filterNotNull()
             .firstOrNull(mimePattern::matches)
             ?: "application/octet-stream"
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(8 * 1024)
-        var total = 0
-        while (true) {
-            val count = input.read(buffer)
-            if (count < 0) break
-            if (count == 0) {
-                val next = input.read()
-                if (next < 0) break
-                total++
-                require(total <= MAX_BYTES) { "附件超过 8 MiB，原文件未导入。" }
-                output.write(next)
-                continue
+        val staged = File.createTempFile("asset-stage-", ".tmp", stagingDirectory)
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var total = 0L
+            FileOutputStream(staged).use { output ->
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (count == 0) {
+                        val value = input.read()
+                        if (value < 0) break
+                        total++
+                        require(total <= MAX_BYTES.toLong()) { "附件超过 8 MiB，原文件未导入。" }
+                        digest.update(value.toByte())
+                        output.write(value)
+                        continue
+                    }
+                    total += count
+                    require(total <= MAX_BYTES.toLong()) { "附件超过 8 MiB，原文件未导入。" }
+                    digest.update(buffer, 0, count)
+                    output.write(buffer, 0, count)
+                }
+                output.fd.sync()
             }
-            total += count
-            require(total <= MAX_BYTES) { "附件超过 8 MiB，原文件未导入。" }
-            output.write(buffer, 0, count)
+            return StagedMediaAsset(staged, filename, mimeType, mediaKind(mimeType), total, digest.digest().toHex())
+        } catch (error: Throwable) {
+            staged.delete()
+            throw error
         }
-        val encoded = Base64.getEncoder().encodeToString(output.toByteArray())
-        val kind = when {
-            mimeType.startsWith("image/") -> "image"
-            mimeType.startsWith("audio/") -> "audio"
-            mimeType.startsWith("video/") -> "video"
-            else -> "file"
-        }
-        return ImportedMedia(filename, mimeType, kind, total, "data:$mimeType;base64,$encoded")
+    }
+
+    private fun mediaKind(mimeType: String): String = when {
+        mimeType.startsWith("image/") -> "image"
+        mimeType.startsWith("audio/") -> "audio"
+        mimeType.startsWith("video/") -> "video"
+        else -> "file"
     }
 
     private fun safeFilename(input: String): String {
@@ -64,4 +80,6 @@ object MediaAssetImport {
             .trim()
         return leaf.ifBlank { "attachment.bin" }
     }
+
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 }

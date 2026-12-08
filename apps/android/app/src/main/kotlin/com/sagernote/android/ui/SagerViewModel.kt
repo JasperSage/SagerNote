@@ -9,7 +9,6 @@ import com.sagernote.android.data.AgentConnectionStore
 import com.sagernote.android.data.JsonLibraryStore
 import com.sagernote.android.data.LibraryBundle
 import com.sagernote.android.data.LocalMediaAssetFile
-import com.sagernote.android.data.ImportedMedia
 import com.sagernote.android.data.MediaPreviewCache
 import com.sagernote.android.domain.LibraryDocument
 import java.io.File
@@ -98,9 +97,17 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         next to { updated -> mutableState.value = updated.copy(boardId = boardId, message = "卡片已添加。") }
     }
 
-    fun addMedia(boardId: String, title: String, media: ImportedMedia) = mutate { current ->
-        val (next, _) = LibraryDocument.addMedia(current, boardId, title, media.kind, media.filename, media.dataUrl)
-        next to { updated -> mutableState.value = updated.copy(boardId = boardId, message = "附件已添加。") }
+    suspend fun importMedia(boardId: String, title: String, input: InputStream, displayName: String, contentType: String?) {
+        mutex.withLock {
+            val current = mutableState.value.library ?: error("资料库尚未加载。")
+            val stored = store.importMedia(current, boardId, title, input, displayName, contentType)
+            mutableState.value = mutableState.value.copy(
+                library = stored,
+                boardId = boardId,
+                recoveredFrom = null,
+                message = "附件已添加。"
+            )
+        }
     }
 
     fun editCard(boardId: String, cardId: String, rev: Long, title: String, body: String) = mutate { current ->
