@@ -100,7 +100,7 @@ struct CanvasScreen: View {
                     ZStack {
                         Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
                         modalContent(modal)
-                            .frame(maxWidth: 620, maxHeight: proxy.size.height * 0.86)
+                            .frame(maxWidth: 620, maxHeight: proxy.size.height * 0.86, alignment: modal.contentAlignment)
                             .padding(.horizontal, 22)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
@@ -348,6 +348,10 @@ private enum CanvasModal: Identifiable {
         case .agent(let ids): "agent-\(ids.sorted().joined(separator: "-"))"
         }
     }
+
+    var contentAlignment: Alignment {
+        if case .editor = self { .top } else { .center }
+    }
 }
 
 private struct CardReaderPanel: View {
@@ -516,7 +520,7 @@ private struct MarkdownCardEditor: View {
 
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: showingPreview) { _, isPreview in
             if isPreview {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
