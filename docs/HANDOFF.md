@@ -4,7 +4,7 @@
 
 - 当前代码基线 [`33e581d`](https://github.com/JasperSage/SagerNote/commit/33e581d1801aebdced8338eea2f98250899776da)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 到 [#41](https://github.com/JasperSage/SagerNote/actions/runs/48015982401) 的模拟器构建及领域/存储单测通过；键盘后正文命中、正文值和标题值断言已通过。
 - #41 确认点「预览」按钮会触发 UI 事件，但编辑器仍然显示，预览状态没有稳定反映到页面。#42 将模式状态提升到画板层，并在测试中断言点击后「预览」按钮状态变为已选、编辑器隐藏且预览文本出现。iOS [run #42](https://github.com/JasperSage/SagerNote/actions/runs/48017552778) 正排队。
-- repository-quality #96–#104 均通过敏感扫描、矩阵和共享契约；#105 正在执行。#42 完成后继续验证保存关闭、卡片标题与正文回读；若失败，查看 `canvas-error-message`。iOS 整体仍是 `partial`，后续还需真实设备、媒体、MCP 和无障碍验收。
+- Repository Quality #95–#106 均通过敏感扫描、矩阵和共享契约；[run #105](https://github.com/JasperSage/SagerNote/actions/runs/48017552789) 验证代码提交，[run #106](https://github.com/JasperSage/SagerNote/actions/runs/48017849029) 验证文档提交。截至 08:25 UTC，iOS #42 自 08:13 UTC 排队，尚未分配 runner。#42 完成后继续验证保存关闭、卡片标题与正文回读；若失败，查看 `canvas-error-message`。iOS 整体仍是 `partial`，后续还需真实设备、媒体、MCP 和无障碍验收。
 - iOS 本机 AES-GCM 快照及附件 sidecar 有模拟器单测证据；iOS 整体仍为 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
 
 ## 已验收交接 · Windows/macOS SQLite 附件侧车
