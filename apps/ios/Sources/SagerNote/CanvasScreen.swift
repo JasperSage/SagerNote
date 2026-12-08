@@ -428,8 +428,6 @@ private struct MarkdownCardEditor: View {
     @State private var bodyText: String
     @State private var selection = NSRange(location: 0, length: 0)
     @State private var showingPreview = false
-    @FocusState private var titleFocused: Bool
-
     init(card: CanvasCard?, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
         self.card = card
         self.onClose = onClose
@@ -447,7 +445,7 @@ private struct MarkdownCardEditor: View {
             }
             TextField("卡片标题", text: $title)
                 .font(.system(.title3, design: .rounded, weight: .semibold))
-                .textFieldStyle(.plain).focused($titleFocused)
+                .textFieldStyle(.plain)
                 .padding(.vertical, 5)
                 .accessibilityIdentifier("markdown-card-title")
             HStack(spacing: 9) {
@@ -521,7 +519,6 @@ private struct MarkdownCardEditor: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { if card == nil { titleFocused = true } }
     }
 
     private func apply(_ format: MarkdownFormat) {
