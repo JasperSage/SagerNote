@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "8d64265b165268f6409887022a863209fdf17657",
+  "last_audited_commit": "44b6358464ee693f9807aeb9b9db6dfa3f703bf2",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -155,7 +155,8 @@
         "evidence": [
           "apps/ios/Sources/SagerNote/MarkdownEditor.swift",
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
-          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+      "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
+      "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ]
       },
       "macos": {
@@ -425,4 +426,3 @@
     }
   ]
 }
-

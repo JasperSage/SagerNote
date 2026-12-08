@@ -1,11 +1,11 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS 编辑器键盘避让（UI 复测中，平台仍 partial）
+## 最新交接 · iOS Markdown 编辑、键盘与保存闭环（#38 排队中；平台仍 partial）
 
-- 最新代码基线 [`8d64265`](https://github.com/JasperSage/SagerNote/commit/8d64265b165268f6409887022a863209fdf17657)。iOS 模拟器 App 构建通过；repository-quality [run #93](https://github.com/JasperSage/SagerNote/actions/runs/48004560188) 正在跑。iOS [run #34](https://github.com/JasperSage/SagerNote/actions/runs/48002227119) 构建通过但 UI 测试仍因正文框无法命中失败；[run #35](https://github.com/JasperSage/SagerNote/actions/runs/48004560684) 正在验证几何日志。
-- 已确认 #32–#34 失败坐标：窗口 `(0,135.5,402,603)`、键盘 `(0,472.175,402,266.325)`、正文框 `(50.25,542.525,301.5,125.625)`，键盘覆盖输入框中心。#33 尝试转换视口坐标没有改变布局；#34 在嵌套几何视图的 `onChange` 中加日志但日志未进入 Actions 输出，说明视图更新时机不可靠。
-- #35 在键盘通知回调和视图首次出现时采集原始 frame、window bounds、SwiftUI viewport、screen viewport 和 safe area。先读取这些日志，再确定一致的坐标系或采用 `keyboardLayoutGuide`；修复后删除临时 `print`，保留键盘弹出后的正文 `isHittable` 断言，再完整验证建板→输入→预览→保存→阅读→Agent 选区。
-- iOS 本机 AES-GCM 快照及附件 sidecar 仍以模拟器构建与单测证据标记；iOS 整体保持 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
+- 当前代码基线 [`44b6358`](https://github.com/JasperSage/SagerNote/commit/44b6358464ee693f9807aeb9b9db6dfa3f703bf2)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 和 [run #37](https://github.com/JasperSage/SagerNote/actions/runs/48008418928) 的模拟器构建及领域/存储单测通过；#36 的键盘后输入框 `isHittable` 断言通过，但正文未在预览和卡片列表中找到。#37 改为标签包含匹配后仍失败。
+- #35 的坐标确认键盘遮住正文；#36 将弹窗改为显式高度、读取键盘重叠与安全区并上移，在 UI 中正文可点。#37 表明测试仍可能把输入打到标题：#38 已把标识直接放到原生 `UITextView`、输入后断言正文值，并让卡片按钮合并无障碍子项标签。#38 [iOS run](https://github.com/JasperSage/SagerNote/actions/runs/48010220295) 截至交接时仍在 macOS runner 队列。
+- repository-quality [run #96](https://github.com/JasperSage/SagerNote/actions/runs/48008418966) 与 [run #97](https://github.com/JasperSage/SagerNote/actions/runs/48010220446) 已通过敏感扫描、覆盖矩阵和共享契约。先完成 #38；若正文值断言失败，依据 `editor.value` 与 `title.value` 查明焦点落点。若后续预览/保存断言失败，再基于该值检查 SwiftUI Markdown 可访问标签和保存错误。完整通过后更新此处和矩阵基线。
+- iOS 本机 AES-GCM 快照及附件 sidecar 有模拟器单测证据；iOS 整体仍为 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
 
 ## 已验收交接 · Windows/macOS SQLite 附件侧车
 
@@ -146,4 +146,3 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
-
