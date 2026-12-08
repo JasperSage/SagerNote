@@ -187,6 +187,7 @@
       "android": {
         "status": "partial",
         "evidence": [
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"
         ]
       },

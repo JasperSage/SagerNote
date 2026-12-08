@@ -2,6 +2,12 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
+## 2026-12-08 · Android Agent 凭证清理与备份边界（CI 待验收）
+
+- `AgentConnectionStore.clear()` 现在先同步提交凭证删除，再移除 Keystore 密钥；删除写入失败会保留可见错误，不会在界面上误报成功。ViewModel 捕获清理失败并保留当前连接状态供用户重试。
+- 新增 Android 仪器测试，验证 API Key 在偏好中仅保存密文、资料库备份不包含独立连接凭证、Android 自动备份关闭、同一 HTTPS 地址可复用 Key、换地址必须重新输入、清除后偏好和凭证读取均为空。请求只发送圈选内容、HTTPS 限制、越选区修改拒绝和 stale rev 拒绝已有规则/数据层测试覆盖。
+- 本地 `scripts/check_sensitive_data.py`、共享契约 `packages/contracts/verify.py`、MCP 回归 `prototype/bridge/verify.cjs` 与 `git diff --check` 均通过；契约/MCP 使用临时 Node 24 运行。当前机器没有 JDK/Android SDK，尚未执行 Android 构建或模拟器测试，因此五端覆盖矩阵保持 Android Agent `partial`。接续在 GitHub Android workflow 实际启动后检查编译和仪器测试结果；失败按原日志修正，不能以任务已排队代替通过。
+
 ## 2026-12-08 · Android-09 卡片手势反馈与无障碍语义（Android run #75 全通过；真机待验）
 
 - 代码提交 [b72d79d](https://github.com/JasperSage/SagerNote/commit/b72d79d783fd6f869335c51931c1df4c10efcda2) 增加跟随系统长按时限的线性进度反馈，并让卡片公布标题、选中状态和长按动作；卡片菜单只保留上移/下移。点按仍直接阅读，滚动手势由 combinedClickable 取消，选择仍有原有触觉反馈。

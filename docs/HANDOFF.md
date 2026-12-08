@@ -1,5 +1,12 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Android Agent 凭证清理回归待验收
+
+- 基线 [f093680](https://github.com/JasperSage/SagerNote/commit/f093680f3c75e861899f2142c8cd9f74fff80a55)。本轮在 `AgentConnectionStore.clear()` 中同步写入偏好删除，再删除 Android Keystore 密钥；清理异常不会让 UI 伪报成功。新增 `AgentConnectionStoreTest` 覆盖密文存储、资料库备份不含 API Key、应用自动备份关闭、同地址复用、换地址重输与清除。
+- 现有数据层仍拒绝非 HTTPS 请求，只向模型发送圈选上下文，并在预览写回时核对卡片范围及 rev；原生 Android stdio MCP 没有实现，继续使用应用内 HTTPS 模型 API和系统分享入口。
+- 本地敏感数据扫描、共享契约、MCP stdio/权限回归和 diff 检查均通过（Node 24）；本机没有 JDK/Android SDK，代码尚未由 Android 构建或模拟器验收。任务、矩阵证据、隐私扫描和跨端契约复核都在本分支；提交后先确认 Android workflow 真正启动，至少通过 JVM、Debug APK、Android 35 Compose/instrumentation 测试与 Repository Quality，再补准确 run 链接。Android `agent_api_and_mcp` 保持 `partial`，真机、进程中断和正式签名也未验收。
+- 继续顺序：先完成 ANDROID-09 TalkBack/大字号/方向/大屏设备人工检查，再完成 ANDROID-10 干净克隆、恢复和 Agent 安全边界；其后逐项推进 iOS、macOS、Windows/Web 的实际缺口。当前未提供的设备验收不能由 Agent 或 CI 推断。
+
 ## 最新交接 · Android-09 卡片手势首片（CI #75 全通过；真机待验）
 
 - 代码提交 [b72d79d](https://github.com/JasperSage/SagerNote/commit/b72d79d783fd6f869335c51931c1df4c10efcda2) 为卡片长按加入匹配系统时限的进度条；点按阅读、长按选择/取消选择、上滑滚动取消选择。卡片语义增加标题、选中状态和长按操作；溢出菜单只负责上移/下移。

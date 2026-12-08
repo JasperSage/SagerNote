@@ -2,6 +2,12 @@
 
 最后更新：2026-12-08
 
+## 2026-12-08 · Android Agent 凭证回归（验证待 CI）
+
+- 为 Android Keystore/API 设置补齐真实应用存储仪器测试：验证明文不会进入 SharedPreferences，API Key 不进入便携资料库备份，自动备份保持关闭；同地址复用、跨地址重输和清除路径纳入回归。清除偏好改为同步提交，ViewModel 对系统 Keystore/写入错误提供可重试反馈。
+- 请求传输 HTTPS、仅生成选中卡片上下文、补丁卡片范围和 rev 冲突仍分别由 endpoint 规则、数据层测试约束；Android 原生 stdio MCP 仍是平台限制，模型 API 不是 MCP 主机。
+- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归和 `git diff --check` 均通过（契约/MCP 使用临时 Node 24）。当前无本地 JDK/SDK，因此暂时无 Android 编译或模拟器结果。覆盖矩阵 `agent_api_and_mcp.android` 仍为 `partial`；等 Android CI 验收后再更新证据和状态。iOS、macOS、Windows/Web 状态没有因 Android 变更而外推。
+
 ## 活动目标
 
 持续补齐 Web、Android、iOS、macOS 和 Windows，保持共享数据契约、Agent 权限、安全本地存储、回归测试和自动构建一致。状态以覆盖矩阵为准，执行入口见统一路线。

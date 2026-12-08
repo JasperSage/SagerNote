@@ -446,6 +446,7 @@
       "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
+        "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
         "docs/mobile-migration/progress.md"
       ],
       "references": [
@@ -464,13 +465,16 @@
         "automatic": [
           "apps/android/gradlew -p apps/android testDebugUnitTest",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "python scripts/check_sensitive_data.py",
           "python packages/contracts/verify.py",
-          "node apps/web/review-smoke.cjs"
+          "node apps/web/review-smoke.cjs",
+          "node prototype/bridge/verify.cjs"
         ],
         "manual": []
       },
       "acceptance": [
-        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+        "Android 模拟器验证 Keystore 密钥加密、资料库备份排除、同地址复用、换地址重输与同步清除；保留已有 HTTPS、选区范围、stale rev 拒绝回归。",
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果；真机、性能、正式签名或未经 CI 验证的项目保持未完成。"
       ]
     },
     {

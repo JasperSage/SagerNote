@@ -61,6 +61,12 @@ flowchart TD
 | ANDROID-09 | 收敛手势、系统导航、无障碍与大屏适配。 | 长按/圈选/滚动互不误触；返回、触觉、TalkBack、系统字号和折叠屏有设备证据。 |
 | ANDROID-10 | 干净克隆发布验收及 MCP/Agent 安全边界复核。 | CI、数据恢复、Agent 往返、低内存与进程回收闭环有结果；API Key 备份/清除、请求范围、生产签名和权限边界经单独审阅。 |
 
+#### ANDROID-10 Agent 凭证安全回归
+
+API Key 与画板资料分开保存：连接参数放在应用私有偏好，密钥用 Android Keystore AES-GCM 加密；`allowBackup=false` 避免系统只恢复密文却没有原 Keystore 密钥。便携 `.sager.json`/`.sager.bundle` 只包含资料库和附件，不包含 Agent 连接设置。换 API 地址时必须再次输入密钥；删除操作同步提交偏好清除，再移除 Keystore 密钥，失败时界面提示重试。
+
+`apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt` 在 Android 环境直接检查这些边界。另有数据层测试校验 HTTPS、只发圈选上下文、拒绝越选区写入和 stale rev；模型 API 是应用主动请求能力，不能描述成 Android 原生 MCP Host。Android 原生 stdio MCP 的 transport、认证与授权 scope 尚未设计，保持平台限制。
+
 ### ANDROID-08 大纲投影与离线 PDF
 
 #### 数据边界

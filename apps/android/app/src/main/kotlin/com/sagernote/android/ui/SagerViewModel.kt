@@ -134,13 +134,13 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     fun clearAgentConnection() {
         agentJob?.cancel()
         agentJob = null
-        agentConnectionStore.clear()
+        val clearError = runCatching { agentConnectionStore.clear() }.exceptionOrNull()
         mutableState.value = mutableState.value.copy(
             agentConnection = agentConnectionStore.settings(),
             agentResponse = null,
             agentPreview = null,
             agentBusy = false,
-            message = "已移除 API Key。"
+            message = if (clearError == null) "已移除 API Key。" else "API 设置清理未完成，请重试。"
         )
     }
 
