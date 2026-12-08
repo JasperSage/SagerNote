@@ -4,12 +4,12 @@
 
 ## 当前状态
 
-覆盖矩阵以 [`35f1ace`](https://github.com/JasperSage/SagerNote/commit/35f1ace15b45ac7577e9363848452deb67028b68)（2026-12-08）为本轮核对基线。Android sidecar GC、中断暂存清理、私有目录符号链接防护和恢复快照无复制轮换由 run #53/#54/#55/#57 验收。Web 已支持 `.sager.bundle` 跨设备导出和恢复预览；Windows [run #22](https://github.com/JasperSage/SagerNote/actions/runs/47948344246) 完整通过并发布 [windows-preview-v0.1.22-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.22-r1)。Android 整体仍为 partial，实际低存储、真机媒体访问和设备中断尚未验收。
+覆盖矩阵以 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07)（2026-12-08）为本轮核对基线。Android sidecar GC、中断暂存清理、私有目录符号链接防护、恢复快照无复制轮换和完整 ZIP 输入流 38 MiB 限额由 run #53/#54/#55/#57/#58 验收。Web 已支持 `.sager.bundle` 跨设备导出和恢复预览；Windows [run #22](https://github.com/JasperSage/SagerNote/actions/runs/47948344246) 完整通过并发布 [windows-preview-v0.1.22-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.22-r1)。Android 整体仍为 partial，实际低存储、真机媒体访问和设备中断尚未验收。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归；`.sager.bundle` 本机打包/还原和 Windows CI E2E | IndexedDB 仍以内嵌附件保存；资料包限制为单附件 8 MiB、唯一附件合计 32 MiB、清单 4 MiB、压缩包 38 MiB；持续核对原生端差异 |
-| Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导出、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
+| Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57/#58 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导入/导出、38 MiB 完整 ZIP 上限、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
 | iOS | SwiftUI + XcodeGen (`apps/ios`) | run #6 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
 | macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #15 在 runner 启动前取消，未执行构建步骤 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #22 全工作流通过：Chromium/MCP E2E、Tauri、Rust 单测、安装包、SQLite 恢复与随包 MCP；发布 preview | 原生窗口多尺寸和系统 DPI 人工验收；Windows 的 bundle 文件式存储仍 planned |

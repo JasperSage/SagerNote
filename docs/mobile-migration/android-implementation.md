@@ -83,6 +83,12 @@ JVM 回归先保存两版，再用非空目录阻塞 `.bak2`：第三次保存�
 
 此回归模拟的是恢复目标路径不可用，不是实际磁盘耗尽、设备掉电或闪存故障。真实设备低存储/强杀、SAF provider 与损坏恢复仍待单独验收；ANDROID-07 保持 partial。
 
+#### 完整 ZIP 输入流上限（Android CI #58 通过）
+
+`LibraryBundle.prepareImport()` 将整个输入包装为计数流，限制完整压缩包不超过 38 MiB。计数覆盖 ZIP 成员、中央目录和 ZIP 结束后的尾随数据；超过限制时终止读取并走既有错误清理，删除本次 staging，不影响当前资料库。JVM 回归将有效共享 fixture 与虚拟零字节流串接，生成逻辑上限+1 字节的输入，不在内存中创建大文件。
+
+Android 代码提交 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07) 的 [run #58](https://github.com/JasperSage/SagerNote/actions/runs/47952538965) 通过数据单测、APK、Android 35 Compose E2E、artifact 与预览 Release；[android-preview-v0.1.58.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.58.1)，APK SHA-256 `2a5509c3f2a4c7b7e9e202deb2ddb26f317525ef127a3957ad11954bacba99d9`。这不替代真实设备低空间、SAF provider 或进程中断验收；ANDROID-07 仍为 partial。
+
 #### 进程中断后的 staging 清理（Android CI #54 通过）
 
 `JsonLibraryStore.load()` 成功选定可用快照后，会在安全 GC 前清理附件目录 `staging/` 的直接子文件，仅接受普通文件且文件名符合 `asset-stage-*.tmp` 或 `bundle-stage-*.tmp`。目录本身必须是非链接目录；未知文件、链接、子目录及其内容均保留，错误不阻断加载。JVM 测试模拟两个已知前缀的部分写入文件并确认用户文件不被删除。Android [run #54](https://github.com/JasperSage/SagerNote/actions/runs/47934708614) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过，版本 [android-preview-v0.1.54.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.54.1)，APK SHA-256 `71a6454b32d1239740c563b0977e352354cd393624cf87f92b72f1384bf867dd`。这仅覆盖可确定来源的应用临时文件；低空间恢复、系统 SAF 真实 provider 与真机强杀仍需单独验收。
@@ -95,10 +101,10 @@ run #47/#48 的 JVM、APK、Android 35 Compose E2E 和预览发布证据已通�
 
 媒体导入首片已通过 [run #34](progress.md#2026-12-08--android-07-saf-媒体首片通过-ci)，有界 `.sager.bundle` 由 [run #42](https://github.com/JasperSage/SagerNote/actions/runs/47902985220) 验证 JVM、APK 和 Android 35 Compose E2E。继续按以下顺序实现，不能因此把 ANDROID-07 标成完成：
 
-1. `.sager.bundle` 有界 ZIP 流式导入已实现：单附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、最多 4096 个附件；原件校验 SHA-256 并 fsync 到 app-private cache staging。用户确认后恢复，取消与进程重启会清理暂存。继续审阅加密 ZIP、中央目录元数据策略和低空间行为；这不代表支持大于 8/32 MiB 的文件。
+1. `.sager.bundle` 有界 ZIP 流式导入已实现：单附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、完整压缩流（含中央目录与尾随数据）38 MiB、最多 4096 个附件；原件校验 SHA-256 并 fsync 到 app-private cache staging。用户确认后恢复，取消与进程重启会清理暂存。继续审阅加密 ZIP、中央目录元数据策略和低空间行为；这不代表支持大于 8/32 MiB 的文件。
 2. 应用私有 content-addressed sidecar 已实现：元数据记录 `filename`、`mimeType`、`byteSize`、`sha256`，摘要作安全文件名；附件先写临时文件、校验并同步，再原子重命名并原子切换索引。恢复快照目前直接引用同一 sidecar；后续 GC 必须先计算当前索引和三个快照的引用并保护仍可恢复附件。
 3. 本轮加入按需媒体读取：启动和普通保存只检查 sidecar 元数据/文件长度；卡片打开时校验 SHA-256 并读取本机文件，图片按屏幕尺寸采样解码。bundle sidecar 导出逐文件流式写入并校验；inline `.sager.json` 限制附件合计 8 MiB。Android run #50 已通过 JVM、APK、Compose E2E 和 Release。
-4. 现有 JVM 测试覆盖 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移提醒、空文件兼容、prepared bundle file-backed 暂存与失败/取消保护；Android run #50 新增并通过懒读取、打开时内容校验、portable JSON 与 bundle 往返/限额测试。接着覆盖目录缺失、低存储、磁盘写入中断、附件删除/恢复点引用保护；Compose E2E 覆盖 SAF 选取/取消/预览/删除，再做真机 provider 和进程强杀验收。
+4. 现有 JVM 测试覆盖 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移提醒、空文件兼容、prepared bundle file-backed 暂存与失败/取消保护；Android run #50 新增并通过懒读取、打开时内容校验、portable JSON 与 bundle 往返/限额测试。本轮新增虚拟填充 ZIP 回归：压缩输入流超过 38 MiB（含尾随字节）即拒绝，且清理 staging，不分配超限数据；待 Android CI 验收。接着覆盖目录缺失、低存储、磁盘写入中断、附件删除/恢复点引用保护；Compose E2E 覆盖 SAF 选取/取消/预览/删除，再做真机 provider 和进程强杀验收。
 5. 每一步先跑 `JsonLibraryStoreTest`/对应 bundle JVM 测试，再跑 `testDebugUnitTest assembleDebug` 与 `connectedDebugAndroidTest`；跨端合同继续跑 Node 24 与 Python 校验。记录失败栈、runner URL、SHA 和真机缺口；矩阵在剩余项目验收前保持 `partial`。
 
 ### 逐项执行步骤

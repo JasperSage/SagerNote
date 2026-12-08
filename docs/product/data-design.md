@@ -17,9 +17,9 @@ Assets 在模型中与卡片分开。旧 Canvas v2 的 `assets[id].dataUrl` 和 
 
 导入必须拒绝重复或未声明的成员、路径穿越、绝对路径、加密 ZIP 与未知压缩方式。不要直接解压到资料目录；先校验 manifest 和每个 `boardId + assetId` 对应关系，再验证字节数和 SHA-256。目标实现要将原件写到应用私有暂存目录，全部校验成功后再原子切换；中断、磁盘不足或哈希失败时保留旧库。`.sager.json` 遇到 sidecar 必须给出清楚提示并停止，不能静默丢弃附件。运行时按平台剩余空间设定流量与容量上限。共享 Schema、ZIP 示例和仓库 CI 校验已落地。
 
-Android 已实现并由 [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 验证本机持久 sidecar：旧 inline 资料库写入时先暂存并分块解码附件，限制单项 8 MiB，计算摘要并同步文件，再用 SHA-256 作为私有文件名；所有附件成功后再原子切换 JSON 索引，保留三代有效快照。启动恢复会验证摘要，缺失或损坏时尝试已知良好快照。Android `.sager.bundle` 仍是有界桥：每附件最多 8 MiB、总量 32 MiB，导入会在内存暂存并 hydrate 回 inline；UI 启动也会 hydrate sidecar 全量为 Base64。因而输入流式导入、lazy media、无引用文件回收、bundle 直写暂存和真机故障验收尚未完成。Web、iOS、macOS、Windows 的 sidecar 导入导出仍未接入。
+Android 的持久 sidecar 与 `.sager.bundle` 由 [run #58](https://github.com/JasperSage/SagerNote/actions/runs/47952538965) 验证：旧 inline 资料库写入时先暂存并分块解码附件，单项限制 8 MiB，计算 SHA-256 并同步文件，再以摘要作为应用私有文件名；全部附件成功后原子切换 JSON 索引，保留三代恢复快照。启动恢复会验证已知快照；sidecar bundle 导入流式写入文件暂存区，等待用户确认后再复制到持久 sidecar，导出逐附件流式写入，卡片打开时才校验和读取原件。bundle 上限为单附件 8 MiB、附件合计 32 MiB、manifest 4 MiB、完整 ZIP 输入流 38 MiB、4096 项；JSON inline 备份的媒体合计限制 8 MiB。GC 会保护当前库和三代快照仍引用的原件，staging 启动清理不递归并拒绝符号链接。Android sidecar/bundle 仍为阶段性能力：真实 SAF provider、低存储和实际进程中断验收未完成。Web 的 bundle 仅作跨设备交换且浏览器仍以内嵌方式存储附件；iOS、macOS、Windows 尚未接入同等 sidecar 文件合同。
 
-Android 当前仍将系统文件选择器中的小附件以内嵌 Base64 保存，限制 8 MiB；`.sager.bundle` 可携带这些原件完成有界的备份往返，但恢复后仍回到内嵌格式，不能把该限制描述成已解除。播放缓存只写应用私有临时目录并在详情关闭或下一次启动时清理。
+Android 的旧 inline 附件仍可读取；新媒体写入本机会经原子迁移保存到应用私有 sidecar，单附件限制 8 MiB。`.sager.bundle` 导入确认后恢复到 sidecar，读取时按卡片打开并校验 SHA-256；图片按显示尺寸采样，音视频播放缓存写入应用私有临时目录并在详情关闭或下一次启动时清理。
 
 旧画板取原来的纵向坐标作为初始顺序，已有连线保持不变。新建或编辑笔记时，引用不会自动生成连线。连线表示依赖，删掉连线时仍可查看原有来源。来源版本变化时保留旧版本标识，并提供当前版本入口。
 

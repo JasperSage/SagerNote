@@ -1,5 +1,11 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android `.sager.bundle` 完整 ZIP 流上限（CI #58 全通过）
+
+- 代码提交 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07) 限制完整压缩输入流为 38 MiB；计数覆盖 ZIP 成员数据、中央目录和尾随字节，拒绝时删除本次 staging。虚拟输入流回归验证超限并避免为测试分配 38 MiB 缓冲。
+- Android [run #58](https://github.com/JasperSage/SagerNote/actions/runs/47952538965) 的 JVM 单测、APK 构建、Android 35 Compose E2E 和预览 Release 全通过；[android-preview-v0.1.58.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.58.1)，APK SHA-256 `2a5509c3f2a4c7b7e9e202deb2ddb26f317525ef127a3957ad11954bacba99d9`。repository-quality [run #55](https://github.com/JasperSage/SagerNote/actions/runs/47952538824) 全通过。
+- 本机敏感数据扫描和五端矩阵检查通过；本机没有 JDK/Android SDK，因此 Android 原生测试证据来自 Actions。Android 仍 `partial`：真实 SAF provider、低空间、进程强杀恢复和真机播放待验收。
+
 ## 2026-12-08 · Android 恢复快照轮换减少额外空间（CI #57 通过）
 
 - [`be926e6`](https://github.com/JasperSage/SagerNote/commit/be926e6996878d0550426d383c975ed7009e7783) 将已验证的恢复快照用同目录移动轮换，避免每次保存复制所有有效快照而额外占用媒体库大小的空间；替换主库前同步恢复目录。
