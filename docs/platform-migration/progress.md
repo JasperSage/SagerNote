@@ -153,3 +153,8 @@
 - iOS 新增 ZIP bundle codec，导出与 Web/Android 相同的 `sagernote.bundle` v1 清单和 `assets/<sha256>` 内容寻址附件；导入限制 38 MiB 完整归档、4 MiB 清单、8 MiB 单附件、32 MiB 附件总量和 4096 项，并检查路径、成员映射、ZIP CRC 与 SHA-256。
 - 系统文件入口接受 `.json` 和 `.sager.bundle`；默认提供完整 bundle，同时保留 JSON 兼容备份。导入成功后显示现有确认恢复弹层，取消不写库；确认仍走本机加密快照/恢复点路径。
 - 新增 XCTest 覆盖共享附件去重、bundle 往返、Web/Android 样例读取、路径穿越与附件篡改。当前环境没有 Xcode；iOS simulator workflow 结果出来前，`sidecar_bundle_import_export.ios` 仅标 partial，不能宣称平台通过。真实 iPhone 文件提供方和低存储恢复仍需手工验收。
+
+## 2026-12-08 · iOS ZIP CRC 校验与最新 runner 状态
+
+- iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
+- 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。

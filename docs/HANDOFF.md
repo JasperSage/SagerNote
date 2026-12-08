@@ -2,7 +2,7 @@
 
 ## 最新交接 · iOS bundle CRC/SHA 校验补强，CI 待验收
 
-- 最新代码 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451) 对 ZIP 解压结果增加 CRC32 比较，并补齐 CRC 与 SHA-256 篡改拒绝测试。Repository Quality #162 通过；后续 [run #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) queued、0 steps。此前 run #43 failure；当前 iOS 代码必须等待 #45 真正启动并通过后才能升级覆盖状态。
+- 最新代码 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451) 对 ZIP 解压结果增加 CRC32 比较，并补齐 CRC 与 SHA-256 篡改拒绝测试。Repository Quality [#163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 与 docs-only [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过；iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps。此前 run #43 failure；当前 iOS 代码必须等待 #45 真正启动并通过后才能升级覆盖状态。
 - iOS 新增 ZIP Foundation 锁定版本的 `SagerBundle` codec，与 Web/Android 共用 `sagernote.bundle` v1；完整备份保留附件原件、校验 SHA-256，支持跨平台样例导入。JSON 整库备份继续作为兼容选项。
 - 文件导入先校验 ZIP 路径、成员集合、CRC、大小限制、MIME 和哈希，再展示既有恢复确认；取消不会改动资料库，确认继续使用本机加密恢复点。导入后资产仍通过 iOS 加密 sidecar 保存。
 - XCTest 已增加 round-trip、重复附件去重、Web/Android 样例、路径穿越、ZIP CRC 与 SHA-256 附件篡改用例。iOS 没有本地 Xcode；覆盖矩阵保持 partial，真机 Files provider、低存储与恢复验收仍未完成。

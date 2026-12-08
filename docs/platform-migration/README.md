@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-覆盖矩阵以 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)（2026-12-08）为最新代码核对基线。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流和预览包发布通过；Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 JVM、APK 和 Compose E2E 通过。iOS 已新增跨端 `.sager.bundle` 导入导出、CRC/SHA-256 校验和 XCTest；跟进的 Repository Quality [run #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 与 iOS [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 当前 queued、0 steps，尚无本轮构建证据。此前 iOS #43 failure；macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 与重试都在 runner 启动前取消、0 steps。
+覆盖矩阵以 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)（2026-12-08）为最新代码核对基线。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流和预览包发布通过；Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 JVM、APK 和 Compose E2E 通过。iOS 已新增跨端 `.sager.bundle` 导入导出、CRC/SHA-256 校验和 XCTest；Repository Quality [run #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 与 [run #164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过；iOS [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，尚无本轮构建证据。此前 iOS #43 failure；macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 与重试都在 runner 启动前取消、0 steps。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
