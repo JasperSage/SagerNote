@@ -2,10 +2,11 @@
 
 最后更新：2026-12-09
 
-## 2026-12-09 · Android-09 无障碍导航与 Dialog 切换（Android #83 E2E 失败，待复验）
+## 2026-12-09 · Android-09 无障碍导航与 Dialog 切换（Android #84 全通过；真机待验）
 
-- 资料库菜单和画板返回按钮补上 TalkBack 名称。Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 的资料库菜单 E2E 通过；既有大纲切换测试在 Compose `SlotWriter.moveSlotGapTo` 崩溃，导致画板返回测试未执行。JVM/APK 和 Repository Quality [#188](https://github.com/JasperSage/SagerNote/actions/runs/48112074114) 通过。
-- 本地修订 `4d270b5` 将关闭大纲与打开来源卡片错开一帧，避免同时替换 Dialog；待同步 PR #1 并重跑 Android。敏感扫描、共享契约、MCP/权限、平台矩阵和差异检查本地通过，JS 回归使用 Node 22.22.1。
+- 资料库菜单和画板返回按钮补上 TalkBack 名称；Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 暴露大纲 Dialog 与来源卡片 Dialog 同帧切换时的 Compose 崩溃。PR head [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 将两者切换错开一帧。
+- Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 全流程通过，19 tests、0 failures，含资料库菜单/返回可访问名称和大纲切换回归；artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。Repository Quality [#189](https://github.com/JasperSage/SagerNote/actions/runs/48115312565) 通过敏感扫描、共享契约和五端矩阵。
+- Android 的 `canvas_cards_and_gestures` 仍为 `partial`，真机 TalkBack、系统字号、方向/分屏、折叠屏和实体触控尚未验收；其他平台状态不外推。
 - Android 的 `canvas_cards_and_gestures` 继续为 `partial`，因为真实 TalkBack、系统字号、方向/分屏、折叠屏尚无设备记录；其余四端状态未外推。
 
 ## 2026-12-09 · Android Agent 凭证回归（CI #80 全通过；真机验收待做）

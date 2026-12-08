@@ -2,12 +2,12 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
-## 2026-12-09 · Android-09 无障碍导航与大纲切换修复（Android #83 E2E 失败，待复验）
+## 2026-12-09 · Android-09 无障碍导航与大纲切换（Android #84 全通过）
 
 - 资料库的“•••”操作菜单和画板的“‹”返回箭头现分别公布“资料库操作菜单”“返回资料库”语义名称，避免屏幕阅读器只读出图形符号。
-- 新增 Compose E2E，通过可访问名称打开资料库菜单并确认新建入口可见，以及通过返回语义从画板回到资料库。Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 中菜单测试通过；此前的大纲切换测试触发 Compose `SlotWriter.moveSlotGapTo` 数组越界并令仪器进程崩溃，所以返回语义测试尚未执行。JVM 单测/APK 构建通过，Repository Quality [#188](https://github.com/JasperSage/SagerNote/actions/runs/48112074114) 通过。
-- 本地修订 `4d270b5` 先关闭大纲 Dialog，等待下一帧后再打开来源卡片 Dialog，避免同帧替换两个窗口；改动和重跑待同步到 PR [#1](https://github.com/JasperSage/SagerNote/pull/1)。本地敏感扫描、跨端矩阵、JSON、共享 Schema、MCP 回归和 `git diff --check` 通过；共享 JS 检查使用 Node 22.22.1。
-- Android-09 仍为 `partial`：Compose E2E 待重跑，真机 TalkBack、最大系统字号、方向/分屏和折叠屏检查也未完成；自动化语义测试不代替设备验收。
+- 新增 Compose E2E，通过可访问名称打开资料库菜单并确认新建入口可见，以及通过返回语义从画板回到资料库。Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 的大纲切换测试触发 Compose `SlotWriter.moveSlotGapTo` 数组越界，仪器进程崩溃；菜单语义测试已通过、返回语义测试未执行。
+- 代码提交 [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 先关闭大纲 Dialog，等待一帧后再打开来源卡片 Dialog。Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 全流程通过，Android 35 报告为 19 tests、0 failures；资料库菜单语义、画板返回和大纲切换回归均通过，artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。Repository Quality [#189](https://github.com/JasperSage/SagerNote/actions/runs/48115312565) 通过。敏感扫描、平台矩阵、共享 Schema、MCP 回归和差异检查本地通过；共享 JS 检查使用 Node 22.22.1。
+- Android-09 仍为 `partial`：Compose E2E 通过，但真机 TalkBack、最大系统字号、方向/分屏、折叠屏和实体触控检查尚未完成；自动化语义测试不代替设备验收。
 
 ## 2026-12-09 · Android Agent 凭证清理与备份边界（CI #80 全通过；真机待验）
 

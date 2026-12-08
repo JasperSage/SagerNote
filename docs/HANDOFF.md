@@ -1,9 +1,9 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android-09 无障碍导航与大纲切换修复（复验待跑）
+## 最新交接 · Android-09 无障碍导航与大纲切换（CI #84 全通过；设备验收待做）
 
-- 资料库的“•••”操作菜单和画板“‹”返回按钮分别公布“资料库操作菜单”“返回资料库”。Compose E2E #83 的资料库菜单测试通过；画板返回测试未执行到。CI 在既有大纲切换测试后于 Compose `SlotWriter.moveSlotGapTo` 崩溃。代码修订 `4d270b5` 改为先关闭大纲 Dialog，等待一帧后再打开来源卡片 Dialog，修复待同步到 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 的 `codex/android-agent-credential-clear` 分支。
-- Repository Quality [#188](https://github.com/JasperSage/SagerNote/actions/runs/48112074114) 通过；Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 的 JVM 单测和 APK 构建通过，但 Compose E2E 未通过，artifact [16189634248](https://github.com/JasperSage/SagerNote/actions/runs/48112074110/artifacts/16189634248) 保存诊断。敏感扫描、五端覆盖矩阵、共享契约、MCP 回归和 `git diff --check` 本地通过；共享 JS 检查使用 Node 22.22.1。没有本机 Android SDK。
+- Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 暴露旧大纲切换路径在 Dialog 同帧替换时的 Compose SlotWriter 崩溃。代码提交 [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 让大纲先关闭，再等一帧打开来源卡片；Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 随后全流程通过，19 tests、0 failures。报告 artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346) 中资料库菜单、画板返回与大纲投影回归均通过。
+- Repository Quality [#189](https://github.com/JasperSage/SagerNote/actions/runs/48115312565) 通过。敏感扫描、五端覆盖矩阵、共享契约、MCP 回归和 `git diff --check` 本地通过；共享 JS 检查使用 Node 22.22.1。没有本机 Android SDK，真机/辅助功能手动验收仍未完成。
 - ANDROID-09 与 Android 手势覆盖继续保持 `partial`，直至真机 TalkBack、系统最大字号、方向/分屏、折叠屏和实体触控检查有记录。CI 的语义自动化不能替代设备验收。
 - 后续继续完成 Android-09 设备验收和 ANDROID-10 干净克隆、恢复、安全边界；再逐项推进 iOS、macOS、Windows/Web 缺口。
 

@@ -100,7 +100,7 @@ Android CreateDocument(application/pdf) 打开系统保存位置选择器；生�
 - 卡片点按直接打开详情；长按用于加入或移出 Agent 选区。按压时的细进度条读取 LocalViewConfiguration.longPressTimeoutMillis，线性走完后触发系统长按；不在产品里写死 500ms。滚动一旦移动超出长按手势范围，由 combinedClickable 取消长按，避免滑动列表时误选。
 - 选中入口属于卡片手势，溢出菜单只提供上移/下移。菜单按钮有按卡片标题生成的可访问名称；卡片语义包括标题、选中状态、状态说明与选择/取消选择长按操作。实际长按继续使用系统触觉反馈。
 - 资料库省略号菜单公布“资料库操作菜单”，画板返回箭头公布“返回资料库”；Compose E2E 通过这些语义名称实际打开菜单和返回资料库，避免只有视觉 glyph 的控件被屏幕阅读器读成无意义符号。
-- 自动回归：longPressSelectsCardAndExposesAgentAction、scrollingCardListDoesNotAccidentallySelectCards、cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture、libraryMenuHasAnAccessibleNameAndOpensItsActions、canvasBackControlHasAnAccessibleNameAndReturnsToLibrary。卡片交互历史由 Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 验收；run #83 中资料库菜单语义测试通过，但大纲切换测试令 Compose 仪器进程崩溃，画板返回测试未执行。修订为先关闭大纲 Dialog、下一帧再开卡片详情后，需在后续 Android CI 重跑全部仪器测试。
+- 自动回归：longPressSelectsCardAndExposesAgentAction、scrollingCardListDoesNotAccidentallySelectCards、cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture、libraryMenuHasAnAccessibleNameAndOpensItsActions、canvasBackControlHasAnAccessibleNameAndReturnsToLibrary。卡片交互历史由 Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 验收；Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 的 19 项 Android 35 仪器测试全通过，含资料库菜单、画板返回与大纲投影切换用例，artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。真机 TalkBack、字号、方向/分屏、折叠屏和实体触控仍待验收。
 - **未完成的人工验收**：真机 TalkBack 读出标题/状态/动作并操作选区；系统最大字号、横竖屏与分屏下卡片/弹层可读且可滚动；实体触屏比较短点按、长按进度、触觉与上滑误选。记录机型、Android 版本、显示字号与每项结论前，ANDROID-09 不可标为完成。
 
 ### ANDROID-07 分阶段边界
