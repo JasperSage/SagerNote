@@ -4,19 +4,19 @@
 
 ## 当前状态
 
-覆盖矩阵以 [974fda0](https://github.com/JasperSage/SagerNote/commit/974fda0cd8105ad2d0e880edd4bef4874b5c4324)（2026-12-08）为本轮代码核对基线。Windows/macOS 共享 SQLite 宿主的内容寻址附件、哈希校验、恢复点保护和安全回收已由全工作流验收；Windows [run #47972778910](https://github.com/JasperSage/SagerNote/actions/runs/47972778910) 发布 [preview 0.1.25](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.25-r1)，macOS [run #47972779040](https://github.com/JasperSage/SagerNote/actions/runs/47972779040) 发布 [preview 0.1.18](https://github.com/JasperSage/SagerNote/releases/tag/macos-preview-v0.1.18-r1)。iOS App Support 现有 AES-GCM 加密快照与附件 sidecar；15 项 Swift 单测和模拟器构建已通过，run #26 的 UI 命中失败正在 [run #27](https://github.com/JasperSage/SagerNote/actions/runs/47992610414) 复测。Web 双浏览器/双来源端到端回归通过；Android 等待真机 SAF、低存储与设备中断验收。
+覆盖矩阵以 [0d3f7bf](https://github.com/JasperSage/SagerNote/commit/0d3f7bff1ade7834a99c5fef0a865313042931ca)（2026-12-08）为最新代码核对基线。Windows [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流和预览包发布通过；Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 JVM、APK 和 Compose E2E 通过。iOS 已新增跨端 `.sager.bundle` 导入导出、大小/路径/CRC/SHA-256 校验和 XCTest；Repository Quality [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48068588121) 通过隐私扫描与共享契约。iOS [run #44](https://github.com/JasperSage/SagerNote/actions/runs/48068588065) 当前 queued、0 steps；此前 #43 失败，不能把 bundle 代码或本轮 UI 标记为构建通过。macOS [run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 与重试都在 runner 启动前取消、0 steps。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 双引擎；IndexedDB 侧车、JSON 与 `.sager.bundle` 备份恢复 | 8 MiB/附件、32 MiB/bundle、4096 项；当前启动时 hydrate 全部附件；浏览器存储不加密、可能被清理 |
-| Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57/#58 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导入/导出、38 MiB 完整 ZIP 上限、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
-| iOS | SwiftUI + XcodeGen (`apps/ios`) | ad-hoc simulator build、15 项领域/加密存储单测通过；run #27 复测顶栏保存、预览可达及创建/编辑/阅读流程 | `.sager.bundle`、系统媒体采集、外部 MCP、PDF/思维导图、读屏、大字体与真机验证 |
-| macOS | Tauri 2 (apps/macos) + 共享 host (apps/desktop) | SQLite sidecar 与桌面 UI .sager.bundle 取消/恢复用例已接入；[run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 首次执行 cancelled、0 steps，重试 queued | 原生 WKWebView/文件选择器、真实 Mac 手动体验、签名/公证 |
+| Android | Kotlin / Jetpack Compose | [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 JVM、APK、Android 35 Compose E2E 和预览发布通过；覆盖 `.sager.bundle` 导出/导入、取消与确认恢复 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | AES-GCM 本机快照/附件 sidecar；提交 [0d3f7bf](https://github.com/JasperSage/SagerNote/commit/0d3f7bff1ade7834a99c5fef0a865313042931ca) 新增 `.sager.bundle`、系统文件入口和往返/恶意归档 XCTest；[run #44](https://github.com/JasperSage/SagerNote/actions/runs/48068588065) 仍 queued、0 steps | 本轮代码未构建；真实 iPhone 文件提供方、媒体采集、外部 MCP、PDF/思维导图、读屏与大字体验收仍缺 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | SQLite sidecar 与 Chromium 桌面 `.sager.bundle` 取消/恢复用例已接入；[run #20](https://github.com/JasperSage/SagerNote/actions/runs/48061577398) 及重试均在 runner 启动前取消、0 steps | 原生 WKWebView/文件选择器、真实 Mac 手动体验、签名/公证 |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | SQLite sidecar；Chromium 桌面 UI .sager.bundle 取消/恢复与原件哈希；[run #26](https://github.com/JasperSage/SagerNote/actions/runs/48061577377) 全工作流与 preview 发布通过，安装包 artifact [16169540366](https://github.com/JasperSage/SagerNote/actions/runs/48061577377/artifacts/16169540366) | WebView2/系统文件选择器与安装包升级手工验收；原生宿主覆盖仍 partial |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
 
-`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、macOS、Windows 为 partial，iOS 仍为 planned。Windows/macOS 现有 Chromium 桌面 bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；平台 workflow 尚未全部结束，且原生 WebView 与系统文件选择器仍待验收。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车在 IndexedDB 中以 `Uint8Array` 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
+`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、iOS、macOS、Windows 均为 partial。iOS bundle 的构建和 XCTest 需等待 run #44 实际启动。Windows/macOS 现有 Chromium 桌面 bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；平台 workflow 尚未全部结束，且原生 WebView 与系统文件选择器仍待验收。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车在 IndexedDB 中以 `Uint8Array` 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
 
 `local_asset_sidecars` 单独跟踪运行时本机附件保存：Web 使用 IndexedDB 对象仓库，Android/Windows/macOS 使用应用私有文件，iOS 使用以 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照保护规则保持一致。此能力不代表各端 `.sager.bundle` 导入导出都已完成；iOS 整个平台仍为 partial，真机和系统媒体能力没有 CI 证据。
 

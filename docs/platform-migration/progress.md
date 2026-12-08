@@ -149,6 +149,7 @@
 
 ## 2026-12-08 · iOS .sager.bundle 跨端导入导出（CI 待验收）
 
+- 对应跨端附件包实现提交 [0d3f7bf](https://github.com/JasperSage/SagerNote/commit/0d3f7bff1ade7834a99c5fef0a865313042931ca)，隐私和共享 Schema 检查 [Repository Quality #162](https://github.com/JasperSage/SagerNote/actions/runs/48068588121) 通过；iOS simulator [run #44](https://github.com/JasperSage/SagerNote/actions/runs/48068588065) 仍 queued、0 steps，尚无本轮编译或测试证据。
 - iOS 新增 ZIP bundle codec，导出与 Web/Android 相同的 `sagernote.bundle` v1 清单和 `assets/<sha256>` 内容寻址附件；导入限制 38 MiB 完整归档、4 MiB 清单、8 MiB 单附件、32 MiB 附件总量和 4096 项，并检查路径、成员映射、ZIP CRC 与 SHA-256。
 - 系统文件入口接受 `.json` 和 `.sager.bundle`；默认提供完整 bundle，同时保留 JSON 兼容备份。导入成功后显示现有确认恢复弹层，取消不写库；确认仍走本机加密快照/恢复点路径。
 - 新增 XCTest 覆盖共享附件去重、bundle 往返、Web/Android 样例读取、路径穿越与附件篡改。当前环境没有 Xcode；iOS simulator workflow 结果出来前，`sidecar_bundle_import_export.ios` 仅标 partial，不能宣称平台通过。真实 iPhone 文件提供方和低存储恢复仍需手工验收。
