@@ -2,6 +2,14 @@
 
 最后更新：2026-12-09
 
+## 2026-12-09 · Android 附件包 E2E 稳定性修复（跨端 CI 运行中）
+
+- 代码提交 [e3de1e9](https://github.com/JasperSage/SagerNote/commit/e3de1e9bd4447440e6e2a029a944b446b0973f42) 修复 Android UI 测试读取附件包的竞态：旧断言只等待输出文件非空，导出仍在 IO dispatcher 写入时就开始遍历 ZIP，偶发看不到附件 entry。现在测试用 `ZipFile` 打开中央目录，并在 `waitUntil` 中等待完整归档和 `manifest.json` 可读后才校验附件哈希 entry。应用导出流程未改。
+- Android [run #92](https://github.com/JasperSage/SagerNote/actions/runs/48144315568) 的 JVM/data tests 与 APK 构建通过，仅一项 Compose E2E 因上述读取时序失败。修复后的 Android [run #93](https://github.com/JasperSage/SagerNote/actions/runs/48146973602) 全流程通过：JVM/data tests、APK、Android 35 Compose E2E；artifact [16209951181](https://github.com/JasperSage/SagerNote/actions/runs/48146973602/artifacts/16209951181)，SHA-256 `52457bbcc6c49cedc853a5643e6fb72e7b81696f72ac2cb4825d2fe91de18be6`。
+- Repository Quality [run #198](https://github.com/JasperSage/SagerNote/actions/runs/48146973595) 全通过：隐私扫描、共享 Schema、standalone HTML 和五端矩阵。Node 16 的本机直接运行因缺少 `globalThis.crypto` 失败；使用 Codex 随附 Node 24.22.3 重跑 `python packages/contracts/verify.py` 通过。Windows [run #34](https://github.com/JasperSage/SagerNote/actions/runs/48146973630) 的浏览器/MCP、布局、存储和 Tauri 检查通过，当前正在运行 Rust 单元测试。
+- iOS [run #53](https://github.com/JasperSage/SagerNote/actions/runs/48146973501) queued，macOS [run #28](https://github.com/JasperSage/SagerNote/actions/runs/48146973565) pending，job 都没有步骤；之前 `macos-26` 的无 runner 取消与本轮 `macos-15` 等待都不是构建结果。Apple 状态维持 partial。
+- 覆盖矩阵不因测试修复更新功能状态；审计基线更新至 `e3de1e9`。下一步等 #93 与 #34 完成；若失败，按日志继续修复。然后继续 ANDROID-07 自定义元素/媒体编辑闭环，并在 iOS/macOS 补齐同一共享 Schema 的能力前保持各端 partial。
+
 ## 2026-12-09 · iOS 自定义卡片安全展示与 Apple runner 回退（构建待验）
 
 - iOS 现在按画板 `types` 注册表展示自定义卡片：列表采用 `presentation.preview`，详情按类型字段顺序展示；媒体引用解析为来源标题，URL 只开放带主机名的 HTTP/HTTPS 地址。未知类型仍展示可读字段并保留原始 JSON；`dataUrl`、Base64、bytes、binary 和 payload 不作为文字展示。

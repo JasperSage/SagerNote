@@ -1,5 +1,13 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Android 附件包 E2E 修复已复验（e3de1e9）
+
+- Android 的 `bundleExportUsesSystemSavePickerAndWritesSharedArchive` 原先只等文件非空，ZIP 仍在后台写入时就用流读取，偶发漏掉附件 entry。`apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt` 现在通过 `ZipFile` 等待中央目录和清单完整可读后再断言。这只改了测试同步，不改应用导出逻辑。
+- Android #92 的 JVM/data 测试和 APK 成功、Compose E2E 一个导出附件断言失败；修复后 #93 全流程通过，包含 Android 35 Compose E2E。artifact [16209951181](https://github.com/JasperSage/SagerNote/actions/runs/48146973602/artifacts/16209951181)，SHA-256：`52457bbcc6c49cedc853a5643e6fb72e7b81696f72ac2cb4825d2fe91de18be6`。CI 通过只证明模拟器自动化，不代表真机 SAF、低存储、强杀或辅助功能已验收。
+- [Repository Quality #198](https://github.com/JasperSage/SagerNote/actions/runs/48146973595) 已通过。Windows [#34](https://github.com/JasperSage/SagerNote/actions/runs/48146973630) 的浏览器/MCP、布局、存储和 Tauri 检查通过，正在运行 Rust 单元测试；iOS [#53](https://github.com/JasperSage/SagerNote/actions/runs/48146973501) queued、macOS [#28](https://github.com/JasperSage/SagerNote/actions/runs/48146973565) pending，均无 runner 步骤。平台矩阵不提升。
+- 当前代码头 `e3de1e9bd4447440e6e2a029a944b446b0973f42`；PR #1 仍 open。敏感扫描和矩阵校验本地通过，契约校验使用 Codex Node 24.22.3 通过；Node 16 不适合作为项目的本地运行时。对 GitHub 的写入通过 GitHub API 完成；开发机 Git credential 指向无权限的 `googleisgoodguy`，普通 push 返回 403，匿名只读 fetch 可用。后续推送可继续使用授权 GitHub connector，勿更改凭证或强推。
+- 接续：先读取 #93/#34 结果；Apple 队列若仍无 runner，只记录阻塞并继续实现可在本机验证的共享/移动代码。然后按 [跨端执行循环](platform-migration/README.md) 选下一项，优先完成共享自定义元素 Schema 在 Android/iOS 的编辑与媒体引用，再逐端构建。同步 `coverage.json`、`platform-migration/progress.md`、平台任务和本文件；只有实际构建/测试/设备证据才能提升状态。
+
 ## 最新交接 · iOS 自定义元素展示与 Apple 构建待验
 
 - iOS `CustomCardPresentation` 把共享 `types` 注册表投影成卡片预览/详情：遵循字段定义顺序和 `presentation.preview`，解析媒体引用为来源标题，仅允许 HTTP/HTTPS 外链；未知类型保留并展示可读值。附件原始数据不会混入文本。相关回归见 `apps/ios/Tests/SagerNoteTests/CustomCardPresentationTests.swift`。
