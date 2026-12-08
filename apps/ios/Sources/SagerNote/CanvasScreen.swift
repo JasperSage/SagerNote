@@ -516,7 +516,7 @@ private struct MarkdownCardEditor: View {
                         .frame(height: min(220, max(100, geometry.size.height * (keyboardVisible ? 0.24 : 0.42))))
                         .padding(.horizontal, 2)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17))
                     .clipShape(RoundedRectangle(cornerRadius: 17))
                     .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.primary.opacity(0.06), lineWidth: 1))
