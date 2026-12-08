@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uxjfiRRmHRFzUki2cXuheDkhwJawamDYtNwNEq+4HAk='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n33WENhbWovs+nONzKDoyAOTSMf51HoMtcxQNaPSXaM='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -2053,16 +2053,29 @@ SOFTWARE.
 
 function createSagerStorage() {
   const historyKeys=["recovery:0","recovery:1","recovery:2"];
-  let ready, generation=0, queue=Promise.resolve(), recovered=false, migrated=false;
+  const MAX_ASSET_BYTES=8*1024*1024;
+  const SHA_PATTERN=/^[a-f0-9]{64}$/;
+  const MIME_PATTERN=/^[A-Za-z0-9][A-Za-z0-9.+-]*\/[A-Za-z0-9][A-Za-z0-9.+-]*$/;
+  let ready, generation=0, queue=Promise.resolve(), recovered=false, migrated=false, mediaMigrationPending=false;
 
   function open() {
     if(ready)return ready;
     ready=new Promise((resolve,reject)=>{
-      const request=indexedDB.open("sagernote-mobile-web",1);
-      request.onupgradeneeded=()=>request.result.createObjectStore("boards");
-      request.onsuccess=()=>resolve(request.result);
+      const request=indexedDB.open("sagernote-mobile-web",2);
+      let blocked=false;
+      request.onupgradeneeded=()=>{
+        const db=request.result;
+        if(!db.objectStoreNames.contains("boards"))db.createObjectStore("boards");
+        if(!db.objectStoreNames.contains("assets"))db.createObjectStore("assets");
+      };
+      request.onsuccess=()=>{
+        const db=request.result;
+        db.onversionchange=()=>db.close();
+        if(blocked){db.close();return;}
+        resolve(db);
+      };
       request.onerror=()=>reject(request.error);
-      request.onblocked=()=>reject(new Error("本地资料库存储暂不可用。"));
+      request.onblocked=()=>{blocked=true;reject(new Error("请先关闭其他打开的 SagerNote 页面，再重新打开本地资料库。"));};
     }).catch(error=>{ready=null;throw error;});
     return ready;
   }
@@ -2091,33 +2104,157 @@ function createSagerStorage() {
     });
   }
 
+  function dataUrlBlob(dataUrl) {
+    if(typeof dataUrl!=="string")throw new Error("附件内容无法读取。");
+    const comma=dataUrl.indexOf(","), match=comma>0&&/^data:([^;,]+);base64$/i.exec(dataUrl.slice(0,comma));
+    if(!match||!MIME_PATTERN.test(match[1]))throw new Error("附件格式无效，未保存资料库。");
+    const encoded=dataUrl.slice(comma+1);
+    if(encoded.length>Math.ceil(MAX_ASSET_BYTES/3)*4)throw new Error("单个附件超过 8 MiB。");
+    let binary;
+    try{binary=atob(encoded);}catch{throw new Error("附件内容损坏，未保存资料库。");}
+    if(binary.length>MAX_ASSET_BYTES)throw new Error("单个附件超过 8 MiB。");
+    const bytes=new Uint8Array(binary.length);
+    for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
+    return new Blob([bytes],{type:match[1].toLowerCase()});
+  }
+
+  async function digest(blob) {
+    if(!globalThis.crypto?.subtle)throw new Error("当前浏览器无法校验附件，未保存资料库。");
+    const bytes=await blob.arrayBuffer();
+    const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+    return [...hash].map(value=>value.toString(16).padStart(2,"0")).join("");
+  }
+
+  async function prepareAssets(state) {
+    const pending=new Map();
+    for(const board of Object.values(state.boards||{}))for(const asset of Object.values(board.assets||{})){
+      let source=asset.blob instanceof Blob?asset.blob:asset.dataUrl?dataUrlBlob(asset.dataUrl):null;
+      if(!source)continue;
+      const mimeType=(source.type||asset.mimeType||"application/octet-stream").toLowerCase();
+      if(!MIME_PATTERN.test(mimeType))throw new Error("附件 MIME 类型无效，未保存资料库。");
+      const filename=String(asset.filename||"attachment.bin");
+      if(filename.length>255)throw new Error("附件文件名超过 255 个字符。");
+      if(source.size>MAX_ASSET_BYTES)throw new Error("单个附件超过 8 MiB。");
+      if(source.size===0){
+        asset.dataUrl="data:"+mimeType+";base64,";
+        delete asset.blob;delete asset.storage;delete asset.byteSize;delete asset.sha256;delete asset.localPath;
+        continue;
+      }
+      const sha=await digest(source);
+      if(asset.storage==="sidecar"&&((asset.sha256&&asset.sha256!==sha)||
+          (asset.byteSize!=null&&asset.byteSize!==source.size)))throw new Error("附件校验失败，未保存资料库。");
+      // Store bytes, not Blob objects. Safari/WebKit can reject Blob values in
+      // IndexedDB on file origins even when ordinary records work correctly.
+      // Uint8Array keeps the sidecar binary and portable on every supported web engine.
+      pending.set(sha,new Uint8Array(await source.arrayBuffer()));
+      asset.storage="sidecar";asset.filename=filename;asset.mimeType=mimeType;asset.byteSize=source.size;asset.sha256=sha;
+      delete asset.dataUrl;delete asset.blob;delete asset.localPath;
+    }
+    return pending;
+  }
+
+  function mediaReferences(raw,into) {
+    if(!raw||typeof raw!=="object")return false;
+    let state;
+    try{state=M.restore(structuredClone(raw));}catch{return false;}
+    for(const board of Object.values(state.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(asset.storage!=="sidecar")continue;
+      if(!SHA_PATTERN.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||asset.byteSize<1)return false;
+      into.add(asset.sha256);
+    }
+    return true;
+  }
+
+  async function hydrateAssets(state) {
+    const refs=[];
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(asset.storage==="sidecar"&&SHA_PATTERN.test(asset.sha256||"")&&Number.isSafeInteger(asset.byteSize))refs.push(asset);
+    }
+    if(!refs.length)return state;
+    const db=await open();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("assets"), store=tx.objectStore("assets");
+      const requests=refs.map(asset=>store.get(asset.sha256));
+      tx.oncomplete=()=>{
+        refs.forEach((asset,index)=>{
+          const stored=requests[index].result;
+          const bytes=stored instanceof Uint8Array?stored:
+            stored instanceof ArrayBuffer?new Uint8Array(stored):
+            ArrayBuffer.isView(stored)?new Uint8Array(stored.buffer,stored.byteOffset,stored.byteLength):null;
+          if(bytes&&bytes.byteLength===asset.byteSize)
+            asset.blob=new Blob([bytes],{type:asset.mimeType||"application/octet-stream"});
+        });
+        resolve(state);
+      };
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    });
+  }
+
+  function hasInlineMedia(state) {
+    for(const board of Object.values(state?.boards||{}))for(const asset of Object.values(board.assets||{})){
+      if(typeof asset.dataUrl!=="string")continue;
+      const comma=asset.dataUrl.indexOf(",");
+      if(comma>=0&&asset.dataUrl.length>comma+1)return true;
+    }
+    return false;
+  }
+
   async function commit(state) {
+    const pending=await prepareAssets(state);
     const db=await open();
     await new Promise((resolve,reject)=>{
       let tx;
-      try{tx=db.transaction("boards","readwrite",{durability:"strict"});}
-      catch{tx=db.transaction("boards","readwrite");}
-      const store=tx.objectStore("boards"), previous=store.get("current"), meta=store.get("current:meta");
-      let reason;
-      meta.onsuccess=()=>{
-        const before=meta.result;
-        if((before?.generation??0)!==generation){
-          reason=Object.assign(new Error("这个资料库已在另一处更新。"),{conflict:true});
-          tx.abort();return;
+      try{tx=db.transaction(["boards","assets"],"readwrite",{durability:"strict"});}
+      catch{tx=db.transaction(["boards","assets"],"readwrite");}
+      const store=tx.objectStore("boards"), assets=tx.objectStore("assets");
+      let keys,values,meta,reads=0,reason,started=false;
+      const fail=message=>{reason=message;try{tx.abort();}catch{reject(message);}};
+      const watch=(request,label)=>{request.onerror=()=>{if(!reason)reason=new Error(label+": "+(request.error?.name||"Error")+" "+(request.error?.message||""));};return request;};
+      function begin(){
+        if(reads!==3||started)return;
+        started=true;
+        if((meta?.generation??0)!==generation){fail(Object.assign(new Error("这个资料库已在另一处更新。"),{conflict:true}));return;}
+        const records=new Map(keys.map((key,index)=>[key,values[index]]));
+        const previous=records.get("current");
+        const recoveryKey=recovered?"recovery:damaged":historyKeys[generation%historyKeys.length];
+        const keep=new Set();
+        let canCollect=mediaReferences(state,keep);
+        if(previous!==undefined)canCollect=mediaReferences(previous,keep)&&canCollect;
+        for(const [key,value] of records){
+          if(typeof key!=="string"||!key.startsWith("recovery:")||key===recoveryKey)continue;
+          if(value?.state!=null)canCollect=mediaReferences(value.state,keep)&&canCollect;
+          else if(value!=null)canCollect=false;
         }
-        if(previous.result!==undefined){
-          const previousKey=recovered?"recovery:damaged":historyKeys[generation%historyKeys.length];
-          store.put({generation,savedAt:before?.savedAt??Date.now(),state:previous.result},previousKey);
-        }
-        store.put(state,"current");
-        store.put({generation:generation+1,savedAt:Date.now()},"current:meta");
-      };
-      tx.oncomplete=()=>{generation++;recovered=false;resolve();};
-      tx.onabort=tx.onerror=()=>reject(reason||tx.error);
+        try{
+          for(const [sha,blob] of pending){
+            watch(assets.put(blob,sha),"附件写入失败");
+          }
+          if(previous!==undefined){
+            const priorMeta=meta;
+            watch(store.put({generation,savedAt:priorMeta?.savedAt??Date.now(),state:previous},recoveryKey),"恢复点写入失败");
+          }
+          watch(store.put(state,"current"),"资料库索引写入失败");
+          watch(store.put({generation:generation+1,savedAt:Date.now()},"current:meta"),"资料库版本写入失败");
+          if(canCollect){
+            const listed=watch(assets.getAllKeys(),"附件回收查询失败");
+            listed.onsuccess=()=>{for(const key of listed.result)if(!keep.has(key))assets.delete(key);};
+          }
+        }catch(error){fail(error);}
+      }
+      const allKeys=watch(store.getAllKeys(),"索引读取失败");
+      allKeys.onsuccess=()=>{keys=allKeys.result;reads++;begin();};
+      const allValues=watch(store.getAll(),"索引快照读取失败");
+      allValues.onsuccess=()=>{values=allValues.result;reads++;begin();};
+      const metaRequest=watch(store.get("current:meta"),"资料库版本读取失败");
+      metaRequest.onsuccess=()=>{meta=metaRequest.result;reads++;begin();};
+      tx.oncomplete=()=>{generation++;recovered=false;mediaMigrationPending=false;resolve();};
+      tx.onerror=event=>{if(!reason&&tx.error?.name!=="AbortError")reason=tx.error||event.target?.error||new Error("IndexedDB 写入事务失败。");};
+      tx.onabort=()=>reject(reason||tx.error||new Error("本地附件和资料库索引未能一起保存。"));
     });
   }
 
   return {
+    supportsSidecar:true,
     async load(){
       const [state,meta]=await read(["current","current:meta"]);
       generation=meta?.generation??0;
@@ -2125,13 +2262,18 @@ function createSagerStorage() {
       try{
         if(state===null)throw new Error("本地资料库记录为空。");
         migrated=!state.library?.id;
-        return M.restore(state);
+        const restored=M.restore(state);
+        mediaMigrationPending=hasInlineMedia(restored);
+        return await hydrateAssets(restored);
       }
       catch(error){
         if(error.code==="SAGER_VERSION")throw error;
         for(const prior of await history()){
-          try{if(prior.state!=null){const restored=M.restore(prior.state);recovered=true;return restored;}}
-          catch{ /* Try the next saved snapshot. */ }
+          try{if(prior.state!=null){
+            const restored=M.restore(prior.state);recovered=true;migrated=!prior.state.library?.id;
+            mediaMigrationPending=hasInlineMedia(restored);
+            return await hydrateAssets(restored);
+          }}catch{ /* Try the next saved snapshot. */ }
         }
         throw error;
       }
@@ -2143,7 +2285,11 @@ function createSagerStorage() {
       return next;
     },
     async checkpoints(){return (await history()).map(({generation,savedAt})=>({generation,savedAt}));},
-    async checkpoint(id){return (await history()).find(item=>item.generation===id)?.state;},
+    async checkpoint(id){
+      await queue;
+      const state=(await history()).find(item=>item.generation===id)?.state;
+      return state?hydrateAssets(state):state;
+    },
     async readUI(key){await queue;return (await read(["ui:"+key]))[0];},
     async listUI(prefix){
       await queue;
@@ -2166,7 +2312,8 @@ function createSagerStorage() {
       return next;
     },
     recovered:()=>recovered,
-    migrated:()=>migrated
+    migrated:()=>migrated,
+    mediaMigrationPending:()=>mediaMigrationPending
   };
 };
 "use strict";
@@ -2845,14 +2992,14 @@ async function submitLibrary(form,values){
       const file=values.get("file");
       if(!file?.size)throw new Error("请选择备份文件。");
       const backup=file.name.toLowerCase().endsWith(".bundle")?
-        await SagerBundle.unpack(file):L.unpack(JSON.parse(await file.text()));
+        await SagerBundle.unpack(file,{asBlobs:Boolean(storage.supportsSidecar)}):L.unpack(JSON.parse(await file.text()));
       if(modal===active)show("libraryRestore",{backup,folder:active.data.folder},active);
       return;
     }
     let asset;
     if(!active.data.id&&active.data.kind==="file"){
       asset=M.capture(new FormData(form),"file");
-      asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;
+      if(asset.blob&&!storage.supportsSidecar){asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;}
     }
     if(modal!==active)return;
     const {id,kind,field,folder}=active.data;
@@ -3152,10 +3299,23 @@ function libraryAction(name,node){
       const board = library.boards[boardId];
       for (const assetId of Object.keys(board.assets || {})) {
         const asset = board.assets[assetId];
-        if (asset.storage === "sidecar") archiveError("此浏览器暂不能读取侧车附件，请在原设备导出完整资料包。");
-        if (!asset.dataUrl) continue;
-        const { bytes, mimeType } = dataUrlBytes(asset.dataUrl);
-        if (!bytes.length) continue; // Keep legacy empty attachments inline.
+        let bytes,mimeType;
+        if(asset.blob instanceof Blob){
+          if(asset.blob.size>MAX_ASSET_BYTES)archiveError("单个附件超过 8 MiB。");
+          bytes=new Uint8Array(await asset.blob.arrayBuffer());
+          mimeType=(asset.blob.type||asset.mimeType||"application/octet-stream").toLowerCase();
+          if(!MIME_PATTERN.test(mimeType))archiveError("附件 MIME 类型无效。");
+        }else if(asset.dataUrl){
+          ({bytes,mimeType}=dataUrlBytes(asset.dataUrl));
+        }else if(asset.storage==="sidecar"){
+          archiveError("本机附件暂时无法读取，请在备份与恢复中恢复最近恢复点。");
+        }else continue;
+        if(!bytes.length){
+          board.assets[assetId]={...asset,dataUrl:`data:${mimeType};base64,`};
+          for(const key of ["blob","storage","byteSize","sha256","localPath"])delete board.assets[assetId][key];
+          continue; // Keep empty attachments inline.
+        }
+        if(bytes.length>MAX_ASSET_BYTES)archiveError("单个附件超过 8 MiB。");
         const sha = await sha256(bytes);
         const path = `assets/${sha}`;
         if (!included.has(sha)) {
@@ -3192,7 +3352,7 @@ function libraryAction(name,node){
     return archive;
   }
 
-  async function unpack(file) {
+  async function unpack(file,{asBlobs=false}={}) {
     if (!file || !Number.isSafeInteger(file.size) || file.size < 22 || file.size > MAX_ARCHIVE_BYTES) {
       archiveError("资料包大小不受支持。");
     }
@@ -3269,10 +3429,14 @@ function libraryAction(name,node){
     for (const [key, asset] of expected) {
       const [boardId, assetId] = key.split("\0");
       const payload = assetsByHash.get(asset.sha256);
-      asset.dataUrl = `data:${asset.mimeType};base64,${toBase64(payload)}`;
-      delete asset.storage;
-      delete asset.byteSize;
-      delete asset.sha256;
+      if(asBlobs){
+        asset.blob=new Blob([payload],{type:asset.mimeType});
+      }else{
+        asset.dataUrl = `data:${asset.mimeType};base64,${toBase64(payload)}`;
+        delete asset.storage;
+        delete asset.byteSize;
+        delete asset.sha256;
+      }
       state.boards[boardId].assets[assetId] = asset;
     }
     return window.SagerLibrary.unpack({ ...manifest.library, state });
@@ -3946,6 +4110,7 @@ function bridgeStorage(token) {
     throw error;
   }
   return {
+    supportsSidecar:false,
     async load(){const initial=await checked(await request("/api/state"));generation=initial.generation;return initial.state;},
     save(state){
       const snapshot=JSON.stringify(state);
@@ -3979,6 +4144,7 @@ function bridgeStorage(token) {
 function asset(item,scope=current()) {
   const file=scope.assets[item.assetId];
   if (file?.dataUrl) return file.dataUrl;
+  if (file?.storage==="sidecar"&&!file.blob) return "";
   if (!file?.blob) return window.SagerSamples[item.sample] || "";
   if (!urls.has(file.blob)) urls.set(file.blob,URL.createObjectURL(file.blob));
   return urls.get(file.blob);
@@ -4286,11 +4452,26 @@ const editorDraftKey=editor=>editorDraftPrefix(editor)+editor.rev;
 
 function saveEditorDraft(){
   if(!edit)return;
-  edit.touched=true;
-  const draft={id:edit.id,boardId:edit.boardId,rev:edit.rev,title:$("edit-title").value,body:$("edit-body").value,
-    refs:structuredClone(edit.refs),pending:structuredClone(edit.pending),savedAt:Date.now()};
-  uiStorage.writeUI(editorDraftKey(edit),draft).catch(()=>toast("草稿暂未保存。"));
+  const editor=edit, version=(editor.draftSaveVersion||0)+1;
+  editor.draftSaveVersion=version;editor.touched=true;
+  (async()=>{
+    const pending=await Promise.all(editor.pending.map(async item=>{
+      const copy=structuredClone(item), file=item.asset.blob;
+      if(file instanceof Blob&&!copy.asset.dataUrl){
+        let encoded=draftFileData.get(file);
+        if(!encoded){encoded=fileAsDataURL(file);draftFileData.set(file,encoded);}
+        copy.asset.dataUrl=await encoded;delete copy.asset.blob;
+      }
+      return copy;
+    }));
+    if(edit!==editor||editor.draftSaveVersion!==version)return;
+    const draft={id:editor.id,boardId:editor.boardId,rev:editor.rev,title:$("edit-title").value,body:$("edit-body").value,
+      refs:structuredClone(editor.refs),pending,savedAt:Date.now()};
+    await uiStorage.writeUI(editorDraftKey(editor),draft);
+  })().catch(()=>toast("草稿暂未保存。"));
 }
+
+const draftFileData=new WeakMap();
 
 async function restoreEditorDraft(editor){
   try{
@@ -4814,7 +4995,11 @@ async function downloadBoard() {
 async function portableAssets(board){
   for(const file of Object.values(board.assets)){
     if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
+    if(file.storage==="sidecar"&&!file.dataUrl)throw new Error("本机附件暂时无法读取，请先从最近恢复点恢复或导出完整资料包。");
     delete file.blob;
+    if(file.storage==="sidecar"){
+      delete file.storage;delete file.byteSize;delete file.sha256;delete file.localPath;
+    }
   }
 }
 
@@ -5320,7 +5505,7 @@ sheet.addEventListener("submit",async event=>{
     submit.disabled=true;
     try {
       const asset=M.capture(values,form.dataset.kind);
-      if(asset.blob){
+      if(asset.blob&&!storage.supportsSidecar){
         // A plain data URL persists across WebKit file origins that reject storing File objects.
         asset.dataUrl=await fileAsDataURL(asset.blob);
         delete asset.blob;
@@ -5403,7 +5588,7 @@ window.addEventListener("keydown",event=>{
     if(!value&&L.visible(model,"P"))model.current="P";
     await restoreAgentRequests();
     applyTheme(await uiStorage.readUI("appearance"));
-    if(!value||storage.recovered?.()||storage.migrated?.()){
+    if(!value||storage.recovered?.()||storage.migrated?.()||storage.mediaMigrationPending?.()){
       if(value)toast("已打开最近可读取的恢复点。");
       save();
     }
@@ -5446,3 +5631,4 @@ async function updateFromBridge() {
 </script>
 </body>
 </html>
+

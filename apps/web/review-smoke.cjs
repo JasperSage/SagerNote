@@ -28,7 +28,7 @@ async function openPage(browser){
 async function waitUI(page,key,expected){
   await page.waitForFunction(async ({key,expected})=>{
     const db=await new Promise((resolve,reject)=>{
-      const request=indexedDB.open("sagernote-mobile-web",1);
+      const request=indexedDB.open("sagernote-mobile-web",2);
       request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error);
     });
@@ -153,7 +153,7 @@ async function libraryAndAttachments(browser){
     await sheet(page).locator('input[type="file"]').setInputFiles({name:"暂存.txt",mimeType:"text/plain",buffer:Buffer.from("暂存附件")});
     await tap(page,"添加附件","#sheet");
     await page.waitForFunction(async ()=>{
-      const db=await new Promise(resolve=>{const request=indexedDB.open("sagernote-mobile-web",1);request.onsuccess=()=>resolve(request.result);});
+    const db=await new Promise(resolve=>{const request=indexedDB.open("sagernote-mobile-web",2);request.onsuccess=()=>resolve(request.result);});
       const draft=await new Promise(resolve=>{const request=db.transaction("boards").objectStore("boards").get("ui:editor:P:new:0");request.onsuccess=()=>resolve(request.result);});
       db.close();
       return draft?.pending?.length===1;
@@ -319,3 +319,4 @@ async function main(){
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1;});
+

@@ -171,14 +171,14 @@ async function submitLibrary(form,values){
       const file=values.get("file");
       if(!file?.size)throw new Error("请选择备份文件。");
       const backup=file.name.toLowerCase().endsWith(".bundle")?
-        await SagerBundle.unpack(file):L.unpack(JSON.parse(await file.text()));
+        await SagerBundle.unpack(file,{asBlobs:Boolean(storage.supportsSidecar)}):L.unpack(JSON.parse(await file.text()));
       if(modal===active)show("libraryRestore",{backup,folder:active.data.folder},active);
       return;
     }
     let asset;
     if(!active.data.id&&active.data.kind==="file"){
       asset=M.capture(new FormData(form),"file");
-      asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;
+      if(asset.blob&&!storage.supportsSidecar){asset.dataUrl=await fileAsDataURL(asset.blob);delete asset.blob;}
     }
     if(modal!==active)return;
     const {id,kind,field,folder}=active.data;
@@ -259,3 +259,4 @@ function libraryAction(name,node){
   }catch(error){toast(error.message);return true;}
   return false;
 }
+

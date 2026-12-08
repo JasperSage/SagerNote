@@ -166,7 +166,9 @@ async function mediaFlow(p,engine,tag) {
   await attach(p,"link","参考网页");
   assert.equal(await p.locator("#references .ref-preview").count(),3);
   await button(p,"保存","#editor-screen").tap();
-  await p.waitForFunction(()=>document.querySelector(".storage-label").textContent==="已保存在此浏览器");
+  await p.waitForFunction(()=>["已保存在此浏览器","更改未保存"].includes(document.querySelector(".storage-label").textContent));
+  assert.equal(await p.locator(".storage-label").first().textContent(),"已保存在此浏览器",
+    "Media save failed: "+await p.locator("#toast").textContent());
   await p.reload();
   await ready(p);
   assert.match(await p.locator("#board-title").innerText(),/我的画板/);
@@ -918,16 +920,33 @@ async function localRecoveryFlow(p,context){
     await button(second,"创建","#sheet").tap();
     await second.waitForFunction(()=>document.querySelector(".storage-label").textContent==="更改未保存");
   }finally{await second.close();}
-  await p.evaluate(()=>new Promise((resolve,reject)=>{
-    const open=indexedDB.open("sagernote-mobile-web",1);
+  const sidecarStorage=await p.evaluate(()=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open("sagernote-mobile-web",2);
     open.onerror=()=>reject(open.error);
     open.onsuccess=()=>{
-      const db=open.result, tx=db.transaction("boards","readwrite");
+      const db=open.result, tx=db.transaction(["boards","assets"],"readwrite");
+      const state=tx.objectStore("boards").get("current");
+      const keys=tx.objectStore("assets").getAllKeys(), values=tx.objectStore("assets").getAll();
       tx.objectStore("boards").put(null,"current");
-      tx.oncomplete=()=>{db.close();resolve();};
+      tx.oncomplete=()=>{
+        const refs=Object.values(state.result?.boards||{}).flatMap(board=>Object.values(board.assets||{}))
+          .filter(asset=>asset.storage==="sidecar");
+        const blobs=new Map(keys.result.map((key,index)=>[key,values.result[index]]));
+        const portable=refs.every(asset=>asset.dataUrl===undefined&&asset.blob===undefined&&/^[a-f0-9]{64}$/.test(asset.sha256||""));
+        const available=refs.every(asset=>{
+          const stored=blobs.get(asset.sha256);
+          return (stored instanceof Uint8Array&&stored.byteLength===asset.byteSize)||
+            (stored instanceof ArrayBuffer&&stored.byteLength===asset.byteSize)||
+            (stored instanceof Blob&&stored.size===asset.byteSize);
+        });
+        db.close();resolve({refs:refs.length,portable,available});
+      };
       tx.onerror=()=>reject(tx.error);
     };
   }));
+  assert.ok(sidecarStorage.refs>0,"Browser libraries should persist attachments by content hash.");
+  assert.equal(sidecarStorage.portable,true,"The saved library index should contain sidecar metadata without Base64 or Blob payloads.");
+  assert.equal(sidecarStorage.available,true,"Each live sidecar reference should resolve to matching binary data in IndexedDB.");
   await p.reload();await ready(p);
   assert.match(await p.locator("#toast").textContent(),/恢复点/);
   assert.match(await p.locator("#board-title").innerText(),/采访附件\.csv/);
@@ -1008,3 +1027,4 @@ async function main() {
 }
 
 main().catch(e=>{console.error(e);process.exitCode=1;});
+

@@ -135,6 +135,7 @@ function bridgeStorage(token) {
     throw error;
   }
   return {
+    supportsSidecar:false,
     async load(){const initial=await checked(await request("/api/state"));generation=initial.generation;return initial.state;},
     save(state){
       const snapshot=JSON.stringify(state);
@@ -168,6 +169,7 @@ function bridgeStorage(token) {
 function asset(item,scope=current()) {
   const file=scope.assets[item.assetId];
   if (file?.dataUrl) return file.dataUrl;
+  if (file?.storage==="sidecar"&&!file.blob) return "";
   if (!file?.blob) return window.SagerSamples[item.sample] || "";
   if (!urls.has(file.blob)) urls.set(file.blob,URL.createObjectURL(file.blob));
   return urls.get(file.blob);
@@ -475,11 +477,26 @@ const editorDraftKey=editor=>editorDraftPrefix(editor)+editor.rev;
 
 function saveEditorDraft(){
   if(!edit)return;
-  edit.touched=true;
-  const draft={id:edit.id,boardId:edit.boardId,rev:edit.rev,title:$("edit-title").value,body:$("edit-body").value,
-    refs:structuredClone(edit.refs),pending:structuredClone(edit.pending),savedAt:Date.now()};
-  uiStorage.writeUI(editorDraftKey(edit),draft).catch(()=>toast("草稿暂未保存。"));
+  const editor=edit, version=(editor.draftSaveVersion||0)+1;
+  editor.draftSaveVersion=version;editor.touched=true;
+  (async()=>{
+    const pending=await Promise.all(editor.pending.map(async item=>{
+      const copy=structuredClone(item), file=item.asset.blob;
+      if(file instanceof Blob&&!copy.asset.dataUrl){
+        let encoded=draftFileData.get(file);
+        if(!encoded){encoded=fileAsDataURL(file);draftFileData.set(file,encoded);}
+        copy.asset.dataUrl=await encoded;delete copy.asset.blob;
+      }
+      return copy;
+    }));
+    if(edit!==editor||editor.draftSaveVersion!==version)return;
+    const draft={id:editor.id,boardId:editor.boardId,rev:editor.rev,title:$("edit-title").value,body:$("edit-body").value,
+      refs:structuredClone(editor.refs),pending,savedAt:Date.now()};
+    await uiStorage.writeUI(editorDraftKey(editor),draft);
+  })().catch(()=>toast("草稿暂未保存。"));
 }
+
+const draftFileData=new WeakMap();
 
 async function restoreEditorDraft(editor){
   try{
@@ -1003,7 +1020,11 @@ async function downloadBoard() {
 async function portableAssets(board){
   for(const file of Object.values(board.assets)){
     if(file.blob&&!file.dataUrl)file.dataUrl=await fileAsDataURL(file.blob);
+    if(file.storage==="sidecar"&&!file.dataUrl)throw new Error("本机附件暂时无法读取，请先从最近恢复点恢复或导出完整资料包。");
     delete file.blob;
+    if(file.storage==="sidecar"){
+      delete file.storage;delete file.byteSize;delete file.sha256;delete file.localPath;
+    }
   }
 }
 
@@ -1509,7 +1530,7 @@ sheet.addEventListener("submit",async event=>{
     submit.disabled=true;
     try {
       const asset=M.capture(values,form.dataset.kind);
-      if(asset.blob){
+      if(asset.blob&&!storage.supportsSidecar){
         // A plain data URL persists across WebKit file origins that reject storing File objects.
         asset.dataUrl=await fileAsDataURL(asset.blob);
         delete asset.blob;
@@ -1592,7 +1613,7 @@ window.addEventListener("keydown",event=>{
     if(!value&&L.visible(model,"P"))model.current="P";
     await restoreAgentRequests();
     applyTheme(await uiStorage.readUI("appearance"));
-    if(!value||storage.recovered?.()||storage.migrated?.()){
+    if(!value||storage.recovered?.()||storage.migrated?.()||storage.mediaMigrationPending?.()){
       if(value)toast("已打开最近可读取的恢复点。");
       save();
     }
@@ -1632,3 +1653,4 @@ async function updateFromBridge() {
     }
   }catch{}finally{checkingBridge=false;}
 }
+

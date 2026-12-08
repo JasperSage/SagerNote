@@ -217,10 +217,23 @@
       const board = library.boards[boardId];
       for (const assetId of Object.keys(board.assets || {})) {
         const asset = board.assets[assetId];
-        if (asset.storage === "sidecar") archiveError("此浏览器暂不能读取侧车附件，请在原设备导出完整资料包。");
-        if (!asset.dataUrl) continue;
-        const { bytes, mimeType } = dataUrlBytes(asset.dataUrl);
-        if (!bytes.length) continue; // Keep legacy empty attachments inline.
+        let bytes,mimeType;
+        if(asset.blob instanceof Blob){
+          if(asset.blob.size>MAX_ASSET_BYTES)archiveError("单个附件超过 8 MiB。");
+          bytes=new Uint8Array(await asset.blob.arrayBuffer());
+          mimeType=(asset.blob.type||asset.mimeType||"application/octet-stream").toLowerCase();
+          if(!MIME_PATTERN.test(mimeType))archiveError("附件 MIME 类型无效。");
+        }else if(asset.dataUrl){
+          ({bytes,mimeType}=dataUrlBytes(asset.dataUrl));
+        }else if(asset.storage==="sidecar"){
+          archiveError("本机附件暂时无法读取，请在备份与恢复中恢复最近恢复点。");
+        }else continue;
+        if(!bytes.length){
+          board.assets[assetId]={...asset,dataUrl:`data:${mimeType};base64,`};
+          for(const key of ["blob","storage","byteSize","sha256","localPath"])delete board.assets[assetId][key];
+          continue; // Keep empty attachments inline.
+        }
+        if(bytes.length>MAX_ASSET_BYTES)archiveError("单个附件超过 8 MiB。");
         const sha = await sha256(bytes);
         const path = `assets/${sha}`;
         if (!included.has(sha)) {
@@ -257,7 +270,7 @@
     return archive;
   }
 
-  async function unpack(file) {
+  async function unpack(file,{asBlobs=false}={}) {
     if (!file || !Number.isSafeInteger(file.size) || file.size < 22 || file.size > MAX_ARCHIVE_BYTES) {
       archiveError("资料包大小不受支持。");
     }
@@ -334,10 +347,14 @@
     for (const [key, asset] of expected) {
       const [boardId, assetId] = key.split("\0");
       const payload = assetsByHash.get(asset.sha256);
-      asset.dataUrl = `data:${asset.mimeType};base64,${toBase64(payload)}`;
-      delete asset.storage;
-      delete asset.byteSize;
-      delete asset.sha256;
+      if(asBlobs){
+        asset.blob=new Blob([payload],{type:asset.mimeType});
+      }else{
+        asset.dataUrl = `data:${asset.mimeType};base64,${toBase64(payload)}`;
+        delete asset.storage;
+        delete asset.byteSize;
+        delete asset.sha256;
+      }
       state.boards[boardId].assets[assetId] = asset;
     }
     return window.SagerLibrary.unpack({ ...manifest.library, state });
@@ -345,3 +362,4 @@
 
   window.SagerBundle = { pack, unpack };
 })();
+
