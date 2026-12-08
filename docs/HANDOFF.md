@@ -1,10 +1,10 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS Markdown 预览状态（#42 排队中；平台仍 partial）
+## 最新交接 · iOS Markdown 编辑与预览（#43 排队中；平台仍 partial）
 
-- 当前代码基线 [`33e581d`](https://github.com/JasperSage/SagerNote/commit/33e581d1801aebdced8338eea2f98250899776da)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 到 [#41](https://github.com/JasperSage/SagerNote/actions/runs/48015982401) 的模拟器构建及领域/存储单测通过；键盘后正文命中、正文值和标题值断言已通过。
-- #41 确认点「预览」按钮会触发 UI 事件，但编辑器仍然显示，预览状态没有稳定反映到页面。#42 将模式状态提升到画板层，并在测试中断言点击后「预览」按钮状态变为已选、编辑器隐藏且预览文本出现。iOS [run #42](https://github.com/JasperSage/SagerNote/actions/runs/48017552778) 正排队。
-- Repository Quality #95–#108 均通过敏感扫描、矩阵和共享契约。iOS [run #42](https://github.com/JasperSage/SagerNote/actions/runs/48017552778) 第一次尝试仍在队列便被取消，0 个步骤启动；已重跑 attempt 2，截至 08:31 UTC 仍未分配 runner。Windows 本机复验的 Chromium `file://`/HTTP、review smoke、浏览器与 MCP E2E、桌面附件持久化均通过。#42 真正运行后继续验证保存关闭、卡片标题与正文回读；失败时查看 `canvas-error-message`。iOS 整体仍是 `partial`，后续还需真实设备、媒体、MCP 和无障碍验收。
+- 当前代码基线 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807)。#42 attempt 2 的 iOS 模拟器构建、领域/存储单测通过；UI 测试在点击「预览」后仍读到「未选择」，`markdown-preview-content` 未出现。#42 attempt 1 在 runner 队列中取消，0 步骤启动。测试结果包：[run #42 artifacts](https://github.com/JasperSage/SagerNote/actions/runs/48017552778)。
+- #43 将标题输入与「编辑 / 预览」分行，预览按钮触控区域增至 44pt，先收起键盘再切换模式；新增不重叠与切换后键盘收起断言。iOS [run #43](https://github.com/JasperSage/SagerNote/actions/runs/48024857818) 截至 09:00 UTC 排队中，尚无该代码的构建/UI 验收证据。完成后需确认新建、Markdown 编辑/预览、保存关闭、标题正文回读和 Agent 圈选；失败时先核对控件 frame、键盘状态和运行时状态更新，勿重复只移动状态层级的修复。
+- Repository Quality [#95–#111](https://github.com/JasperSage/SagerNote/actions/runs/48024857673) 均通过隐私扫描、矩阵和共享契约。本机 Chromium `file://`/HTTP、review smoke、浏览器与 MCP E2E、桌面 sidecar、覆盖矩阵与敏感数据扫描通过。iOS 整体仍是 `partial`，真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号和外部 MCP 仍待验收。
 - iOS 本机 AES-GCM 快照及附件 sidecar 有模拟器单测证据；iOS 整体仍为 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
 
 ## 已验收交接 · Windows/macOS SQLite 附件侧车
