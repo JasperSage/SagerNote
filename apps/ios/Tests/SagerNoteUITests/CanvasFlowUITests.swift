@@ -30,7 +30,9 @@ final class CanvasFlowUITests: XCTestCase {
         let menu = app.buttons["新增或发给 AI"]
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         menu.tap()
-        app.buttons["新增卡片"].tap()
+        let addCard = app.buttons["menu-add-card"]
+        XCTAssertTrue(addCard.waitForExistence(timeout: 3))
+        addCard.tap()
 
         let title = app.textFields["markdown-card-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 3))
