@@ -47,19 +47,9 @@ struct CanvasScreen: View {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
                             let relationCount = relatedIDs(for: card.id).count
-                            let cardNumber = index + 1
-                            let cardNumberLabel = cardNumber < 10 ? "0" + String(cardNumber) : String(cardNumber)
                             VStack(spacing: 0) {
                                 HStack(alignment: .top, spacing: 13) {
-                                    VStack(spacing: 0) {
-                                        Text(cardNumberLabel)
-                                            .font(.system(.caption2, design: .rounded, weight: .bold).monospacedDigit())
-                                            .foregroundStyle(.tertiary)
-                                            .frame(width: 27, height: 28)
-                                        RoundedRectangle(cornerRadius: 2)
-                                            .fill(index == cards.count - 1 ? Color.clear : Color.indigo.opacity(0.18))
-                                            .frame(width: 2, maxHeight: .infinity)
-                                    }
+                                    CardOrderRail(number: index + 1, isLast: index == cards.count - 1)
                                     CardRow(card: card,
                                             relationCount: relationCount,
                                             selected: selectedIDs.contains(card.id),
@@ -226,6 +216,25 @@ struct CanvasScreen: View {
 
     private func move(_ card: CanvasCard, by delta: Int) {
         store.update { try $0.moveCard(card.id, delta: delta) }
+    }
+}
+
+private struct CardOrderRail: View {
+    let number: Int
+    let isLast: Bool
+
+    private var label: String { number < 10 ? "0" + String(number) : String(number) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(label)
+                .font(.system(.caption2, design: .rounded, weight: .bold).monospacedDigit())
+                .foregroundStyle(.tertiary)
+                .frame(width: 27, height: 28)
+            RoundedRectangle(cornerRadius: 2)
+                .fill(isLast ? Color.clear : Color.indigo.opacity(0.18))
+                .frame(width: 2, maxHeight: .infinity)
+        }
     }
 }
 
