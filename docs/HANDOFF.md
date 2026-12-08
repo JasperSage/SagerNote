@@ -1,10 +1,10 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS Markdown 输入、预览和保存闭环（#40 验证中；平台仍 partial）
+## 最新交接 · iOS Markdown 编辑/预览交互（#41 验证中；平台仍 partial）
 
-- 当前代码基线 [`70a5324`](https://github.com/JasperSage/SagerNote/commit/70a53246932dc64e694c919b2e8f430693487f10)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 到 [#39](https://github.com/JasperSage/SagerNote/actions/runs/48012981173) 的模拟器构建及领域/存储单测通过；#36 起键盘后正文 `isHittable` 通过。#38 正文值、标题值断言通过；#39 的 Markdown 预览文本查询与保存关闭断言失败。
-- #39 说明文本确实进入正文，但预览内容标识查询没命中，点击保存后编辑器仍打开。#40 给每个 Markdown 呈现分支添加稳定标识，并在保存错误时显示可访问的本机错误提示；UI 测试会断言预览出现/编辑器隐藏并读取保存错误。iOS [run #40](https://github.com/JasperSage/SagerNote/actions/runs/48014381959) 正在执行。
-- repository-quality #96–#100 已通过敏感扫描、矩阵和共享契约；#101 正在执行。先取 #40 日志：若预览未出现，检查 Picker 的选择状态；若编辑器仍打开，读取 `canvas-error-message`；若保存关闭，再检查卡片标题与回读正文。iOS 整体仍是 `partial`，后续还需真实设备、媒体、MCP 和无障碍验收。
+- 当前代码基线 [`abc970b`](https://github.com/JasperSage/SagerNote/commit/abc970bd7139972a164e8b4d57607dab0835b0fc)。iOS [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48006503372) 到 [#40](https://github.com/JasperSage/SagerNote/actions/runs/48014381959) 的模拟器构建及领域/存储单测通过；#36 起键盘后正文 `isHittable`、#38 正文值和标题值断言通过。
+- #40 发现点击分段「预览」后文本编辑框仍存在，说明 `Picker` 没有切换到预览。#41 将分段控件替换为带稳定标识的两个原生按钮「编辑」「预览」，并按按钮标识检查预览出现及编辑器隐藏；保存错误现在显示在画板顶部。iOS [run #41](https://github.com/JasperSage/SagerNote/actions/runs/48015982401) 正在执行。
+- repository-quality #96–#102 均通过敏感扫描、矩阵和共享契约；#103 正在执行。先读取 #41 结果：预览通过后检查保存是否关闭、卡片标题与正文回读；若仍未关闭，使用 `canvas-error-message` 查看存储错误。iOS 整体仍是 `partial`，后续还需真实设备、媒体、MCP 和无障碍验收。
 - iOS 本机 AES-GCM 快照及附件 sidecar 有模拟器单测证据；iOS 整体仍为 `partial`。真机 Keychain/媒体访问、`.sager.bundle`、VoiceOver/大字号与外部 MCP 仍待完成。接续先读[移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)和[覆盖矩阵](platform-migration/coverage.json)。
 
 ## 已验收交接 · Windows/macOS SQLite 附件侧车
