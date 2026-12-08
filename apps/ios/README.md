@@ -31,5 +31,5 @@ GitHub Actions 的 [iOS workflow](../../.github/workflows/ios.yml) 对模拟器�
 
 ## 当前缺口
 
-媒体原件采集和播放、自定义元素字段编辑/类型管理、PDF/思维导图、读屏和大字体真机验收、后台恢复及 App Store 签名仍未完成。自定义卡片现在可按共享类型描述展示预览和完整字段；类型缺失时仍显示保留字段，并隐藏附件原始字节。不要把平台矩阵中的 `partial` 提升为 `verified`，直到对应模拟器 CI 和人工设备验收均完成。
+自定义元素字段编辑器、Markdown 正文和冲突/未知字段保护测试已加入 SwiftUI 与领域层。上一轮 iOS [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) 在 runner 启动前取消，没有构建证据；本次代码头的 iOS workflow 仍待实际执行。媒体原件采集和播放、类型管理、PDF/思维导图、读屏和大字体真机验收、后台恢复及 App Store 签名仍未完成。平台矩阵保持 `partial`，直到模拟器 CI 与人工设备验收都有记录。
 

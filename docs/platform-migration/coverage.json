@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "e3de1e9bd4447440e6e2a029a944b446b0973f42",
+  "last_audited_commit": "8902a095d59cf87d1ea01812bbc8de06d7e3025d",
   "audit_date": "2026-12-09",
   "platforms": [
     "web",
@@ -239,6 +239,7 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MediaPreview.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/MediaAssetImportTest.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/LibraryDocumentTest.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CustomCardPresentationTest.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
           "docs/mobile-migration/android-implementation.md"
         ]
@@ -247,8 +248,10 @@
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/CustomCardPresentation.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift",
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
           "apps/ios/Tests/SagerNoteTests/CustomCardPresentationTests.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
           "apps/ios/README.md"
         ]
       },
@@ -263,6 +266,51 @@
         "status": "verified",
         "evidence": [
           "apps/windows/README.md"
+        ]
+      }
+    },
+    {
+      "id": "custom_card_markdown_body",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/elements.js",
+          "apps/web/prototype.js",
+          "packages/canvas/model.js",
+          "apps/web/smoke.cjs"
+        ]
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/LibraryDocument.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ]
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ]
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/README.md",
+          "apps/web/elements.js",
+          "apps/web/prototype.js"
+        ]
+      },
+      "windows": {
+        "status": "partial",
+        "evidence": [
+          "apps/windows/README.md",
+          "apps/web/elements.js",
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs"
         ]
       }
     },

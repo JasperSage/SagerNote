@@ -2,6 +2,18 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
+## 2026-12-09 · 自定义卡片 Markdown 正文编辑（Android E2E 待 CI）
+
+- Web 和桌面共享自定义卡片编辑器已补 Markdown 正文保存/渲染；Android 自定义卡片编辑器已有正文栏，本轮将 Compose E2E 扩展为正文与字段共同编辑、保存后重新打开并检查渲染。代码见 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。
+- Android #95 验证的是字段表单编辑，不覆盖本次新增的正文 UI 断言；当前 head 的 Android workflow 尚待启动。iOS 领域测试覆盖正文保存，但当前代码尚无模拟器构建证据。
+- Web Playwright smoke 已包含 Markdown 新建/编辑/详情/导出往返；本机缺 Playwright 未能启动，等待 Windows CI。Android 真实 SAF、低存储/强杀、读屏和大字设备验收继续作为人工缺口。
+
+## 2026-12-09 · 跨平台 Schema 自定义字段编辑（Android 通过；iOS 待构建）
+
+- Android 与 iOS 现按类型 Schema 编辑文本、数字、布尔、选项、列表和已有媒体引用；标题、Markdown 正文和自定义值通过一次 rev 校验保存。未知字段继续保留。Android Compose E2E 验证编辑、保存、关闭后重开；领域测试覆盖 rev 冲突和未知字段。Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 全部通过，APK artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)。
+- iOS `CanvasScreen` 与 `CanvasDocument` 编辑代码和 XCTest 已加入 [fb6b2de](https://github.com/JasperSage/SagerNote/commit/fb6b2dee4913467f5d9c8bcc27f9536e469b98d0)，但 [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) queued、0 steps，尚无编译证据。Android/iOS 的类型导入/管理、原生附件采集仍未完成。
+- 下一步先检查 iOS runner 是否启动，再实现类型管理与媒体采集。真实设备 SAF/文件提供方、低存储/强杀、读屏和大字体验收保持待办；不要因 Android 模拟器通过而提升其他端状态。
+
 ## 2026-12-09 · Android-09 无障碍导航与大纲切换（Android #84 全通过）
 
 - 资料库的“•••”操作菜单和画板的“‹”返回箭头现分别公布“资料库操作菜单”“返回资料库”语义名称，避免屏幕阅读器只读出图形符号。

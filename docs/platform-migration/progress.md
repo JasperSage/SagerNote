@@ -2,13 +2,27 @@
 
 最后更新：2026-12-09
 
-## 2026-12-09 · Android 附件包 E2E 稳定性修复（跨端 CI 运行中）
+## 2026-12-09 · 自定义卡片 Markdown 正文跨端对齐（Actions 待验）
+
+- 代码提交 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 为 Web/桌面自定义卡片新增 Markdown 正文编辑与阅读渲染；共享 `saveCustom` 在编辑、字段切换和导入升版时保留正文。独立 HTML 已重建。Android Compose E2E 扩展为同时修改正文和字段、保存、重新打开并检查 Markdown 渲染；Web Chromium/WebKit smoke 覆盖新建、编辑、展示及导出往返。
+- 本机检查通过：隐私扫描、五端覆盖矩阵（11 项）、standalone pack、Node 语法和 Node 24 + Python 共享契约。浏览器 smoke 未能在本机启动，仓库当前环境没有安装 Playwright；这属于测试依赖缺失，不是产品测试通过。新代码提交后的 GitHub Actions 尚待运行。
+- `custom_card_markdown_body` 已加入覆盖矩阵，五端均标 `partial`：Android 自动化回归在当前头等待 CI；Web/Windows 的浏览器 E2E 待新 CI；iOS 新增 XCTest 与编辑器待构建；macOS 共用桌面 UI 但本轮无构建证据。前一轮 iOS #55/macOS #30 因 runner 未启动而取消，不能作为通过。
+- 下一步：确认当前 PR head 的 Repository Quality、Android、Windows、iOS、macOS workflows。按失败日志修复并重跑；有构建但缺真机验收的平台继续 partial。成功后仅提升覆盖矩阵中有直接构建/测试证据的条目。
+
+## 2026-12-09 · Schema 自定义字段编辑（Android / Windows 通过，Apple 未构建）
+
+- 代码基线 [`fb6b2de`](https://github.com/JasperSage/SagerNote/commit/fb6b2dee4913467f5d9c8bcc27f9536e469b98d0) 将共享 Schema 自定义卡片编辑接入 Android 与 iOS：字段类型包含文本、数字、布尔、选项、列表和媒体引用；标题、Markdown 正文、字段值按单次 rev 校验提交；未知扩展字段原样保留。Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 的 JVM/data 测试、APK 与 Android 35 Compose E2E 全通过，artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)，SHA-256 `f8b6e544038093b1d9e6ed1d78a0d4987f3fc0d8b08f740be6a0382c0a86f0ad`。
+- Windows [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48153263493) 的浏览器/MCP、布局、存储、Rust 与安装包工作流通过；artifact [16212786303](https://github.com/JasperSage/SagerNote/actions/runs/48153263493/artifacts/16212786303)，SHA-256 `902e1928cbee9a38ce9a6fe4afffa2865777efd5d3eb790229d2af811aa20efc`。Repository Quality [run #200](https://github.com/JasperSage/SagerNote/actions/runs/48153263506) 通过隐私扫描、共享 Schema、standalone HTML 和五端覆盖矩阵。
+- iOS [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) 与 macOS [run #30](https://github.com/JasperSage/SagerNote/actions/runs/48153263458) 已取消，两个 job 都没有步骤，runner 未启动。iOS 对应编辑器和 XCTest 已进代码，但本轮尚未构建；macOS 也没有本轮构建证据。两端继续保持 partial。
+- 下一步：检查 Apple runners 是否开始执行；启动后按 Xcode/XCTest 日志修复。随后完成 Android/iOS 类型管理与真实媒体采集，并为 Web/桌面共享 Schema 编辑体验加回归。继续覆盖真机文件提供方、恢复、无障碍和 MCP；不将一端通过外推到其他平台。
+
+## 前序 · Android 附件包 E2E 稳定性修复（#93 已通过）
 
 - 代码提交 [e3de1e9](https://github.com/JasperSage/SagerNote/commit/e3de1e9bd4447440e6e2a029a944b446b0973f42) 修复 Android UI 测试读取附件包的竞态：旧断言只等待输出文件非空，导出仍在 IO dispatcher 写入时就开始遍历 ZIP，偶发看不到附件 entry。现在测试用 `ZipFile` 打开中央目录，并在 `waitUntil` 中等待完整归档和 `manifest.json` 可读后才校验附件哈希 entry。应用导出流程未改。
 - Android [run #92](https://github.com/JasperSage/SagerNote/actions/runs/48144315568) 的 JVM/data tests 与 APK 构建通过，仅一项 Compose E2E 因上述读取时序失败。修复后的 Android [run #93](https://github.com/JasperSage/SagerNote/actions/runs/48146973602) 全流程通过：JVM/data tests、APK、Android 35 Compose E2E；artifact [16209951181](https://github.com/JasperSage/SagerNote/actions/runs/48146973602/artifacts/16209951181)，SHA-256 `52457bbcc6c49cedc853a5643e6fb72e7b81696f72ac2cb4825d2fe91de18be6`。
 - Repository Quality [run #198](https://github.com/JasperSage/SagerNote/actions/runs/48146973595) 全通过：隐私扫描、共享 Schema、standalone HTML 和五端矩阵。Node 16 的本机直接运行因缺少 `globalThis.crypto` 失败；使用 Codex 随附 Node 24.22.3 重跑 `python packages/contracts/verify.py` 通过。Windows [run #34](https://github.com/JasperSage/SagerNote/actions/runs/48146973630) 的浏览器/MCP、布局、存储和 Tauri 检查通过，当前正在运行 Rust 单元测试。
 - iOS [run #53](https://github.com/JasperSage/SagerNote/actions/runs/48146973501) queued，macOS [run #28](https://github.com/JasperSage/SagerNote/actions/runs/48146973565) pending，job 都没有步骤；之前 `macos-26` 的无 runner 取消与本轮 `macos-15` 等待都不是构建结果。Apple 状态维持 partial。
-- 覆盖矩阵不因测试修复更新功能状态；审计基线更新至 `e3de1e9`。下一步等 #93 与 #34 完成；若失败，按日志继续修复。然后继续 ANDROID-07 自定义元素/媒体编辑闭环，并在 iOS/macOS 补齐同一共享 Schema 的能力前保持各端 partial。
+- 该修复的进度已由上方 `fb6b2de` 条目接续；保留本段作为 ZIP 导出竞态的历史根因记录。
 
 ## 2026-12-09 · iOS 自定义卡片安全展示与 Apple runner 回退（构建待验）
 
