@@ -56,6 +56,7 @@ final class CanvasFlowUITests: XCTestCase {
         let previewButton = app.buttons["markdown-preview-toggle"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
         previewButton.tap()
+        XCTAssertEqual(previewButton.value as? String, "已选择", "Preview mode should become selected after the tap")
         let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")

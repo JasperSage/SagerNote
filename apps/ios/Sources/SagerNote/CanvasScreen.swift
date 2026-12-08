@@ -12,6 +12,7 @@ struct CanvasScreen: View {
     @State private var linkSourceID: String?
     @State private var modal: CanvasModal?
     @State private var keyboardFrameInScreen: CGRect?
+    @State private var markdownPreviewMode = false
 
     private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
     private var title: String { board["title"]?.string ?? "画板" }
@@ -144,6 +145,7 @@ struct CanvasScreen: View {
             }
         }
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
+        .onChange(of: modal?.id) { _, _ in markdownPreviewMode = false }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
             keyboardFrameInScreen = frame
@@ -163,7 +165,7 @@ struct CanvasScreen: View {
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
-            MarkdownCardEditor(card: card, keyboardVisible: keyboardVisible, onClose: { self.modal = nil }, onSave: { title, body, source in
+            MarkdownCardEditor(card: card, keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode, onClose: { self.modal = nil }, onSave: { title, body, source in
                 store.update { document in
                     if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
@@ -469,16 +471,17 @@ private struct CardReaderPanel: View {
 private struct MarkdownCardEditor: View {
     let card: CanvasCard?
     let keyboardVisible: Bool
+    @Binding var showingPreview: Bool
     let onClose: () -> Void
     let onSave: (String, String, CanvasCard?) -> Void
 
     @State private var title: String
     @State private var bodyText: String
     @State private var selection = NSRange(location: 0, length: 0)
-    @State private var showingPreview = false
-    init(card: CanvasCard?, keyboardVisible: Bool, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
+    init(card: CanvasCard?, keyboardVisible: Bool, showingPreview: Binding<Bool>, onClose: @escaping () -> Void, onSave: @escaping (String, String, CanvasCard?) -> Void) {
         self.card = card
         self.keyboardVisible = keyboardVisible
+        self._showingPreview = showingPreview
         self.onClose = onClose
         self.onSave = onSave
         _title = State(initialValue: card?.title ?? "")
@@ -595,5 +598,6 @@ private struct MarkdownCardEditor: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(title == "预览" ? "markdown-preview-toggle" : "markdown-edit-toggle")
+        .accessibilityValue(selected ? "已选择" : "未选择")
     }
 }
