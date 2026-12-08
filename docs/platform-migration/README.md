@@ -11,7 +11,7 @@
 | Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 回归；`.sager.bundle` 本机打包/还原和 Windows CI E2E | IndexedDB 仍以内嵌附件保存；资料包限制为单附件 8 MiB、唯一附件合计 32 MiB、清单 4 MiB、压缩包 38 MiB；持续核对原生端差异 |
 | Android | Kotlin / Jetpack Compose | run #50/#53/#54/#55/#57 通过 JVM 单测、APK、Android 35 Compose E2E；按需媒体、bundle 流式导出、恢复点 GC、中断暂存清理、拒绝符号链接目录和无复制快照轮换已验收 | SAF 真机、实际低存储/写入中断、自定义元素编辑、PDF/思维导图、无障碍与大屏 |
 | iOS | SwiftUI + XcodeGen (`apps/ios`) | run #6 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、媒体、自定义元素、PDF/思维导图、读屏与真机验证 |
-| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #11 因 macOS runner 容量限制等待超时，未执行构建步骤 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | run #15 在 runner 启动前取消，未执行构建步骤 | runner 构建、随包 MCP 读写、恢复测试、真实 Mac 与签名验收 |
 | Windows | Tauri 2 + Web UI + Node MCP + SQLite | run #22 全工作流通过：Chromium/MCP E2E、Tauri、Rust 单测、安装包、SQLite 恢复与随包 MCP；发布 preview | 原生窗口多尺寸和系统 DPI 人工验收；Windows 的 bundle 文件式存储仍 planned |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
