@@ -1,5 +1,11 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Android 资料包 SAF 界面闭环（CI #65 已通过）
+
+- 代码基线 [7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247)。新增两条 Compose E2E：ACTION_CREATE_DOCUMENT 导出附件 ZIP，验证共享 manifest 与每个 SHA 资产成员；ACTION_OPEN_DOCUMENT 导入备份，确认前保留当前资料库，确认后恢复目标库。测试通过 Intent action、OPENABLE 类别及 MIME 类型匹配系统 picker 回调。
+- run #62/#63 定位了 picker IntentFilter 的类别/MIME 条件遗漏；run #64 验证导入后暴露 Toast 测试 dispatcher 线程问题；最终将导出成功提示派发到 Android Main。Android [run #65](https://github.com/JasperSage/SagerNote/actions/runs/48054945258) 的 JVM、Debug APK、Android 35 Compose E2E 和自动发布全绿，预览 [android-preview-v0.1.65.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.65.1)。Repository Quality [run #139](https://github.com/JasperSage/SagerNote/actions/runs/48054945255) 通过敏感扫描/矩阵/共享合同。
+- 资料包跨端仍在 partial：模拟器 picker 不等于真实设备 provider。保留待办：真机 URI 撤销/缺失文件、低存储/进程强杀、设备媒体播放与 Android-08 投影；iOS/macOS/Windows 需各自构建及验收，不据此标记完成。
+
 ## 最新交接 · iOS Markdown 编辑与预览（Apple runner 未就绪；平台仍 partial）
 
 - 当前代码基线 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807)。#42 attempt 2 的 iOS 模拟器构建、领域/存储单测通过；UI 测试在点击「预览」后仍读到「未选择」，`markdown-preview-content` 未出现。#42 attempt 1 在 runner 队列中取消，0 步骤启动。测试结果包：[run #42 artifacts](https://github.com/JasperSage/SagerNote/actions/runs/48017552778)。
@@ -146,3 +152,4 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
+
