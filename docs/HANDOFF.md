@@ -3,9 +3,9 @@
 ## 最新交接 · Web `.sager.bundle`（2026-12-08）
 
 - 代码与测试已推至 `main`，当前实现基线 [`35f1ace`](https://github.com/JasperSage/SagerNote/commit/35f1ace15b45ac7577e9363848452deb67028b68)；资料包逻辑在 `apps/web/bundle.js`，入口在 `apps/web/library.js`，依赖和许可见 `apps/web/vendor/README.md`。`.sager.bundle` 采用 `sagernote.bundle` v1，与 Android fixture 互通；JSON 备份仍保留。
-- 本机 Chromium `file://` 与 `http://localhost` 的完整 Web E2E、Android fixture 导入、Node/Python 共享契约和敏感扫描通过。Repository-quality [run #51](https://github.com/JasperSage/SagerNote/actions/runs/47948344255) 通过。Windows [run #22](https://github.com/JasperSage/SagerNote/actions/runs/47948344246)：Web/MCP E2E、布局、Tauri 检查、Rust 单测已通过，NSIS 与剩余 Windows 步骤此前仍运行；查看最新 workflow 状态后再记录完整 Windows 通过。macOS [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47948344196) 排队但无 runner 步骤，不能标记为通过。
+- 本机 Chromium `file://` 与 `http://localhost` 的完整 Web E2E、Android fixture 导入、Node/Python 共享契约和敏感扫描通过。Repository-quality [run #51](https://github.com/JasperSage/SagerNote/actions/runs/47948344255) 通过。Windows [run #22](https://github.com/JasperSage/SagerNote/actions/runs/47948344246) 全工作流通过，发布 [windows-preview-v0.1.22-r1](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.22-r1)，安装包 SHA-256 `41a7c6ca5f0d9d5213307f1d3ecf66f92feff1c2b67376e25398cc2166bade26`。macOS [run #15](https://github.com/JasperSage/SagerNote/actions/runs/47948344196) 排队但无 runner 步骤，不能标记为通过。
 - Web status 为 `partial`：资料包仅做跨设备交换，附件上限为单个 8 MiB、去重后 32 MiB、4096 项、清单 4 MiB、压缩包 38 MiB；浏览器本地 IndexedDB 仍保存内联附件，没有本机侧车目录、lazy read 或分块恢复。Android 也为 partial，iOS/macOS/Windows 对此功能仍 planned。
-- 下一步：确认 Windows #22 最终结果并把本次进度同步进矩阵/路线/交接；然后沿同一 Schema 做 Android 持久附件侧车迁移，再实现 Windows/macOS 共用 host 与 iOS 文件式存储。每个端分别构建并验收后才改矩阵，不以共享代码或排队作业代替平台证据。
+- 下一步：沿同一 Schema 做 Android 持久附件侧车迁移，再实现 Windows/macOS 共用 host 与 iOS 文件式存储。每个端分别构建并验收后才改矩阵，不以共享代码或排队作业代替平台证据。
 
 ## 2026-12-08 · Android 恢复快照轮换减少额外空间（CI #57 全通过）
 
