@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-当前代码基线为 2663b69（Android 测试选择器修复，待新 head 复验）。Repository Quality #201 与 Windows #37 通过；Windows 已完成浏览器/MCP E2E、存储恢复和安装包构建，artifact 16219720721。Android #96 的 JVM/APK 成功、Compose E2E 命中重复语义节点而失败，已修复选择器并待重跑。iOS #56 与 macOS #31 queued 且无 runner steps，保持 partial。
+当前代码基线为 ba7d06f（Android Markdown 预览 E2E 定位修复，等待新 head 验证）。Android #97 的 JVM/APK 成功，Compose E2E 仍因重复正文节点失败；现改为在 Markdown 预览容器内断言，待重跑。Windows #37 浏览器/MCP E2E 与安装包通过，artifact 16219720721；Windows #38 正在复验。Repository Quality #202 通过。iOS #57 与 macOS #32 queued 且无 runner steps；前序 #56/#31 无 steps 失败，不作构建证据。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |

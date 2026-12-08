@@ -1,15 +1,10 @@
 # 移动端迁移进度
 
-## 当前 Android 验收状态（2026-12-09，替代下方较早的待验快照）
+## 2026-12-09 · Android Markdown 正文预览回归定位待复验
 
-- 功能提交 8902a09 已让 Web/Windows 自定义卡片支持 Markdown 正文编辑、安全渲染及 JSON 导出回读。Repository Quality #201 通过隐私扫描、共享契约、覆盖矩阵与独立 HTML 检查。
-- Windows #37 全流程通过：浏览器/MCP E2E、桌面布局、Tauri/Rust、NSIS 安装包、存储恢复和捆绑 Node/MCP。artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。
-- Android #96 的 JVM/data 与 APK 构建通过，Compose E2E 的文字选择器同时命中合并卡片和 Markdown 子节点。测试修复提交 2663b69 使用未合并语义树定位正文，尚待新 PR head 完整重跑。
-- iOS #56 与 macOS #31 仍 queued 且 0 steps，没有编译/测试证据，维持 partial。Web smoke 本机因缺 Playwright 未运行；Windows CI 浏览器 E2E 已通过。
-- 覆盖矩阵只将这项功能的 Web/Windows 标为 verified；Android/iOS/macOS 为 partial。下一步检查 2663b69 后的新 Actions，Android Compose 全过后再更新状态；Apple runner 没启动则继续 partial。
-
-- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
-
+- Android #97 的 JVM/data、APK 构建通过；Compose UI 断言选择器再次命中两个相同正文节点，一个在画板卡片，一个在详情预览。提交 ba7d06f 为阅读预览添加 testTag，并将断言限定为预览容器中的 Markdown 后代。新 head 必须重跑 Android 35 Compose E2E。
+- Web/Windows 的自定义卡片 Markdown 正文已由 Windows #37 浏览器/MCP E2E 验证，Windows 安装包 artifact 16219720721。Android 仍为 partial，直到 scoped assertion 在新 run 通过。
+- iOS #57、macOS #32 queued 且无 runner steps；上一轮 #56/#31 无 steps 失败。Apple 端仍 partial。本机缺 Playwright，Web 本机 smoke 未运行；以 Windows CI 浏览器 E2E 作为当前 Web 证据。
 ## 2026-12-09 · 自定义卡片 Markdown 正文编辑（Android E2E 待 CI）
 
 - Web 和桌面共享自定义卡片编辑器已补 Markdown 正文保存/渲染；Android 自定义卡片编辑器已有正文栏，本轮将 Compose E2E 扩展为正文与字段共同编辑、保存后重新打开并检查渲染。代码见 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。

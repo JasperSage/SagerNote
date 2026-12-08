@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "2663b69121ce220eea3f67428088f0094ad884aa",
+  "last_audited_commit": "ba7d06fb059ef9bd8e85c4538e847cdc1e3fde82",
   "audit_date": "2026-12-09",
   "platforms": [
     "web",
@@ -284,7 +284,6 @@
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/LibraryDocument.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
         ]
       },

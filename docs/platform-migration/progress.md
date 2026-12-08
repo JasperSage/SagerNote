@@ -1,15 +1,11 @@
 # 跨端迁移进度
 
-## 当前验收状态（2026-12-09，替代下方较早的待验快照）
+## 2026-12-09 · Android Markdown 预览 E2E 定位修正待复验
 
-- 功能提交 8902a09 已让 Web/Windows 自定义卡片支持 Markdown 正文编辑、安全渲染及 JSON 导出回读。Repository Quality #201 通过隐私扫描、共享契约、覆盖矩阵与独立 HTML 检查。
-- Windows #37 全流程通过：浏览器/MCP E2E、桌面布局、Tauri/Rust、NSIS 安装包、存储恢复和捆绑 Node/MCP。artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。
-- Android #96 的 JVM/data 与 APK 构建通过，Compose E2E 的文字选择器同时命中合并卡片和 Markdown 子节点。测试修复提交 2663b69 使用未合并语义树定位正文，尚待新 PR head 完整重跑。
-- iOS #56 与 macOS #31 仍 queued 且 0 steps，没有编译/测试证据，维持 partial。Web smoke 本机因缺 Playwright 未运行；Windows CI 浏览器 E2E 已通过。
-- 覆盖矩阵只将这项功能的 Web/Windows 标为 verified；Android/iOS/macOS 为 partial。下一步检查 2663b69 后的新 Actions，Android Compose 全过后再更新状态；Apple runner 没启动则继续 partial。
-
-最后更新：2026-12-09
-
+- Android run #97 的 JVM/data 与 APK 构建通过，Compose E2E 因正文文字同时出现在画板卡片和详情预览中，测试查询仍命中两个节点。源码提交 ba7d06f 在 MarkdownPreview 上添加稳定 testTag，测试限定预览容器并检查正文后代；新 head 需完整重跑。
+- Web/Windows 的 Markdown 正文编辑、渲染与 JSON 导出回读已在 Windows #37 浏览器/MCP E2E 中通过；Windows artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。新 head Windows #38 正在运行。
+- Repository Quality #202 通过隐私扫描、共享契约、覆盖矩阵和独立 HTML 检查。iOS #57 与 macOS #32 仍 queued、0 steps；上一轮 #56/#31 在无 runner steps 的情况下失败，没有编译证据。
+- Web/Windows 的 custom_card_markdown_body 标为 verified；Android/iOS/macOS 仍 partial。新 Android Compose 回归通过后才提升 Android；Apple 作业必须真的启动并构建后才能改变状态。
 ## 2026-12-09 · 自定义卡片 Markdown 正文跨端对齐（Actions 待验）
 
 - 代码提交 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 为 Web/桌面自定义卡片新增 Markdown 正文编辑与阅读渲染；共享 `saveCustom` 在编辑、字段切换和导入升版时保留正文。独立 HTML 已重建。Android Compose E2E 扩展为同时修改正文和字段、保存、重新打开并检查 Markdown 渲染；Web Chromium/WebKit smoke 覆盖新建、编辑、展示及导出往返。
