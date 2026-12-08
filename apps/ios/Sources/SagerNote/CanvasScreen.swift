@@ -438,10 +438,15 @@ private struct MarkdownCardEditor: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack {
+            HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
-                Spacer()
-                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }.accessibilityLabel("关闭")
+                Spacer(minLength: 8)
+                Button("保存", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000)
+                    .accessibilityIdentifier("markdown-card-save")
+                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
+                    .accessibilityLabel("关闭")
             }
             TextField("卡片标题", text: $title)
                 .font(.system(.title3, design: .rounded, weight: .semibold))
@@ -508,17 +513,15 @@ private struct MarkdownCardEditor: View {
                 .clipShape(RoundedRectangle(cornerRadius: 17))
                 .accessibilityIdentifier("ios-markdown-preview")
             }
-            HStack {
-                Text("原文支持 Markdown，预览与编辑分开。")
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                Spacer(minLength: 8)
-                Button("保存", action: save).buttonStyle(.borderedProminent)
-                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000)
-                    .accessibilityIdentifier("markdown-card-save")
-            }
+
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onChange(of: showingPreview) { _, isPreview in
+            if isPreview {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
+        }
     }
 
     private func apply(_ format: MarkdownFormat) {
