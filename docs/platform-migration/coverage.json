@@ -268,8 +268,7 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/OutlinePdfWriter.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/OutlineProjectionTest.kt",
-          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
-          "https://github.com/JasperSage/SagerNote/actions/runs/48080405953"
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
         ]
       },
       "ios": {
