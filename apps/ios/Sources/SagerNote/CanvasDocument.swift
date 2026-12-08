@@ -360,6 +360,10 @@ struct CanvasDocument: Equatable, Sendable {
         guard patch.boardID == currentID else { throw DocumentError.invalid("这份修改属于另一张画板。") }
         let primaryID = raw["library"]?["entries"]?[currentID]?["primary"]?.string
         var primaryTitle: String?
+        var cleanTitles: [String: String] = [:]
+        for change in patch.changes where selectedIDs.contains(change.id) {
+            if let title = change.title { cleanTitles[change.id] = try cleanTitle(title) }
+        }
         try updateBoard(currentID) { board in
             var cards = board["cards"]?.array ?? []
             for change in patch.changes {
@@ -368,8 +372,7 @@ struct CanvasDocument: Equatable, Sendable {
                 }
                 var current = cards[index].object ?? [:]
                 guard current["rev"]?.int == change.rev else { throw DocumentError.invalid("卡片已更新，请重新发送给 Agent。") }
-                if let title = change.title {
-                    let clean = try cleanTitle(title)
+                if let clean = cleanTitles[change.id] {
                     current["title"] = .string(clean)
                     if change.id == primaryID { primaryTitle = clean }
                 }
