@@ -77,11 +77,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p apps/android/app/build/diagnostics
-            set +e
-            ./apps/android/gradlew -p apps/android --no-daemon --console=plain connectedDebugAndroidTest --stacktrace > apps/android/app/build/diagnostics/connectedDebugAndroidTest.log 2>&1
-            result=$?
-            tail -n 400 apps/android/app/build/diagnostics/connectedDebugAndroidTest.log
-            exit "$result"
+            ./apps/android/gradlew -p apps/android --no-daemon --console=plain connectedDebugAndroidTest --stacktrace > apps/android/app/build/diagnostics/connectedDebugAndroidTest.log 2>&1; result=$?; tail -n 400 apps/android/app/build/diagnostics/connectedDebugAndroidTest.log; exit "$result"
 
       - name: Print Compose test failures
         if: failure()
@@ -157,3 +153,4 @@ jobs:
             --title "SagerNote Android 0.1.${GITHUB_RUN_NUMBER} preview" \
             --notes-file .github/ANDROID_PREVIEW_RELEASE.md \
             --prerelease
+
