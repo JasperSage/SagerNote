@@ -934,6 +934,7 @@ private fun FlowCard(
                     Text(metadata, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                 }
             }
+        }
             if (pressed && !selected && holdProgress > 0.02f) {
                 Box(
                     Modifier.align(Alignment.BottomStart)
@@ -943,7 +944,6 @@ private fun FlowCard(
                         .background(MaterialTheme.colorScheme.primary)
                 )
             }
-        }
         }
     }
 }
