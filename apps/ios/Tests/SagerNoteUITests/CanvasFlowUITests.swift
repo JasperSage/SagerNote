@@ -53,16 +53,16 @@ final class CanvasFlowUITests: XCTestCase {
         let previewButton = app.buttons["预览"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
         previewButton.tap()
-        XCTAssertTrue(app.staticTexts["Finding"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["A clear finding."].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Finding")).firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
         app.buttons["编辑"].tap()
         app.buttons["markdown-card-save"].tap()
 
-        let savedCard = app.buttons.containing(.staticText, identifier: "Interview notes").firstMatch
+        let savedCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview notes")).firstMatch
         XCTAssertTrue(savedCard.waitForExistence(timeout: 5))
         savedCard.tap()
         XCTAssertTrue(app.buttons["编辑"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["A clear finding."].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
         app.buttons["关闭"].tap()
 
         savedCard.press(forDuration: 0.45)
@@ -70,4 +70,3 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
     }
 }
-

@@ -129,12 +129,6 @@ struct CanvasScreen: View {
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .onAppear {
-                        NSLog("SagerNote keyboard-layout initial viewport=\(viewport) screenViewport=\(viewportInScreen) keyboard=\(String(describing: keyboardFrameInScreen)) overlap=\(keyboardOverlap) safeInsets=\(proxy.safeAreaInsets) window=\(String(describing: activeWindow?.frame)) bounds=\(String(describing: activeWindow?.bounds))")
-                    }
-                    .onChange(of: keyboardFrameInScreen) { _, frame in
-                        NSLog("SagerNote keyboard-layout viewport=\(viewport) screenViewport=\(viewportInScreen) keyboard=\(String(describing: frame)) overlap=\(keyboardOverlap) safeInsets=\(proxy.safeAreaInsets) window=\(String(describing: activeWindow?.frame)) bounds=\(String(describing: activeWindow?.bounds))")
-                    }
                 }
                 .zIndex(10)
             }
@@ -142,7 +136,6 @@ struct CanvasScreen: View {
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
-            NSLog("SagerNote keyboard-notification frame=\(String(describing: frame)) window=\(String(describing: activeWindow?.frame)) bounds=\(String(describing: activeWindow?.bounds))")
             keyboardFrameInScreen = frame
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
