@@ -275,7 +275,10 @@ class SagerAppTest {
             Activity.RESULT_OK,
             Intent().setData(Uri.fromFile(file))
         )
-        val filter = IntentFilter(action).apply { addCategory(Intent.CATEGORY_OPENABLE) }
+        val filter = IntentFilter(action).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addDataType("*/*")
+        }
         return Instrumentation.ActivityMonitor(filter, result, true).also {
             pickerMonitors += it
             instrumentation.addMonitor(it)
