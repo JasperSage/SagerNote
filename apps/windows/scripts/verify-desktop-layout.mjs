@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +51,7 @@ try {
       viewport: { width: 1366, height: 768 },
       deviceScaleFactor: 1.25,
       reducedMotion: "reduce",
+      acceptDownloads: true,
     });
     const page = await context.newPage();
     await page.goto(url);
@@ -112,7 +114,91 @@ try {
     assert.equal(await body.inputValue(),"  first line\n  second line","Desktop Tab should indent selected Markdown lines.");
     await body.press("Shift+Tab");
     assert.equal(await body.inputValue(),"first line\nsecond line","Desktop Shift+Tab should remove indentation.");
-    console.log(`PASS ${platform} desktop layout: ${sizes.map(([width, height]) => `${width}×${height}`).join(", ")}, centered menus, split Markdown preview, editor indentation, 125% scale, reduced motion, and native search shortcut`);
+
+    await page.locator("#editor-screen").getByRole("button", { name: "保存", exact: true }).click();
+    await page.locator("#editor-screen").waitFor({ state: "hidden" });
+    await page.locator('.sidebar [data-nav="library"]').click();
+    await page.locator(".side-create").click();
+    const sheet = page.locator("#sheet");
+    await sheet.getByRole("button", { name: "导入文件", exact: true }).click();
+    const attachment = Buffer.from("SagerNote desktop bundle restore fixture.");
+    await sheet.locator('#library-form input[name="file"]').setInputFiles({
+      name: "desktop-bundle-fixture.txt",
+      mimeType: "text/plain",
+      buffer: attachment,
+    });
+    await sheet.getByRole("button", { name: "导入", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".storage-label")?.textContent === "已保存到本机画板");
+    await sheet.locator('[data-act="close"]').click();
+    await page.locator('.sidebar [data-nav="library"]').click();
+    await page.locator('#library-screen [data-act="library-menu"]').click();
+    await sheet.getByRole("button", { name: "备份与恢复", exact: true }).click();
+    const bundlePending = page.waitForEvent("download");
+    await sheet.getByRole("button", { name: "导出完整资料包", exact: true }).click();
+    const bundleDownload = await bundlePending;
+    assert.match(bundleDownload.suggestedFilename(), /\.sager\.bundle$/);
+    const bundleBytes = await readFile(await bundleDownload.path());
+    const bundleInfo = await page.evaluate(encoded => {
+      const binary = atob(encoded);
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      const entries = window.fflate.unzipSync(bytes);
+      const manifest = JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
+      return {
+        format: manifest.format,
+        version: manifest.version,
+        assets: manifest.assets.map(asset => ({ sha256: asset.sha256, path: asset.path })),
+        members: Object.keys(entries),
+      };
+    }, bundleBytes.toString("base64"));
+    assert.equal(bundleInfo.format, "sagernote.bundle");
+    assert.equal(bundleInfo.version, 1);
+    assert.equal(bundleInfo.assets.length, 1, "The desktop bundle should include the imported local attachment.");
+    assert.ok(bundleInfo.members.includes(`assets/${bundleInfo.assets[0].sha256}`), "The attachment bytes should be included in the archive.");
+
+    async function previewRestore() {
+      await sheet.locator('[data-act="library-checkpoint"]').first().waitFor({ state: "visible" });
+      const restoreFile = sheet.locator('#library-restore-form input[name="file"]');
+      await restoreFile.setInputFiles({
+        name: "desktop-roundtrip.sager.bundle",
+        mimeType: "application/zip",
+        buffer: bundleBytes,
+      });
+      const selected = await restoreFile.evaluate(input => ({ count: input.files?.length, name: input.files?.[0]?.name, size: input.files?.[0]?.size }));
+      assert.equal(selected.count, 1, `The desktop restore picker should contain the bundle: ${JSON.stringify(selected)}`);
+      await sheet.getByRole("button", { name: "预览恢复", exact: true }).click();
+      await sheet.getByRole("button", { name: "恢复到新文件夹", exact: true }).waitFor({ state: "visible" });
+      const preview = await sheet.innerText();
+      assert.match(preview, /恢复到新文件夹/, `The desktop bundle should produce a restore preview: ${preview}`);
+    }
+    await previewRestore();
+    await sheet.locator('[data-act="close"]').click();
+    await page.locator("#library-search").fill("desktop-bundle-fixture.txt");
+    const preserved = await page.locator("#library-items").innerText();
+    assert.equal(await page.locator('#library-items .library-item[data-act="library-open"]').count(), 1,
+      `Cancel should leave one original library entry: ${preserved}`);
+    await page.locator("#library-search").fill("");
+    await page.locator('#library-screen [data-act="library-menu"]').click();
+    await sheet.getByRole("button", { name: "备份与恢复", exact: true }).click();
+    await previewRestore();
+    await sheet.getByRole("button", { name: "恢复到新文件夹", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".storage-label")?.textContent === "已保存到本机画板");
+    await page.locator("#library-search").fill("desktop-bundle-fixture.txt");
+    await page.waitForFunction(() => document.querySelectorAll('#library-items .library-item[data-act="library-open"]').length === 2);
+
+    const sqlite = new DatabaseSync(db, { readOnly: true });
+    let saved;
+    try {
+      saved = JSON.parse(sqlite.prepare("SELECT document FROM snapshot WHERE id=1").get().document);
+    } finally {
+      sqlite.close();
+    }
+    const refs = Object.values(saved.boards).flatMap(board => Object.values(board.assets || {}))
+      .filter(asset => asset.storage === "sidecar");
+    assert.equal(refs.length, 2, "The original and restored attachment references should both persist locally.");
+    assert.equal(new Set(refs.map(asset => asset.sha256)).size, 1, "Identical restored attachments should share their content hash.");
+    assert.deepEqual(await readFile(path.join(`${db}.assets`, refs[0].sha256)), attachment,
+      "The confirmed desktop restore should retain the original attachment bytes.");
+    console.log(`PASS ${platform} desktop layout and bundle flow: ${sizes.map(([width, height]) => `${width}×${height}`).join(", ")}, centered menus, split Markdown preview, editor indentation, 125% scale, reduced motion, native search shortcut, bundle export, cancel safety, restore, and sidecar attachment integrity`);
     await context.close();
   } finally {
     await browser.close();
@@ -134,3 +220,4 @@ try {
   if (!target.startsWith(`${temp}${path.sep}`)) throw new Error("Refusing to remove a desktop layout database outside the system temp directory.");
   await rm(target, { recursive: true, force: true });
 }
+
