@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-代码基线为 [8902a09](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。前一基线 Repository Quality [run #200](https://github.com/JasperSage/SagerNote/actions/runs/48153263506)、Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 与 Windows [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48153263493) 均通过；Android artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)，Windows artifact [16212786303](https://github.com/JasperSage/SagerNote/actions/runs/48153263493/artifacts/16212786303)。这些是本次 Web/桌面 Markdown 正文对齐之前的结果。提交 [8902a09](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 新增自定义卡片 Markdown 正文编辑、渲染和往返 E2E；PR 最新头的 CI 仍待触发。iOS [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) 与 macOS [run #30](https://github.com/JasperSage/SagerNote/actions/runs/48153263458) 的先前尝试已取消且无 runner steps；Apple 覆盖保持 partial。
+当前代码基线为 2663b69（Android 测试选择器修复，待新 head 复验）。Repository Quality #201 与 Windows #37 通过；Windows 已完成浏览器/MCP E2E、存储恢复和安装包构建，artifact 16219720721。Android #96 的 JVM/APK 成功、Compose E2E 命中重复语义节点而失败，已修复选择器并待重跑。iOS #56 与 macOS #31 queued 且无 runner steps，保持 partial。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |

@@ -1,5 +1,12 @@
 # SagerNote 开发接手摘要
 
+## 最新交接（2026-12-09）：Android 测试选择器修复待复验
+
+- Web/Windows Markdown 正文功能由代码提交 8902a09 提供；Repository Quality #201 与 Windows #37 通过。Windows workflow 覆盖浏览器/MCP E2E、布局、存储恢复、Rust 单测及安装包构建，artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。
+- Android #96 的 JVM/data 与 APK 成功；Compose E2E 失败是测试选择器命中两个语义节点，不代表正文渲染失败。修复提交 2663b69 使用未合并语义树，入 PR 后须重新跑完整 Android workflow。
+- iOS #56、macOS #31 仍 queued、无 runner steps。矩阵仅将 Web/Windows 的 custom_card_markdown_body 标为 verified；其他平台保持 partial。不要用 build 成功代替 UI E2E 验收。
+- 本轮隐私扫描 #201 通过。未包含用户资料库、附件、API Key 或签名材料。后续要同步跨端计划、覆盖矩阵、平台进度与本交接摘要，并以 Actions 证据逐平台更新状态。
+
 ## 最新交接 · 自定义卡片 Markdown 正文对齐（8902a09，CI 待验）
 
 - 代码基线 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。Web/Windows/macOS 共用的自定义卡片表单新增 Markdown 正文；`packages/canvas/model.js` 通过同一 `body` 字段创建/编辑并保留撤销快照；阅读详情使用既有安全 Markdown renderer。Android Compose E2E 新增正文与 Schema 字段同次保存、关开后检查渲染；Web smoke 新增创建、编辑、查看和 JSON 导出验证。独立 `prototype/iphone/index.html` 已更新。

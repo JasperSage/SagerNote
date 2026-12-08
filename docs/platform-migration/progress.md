@@ -1,5 +1,13 @@
 # 跨端迁移进度
 
+## 当前验收状态（2026-12-09，替代下方较早的待验快照）
+
+- 功能提交 8902a09 已让 Web/Windows 自定义卡片支持 Markdown 正文编辑、安全渲染及 JSON 导出回读。Repository Quality #201 通过隐私扫描、共享契约、覆盖矩阵与独立 HTML 检查。
+- Windows #37 全流程通过：浏览器/MCP E2E、桌面布局、Tauri/Rust、NSIS 安装包、存储恢复和捆绑 Node/MCP。artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。
+- Android #96 的 JVM/data 与 APK 构建通过，Compose E2E 的文字选择器同时命中合并卡片和 Markdown 子节点。测试修复提交 2663b69 使用未合并语义树定位正文，尚待新 PR head 完整重跑。
+- iOS #56 与 macOS #31 仍 queued 且 0 steps，没有编译/测试证据，维持 partial。Web smoke 本机因缺 Playwright 未运行；Windows CI 浏览器 E2E 已通过。
+- 覆盖矩阵只将这项功能的 Web/Windows 标为 verified；Android/iOS/macOS 为 partial。下一步检查 2663b69 后的新 Actions，Android Compose 全过后再更新状态；Apple runner 没启动则继续 partial。
+
 最后更新：2026-12-09
 
 ## 2026-12-09 · 自定义卡片 Markdown 正文跨端对齐（Actions 待验）

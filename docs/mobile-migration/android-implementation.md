@@ -1,5 +1,9 @@
 # Android 开发执行计划
 
+## 最新回归状态（2026-12-09）
+
+自定义卡片 Markdown 正文 Compose E2E 在 Android #96 的 JVM/data 和 APK 构建后，于 UI 断言阶段失败：目标文本同时出现在合并卡片节点和 Markdown Text 子节点。测试修复提交 2663b69 使用未合并语义树精确定位。新 PR head 的 JVM/data、APK、Android 35 Compose 全绿后，才可将 Android custom_card_markdown_body 从 partial 升为 verified。不要用旧 run #96 的 APK 成功代替 UI 验收。
+
 Android 是当前原生主线。先把 Web 已有的 Library、Canvas、卡片、流程和 Agent 修改契约搬到 Kotlin/Compose，再增加 SAF、系统分享、系统返回、触觉等 Android 交互。Agent 主流程在应用内调用用户配置的模型 API，结果经过原有契约校验、预览后写回。所有平台写同一套版本化 JSON；Android 不单独发明数据格式。
 
 下一位开发者从仓库根目录开始，先读 [接手摘要](../HANDOFF.md)、[本进度](progress.md)、[仓库约定](../../AGENTS.md)，再按本文件任务和 [任务图](tasks.json) 一次只做一个可验收切片。

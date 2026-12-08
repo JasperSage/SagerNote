@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "8902a095d59cf87d1ea01812bbc8de06d7e3025d",
+  "last_audited_commit": "2663b69121ce220eea3f67428088f0094ad884aa",
   "audit_date": "2026-12-09",
   "platforms": [
     "web",
@@ -272,12 +272,12 @@
     {
       "id": "custom_card_markdown_body",
       "web": {
-        "status": "partial",
+        "status": "verified",
         "evidence": [
           "apps/web/elements.js",
           "apps/web/prototype.js",
-          "packages/canvas/model.js",
-          "apps/web/smoke.cjs"
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
         ]
       },
       "android": {
@@ -305,12 +305,12 @@
         ]
       },
       "windows": {
-        "status": "partial",
+        "status": "verified",
         "evidence": [
-          "apps/windows/README.md",
           "apps/web/elements.js",
           "apps/web/prototype.js",
-          "apps/web/smoke.cjs"
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
         ]
       }
     },
