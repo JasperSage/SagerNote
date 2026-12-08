@@ -48,7 +48,9 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(boldTool.frame.height, 44)
         editor.tap()
         editor.typeText("## Finding\nA clear finding.")
-        app.buttons["预览"].tap()
+        let previewButton = app.buttons["预览"]
+        XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
+        previewButton.tap()
         XCTAssertTrue(app.staticTexts["Finding"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["A clear finding."].exists)
         app.buttons["编辑"].tap()
