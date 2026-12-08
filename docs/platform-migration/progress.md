@@ -103,17 +103,16 @@
 | Rust 共享 host 与桌面入口 | Windows 本机 cargo fmt/check/test 通过；共享 crate 的路径单测通过。Mac Tauri crate 在 Windows host 完成 cargo check/test，不能视为 MacOS 编译。 |
 | SQLite、MCP 与恢复 | 使用随包 Node 24.23.0 通过隔离读/写、SQLite 关闭重开、上一个恢复点、整库备份导入和损坏库保护。 |
 | Android JVM/Compose runner | run #61 的 JVM、APK、Android 35 Compose E2E 与预览 Release 通过。真实 SAF、低存储、强杀恢复、屏幕阅读和大屏待验收。 |
-| iOS 模拟器构建和 UI 测试 | run #17 模拟器构建和 15 项单测通过；run #21/#22 暴露自动聚焦，run #24 暴露预览被裁切，run #26 暴露标题不可命中；run #27 正在验证外层弹层对齐后的编辑/阅读流程。真实 iPhone 尚未测试。 |
+| iOS 模拟器构建和 UI 测试 | #42 attempt 2 的模拟器构建和领域/存储单测通过，但预览按钮状态未更新且渲染内容未出现。#43 代码 `eff2f03` 修复布局与键盘切换；attempt 1–5 在 runner 分配前取消，attempt 6 job `147381209078` 仍排队、没有执行步骤。此版本尚无构建/UI 验收证据，平台保持 partial。 |
 | macOS app/dmg 与真实权限测试 | run #47972779040 的 Tauri/Rust、App/DMG、随包恢复和共享 MCP 流程通过；preview 0.1.18。真实 Mac 手工体验、签名/公证和 bundle 仍待验收。 |
 | Windows 安装包与本机 Agent | run #47972778910 的 Chromium/MCP E2E、Tauri/Rust、安装包、SQLite 恢复和随包 MCP 通过；preview 0.1.25。原生 DPI/多尺寸人工验收及 bundle 仍待完成。 |
 
 ## 下一步
 
-1. 等 iOS run #21 最终日志；UI 通过后实现并测试 iOS `.sager.bundle` 的流式导入/导出、原生媒体选择和真实 API/Agent 请求闭环，维持 Keychain 与权限预览。
+1. 跟进 iOS run #43 当前 attempt：runner 启动后核验构建、Markdown 编辑/预览、保存回读和 Agent 圈选；未获得 runner 不能作为构建证据。闭环通过后再实现 iOS `.sager.bundle`、原生媒体和真实 API/Agent 请求。
 2. Android 补真机 SAF、低存储/强杀恢复、读屏与大屏；macOS 补真实设备手工验收、签名/公证和资料包导入；Windows 补原生 DPI/多尺寸体验与资料包导入。
 3. 每次跨端修改先映射到覆盖矩阵中的功能 ID，再分别跑目标平台构建/E2E。docs-only 提交仍跑 repository-quality；没有真实 runner 步骤的 Apple job 不能作为构建证据。
 4. 同步更新矩阵、本页、对应移动任务、数据设计和接手摘要，记录 SHA、CI 链接、隐私扫描结果与未完成边界。
-4. 每轮都更新覆盖矩阵、本页、平台任务和接手摘要，记录 SHA、CI 链接、验证边界和下一项。
 
 所有分享资料只使用 examples/ 中的虚构内容。iOS 数据库、API Key、用户导出的 .sager.json、Android 签名材料、Apple 证书和本机路径不得提交。敏感数据扫描只报告路径和规则，不输出秘密。
 
