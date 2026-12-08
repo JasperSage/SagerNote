@@ -10,6 +10,9 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
@@ -25,6 +28,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -144,6 +148,7 @@ class SagerAppTest {
         waitForText("表单提交访谈")
         compose.onNodeWithText("Agent").assertIsDisplayed()
         compose.onNodeWithText("表单提交访谈").performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("表单提交访谈").assertIsSelected()
         compose.onNodeWithText("已选 1 张").assertIsDisplayed()
         compose.onAllNodesWithText("Agent").assertCountEquals(0)
         compose.onNodeWithText("交给 Agent").performClick()
@@ -152,6 +157,31 @@ class SagerAppTest {
         compose.onNodeWithText("让 AI 修改").assertIsNotEnabled()
         compose.onNodeWithText("配置 API Key").assertIsDisplayed()
         compose.onNodeWithText("交给其他 Agent").assertIsDisplayed()
+    }
+
+    @Test
+    fun scrollingCardListDoesNotAccidentallySelectCards() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithText("表单提交访谈").performTouchInput { swipeUp() }
+
+        compose.onNodeWithText("已选 1 张").assertDoesNotExist()
+    }
+
+    @Test
+    fun cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithContentDescription("卡片操作：表单提交访谈").performClick()
+        compose.onNodeWithText("上移").assertIsDisplayed()
+        compose.onNodeWithText("下移").assertIsDisplayed()
+        compose.onNodeWithText("选择给 Agent").assertDoesNotExist()
+        compose.onNodeWithText("取消选择").assertDoesNotExist()
+        compose.onNodeWithContentDescription("表单提交访谈").assertIsNotSelected()
     }
 
     @Test
