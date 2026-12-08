@@ -1,10 +1,10 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Android 资料包 SAF 界面闭环（CI #65 已通过）
+## 最新交接 · Android 附件包取消保护（CI #66 已通过）
 
-- 代码基线 [7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247)。新增两条 Compose E2E：ACTION_CREATE_DOCUMENT 导出附件 ZIP，验证共享 manifest 与每个 SHA 资产成员；ACTION_OPEN_DOCUMENT 导入备份，确认前保留当前资料库，确认后恢复目标库。测试通过 Intent action、OPENABLE 类别及 MIME 类型匹配系统 picker 回调。
-- run #62/#63 定位了 picker IntentFilter 的类别/MIME 条件遗漏；run #64 验证导入后暴露 Toast 测试 dispatcher 线程问题；最终将导出成功提示派发到 Android Main。Android [run #65](https://github.com/JasperSage/SagerNote/actions/runs/48054945258) 的 JVM、Debug APK、Android 35 Compose E2E 和自动发布全绿，预览 [android-preview-v0.1.65.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.65.1)。Repository Quality [run #139](https://github.com/JasperSage/SagerNote/actions/runs/48054945255) 通过敏感扫描/矩阵/共享合同。
-- 资料包跨端仍在 partial：模拟器 picker 不等于真实设备 provider。保留待办：真机 URI 撤销/缺失文件、低存储/进程强杀、设备媒体播放与 Android-08 投影；iOS/macOS/Windows 需各自构建及验收，不据此标记完成。
+- 验收基线 [5d54771](https://github.com/JasperSage/SagerNote/commit/5d54771a295d43c7b305766c58f9c248096f33d5)，应用代码修复见 [7e12e2a](https://github.com/JasperSage/SagerNote/commit/7e12e2a4e6f166464a8f51ca84baa5aed9680247)。Compose E2E 覆盖 ACTION_CREATE_DOCUMENT 导出 ZIP、ACTION_OPEN_DOCUMENT 导入、确认前维持旧库、点取消后旧库仍在，以及重新导入确认后恢复备份。
+- Android [run #66](https://github.com/JasperSage/SagerNote/actions/runs/48057738905) 的 JVM 测试、Debug APK、Android 35 Compose E2E 和自动 preview 全绿，发布 [android-preview-v0.1.66.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.66.1)。Repository Quality [run #145](https://github.com/JasperSage/SagerNote/actions/runs/48057738826) 的敏感数据扫描、跨端矩阵与共享 Schema 通过。sidecar_bundle_import_export.android 仍为 partial：真实设备 SAF、URI 撤销/文件缺失、低存储、进程强杀与媒体播放尚未验收。
+- iOS [run #43](https://github.com/JasperSage/SagerNote/actions/runs/48024857818) 的再次重跑目前仍 queued、没有步骤；iOS 平台保持 partial。先等 runner 获得构建机会，再修复并复验 Markdown UI 闭环；之后继续 Android-08 与 iOS/macOS/Windows 的跨端缺口。
 
 ## 最新交接 · iOS Markdown 编辑与预览（Apple runner 未就绪；平台仍 partial）
 
