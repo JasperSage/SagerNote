@@ -2,11 +2,11 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
-## 2026-12-08 · iOS Markdown 编辑/预览闭环（UI #43 attempt 9 排队；iOS partial）
+## 2026-12-08 · iOS Markdown 编辑/预览闭环（UI #43 attempt 9 取消；iOS partial）
 
 - iOS 加密快照和内容寻址附件 sidecar 的模拟器单测通过；整端仍为 `partial`。重点是键盘显示时可编辑，并完成输入 → 预览 → 保存 → 阅读的 UI 闭环。
 - #36 起键盘后的正文 `isHittable` 通过；#38 确认正文输入和标题保持正确。#42 attempt 2 的模拟器构建和领域/存储单测通过，但 UI 点击「预览」后按钮值仍为「未选择」，编辑器未切换，预览内容未出现。
-- #43 代码提交 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807) 将标题输入与编辑/预览分行，触控目标扩大到 44pt，先收键盘再切换模式；UI 测试增加控件不重叠和切换后键盘收起断言。attempt 1–8 均在 macOS runner 分配前取消，0 步骤启动；attempt 9 job `147408654444` 截至 11:06 UTC 排队，尚无该代码的构建/UI 证据。
+- #43 代码提交 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807) 将标题输入与编辑/预览分行，触控目标扩大到 44pt，先收键盘再切换模式；UI 测试增加控件不重叠和切换后键盘收起断言。attempt 1–9 均在 macOS runner 分配前取消，0 步骤启动；最近 job `147408654444` 于 11:21 UTC 取消，尚无该代码的构建/UI 证据。runner 可用后再重跑并完成编辑、预览、保存回读和 Agent 圈选验收。
 - 下一步检查 UI [run #43](https://github.com/JasperSage/SagerNote/actions/runs/48024857818)：先确认 runner 获取与编译，再验收编辑器、预览、保存回读和 Agent 圈选。任何环节未通过都保持 `partial`。
 - 真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径仍待验收；模拟器通过不等于 iOS 整体完成。
 
