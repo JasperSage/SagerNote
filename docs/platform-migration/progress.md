@@ -2,13 +2,13 @@
 
 最后更新：2026-12-09
 
-## 2026-12-09 · Android Agent 凭证回归（仪器测试 17/17 通过；Runner 修复待 CI）
+## 2026-12-09 · Android Agent 凭证回归（CI #80 全通过；真机验收待做）
 
 - 为 Android Keystore/API 设置补齐真实应用存储仪器测试：验证明文不会进入 SharedPreferences，API Key 不进入便携资料库备份，自动备份保持关闭；同地址复用、跨地址重输和清除路径纳入回归。清除偏好改为同步提交，ViewModel 对系统 Keystore/写入错误提供可重试反馈。
 - 请求传输 HTTPS、仅生成选中卡片上下文、补丁卡片范围和 rev 冲突仍分别由 endpoint 规则、数据层测试约束；Android 原生 stdio MCP 仍是平台限制，模型 API 不是 MCP 主机。
 - Repository Quality [#184](https://github.com/JasperSage/SagerNote/actions/runs/48103191534) 与 [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 通过隐私扫描、共享契约和五端矩阵。Android run [#78](https://github.com/JasperSage/SagerNote/actions/runs/48101041250) 暴露安全仪器测试构造漏传 `seedJson`；已修复。run [#79](https://github.com/JasperSage/SagerNote/actions/runs/48103191596) 的 JVM、APK、AndroidTest 编译均通过，Android 35 报告为 17 tests、0 failures、exit code 0，包含三项 Agent 凭证测试。
-- run #79 整体仍失败：`reactivecircus/android-emulator-runner` 会把 `script` 按换行拆成独立 shell，原脚本的 `result` 变量因此丢失，最后的 `exit "$result"` 以 shell exit 2 结束。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 已将 Gradle 执行、退出码捕获、日志输出和退出放到同一行；Android run [#80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 正等待 runner 验证。run [#77](https://github.com/JasperSage/SagerNote/actions/runs/48099061654) 仍卡在旧诊断步骤，未提供额外测试证据。
-- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归、平台矩阵和 `git diff --check` 通过（仅为验证进程把 Node 22.22.1 放到 PATH 前部，默认 Node 16 未切换）。当前机器没有 JDK/Android SDK，Android 构建证据来自 Actions。`agent_api_and_mcp.android` 继续为 `partial`，不得将模型 API 描述为 Android 原生 MCP Host。iOS、macOS、Windows/Web 状态未因 Android 结果外推。
+- run #79 整体失败于 Emulator Runner 的多行脚本解析：各行会在独立 shell 执行，导致 `result` 未传到退出命令。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 将 Gradle、退出码捕获、日志输出和退出合并为一行；Android [run #80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 已全流程通过，artifact [16189400578](https://github.com/JasperSage/SagerNote/actions/runs/48105550895/artifacts/16189400578) 的 AndroidTest XML 为 17 tests、0 failures，test exit code 0。PR 验证不会发布 main-only preview。
+- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归、平台矩阵和 `git diff --check` 通过（仅为验证进程把 Node 22.22.1 放到 PATH 前部，默认 Node 16 未切换）。当前机器没有 JDK/Android SDK，Android 构建证据来自 Actions。`agent_api_and_mcp.android` 继续为 `partial`：凭证生命周期已由模拟器验收，但 Android 原生 MCP Host、真实设备和恢复路径仍未完成。iOS、macOS、Windows/Web 状态未因 Android 结果外推。
 
 ## 活动目标
 

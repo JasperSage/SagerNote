@@ -2,13 +2,13 @@
 
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
-## 2026-12-09 · Android Agent 凭证清理与备份边界（仪器测试 17/17 通过；Runner 修复待验）
+## 2026-12-09 · Android Agent 凭证清理与备份边界（CI #80 全通过；真机待验）
 
 - `AgentConnectionStore.clear()` 现在先同步提交凭证删除，再移除 Keystore 密钥；删除写入失败会保留可见错误，不会在界面上误报成功。ViewModel 捕获清理失败并保留当前连接状态供用户重试。
 - 新增 Android 仪器测试，验证 API Key 在偏好中仅保存密文、资料库备份不包含独立连接凭证、Android 自动备份关闭、同一 HTTPS 地址可复用 Key、换地址必须重新输入、清除后偏好和凭证读取均为空。请求只发送圈选内容、HTTPS 限制、越选区修改拒绝和 stale rev 拒绝已有规则/数据层测试覆盖。
 - Android run [#78](https://github.com/JasperSage/SagerNote/actions/runs/48101041250) 的 JVM/APK 通过，但仪器测试编译因 `JsonLibraryStore` 漏传 `seedJson` 失败；已修复测试夹具。run [#79](https://github.com/JasperSage/SagerNote/actions/runs/48103191596) 的 JVM、APK、instrumentation 编译通过；Android 35 报告含 17 项测试、0 失败、测试退出码 0，三项 `AgentConnectionStoreTest` 均在报告中。
-- #79 的工作流仍以 exit 2 失败：Emulator Runner 将多行脚本拆开执行，导致跨行保存的 Gradle 退出码变量为空。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 已把 Gradle、日志尾部与 `exit` 合并成同一 shell 命令；Android [run #80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 待 runner 验证。Repository Quality [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 和敏感数据扫描通过。
-- 当前没有本机 JDK/Android SDK；覆盖矩阵仍将 Android Agent 标为 `partial`，直到修复后的完整工作流通过。真实设备、系统备份恢复、进程中断与原生 MCP Host 仍未验收。
+- #79 的 Gradle 和 17 项仪器测试通过，workflow 却因 Runner 将多行脚本拆成独立 shell 而 exit 2。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 把 Gradle、日志尾部和退出码放入同一命令；Android [run #80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 全流程通过，artifact [16189400578](https://github.com/JasperSage/SagerNote/actions/runs/48105550895/artifacts/16189400578) 的 XML 显示 17 tests、0 failures、exit 0。Repository Quality [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 通过。
+- 当前没有本机 JDK/Android SDK；Android `agent_api_and_mcp` 仍为 `partial`，凭证回归已验收但 Android 原生 MCP Host、真实设备、系统备份恢复与进程中断仍未完成。
 
 ## 2026-12-08 · Android-09 卡片手势反馈与无障碍语义（Android run #75 全通过；真机待验）
 
