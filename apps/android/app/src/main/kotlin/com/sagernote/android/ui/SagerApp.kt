@@ -173,7 +173,9 @@ fun SagerApp(model: SagerViewModel) {
                     success
                 }
             }.onFailure(model::reportError).getOrDefault(false)
-            if (exported) Toast.makeText(context, "附件包已导出", Toast.LENGTH_SHORT).show()
+            if (exported) withContext(Dispatchers.Main) {
+                Toast.makeText(context, "附件包已导出", Toast.LENGTH_SHORT).show()
+            }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
