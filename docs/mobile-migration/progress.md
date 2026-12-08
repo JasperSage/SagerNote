@@ -1,10 +1,12 @@
 # 移动端迁移进度
 
-## 2026-12-08 · iOS Markdown 输入、预览与保存（UI #39 验证中）
+- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
+## 2026-12-08 · iOS Markdown 输入、预览与保存（UI #40 验证中）
 
 - iOS 加密快照和内容寻址附件 sidecar 的模拟器单测通过；整端仍为 `partial`。当前重点是键盘出现时正文可编辑，并完成输入→预览→保存→阅读的 UI 闭环。
-- #32–#35 的正文区域被键盘覆盖；#36 起键盘后的正文 `isHittable` 断言通过。#38 的原生 `UITextView` 正文值包含测试输入，标题保持不变；预览文本与保存后卡片未通过无障碍查询，焦点问题已排除。
-- 当前代码 [`c506d52`](https://github.com/JasperSage/SagerNote/commit/c506d52a2ea4586a8c1a003b40a2132f9b976435) 为渲染 Markdown 明确提供可访问纯文本，为卡片按钮添加标题标签，并加入保存后编辑器关闭断言。iOS [run #39](https://github.com/JasperSage/SagerNote/actions/runs/48012981173) 正在执行；依次检查预览可读、保存关闭、卡片回读与选择发送。
+- #36 起键盘后的正文 `isHittable` 通过；#38 已确认正文值包含测试输入且标题不变。#39 的预览标签和保存关闭断言失败，需区分选择控件未切换与无障碍查询遗漏，并读取保存错误。
+- 当前代码 [`70a5324`](https://github.com/JasperSage/SagerNote/commit/70a53246932dc64e694c919b2e8f430693487f10) 为 Markdown 文本添加稳定无障碍标识，保存失败时显示本机错误。UI [run #40](https://github.com/JasperSage/SagerNote/actions/runs/48014381959) 正在执行，检查预览模式、错误提示、保存关闭、回读和选区；#40 通过前不提升功能状态。
+- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 - 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
 
 ## 2026-12-08 · Android SAF 媒体流式进入 sidecar（CI #61 全通过）
