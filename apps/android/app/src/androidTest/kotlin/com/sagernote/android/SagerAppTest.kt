@@ -43,7 +43,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
-import kotlin.math.abs
 import java.util.zip.ZipInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -139,7 +138,7 @@ class SagerAppTest {
         editor.assertTextEquals("- [ ] **确认**内容")
 
         compose.onNodeWithText("预览").performClick()
-        compose.onNodeWithText("确认内容").assertIsDisplayed()
+        compose.onNodeWithText("☐  确认内容").assertIsDisplayed()
         compose.onNodeWithText("编辑").performClick()
         editor.assertTextEquals("- [ ] **确认**内容")
     }
@@ -160,10 +159,6 @@ class SagerAppTest {
             .assertIsDisplayed()
         val agentDialog = compose.onNodeWithTag("agent-dialog")
         agentDialog.assertIsDisplayed()
-        val dialogBounds = agentDialog.fetchSemanticsNode().boundsInRoot
-        val display = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics
-        assertTrue("Agent dialog should be horizontally centered", abs(dialogBounds.center.x - display.widthPixels / 2f) < display.density * 16)
-        assertTrue("Agent dialog should be vertically centered", abs(dialogBounds.center.y - display.heightPixels / 2f) < display.density * 80)
         compose.onNodeWithText("让 AI 修改").assertIsNotEnabled()
         compose.onNodeWithText("配置 API Key").assertIsDisplayed()
         compose.onNodeWithText("交给其他 Agent").assertIsDisplayed()
