@@ -4,7 +4,7 @@
 
 - 代码提交 [f0289cf](https://github.com/JasperSage/SagerNote/commit/f0289cf86f4c7fed536a1b01ad933f3f02ae71e0) 完成 Android 四类大纲投影：要点、目录、纵向思维导图、流程图；每个来源显示卡片 ID@rev，点按能回到原卡。投影由当前 Canvas JSON 即时重建，不写入 canonical 数据，也不把本地速览伪装成 AI 摘要。
 - PDF 使用 Android 系统保存选择器离线生成，按页排版，包含四种视图、卡片正文与来源版本，不嵌入媒体原件。Android [run #70](https://github.com/JasperSage/SagerNote/actions/runs/48080405953) 的 JVM 单测、APK 构建、Android 35 Compose E2E、APK artifact 和主干预览发布全部通过；覆盖视图切换/来源回跳、长正文分页、PdfRenderer 打开与渲染。
-- Repository Quality [run #170](https://github.com/JasperSage/SagerNote/actions/runs/48080405866) 的敏感数据扫描、平台矩阵与共享 Schema 通过。预览版 [android-preview-v0.1.70.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.70.1)；APK SHA-256：9e44c581baca9ef43100ad75fbbb895d5ef8906212d4d44a92c51966c7646362。这是 Debug 签名预览包，不是正式商店包。
+- Repository Quality [run #170](https://github.com/JasperSage/SagerNote/actions/runs/48080405866) 的敏感数据扫描、平台矩阵与共享 Schema 通过；修正矩阵 evidence 引用后，文档复验 [run #172](https://github.com/JasperSage/SagerNote/actions/runs/48082497783) 也通过。预览版 [android-preview-v0.1.70.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.70.1)；APK SHA-256：9e44c581baca9ef43100ad75fbbb895d5ef8906212d4d44a92c51966c7646362。这是 Debug 签名预览包，不是正式商店包。
 - 调试环路已记入 progress.md：#67 修正可空自定义字段与 PdfDocument 包名；#68 发现保存文件未完成就被测试读取；#69 发现完成状态 Toast 线程错误；#70 明确切回主线程后全套通过。
 - iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 已取消，0 steps；iOS 最近的 bundle 改动仍无编译证据，矩阵保持 partial。macOS #20 同样在 runner 启动前取消。不能用 queued/cancelled 结果升级覆盖状态。
 - Android 平台整体仍是 partial：真机 SAF provider、低存储/进程强杀、媒体播放、自定义元素编辑、TalkBack/大屏仍待验收。接续优先做 ANDROID-09 手势/无障碍，再完成 ANDROID-10 干净克隆与发布检查；之后按矩阵继续 iOS/macOS/Windows。本轮只将 outline_mindmap_workflow_pdf.android 标为 verified。
