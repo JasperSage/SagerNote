@@ -309,6 +309,7 @@ private struct CardRow: View {
                 .background(selected ? Color.indigo.opacity(0.09) : Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.indigo.opacity(0.45) : Color.primary.opacity(0.045), lineWidth: selected ? 1.5 : 1))
             .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(card.title), \(kindName)")
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
             .accessibilityHint("点按查看，长按选择给 AI 使用")

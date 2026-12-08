@@ -59,7 +59,9 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Finding")).firstMatch.waitForExistence(timeout: 2))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "A clear finding.")).firstMatch.exists)
         app.buttons["编辑"].tap()
-        app.buttons["markdown-card-save"].tap()
+        let saveButton = app.buttons["markdown-card-save"]
+        saveButton.tap()
+        XCTAssertFalse(saveButton.waitForExistence(timeout: 2), "Saving a valid card should close the editor")
 
         let savedCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview notes")).firstMatch
         XCTAssertTrue(savedCard.waitForExistence(timeout: 5))

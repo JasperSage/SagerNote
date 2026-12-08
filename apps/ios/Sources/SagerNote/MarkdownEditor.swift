@@ -147,7 +147,9 @@ struct MarkdownPreview: View {
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("还没有正文").foregroundStyle(.secondary)
             } else if let rendered = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .full)) {
-                Text(rendered).frame(maxWidth: .infinity, alignment: .leading)
+                Text(rendered)
+                    .accessibilityLabel(String(rendered.characters))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Text(text).frame(maxWidth: .infinity, alignment: .leading)
             }
