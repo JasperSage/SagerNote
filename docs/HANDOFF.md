@@ -1,5 +1,11 @@
 # SagerNote 开发接手摘要
 
+## 最新交接 · Android SAF 媒体流式导入（CI #61 全通过）
+
+- Android [代码提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff) 完成系统文件选择器媒体的流式导入：在 IO 线程以 16 KiB 缓冲复制到私有 staging，边读边计算 SHA-256、限制单附件 8 MiB 并同步文件；随后去重/安装到 content-addressed sidecar，再原子写入资料库索引。非空媒体不再经过内存 `ByteArray` 和 Base64 双重转换，不保存长期 SAF URI 授权。保存失败保留旧索引，孤儿附件由已验证的启动回收流程清理；空文件仍走旧 inline 兼容结构。
+- Android [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47956325057) 暴露单测误用不存在的 `JsonObject.long()`；#60 的远端 Kotlin 源文件又因 Git Blob 编码错误而损坏。已从本地原始提交恢复 UTF-8 源码。最终 Android [run #61](https://github.com/JasperSage/SagerNote/actions/runs/47957546961) 的 JVM 单测、APK、Android 35 Compose E2E 与 Release 全通过；repository-quality [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47957546981) 通过。预览版 [android-preview-v0.1.61.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.61.1)，APK SHA-256 `f1d1282092cff020b2fa86c492d4d0acb47e85cecdcac8920e996859f390b2be`。
+- 回归覆盖直接 sidecar 持久化且 JSON 无 inline Base64、索引提交失败后旧快照保持并由启动清理孤儿、8 MiB+1 虚拟输入失败时删除部分 staging、零进展输入、空文件与 MIME/文件名边界。ANDROID-07 和五端 `sidecar_bundle_import_export` 继续保持 partial：真实 SAF provider、撤销/缺失 URI、低存储与进程中断仍需真机验收；Web、iOS、macOS、Windows 尚未完成同等本机侧车实现。覆盖矩阵基线已更新到 `7773f70`。
+
 ## 最新交接 · Android `.sager.bundle` 完整 ZIP 限额（2026-12-08）
 
 - 代码基线为 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07)。Android 导入器为整个 ZIP 输入流设 38 MiB 上限，包含中央目录和尾随字节；超限立即失败并清理 staging。JVM 回归用虚拟流模拟超限，不分配完整大包。

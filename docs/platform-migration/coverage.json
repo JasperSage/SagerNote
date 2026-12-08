@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "9b655c0bd1a87bffbc8c56dd71d82a087f309e07",
+  "last_audited_commit": "7773f705be7100ea48c30cc2754338be5739ccff",
   "audit_date": "2026-12-08",
   "platforms": [
     "web",
@@ -29,6 +29,7 @@
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/MediaAssetImport.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt"
         ]
       },

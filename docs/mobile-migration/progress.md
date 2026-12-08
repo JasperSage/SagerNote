@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-08 · Android SAF 媒体流式进入 sidecar（CI #61 全通过）
+
+- Android [代码提交 `7773f70`](https://github.com/JasperSage/SagerNote/commit/7773f705be7100ea48c30cc2754338be5739ccff) 将 SAF 文件导入改为 IO 线程流式暂存：16 KiB 分块、SHA-256 校验、单附件 8 MiB 限制、fsync 后直接安装到私有 content-addressed sidecar，再原子替换 JSON 索引。非空媒体不再先完整读入内存再编码 Base64；相同 SHA 可复用有效原件，不保存永久 URI 权限。0 字节保留 inline 兼容。
+- 测试包括 `importsSafMediaDirectlyIntoSidecarWithoutInlineBase64`、`failedStreamedMediaSaveKeepsOldIndexAndCollectsOrphanAfterRecovery`、`stagesBinaryBytesAndMetadataWithoutCreatingBase64Payload`、超限虚拟流清理及零进展流。Android [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47956325057) 首次被测试的未定义 `long()` 扩展挡住；#60 因 GitHub Blob 编码错误未能编译；UTF-8 恢复后 [run #61](https://github.com/JasperSage/SagerNote/actions/runs/47957546961) 的 JVM、APK、Android 35 Compose E2E 和预览 Release 全通过。repository-quality [run #59](https://github.com/JasperSage/SagerNote/actions/runs/47957546981) 通过。
+- 发布 [android-preview-v0.1.61.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.61.1)，APK SHA-256 `f1d1282092cff020b2fa86c492d4d0acb47e85cecdcac8920e996859f390b2be`。本机无 JDK/Android SDK，原生证据来自 Actions。
+- Android sidecar 与 ANDROID-07 仍为 `partial`：继续验收真实 SAF provider、URI 撤销/缺失、低空间和强杀恢复；之后推进 Web、iOS、macOS、Windows 的同一附件 bundle 合同，不能把 Android CI 当作其它端证据。
+
 ## 2026-12-08 · Android `.sager.bundle` 完整 ZIP 流上限（CI #58 全通过）
 
 - 代码提交 [`9b655c0`](https://github.com/JasperSage/SagerNote/commit/9b655c0bd1a87bffbc8c56dd71d82a087f309e07) 限制完整压缩输入流为 38 MiB；计数覆盖 ZIP 成员数据、中央目录和尾随字节，拒绝时删除本次 staging。虚拟输入流回归验证超限并避免为测试分配 38 MiB 缓冲。

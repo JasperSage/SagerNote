@@ -303,6 +303,7 @@
       "steps": [
         "首片用系统文件选择器读取后立即复制到应用私有数据；不保存长期 content URI 授权。单附件限制 8 MiB，超限要在创建卡片前拒绝，二进制与 dataUrl 往返必须一致。",
         "媒体仍映射到共享 Canvas v2 assets/card/flow 结构；预览临时缓存需在关闭详情和下次启动时清理，启动清理只能删除带 SagerNote 专用前缀的文件；Agent 上下文不得包含 dataUrl、原件字节或 API Key。",
+        "SAF 非空媒体在 IO 线程以 16 KiB 缓冲流式写入私有 staging，边读边执行 8 MiB 限额和 SHA-256，fsync 后写入 content-addressed sidecar，再原子提交索引；禁止先完整读取到 ByteArray 再编码 Base64。相同 SHA 原件可复用，不保存长期 URI 权限。",
         "扩展卡片依 Schema 渲染，未知类型和字段不丢失；列表仅读预览所需数据，详情再按需打开媒体。",
         "保留旧 inline dataUrl 合同；sidecar 使用 storage、filename、mimeType、byteSize、sha256，.sager.bundle 是根 manifest.json 加 assets/<sha256>。Android 已有有界 ZIP 导入/导出和 SAF 入口；目前每个附件最多 8 MiB、附件总量 32 MiB、manifest 4 MiB、完整 ZIP 输入流 38 MiB、最多 4096 个附件，导入会验证成员、对应关系、大小和 SHA-256，再交给恢复确认。",
         "Android 本机快照已使用应用私有 content-addressed sidecar：旧 inline JSON 在原快照保留为恢复点后迁移；附件分块解码到专属暂存文件，限 8 MiB，计算 SHA-256 并 fsync，再原子移动附件、原子替换索引。运行时保持 sidecar 引用；启动/保存校验元数据与长度，卡片打开时才校验摘要并读取原件。",
@@ -324,7 +325,8 @@
           "apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
           "python packages/contracts/verify.py",
-          "apps/android/gradlew -p apps/android testDebugUnitTest --tests com.sagernote.android.data.JsonLibraryStoreTest"
+          "apps/android/gradlew -p apps/android testDebugUnitTest --tests com.sagernote.android.data.JsonLibraryStoreTest",
+          "apps/android/gradlew -p apps/android testDebugUnitTest --tests com.sagernote.android.data.MediaAssetImportTest"
         ],
         "manual": [
           "真实 Android 设备验证 SAF 文件提供者、撤销访问和文件缺失恢复",
@@ -340,7 +342,8 @@
         "模拟进程中断后已知 sidecar 临时文件会在下次成功启动时清理；用户自建暂存文件、链接和嵌套目录内容不变。",
         "私有 sidecar 与 staging 路径为符号链接时，保存/恢复必须失败关闭，原快照与链接指向的外部数据保持不变；该行为已有 Android JVM 回归并由 run #55 验收。",
         "恢复点轮换不可用时，原主快照和最新 .bak1 内容保持不变，临时文件清理且恢复目标不被覆盖；恢复目录可用后保存可重试。该模拟用例由 Android run #57 验收，真实低存储和物理断电仍需设备测试。",
-        "完整压缩 ZIP 输入（含中央目录与尾随数据）超过 38 MiB 时应在导入阶段拒绝，失败不遗留 staging；测试不应分配完整超限包。"
+        "完整压缩 ZIP 输入（含中央目录与尾随数据）超过 38 MiB 时应在导入阶段拒绝，失败不遗留 staging；测试不应分配完整超限包。",
+        "SAF 媒体流式导入无需 inline Base64 中间副本；输入超限/中断清理部分 staging，索引提交失败保留旧快照并可在启动时回收孤儿；Android run #61 已通过 JVM、APK 与 Compose E2E，但真机 SAF provider、撤销 URI 和低存储仍需人工验收。"
       ]
     },
     {
