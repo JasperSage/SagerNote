@@ -44,7 +44,7 @@ jobs:
         run: >-
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
           -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build
+          CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 
       - name: Run iOS unit tests
         env:
@@ -54,7 +54,7 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=NO test
+            -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
         if: always()
