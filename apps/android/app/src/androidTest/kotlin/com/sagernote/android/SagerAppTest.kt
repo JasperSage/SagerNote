@@ -241,6 +241,8 @@ class SagerAppTest {
         compose.onNodeWithText("画板名称").performTextInput("导入前画板")
         compose.onNodeWithText("创建").performClick()
         waitForText("导入前画板")
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("SagerNote")
 
         val input = File(compose.activity.cacheDir, "sagernote-import-e2e.sager.bundle")
         compose.activity.assets.open("sagernote.bundle").use { source ->
@@ -273,7 +275,8 @@ class SagerAppTest {
             Activity.RESULT_OK,
             Intent().setData(Uri.fromFile(file))
         )
-        return Instrumentation.ActivityMonitor(IntentFilter(action), result, true).also {
+        val filter = IntentFilter(action).apply { addCategory(Intent.CATEGORY_OPENABLE) }
+        return Instrumentation.ActivityMonitor(filter, result, true).also {
             pickerMonitors += it
             instrumentation.addMonitor(it)
         }
@@ -304,4 +307,3 @@ class SagerAppTest {
         File(filesDir, "library.sager.json").writeText(Json.encodeToString(JsonObject.serializer(), updatedEnvelope))
     }
 }
-
