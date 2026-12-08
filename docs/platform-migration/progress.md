@@ -2,16 +2,16 @@
 
 最后更新：2026-12-09
 
-## 2026-12-09 · Markdown 编辑和弹层体验改造（Web/桌面本地通过；原生 CI 待验）
+## 2026-12-09 · Markdown 编辑和弹层体验改造（Android/Windows 通过；Apple runner 排队）
 
 - Web、Windows、macOS 共用编辑界面改为四个常用格式直接可用，其余格式收进「更多」菜单；手机保留单屏编辑/预览切换，桌面保留左右即时预览。工具栏不再用八格布局，正文保持无边框 Markdown 输入区。
 - Android 将 Agent 操作面板从底部抽屉改成视口居中的 Dialog；Markdown 工具栏改为常用项加菜单，标题输入改成文档标题样式。iOS 将编辑弹层改为居中，并使用相同的工具层级。
 - 本机 Chromium 与 WebKit 均通过 `file://` 和 HTTP 完整 smoke；review-smoke 双引擎通过。Windows 三种窗口尺寸和 macOS 三种窗口尺寸的桌面布局模拟通过，含 44px 工具目标、更多格式菜单、Markdown 即时预览和视口居中断言。
-- `python apps/web/pack.py --check`、共享数据契约、五端覆盖矩阵、敏感信息扫描和 `git diff --check` 通过。Android Compose E2E 已增加 Agent Dialog 居中断言；iOS UI test 已增加编辑弹层居中及更多格式菜单断言。
-- 代码提交 [90785b9](https://github.com/JasperSage/SagerNote/commit/90785b9332dc6420ada5370e9224747a3b70e69f) 已推送 PR #1。Repository Quality [#191](https://github.com/JasperSage/SagerNote/actions/runs/48127801008) 通过；Android [#86](https://github.com/JasperSage/SagerNote/actions/runs/48127801938) 和 Windows [#27](https://github.com/JasperSage/SagerNote/actions/runs/48127801988) 运行中；iOS [#46](https://github.com/JasperSage/SagerNote/actions/runs/48127800962) 与 macOS [#21](https://github.com/JasperSage/SagerNote/actions/runs/48127801486) 排队中。
+- `python apps/web/pack.py --check`、共享数据契约、五端覆盖矩阵、敏感信息扫描和 `git diff --check` 通过。Android Compose E2E 验证 Agent Dialog 可见、Markdown 菜单格式与预览；iOS UI test 覆盖编辑弹层居中及更多格式菜单。Android 使用 Compose `Dialog` 的平台默认居中，不以相对 Dialog 根节点的 bounds 假装屏幕坐标。
+- 代码提交 [795d725](https://github.com/JasperSage/SagerNote/commit/795d72583789f88ba1c75c4db19dc12f59bf0ce1) 已推送 PR #1。Repository Quality [#195](https://github.com/JasperSage/SagerNote/actions/runs/48134055636)、Android [#90](https://github.com/JasperSage/SagerNote/actions/runs/48134055659) 和 Windows [#31](https://github.com/JasperSage/SagerNote/actions/runs/48134055662) 全通过；Android artifact [16200163400](https://github.com/JasperSage/SagerNote/actions/runs/48134055659/artifacts/16200163400)。Android #86 缺 `widthIn` import、#88 Compose 查询参数不匹配、#89 两个 UI 语义断言错误，均根据日志修复后由 #90 复验通过。iOS [#50](https://github.com/JasperSage/SagerNote/actions/runs/48134055805) 与 macOS [#25](https://github.com/JasperSage/SagerNote/actions/runs/48134055632) 尚在 `macos-26` 队列，未启动。
 - 当前环境没有本机 JDK/Android SDK 或 Xcode；Web/桌面本机回归不能代替 Android、iOS 或平台原生 WebView 构建。**覆盖矩阵状态保持不变，CI 成功也不会自动替代真机验收。**
 - 交互参考 EasyMDE 的常用格式按钮、快捷键和源码/预览切换；不引入额外编辑器运行依赖，以保持离线 HTML 和原生端共享标准 Markdown 数据。
-- 下一步：将改动推送到 GitHub 后核对 Android、iOS、macOS、Windows 与 Repository Quality 工作流的实际结果；失败时按平台日志修复并重跑，再更新矩阵与交接摘要。
+- 下一步：继续检查 iOS #50 和 macOS #25 是否分配到 runner；如启动则读取构建/XCTest 结果，失败后按平台日志修复并重跑。未启动或被取消不算通过；不能据此提升 iOS/macOS 覆盖状态。
 
 ## 2026-12-09 · Android-09 无障碍导航与 Dialog 切换（Android #84 全通过；真机待验）
 

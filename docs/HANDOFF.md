@@ -1,13 +1,13 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · Markdown 编辑与弹层布局（本地 Web/桌面回归通过；原生 CI 待验）
+## 最新交接 · Markdown 编辑与弹层布局（Android/Windows 通过；Apple runner 排队）
 
 - 编辑器固定展示小标题、粗体、斜体和列表；待办、引用、链接、代码收进「更多格式」。正文仍保存标准 Markdown；手机用「编辑 / 预览」切换，桌面保留并排预览。Web、Windows、macOS 复用同一实现，Android 和 iOS 用原生工具栏保持相同动作层级。参考 EasyMDE 的常用格式栏和源码/预览关系，不引入运行依赖。
 - Web 通用弹层按当前可见视口居中；Android Agent 面板从底部抽屉改为居中 Dialog；iOS 编辑弹层居中。桌面固定检查器保留侧边布局，因为它是常驻面板而非弹窗。相关设计与约束见 [Markdown 编辑器方案](product/markdown-editor.md)。
 - 本机 Web 完整 smoke 在 Chromium/WebKit `file://` 与 HTTP 均通过；review-smoke 双引擎通过。Windows/macOS 布局模拟检查编辑器分栏、工具点击目标和中心弹层通过。Standalone HTML、共享契约、平台矩阵、敏感扫描与 diff 检查通过。
-- Android Compose E2E 已加入 Agent Dialog 中心位置检查；iOS UI test 覆盖编辑弹层中心和「更多格式」。本机没有 Android SDK/JDK 或 Xcode，本轮原生构建需看推送后 Actions。Web/桌面模拟通过不代表 Android/iOS 或 Windows WebView2/macOS WKWebView 已验收；各平台状态见[覆盖矩阵](platform-migration/coverage.json)，不得提前标记完成。
-- 代码已推送到 PR [#1](https://github.com/JasperSage/SagerNote/pull/1)，提交 [90785b9](https://github.com/JasperSage/SagerNote/commit/90785b9332dc6420ada5370e9224747a3b70e69f)。Repository Quality [#191](https://github.com/JasperSage/SagerNote/actions/runs/48127801008) 通过；Android [#86](https://github.com/JasperSage/SagerNote/actions/runs/48127801938)、Windows [#27](https://github.com/JasperSage/SagerNote/actions/runs/48127801988) 运行中，iOS [#46](https://github.com/JasperSage/SagerNote/actions/runs/48127800962)、macOS [#21](https://github.com/JasperSage/SagerNote/actions/runs/48127801486) 排队中。
-- 接续顺序：轮询以上 Actions；若某个 runner 取消或未启动，不算通过。失败时根据平台日志修复和重跑；成功后只更新有证据的平台状态，再更新本摘要。
+- Android Compose E2E 验证 Agent Dialog 可见、更多格式菜单、待办 Markdown 和预览；居中由 Compose `Dialog` 默认窗口重力提供。iOS UI test 覆盖编辑弹层中心和「更多格式」。本机没有 Android SDK/JDK 或 Xcode；覆盖矩阵仅按有实际证据的平台更新，Web/桌面模拟不代表 WebView2/WKWebView 手工验收。
+- 代码基线 [795d725](https://github.com/JasperSage/SagerNote/commit/795d72583789f88ba1c75c4db19dc12f59bf0ce1) 已推送 PR [#1](https://github.com/JasperSage/SagerNote/pull/1)。Repository Quality [#195](https://github.com/JasperSage/SagerNote/actions/runs/48134055636)、Android [#90](https://github.com/JasperSage/SagerNote/actions/runs/48134055659) 和 Windows [#31](https://github.com/JasperSage/SagerNote/actions/runs/48134055662) 全通过；Android artifact [16200163400](https://github.com/JasperSage/SagerNote/actions/runs/48134055659/artifacts/16200163400)。#86/#88/#89 的编译或测试问题已按日志修正，最终 #90 全通过。
+- iOS [#50](https://github.com/JasperSage/SagerNote/actions/runs/48134055805) 与 macOS [#25](https://github.com/JasperSage/SagerNote/actions/runs/48134055632) 仍排队在 `macos-26`，runner_id=0、没有步骤；尚无本轮 Apple 构建证据。接续先继续检查两项队列，启动后读取日志；排队或取消都不能算通过。
 
 ## 最新交接 · Android-09 无障碍导航与大纲切换（CI #84 全通过；设备验收待做）
 
