@@ -504,12 +504,13 @@ private struct MarkdownCardEditor: View {
                     .textFieldStyle(.plain)
                     .padding(.vertical, 5)
                     .accessibilityIdentifier("markdown-card-title")
-                Picker("正文模式", selection: $showingPreview) {
-                    Text("编辑").tag(false)
-                    Text("预览").tag(true)
+                HStack(spacing: 2) {
+                    modeButton("编辑", selected: !showingPreview) { showingPreview = false }
+                    modeButton("预览", selected: showingPreview) { showingPreview = true }
                 }
-                .pickerStyle(.segmented).frame(width: 150)
-                .accessibilityIdentifier("markdown-mode-picker")
+                .padding(3)
+                .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                .frame(width: 150)
             }
             if !showingPreview {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -581,5 +582,18 @@ private struct MarkdownCardEditor: View {
         let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, bodyText.count <= 18_000 else { return }
         onSave(clean, bodyText, card)
+    }
+
+    private func modeButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(selected ? .semibold : .medium))
+                .foregroundStyle(selected ? Color.primary : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 34)
+                .background(selected ? Color(uiColor: .systemBackground) : .clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(title == "预览" ? "markdown-preview-toggle" : "markdown-edit-toggle")
     }
 }

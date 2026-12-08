@@ -53,14 +53,14 @@ final class CanvasFlowUITests: XCTestCase {
         editor.typeText(markdownBody)
         XCTAssertTrue((editor.value as? String ?? "").contains("A clear finding."), "Typed Markdown must reach the body editor; editor=\(String(describing: editor.value)), title=\(String(describing: title.value))")
         XCTAssertEqual(title.value as? String, "Interview notes")
-        let previewButton = app.buttons["预览"]
+        let previewButton = app.buttons["markdown-preview-toggle"]
         XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open")
         previewButton.tap()
         let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
         XCTAssertFalse(editor.exists, "Preview mode should hide the text editor")
-        app.buttons["编辑"].tap()
+        app.buttons["markdown-edit-toggle"].tap()
         let saveButton = app.buttons["markdown-card-save"]
         saveButton.tap()
         XCTAssertFalse(saveButton.waitForExistence(timeout: 2), "Saving should close the editor; storage error=\(app.staticTexts["canvas-error-message"].label)")
