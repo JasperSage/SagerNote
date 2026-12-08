@@ -7,10 +7,15 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,8 +81,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
@@ -532,7 +540,7 @@ private fun BoardScreen(
                     }
                 }
             } else {
-                Text("长按卡片可选择内容；点按直接阅读。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("长按卡片可选择；进度条提示按压时长，点按直接阅读。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (ordered.isEmpty()) {
                 EmptyState("画板已准备好", "添加第一张卡片，可以写 Markdown，也可以先放进一条线索。")
@@ -855,6 +863,14 @@ private fun FlowCard(
     canMoveDown: Boolean
 ) {
     var menu by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val longPressTimeoutMillis = LocalViewConfiguration.current.longPressTimeoutMillis
+    val holdProgress by animateFloatAsState(
+        targetValue = if (pressed && !selected) 1f else 0f,
+        animationSpec = tween(durationMillis = if (pressed && !selected) longPressTimeoutMillis.toInt() else 100, easing = LinearEasing),
+        label = "card-long-press-progress"
+    )
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
@@ -868,12 +884,18 @@ private fun FlowCard(
             )
         }
         Spacer(Modifier.width(8.dp))
-        Card(
-            modifier = Modifier.weight(1f).padding(bottom = 9.dp).combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = "选择卡片给 Agent"
-            ).semantics { contentDescription = "${card.string("title")}, ${if (selected) "已选中" else "未选中"}，长按选择" },
+        Box(Modifier.weight(1f).padding(bottom = 9.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth().combinedClickable(
+                    interactionSource = interactionSource,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = if (selected) "取消选择卡片" else "选择卡片给 Agent"
+                ).semantics {
+                    this.contentDescription = card.string("title")
+                    this.stateDescription = if (selected) "已选中；长按取消选择" else "未选中；长按选择给 Agent"
+                    this.selected = selected
+                },
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
             border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
@@ -887,11 +909,13 @@ private fun FlowCard(
                     }
                     Spacer(Modifier.weight(1f))
                     Box {
-                        TextButton(onClick = { menu = true }) { Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        TextButton(
+                            onClick = { menu = true },
+                            modifier = Modifier.semantics { contentDescription = "卡片操作：${card.string("title")}" }
+                        ) { Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp, onClick = { menu = false; onMove(-1) })
                             DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown, onClick = { menu = false; onMove(1) })
-                            DropdownMenuItem(text = { Text(if (selected) "取消选择" else "选择给 Agent") }, onClick = { menu = false; onLongClick() })
                         }
                     }
                 }
@@ -909,6 +933,15 @@ private fun FlowCard(
                     Spacer(Modifier.height(6.dp))
                     Text(metadata, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                 }
+            }
+            if (pressed && !selected && holdProgress > 0.02f) {
+                Box(
+                    Modifier.align(Alignment.BottomStart)
+                        .fillMaxWidth(holdProgress)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
             }
         }
     }
