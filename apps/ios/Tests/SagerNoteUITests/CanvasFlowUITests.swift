@@ -42,7 +42,8 @@ final class CanvasFlowUITests: XCTestCase {
         title.typeText("Interview notes")
         let editor = app.textViews["ios-markdown-editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
-        XCTAssertTrue(editor.isHittable, "Markdown input must stay visible after the keyboard opens; frame: \(editor.frame)")
+        let previewMode = app.buttons["预览"]
+        XCTAssertTrue(editor.isHittable, "Markdown input must stay visible after the keyboard opens; input=\(editor.frame), title=\(title.frame), preview=\(previewMode.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
         XCTAssertTrue(app.staticTexts["Markdown"].exists)
         let boldTool = app.buttons["粗体"]
         XCTAssertTrue(boldTool.exists)
