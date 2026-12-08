@@ -1,11 +1,11 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS 跨端资料库备份已实现，CI 待验收
+## 最新交接 · iOS bundle CRC/SHA 校验补强，CI 待验收
 
-- 对应提交 [0d3f7bf](https://github.com/JasperSage/SagerNote/commit/0d3f7bff1ade7834a99c5fef0a865313042931ca)，Repository Quality [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48068588121) 已通过；iOS simulator [run #44](https://github.com/JasperSage/SagerNote/actions/runs/48068588065) 排队中、0 steps。此前 run #43 已结束为 failure；本轮改动必须等 #44 启动并通过后才能升级覆盖状态。
+- 最新代码 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451) 对 ZIP 解压结果增加 CRC32 比较，并补齐 CRC 与 SHA-256 篡改拒绝测试。Repository Quality #162 通过；后续 [run #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) queued、0 steps。此前 run #43 failure；当前 iOS 代码必须等待 #45 真正启动并通过后才能升级覆盖状态。
 - iOS 新增 ZIP Foundation 锁定版本的 `SagerBundle` codec，与 Web/Android 共用 `sagernote.bundle` v1；完整备份保留附件原件、校验 SHA-256，支持跨平台样例导入。JSON 整库备份继续作为兼容选项。
 - 文件导入先校验 ZIP 路径、成员集合、CRC、大小限制、MIME 和哈希，再展示既有恢复确认；取消不会改动资料库，确认继续使用本机加密恢复点。导入后资产仍通过 iOS 加密 sidecar 保存。
-- XCTest 已增加 round-trip、重复附件去重、Web/Android 样例、路径穿越及附件篡改用例。iOS 没有本地 Xcode；代码和测试已提交但须等待 iOS simulator workflow。覆盖矩阵保持 partial，真机 Files provider、低存储与恢复验收仍未完成。
+- XCTest 已增加 round-trip、重复附件去重、Web/Android 样例、路径穿越、ZIP CRC 与 SHA-256 附件篡改用例。iOS 没有本地 Xcode；覆盖矩阵保持 partial，真机 Files provider、低存储与恢复验收仍未完成。
 - 下一步先查看此提交触发的 iOS workflow；编译/测试失败要按 CI 日志修复并重跑。Apple runner 未启动或排队的结果都不能算通过。仍需继续 Android 设备验收、macOS 原生 WebView 与 Windows WebView2 宿主验收，以及跨平台 AI/MCP、PDF/思维导图和发布闭环。
 
 
