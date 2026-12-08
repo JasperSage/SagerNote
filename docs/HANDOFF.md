@@ -1,6 +1,6 @@
 # SagerNote 开发接手摘要
 
-## 最新交接 · iOS Markdown 编辑与预览（#43 排队中；平台仍 partial）
+## 最新交接 · iOS Markdown 编辑与预览（Apple runner 未就绪；平台仍 partial）
 
 - 当前代码基线 [`eff2f03`](https://github.com/JasperSage/SagerNote/commit/eff2f03f3fd5e659474b4fc5ca62ac1c20202807)。#42 attempt 2 的 iOS 模拟器构建、领域/存储单测通过；UI 测试在点击「预览」后仍读到「未选择」，`markdown-preview-content` 未出现。#42 attempt 1 在 runner 队列中取消，0 步骤启动。测试结果包：[run #42 artifacts](https://github.com/JasperSage/SagerNote/actions/runs/48017552778)。
 - #43 将标题输入与「编辑 / 预览」分行，预览按钮触控区域增至 44pt，先收起键盘再切换模式；新增不重叠与切换后键盘收起断言。attempt 1–9 均在 macOS runner 分配前取消，0 步骤启动；最近 job `147408654444` 于 11:21 UTC 取消，目前没有运行中的 Apple job。该代码尚无 iOS 构建/UI 验收证据。runner 可用后再运行；执行后需确认编辑/预览、保存关闭、标题正文回读和 Agent 圈选。
