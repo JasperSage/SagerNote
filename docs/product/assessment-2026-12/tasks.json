@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "base_commit": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
+  "entry": "execution.md",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "固定基线与五端证据",
+      "status": "completed",
+      "depends_on": [],
+      "platforms": "全端",
+      "entrypoints": "docs/platform-migration/coverage.json；.github/workflows；本目录 bench",
+      "steps": "导出当前矩阵，给每个格加提交、验证层级、平台环境和证据链接；用不可变 SHA 建立 A 版合成语料；记录 Apple 排队和取消的真实原因或未知。",
+      "fixture": "在同一份示例上完成打开、编辑、保存、重启。运行现有数据契约与构建，记录未运行的设备项。",
+      "acceptance": "11×5 格均有来源；每个 verified 能追到对应环境；重复采样输出的单位一致。",
+      "failure": "若 runner 不可用，保留该格待验并继续本地无关任务；禁止把空 steps 记为通过。",
+      "completed_at": "2026-12-09",
+      "evidence": {
+        "report_url": "https://github.com/JasperSage/SagerNote/blob/2ab715028d67ff0d0d019a9057bca84341076929/docs/platform-migration/t01-baseline-2026-12-09.md",
+        "coverage_path": "docs/platform-migration/coverage.json",
+        "corpus_path": "examples/sagerthread-corpus-a.v1.json",
+        "local_checks": [
+          "python scripts/verify_platform_coverage.py",
+          "node scripts/verify_corpus_a.cjs",
+          "python scripts/check_sensitive_data.py",
+          "python apps/web/pack.py --check",
+          "node packages/contracts/verify.cjs",
+          "python packages/contracts/verify.py"
+        ],
+        "ci_runs": [
+          {
+            "name": "Repository Quality #207",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702416"
+          },
+          {
+            "name": "Android #102",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702383"
+          },
+          {
+            "name": "Windows #43",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702376"
+          },
+          {
+            "name": "Repository Quality #208",
+            "commit": "99d0d99830c8d8412b614bf5094696c5b8afaec3",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48262002355"
+          },
+          {
+            "name": "Android #103",
+            "commit": "99d0d99830c8d8412b614bf5094696c5b8afaec3",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48262002323"
+          }
+        ],
+        "apple_runs": [
+          {
+            "platform": "ios",
+            "run": 62,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "macos",
+            "run": 37,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "ios",
+            "run": 63,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "macos",
+            "run": 38,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "title": "统一 Agent 字段修改和只读参考",
+      "status": "planned",
+      "depends_on": [
+        "T01"
+      ],
+      "platforms": "共享 / Web / Android / iOS / 桌面",
+      "entrypoints": "packages/canvas/selection.js、packages/contracts/selection-edit.v1.schema.json；Android LibraryDocument；iOS CanvasDocument",
+      "steps": "先以 Web 现行行为为对照写 fixture；规定缺键/显式清除/未知字段/媒体引用和 noop；按能力发布；将相同 fixture 送入三种原生/JS 解析器；分别接预览和写回。",
+      "fixture": "两个参考一张目标；目标含 owner、tag、未知未来字段和只读媒体；提交 owner、过期 rev、越界、空修改四组。",
+      "acceptance": "合法补丁仅改变 owner；未知字段保留；越界或冲突整组零写入；noop 可读；拒绝后重开摘要不变。",
+      "failure": "某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。"
+    },
+    {
+      "id": "T03",
+      "title": "凭证与发送内容按服务隔离",
+      "status": "planned",
+      "depends_on": [
+        "T01"
+      ],
+      "platforms": "iOS / Android；桌面与 Web 检查能力提示",
+      "entrypoints": "iOS AgentClient.swift、AgentPanel.swift；Android AgentConnectionStore、LibraryDocument.agentContext",
+      "steps": "绑定 profile 和 HTTPS origin；封装清除、换址、读密钥与出站白名单；按流限制请求结果；设置页用假服务演练并接入口。",
+      "fixture": "切 A→B、A→同 host 不同 port、删除后重开、响应过大、取消和跨域跳转。",
+      "acceptance": "B 永不携带 A 的密钥；清除持久化；未知卡字段/原件默认不出站；请求失败可回到草稿。",
+      "failure": "回退为要求重新输入凭据；保存旧笔记；日志仅状态码。"
+    },
+    {
+      "id": "T04",
+      "title": "保存失败和关窗后找回文字",
+      "status": "planned",
+      "depends_on": [
+        "T01"
+      ],
+      "platforms": "五端编辑入口",
+      "entrypoints": "apps/web/prototype.js、writing.js、elements.js；Android CardDialog；iOS CanvasScreen/MarkdownEditor",
+      "steps": "先把普通笔记草稿键复用于自定义卡（library/board/card/baseRev）；让返回键、遮罩、系统销毁共用保存/保留/放弃状态机；保存回执后再退出编辑。",
+      "fixture": "在 A/B 两板写同名卡，中文输入法中断→切后台→杀进程；同时由 Agent 更新 A，再回到旧草稿。",
+      "acceptance": "B 完全未变；A 可查看并恢复两份；保存失败不丢选区和正文；新建无 ID 草稿也有本地稳定键。",
+      "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。"
+    },
+    {
+      "id": "T05",
+      "title": "修复排序与导航返回",
+      "status": "planned",
+      "depends_on": [
+        "T01"
+      ],
+      "platforms": "Android 首修，五端契约",
+      "entrypoints": "Android SagerApp.kt / LibraryDocument.moveCard；packages/canvas/flow.js；iOS CanvasDocument",
+      "steps": "先实现 canMove 对相邻交换的共同判定；按钮和执行用同一判定；维护来源路由和滚动锚；回到文件夹、搜索、概览各测试一次。",
+      "fixture": "A,B,C 仅 A→C；允许 C 跨 B，禁止 C 跨 A；root/客户/访谈/板进入卡并返回。",
+      "acceptance": "合法移动一次成功、非法禁用且 rev 不变；返回原目录、焦点、位置；新增环失败可解释。",
+      "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。"
+    },
+    {
+      "id": "T06",
+      "title": "MCP 分页原件读取减少百倍",
+      "status": "planned",
+      "depends_on": [
+        "T01"
+      ],
+      "platforms": "Windows / macOS 桌面 / 本机 Web 桥",
+      "entrypoints": "prototype/bridge/store.cjs：asset、readSidecar；prototype/bridge/verify.cjs；bench/asset-pages.cjs",
+      "steps": "冻结基准→设计有限缓存→逐页授权/版本核对→新增读计数与峰值→复测冷/热及并发。",
+      "fixture": "8 MiB / 342 页、不同授权交错、取消、替换、逐出、损坏、进程重启。",
+      "acceptance": "返回哈希一致；整次读取≤16 MiB；按全部读取路径计数；内存预算与过期有效；单报墙钟、首字节及吞吐。",
+      "failure": "开关切回逐页校验；无磁盘格式变更。"
+    },
+    {
+      "id": "T07",
+      "title": "统一选区手势与编辑器",
+      "status": "planned",
+      "depends_on": [
+        "T04",
+        "T05"
+      ],
+      "platforms": "Web / Android / iOS；桌面鼠标键盘",
+      "entrypoints": "apps/web/gestures.js、writing.js、elements.js；SagerApp.kt；CanvasScreen.swift",
+      "steps": "照 experience.md 实现浏览/选中/连线/拖动四态；明确长按进度和取消；多选态点按只切选；把相同 Markdown 编辑组件接到自定义卡。",
+      "fixture": "长滚、边缘向四方向画圈、跨屏续选、空圈、连线取消、选中文字、外接键盘和屏幕阅读器。",
+      "acceptance": "四态无歧义；强制大字模式下可读写；长按时长先取现有值再测，选区增减保留滚动与光标。",
+      "failure": "偏好里提供简单点选/移动；按平台关掉未通过的高级手势。"
+    },
+    {
+      "id": "T08",
+      "title": "附件按需读取与回收",
+      "status": "planned",
+      "depends_on": [
+        "T01",
+        "T04"
+      ],
+      "platforms": "Web / iOS 优先；其余做契约回归",
+      "entrypoints": "apps/web/storage.js：hydrateAssets；iOS LocalLibraryStore；Android JsonLibraryStore；共享 bundle 契约",
+      "steps": "把元数据列表与取原件分开；按打开的卡加载与释放；启动/导出/恢复使用不同读取路径；图像缩略图可淘汰。",
+      "fixture": "含 3 份可复用附件的板，只有一张在视口；取消播放、卡被删除、备份仍引用原件。",
+      "acceptance": "未请求原件时读取原件字节为 0（独立记录启动完整性校验）；重开/导出前逐件校验；最后一个有效快照仍能恢复原件。",
+      "failure": "旧 inline 和 sidecar 双读；校验出错提示从备份恢复；暂停 GC。"
+    },
+    {
+      "id": "T09",
+      "title": "增量事务与恢复",
+      "status": "planned",
+      "depends_on": [
+        "T01",
+        "T02",
+        "T08"
+      ],
+      "platforms": "桌面 SQLite 先行，Web IndexedDB / Kotlin / Swift 逐端切片",
+      "entrypoints": "prototype/bridge/store.cjs；apps/web/prototype.js bridgeStorage；JsonLibraryStore；LocalLibraryStore",
+      "steps": "在旧实现上写故障注入；新命令包含 baseRev/generation/request_id；同事务落卡、关系、回执、索引失效；检查点后台重建；预演对照后切读。",
+      "fixture": "两客户端改同卡/异卡、重复请求、提交前后强杀、提交后 GC 失败、低空间、断电恢复。",
+      "acceptance": "零丢已确认写、零重复应用、冲突可查；逐字段与旧快照一致；报告每次编辑磁盘字节和恢复时间。",
+      "failure": "切回最近验证过的旧快照+日志重放；新旧读者兼容测试成功前不清理上一份。"
+    },
+    {
+      "id": "T10",
+      "title": "万卡板渲染与检索",
+      "status": "planned",
+      "depends_on": [
+        "T01",
+        "T05"
+      ],
+      "platforms": "Web/桌面、Android、iOS",
+      "entrypoints": "apps/web/prototype.js：renderBoard；packages/canvas/model.js；BoardScreen、OutlineProjection；CanvasScreen.swift",
+      "steps": "先计数已挂载节点和读布局；按 ID 增量更新；列表虚拟化并保持锚；缓存邻接与 ID 查询；仅打开时建概览；在后台维护带代际的检索索引。",
+      "fixture": "1k/10k/跨板100k，中英、同名、过期索引和高扇出；跳转未挂载行；辅助技术逐项浏览。",
+      "acceptance": "10k 板 ≤100 挂载行、定位回正确卡；p95 选中反馈≤100 ms，搜索反馈≤150 ms；读屏范围和结果完整。",
+      "failure": "开关回退原列表和扫描；索引可丢弃重建；跟踪小库启动回归。"
+    },
+    {
+      "id": "T11",
+      "title": "局部关系、思维导图和 PDF 共用来源",
+      "status": "planned",
+      "depends_on": [
+        "T05",
+        "T10"
+      ],
+      "platforms": "五端；iOS 优先补现有缺口",
+      "entrypoints": "apps/web/outline.js、export-pdf.js；Android OutlineProjection / OutlinePdfWriter；apps/ios/Sources/SagerNote",
+      "steps": "同一投影定义来源 id/rev、生成版本和是否过期；先做当前卡前后关系，再做主题树与打印；AI 布局只生成待确认配置。",
+      "fixture": "六卡分支汇合，含无边节点、两条过期引用、页断中文、固定主题和离线导出。",
+      "acceptance": "大纲、图、PDF 结论数和来源一致；从图核对两处后能返回同一分支；证据变更可见；主图不会因导出改变。",
+      "failure": "投影损坏仅重建视图；源卡维持原样；保留列表作为可访问展示。"
+    },
+    {
+      "id": "T12",
+      "title": "可核对和撤销的 Agent 提案",
+      "status": "planned",
+      "depends_on": [
+        "T02",
+        "T03",
+        "T09"
+      ],
+      "platforms": "五端；桌面外部 stdio 与移动 BYOK 各验",
+      "entrypoints": "prototype/bridge/bridge.cjs / store.cjs；apps/web/agent-selection.js；原生 Agent 客户端；.agents/skills/sagernote/SKILL.md",
+      "steps": "先加能力发现与兼容分支；提案带来源、baseRev、字段级差异与修改组；UI 显示改动对象；确认与撤销产生回执；更新 Skill 提供可运行例子。",
+      "fixture": "同一请求假模型、真实外部 MCP 客户端、取消、跨板越权、部分接受、网络掉线、申请顺序权限、撤销前又有人编辑。",
+      "acceptance": "批准组原子提交且重放同 receipt；只读参考始终不改；断开凭证后请求被拒；真服务另用合成内容做一次端到端。",
+      "failure": "只读发现随时可用；关闭新 proposal 能力，旧 grant 和旧版协议保持兼容。"
+    },
+    {
+      "id": "T13",
+      "title": "收件箱和第一份可分享成果",
+      "status": "planned",
+      "depends_on": [
+        "T04",
+        "T07",
+        "T11",
+        "T12"
+      ],
+      "platforms": "Android/iOS 系统分享；桌面拖入；Web 文件入口",
+      "entrypoints": "资料库和分享入口；apps/web/library.js；Android Manifest / 接收入口；iOS 文件接收/扩展；examples",
+      "steps": "做虚构访谈示例、导入预览、去重收件箱和最近板；选择三条材料→得出带出处的结论→导出预览；次日打开最近任务。",
+      "fixture": "冷启动从分享进入、系统重复回调、离线、用户没设置模型、低空间、用户拒绝附原件。",
+      "acceptance": "首次无需账户即可完成本地收集和阅读；可分辨模型是否会外发资料；简报能在另一设备独立阅读，公开样例无个人材料。",
+      "failure": "分享失败保留收件箱记录；回退为原有文件选择；相同来源可查看去重理由。"
+    },
+    {
+      "id": "T14",
+      "title": "旧工具迁入、带走和恢复",
+      "status": "planned",
+      "depends_on": [
+        "T08",
+        "T09"
+      ],
+      "platforms": "全端共用格式、各端系统文件",
+      "entrypoints": "packages/contracts；examples；apps/web/bundle.js；各端文件导入导出",
+      "steps": "依次实现 Markdown 文件夹、Obsidian JSON Canvas 子集、Notion 导出 Markdown/CSV 基本子集；先 dry-run 对象映射，再 staged import；已有资料同名要人工选择。",
+      "fixture": "同名笔记、相对资源、双链/未知节点、断链、长路径、表格及未知属性；往返到第二个空库。",
+      "acceptance": "报告支持/保留/未转换的数量和位置；原始输入可回取；重试不重复；取消不改变旧库。",
+      "failure": "保留原件或附 sidecar 说明；导入未通过就回原库。"
+    },
+    {
+      "id": "T15",
+      "title": "声明式自定义元素与安全视图",
+      "status": "planned",
+      "depends_on": [
+        "T02",
+        "T11"
+      ],
+      "platforms": "全端渲染器与 Agent 能力发现",
+      "entrypoints": "packages/contracts/element.v1.schema.json；apps/web/elements.js；Android/iOS CustomCardPresentation",
+      "steps": "选一个真实类型“访谈结论”定义文本/选项/来源字段；解析版本与约束；实现只读 fallback；Agent 可提出新布局或类型映射，用户确认再升级。",
+      "fixture": "旧客户端开新字段、自引用/深层 Schema、大列表、换枚举、媒体缺失及空卡。",
+      "acceptance": "字段内容往返不变；无未知脚本执行；不支持的视图能读基本内容、原样导出；现存卡不被静默升版。",
+      "failure": "关闭新 renderer 仍可读键值；类型配置版本独立回退。"
+    },
+    {
+      "id": "T16",
+      "title": "设备、无障碍与发布",
+      "status": "planned",
+      "depends_on": [
+        "T06",
+        "T07",
+        "T12"
+      ],
+      "platforms": "实机/宿主五端",
+      "entrypoints": "各端 .github/workflows；docs/platform-migration；docs/product/assessment-2026-12/experience.md",
+      "steps": "分别跑签名/未签名构建、安装覆盖上一版、真实文件提供方、读屏、大字、软键盘和低内存；记录 OS/宿主/产物摘要。维护者选项目许可、归集第三方声明、补最短贡献说明。",
+      "fixture": "中低端 Android、iPhone、Windows 125/150% 和 WebView2、Mac WKWebView、手机浏览器及独立 HTML。",
+      "acceptance": "发布页只列有可下载安装证据的平台；升级保留资料且能恢复上一版本快照；实名信息、私钥和本机路径不入工件。",
+      "failure": "失败平台保留上一预览；公开未验项与证据，私钥留在系统或 CI secret。"
+    },
+    {
+      "id": "T17",
+      "title": "验证百倍任务与产品使用闭环",
+      "status": "planned",
+      "depends_on": [
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16"
+      ],
+      "platforms": "五端产品体验及人因评测",
+      "entrypoints": "本目录 README、experience、performance、bench；合成 fixture；docs/platform-migration",
+      "steps": "先 6 人走查，修最大失败点；冻结测试题与盲评规则，再做平衡顺序的对照；分别记录人工处理时间、端到端耗时、漏证、误改和返工。",
+      "fixture": "为 100 条混合证据生成可追溯简报，受试者核对 5 个时间锚、追查一处矛盾并撤销一次。",
+      "acceptance": "报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。",
+      "failure": "达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。"
+    }
+  ],
+  "audit_context": {
+    "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
+    "source_branch": "codex/android-agent-credential-clear",
+    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+    "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+    "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+    "latest_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
+  }
+}
