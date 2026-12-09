@@ -1,11 +1,12 @@
 # SagerNote 开发接手摘要
 
-## 最新交接（2026-12-09）：Android 正文预览测试已限定容器，待复验（ba7d06f）
+## 最新交接（2026-12-09）：Android 正文预览 E2E 通过（2091648）
 
-- Web/Windows 自定义卡片 Markdown 正文由 8902a09 实现，Windows #37 浏览器/MCP E2E、布局、存储恢复、Rust 测试及 NSIS 构建通过；artifact 16219720721，SHA-256 ed9791ee492d5b753ad0c895b9d5dee249224d0acf554ffc036e4fe8f3cac9ce。
-- Android #96 初次失败是合并语义节点重复；#97 在 useUnmergedTree 后仍找到两个相同文字节点，因为画板卡片摘要和详情预览同时可见。ba7d06f 给 Markdown 阅读预览加 markdown-body-preview testTag，E2E 断言现在限定在预览容器内并检查 Markdown 后代。#97 的 JVM/data 与 APK 成功、Compose 仍失败；必须等新 head 的 Compose 通过后才能把 Android 行升为 verified。
-- Repository Quality #202 通过。iOS #57、macOS #32 queued、0 steps；前一头 #56/#31 在无 steps 时结束 failure，不代表代码构建失败，也不构成 Apple 构建证据。
-- 隐私扫描已通过；没有用户资料库、真实附件、API Key 或签名材料。推送 ba7d06f 及本次状态文档后复查新 Android run，Windows #38 完成后更新状态；Apple 若仍无 runner，记录为未验收并继续推进共享能力。
+- 功能代码提交 ba7d06f 为 Android Markdown 阅读预览容器加稳定 testTag，并将测试限定到容器后代，解决画板摘要和详情预览中的重复正文节点歧义。Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
+- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 完整通过浏览器/MCP E2E、桌面布局、Tauri/Rust、存储恢复、NSIS 安装包。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality [#203](https://github.com/JasperSage/SagerNote/actions/runs/48167566662) 隐私/契约/覆盖检查通过。
+- 覆盖矩阵的 custom_card_markdown_body 现在 Web/Android/Windows verified，iOS/macOS partial。Android 其他真机/SAF、恢复、辅助功能项目未验收，整端仍 partial。
+- iOS [#58](https://github.com/JasperSage/SagerNote/actions/runs/48167566664) 与 macOS [#33](https://github.com/JasperSage/SagerNote/actions/runs/48167566576) 重新运行后仍无 runner steps，未产生 Apple 构建证据。下一次接续先检查这两个 run 是否启动，再按 [跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 进度](mobile-migration/progress.md) 推进下一项平台闭环。
+- 隐私：Quality #203 扫描通过。本轮只有源码、合成回归和工程文档；未上传用户资料库、附件、API Key、签名证书或私钥。
 ## 最新交接 · 自定义卡片 Markdown 正文对齐（8902a09，CI 待验）
 
 - 代码基线 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。Web/Windows/macOS 共用的自定义卡片表单新增 Markdown 正文；`packages/canvas/model.js` 通过同一 `body` 字段创建/编辑并保留撤销快照；阅读详情使用既有安全 Markdown renderer。Android Compose E2E 新增正文与 Schema 字段同次保存、关开后检查渲染；Web smoke 新增创建、编辑、查看和 JSON 导出验证。独立 `prototype/iphone/index.html` 已更新。

@@ -1,10 +1,10 @@
 # 移动端迁移进度
 
-## 2026-12-09 · Android Markdown 正文预览回归定位待复验
+## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
 
-- Android #97 的 JVM/data、APK 构建通过；Compose UI 断言选择器再次命中两个相同正文节点，一个在画板卡片，一个在详情预览。提交 ba7d06f 为阅读预览添加 testTag，并将断言限定为预览容器中的 Markdown 后代。新 head 必须重跑 Android 35 Compose E2E。
-- Web/Windows 的自定义卡片 Markdown 正文已由 Windows #37 浏览器/MCP E2E 验证，Windows 安装包 artifact 16219720721。Android 仍为 partial，直到 scoped assertion 在新 run 通过。
-- iOS #57、macOS #32 queued 且无 runner steps；上一轮 #56/#31 无 steps 失败。Apple 端仍 partial。本机缺 Playwright，Web 本机 smoke 未运行；以 Windows CI 浏览器 E2E 作为当前 Web 证据。
+- Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) JVM/data、APK、Android 35 Compose E2E 全通过。用例编辑自定义卡片 Markdown 正文和 Schema 字段、保存、关闭重开并确认阅读预览展示内容。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
+- 失败根因来自两个可见区域展示同一正文；ba7d06f 为 Markdown 阅读预览提供 testTag，并将 UI 断言范围限定在该容器。Android custom_card_markdown_body 可标 verified；Android 整体仍为 partial。
+- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 的浏览器/MCP、Rust、恢复与安装包全通过。iOS #58、macOS #33 重跑没有 runner steps，仍 partial；不能用 Windows/Android 通过结果替代 Apple 构建验收。
 ## 2026-12-09 · 自定义卡片 Markdown 正文编辑（Android E2E 待 CI）
 
 - Web 和桌面共享自定义卡片编辑器已补 Markdown 正文保存/渲染；Android 自定义卡片编辑器已有正文栏，本轮将 Compose E2E 扩展为正文与字段共同编辑、保存后重新打开并检查渲染。代码见 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。

@@ -281,7 +281,7 @@
         ]
       },
       "android": {
-        "status": "partial",
+        "status": "verified",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
