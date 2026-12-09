@@ -13,7 +13,7 @@ Notion Agent 已能根据工作区内容修改页面和数据库，Notion 也支
 
 ## 评审范围与证据
 
-主干为 [f093680](https://github.com/JasperSage/SagerNote/tree/f093680f3c75e861899f2142c8cd9f74fff80a55)。详细审计和合成基准使用未合并 [PR #1](https://github.com/JasperSage/SagerNote/pull/1) 的固定提交 [5ed754b](https://github.com/JasperSage/SagerNote/tree/5ed754b8f09dda41e37c9c95e9df2229d817ccb3)。两者涉及 37 个变更文件，差异包括原生自定义字段编辑、Android Agent 设置、Markdown 编辑器和自动化测试。默认 clone 主干会得到另一版。以下把源码审阅、现有截图、CI、这次的微基准与拟议目标分别标出。体验建议尚未经过本轮五端真人可用性试验。
+主干快照为 [f093680](https://github.com/JasperSage/SagerNote/tree/f093680f3c75e861899f2142c8cd9f74fff80a55)。此前评审冻结在 PR #1 的 5ed754b；T01 将应用源码快照更新到开发分支 [e31796d](https://github.com/JasperSage/SagerNote/tree/e31796dbd2c48139b9b89523c47074d33fff638a)，功能 CI 对照提交为 [2091648](https://github.com/JasperSage/SagerNote/tree/2091648059cb3a55c4e37a066644b81376ac5342)。T01 门禁实现提交为 a0afb39；之后到当前分支头 2ab7150 的修改是文档更新。卡片性能微基准仍以 5ed754b 为历史基准，MCP 附件在 e31796d 重新跑过一次。以下区分源码审阅、自动化证据、单样本性能数据与拟议目标；体验建议尚未经过五端真人可用性试验。
 
 | 端 | 已能复查的结果 | 优先缺口和影响 |
 | --- | --- | --- |
@@ -28,6 +28,13 @@ Android #98、Windows #39、Quality #203 对应应用代码的成功运行。App
 固定评审提交的后续运行也已核对。Android #99、Windows #40、Quality #204 均通过。iOS #59、macOS #34 的运行结论为 failure，构建 job 为 cancelled 且 0 步，未取得编译或设备证据。该记录覆盖上面的早一批运行。[Android #99](https://github.com/JasperSage/SagerNote/actions/runs/48212531674) · [Windows #40](https://github.com/JasperSage/SagerNote/actions/runs/48212531754) · [iOS #59](https://github.com/JasperSage/SagerNote/actions/runs/48212531703) · [macOS #34](https://github.com/JasperSage/SagerNote/actions/runs/48212531685) · [Quality #204](https://github.com/JasperSage/SagerNote/actions/runs/48212531787)
 
 本轮也在本地重跑了 Chromium 和 WebKit 六组体验回归与真实 stdio MCP 验证。目录草稿、来源回跳、圈选、桌面检查栏和限定范围写入均有通过证据。详见[390 px 和 1280 px 实拍及走查](experience.md)与[Agent 验证边界](agent-and-data.md)。
+
+## T01 · 固定基线与五端证据已完成
+
+- 评审主干快照为 f093680；应用源码快照为 e31796d，功能 CI 对照提交为 2091648。门禁提交 a0afb39 的质量、Android、Windows 全流程通过；随后文档提交的 Repository Quality 与 Android 复跑也通过。[T01 完整证据与复跑命令](https://github.com/JasperSage/SagerNote/blob/2ab715028d67ff0d0d019a9057bca84341076929/docs/platform-migration/t01-baseline-2026-12-09.md)
+- 机器矩阵覆盖 11 项 × 5 端共 55 格；每格有来源、验证层级、运行环境与链接。21 格 verified，31 格 partial，1 格 planned，2 格 platform_limited。Apple sidecar 不再误标为 verified。
+- 合成语料 A 固定资料库与 8 MiB 附件 SHA；本机 SQLite 重启回读、未来未知字段保留通过。8 MiB MCP 读取复测仍观察到 2,736 MiB 应用层读取；耗时为单样本，不作稳定延迟结论。
+- iOS #62/#63 与 macOS #37/#38 均被取消，job steps 为空，原因未知。没有 Apple 构建证据，保持 partial。Android 真机、SAF 与真实用户任务耗时也没有本轮证据。
 
 ## 决定优先级的发现
 
@@ -48,7 +55,7 @@ Android #98、Windows #39、Quality #203 对应应用代码的成功运行。App
 
 | 维度 | 现在的基线 | 目标与口径 |
 | --- | --- | --- |
-| MCP 附件应用层读取量 | 8 MiB、342 页、2,868,903,936 字节。此项实测一次，受 OS 缓存影响的耗时另记 | 同样页长和返回内容，读取量 ≤16 MiB，即至少 171×。计入首次校验与整次传输；禁止关闭校验。墙钟、首次字节、峰值驻留另报 |
+| MCP 附件应用层读取量 | corpus A 的 8 MiB、342 页在 e31796d 本机复测一次：累计读取 2,868,903,936 字节，完整返回 8,388,608 字节，耗时 7,184 ms；无统计分位 | 同样页长和返回内容，读取量 ≤16 MiB，即至少 171×。计入首次校验与整次传输；禁止关闭校验。墙钟、首次字节、峰值驻留另报 |
 | 万卡选择后解析 8 条引用 | 生产扫描 p95 0.851 ms；预建 Map 的独立实验约 0.00034 ms，冷建约 1.36 ms | 热查有数量级空间，但单次只省不到 1 ms。先找调用频次和整次交互瓶颈，选择态到下一帧目标 p95 ≤100 ms |
 | 万卡末项检索 / 单卡保存 | JS 搜词 p95 9.99 ms；SQLite 内存保存 p95 98.47 ms；均为批均值分布，详见脚本 | 搜索联想连输入法和渲染 p95 ≤150 ms；保存确认 p95 ≤250 ms，测实际磁盘。另测小库，回退超过 10% 要解释并复测 |
 | 界面和交互 | 本轮缺五端真人统一计时。点按阅读已只需一次 | 单动作依据成功率、误触和时延验收。百倍挑战放在成批工作，以 100 条证据完成一份受来源约束的简报，分别报告人工活跃时长和含模型等待的总耗时 |

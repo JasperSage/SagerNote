@@ -22,3 +22,8 @@ node docs/product/assessment-2026-12/bench/board-baseline.cjs
 
 **进入开发迭代后** 固定真实设备、系统/浏览器和构建模式，每版重复三个独立进程。保留 p50/p95、样本数、内存峰值、变动字节和最差场景。扩充为中英混合、未知自定义类型、二十个画板、共享媒体、星形/链式图与高频并发写入，分别测冷启动、热编辑和空闲回收。每项优化配一个准确性检查，覆盖删除、撤销、恢复、外部 MCP 编辑之后的索引失效、已损坏附件和未授权内容。基线脚本适合作回归锚点，跨端发布应另跑磁盘、WebView、系统输入及触控路径。
 
+
+
+## MCP 附件页读取基线
+
+运行 node docs/product/assessment-2026-12/bench/asset-pages.cjs。脚本从 examples/sagerthread-corpus-a.v1.json 读取附件字节数、页长、页数和 SHA，并校验返回内容。JSON 输出用 fixtureBytes、returnedBytes、readBytes 表示字节，pageCount 表示页，elapsedMs 表示毫秒。T01 的 e31796d 记录为单样本，不计算 p50/p95；历史基线见 [asset-baseline.json](asset-baseline.json)。

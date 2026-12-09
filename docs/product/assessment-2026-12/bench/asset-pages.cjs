@@ -9,13 +9,16 @@ const { performance } = require("node:perf_hooks");
 const { Store } = require("../../../../prototype/bridge/store.cjs");
 const M = require("../../../../packages/canvas/model.js");
 const D = require("../../../../packages/canvas/commands.js");
+const corpus = require("../../../../examples/sagerthread-corpus-a.v1.json");
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sager-asset-bench-"));
 const store = new Store(path.join(directory, "fixture.sqlite"));
 const originalRead = fs.readFileSync;
 try {
-  const size = 8 * 1024 * 1024;
+  const size = corpus.generated_asset.bytes;
+  const pageSizeBytes = corpus.generated_asset.page_size_bytes;
   const content = Buffer.alloc(size, 83);
   const sha = createHash("sha256").update(content).digest("hex");
+  assert.equal(sha, corpus.generated_asset.sha256, "generated asset must match corpus A");
   const { state, generation } = store.load();
   const card = M.append(state.boards.P, {kind: "file", title: "Synthetic", filename: "fixture.bin",
     dataUrl: "data:application/octet-stream;base64," + content.toString("base64")});
@@ -42,8 +45,11 @@ try {
   } while (offset !== null);
   assert.equal(digest.digest("hex"), sha);
   assert.equal(returned, size);
-  console.log(JSON.stringify({node:process.version, size, pages, returned, readFileSyncBytes:readBytes,
-    elapsedMs:Math.round(performance.now()-start), shaVerified:true}));
+  assert.equal(pages, corpus.generated_asset.page_count);
+  console.log(JSON.stringify({node:process.version, corpusId:corpus.corpus_id, fixtureBytes:size,
+    pageSizeBytes, pageCount:pages, returnedBytes:returned, readBytes, elapsedMs:Math.round(performance.now()-start),
+    sha256:sha, shaVerified:true, samples:1,
+    units:{byteFields:"bytes", pageCount:"pages", elapsedMs:"milliseconds"}}));
 } finally {
   fs.readFileSync = originalRead;
   store.close();

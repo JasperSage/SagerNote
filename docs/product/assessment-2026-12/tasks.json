@@ -6,14 +6,86 @@
     {
       "id": "T01",
       "title": "固定基线与五端证据",
-      "status": "planned",
+      "status": "completed",
       "depends_on": [],
       "platforms": "全端",
       "entrypoints": "docs/platform-migration/coverage.json；.github/workflows；本目录 bench",
       "steps": "导出当前矩阵，给每个格加提交、验证层级、平台环境和证据链接；用不可变 SHA 建立 A 版合成语料；记录 Apple 排队和取消的真实原因或未知。",
       "fixture": "在同一份示例上完成打开、编辑、保存、重启。运行现有数据契约与构建，记录未运行的设备项。",
       "acceptance": "11×5 格均有来源；每个 verified 能追到对应环境；重复采样输出的单位一致。",
-      "failure": "若 runner 不可用，保留该格待验并继续本地无关任务；禁止把空 steps 记为通过。"
+      "failure": "若 runner 不可用，保留该格待验并继续本地无关任务；禁止把空 steps 记为通过。",
+      "completed_at": "2026-12-09",
+      "evidence": {
+        "report_url": "https://github.com/JasperSage/SagerNote/blob/2ab715028d67ff0d0d019a9057bca84341076929/docs/platform-migration/t01-baseline-2026-12-09.md",
+        "coverage_path": "docs/platform-migration/coverage.json",
+        "corpus_path": "examples/sagerthread-corpus-a.v1.json",
+        "local_checks": [
+          "python scripts/verify_platform_coverage.py",
+          "node scripts/verify_corpus_a.cjs",
+          "python scripts/check_sensitive_data.py",
+          "python apps/web/pack.py --check",
+          "node packages/contracts/verify.cjs",
+          "python packages/contracts/verify.py"
+        ],
+        "ci_runs": [
+          {
+            "name": "Repository Quality #207",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702416"
+          },
+          {
+            "name": "Android #102",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702383"
+          },
+          {
+            "name": "Windows #43",
+            "commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48260702376"
+          },
+          {
+            "name": "Repository Quality #208",
+            "commit": "99d0d99830c8d8412b614bf5094696c5b8afaec3",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48262002355"
+          },
+          {
+            "name": "Android #103",
+            "commit": "99d0d99830c8d8412b614bf5094696c5b8afaec3",
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48262002323"
+          }
+        ],
+        "apple_runs": [
+          {
+            "platform": "ios",
+            "run": 62,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "macos",
+            "run": 37,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "ios",
+            "run": 63,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          },
+          {
+            "platform": "macos",
+            "run": 38,
+            "result": "cancelled_no_steps",
+            "cause": "unknown"
+          }
+        ]
+      }
     },
     {
       "id": "T02",
@@ -259,5 +331,13 @@
       "acceptance": "报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。",
       "failure": "达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。"
     }
-  ]
+  ],
+  "audit_context": {
+    "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
+    "source_branch": "codex/android-agent-credential-clear",
+    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+    "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+    "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
+    "latest_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
+  }
 }

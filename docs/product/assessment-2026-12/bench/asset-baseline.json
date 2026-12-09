@@ -1,12 +1,34 @@
 {
-  "base": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
+  "base": "e31796dbd2c48139b9b89523c47074d33fff638a",
+  "functionalTestCommit": "2091648059cb3a55c4e37a066644b81376ac5342",
+  "t01ValidationCommit": "a0afb3962be69d51d6f8735f0febedc89251081e",
   "node": "v24.22.3",
-  "platform": "Windows x64",
+  "platform": "Windows 10.0.26300 x64",
+  "cpu": "Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz",
+  "corpusId": "A",
   "fixtureBytes": 8388608,
-  "pages": 342,
-  "returned": 8388608,
-  "readFileSyncBytes": 2868903936,
-  "elapsedMs": 6637,
+  "fixtureSha256": "db45b72366326280ebd9bb3740418edc8d224a89161745972775491488e475cd",
+  "pageSizeBytes": 24576,
+  "pageCount": 342,
+  "returnedBytes": 8388608,
+  "readBytes": 2868903936,
+  "elapsedMs": 7184,
+  "units": {
+    "byteFields": "bytes",
+    "pageCount": "pages",
+    "elapsedMs": "milliseconds"
+  },
   "shaVerified": true,
-  "samples": 1
+  "samples": 1,
+  "statistic": "single sample; no percentile",
+  "previousBaseline": {
+    "base": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
+    "fixtureBytes": 8388608,
+    "pages": 342,
+    "returned": 8388608,
+    "readFileSyncBytes": 2868903936,
+    "elapsedMs": 6637,
+    "shaVerified": true,
+    "samples": 1
+  }
 }
