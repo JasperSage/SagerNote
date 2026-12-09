@@ -169,9 +169,15 @@
           {
             "name": "iOS (latest handoff head)",
             "run": 48281909590,
-            "result": "rerun_queued_no_steps",
+            "result": "cancelled_no_steps_after_rerun",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48281909590",
             "attempt_job_id": 148235805277
+          },
+          {
+            "name": "iOS runner retry attempt 2 (job 148235805277)",
+            "run": 48281909590,
+            "result": "cancelled_no_steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48281909590"
           }
         ],
         "limitations": [
@@ -181,9 +187,9 @@
           "原生端参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。"
         ],
         "follow_up": [
-          "Latest iOS run 48281909590 was cancelled after ~14 minutes with zero steps; GitHub job rerun succeeded and attempt 2 (job 148235805277) is now queued. Do not update the code PR head while it queues; once a runner starts, verify the shared fixture XCTest and simulator build.",
-          "macOS run 48279822548 在更新 head 后取消且零步骤；有新代码 head 时重新触发一次并保留该提交稳定，runner 无步骤时只记录调度状态。",
-          "T12 增加参考卡读取版本检查与过期来源提示，避免模型基于过期引用修改目标。"
+          "iOS run 48281909590 first attempt was cancelled after about 14 minutes with zero steps; the requested retry (job 148235805277) was cancelled after about 10 minutes with zero steps. Neither attempt built or tested code. Keep T02 open and retry only when a macOS runner is available or a macOS host can run the simulator workflow.",
+          "Avoid more documentation commits or repeated reruns on the PR head while they only enqueue/cancel Apple jobs; the next model should first inspect this latest run and runner capacity, then launch one stable iOS/macOS attempt.",
+          "T12 adds reference-card revision checks and stale-source messaging before a proposal can be accepted."
         ]
       }
     },
