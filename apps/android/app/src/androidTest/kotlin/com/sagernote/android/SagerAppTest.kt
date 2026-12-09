@@ -259,7 +259,7 @@ class SagerAppTest {
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("应用到画板").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("1 项修改已就绪，原内容仍可从恢复备份中找回。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("将修改 1 项", substring = true).assertIsDisplayed()
         compose.onNodeWithText("应用到画板").assertIsDisplayed()
         compose.onNodeWithText("应用到画板").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
