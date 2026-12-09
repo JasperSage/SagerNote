@@ -90,7 +90,7 @@
     {
       "id": "T02",
       "title": "统一 Agent 字段修改和只读参考",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T01"
       ],
@@ -99,7 +99,56 @@
       "steps": "先以 Web 现行行为为对照写 fixture；规定缺键/显式清除/未知字段/媒体引用和 noop；按能力发布；将相同 fixture 送入三种原生/JS 解析器；分别接预览和写回。",
       "fixture": "两个参考一张目标；目标含 owner、tag、未知未来字段和只读媒体；提交 owner、过期 rev、越界、空修改四组。",
       "acceptance": "合法补丁仅改变 owner；未知字段保留；越界或冲突整组零写入；noop 可读；拒绝后重开摘要不变。",
-      "failure": "某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。"
+      "failure": "某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。",
+      "implementation": {
+        "source_branch": "codex/android-agent-credential-clear",
+        "source_commit": "f47bb868c83b72bcd37da4ad16cb1e9c3e16b156",
+        "shared_fixture": "examples/selection-edit-roundtrip.v1.json",
+        "covered": [
+          "稀疏 owner 修改只改负责人，保留 tags、媒体来源、未知自定义值和未知卡片字段",
+          "null/空字符串清空字段；省略字段保持不变；空 changes 返回可读 no-op",
+          "只读参考、过期 rev、未知补丁字段、媒体引用修改和混合越权补丁整组拒绝",
+          "Web/Android/iOS 使用同一份 JSON 合成夹具；桌面复用 Web 选择修改协议"
+        ],
+        "local_checks": [
+          "Node 24.22.3: node packages/contracts/verify.cjs — PASS",
+          "python packages/contracts/verify.py — PASS",
+          "python scripts/check_sensitive_data.py — PASS",
+          "python scripts/verify_platform_coverage.py — PASS",
+          "git diff --check — PASS"
+        ],
+        "ci_runs": [
+          {
+            "name": "Android #105",
+            "run": 48276455264,
+            "result": "in_progress"
+          },
+          {
+            "name": "iOS #65",
+            "run": 48276455375,
+            "result": "queued"
+          },
+          {
+            "name": "macOS #40",
+            "run": 48276455399,
+            "result": "queued"
+          },
+          {
+            "name": "Windows #46",
+            "run": 48276455280,
+            "result": "in_progress"
+          },
+          {
+            "name": "Repository contracts and privacy #210",
+            "run": 48276455635,
+            "result": "in_progress"
+          }
+        ],
+        "limitations": [
+          "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存的操作被环境策略拒绝。",
+          "本机没有 Xcode；Apple 结果只以 GitHub Actions 实际步骤为准。"
+        ]
+      }
     },
     {
       "id": "T03",
