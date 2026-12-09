@@ -102,12 +102,12 @@
       "failure": "某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "f47bb868c83b72bcd37da4ad16cb1e9c3e16b156",
+        "source_commit": "2d652112039975371b40f8784e67663ace8ddcf9",
         "shared_fixture": "examples/selection-edit-roundtrip.v1.json",
         "covered": [
           "稀疏 owner 修改只改负责人，保留 tags、媒体来源、未知自定义值和未知卡片字段",
           "null/空字符串清空字段；省略字段保持不变；空 changes 返回可读 no-op",
-          "只读参考、过期 rev、未知补丁字段、媒体引用修改和混合越权补丁整组拒绝",
+          "只读参考、过期目标 rev、未知补丁字段、媒体引用修改和混合越权补丁整组拒绝",
           "Web/Android/iOS 使用同一份 JSON 合成夹具；桌面复用 Web 选择修改协议"
         ],
         "local_checks": [
@@ -119,34 +119,40 @@
         ],
         "ci_runs": [
           {
-            "name": "Android #105",
-            "run": 48276455264,
-            "result": "in_progress"
+            "name": "Android #106",
+            "run": 48278040806,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040806"
           },
           {
-            "name": "iOS #65",
-            "run": 48276455375,
-            "result": "queued"
+            "name": "Windows #47",
+            "run": 48278040663,
+            "result": "in_progress",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040663"
           },
           {
-            "name": "macOS #40",
-            "run": 48276455399,
-            "result": "queued"
+            "name": "iOS #66",
+            "run": 48278040542,
+            "result": "queued_no_steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040542"
           },
           {
-            "name": "Windows #46",
-            "run": 48276455280,
-            "result": "in_progress"
+            "name": "macOS #41",
+            "run": 48278040687,
+            "result": "queued_no_steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040687"
           },
           {
-            "name": "Repository contracts and privacy #210",
-            "run": 48276455635,
-            "result": "in_progress"
+            "name": "Repository Quality #211",
+            "run": 48278040617,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040617"
           }
         ],
         "limitations": [
-          "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存的操作被环境策略拒绝。",
-          "本机没有 Xcode；Apple 结果只以 GitHub Actions 实际步骤为准。"
+          "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存操作被环境策略拒绝。远端分支的 Android fixture 测试文件已修复，本机隔离工作树不可用于提交；主工作区未修改。",
+          "本机没有 Xcode；Apple 结果以 GitHub Actions 实际执行步骤为准。目前 iOS/macOS jobs 仍 queued/零步骤。",
+          "原生参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。"
         ]
       }
     },
