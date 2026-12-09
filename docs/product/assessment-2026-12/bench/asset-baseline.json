@@ -1,0 +1,12 @@
+{
+  "base": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
+  "node": "v24.22.3",
+  "platform": "Windows x64",
+  "fixtureBytes": 8388608,
+  "pages": 342,
+  "returned": 8388608,
+  "readFileSyncBytes": 2868903936,
+  "elapsedMs": 6637,
+  "shaVerified": true,
+  "samples": 1
+}

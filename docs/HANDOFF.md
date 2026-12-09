@@ -1,5 +1,11 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-09 · 产品评审与下一版改造计划
+
+评审以 PR #1 的 5ed754b 为基线，涵盖五端界面、数据、Agent、性能和 17 个待实施任务。接手时先看 T01，再从依赖满足的工单取一个切片。本次交付为方案和基准。应用版本及功能覆盖以原平台矩阵为准。
+
+[理绪 SagerThread 产品评审](product/assessment-2026-12/README.md) · [实施工单](product/assessment-2026-12/execution.md) · [任务队列](product/assessment-2026-12/tasks.json)
+
 ## 最新交接（2026-12-09）：Android 正文预览 E2E 通过（2091648）
 
 - 功能代码提交 ba7d06f 为 Android Markdown 阅读预览容器加稳定 testTag，并将测试限定到容器后代，解决画板摘要和详情预览中的重复正文节点歧义。Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
@@ -20,7 +26,7 @@
 - 本次代码基线 [`fb6b2de`](https://github.com/JasperSage/SagerNote/commit/fb6b2dee4913467f5d9c8bcc27f9536e469b98d0)。Android 与 iOS 新增共享 Schema 驱动的自定义卡片编辑：文本、数字、布尔、选项、列表、媒体引用字段；标题与 Markdown 正文并入同次 rev 校验保存；未知字段/扩展值保持原样。Android 新增领域、投影和 Compose E2E；iOS 新增领域 XCTest 与编辑界面。代码路径见 `media_and_custom_elements` 覆盖项。
 - Repository Quality [#200](https://github.com/JasperSage/SagerNote/actions/runs/48153263506) 通过隐私扫描、契约、HTML 和覆盖矩阵。Android [#95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 通过 JVM/data、APK、Android 35 Compose E2E；artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)，SHA-256 `f8b6e544038093b1d9e6ed1d78a0d4987f3fc0d8b08f740be6a0382c0a86f0ad`。Windows [#36](https://github.com/JasperSage/SagerNote/actions/runs/48153263493) 通过完整 workflow；artifact [16212786303](https://github.com/JasperSage/SagerNote/actions/runs/48153263493/artifacts/16212786303)，SHA-256 `902e1928cbee9a38ce9a6fe4afffa2865777efd5d3eb790229d2af811aa20efc`。
 - iOS [#55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) 与 macOS [#30](https://github.com/JasperSage/SagerNote/actions/runs/48153263458) 已取消，两个 job 均没有 steps，runner 未启动；iOS 新增代码尚未编译或运行 XCTest。继续标为 partial。Windows 通过 CI 也不代表 WebView2/升级的人工验收完成。
-- 隐私：只提交代码、合成测试 fixture 与进度文档；不含 API Key、个人资料库、附件或签名材料。当前工作区路径 `C:\Users\WPS\.codex\worktrees\five-platform\SagerNote`；分支 `codex/android-agent-credential-clear`；GitHub 普通 push 凭证无写权限，沿用已授权 GitHub connector 同步，不更改凭证、不强推。
+- 隐私：只提交代码、合成测试 fixture 与进度文档；不含 API Key、个人资料库、附件或签名材料。当前工作区路径 `<local-path>`；分支 `codex/android-agent-credential-clear`；GitHub 普通 push 凭证无写权限，沿用已授权 GitHub connector 同步，不更改凭证、不强推。
 - 下一步：首先核验 iOS/macOS queued workflow。iOS 有 runner 后修复构建/Test；没有 runner 时保留 partial。之后补全自定义类型管理和原生媒体采集，实施共享编辑 Schema 的 Web/Windows/macOS 接入，并继续逐端更新测试和覆盖矩阵。需要每次保留隐私扫描、平台覆盖、开发计划与接手摘要。
 
 ## 前序交接 · Android 附件包 E2E 修复已复验（e3de1e9）
@@ -28,7 +34,7 @@
 - Android 的 `bundleExportUsesSystemSavePickerAndWritesSharedArchive` 原先只等文件非空，ZIP 仍在后台写入时就用流读取，偶发漏掉附件 entry。`apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt` 现在通过 `ZipFile` 等待中央目录和清单完整可读后再断言。这只改了测试同步，不改应用导出逻辑。
 - Android #92 的 JVM/data 测试和 APK 成功、Compose E2E 一个导出附件断言失败；修复后 #93 全流程通过，包含 Android 35 Compose E2E。artifact [16209951181](https://github.com/JasperSage/SagerNote/actions/runs/48146973602/artifacts/16209951181)，SHA-256：`52457bbcc6c49cedc853a5643e6fb72e7b81696f72ac2cb4825d2fe91de18be6`。CI 通过只证明模拟器自动化，不代表真机 SAF、低存储、强杀或辅助功能已验收。
 - [Repository Quality #198](https://github.com/JasperSage/SagerNote/actions/runs/48146973595) 已通过。Windows [#34](https://github.com/JasperSage/SagerNote/actions/runs/48146973630) 的浏览器/MCP、布局、存储和 Tauri 检查通过，正在运行 Rust 单元测试；iOS [#53](https://github.com/JasperSage/SagerNote/actions/runs/48146973501) queued、macOS [#28](https://github.com/JasperSage/SagerNote/actions/runs/48146973565) pending，均无 runner 步骤。平台矩阵不提升。
-- 当前代码头 `e3de1e9bd4447440e6e2a029a944b446b0973f42`；PR #1 仍 open。敏感扫描和矩阵校验本地通过，契约校验使用 Codex Node 24.22.3 通过；Node 16 不适合作为项目的本地运行时。对 GitHub 的写入通过 GitHub API 完成；开发机 Git credential 指向无权限的 `googleisgoodguy`，普通 push 返回 403，匿名只读 fetch 可用。后续推送可继续使用授权 GitHub connector，勿更改凭证或强推。
+- 当前代码头 `e3de1e9bd4447440e6e2a029a944b446b0973f42`；PR #1 仍 open。敏感扫描和矩阵校验本地通过，契约校验使用 Codex Node 24.22.3 通过；Node 16 不适合作为项目的本地运行时。对 GitHub 的写入通过 GitHub API 完成；开发机 Git credential 对该仓库缺少写权限，普通 push 返回 403，匿名只读 fetch 可用。后续推送可继续使用授权 GitHub connector，勿更改凭证或强推。
 - 接续：先读取 #93/#34 结果；Apple 队列若仍无 runner，只记录阻塞并继续实现可在本机验证的共享/移动代码。然后按 [跨端执行循环](platform-migration/README.md) 选下一项，优先完成共享自定义元素 Schema 在 Android/iOS 的编辑与媒体引用，再逐端构建。同步 `coverage.json`、`platform-migration/progress.md`、平台任务和本文件；只有实际构建/测试/设备证据才能提升状态。
 
 ## 最新交接 · iOS 自定义元素展示与 Apple 构建待验

@@ -192,7 +192,7 @@
 - 当前代码按画板 `types` 注册表解释 `custom` 卡片：列表只显示 schema 的 `presentation.preview` 字段，点开后显示声明字段和未识别字段；类型缺失时展示可读原始值，并保留类型缺失提示。暂不提供独立字段编辑器，AI 仍通过受版本校验的 `values` 修改流程写回。
 - 媒体引用按类型契约使用原件卡的 ID/rev 找标题，缺少标题时才回退到附件文件名；不会将 `dataUrl`、base64、字节或附件正文拼进 UI。JSON 对象值过滤常见 opaque payload 键并限制深度、单字段长度，避免未知类型导致大段内容撑坏卡片。
 - 新增 JVM 测试覆盖 schema 顺序、预览字段、完整字段、文件名解析和未知类型/额外字段兜底；新增 Compose E2E 注入隔离测试卡片，覆盖列表预览与点开详情。该功能不代表 SAF 授权、媒体播放、字段编辑或 ANDROID-07 完成。
-- 本机隐私扫描、5 端覆盖矩阵、Web 打包一致性与 Node 24 共享契约/JSON Schema 检查通过。系统 Node 16 运行共享 JavaScript 契约会因没有 Web Crypto 失败，必须把 `C:\Users\WPS\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin` 加入 PATH 后用 Node 24.22.3。当前机器没有 JDK，因此 JVM/Compose 编译未本地执行；以本次 Android CI 结果为准。
+- 本机隐私扫描、5 端覆盖矩阵、Web 打包一致性与 Node 24 共享契约/JSON Schema 检查通过。系统 Node 16 运行共享 JavaScript 契约会因没有 Web Crypto 失败，必须把 `<local-path>` 加入 PATH 后用 Node 24.22.3。当前机器没有 JDK，因此 JVM/Compose 编译未本地执行；以本次 Android CI 结果为准。
 - 下一步：确认当前工作区变更通过隐私扫描后提交；读取 Android workflow 的 JVM、APK 和 Android 35 Compose 报告。失败时根据 Kotlin/Gradle 编译或 E2E 报告修复并重跑；成功后将 run URL、SHA 与仍未覆盖的 SAF/媒体工作登记到跨端进度和覆盖矩阵。
 
 ## 2026-12-07 · Android run #29 与 Windows run #10 反馈

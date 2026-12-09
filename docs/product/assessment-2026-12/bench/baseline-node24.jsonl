@@ -1,0 +1,3 @@
+{"node":"v24.22.3","arch":"x64","os":"10.0.26300","cpu":"Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz","samples":40,"units":"ms/op, p50 and p95 of batch means"}
+{"n":1000,"bytes":320096,"refs":8,"lookup":[0.071494,0.081606],"lookupHotIndex":[0.000298,0.000601],"buildIndex":[0.0483,0.063425],"search":[0.771625,0.9894],"sqliteSaveMemory":[5.7483,6.9249],"sink":396168}
+{"n":10000,"bytes":3218100,"refs":8,"lookup":[0.758781,0.850881],"lookupHotIndex":[0.000298,0.00034],"buildIndex":[0.901275,1.3615],"search":[8.22025,9.994025],"sqliteSaveMemory":[63.5595,98.4668],"sink":2520336}

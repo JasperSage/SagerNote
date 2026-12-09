@@ -1,5 +1,7 @@
 # SagerNote 跨端实施路线
 
+五端产品改造的用户流程、性能基准与实施次序见[评审及 17 项工单](../product/assessment-2026-12/README.md)。
+
 这份文档是 Web、Android、iOS、macOS 和 Windows 的统一入口。实施状态以 [平台覆盖矩阵](coverage.json) 为准；Android 和 Windows 的分步任务仍分别在[移动端计划](../mobile-migration/android-implementation.md)与[Windows 计划](../desktop-migration/windows-implementation.md)维护。
 
 ## 当前状态
