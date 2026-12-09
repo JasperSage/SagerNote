@@ -127,32 +127,55 @@
           {
             "name": "Windows #47",
             "run": 48278040663,
-            "result": "in_progress",
+            "result": "success",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040663"
-          },
-          {
-            "name": "iOS #66",
-            "run": 48278040542,
-            "result": "queued_no_steps",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040542"
-          },
-          {
-            "name": "macOS #41",
-            "run": 48278040687,
-            "result": "queued_no_steps",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040687"
           },
           {
             "name": "Repository Quality #211",
             "run": 48278040617,
             "result": "success",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48278040617"
+          },
+          {
+            "name": "Repository Quality (docs head)",
+            "run": 48279822539,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822539"
+          },
+          {
+            "name": "Android (docs head)",
+            "run": 48279822356,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822356"
+          },
+          {
+            "name": "Windows (docs head)",
+            "run": 48279822451,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822451"
+          },
+          {
+            "name": "iOS (docs head)",
+            "run": 48279822780,
+            "result": "queued_no_steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822780"
+          },
+          {
+            "name": "macOS (docs head)",
+            "run": 48279822548,
+            "result": "queued_no_steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822548"
           }
         ],
         "limitations": [
           "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存操作被环境策略拒绝。远端分支的 Android fixture 测试文件已修复，本机隔离工作树不可用于提交；主工作区未修改。",
           "本机没有 Xcode；Apple 结果以 GitHub Actions 实际执行步骤为准。目前 iOS/macOS jobs 仍 queued/零步骤。",
-          "原生参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。"
+          "Apple workflows 使用受支持的 macos-15 标准标签。GitHub runner 文档指出高需求期间 macOS job 可能延迟启动；当前 job 没有 runner 细节，确切原因未知。",
+          "原生端参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。"
+        ],
+        "follow_up": [
+          "确认 iOS shared fixture 的 XCTest 在真实模拟器 runner 编译并执行；无步骤排队/取消时保留 partial，不把 runner 调度问题当作应用测试失败。",
+          "T12 增加参考卡读取版本检查与过期来源提示，避免模型基于过期引用修改目标。"
         ]
       }
     },
