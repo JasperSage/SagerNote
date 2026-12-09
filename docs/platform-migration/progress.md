@@ -2,11 +2,11 @@
 
 ## 2026-12-09 · 自定义卡片 Markdown 正文：Web、Android、Windows 已验收
 
-- Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 全通过：JVM/data、APK 与 Android 35 Compose E2E。回归覆盖自定义正文与 Schema 字段同次保存、重开卡片、在详情预览中渲染 Markdown。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
-- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 全通过：浏览器/MCP E2E、布局、Tauri/Rust、NSIS、存储恢复和捆绑 Node/MCP。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality [#203](https://github.com/JasperSage/SagerNote/actions/runs/48167566662) 通过隐私、契约、矩阵和独立 HTML 检查。
-- Android #97 的失败为重复语义节点导致的测试定位问题；提交 ba7d06f 给 Markdown 阅读预览添加稳定 testTag，并在该容器内检查正文后代。#98 已通过该回归。
-- iOS [#58](https://github.com/JasperSage/SagerNote/actions/runs/48167566664) 与 macOS [#33](https://github.com/JasperSage/SagerNote/actions/runs/48167566576) 手动重跑仍 queued、0 steps；没有 Xcode/原生桌面编译证据，两端保持 partial。Web 本机 Playwright 未安装；对应浏览器 E2E 已在 Windows CI 中通过。
-- custom_card_markdown_body：Web/Android/Windows verified，iOS/macOS partial。Android 整体仍 partial，不能由此功能的一条通过测试外推为整端完成。下一步继续补原生媒体录入、文件恢复与 Agent 工作流；Apple runner 启动后再处理编译/Test 结果。
+- Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 全通过：JVM/data、APK 与 Android 35 Compose E2E。用例编辑自定义正文和 Schema 字段、保存、重开卡片、在详情预览中渲染 Markdown。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
+- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 全流程通过：浏览器/MCP E2E、布局、Tauri/Rust、NSIS、存储恢复和捆绑 Node/MCP。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality [#203](https://github.com/JasperSage/SagerNote/actions/runs/48167566662) 通过隐私、契约、矩阵和独立 HTML 检查。
+- Android #97 的失败来自相同正文出现在画板摘要与详情预览；提交 ba7d06f 为阅读预览添加稳定 testTag，并在预览容器内检查正文后代。#98 已通过。
+- 工程维护提交 [3c87ee3](https://github.com/JasperSage/SagerNote/commit/3c87ee33814782f0050944eda1d7341af4781e60) 将两个 Android Kotlin 文件规范为 LF，与仓库 .gitattributes 的 eol=lf 一致；仅调整换行，没有运行逻辑变化。该提交入 PR 后会重跑 Android CI。
+- iOS [#58](https://github.com/JasperSage/SagerNote/actions/runs/48167566664) 与 macOS [#33](https://github.com/JasperSage/SagerNote/actions/runs/48167566576) 的重跑仍 queued、0 steps，无构建证据，维持 partial。custom_card_markdown_body：Web/Android/Windows verified，iOS/macOS partial；Android 整体仍 partial。
 ## 2026-12-09 · 自定义卡片 Markdown 正文跨端对齐（Actions 待验）
 
 - 代码提交 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 为 Web/桌面自定义卡片新增 Markdown 正文编辑与阅读渲染；共享 `saveCustom` 在编辑、字段切换和导入升版时保留正文。独立 HTML 已重建。Android Compose E2E 扩展为同时修改正文和字段、保存、重新打开并检查 Markdown 渲染；Web Chromium/WebKit smoke 覆盖新建、编辑、展示及导出往返。

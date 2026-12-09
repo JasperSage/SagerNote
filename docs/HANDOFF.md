@@ -1,12 +1,14 @@
 # SagerNote 开发接手摘要
 
-## 最新交接（2026-12-09）：Android 正文预览 E2E 通过（2091648）
+## 最新交接（2026-12-09）：Android 与 Windows Markdown 正文验收通过（3c87ee3）
 
-- 功能代码提交 ba7d06f 为 Android Markdown 阅读预览容器加稳定 testTag，并将测试限定到容器后代，解决画板摘要和详情预览中的重复正文节点歧义。Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
-- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 完整通过浏览器/MCP E2E、桌面布局、Tauri/Rust、存储恢复、NSIS 安装包。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality [#203](https://github.com/JasperSage/SagerNote/actions/runs/48167566662) 隐私/契约/覆盖检查通过。
-- 覆盖矩阵的 custom_card_markdown_body 现在 Web/Android/Windows verified，iOS/macOS partial。Android 其他真机/SAF、恢复、辅助功能项目未验收，整端仍 partial。
-- iOS [#58](https://github.com/JasperSage/SagerNote/actions/runs/48167566664) 与 macOS [#33](https://github.com/JasperSage/SagerNote/actions/runs/48167566576) 重新运行后仍无 runner steps，未产生 Apple 构建证据。下一次接续先检查这两个 run 是否启动，再按 [跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json)、[Android 进度](mobile-migration/progress.md) 推进下一项平台闭环。
-- 隐私：Quality #203 扫描通过。本轮只有源码、合成回归和工程文档；未上传用户资料库、附件、API Key、签名证书或私钥。
+- Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过：编辑自定义卡片 Markdown 正文与 Schema 字段，保存、重开并检查阅读预览。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
+- Windows #39 完整通过浏览器/MCP E2E、布局、Tauri/Rust、存储恢复、NSIS 安装包。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality #203 的隐私/契约/覆盖检查通过。
+- 代码提交 ba7d06f 解决 Compose 断言重复正文节点；维护提交 [3c87ee3](https://github.com/JasperSage/SagerNote/commit/3c87ee33814782f0050944eda1d7341af4781e60) 将 Android Kotlin 文件的换行统一为 LF，与 .gitattributes 一致，无运行逻辑变化。提交后 Android workflow 将重新验证。
+- 覆盖矩阵中 custom_card_markdown_body：Web/Android/Windows verified，iOS/macOS partial。Android 整体仍 partial，不从单条功能外推整端完成。
+- iOS #58、macOS #33 重跑仍 queued、0 steps，未产生 Apple 构建证据；若持续无 runner，不标记完成。隐私扫描未发现密钥；本轮无个人资料库、附件、API Key 或签名材料。
+
+接续：检查 3c87ee3 后 Android/质量/桌面 Actions；Apple 作业仍无步骤时保留 partial。随后按跨端执行计划继续真实媒体/SAF、数据恢复与 Agent 操作闭环。
 ## 最新交接 · 自定义卡片 Markdown 正文对齐（8902a09，CI 待验）
 
 - 代码基线 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。Web/Windows/macOS 共用的自定义卡片表单新增 Markdown 正文；`packages/canvas/model.js` 通过同一 `body` 字段创建/编辑并保留撤销快照；阅读详情使用既有安全 Markdown renderer。Android Compose E2E 新增正文与 Schema 字段同次保存、关开后检查渲染；Web smoke 新增创建、编辑、查看和 JSON 导出验证。独立 `prototype/iphone/index.html` 已更新。

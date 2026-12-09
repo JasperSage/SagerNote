@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-当前代码基线为 ba7d06f。Android #98 已通过 JVM/data、APK 与 Android 35 Compose E2E；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。Windows #39 全流程通过，artifact 16222590413，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality #203 通过。iOS #58/macOS #33 重跑 queued 且 0 steps，未构建；继续标 partial。
+当前代码基线为 3c87ee3（仅规范 Android Kotlin 文件行尾）。Android #98 已通过 JVM/data、APK 与 Android 35 Compose E2E；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。Windows #39 全流程通过，artifact 16222590413。Repository Quality #203 通过。iOS #58、macOS #33 重跑 queued 且 0 steps，未构建；继续标 partial。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |

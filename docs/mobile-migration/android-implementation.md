@@ -2,7 +2,7 @@
 
 ## 最新回归状态（2026-12-09）
 
-Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文编辑、Schema 字段编辑、保存、重开和 Markdown 阅读预览。预览容器的 testTag 使 UI 回归不再混淆画板卡片摘要与详情正文。artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。custom_card_markdown_body 可升 verified；Android 整体仍 partial。下一项继续真实媒体/SAF、恢复和 Agent 交互；未完成设备验收不得标完成。
+Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文编辑、Schema 字段编辑、保存、重开和 Markdown 阅读预览。预览容器 testTag 消除了画板摘要与详情正文的测试歧义。artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。3c87ee3 仅规范 Kotlin 文件行尾到 LF；新 head 将再次运行 Android workflow。custom_card_markdown_body 保持 verified；Android 整体仍 partial。
 ## 产品闭环
 
 ```mermaid

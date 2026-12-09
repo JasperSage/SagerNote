@@ -2,9 +2,9 @@
 
 ## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
 
-- Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) JVM/data、APK、Android 35 Compose E2E 全通过。用例编辑自定义卡片 Markdown 正文和 Schema 字段、保存、关闭重开并确认阅读预览展示内容。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
-- 失败根因来自两个可见区域展示同一正文；ba7d06f 为 Markdown 阅读预览提供 testTag，并将 UI 断言范围限定在该容器。Android custom_card_markdown_body 可标 verified；Android 整体仍为 partial。
-- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 的浏览器/MCP、Rust、恢复与安装包全通过。iOS #58、macOS #33 重跑没有 runner steps，仍 partial；不能用 Windows/Android 通过结果替代 Apple 构建验收。
+- Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。验证正文和 Schema 字段编辑、保存、重开及 Markdown 预览。
+- 代码修复 ba7d06f 限定 Markdown 预览语义容器；维护提交 3c87ee3 只将 Android Kotlin 源码与测试行尾规范为 LF，匹配 eol=lf，无行为变化。会在提交后重跑 Android CI。
+- Windows #39 的浏览器/MCP、Rust、恢复与安装包全通过。iOS #58、macOS #33 重跑无 runner steps，维持 partial。Android 整体仍 partial，其他真机/SAF/恢复项目未验收。
 ## 2026-12-09 · 自定义卡片 Markdown 正文编辑（Android E2E 待 CI）
 
 - Web 和桌面共享自定义卡片编辑器已补 Markdown 正文保存/渲染；Android 自定义卡片编辑器已有正文栏，本轮将 Compose E2E 扩展为正文与字段共同编辑、保存后重新打开并检查渲染。代码见 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。
