@@ -1,5 +1,12 @@
 # SagerNote 开发接手摘要
 
+## 2026-12-09 · SagerThread T01 固定基线已完成
+
+- 从评审分支 T01 起步，主干快照 `f093680`、开发源码 `e31796d`、对应 Android/Windows/质量 CI 代码快照 `2091648` 已分别登记；PR #2 仍未合并。评审在 [`docs/product-strategy-2026-12`](https://github.com/JasperSage/SagerNote/tree/docs/product-strategy-2026-12/docs/product/assessment-2026-12)，复跑指引见 [T01 基线](platform-migration/t01-baseline-2026-12-09.md)。
+- 覆盖矩阵 11×5 全部带源码、验证层级、环境和链接。iOS #58、macOS #33 取消且零步骤，原因未知；Apple sidecar 状态已从 verified 回退 partial。
+- 固定 corpus A 的资料库哈希为 `3971870ab1603c94e1c8690e2b304dde188876369ff1ebdeba10c90e7fb29d50`；SQLite 重开检查与未来未知字段保留通过。使用 Node 24：`node scripts/verify_corpus_a.cjs`。
+- 下一项从 T02「统一 Agent 字段修改和只读参考」开始。继续使用同一语料并覆盖 Android/iOS/桌面读写、冲突、撤销和重启；不得把取消的 Apple job 记作构建成功。
+
 ## 最新交接（2026-12-09）：Android 与 Windows Markdown 正文验收通过（3c87ee3）
 
 - Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过：编辑自定义卡片 Markdown 正文与 Schema 字段，保存、重开并检查阅读预览。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
@@ -242,4 +249,5 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
+
 

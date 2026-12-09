@@ -56,6 +56,8 @@ jobs:
       - name: Verify platform matrix and shared contracts
         run: |
           python scripts/verify_platform_coverage.py
+          node scripts/verify_corpus_a.cjs
           python apps/web/pack.py --check
           node packages/contracts/verify.cjs
           python packages/contracts/verify.py
+

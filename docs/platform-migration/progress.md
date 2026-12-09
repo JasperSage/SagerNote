@@ -1,5 +1,12 @@
 # 跨端迁移进度
 
+## 2026-12-09 · T01 固定基线与五端证据
+
+- 11×5 共 55 个能力单元都补上源码提交、验证层级、运行环境和证据链接；[覆盖校验](../../scripts/verify_platform_coverage.py) 会拦截无环境/无 Actions 结果的 `verified`。
+- 固定合成语料 A 并通过 SQLite 打开、修改、保存、关闭重开及未知字段保留；校验命令见 [基线记录](t01-baseline-2026-12-09.md)。
+- Android #98、Windows #39、Repository Quality #203 对应的成功范围和环境已经记录。iOS #58、macOS #33 为取消且无 steps，原因未知；`local_asset_sidecars` 的 Apple 状态已从 `verified` 降为 `partial`。
+- 旧性能数据的单位已分开说明：卡片微基准为 40 批 `ms/op`；MCP 附件为字节、页和毫秒，旧 MCP 数据只有单样本，不作为稳定延迟结论。
+
 ## 2026-12-09 · 自定义卡片 Markdown 正文：Web、Android、Windows 已验收
 
 - Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 全通过：JVM/data、APK 与 Android 35 Compose E2E。用例编辑自定义正文和 Schema 字段、保存、重开卡片、在详情预览中渲染 Markdown。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
@@ -220,3 +227,4 @@
 
 - iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
 - 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。
+

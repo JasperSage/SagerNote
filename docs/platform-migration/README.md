@@ -1,10 +1,12 @@
 # SagerNote 跨端实施路线
 
+> 最新证据基线与复跑步骤见 [T01 五端基线](t01-baseline-2026-12-09.md)；机器可读状态见 [覆盖矩阵](coverage.json)。该记录区分源码审阅、自动化运行和未启动的 Apple runner。
+
 这份文档是 Web、Android、iOS、macOS 和 Windows 的统一入口。实施状态以 [平台覆盖矩阵](coverage.json) 为准；Android 和 Windows 的分步任务仍分别在[移动端计划](../mobile-migration/android-implementation.md)与[Windows 计划](../desktop-migration/windows-implementation.md)维护。
 
 ## 当前状态
 
-当前代码基线为 3c87ee3（仅规范 Android Kotlin 文件行尾）。Android #98 已通过 JVM/data、APK 与 Android 35 Compose E2E；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。Windows #39 全流程通过，artifact 16222590413。Repository Quality #203 通过。iOS #58、macOS #33 重跑 queued 且 0 steps，未构建；继续标 partial。
+源码快照为 [`e31796d`](https://github.com/JasperSage/SagerNote/commit/e31796dbd2c48139b9b89523c47074d33fff638a)；Android、Windows 和质量工作流在代码快照 [`2091648`](https://github.com/JasperSage/SagerNote/commit/2091648059cb3a55c4e37a066644b81376ac5342) 上通过。两者间只有文档和行尾规范化变化。T01 五端逐格环境、基准与限制见 [固定基线](t01-baseline-2026-12-09.md)。iOS #58、macOS #33 已取消且 0 steps，未构建，原因未知；继续标 partial。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
@@ -60,4 +62,5 @@ flowchart LR
 ## 入口
 
 [覆盖矩阵](coverage.json) · [跨端进度](progress.md) · [Android 任务](../mobile-migration/android-implementation.md) · [iOS 工程说明](../../apps/ios/README.md) · [macOS 任务](macos-implementation.md) · [Windows 任务](../desktop-migration/windows-implementation.md) · [跨端架构](../architecture.md) · [Agent 协议](../product/agent-protocol.md)
+
 
