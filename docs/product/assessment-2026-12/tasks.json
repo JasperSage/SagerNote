@@ -157,13 +157,13 @@
           {
             "name": "iOS (docs head)",
             "run": 48279822780,
-            "result": "queued_no_steps",
+            "result": "cancelled_no_steps",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822780"
           },
           {
             "name": "macOS (docs head)",
             "run": 48279822548,
-            "result": "queued_no_steps",
+            "result": "cancelled_no_steps",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48279822548"
           },
           {
