@@ -228,3 +228,13 @@
 - iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
 - 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。
 
+
+## 2026-12-09 · T02 Agent 补丁范围跨端对齐（Android/共享质量通过，其余 CI 待收尾）
+
+- 实现提交 [`f47bb86`](https://github.com/JasperSage/SagerNote/commit/f47bb868c83b72bcd37da4ad16cb1e9c3e16b156) 定义共享的 Agent 修改语义：缺字段表示保留；显式空值清除；空补丁返回 no-op；越权、只读引用、旧目标 rev、媒体修改、未知 patch key 或混合越权补丁均整组拒绝；未触碰的未知未来字段、自定义值与媒体来源需原样保留。修复提交 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9) 只更新 Android E2E 的旧文案断言。
+- Web、Android、iOS 对照同一份 `examples/selection-edit-roundtrip.v1.json`。共享 JS/Python 解析器验证 owner 局部修改、未知字段保留、清除、no-op、冲突与原子拒绝；Android 加载同一 fixture 做 JVM 数据断言，iOS XCTest 也从仓库根目录加载该 fixture。Web 侧预览仅改目标；桌面通过共享 Web 协议复用。注意这不代表每个平台 UI 都具备同等的 proposal/undo 能力，后续由 T12 验收。
+- Repository Quality [#211](https://github.com/JasperSage/SagerNote/actions/runs/48278040617) 通过；Android [#106](https://github.com/JasperSage/SagerNote/actions/runs/48278040806) 的数据/JSON 单测、APK、Android 35 Compose E2E 均通过。Windows [#47](https://github.com/JasperSage/SagerNote/actions/runs/48278040663) 当前已通过打包 Web、共享合同、MCP/存储、浏览器与 MCP E2E、桌面布局、Tauri 和 Rust 单测；正在构建 NSIS 安装程序。iOS [#66](https://github.com/JasperSage/SagerNote/actions/runs/48278040542) 与 macOS [#41](https://github.com/JasperSage/SagerNote/actions/runs/48278040687) 截至记录时仍 queued、无执行步骤；平台证据不能据此升级。
+- 本机 Node 24 JS 检查、Python JSON Schema、敏感数据扫描、五端 coverage 检查与 diff whitespace 检查通过。此环境 C 盘剩余空间为 0，未能本地跑完 Android Gradle；未执行本机 Xcode 构建。远端 Android 文件已从有效分支基线恢复；受损的本地隔离工作树不得用于提交，主工作区没有改动。
+- 未完成边界：原生端仅校验参考卡 ID，没有校验读取时的参考 rev。若参考内容在 Agent 生成期间改变，目标补丁仍可能通过目标 rev 校验；应由 T12 增加引用 rev 新鲜度提示/冲突策略。暂不把此功能归入 T02 已完成能力。
+
+T02 当前仍为 `in_progress`。后续先确认 Windows #47 安装包、存储重启恢复与随包 MCP 步骤结果；再核查 iOS #66 和 macOS #41 是否启动。若 Apple job 继续零步骤排队/取消，保留 partial 并把可执行的 runner 证据问题与应用失败区分。T02 通过后更新任务 JSON、PR 说明和本接手摘要，再进入 T03。执行队列及失败重试条件见 [评审任务 JSON](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
