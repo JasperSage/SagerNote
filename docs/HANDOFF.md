@@ -2,11 +2,11 @@ Warning: truncated output (original token count: 15906)
 
 ## 最新交接（2026-12-09）：T02 Agent 修改范围跨端对齐（Android 已通过；其余待收尾）
 
-产品命名方向为「理绪 SagerThread」，代码仓库仍为 SagerNote。当前代码头为 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 尚未合并。
+产品命名方向为「理绪 SagerThread」，代码仓库仍为 SagerNote。功能代码提交为 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head 为文档提交 `95de70d`，尚未合并。
 
 - T02 在共享契约 `selection-edit.v1` 中明确：省略字段保持原样；`null`/空值清空；无变更是可读 no-op；只读参考、过期目标版本、未声明字段、媒体引用写入和混合越权补丁整组拒绝。未知既有卡字段、自定义值和媒体来源保留。
-- Web、Android、iOS 共用 `examples/selection-edit-roundtrip.v1.json`；Web/Windows 复用共享 JS 协议。Android [run #106](https://github.com/JasperSage/SagerNote/actions/runs/48278040806) 已通过数据单测、APK 和 Android 35 Compose E2E；Repository Quality [#211](https://github.com/JasperSage/SagerNote/actions/runs/48278040617) 通过共享合同、打包与隐私检查。Windows #47 正在构建，当前 Web/MCP E2E、桌面布局、Tauri 检查和 Rust 单测通过，NSIS 安装包仍在构建；iOS #66、macOS #41 仍 queued/零步骤，不能记作通过。
-- 实现提交 `f47bb86` 后，Android E2E 因旧文案断言失败；提交 `2d65211` 仅把断言改为当前界面文案。当前 Android 完整 E2E 已通过。T02 暂保持 in_progress，直到 iOS fixture 测试有真实 runner 结果，并记录 Windows 完整 workflow。
+- Web、Android、iOS 共用 `examples/selection-edit-roundtrip.v1.json`；Web/Windows 复用共享 JS 协议。Android [run #106](https://github.com/JasperSage/SagerNote/actions/runs/48278040806) 已通过数据单测、APK 和 Android 35 Compose E2E；Repository Quality [#211](https://github.com/JasperSage/SagerNote/actions/runs/48278040617) 通过共享合同、打包与隐私检查。Windows #47 已全流程通过：Web/MCP E2E、Tauri/Rust、NSIS 安装包、存储关闭重开恢复与随包 MCP 均成功；Android #106 也通过数据单测、APK、Android 35 Compose E2E；Repository Quality #211 通过。文档头复验 Android run 48279822356、Windows run 48279822451、Repository Quality run 48279822539 亦通过。iOS #66 / run 48279822780 与 macOS #41 / run 48279822548 仍 queued、零步骤，不能记作通过。
+- 实现提交 `f47bb86` 后，Android E2E 因旧文案断言失败；提交 `2d65211` 仅把断言改为当前界面文案。当前 Android 完整 E2E 已通过。T02 暂保持 in_progress，直到 iOS fixture 测试有真实 runner 结果；Android 与 Windows 的代码及文档头完整 workflow 均已通过。Apple workflow 使用受支持的 macos-15 标签；GitHub 说明 macOS 高需求时启动可能延迟，当前没有证据说明具体排队原因。保持 iOS/macOS partial，不把排队或取消视为编译成功。
 - 本机 Node 24 JS、Python Schema、隐私扫描、覆盖矩阵和 whitespace 检查通过；C 盘空间为 0，本机 Android 构建未能完成，清理缓存的请求被环境策略拒绝。隔离工作树 Android 单测文件曾被磁盘写入失败损坏；远端分支文件已修复，勿从该本地文件提交。主工作区 `D:\\code\\SagerNote` 未修改。磁盘腾出后应重新 clone/校验隔离工作树再继续。
 - 尚未覆盖的信任边界：原生端当前核对目标卡 ID/rev，但参考卡只核对 ID，没有把请求时的参考 rev 一并锁定；来源内容在模型读取后变更时应在 T12 提案中提示过期/要求重新确认，不能宣称引用新鲜度已解决。
 
