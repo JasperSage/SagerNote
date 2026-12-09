@@ -132,7 +132,11 @@
             throw new Error("原件引用可在卡片详情中修改。");
           }
         }
-        const values=C.customValues(board,item.type,{...item.values,...change.values},{allowStaleMedia:true});
+        const fields=new Set((board.types[item.type]?.fields||[]).map(field=>field.key));
+        const existing=item.values||{};
+        const opaque=Object.fromEntries(Object.entries(existing).filter(([key])=>!fields.has(key)));
+        const known=Object.fromEntries(Object.entries(existing).filter(([key])=>fields.has(key)));
+        const values={...opaque,...C.customValues(board,item.type,{...known,...change.values},{allowStaleMedia:true})};
         if(!equal(values,item.values))data.values=values;
       }
       if(Object.keys(data).length)edits.push({item,data});
@@ -142,7 +146,6 @@
       if(!allowFlow)throw new Error("此连接没有调整顺序和连线的权限。");
       flow=planFlow(board,new Map([...items].filter(([id])=>targetIds.has(id))),request,patch.flow);
     }
-    if(!edits.length&&!flow)throw new Error("没有可应用的更改。");
     return {board,edits,flow};
   }
 

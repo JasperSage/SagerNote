@@ -1439,6 +1439,14 @@ private fun AgentDialog(
     var modelName by rememberSaveable(state.agentConnection.model) { mutableStateOf(state.agentConnection.model) }
     var apiKey by remember { mutableStateOf("") }
     var settingsError by remember { mutableStateOf<String?>(null) }
+    val writableIds = remember(selectedIds) { mutableStateSetOf<String>().apply { addAll(selectedIds) } }
+    val targetIds = writableIds.toSet()
+    val selectedCards = remember(state.library, boardId, selectedIds) {
+        val board = (state.library?.get("boards") as? JsonObject)?.get(boardId ?: "") as? JsonObject
+        val cards = board?.get("cards") as? JsonArray ?: JsonArray(emptyList())
+        cards.mapNotNull { it as? JsonObject }
+            .filter { (it["id"] as? JsonPrimitive)?.contentOrNull in selectedIds }
+    }
     val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(state.agentResponse, state.agentPreview) {
@@ -1469,11 +1477,32 @@ private fun AgentDialog(
                     else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (selectedCards.isNotEmpty()) {
+                    Text("参考材料与修改范围", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("关闭开关的卡片只提供上下文，Agent 不能修改。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    selectedCards.forEach { card ->
+                        val id = (card["id"] as? JsonPrimitive)?.contentOrNull ?: return@forEach
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text((card["title"] as? JsonPrimitive)?.contentOrNull ?: id, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (id in targetIds) "允许修改" else "仅供参考", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = id in targetIds,
+                                enabled = !state.agentBusy && !previewed,
+                                onCheckedChange = { checked -> if (checked) writableIds.add(id) else writableIds.remove(id) }
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
                 Button(
-                    enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
+                    enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
                     onClick = {
-                        model.requestAgentEdit(boardId!!, selectedIds, prompt)
+                        model.requestAgentEdit(boardId!!, selectedIds, targetIds, prompt)
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1498,7 +1527,7 @@ private fun AgentDialog(
                     Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
                 }
                 Text(
-                    "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
+                        "API 用量由你填写的服务商计费。当前请求发送参考卡片、可修改范围和任务，不会上传整份资料库。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1511,7 +1540,7 @@ private fun AgentDialog(
                     OutlinedButton(
                         enabled = boardId != null && selectedIds.isNotEmpty(),
                         onClick = {
-                            val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
+                            val context = model.buildAgentContext(boardId!!, selectedIds, targetIds, prompt)
                             if (context != null) onShare(context)
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1525,9 +1554,9 @@ private fun AgentDialog(
                         minLines = 5
                     )
                     Button(
-                        enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
+                        enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && response.isNotBlank(),
                         onClick = {
-                            previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
+                            previewed = model.previewAgentPatch(boardId!!, selectedIds, targetIds, response) != null
                             if (previewed) keyboard?.hide()
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1616,8 +1645,8 @@ private fun AgentDialog(
             title = { Text("修改预览") },
             text = { Text(state.agentPreview) },
             confirmButton = {
-                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false }) {
-                    Text("应用到画板")
+                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, targetIds, response); previewed = false }) {
+                    Text(if (state.agentPreview?.startsWith("没有需要修改") == true) "完成" else "应用到画板")
                 }
             },
             dismissButton = { TextButton(onClick = { previewed = false }) { Text("返回修改") } }

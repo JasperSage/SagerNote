@@ -28,10 +28,13 @@ object OpenAiCompatibleAgentClient {
 
     private const val SYSTEM_PROMPT =
         "You edit SagerNote cards. Read the user's SagerNote selection JSON and request. " +
+            "Cards are readable references; only IDs in targets are writable. " +
             "Return exactly one JSON object in sagernote.selection-edit version 1, including " +
-            "board_id copied from the selection. Only change card IDs listed in targets. " +
-            "Preserve each target card's current rev. Use only id, rev, title, text, and values " +
-            "inside changes. Do not wrap the JSON in Markdown fences or include commentary."
+            "board_id copied from the selection. Preserve each target card's current rev. " +
+            "Use only id, rev, title, text, and sparse values inside changes. Omit fields that " +
+            "must stay unchanged; values keys set to null or an empty string clear those fields. Never change media " +
+            "references or unknown existing fields. If no edit is needed, return changes: []. " +
+            "Do not wrap the JSON in Markdown fences or include commentary."
 
     fun buildRequestBody(model: String, selection: String): String {
         require(selection.length <= MAX_CONTEXT_CHARS) { "选中内容过多，请减少卡片数量后重试。" }

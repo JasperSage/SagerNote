@@ -122,9 +122,12 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> mutableState.value = updated.copy(message = "流程顺序已更新。") }
     }
 
-    fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? = runCatching {
+    fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? =
+        buildAgentContext(boardId, selected, selected, prompt)
+
+    fun buildAgentContext(boardId: String, references: Set<String>, targets: Set<String>, prompt: String): String? = runCatching {
         val current = mutableState.value.library ?: error("资料库尚未加载。")
-        LibraryDocument.agentContext(current, boardId, selected, prompt)
+        LibraryDocument.agentContext(current, boardId, references, targets, prompt)
     }.onFailure { showError(it) }.getOrNull()
 
     fun saveAgentConnection(endpoint: String, model: String, apiKey: String?): String? = runCatching {
@@ -148,14 +151,17 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun requestAgentEdit(boardId: String, selected: Set<String>, prompt: String) {
+    fun requestAgentEdit(boardId: String, selected: Set<String>, prompt: String) =
+        requestAgentEdit(boardId, selected, selected, prompt)
+
+    fun requestAgentEdit(boardId: String, references: Set<String>, targets: Set<String>, prompt: String) {
         if (agentJob?.isActive == true) return
         val credentials = runCatching {
             agentConnectionStore.credentials() ?: error("先配置模型 API Key，再让 AI 处理选中的卡片。")
         }.onFailure(::showError).getOrNull() ?: return
         val context = runCatching {
             val current = mutableState.value.library ?: error("资料库尚未加载。")
-            LibraryDocument.agentContext(current, boardId, selected, prompt)
+            LibraryDocument.agentContext(current, boardId, references, targets, prompt)
         }.onFailure(::showError).getOrNull() ?: return
 
         mutableState.value = mutableState.value.copy(
@@ -168,7 +174,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val patch = OpenAiCompatibleAgentClient.request(credentials, context)
                 val current = mutableState.value.library ?: error("资料库尚未加载。")
-                val (_, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, patch)
+                val (_, summary) = LibraryDocument.previewAgentPatch(current, boardId, references, targets, patch)
                 mutableState.value = mutableState.value.copy(
                     agentBusy = false,
                     agentResponse = patch,
@@ -187,16 +193,22 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun previewAgentPatch(boardId: String, selected: Set<String>, raw: String): String? = runCatching {
+    fun previewAgentPatch(boardId: String, selected: Set<String>, raw: String): String? =
+        previewAgentPatch(boardId, selected, selected, raw)
+
+    fun previewAgentPatch(boardId: String, references: Set<String>, targets: Set<String>, raw: String): String? = runCatching {
         val current = mutableState.value.library ?: error("资料库尚未加载。")
-        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, raw)
+        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, references, targets, raw)
         LibraryDocument.validate(next)
         mutableState.value = mutableState.value.copy(agentPreview = summary, message = null)
         summary
     }.onFailure { showError(it) }.getOrNull()
 
-    fun applyAgentPatch(boardId: String, selected: Set<String>, raw: String) = mutate { current ->
-        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, selected, raw)
+    fun applyAgentPatch(boardId: String, selected: Set<String>, raw: String) =
+        applyAgentPatch(boardId, selected, selected, raw)
+
+    fun applyAgentPatch(boardId: String, references: Set<String>, targets: Set<String>, raw: String) = mutate { current ->
+        val (next, summary) = LibraryDocument.previewAgentPatch(current, boardId, references, targets, raw)
         next to { updated -> mutableState.value = updated.copy(message = summary, agentPreview = null) }
     }
 

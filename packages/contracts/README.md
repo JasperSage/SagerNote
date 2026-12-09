@@ -11,6 +11,8 @@
 | [element.v1](element.v1.schema.json) | 类型声明、实例值和可选的 `{id,rev}` 更新目标。顶层 `$defs.cardType` 也可单独导入。 |
 | [insight.v1](insight.v1.schema.json) | 基于一个上下文快照的要点、主题和来源引用。 |
 
+选区请求中的 refs 是 Agent 可读取的材料，targets 是明确授权修改的卡片，后者必须是前者的子集。补丁采用稀疏语义：未提供的字段保持不变，`text: ""` 清空正文，`values` 中的 `null` 或空字符串清空对应自定义字段；附件引用保持只读。未知的既有卡片字段原样保留，未知的补丁字段整体拒绝。空 `changes` 是有效的“无需修改”结果，不会推进卡片版本。
+
 ## 自定义元素
 
 `fields` 支持 `text`、`number`、`flag`、`url`、`media`、`choice` 和 `list`。`choice.options` 声明选项，`media` 引用已有附件的 `{id,rev}`。`presentation.accent` 选择共用色，`presentation.preview` 指定画板上最多四个字段及顺序。详情按声明顺序显示所有已填字段。 [完整决策卡示例](../../examples/decision-element.json)

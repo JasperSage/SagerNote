@@ -71,6 +71,58 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertThrowsError(try document.apply(patch, selectedIDs: ["other-card"]))
     }
 
+    func testAgentPatchSeparatesReferencesAndTargetsAndMergesSparseFields() throws {
+        let patch = try selectionPatch("change_owner")
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        var document = try CanvasDocument(data: agentFixture())
+        let sourceBefore = try XCTUnwrap(document.cards.first(where: { $0.id == "voice_source" }))
+
+        try document.apply(patch, referenceIDs: references, targetIDs: targets)
+
+        let conclusion = try XCTUnwrap(document.cards.first(where: { $0.id == "conclusion" }))
+        XCTAssertEqual(conclusion.rev, 4)
+        XCTAssertEqual(conclusion.raw["values"]?["owner"]?.string, "Agent 建议")
+        XCTAssertEqual(conclusion.raw["values"]?["tags"]?.array?.count, 2)
+        XCTAssertEqual(conclusion.raw["values"]?["source"]?.object?["id"]?.string, "voice_source")
+        XCTAssertEqual(conclusion.raw["values"]?["future_field"]?.object?["confidence"]?.number, 0.91)
+        XCTAssertEqual(conclusion.raw["future_card_field"]?.object?["version"]?.int, 7)
+        XCTAssertEqual(document.cards.first(where: { $0.id == "voice_source" }), sourceBefore)
+        try document.validate()
+    }
+
+    func testAgentRejectsReadonlyStaleUnknownAndPartialChangesAtomically() throws {
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        for name in ["stale", "reference_write", "unknown_field", "media_write", "partial_out_of_scope"] {
+            let patch = try selectionPatch(name)
+            var document = try CanvasDocument(data: agentFixture())
+            let before = document.raw
+            XCTAssertThrowsError(try document.apply(patch, referenceIDs: references, targetIDs: targets))
+            XCTAssertEqual(document.raw, before)
+        }
+    }
+
+    func testAgentNoopAndExplicitFieldClearDoNotDropOtherValues() throws {
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        let noop = try selectionPatch("no_change")
+        var document = try CanvasDocument(data: agentFixture())
+        let before = document.raw
+        try document.apply(noop, referenceIDs: references, targetIDs: targets)
+        XCTAssertEqual(document.raw, before)
+
+        for name in ["clear_owner", "clear_owner_empty"] {
+            var clearedDocument = try CanvasDocument(data: agentFixture())
+            try clearedDocument.apply(try selectionPatch(name), referenceIDs: references, targetIDs: targets)
+            let conclusion = try XCTUnwrap(clearedDocument.cards.first(where: { $0.id == "conclusion" }))
+            XCTAssertNil(conclusion.raw["values"]?["owner"])
+            XCTAssertEqual(conclusion.raw["values"]?["tags"]?.array?.count, 2)
+            XCTAssertNotNil(conclusion.raw["values"]?["future_field"])
+            XCTAssertEqual(conclusion.rev, 4)
+        }
+    }
+
     func testManualMoveCannotBreakDependency() throws {
         var document = try CanvasDocument(data: fixture())
         XCTAssertThrowsError(try document.moveCard("n_one", delta: 1))
@@ -272,6 +324,47 @@ final class CanvasDocumentTests: XCTestCase {
 
     private func fixture() throws -> Data {
         Data(#"{"version":2,"current":"b1","futureState":"preserve-me","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"n_one","rev":1,"kind":"note","title":"一条记录","body":"事实","externalRef":"ref-1"},{"id":"n_two","rev":1,"kind":"note","title":"第二条","body":"依据"}],"types":{},"assets":{},"layout":{},"flow":{"rev":1,"order":["n_one","n_two"],"links":[{"from":"n_one","to":"n_two"}]},"futureBoardField":"also-preserve"}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
+    }
+
+    private func sharedSelectionFixture() throws -> [String: Any] {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let url = root.appendingPathComponent("examples/selection-edit-roundtrip.v1.json")
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    private func selectionPatch(_ name: String) throws -> AgentPatch {
+        let fixture = try sharedSelectionFixture()
+        let patches = try XCTUnwrap(fixture["patches"] as? [String: [String: Any]])
+        return try AgentPatch(data: JSONSerialization.data(withJSONObject: try XCTUnwrap(patches[name])))
+    }
+
+    private func selectionReferences() throws -> Set<String> {
+        let refs = try XCTUnwrap(sharedSelectionFixture()["refs"] as? [[String: Any]])
+        return Set(refs.compactMap { $0["id"] as? String })
+    }
+
+    private func selectionTargets() throws -> Set<String> {
+        Set(try XCTUnwrap(sharedSelectionFixture()["targets"] as? [String]))
+    }
+
+    private func agentFixture() throws -> Data {
+        let fixture = try sharedSelectionFixture()
+        let boardID = try XCTUnwrap(fixture["board_id"] as? String)
+        let cards = try XCTUnwrap(fixture["cards"] as? [[String: Any]])
+        let types = try XCTUnwrap(fixture["types"] as? [String: Any])
+        let ids = cards.compactMap { $0["id"] as? String }
+        let board: [String: Any] = [
+            "title": "研究", "next": cards.count + 1, "activity": [], "cards": cards,
+            "types": types, "assets": [:], "layout": [:],
+            "flow": ["rev": 1, "order": ids, "links": [["from": "voice_source", "to": "conclusion"]]]
+        ]
+        let entry: [String: Any] = ["id": boardID, "kind": "canvas", "name": "研究", "parent": NSNull(), "tags": []]
+        let state: [String: Any] = [
+            "version": 2, "current": boardID, "boards": [boardID: board],
+            "library": ["version": 1, "rev": 1, "entries": [boardID: entry]]
+        ]
+        return try JSONSerialization.data(withJSONObject: state)
     }
 
     private func customFixture() -> Data {

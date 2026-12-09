@@ -16,11 +16,15 @@ import org.junit.Test
 class LibraryDocumentTest {
     private val json = Json { prettyPrint = true }
     private lateinit var state: JsonObject
+    private lateinit var selectionFixture: JsonObject
 
     @Before
     fun loadSharedFixture() {
         val fixture = javaClass.classLoader!!.getResource("sagernote-library.v1.json")!!.readText()
         state = LibraryDocument.parse(fixture)
+        selectionFixture = json.parseToJsonElement(
+            javaClass.classLoader!!.getResource("selection-edit-roundtrip.v1.json")!!.readText()
+        ) as JsonObject
     }
 
     @Test
@@ -171,6 +175,65 @@ class LibraryDocumentTest {
         val (withBoard, boardId) = LibraryDocument.createBoard(withFolder, "新画板", folderId)
         assertEquals(folderId, withBoard.objectAt("library").objectAt("entries").objectAt(boardId)["parent"]!!.jsonPrimitive.content)
         assertTrue(withBoard.objectAt("boards").containsKey(boardId))
+    }
+
+    @Test
+    fun sharedSelectionFixtureAppliesSparsePatchAndRejectsAtomically() {
+        val document = stateWithSharedSelectionFixture()
+        val references = selectionFixture.arrayAt("refs").map { (it as JsonObject).string("id") }.toSet()
+        val targets = selectionFixture.arrayAt("targets").map { it.jsonPrimitive.content }.toSet()
+        val originalSource = findCard(document, "A", "voice_source")
+        val context = json.parseToJsonElement(LibraryDocument.agentContext(document, "A", references, targets, "只更新负责人")) as JsonObject
+        assertEquals(listOf("conclusion"), context.arrayAt("targets").map { it.jsonPrimitive.content })
+        assertEquals(3, context.arrayAt("cards").size)
+
+        val patch = sharedSelectionPatch("change_owner")
+        val (updated, _) = LibraryDocument.previewAgentPatch(document, "A", references, targets, patch)
+        val changed = findCard(updated, "A", "conclusion")
+        assertEquals("Agent 建议", changed.objectAt("values").string("owner"))
+        assertEquals(listOf("引用", "可核对"), changed.objectAt("values").arrayAt("tags").map { it.jsonPrimitive.content })
+        assertEquals(findCard(document, "A", "conclusion").objectAt("values")["source"], changed.objectAt("values")["source"])
+        assertEquals(findCard(document, "A", "conclusion").objectAt("values")["future_field"], changed.objectAt("values")["future_field"])
+        assertEquals(findCard(document, "A", "conclusion")["future_card_field"], changed["future_card_field"])
+        assertEquals(originalSource, findCard(updated, "A", "voice_source"))
+
+        val originalConclusion = findCard(document, "A", "conclusion")
+        for (name in listOf("stale", "reference_write", "unknown_field", "media_write", "partial_out_of_scope")) {
+            assertFails { LibraryDocument.previewAgentPatch(document, "A", references, targets, sharedSelectionPatch(name)) }
+            assertEquals(originalConclusion, findCard(document, "A", "conclusion"))
+            assertEquals(originalSource, findCard(document, "A", "voice_source"))
+        }
+
+        val (unchanged, message) = LibraryDocument.previewAgentPatch(document, "A", references, targets, sharedSelectionPatch("no_change"))
+        assertEquals(document, unchanged)
+        assertTrue(message.contains("没有需要修改"))
+        for (name in listOf("clear_owner", "clear_owner_empty")) {
+            val (cleared, _) = LibraryDocument.previewAgentPatch(document, "A", references, targets, sharedSelectionPatch(name))
+            val values = findCard(cleared, "A", "conclusion").objectAt("values")
+            assertTrue(!values.containsKey("owner"))
+            assertEquals(findCard(document, "A", "conclusion").objectAt("values")["tags"], values["tags"])
+            assertEquals(findCard(document, "A", "conclusion").objectAt("values")["future_field"], values["future_field"])
+        }
+    }
+
+    private fun stateWithSharedSelectionFixture(): JsonObject {
+        val board = state.objectAt("boards").objectAt("A")
+        val cards = selectionFixture.arrayAt("cards").mapIndexed { index, raw ->
+            val card = raw as JsonObject
+            JsonObject(card + mapOf("x" to JsonPrimitive(12), "y" to JsonPrimitive(index * 110), "width" to JsonPrimitive(240)))
+        }
+        val flow = board.objectAt("flow")
+        val nextFlow = JsonObject(flow + mapOf(
+            "order" to JsonArray(cards.map { JsonPrimitive(it.string("id")) }),
+            "links" to JsonArray(listOf(JsonObject(mapOf("from" to JsonPrimitive("voice_source"), "to" to JsonPrimitive("conclusion")))))
+        ))
+        val nextBoard = JsonObject(board + mapOf("cards" to JsonArray(cards), "flow" to nextFlow, "types" to selectionFixture.objectAt("types")))
+        return JsonObject(state + ("boards" to JsonObject(state.objectAt("boards") + ("A" to nextBoard))))
+    }
+
+    private fun sharedSelectionPatch(name: String): String {
+        val patch = selectionFixture.objectAt("patches").objectAt(name)
+        return JsonObject(patch + ("board_id" to JsonPrimitive("A"))).toString()
     }
 
     private fun findCard(boardId: String, cardId: String): JsonObject = findCard(state, boardId, cardId)
