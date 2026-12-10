@@ -19,7 +19,7 @@ final class AgentClientTests: XCTestCase {
     }
 
     func testSecureVaultCredentialRemovalPersists() throws {
-        let endpoint = "https://credential-clear-\\(UUID().uuidString.lowercased()).example.invalid/v1"
+        let endpoint = "https://credential-clear-\(UUID().uuidString.lowercased()).example.invalid/v1"
         let account = try XCTUnwrap(AgentCredentialBinding.account(for: endpoint))
         let fixtureKey = Data("fixture-key".utf8)
         try SecureVault.set(fixtureKey, account: account)
