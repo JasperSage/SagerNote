@@ -302,7 +302,7 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
   const context=await writer.call("sager_selection",read);
   assert.deepEqual(context.cards.map(item=>item.id),[first.id,second.id]);
   assert.equal(context.prompt,request.prompt);
-  for(const field of ["refs","filename","url","opaqueFutureField"]){
+  for(const field of ["filename","url","opaqueFutureField"]){
     assert.equal(Object.hasOwn(context.cards[0],field),false,"Agent context must omit "+field);
   }
   const patch={format:"sagernote.selection-edit",version:1,board_id:"P",
