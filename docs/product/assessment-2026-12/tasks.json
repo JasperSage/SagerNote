@@ -548,7 +548,7 @@
     {
       "id": "T05",
       "title": "修复排序与导航返回",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T01"
       ],
@@ -557,7 +557,79 @@
       "steps": "先实现 canMove 对相邻交换的共同判定；按钮和执行用同一判定；维护来源路由和滚动锚；回到文件夹、搜索、概览各测试一次。",
       "fixture": "A,B,C 仅 A→C；允许 C 跨 B，禁止 C 跨 A；root/客户/访谈/板进入卡并返回。",
       "acceptance": "合法移动一次成功、非法禁用且 rev 不变；返回原目录、焦点、位置；新增环失败可解释。",
-      "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。"
+      "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
+      "implementation": {
+        "source_branch": "codex/android-agent-credential-clear",
+        "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+        "covered": [
+          "Android and iOS use the same dependency-aware adjacent-card move rule for enablement and mutation; invalid moves preserve order and revision, and cycle creation remains rejected.",
+          "Android library navigation stores a folder route and per-folder scroll positions. Name search preserves its query and result position after opening a canvas and returning.",
+          "Closing the Android outline restores the prior card-list position. Tests cover nested folder return, search/canvas round-trip, outline return and legal/illegal dependency-aware reordering.",
+          "The new-card draft recovery E2E now verifies the editor closes, the restored card is present on the board, and the local draft is cleared; it no longer depends on a transient success notice."
+        ],
+        "ci_runs": [
+          {
+            "name": "Android run #170",
+            "commit": "525e526",
+            "result": "dependency retry resolved; data/JVM and APK passed; Compose E2E exposed folder timing and draft assertion issues.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48578951386"
+          },
+          {
+            "name": "Android run #171",
+            "commit": "1c9eb83",
+            "result": "Compose E2E still exposed duplicate search semantics, an offscreen stale-draft card and a back-navigation focus race.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48583625641"
+          },
+          {
+            "name": "Android run #172",
+            "commit": "5258d6b",
+            "result": "data/JVM and APK passed; one draft-restoration test timed out waiting for the transient ‘卡片已添加’ notice after save; replaced with durable board/draft assertions.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48586090484"
+          },
+          {
+            "name": "Android run #173",
+            "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+            "result": "success — data/JVM tests, debug APK and 27 Android 35 connected tests passed. Artifact 16425478621 is preserved on D: at _sagernote_ci_artifacts/run-173-attempt-1.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
+          },
+          {
+            "name": "Windows run #114",
+            "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+            "result": "success — browser/MCP, desktop layout, Tauri, Rust, NSIS installer, restart/restore and bundled MCP checks passed. Artifact 16424524536; installer SHA-256 e4b02c4573087f8e652af2f8acc59426f2be65148e86a40a274f21c1ea7d098a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182512"
+          },
+          {
+            "name": "Repository Quality run #278",
+            "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+            "result": "success — shared contracts, privacy scan and coverage matrix passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182643"
+          },
+          {
+            "name": "iOS run #133",
+            "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+            "result": "queued with zero steps; no build or test evidence.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182438"
+          },
+          {
+            "name": "macOS run #108",
+            "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+            "result": "queued with zero steps; no build or test evidence.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
+          }
+        ],
+        "limitations": [
+          "iOS contains the dependency-aware move rule but current CI has not built or exercised it; Android name search has no iOS equivalent yet.",
+          "Android library search is limited to board/document/file names; it does not search card bodies or provide full-text index performance.",
+          "Android emulator CI does not cover physical-device gestures, process death, low storage, accessibility services or manufacturer-specific back behavior.",
+          "The D-drive workstation has no local JDK/Android SDK; Android build and E2E evidence comes from GitHub Actions."
+        ]
+      },
+      "follow_up": [
+        "Keep T05 in_progress until Apple code can be built and route/search parity is addressed; do not mark queued or zero-step Apple jobs as passed.",
+        "Add iOS library name search with the same return route/query semantics and tests; run iOS/macOS jobs when a Mac runner starts.",
+        "Manually verify Android navigation, search return, outline scroll and dependency-safe reordering on a physical phone; keep platform coverage partial until then.",
+        "After T05 parity work, continue with T06 MCP sidecar paging and retain hash, byte-count, authorization and restart checks."
+      ]
     },
     {
       "id": "T06",
