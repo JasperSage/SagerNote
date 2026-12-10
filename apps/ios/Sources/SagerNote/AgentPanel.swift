@@ -60,120 +60,161 @@ struct AgentPanel: View {
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
     }
 
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("发给 AI", systemImage: "sparkles")
+                    .font(.title3.weight(.semibold))
+                Text("已选材料可供参考；只有允许修改的卡片会被写入。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary) }
+                .accessibilityLabel("关闭")
+        }
+        .padding(.bottom, 15)
+    }
+
+    private var scopeSummary: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.indigo)
+            Text("\(references.count) 张参考 · \(targets.count) 张允许修改")
+                .font(.subheadline.weight(.medium))
+            Spacer()
+            Text("仅发送所选材料、相关字段和必要关联")
+                .font(.caption2).foregroundStyle(.secondary)
+        }
+        .padding(12)
+        .background(Color.indigo.opacity(0.07), in: RoundedRectangle(cornerRadius: 13))
+    }
+
+    private var referenceControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("参考材料与修改范围").font(.subheadline.weight(.semibold))
+            ForEach(references) { card in
+                referenceToggle(for: card)
+            }
+        }
+    }
+
+    private func referenceToggle(for card: CanvasCard) -> some View {
+        Toggle(isOn: Binding(
+            get: { targetIDs.contains(card.id) },
+            set: { allowed in
+                if allowed { targetIDs.insert(card.id) }
+                else { targetIDs.remove(card.id) }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(card.title).lineLimit(1)
+                Text(targetIDs.contains(card.id) ? "允许 Agent 修改" : "仅供参考")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .disabled(loading || patch != nil)
+    }
+
+    private var instructionComposer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("你想让 AI 做什么？").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            TextEditor(text: $instruction)
+                .font(.body).scrollContentBackground(.hidden).frame(minHeight: 80, maxHeight: 125)
+                .accessibilityLabel("AI 修改要求")
+        }
+        .padding(13)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
+    }
+
+    @ViewBuilder
+    private var patchPreview: some View {
+        if let patch {
+            VStack(alignment: .leading, spacing: 11) {
+                Label("修改预览", systemImage: "doc.text.magnifyingglass")
+                    .font(.subheadline.weight(.semibold))
+                if patch.changes.isEmpty {
+                    Text("Agent 判断目前无需修改。")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13))
+                }
+                ForEach(Array(patch.changes.enumerated()), id: \.offset) { _, change in
+                    patchRow(change)
+                }
+            }
+        }
+    }
+
+    private func patchRow(_ change: AgentPatch.Change) -> some View {
+        let prior = references.first(where: { $0.id == change.id })?.raw["values"]?.object ?? [:]
+        return VStack(alignment: .leading, spacing: 5) {
+            Text(targets.first(where: { $0.id == change.id })?.title ?? "卡片")
+                .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            if let title = change.title { Text(title).font(.body.weight(.semibold)) }
+            if let body = change.body { Text(body).font(.subheadline).lineLimit(7).foregroundStyle(.secondary) }
+            if let values = change.values {
+                ForEach(values.keys.sorted(), id: \.self) { key in
+                    if prior[key] != values[key] {
+                        valueChangeRow(cardID: change.id, key: key, before: prior[key], after: values[key])
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13))
+    }
+
+    private func valueChangeRow(cardID: String, key: String, before: JSONValue?, after: JSONValue?) -> some View {
+        Text(fieldLabel(cardID: cardID, key: key) + "：" + previewValue(before) + " → " + previewValue(after))
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private var errorMessage: some View {
+        if let localError {
+            Text(localError).font(.footnote).foregroundStyle(.red)
+        }
+    }
+
+    @ViewBuilder
+    private var footerActions: some View {
+        HStack(spacing: 10) {
+            if let patch {
+                Button("重来", action: { self.patch = nil; localError = nil }).buttonStyle(.bordered)
+                Button(patch.changes.isEmpty ? "完成" : "套用修改", action: apply).buttonStyle(.borderedProminent)
+            } else {
+                Button(action: saveSettings) {
+                    Label("保存设置", systemImage: "key.horizontal")
+                }.buttonStyle(.bordered)
+                Spacer(minLength: 0)
+                Button(action: generate) {
+                    if loading { ProgressView().tint(.white) }
+                    else { Label("生成修改", systemImage: "sparkles") }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(loading || targets.isEmpty || model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(.top, 12)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("发给 AI", systemImage: "sparkles")
-                        .font(.title3.weight(.semibold))
-                        Text("已选材料可供参考；只有允许修改的卡片会被写入。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(action: close) { Image(systemName: "xmark").foregroundStyle(.secondary) }
-                    .accessibilityLabel("关闭")
-            }
-            .padding(.bottom, 15)
-
+            header
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 7) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.indigo)
-                        Text("\(references.count) 张参考 · \(targets.count) 张允许修改")
-                            .font(.subheadline.weight(.medium))
-                        Spacer()
-                        Text("仅发送所选材料、相关字段和必要关联")
-                            .font(.caption2).foregroundStyle(.secondary)
-                    }
-                    .padding(12)
-                    .background(Color.indigo.opacity(0.07), in: RoundedRectangle(cornerRadius: 13))
-
-                    Text("参考材料与修改范围").font(.subheadline.weight(.semibold))
-                    ForEach(references) { card in
-                        Toggle(isOn: Binding(
-                            get: { targetIDs.contains(card.id) },
-                            set: { allowed in
-                                if allowed { targetIDs.insert(card.id) }
-                                else { targetIDs.remove(card.id) }
-                            }
-                        )) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(card.title).lineLimit(1)
-                                Text(targetIDs.contains(card.id) ? "允许 Agent 修改" : "仅供参考")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        .disabled(loading || patch != nil)
-                    }
-
+                    scopeSummary
+                    referenceControls
                     connectionSettings
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("你想让 AI 做什么？").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                        TextEditor(text: $instruction)
-                            .font(.body).scrollContentBackground(.hidden).frame(minHeight: 80, maxHeight: 125)
-                            .accessibilityLabel("AI 修改要求")
-                    }
-                    .padding(13)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
-
-                    if let patch {
-                        VStack(alignment: .leading, spacing: 11) {
-                            Label("修改预览", systemImage: "doc.text.magnifyingglass").font(.subheadline.weight(.semibold))
-                            if patch.changes.isEmpty {
-                                Text("Agent 判断目前无需修改。")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(12)
-                                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13))
-                            }
-                            ForEach(Array(patch.changes.enumerated()), id: \.offset) { _, change in
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(targets.first(where: { $0.id == change.id })?.title ?? "卡片")
-                                        .font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                                    if let title = change.title { Text(title).font(.body.weight(.semibold)) }
-                                    if let body = change.body { Text(body).font(.subheadline).lineLimit(7).foregroundStyle(.secondary) }
-                                    if let values = change.values {
-                                        let prior = references.first(where: { $0.id == change.id })?.raw["values"]?.object ?? [:]
-                                        ForEach(values.keys.sorted(), id: \.self) { key in
-                                            if prior[key] != values[key] {
-                                                Text(fieldLabel(cardID: change.id, key: key) + "：" +
-                                                     previewValue(prior[key]) + " → " + previewValue(values[key]))
-                                                    .font(.caption).foregroundStyle(.secondary)
-                                            }
-                                        }
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13))
-                            }
-                        }
-                    }
-                    if let localError { Text(localError).font(.footnote).foregroundStyle(.red) }
+                    instructionComposer
+                    patchPreview
+                    errorMessage
                 }
                 .padding(.bottom, 12)
             }
             .scrollIndicators(.hidden)
-
-            HStack(spacing: 10) {
-                if patch != nil {
-                    Button("重来", action: { patch = nil; localError = nil }).buttonStyle(.bordered)
-                    Button(patch.changes.isEmpty ? "完成" : "套用修改", action: apply).buttonStyle(.borderedProminent)
-                } else {
-                    Button(action: saveSettings) {
-                        Label("保存设置", systemImage: "key.horizontal")
-                    }.buttonStyle(.bordered)
-                    Spacer(minLength: 0)
-                    Button(action: generate) {
-                        if loading { ProgressView().tint(.white) }
-                        else { Label("生成修改", systemImage: "sparkles") }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(loading || targets.isEmpty || model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-            }
-            .padding(.top, 12)
+            footerActions
         }
         .padding(20)
         .onAppear { refreshCredential() }
