@@ -162,6 +162,9 @@ fun SagerApp(model: SagerViewModel) {
         mutableStateOf(emptyMap<String, Pair<Int, Int>>())
     }
     val libraryListStates = remember { mutableMapOf<String, LazyListState>() }
+    var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
+    var librarySearchQuery by rememberSaveable { mutableStateOf("") }
+    val librarySearchListState = rememberLazyListState()
     val folderKey = folderId ?: "root"
     fun saveFolderScroll(key: String) {
         libraryListStates.remove(key)?.let { listState ->
@@ -194,11 +197,12 @@ fun SagerApp(model: SagerViewModel) {
     BackHandler(
         enabled = showAgent ||
             (createKind == null && pendingRestore == null && openedCard == null &&
-                (state.boardId != null || folderPath.isNotEmpty()))
+                (state.boardId != null || librarySearchOpen || folderPath.isNotEmpty()))
     ) {
         when {
             showAgent -> showAgent = false
             state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
+            librarySearchOpen -> librarySearchOpen = false
             folderPath.isNotEmpty() -> {
                 saveFolderScroll(folderKey)
                 folderPath = folderPath.dropLast(1)
@@ -287,11 +291,17 @@ fun SagerApp(model: SagerViewModel) {
                     state = state,
                     folderId = folderId,
                     listState = libraryListState,
+                    searchOpen = librarySearchOpen,
+                    searchQuery = librarySearchQuery,
+                    searchListState = librarySearchListState,
                     onOpenFolder = { id ->
                         saveFolderScroll(folderKey)
                         folderPath = if (id == null) emptyList() else folderPath + id
                     },
                     onOpenCanvas = { id -> saveFolderScroll(folderKey); model.openBoard(id) },
+                    onOpenSearch = { librarySearchOpen = true },
+                    onSearchQueryChange = { librarySearchQuery = it },
+                    onCloseSearch = { librarySearchOpen = false },
                     onCreate = { createKind = it },
                     onAgent = { showAgent = true },
                     onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
@@ -401,8 +411,14 @@ private fun LibraryHome(
     state: SagerUiState,
     folderId: String?,
     listState: LazyListState,
+    searchOpen: Boolean,
+    searchQuery: String,
+    searchListState: LazyListState,
     onOpenFolder: (String?) -> Unit,
     onOpenCanvas: (String) -> Unit,
+    onOpenSearch: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit,
     onCreate: (String) -> Unit,
     onAgent: () -> Unit,
     onExport: () -> Unit,
@@ -419,15 +435,21 @@ private fun LibraryHome(
             TopAppBar(
                 title = {
                     Column {
-                        Text(currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
-                        Text(if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (searchOpen) "搜索" else currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
+                        Text(if (searchOpen) "资料库" else if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = {
-                    if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
+                    if (searchOpen) TextButton(onClick = onCloseSearch) { Text("‹ 返回") }
+                    else if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
                 },
                 actions = {
                     FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
+                    if (!searchOpen) {
+                        TextButton(onClick = onOpenSearch, modifier = Modifier.semantics { contentDescription = "搜索资料库" }) {
+                            Text("搜索")
+                        }
+                    }
                     Box {
                         TextButton(
                             onClick = { menu = true },
@@ -444,9 +466,11 @@ private fun LibraryHome(
             )
         },
         floatingActionButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
-                Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+            if (!searchOpen) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
+                    Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -456,6 +480,37 @@ private fun LibraryHome(
                 NoticeBanner("主资料库不可读取，已从 ${state.recoveredFrom} 打开恢复副本。下次保存会保留有效恢复点。")
             }
             state.message?.let { NoticeBanner(it, onDismissMessage) }
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("library-search-input"),
+                    placeholder = { Text("搜索画板和资料") },
+                    singleLine = true
+                )
+                val matches = entries.values.mapNotNull { it as? JsonObject }
+                    .filter { it.string("kind") != "folder" }
+                    .filter { searchQuery.isBlank() || it.string("name").contains(searchQuery.trim(), ignoreCase = true) }
+                    .sortedBy { it.string("name").lowercase() }
+                if (matches.isEmpty()) {
+                    EmptyState(
+                        title = if (searchQuery.isBlank()) "搜索资料库" else "没有找到匹配项",
+                        detail = if (searchQuery.isBlank()) "输入名称，快速回到需要的画板或资料。" else "试试更短的名称或关键词。"
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().testTag("library-search-results"),
+                        state = searchListState,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(matches, key = { it.string("id") }) { entry ->
+                            LibraryRow(entry) { onOpenCanvas(entry.string("id")) }
+                        }
+                    }
+                }
+                return@Column
+            }
             if (folderId != null) {
                 TextButton(onClick = { onOpenFolder(null) }, modifier = Modifier.padding(start = 16.dp)) { Text("‹ 返回资料库") }
             }

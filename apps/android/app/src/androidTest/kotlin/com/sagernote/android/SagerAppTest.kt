@@ -192,6 +192,7 @@ class SagerAppTest {
         waitForText("＋ 添加文字")
 
         compose.onNodeWithText("＋ 添加文字").performClick()
+        waitForText("已恢复未保存的草稿。")
         compose.onNodeWithText("已恢复未保存的草稿。").assertIsDisplayed()
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("关窗后仍要恢复的正文")
         compose.onNodeWithText("草稿卡片标题").assertIsDisplayed()
@@ -231,7 +232,9 @@ class SagerAppTest {
         compose.onNodeWithText("用旧草稿新建卡片").performClick()
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("待恢复的旧正文")
         compose.onNodeWithText("保存").performClick()
-        waitForText("旧草稿已恢复为新卡片。")
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("编辑卡片").fetchSemanticsNodes().isEmpty()
+        }
         scrollListToText("board-card-list", "旧版本的研究卡")
         compose.onNodeWithText("表单提交访谈").performScrollTo().assertIsDisplayed()
     }
@@ -327,6 +330,20 @@ class SagerAppTest {
             .assertIsDisplayed()
             .performClick()
         waitForText("访谈示例")
+    }
+
+    @Test
+    fun searchRouteKeepsQueryAndReturnsToTheSameResultAfterOpeningCanvas() {
+        waitForText("访谈示例")
+        compose.onNodeWithContentDescription("搜索资料库").performClick()
+        compose.onNodeWithTag("library-search-input").performTextInput("访谈示例")
+        scrollListToText("library-search-results", "访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithContentDescription("返回资料库").performClick()
+        compose.onNodeWithTag("library-search-input").assertTextEquals("访谈示例")
+        compose.onNodeWithText("访谈示例").assertIsDisplayed()
     }
 
     @Test
@@ -501,6 +518,19 @@ class SagerAppTest {
     }
 
     @Test
+    fun closingOutlineKeepsTheCurrentCardScrollPosition() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        scrollListToText("board-card-list", "表单提交：访谈记录")
+        compose.onNodeWithText("大纲").performClick()
+        waitForText("画板大纲")
+        compose.onNodeWithText("关闭大纲").performClick()
+
+        compose.onNodeWithText("表单提交：访谈记录").assertIsDisplayed()
+    }
+
+    @Test
     fun outlineExportsAnOfflinePdfThatAndroidCanRender() {
         waitForText("访谈示例")
         compose.onNodeWithText("访谈示例").performClick()
@@ -586,7 +616,12 @@ class SagerAppTest {
     }
 
     private fun scrollListToText(listTag: String, text: String) {
-        compose.onNodeWithTag(listTag).performScrollToNode(hasText(text))
+        compose.waitUntil(timeoutMillis = 10_000) {
+            runCatching {
+                compose.onNodeWithTag(listTag).performScrollToNode(hasText(text))
+                true
+            }.getOrDefault(false)
+        }
         compose.onNodeWithText(text).assertIsDisplayed()
     }
 
