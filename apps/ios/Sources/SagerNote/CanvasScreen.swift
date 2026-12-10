@@ -761,24 +761,65 @@ private struct MarkdownCardEditor: View {
                 CustomCardEditorFields(presentation: customPresentation, mediaCards: mediaCards, values: $customValues)
                     .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
             }
-            HStack(spacing: 10) {
-                HStack(spacing: 2) {
-                    modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
-                    modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
+            if keyboardVisible && !showingPreview {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 5) {
+                        HStack(spacing: 2) {
+                            modeButton("编辑", selected: true) { setPreviewMode(false) }
+                            modeButton("预览", selected: false) { setPreviewMode(true) }
+                        }
+                        .padding(2)
+                        .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                        .frame(width: 150)
+                        Menu {
+                            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
+                                Button { apply(format) } label: {
+                                    Label(format.label, systemImage: format.symbol)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
+                                .frame(width: 44, height: 44)
+                                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("更多格式")
+                        .accessibilityIdentifier("markdown-more-tools")
+                        ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
+                            Button { apply(format) } label: {
+                                Image(systemName: format.symbol).font(.subheadline.weight(.medium))
+                                    .frame(width: 44, height: 44)
+                                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(format.label)
+                        }
+                    }
+                    .padding(.horizontal, 1)
                 }
-                .padding(keyboardVisible ? 2 : 3)
-                .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
-                .frame(width: 150)
-                Spacer(minLength: 4)
-                if !showingPreview {
-                    Text("\(bodyText.count) / 18,000")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
-                        .accessibilityIdentifier("markdown-character-count")
+                .scrollIndicators(.hidden)
+                .frame(height: 44)
+            } else {
+                HStack(spacing: 10) {
+                    HStack(spacing: 2) {
+                        modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
+                        modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
+                    }
+                    .padding(3)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                    .frame(width: 150)
+                    Spacer(minLength: 4)
+                    if !showingPreview {
+                        Text("\(bodyText.count) / 18,000")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
+                            .accessibilityIdentifier("markdown-character-count")
+                    }
                 }
             }
             if !showingPreview {
-                HStack(spacing: 5) {
+                if !keyboardVisible {
+                    HStack(spacing: 5) {
                     ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                         Button { apply(format) } label: {
                             Image(systemName: format.symbol).font(.subheadline.weight(.medium))
@@ -803,8 +844,9 @@ private struct MarkdownCardEditor: View {
                     .accessibilityLabel("更多格式")
                     .accessibilityIdentifier("markdown-more-tools")
                 }
-                .frame(height: 44)
-                .help("选中文本后套用格式")
+                    .frame(height: 44)
+                    .help("选中文本后套用格式")
+                }
                 VStack(spacing: 0) {
                     if !keyboardVisible {
                         HStack {
