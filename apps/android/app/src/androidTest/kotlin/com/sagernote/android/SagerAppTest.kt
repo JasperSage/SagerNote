@@ -182,11 +182,8 @@ class SagerAppTest {
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
-        androidx.test.espresso.Espresso.pressBack()
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
-        if (compose.onAllNodesWithText("取消").fetchSemanticsNodes().isNotEmpty()) {
-            compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        }
         compose.waitForIdle()
         compose.waitUntil(8_000) { drafts.read(draftId) != null }
         waitForText("＋ 添加文字")
@@ -236,7 +233,7 @@ class SagerAppTest {
             compose.onAllNodesWithText("编辑卡片").fetchSemanticsNodes().isEmpty()
         }
         scrollListToText("board-card-list", "旧版本的研究卡")
-        compose.onNodeWithText("表单提交访谈").performScrollTo().assertIsDisplayed()
+        scrollListToText("board-card-list", "表单提交访谈")
     }
 
     @Test
@@ -337,13 +334,12 @@ class SagerAppTest {
         waitForText("访谈示例")
         compose.onNodeWithContentDescription("搜索资料库").performClick()
         compose.onNodeWithTag("library-search-input").performTextInput("访谈示例")
-        scrollListToText("library-search-results", "访谈示例")
-        compose.onNodeWithText("访谈示例").performClick()
+        compose.onNodeWithTag("library-search-result-A").assertIsDisplayed().performClick()
         waitForText("表单提交访谈")
 
         compose.onNodeWithContentDescription("返回资料库").performClick()
         compose.onNodeWithTag("library-search-input").assertTextEquals("访谈示例")
-        compose.onNodeWithText("访谈示例").assertIsDisplayed()
+        compose.onNodeWithTag("library-search-result-A").assertIsDisplayed()
     }
 
     @Test

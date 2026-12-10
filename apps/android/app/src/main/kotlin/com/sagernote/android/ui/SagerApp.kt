@@ -505,7 +505,9 @@ private fun LibraryHome(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         items(matches, key = { it.string("id") }) { entry ->
-                            LibraryRow(entry) { onOpenCanvas(entry.string("id")) }
+                            LibraryRow(entry, testTag = "library-search-result-${entry.string("id")}") {
+                                onOpenCanvas(entry.string("id"))
+                            }
                         }
                     }
                 }
@@ -541,7 +543,7 @@ private fun LibraryHome(
 }
 
 @Composable
-private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
+private fun LibraryRow(entry: JsonObject, testTag: String? = null, onClick: () -> Unit) {
     val kind = entry.string("kind")
     val board = if (kind != "folder") entry.string("id") else null
     val subtitle = when (kind) {
@@ -550,9 +552,10 @@ private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
         "document" -> "文档"
         else -> "文件"
     }
+    val rowModifier = if (testTag == null) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().testTag(testTag)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = rowModifier,
         shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface
     ) {
