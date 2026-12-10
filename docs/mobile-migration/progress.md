@@ -1,4 +1,15 @@
 # 移动端迁移进度
+## 2026-12-10 · T03 Agent API 传输安全（Android 通过；iOS 复验待 runner）
+
+- Android OpenAiCompatibleAgentClient 改为可注入 HTTPS 连接工厂，并用可取消阻塞调用处理网络读写。自动重定向关闭；响应读取最多消费上限外 1 字节后拒绝；失败只展示 HTTP 状态类错误，不回显服务响应正文。请求仍只接收当前选区生成的上下文，体积上限 250,000 字符。
+- 新增 JVM 传输测试：核对 Bearer Key 和选区请求体、重定向响应被拒绝且不跟随、响应内容不回显、取消请求可打断并断开连接。凭证存储原有 Android 模拟器测试覆盖同地址复用、跨域/跨端口换址要求新 Key、清除 KeyStore alias、密钥不进入备份。
+- Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 的数据/Agent JVM 单测、APK 构建、Android 35 Compose E2E 全通过；Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过隐私与共享 Schema 检查。此为 CI 模拟器证据，真实手机/服务商验收仍未完成。
+- CI 调试中曾发现新测试缺少凭证类型导入；首次取消夹具阻塞了 runBlocking 事件线程，导致超时。现以 Dispatchers.Default 启动夹具，并以 InterruptedException 对齐 runInterruptible 取消语义；通过的是上述最新 run，旧失败 run 不作为通过证据。
+- iOS run [48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 构建成功，但 UI 测试在从工具栏菜单新增卡片后未出现编辑器。CanvasScreen 已将编辑器开启延至菜单关闭后的主线程轮次，UI 测试也改为点菜单项中心；新 iOS run [48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 在本记录时仍 queued、0 steps，因此这项修复未验证，iOS 保持 partial。macOS run 48471429404 queued；Windows run 48471429234 执行中。
+- 代码提交 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7) 是本轮 Android 通过验证的代码基线；后续提交只有进度文档。所有源代码修改通过 GitHub PR 分支完成，未改动本地工作区或其他软件。
+
+下一步先等 iOS [run 48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 启动并核对新增卡片编辑器 UI 路径；失败时读 XCTest 诊断并修复产品交互/自动化定位，不绕过断言。保持 T03 `in_progress` 直到 iOS 结果可核验，然后同步评审任务 JSON、覆盖矩阵与交接文档；再按依赖进入 T04 Android/iOS 草稿保存与 revision 冲突恢复。
+
 
 ## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
 
