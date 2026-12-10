@@ -32,7 +32,7 @@ final class CanvasFlowUITests: XCTestCase {
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let addCard = app.buttons["menu-add-card"]
         XCTAssertTrue(addCard.waitForExistence(timeout: 3))
-        addCard.tap()
+        addCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
         let title = app.textFields["markdown-card-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 3))
