@@ -319,7 +319,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+        "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -454,15 +454,35 @@
       },
       "limitations": [
         "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
-        "Android run #159 and Windows run #100 passed on implementation commit 61e2020. Revalidation on documentation head 5a24713 is in progress; iOS/macOS latest runs #120/#95 are queued.",
-        "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and backup/restore still need device-level acceptance.",
-        "This workstation has no JDK/Android SDK, so Android build evidence comes from GitHub Actions rather than a local Gradle run."
+        "Android run #162 and Windows run #103 passed on source commit fc39fe8; repository checks #267 and local coverage/privacy/contracts checks passed. These are CI/browser/emulator results, not full five-platform verification.",
+        "iOS run #122 and macOS run #97 are queued with zero job steps; no Apple build or test is claimed yet.",
+        "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and system backup/restore still need device-level acceptance."
       ],
       "follow_up": [
-        "Wait for iOS run #119 and macOS run #94 to start; inspect actual build and test results. Zero-step queued/cancelled runs are not passes.",
-        "If either Apple workflow starts and fails, inspect the Xcode/Swift test logs and fix the smallest failing case, then rerun the affected job.",
-        "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep all unverified platform cells partial.",
+        "Wait for iOS run #122 and macOS run #97 to receive runners; inspect actual build and test results. Queued zero-step jobs are not passes.",
+        "If either Apple workflow starts and fails, inspect the Swift/Xcode logs and fix the smallest failing case, then rerun only that job.",
+        "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep every unverified platform cell partial.",
         "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current source commit."
+      ],
+      "ci_runs": [
+        {
+          "name": "Android run #162",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "success — JSON/data JVM tests, debug APK and Android 35 Compose E2E all passed, including new-card system-back draft recovery, stale-revision protection and custom-card save/readback. Artifact 16406749187.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061354"
+        },
+        {
+          "name": "Windows run #103",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "success — browser/MCP, desktop layout, Tauri, Rust tests, NSIS installer, restart/restore, bundled Node and MCP checks all passed. Installer artifact 16407233367.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+        },
+        {
+          "name": "Repository Quality run #267",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "success — platform coverage, sensitive-data scan and shared contracts passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061392"
+        }
       ]
     },
     {
@@ -671,7 +691,7 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+    "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
