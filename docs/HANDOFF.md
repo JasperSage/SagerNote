@@ -1,5 +1,14 @@
 
-## 最新交接（2026-12-10）：T05 排序与导航返回（Android CI 通过）
+## 最新交接（2026-12-10）：T06 MCP 附件分页读取（本机 Windows 验证通过；CI 待跑）
+
+- `prototype/bridge/store.cjs` 已改为校验后复用只读文件句柄，并按 24 KiB 区间读取。每一页仍检查资料范围、原件权限与卡片 rev；路径或内容改变、截断、哈希错误都会拒绝返回。缓存最多 8 个句柄，空闲 2 分钟过期；关闭资料库和附件回收时释放。设置 `SAGER_ASSET_CACHE=0` 可回退到逐页全量哈希，不改磁盘格式或 MCP 协议。
+- 本机 Windows Node 22.22.1：生产桥接验证通过，含路径替换、损坏、旧 rev、权限、重启、LRU/过期和回退；benchmark 冷/热各 30 次，另跑 2/8 个并发进程。8 MiB/342 页冷启动完整读取每次 16 MiB（含独立的启动完整性校验），热分页每次 8 MiB；旧评估的 2,736 MiB 基线对应读量减少 171 倍。墙钟基线 Node 24.22.3，本机 Node 22，不能宣称时间倍率。报告见 [T06 性能记录](platform-migration/t06-asset-pages-2026-12-10.md) 和原始 JSON。
+- 本机仅用虚构附件运行；未读取个人资料库、未改动其他软件或个人文件。可复用性能样本已放入仓库文档。
+- T06 暂保持 `in_progress`，Windows/macOS Node 24 CI 已加入完整基准和报告 artifact，等待实际 run。macOS 不因代码共用就推定已通过；等 Apple runner 有实际步骤后再更新覆盖矩阵和任务队列。
+
+接续：查看 PR #1 的 Windows、macOS 和 Repository Quality Actions；保存 CI artifact 到 D 盘，对比 Node 24 报告。CI 通过后更新 `docs/platform-migration/progress.md`、覆盖矩阵和评审分支 T06 任务记录；失败先修原因并复跑，保留旧数据格式与回退开关。
+
+## 历史交接（2026-12-10）：T05 排序与导航返回（Android CI 通过）
 
 代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；当前代码提交 [`6bd97ce`](https://github.com/JasperSage/SagerNote/commit/6bd97ce3582066d7136f1240e5f49403385dbac5)。产品名称为「理绪 SagerThread」，仓库仍为 SagerNote。
 

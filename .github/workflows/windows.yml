@@ -10,6 +10,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/windows.yml"
       - "!**/*.md"
@@ -21,6 +22,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/windows.yml"
       - "!**/*.md"
@@ -79,6 +81,20 @@ jobs:
 
       - name: Verify local MCP and storage
         run: node prototype/bridge/verify.cjs
+
+      - name: Benchmark MCP attachment paging
+        shell: pwsh
+        run: |
+          node bench/asset-pages.cjs > "$env:RUNNER_TEMP/sagernote-t06-windows.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload attachment paging benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-t06-asset-pages-windows
+          path: ${{ runner.temp }}/sagernote-t06-windows.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Run browser and MCP end-to-end checks
         run: npm run test:e2e

@@ -12,6 +12,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
       - "!**/*.md"
@@ -25,6 +26,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
       - "!**/*.md"
@@ -84,6 +86,17 @@ jobs:
 
       - name: Verify local MCP and storage contract
         run: node prototype/bridge/verify.cjs
+
+      - name: Benchmark MCP attachment paging
+        run: node bench/asset-pages.cjs > "$RUNNER_TEMP/sagernote-t06-macos.json"
+
+      - name: Upload attachment paging benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-t06-asset-pages-macos
+          path: ${{ runner.temp }}/sagernote-t06-macos.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Run shared browser and desktop layout checks
         run: |

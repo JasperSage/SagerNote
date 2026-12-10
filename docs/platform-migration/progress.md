@@ -1,4 +1,10 @@
 # 跨端迁移进度
+## 2026-12-10 · T06 MCP 附件分页（本机 Windows 验证通过；Node 24 CI 待跑）
+
+- `Store.asset` 由“每页读+哈希整份附件”改为“首次校验、复用受限句柄、每页区间读取”。每页仍核对授权和 rev；句柄最多 8 个、2 分钟闲置过期，关闭/GC 时释放；`SAGER_ASSET_CACHE=0` 提供全量逐页校验回退。
+- `node prototype/bridge/verify.cjs` 通过：分页哈希、跨页拒权、旧 rev、缓存 LRU/过期/关闭、文件替换与损坏、重启和兼容回退。D 盘运行的基准在 Windows Node 22 上冷/热各 30 次，另测 2/8 并发进程。单次冷进程 16 MiB、热分页 8 MiB；旧评估值为 2,736 MiB，读量倍率分别为 171×/342×。原始样本与边界见 [T06 报告](t06-asset-pages-2026-12-10.md)。
+- 基线墙钟与本机 Node 版本不同，当前不报告时间改善倍率。Windows/macOS workflows 已增加 Node 24 重复基准及 JSON artifact；CI 和 macOS runner 结果未返回前，覆盖矩阵不升级为 verified。
+
 ## 2026-12-10 · T05 排序与导航返回（Android CI 通过，跨端待补）
 
 - `canMoveCard` 与写入操作保持相同的依赖约束；Android/iOS 非法相邻移动不会改变 flow 顺序或 revision。Android 新增资料库名称搜索，并在从结果进入画板、关闭大纲时恢复查询和滚动锚点。
