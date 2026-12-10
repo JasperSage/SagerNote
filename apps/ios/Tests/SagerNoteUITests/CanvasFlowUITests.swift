@@ -78,7 +78,9 @@ final class CanvasFlowUITests: XCTestCase {
         editToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.textViews["ios-markdown-editor"].waitForExistence(timeout: 3))
         let saveButton = app.buttons["markdown-card-save"]
-        saveButton.tap()
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 3))
+        XCTAssertTrue(saveButton.isEnabled)
+        saveButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let editorClosed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: saveButton)
         XCTAssertEqual(XCTWaiter.wait(for: [editorClosed], timeout: 3), .completed, "Saving should close the editor; storage error=\(app.staticTexts["canvas-error-message"].label)")
 
