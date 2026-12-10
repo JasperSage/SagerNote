@@ -52,8 +52,16 @@ struct CanvasScreen: View {
                         .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
                         .offset(y: keyboardVisible ? -overlap / 2 : 0)
                         .transition(.scale(scale: 0.97).combined(with: .opacity))
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
+                        .overlay {
+                            if modal.isEditor {
+                                AccessibilityPanelFrame(
+                                    identifier: "markdown-card-editor-panel",
+                                    label: "卡片编辑窗口"
+                                )
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .allowsHitTesting(false)
+                            }
+                        }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityElement(children: .contain)
@@ -278,6 +286,26 @@ struct CanvasScreen: View {
 
     private func move(_ card: CanvasCard, by delta: Int) {
         store.update { try $0.moveCard(card.id, delta: delta) }
+    }
+}
+
+private struct AccessibilityPanelFrame: UIViewRepresentable {
+    let identifier: String
+    let label: String
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = true
+        view.accessibilityIdentifier = identifier
+        view.accessibilityLabel = label
+        view.accessibilityTraits = .staticText
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        view.accessibilityIdentifier = identifier
+        view.accessibilityLabel = label
     }
 }
 
