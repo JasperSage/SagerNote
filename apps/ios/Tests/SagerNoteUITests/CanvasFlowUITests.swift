@@ -14,7 +14,8 @@ final class CanvasFlowUITests: XCTestCase {
 
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
-        libraryMenu.tap()
+        XCTAssertTrue(libraryMenu.isHittable, "The library menu must remain tappable at the top of the screen.")
+        libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let addBoard = app.buttons["新建画板"]
         XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()

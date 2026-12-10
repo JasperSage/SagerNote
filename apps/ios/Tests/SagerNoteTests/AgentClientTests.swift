@@ -173,7 +173,9 @@ private final class URLSessionFixtureProtocol: URLProtocol {
 
     override func startLoading() {
         let (body, delay) = URLSessionFixture.state.snapshot()
-        URLSessionFixture.state.record(request)
+        var captured = request
+        captured.httpBody = Self.readBody(from: request)
+        URLSessionFixture.state.record(captured)
         let deliver = { [weak self] in
             guard let self, !self.isStopped, let url = self.request.url else { return }
             let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
@@ -196,6 +198,21 @@ private final class URLSessionFixtureProtocol: URLProtocol {
         URLSessionFixture.state.markCancelled()
     }
 
+    private static func readBody(from request: URLRequest) -> Data? {
+        if let body = request.httpBody { return body }
+        guard let stream = request.httpBodyStream else { return nil }
+        stream.open()
+        defer { stream.close() }
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 16 * 1024)
+        defer { buffer.deallocate() }
+        var body = Data()
+        while true {
+            let count = stream.read(buffer, maxLength: 16 * 1024)
+            guard count > 0 else { break }
+            body.append(buffer, count: count)
+        }
+        return body
+    }
     private var isStopped: Bool {
         stopLock.lock()
         defer { stopLock.unlock() }
