@@ -615,6 +615,30 @@
             "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
             "result": "cancelled before the first step with zero steps; cause unknown, so there is no Apple build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
+          },
+          {
+            "name": "Android run #174",
+            "commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+            "result": "success — documentation-head revalidation; data/JVM tests, debug APK and Android 35 Compose E2E passed, including the same 27 connected tests.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48594453125"
+          },
+          {
+            "name": "Windows run #115",
+            "commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+            "result": "success — documentation-head revalidation; browser/MCP, layout, Tauri, Rust, NSIS, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48594453140"
+          },
+          {
+            "name": "Repository Quality run #279",
+            "commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+            "result": "success — contracts, privacy scan and platform coverage passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48594453148"
+          },
+          {
+            "name": "iOS run #134",
+            "commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+            "result": "queued with zero steps at the latest check; no Apple build or test evidence.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48594453119"
           }
         ],
         "limitations": [
