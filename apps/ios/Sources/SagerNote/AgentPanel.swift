@@ -38,6 +38,28 @@ struct AgentPanel: View {
         }
     }
 
+    private var connectionSettings: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("API 地址").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            TextField("https://api.openai.com/v1", text: $endpoint)
+                .textInputAutocapitalization(.never).keyboardType(.URL).autocorrectionDisabled()
+            Text("模型").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            TextField("模型名称", text: $model)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+            Text("API Key（按服务地址保存在系统钥匙串）").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            SecureField("输入当前服务的 API Key", text: $apiKey)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+            Text(apiKey.isEmpty ? "此服务尚未保存密钥" : "当前服务的密钥已保存在钥匙串中")
+                .font(.caption2).foregroundStyle(.secondary)
+            Button("清除当前服务的 API Key", action: clearCredential)
+                .font(.caption)
+                .disabled(apiKey.isEmpty || apiKeyAccount != AgentCredentialBinding.account(for: endpoint))
+        }
+        .textFieldStyle(.plain)
+        .padding(13)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
@@ -84,25 +106,7 @@ struct AgentPanel: View {
                         .disabled(loading || patch != nil)
                     }
 
-                    Group {
-                        Text("API 地址").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                        TextField("https://api.openai.com/v1", text: $endpoint)
-                            .textInputAutocapitalization(.never).keyboardType(.URL).autocorrectionDisabled()
-                        Text("模型").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                        TextField("模型名称", text: $model)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Text("API Key（按服务地址保存在系统钥匙串）").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                        SecureField("输入当前服务的 API Key", text: $apiKey)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Text(apiKey.isEmpty ? "此服务尚未保存密钥" : "当前服务的密钥已保存在钥匙串中")
-                            .font(.caption2).foregroundStyle(.secondary)
-                        Button("清除当前服务的 API Key", action: clearCredential)
-                            .font(.caption)
-                            .disabled(apiKey.isEmpty || apiKeyAccount != AgentCredentialBinding.account(for: endpoint))
-                    }
-                    .textFieldStyle(.plain)
-                    .padding(13)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15))
+                    connectionSettings
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("你想让 AI 做什么？").font(.caption.weight(.medium)).foregroundStyle(.secondary)
