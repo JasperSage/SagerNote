@@ -659,7 +659,7 @@
     {
       "id": "T06",
       "title": "MCP 分页原件读取减少百倍",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T01"
       ],
@@ -668,7 +668,87 @@
       "steps": "冻结基准→设计有限缓存→逐页授权/版本核对→新增读计数与峰值→复测冷/热及并发。",
       "fixture": "8 MiB / 342 页、不同授权交错、取消、替换、逐出、损坏、进程重启。",
       "acceptance": "返回哈希一致；整次读取≤16 MiB；按全部读取路径计数；内存预算与过期有效；单报墙钟、首字节及吞吐。",
-      "failure": "开关切回逐页校验；无磁盘格式变更。"
+      "failure": "开关切回逐页校验；无磁盘格式变更。",
+      "implementation": {
+        "source_branch": "codex/android-agent-credential-clear",
+        "source_commit": "01da64782433422f164a01d13d55f83cb32f9c52",
+        "behavior": [
+          "MCP attachment paging reads one 24 KiB range from a previously SHA-256-verified sidecar instead of reading the full attachment for every page.",
+          "Every page rechecks library scope, attachment permission, and current card revision; file identity is checked around range reads to detect replacement or mutation.",
+          "At most eight read-only handles are retained per Store for two minutes of inactivity; store close and asset GC release handles. SAGER_ASSET_CACHE=0 disables reuse and rehashes every page.",
+          "No on-disk schema or MCP paging protocol change."
+        ],
+        "local_validation": [
+          "Windows x64 / Node 22.22.1: node prototype/bridge/verify.cjs — PASS, including sidecar hash, restart, stale revision, authorization, file replacement/corruption, LRU, expiry, close, and uncached fallback.",
+          "Windows x64 / Node 22.22.1: bench/asset-pages.cjs — 30 cold + 30 warm samples; 2 and 8 concurrent processes; every worker returned the exact fixture hash.",
+          "python scripts/verify_platform_coverage.py — PASS",
+          "python scripts/check_sensitive_data.py — PASS",
+          "python apps/web/pack.py --check — PASS",
+          "node packages/contracts/verify.cjs — PASS",
+          "python packages/contracts/verify.py — PASS",
+          "git diff --check and both Windows/macOS workflow YAML parses — PASS"
+        ],
+        "benchmark": {
+          "fixture_bytes": 8388608,
+          "pages": 342,
+          "page_bytes": 24576,
+          "fixture_sha256": "f28704964dadd8720c3d10f1daa5c242bdddf4b257baa08d100ddcee9c726aac",
+          "old_baseline_read_bytes": 2868903936,
+          "new_cold_read_bytes_per_worker": 16777216,
+          "new_warm_read_bytes_per_pass": 8388608,
+          "cold_read_reduction_factor": 171,
+          "warm_read_reduction_factor": 342,
+          "cold_samples": 30,
+          "warm_samples": 30,
+          "concurrent_workers": [
+            2,
+            8
+          ],
+          "report": "docs/platform-migration/t06-asset-pages-windows-node22.json"
+        },
+        "ci_runs": [
+          {
+            "name": "Windows desktop",
+            "run": 48603873663,
+            "result": "in_progress",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873663"
+          },
+          {
+            "name": "macOS desktop",
+            "run": 48603873738,
+            "result": "queued",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873738"
+          },
+          {
+            "name": "Repository Quality",
+            "run": 48603873757,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873757"
+          },
+          {
+            "name": "Android",
+            "run": 48603873683,
+            "result": "in_progress",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873683"
+          },
+          {
+            "name": "iOS",
+            "run": 48603873773,
+            "result": "queued",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873773"
+          }
+        ],
+        "limitations": [
+          "Local benchmark uses Node 22.22.1; documented baseline uses Node 24.22.3, so no wall-clock multiplier is claimed until same-version CI evidence is available.",
+          "A synchronous 24 KiB page cannot be interrupted mid-read; cancellation stops subsequent page requests.",
+          "macOS/iOS workflows have not started at the time of this update; their coverage remains partial."
+        ]
+      },
+      "follow_up": [
+        "Wait for Windows and macOS Node 24 benchmark artifacts, save them to D, and compare cold/warm byte counts and hashes.",
+        "If any CI check fails, preserve the previous fallback path, diagnose and rerun before updating platform coverage.",
+        "Keep T06 in_progress until platform CI has actual steps and required artifacts; do not infer an Apple result from queued state."
+      ]
     },
     {
       "id": "T07",
