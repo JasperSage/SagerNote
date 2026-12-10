@@ -73,7 +73,8 @@ final class CanvasFlowUITests: XCTestCase {
         app.buttons["markdown-edit-toggle"].tap()
         let saveButton = app.buttons["markdown-card-save"]
         saveButton.tap()
-        XCTAssertFalse(saveButton.waitForExistence(timeout: 2), "Saving should close the editor; storage error=\(app.staticTexts["canvas-error-message"].label)")
+        let editorClosed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: saveButton)
+        XCTAssertEqual(XCTWaiter.wait(for: [editorClosed], timeout: 3), .completed, "Saving should close the editor; storage error=\(app.staticTexts["canvas-error-message"].label)")
 
         let savedCard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview notes")).firstMatch
         XCTAssertTrue(savedCard.waitForExistence(timeout: 5))
