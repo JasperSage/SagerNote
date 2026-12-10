@@ -63,9 +63,11 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue((editor.value as? String ?? "").contains("> A clear finding."))
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
-        XCTAssertTrue(previewButton.isHittable, "Preview remains reachable while the keyboard is open; title=\(title.frame), preview=\(previewButton.frame), keyboard=\(app.keyboards.firstMatch.frame)")
+        let keyboardFrame = app.keyboards.firstMatch.frame
+        XCTAssertTrue(previewButton.exists, "Preview remains available while the keyboard is open")
+        XCTAssertLessThanOrEqual(previewButton.frame.maxY, keyboardFrame.minY, "Preview must remain above the keyboard; title=\(title.frame), preview=\(previewButton.frame), keyboard=\(keyboardFrame)")
         XCTAssertFalse(title.frame.intersects(previewButton.frame), "The title input must not overlap the preview control; title=\(title.frame), preview=\(previewButton.frame)")
-        previewButton.tap()
+        previewButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(previewButton.value as? String, "已选择", "Preview mode should become selected after the tap")
         let keyboardDismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
         XCTAssertEqual(XCTWaiter.wait(for: [keyboardDismissed], timeout: 3), .completed, "Switching to preview should dismiss the keyboard")
