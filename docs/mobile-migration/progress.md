@@ -1,5 +1,13 @@
 # 移动端迁移进度
 
+## 2026-12-10 · Android Agent transport 回归通过，Apple UI 等待 runner
+
+- Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 通过；注入 HTTPS fake connection 覆盖请求头、重定向、响应超限、取消断开；Keystore 仪器覆盖 endpoint 隔离和凭证清除。Repository Quality #258 通过。
+- Windows #94 全流程通过，含共享合同、浏览器/MCP E2E、Tauri/Rust 测试、存储检查和 NSIS 安装包。
+- iOS #110 的 31 个 XCTest 通过；UI 测试因预览按钮 `isHittable` 误判失败。head 75b835d 已加入坐标触碰修正和随机 Keychain 账号删除后重读 XCTest。iOS #113、macOS #88 尚无 steps，不视作通过。
+- T03 仍 in_progress；iOS 新 UI 与 Keychain 测试等待真实 runner 验证。
+
+
 ## 2026-12-10 · Android Agent transport 回归通过，iOS UI 等待 runner
 
 - Android #151 的 JVM/data、APK 和 Android 35 Compose E2E 已通过；注入 HTTPS fake connection 覆盖请求头、重定向拒绝、响应超限、取消断开，Keystore 仪器覆盖换 endpoint 不复用旧 Key 与清除。Repository Quality #256 通过。
