@@ -238,48 +238,54 @@
       "failure": "回退为要求重新输入凭据；保存旧笔记；日志仅状态码。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "5cb3b25a2305a62f78b06b630499ef228fa4e03d",
+        "source_commit": "75b835d5f59e26a58acfc2b255489a9b4cf58526",
         "covered": [
           "iOS Keychain 账号由规范化 HTTPS origin 派生，host/协议/非默认端口隔离；Agent 面板有当前服务密钥清除入口。",
           "Android Keystore AES-GCM 加密当前服务密钥；改 endpoint（含同 host 不同 port）不复用旧凭证，清除后删除偏好和 Keystore alias。",
           "iOS URLSession ephemeral、禁用 cookie/cache、拒绝重定向并流式限制响应；Android HTTPSURLConnection 禁止跟随重定向，响应限制 1 MB、上下文限制 250,000 字符。",
           "Web/MCP 和 Android 原生出站上下文按白名单生成，不携带文件名、URL、未知原始字段或附件原件；iOS XCTest 以合成卡验证未知字段和附件引用未出站。",
-          "Android 注入 fake HTTPS connection 覆盖 Bearer 请求、重定向拒绝、响应超限、取消断开；endpoint/key 隔离由规则和 Android Keystore 仪器测试覆盖。",
-          "iOS URLProtocol 测试覆盖未知长度超限响应、取消、跨域重定向和出站白名单；请求失败保留编辑面板中的草稿与选择上下文。"
+          "Android 注入 fake HTTPS connection 覆盖 Bearer 请求、endpoint/key 隔离规则、响应超限、取消断开和重定向拒绝；Keystore 仪器覆盖地址切换和凭证清除。",
+          "iOS URLProtocol 测试覆盖未知长度超限响应、取消、跨域重定向和出站白名单；新增 SecureVault 删除后重读为空的随机账户 XCTest，提交于 75b835d，等待 iOS #113 执行。"
         ],
         "ci_runs": [
           {
-            "name": "Android #151",
-            "run": 48498245968,
-            "result": "success — JVM/data tests, APK and Android 35 Compose E2E",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48498245968"
-          },
-          {
-            "name": "Repository Quality #256",
-            "run": 48498245943,
-            "result": "success — privacy scan, platform matrix and shared contracts",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48498245943"
-          },
-          {
-            "name": "Windows #92",
-            "run": 48498245869,
-            "result": "in_progress",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48498245869"
-          },
-          {
-            "name": "iOS #111",
-            "run": 48498245910,
-            "result": "queued — no runner steps yet",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48498245910"
-          },
-          {
-            "name": "macOS #86",
-            "run": 48498245888,
-            "result": "queued — no runner steps yet",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48498245888"
-          },
-          {
             "name": "iOS #110 previous UI attempt",
+            "run": 48496105968,
+            "result": "failed at XCTest preview isHittable assertion; 31 unit tests passed",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48496105968"
+          },
+          {
+            "name": "Android #153",
+            "run": 48500878112,
+            "result": "success — JVM/data tests, APK and Android 35 Compose E2E",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878112"
+          },
+          {
+            "name": "Repository Quality #258",
+            "run": 48500878082,
+            "result": "success — privacy scan, platform matrix and shared contracts",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878082"
+          },
+          {
+            "name": "Windows #94",
+            "run": 48500878152,
+            "result": "in_progress — NSIS installer build",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878152"
+          },
+          {
+            "name": "iOS #113",
+            "run": 48500878081,
+            "result": "queued — no runner steps; includes the preview-coordinate fix and Keychain delete/read-back test",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878081"
+          },
+          {
+            "name": "macOS #88",
+            "run": 48500878166,
+            "result": "queued — no runner steps",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878166"
+          },
+          {
+            "name": "iOS #110 prior UI attempt",
             "run": 48496105968,
             "result": "failed at XCTest preview isHittable assertion; 31 unit tests passed",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48496105968"
@@ -287,14 +293,14 @@
         ],
         "limitations": [
           "Android 保存一个 active endpoint/key；切换服务要求输入新 Key，不支持保留多个可切换 profile。",
-          "Android transport 的 fake connection 覆盖超限、取消和重定向；尚无本地 TLS 假服务端对 DNS/证书/真实 HTTPS 栈的端到端测试。",
-          "iOS 对 Keychain 密钥清除的界面操作已实现，但本轮 XCTest 未直接验证 Keychain 删除后的重新读取；需补充或记录为剩余验证。",
-          "最新 iOS UI 工作流 #111 和 macOS #86 尚在队列，未产生步骤；iOS #110 的 31 个单测通过，但 UI 流程失败于 XCTest isHittable 判定。"
+          "Android fake HTTPS connection 覆盖客户端协议行为；尚无本地 TLS 假服务端对 DNS/证书/真实 HTTPS 栈的端到端测试。",
+          "iOS Keychain 删除后的重新读取断言已加入 75b835d，但该 XCTest 尚未由 Apple runner 执行。",
+          "最新 iOS #113 和 macOS #88 仍无 runner steps；iOS #110 的 31 个单测通过，UI 流程失败于 XCTest isHittable 判定。"
         ],
         "follow_up": [
-          "等待 iOS #111 实际执行模拟器构建、单测和 Markdown 输入/预览/保存/读回 UI；按钮改为验证位于键盘上方并以坐标触碰，运行成功前不将 T03 标为 verified。",
-          "等待 Windows #92、macOS #86 完成并记录全量步骤结果；零步骤 Apple job 不算通过。",
-          "若 Apple runner 继续未启动，保留 T03 in_progress/partial，记录 run 和 steps 状态；T04 仍按实施手册的草稿恢复流程接续。"
+          "等待 iOS #113 实际执行模拟器构建、单测和 Markdown 输入/预览/保存/读回 UI，并运行新增 Keychain 删除/重读 XCTest；成功前不将 T03 标为 verified。",
+          "等待 Windows #94 与 macOS #88 完成并记录全量步骤；Apple 零步骤 job 不算通过。",
+          "若 Apple runner 仍未启动，保留 T03 in_progress/partial 并记录 run/steps；T03 证据闭环后按计划进入 T04 草稿恢复。"
         ]
       }
     },
