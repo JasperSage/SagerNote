@@ -36,7 +36,8 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(title.isHittable, "The editor must remain visible when it opens")
         let editorPanel = app.descendants(matching: .any).matching(identifier: "markdown-card-editor-panel").firstMatch
         XCTAssertTrue(editorPanel.exists)
-        XCTAssertLessThan(abs(editorPanel.frame.midY - app.frame.midY), 60, "The editor opens centered in the visible app window.")
+        let appWindow = app.windows.firstMatch
+        XCTAssertLessThan(abs(editorPanel.frame.midY - appWindow.frame.midY), 60, "The editor opens centered in the visible app window; panel=\(editorPanel.frame), window=\(appWindow.frame).")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Opening a card editor should not force text entry")
         title.tap()
         title.typeText("Interview notes")
@@ -65,7 +66,8 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertFalse(title.frame.intersects(previewButton.frame), "The title input must not overlap the preview control; title=\(title.frame), preview=\(previewButton.frame)")
         previewButton.tap()
         XCTAssertEqual(previewButton.value as? String, "已选择", "Preview mode should become selected after the tap")
-        XCTAssertFalse(app.keyboards.firstMatch.exists, "Switching to preview should dismiss the keyboard")
+        let keyboardDismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
+        XCTAssertEqual(XCTWaiter.wait(for: [keyboardDismissed], timeout: 3), .completed, "Switching to preview should dismiss the keyboard")
         let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
