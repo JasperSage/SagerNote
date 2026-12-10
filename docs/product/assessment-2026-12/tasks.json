@@ -269,7 +269,7 @@
           {
             "name": "Windows #94",
             "run": 48500878152,
-            "result": "in_progress — NSIS installer build",
+            "result": "success — browser/MCP E2E, storage, layout, Rust tests, NSIS installer and package checks",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48500878152"
           },
           {
@@ -295,11 +295,11 @@
           "Android 保存一个 active endpoint/key；切换服务要求输入新 Key，不支持保留多个可切换 profile。",
           "Android fake HTTPS connection 覆盖客户端协议行为；尚无本地 TLS 假服务端对 DNS/证书/真实 HTTPS 栈的端到端测试。",
           "iOS Keychain 删除后的重新读取断言已加入 75b835d，但该 XCTest 尚未由 Apple runner 执行。",
-          "最新 iOS #113 和 macOS #88 仍无 runner steps；iOS #110 的 31 个单测通过，UI 流程失败于 XCTest isHittable 判定。"
+          "iOS #113 与 macOS #88 仍无 runner steps；iOS #110 的 31 个单测通过，UI 流程失败于 XCTest isHittable 判定。"
         ],
         "follow_up": [
           "等待 iOS #113 实际执行模拟器构建、单测和 Markdown 输入/预览/保存/读回 UI，并运行新增 Keychain 删除/重读 XCTest；成功前不将 T03 标为 verified。",
-          "等待 Windows #94 与 macOS #88 完成并记录全量步骤；Apple 零步骤 job 不算通过。",
+          "等待 macOS #88 实际完成 desktop package 检查。Windows #94 已全流程通过。",
           "若 Apple runner 仍未启动，保留 T03 in_progress/partial 并记录 run/steps；T03 证据闭环后按计划进入 T04 草稿恢复。"
         ]
       }
