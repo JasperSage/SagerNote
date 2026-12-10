@@ -27,11 +27,8 @@ final class CanvasFlowUITests: XCTestCase {
         name.typeText("\n")
         XCTAssertTrue(app.navigationBars["Research"].waitForExistence(timeout: 5))
 
-        let menu = app.buttons["新增或发给 AI"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 5))
-        menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addCard = app.buttons["menu-add-card"]
-        XCTAssertTrue(addCard.waitForExistence(timeout: 3))
+        let addCard = app.buttons["toolbar-add-card"]
+        XCTAssertTrue(addCard.waitForExistence(timeout: 5))
         addCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
         let title = app.textFields["markdown-card-title"]
