@@ -18,6 +18,18 @@ final class AgentClientTests: XCTestCase {
         XCTAssertNil(AgentCredentialBinding.account(for: "http://provider.example/v1"))
     }
 
+    func testSecureVaultCredentialRemovalPersists() throws {
+        let endpoint = "https://credential-clear-\\(UUID().uuidString.lowercased()).example.invalid/v1"
+        let account = try XCTUnwrap(AgentCredentialBinding.account(for: endpoint))
+        let fixtureKey = Data("fixture-key".utf8)
+        try SecureVault.set(fixtureKey, account: account)
+        defer { try? SecureVault.remove(account: account) }
+
+        XCTAssertEqual(try SecureVault.data(account: account), fixtureKey)
+        try SecureVault.remove(account: account)
+        XCTAssertNil(try SecureVault.data(account: account))
+    }
+
     func testRejectsInsecureRemoteAndNonHTTPAddresses() {
         XCTAssertNil(AgentClient.chatCompletionsURL("http://provider.example/v1"))
         XCTAssertNil(AgentClient.chatCompletionsURL("file:///tmp/key"))
