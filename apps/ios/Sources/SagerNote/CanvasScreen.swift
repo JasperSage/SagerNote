@@ -782,7 +782,7 @@ private struct MarkdownCardEditor: View {
                     ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                         Button { apply(format) } label: {
                             Image(systemName: format.symbol).font(.subheadline.weight(.medium))
-                            .frame(width: keyboardVisible ? 32 : 44, height: keyboardVisible ? 32 : 44)
+                            .frame(width: 44, height: 44)
                                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
@@ -796,14 +796,14 @@ private struct MarkdownCardEditor: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
-                            .frame(width: keyboardVisible ? 32 : 44, height: keyboardVisible ? 32 : 44)
+                            .frame(width: 44, height: 44)
                             .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("更多格式")
                     .accessibilityIdentifier("markdown-more-tools")
                 }
-                .frame(height: keyboardVisible ? 32 : 44)
+                .frame(height: 44)
                 .help("选中文本后套用格式")
                 VStack(spacing: 0) {
                     if !keyboardVisible {
@@ -910,7 +910,7 @@ private struct MarkdownCardEditor: View {
                 .font(.caption.weight(selected ? .semibold : .medium))
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: keyboardVisible ? 30 : 44)
+                .frame(height: 44)
                 .background(selected ? Color(uiColor: .systemBackground) : .clear, in: Capsule())
                 .contentShape(Rectangle())
         }
