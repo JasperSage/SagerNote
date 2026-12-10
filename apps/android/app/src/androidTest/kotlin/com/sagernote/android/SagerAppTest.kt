@@ -131,8 +131,8 @@ class SagerAppTest {
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("现场结论 **标识需要调整**")
         compose.onNodeWithTag("custom-field-owner").performScrollTo().performTextClearance()
         compose.onNodeWithTag("custom-field-owner").performTextInput("产品小组")
-        compose.onNodeWithText("保存").performClick()
-        waitForText("已保存。")
+        compose.onNodeWithText("保存").assertIsEnabled().performClick()
+        waitForText("编辑")
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("markdown-body-preview").performScrollTo().assertIsDisplayed().assert(hasAnyDescendant(hasText("标识需要调整", substring = true)))
@@ -178,8 +178,13 @@ class SagerAppTest {
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
-        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
+        if (compose.onAllNodesWithText("取消").fetchSemanticsNodes().isNotEmpty()) {
+            androidx.test.espresso.Espresso.pressBack()
+        }
         compose.waitUntil(8_000) { drafts.read(draftId) != null }
+        waitForText("＋ 添加文字")
 
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("已恢复未保存的草稿。").assertIsDisplayed()
@@ -215,7 +220,7 @@ class SagerAppTest {
         waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").performClick()
-        compose.onNodeWithText("发现基于第 ${baseRev - 1} 版的草稿。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("发现基于第 ${baseRev - 1} 版保存的草稿。", substring = true).assertIsDisplayed()
         compose.onNodeWithText("用旧草稿新建卡片").performClick()
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("待恢复的旧正文")
         compose.onNodeWithText("保存").performClick()
