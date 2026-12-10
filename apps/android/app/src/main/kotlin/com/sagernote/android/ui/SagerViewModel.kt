@@ -374,43 +374,47 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun mutate(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             mutex.withLock {
                 val current = mutableState.value.library
                 if (current == null) {
                     showError(IllegalStateException("资料库尚未加载。"))
                     return@withLock
                 }
-                runCatching {
-                    val (next, updateUi) = change(current)
-                    store.save(next) to updateUi
-                }.onSuccess { (next, updateUi) ->
+                try {
+                    val (next, updateUi) = withContext(Dispatchers.Default) { change(current) }
+                    withContext(Dispatchers.IO) { store.save(next) }
                     val before = mutableState.value
                     mutableState.value = before.copy(library = next, recoveredFrom = null)
                     updateUi(mutableState.value)
-                }.onFailure { showError(it) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    showError(error)
+                }
             }
         }
     }
 
-    private suspend fun mutateAndWait(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>): Boolean = try {
-        withContext(Dispatchers.IO) {
-            mutex.withLock {
-                val current = mutableState.value.library ?: error("资料库尚未加载。")
-                val (next, updateUi) = change(current)
-                store.save(next)
-                val before = mutableState.value
-                mutableState.value = before.copy(library = next, recoveredFrom = null)
-                updateUi(mutableState.value)
-                true
+    private suspend fun mutateAndWait(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>): Boolean =
+        withContext(Dispatchers.Main.immediate) {
+            try {
+                mutex.withLock {
+                    val current = mutableState.value.library ?: error("资料库尚未加载。")
+                    val (next, updateUi) = withContext(Dispatchers.Default) { change(current) }
+                    withContext(Dispatchers.IO) { store.save(next) }
+                    val before = mutableState.value
+                    mutableState.value = before.copy(library = next, recoveredFrom = null)
+                    updateUi(mutableState.value)
+                    true
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                showError(error)
+                false
             }
         }
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: Exception) {
-        showError(error)
-        false
-    }
 
     private fun showError(error: Throwable) {
         mutableState.value = mutableState.value.copy(message = error.message ?: "操作未完成，请重试。")

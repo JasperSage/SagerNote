@@ -1899,6 +1899,11 @@ private fun CreateDialog(
                             if (isNewNote && draftTouched) model.saveEditorDraft(makeDraft())
                             if (onCreate(title, body.text)) {
                                 if (isNewNote) runCatching { model.clearEditorDraft(draftId) }
+                                title = ""
+                                body = TextFieldValue()
+                                preview = false
+                                draftTouched = false
+                                draftMessage = ""
                                 onDismiss()
                             } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
                         } catch (_: Exception) {
