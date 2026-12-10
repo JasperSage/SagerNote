@@ -135,6 +135,8 @@ struct CanvasScreen: View {
                             .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
                             .offset(y: keyboardVisible ? -keyboardOverlap / 2 : 0)
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
+                            .accessibilityElement(children: .contain)
+                            .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -346,7 +348,7 @@ private struct CardRow: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
             .accessibilityHint("点按查看，长按选择给 AI 使用")
-            .simultaneousGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
+            .highPriorityGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
 
             VStack(spacing: 5) {
                 Button(action: connect) {
@@ -794,8 +796,6 @@ private struct MarkdownCardEditor: View {
         }
         .padding(keyboardVisible ? 10 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("markdown-card-editor-panel")
         }
     }
 
