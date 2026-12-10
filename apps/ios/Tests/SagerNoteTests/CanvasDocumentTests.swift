@@ -139,9 +139,20 @@ final class CanvasDocumentTests: XCTestCase {
         }
     }
 
-    func testManualMoveCannotBreakDependency() throws {
+    func testMoveAvailabilityMatchesDependencyValidation() throws {
         var document = try CanvasDocument(data: fixture())
+        XCTAssertFalse(document.canMoveCard("n_one", delta: -1))
         XCTAssertThrowsError(try document.moveCard("n_one", delta: 1))
+
+        let unrelated = try document.addCard(title: "无关联卡片", body: "")
+        XCTAssertTrue(document.canMoveCard(unrelated, delta: -1))
+        try document.moveCard(unrelated, delta: -1)
+        XCTAssertTrue(document.canMoveCard("n_two", delta: -1))
+        try document.moveCard("n_two", delta: -1)
+        XCTAssertFalse(document.canMoveCard("n_two", delta: -1))
+        let beforeRejectedMove = document.raw
+        XCTAssertThrowsError(try document.moveCard("n_two", delta: -1))
+        XCTAssertEqual(document.raw, beforeRejectedMove)
     }
 
     func testLinkIsDirectionalAndFollowsCanvasOrder() throws {

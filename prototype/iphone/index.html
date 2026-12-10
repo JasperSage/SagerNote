@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8y+7b2znE2XhOT5mC8i7xEQCiY/rm+1hcJMLRJiRVik='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F0yzEvap5gcJOrjAB2mwItgKYyZ6vlzuj9Eu6dapoyU='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -1193,6 +1193,15 @@ SOFTWARE.
     return true;
   }
 
+  function canMove(flow,id,delta) {
+    if(delta!==-1&&delta!==1)return false;
+    const from=flow.order.indexOf(id), to=from+delta;
+    if(from<0||to<0||to>=flow.order.length)return false;
+    const order=flow.order.slice();
+    [order[from],order[to]]=[order[to],order[from]];
+    return followsLinks(order,flow.links);
+  }
+
   function reorder(flow,id,before) {
     if(!flow.order.includes(id)||before===id)return false;
     const order=flow.order.filter(item=>item!==id);
@@ -1212,7 +1221,7 @@ SOFTWARE.
     return true;
   }
 
-  const api={ensure,validate,insert,remove,restore,connect,disconnect,reorder,arrange};
+  const api={ensure,validate,insert,remove,restore,connect,disconnect,canMove,reorder,arrange};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else window.SagerFlow=api;
 })();;

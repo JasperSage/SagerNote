@@ -70,6 +70,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.mutableStateSetOf
@@ -144,7 +146,11 @@ fun SagerApp(model: SagerViewModel) {
     val state by model.state.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var folderPath by rememberSaveable(
+        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() })
+    ) { mutableStateOf(emptyList<String>()) }
+    val folderId = folderPath.lastOrNull()
+    val libraryStateHolder = rememberSaveableStateHolder()
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
     var openedCard by remember { mutableStateOf<JsonObject?>(null) }
@@ -171,12 +177,12 @@ fun SagerApp(model: SagerViewModel) {
     BackHandler(
         enabled = showAgent ||
             (createKind == null && pendingRestore == null && openedCard == null &&
-                (state.boardId != null || folderId != null))
+                (state.boardId != null || folderPath.isNotEmpty()))
     ) {
         when {
             showAgent -> showAgent = false
             state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
-            folderId != null -> folderId = null
+            folderPath.isNotEmpty() -> folderPath = folderPath.dropLast(1)
         }
     }
 
@@ -253,18 +259,20 @@ fun SagerApp(model: SagerViewModel) {
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("正在打开本地资料库…") }
             state.library == null -> ErrorScreen(state.message ?: "资料库暂时无法打开。")
-            state.boardId == null -> LibraryHome(
-                state = state,
-                folderId = folderId,
-                onOpenFolder = { folderId = it },
-                onOpenCanvas = { id -> folderId = null; model.openBoard(id) },
-                onCreate = { createKind = it },
-                onAgent = { showAgent = true },
-                onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
-                onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
-                onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
-                onDismissMessage = model::clearMessage
-            )
+            state.boardId == null -> libraryStateHolder.SaveableStateProvider("library:${folderId ?: "root"}") {
+                LibraryHome(
+                    state = state,
+                    folderId = folderId,
+                    onOpenFolder = { id -> folderPath = if (id == null) emptyList() else folderPath + id },
+                    onOpenCanvas = model::openBoard,
+                    onCreate = { createKind = it },
+                    onAgent = { showAgent = true },
+                    onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
+                    onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
+                    onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+                    onDismissMessage = model::clearMessage
+                )
+            }
             else -> BoardScreen(
                 state = state,
                 selected = selectedIds,
@@ -328,7 +336,7 @@ fun SagerApp(model: SagerViewModel) {
                         }
                         pendingRestore = null
                         backupDescription = null
-                        folderId = null
+                        folderPath = emptyList()
                     }) { Text("恢复") }
                 },
                 dismissButton = { TextButton(onClick = ::discardPendingRestore) { Text("取消") } }
@@ -599,8 +607,8 @@ private fun BoardScreen(
                                 onToggleSelection(id)
                             },
                             onMove = { delta -> onMove(id, delta) },
-                            canMoveUp = index > 0 && incoming.none { predecessor -> ordered.getOrNull(index - 1)?.string("id") != predecessor },
-                            canMoveDown = index < ordered.lastIndex && outgoing.none { successor -> ordered.getOrNull(index + 1)?.string("id") != successor }
+                            canMoveUp = LibraryDocument.canMoveCard(library, boardId, id, -1),
+                            canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1)
                         )
                     }
                 }

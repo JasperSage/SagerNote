@@ -280,6 +280,24 @@ class SagerAppTest {
     }
 
     @Test
+    fun reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        val resultCardMenu = compose.onNodeWithContentDescription("卡片操作：表单提交：访谈记录")
+        resultCardMenu.performScrollTo().performClick()
+        compose.onNodeWithText("上移").assertIsEnabled().performClick()
+
+        resultCardMenu.performScrollTo().performClick()
+        compose.onNodeWithText("上移").assertIsEnabled().performClick()
+
+        resultCardMenu.performScrollTo().performClick()
+        compose.onNodeWithText("上移").assertIsNotEnabled()
+        compose.onNodeWithText("下移").assertIsEnabled()
+    }
+
+    @Test
     fun libraryMenuHasAnAccessibleNameAndOpensItsActions() {
         waitForText("访谈示例")
 
@@ -299,6 +317,34 @@ class SagerAppTest {
         compose.onNodeWithContentDescription("返回资料库")
             .assertIsDisplayed()
             .performClick()
+        waitForText("访谈示例")
+    }
+
+    @Test
+    fun returningFromNestedFolderBoardRestoresTheOriginalFolderRoute() {
+        waitForText("用户访谈")
+        compose.onNodeWithText("用户访谈").performClick()
+        waitForText("第一期")
+        compose.onNodeWithText("第一期").performClick()
+        waitForText("更新后的文档")
+        repeat(10) { index ->
+            val name = "测试分组 $index"
+            compose.onNodeWithText("新建文件夹").performClick()
+            compose.onNodeWithText("文件夹名称").performTextInput(name)
+            compose.onNodeWithText("创建").performClick()
+            waitForText(name)
+        }
+        compose.onNodeWithText("更新后的文档").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("更新后的文档").performClick()
+        waitForText("更新后的文档")
+
+        compose.onNodeWithContentDescription("返回资料库").performClick()
+        compose.onNodeWithText("第一期").assertIsDisplayed()
+        compose.onNodeWithText("更新后的文档").assertIsDisplayed()
+
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("用户访谈")
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitForText("访谈示例")
     }
 

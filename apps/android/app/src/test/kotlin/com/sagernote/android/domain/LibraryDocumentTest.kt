@@ -198,11 +198,17 @@ class LibraryDocumentTest {
     @Test
     fun manualOrderAndAgentEdgesCannotViolateDependencies() {
         var ordered = state
+        assertTrue(LibraryDocument.canMoveCard(ordered, "A", "n_10", -1))
         ordered = LibraryDocument.moveCard(ordered, "A", "n_10", -1)
+        assertTrue(LibraryDocument.canMoveCard(ordered, "A", "n_10", -1))
         ordered = LibraryDocument.moveCard(ordered, "A", "n_10", -1)
         val before = ordered
+        val movedFlowRev = ordered.objectAt("boards").objectAt("A").objectAt("flow")["rev"]!!.jsonPrimitive.longOrNull
+        assertTrue(!LibraryDocument.canMoveCard(ordered, "A", "n_10", -1))
         assertFails { LibraryDocument.moveCard(ordered, "A", "n_10", -1) }
         assertEquals(before, ordered)
+        assertEquals(movedFlowRev, ordered.objectAt("boards").objectAt("A").objectAt("flow")["rev"]!!.jsonPrimitive.longOrNull)
+        assertTrue(!LibraryDocument.canMoveCard(state, "A", "e_12", -1))
         val flowRev = state.objectAt("boards").objectAt("A").objectAt("flow")["rev"]!!.jsonPrimitive.longOrNull
         val cycle = """{"format":"sagernote.selection-edit","version":1,"board_id":"A","flow":{"rev":$flowRev,"links":[{"from":"e_13","to":"e_12"}]}}"""
         assertFails { LibraryDocument.previewAgentPatch(state, "A", setOf("e_12", "e_13"), cycle) }

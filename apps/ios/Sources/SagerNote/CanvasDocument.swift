@@ -373,27 +373,57 @@ struct CanvasDocument: Equatable, Sendable {
         }
     }
 
+    func canMoveCard(_ id: String, delta: Int) -> Bool {
+        guard delta == -1 || delta == 1 else { return false }
+        guard let flow = currentBoard["flow"]?.object else { return false }
+        return Self.canSwapAdjacent(id, delta: delta, flow: flow)
+    }
+
     mutating func moveCard(_ id: String, delta: Int) throws {
         guard delta == -1 || delta == 1 else { return }
         try updateBoard(currentID) { board in
+            guard let order = try Self.orderAfterMove(id, delta: delta, board: board) else { return }
             var flow = board["flow"]?.object ?? [:]
-            guard var order = flow["order"]?.array, let index = order.firstIndex(of: .string(id)) else {
-                throw DocumentError.invalid("找不到这张卡片。")
-            }
-            let destination = min(max(index + delta, 0), order.count - 1)
-            guard destination != index else { return }
-            let value = order.remove(at: index)
-            order.insert(value, at: destination)
-            let indexes = Dictionary(uniqueKeysWithValues: order.enumerated().compactMap { index, value in value.string.map { ($0, index) } })
-            for link in flow["links"]?.array ?? [] {
-                guard let from = link["from"]?.string, let to = link["to"]?.string,
-                      let fromIndex = indexes[from], let toIndex = indexes[to], fromIndex < toIndex else {
-                    throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
-                }
-            }
             flow["order"] = .array(order)
             flow["rev"] = .integer((flow["rev"]?.int ?? 1) + 1)
             board["flow"] = .object(flow)
+        }
+    }
+
+    private static func orderAfterMove(_ id: String, delta: Int, board: [String: JSONValue]) throws -> [JSONValue]? {
+        guard delta == -1 || delta == 1,
+              let flow = board["flow"]?.object,
+              var order = flow["order"]?.array,
+              let index = order.firstIndex(of: .string(id)) else {
+            throw DocumentError.invalid("找不到这张卡片。")
+        }
+        let destination = index + delta
+        guard order.indices.contains(destination) else { return nil }
+        guard canSwapAdjacent(id, delta: delta, flow: flow) else {
+            throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
+        }
+        order.swapAt(index, destination)
+        let indexes = Dictionary(uniqueKeysWithValues: order.enumerated().compactMap { index, value in value.string.map { ($0, index) } })
+        for link in flow["links"]?.array ?? [] {
+            guard let from = link["from"]?.string, let to = link["to"]?.string,
+                  let fromIndex = indexes[from], let toIndex = indexes[to], fromIndex < toIndex else {
+                throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
+            }
+        }
+        return order
+    }
+
+    private static func canSwapAdjacent(_ id: String, delta: Int, flow: [String: JSONValue]) -> Bool {
+        guard delta == -1 || delta == 1,
+              let order = flow["order"]?.array,
+              let index = order.firstIndex(of: .string(id)) else { return false }
+        let destination = index + delta
+        guard order.indices.contains(destination) else { return false }
+        let earlier = order[min(index, destination)].string
+        let later = order[max(index, destination)].string
+        guard let earlier, let later else { return false }
+        return !(flow["links"]?.array ?? []).contains { link in
+            link["from"]?.string == later && link["to"]?.string == earlier
         }
     }
 

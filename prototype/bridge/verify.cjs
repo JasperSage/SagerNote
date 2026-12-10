@@ -110,6 +110,20 @@ function verifyMigration(){
   assert.deepEqual(board.flow.order,ordered);
 }
 
+function verifyAdjacentMoveAvailability(){
+  const flow={rev:1,order:["A","B","C"],links:[{from:"A",to:"C"}]};
+  assert.equal(F.canMove(flow,"C",-1),true,"C may cross unrelated B while staying after A");
+  assert.equal(F.canMove(flow,"A",-1),false,"A cannot move before the start of the order");
+  assert.equal(F.canMove(flow,"C",1),false,"C cannot move past the end");
+  assert.equal(F.canMove(flow,"A",1),true,"A may move across unrelated B");
+  F.reorder(flow,"C","B");
+  assert.deepEqual(flow.order,["A","C","B"]);
+  assert.equal(F.canMove(flow,"C",-1),false,"C cannot cross its predecessor A");
+  const before=JSON.stringify(flow);
+  assert.throws(()=>F.reorder(flow,"C","A"),/前置/);
+  assert.equal(JSON.stringify(flow),before,"rejected reorder must leave revision and order unchanged");
+}
+
 function verifyLegacyDatabase(db){
   const seeded=new Store(db), {state,generation}=seeded.load();
   seeded.close();
@@ -417,6 +431,7 @@ async function browserFlow(url){
 async function main(){
   verifyCrossResourcePermissions();
   verifyMigration();
+  verifyAdjacentMoveAvailability();
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
   verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));
   verifyRecovery(path.join(temp,"recovery.sqlite"));

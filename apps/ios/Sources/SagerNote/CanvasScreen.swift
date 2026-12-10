@@ -123,7 +123,9 @@ struct CanvasScreen: View {
                                             connect: { linkSourceID = card.id },
                                             edit: { modal = .editor(card) },
                                             moveUp: { move(card, by: -1) },
-                                            moveDown: { move(card, by: 1) })
+                                            moveDown: { move(card, by: 1) },
+                                            canMoveUp: store.document.canMoveCard(card.id, delta: -1),
+                                            canMoveDown: store.document.canMoveCard(card.id, delta: 1))
                                 }
                                 .padding(.leading, 16).padding(.trailing, 14)
                                 .padding(.top, 11)
@@ -349,6 +351,8 @@ private struct CardRow: View {
     let edit: () -> Void
     let moveUp: () -> Void
     let moveDown: () -> Void
+    let canMoveUp: Bool
+    let canMoveDown: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 11) {
@@ -410,8 +414,8 @@ private struct CardRow: View {
                     } else if !card.body.isEmpty {
                         Button(action: edit) { Label("编辑正文", systemImage: "pencil") }
                     }
-                    Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }
-                    Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }
+                    Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }.disabled(!canMoveUp)
+                    Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }.disabled(!canMoveDown)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.body.weight(.medium)).foregroundStyle(.secondary)

@@ -379,23 +379,45 @@ object LibraryDocument {
         return next
     }
 
+    fun canMoveCard(state: JsonObject, boardId: String, cardId: String, delta: Int): Boolean = runCatching {
+        require(delta == -1 || delta == 1)
+        val flow = state.objectAt("boards").objectAt(boardId).objectAt("flow")
+        val order = flow.arrayAt("order").map { it.stringOrNull() ?: return@runCatching false }
+        val from = order.indexOf(cardId)
+        val to = from + delta
+        from >= 0 && to in order.indices && canSwapAcross(flow, order, from, to)
+    }.getOrDefault(false)
+
     fun moveCard(state: JsonObject, boardId: String, cardId: String, delta: Int): JsonObject {
+        val candidate = moveCardCandidate(state, boardId, cardId, delta) ?: return state
+        validate(candidate) // Reject a manual move that would violate an AI-created dependency edge.
+        return candidate
+    }
+
+    private fun moveCardCandidate(state: JsonObject, boardId: String, cardId: String, delta: Int): JsonObject? {
         require(delta == -1 || delta == 1) { "只支持向前或向后移动一格。" }
         val board = state.objectAt("boards").objectAt(boardId)
         val flow = board.objectAt("flow")
         val order = flow.arrayAt("order").map { it.stringOrNull() ?: error("流程顺序无效。") }.toMutableList()
         val from = order.indexOf(cardId)
         require(from >= 0) { "找不到这张卡片。" }
-        val to = (from + delta).coerceIn(0, order.lastIndex)
-        if (to == from) return state
+        val to = from + delta
+        if (to !in order.indices) return null
+        require(canSwapAcross(flow, order, from, to)) { "这个顺序会打断画板中的关联关系。" }
         val moved = order.removeAt(from)
         order.add(to, moved)
-        val links = flow.arrayAt("links")
         val candidate = flow.with("rev", n((flow["rev"]?.longOrNull() ?: 1L) + 1)).with("order", JsonArray(order.map(::s)))
         val nextBoard = board.with("flow", candidate)
-        val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
-        validate(next) // Reject a manual move that would violate an AI-created dependency edge.
-        return next
+        return state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
+    }
+
+    private fun canSwapAcross(flow: JsonObject, order: List<String>, from: Int, to: Int): Boolean {
+        val earlier = order[minOf(from, to)]
+        val later = order[maxOf(from, to)]
+        return flow.arrayAt("links").none { raw ->
+            val link = raw as? JsonObject ?: return@none true
+            link["from"]?.stringOrNull() == later && link["to"]?.stringOrNull() == earlier
+        }
     }
 
     fun agentContext(state: JsonObject, boardId: String, selectedIds: Set<String>, prompt: String): String =
