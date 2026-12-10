@@ -394,13 +394,13 @@
           {
             "name": "iOS run #119",
             "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
-            "result": "queued — GitHub runner has not started; no build/test claim.",
+            "result": "cancelled before runner setup when the PR head advanced; no build or test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066386"
           },
           {
             "name": "macOS run #94",
             "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
-            "result": "queued — GitHub runner has not started; no build/test claim.",
+            "result": "cancelled before runner setup when the PR head advanced; no build or test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066589"
           },
           {
@@ -408,6 +408,36 @@
             "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
             "result": "success — repository contracts, privacy scan and platform coverage check passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066397"
+          },
+          {
+            "name": "iOS run #120",
+            "commit": "5a24713 (docs-only after code 61e2020)",
+            "result": "queued — latest retry; runner has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069717"
+          },
+          {
+            "name": "macOS run #95",
+            "commit": "5a24713 (docs-only after code 61e2020)",
+            "result": "queued — latest retry; runner has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069790"
+          },
+          {
+            "name": "Android run #160",
+            "commit": "5a24713 (docs-only after code 61e2020)",
+            "result": "in progress — revalidation after documentation update; previous code run #159 passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069772"
+          },
+          {
+            "name": "Windows run #101",
+            "commit": "5a24713 (docs-only after code 61e2020)",
+            "result": "in progress — revalidation after documentation update; previous code run #100 passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069845"
+          },
+          {
+            "name": "Repository Quality run #265",
+            "commit": "5a24713",
+            "result": "success — contracts, privacy scan and platform coverage passed on documentation commit.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069714"
           }
         ],
         "limitations": [
@@ -419,11 +449,12 @@
           "确认 Android run #156 的编辑草稿恢复、旧 rev 不覆盖和 serializer 回归；失败时检查 JUnit/XML 和截图，修复后重跑。",
           "确认 Windows run #97 浏览器/MCP E2E 与打包完成；核查 iOS/macOS runner 实际步骤，零步骤不得记通过。",
           "完成后把实际证据同步到 HANDOFF、移动端进度、跨端进度、coverage.json 和 PR #1；保持未验收平台 partial。"
-        ]
+        ],
+        "documentation_commit": "5a2471308c4beaa1bdad9bfebd9d2cc602d32232"
       },
       "limitations": [
         "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
-        "Android and Windows passed CI on synthetic data, but iOS/macOS runs are still queued and do not count as platform verification.",
+        "Android run #159 and Windows run #100 passed on implementation commit 61e2020. Revalidation on documentation head 5a24713 is in progress; iOS/macOS latest runs #120/#95 are queued.",
         "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and backup/restore still need device-level acceptance.",
         "This workstation has no JDK/Android SDK, so Android build evidence comes from GitHub Actions rather than a local Gradle run."
       ],
