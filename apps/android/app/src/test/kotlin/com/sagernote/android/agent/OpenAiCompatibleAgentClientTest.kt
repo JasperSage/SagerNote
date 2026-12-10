@@ -88,6 +88,23 @@ class OpenAiCompatibleAgentClientTest {
     }
 
     @Test
+    fun responseReaderAcceptsExactLimitAndReadsOnlyOneBytePastLimit() {
+        val limit = 1_024
+        val exact = ByteArray(limit) { 0x61.toByte() }
+        assertEquals(
+            "a".repeat(limit),
+            OpenAiCompatibleAgentClient.readLimited(java.io.ByteArrayInputStream(exact), limit)
+        )
+
+        val oversized = java.io.ByteArrayInputStream(ByteArray(limit * 4) { 0x61.toByte() })
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            OpenAiCompatibleAgentClient.readLimited(oversized, limit)
+        }
+        assertTrue(error.message.orEmpty().contains("超过大小限制"))
+        assertEquals(limit * 3 - 1, oversized.available())
+    }
+
+    @Test
     fun rejectsOversizedSelectionBeforeBuildingRequest() {
         val error = assertThrows(IllegalArgumentException::class.java) {
             OpenAiCompatibleAgentClient.buildRequestBody("model-test", "x".repeat(250_001))

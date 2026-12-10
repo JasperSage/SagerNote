@@ -136,13 +136,18 @@ object OpenAiCompatibleAgentClient {
         return trimmed.substring(firstLine + 1, lastFence).trim()
     }
 
-    private fun readLimited(input: java.io.InputStream): String {
-        val output = ByteArrayOutputStream()
+    internal fun readLimited(
+        input: java.io.InputStream,
+        maxBytes: Int = MAX_RESPONSE_BYTES
+    ): String {
+        require(maxBytes >= 0) { "响应大小上限不能小于零。" }
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8192))
         val buffer = ByteArray(8192)
         while (true) {
-            val count = input.read(buffer)
+            val remaining = maxBytes - output.size()
+            val count = input.read(buffer, 0, minOf(buffer.size, remaining + 1))
             if (count < 0) break
-            require(output.size() + count <= MAX_RESPONSE_BYTES) { "模型回复超过大小限制。" }
+            require(count <= remaining) { "模型回复超过大小限制。" }
             output.write(buffer, 0, count)
         }
         return output.toString(Charsets.UTF_8.name())
