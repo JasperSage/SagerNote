@@ -1,5 +1,13 @@
 # 跨端迁移进度
 
+## 2026-12-10 · T03 传输测试与 Apple UI 复验进行中
+
+- 当前代码 head [`5cb3b25`](https://github.com/JasperSage/SagerNote/commit/5cb3b25a2305a62f78b06b630499ef228fa4e03d)。Android #151 的 JVM/data、APK、Android 35 Compose E2E 全通过；Repository Quality #256 的隐私、矩阵与共享合同检查通过。
+- Windows #92 的 Web/MCP、存储、布局、Tauri 步骤已通过，Rust 单测和安装包尚在执行；iOS #111 与 macOS #86 queued、零步骤，不能提升 Apple 覆盖状态。
+- Android 注入 fake HTTPS connection 测试覆盖 Bearer 请求、超限、取消、重定向拒绝；Android Keystore 仪器覆盖地址隔离与凭证删除。iOS #110 的 31 个单测通过，UI 因 XCTest 的 `isHittable` 误判停止；已修改为检查按钮位于键盘上方并坐标触碰，等待 #111 实际复验。
+- T03 保持 in_progress；没有更新覆盖矩阵 verified 值。下一步等本轮 Actions 结果，再按 T03 验收记录并接续草稿恢复 T04。
+
+
 ## 2026-12-09 · T01 固定基线与五端证据
 
 - 11×5 共 55 个能力单元都补上源码提交、验证层级、运行环境和证据链接；[覆盖校验](../../scripts/verify_platform_coverage.py) 会拦截无环境/无 Actions 结果的 `verified`。
