@@ -391,7 +391,7 @@ object LibraryDocument {
                 "title" to (item["title"] ?: s("")),
                 "text" to (item["body"] ?: s(""))
             )
-            for (key in listOf("refs", "filename", "url", "type", "values")) {
+            for (key in listOf("type", "values")) {
                 item[key]?.let { portable[key] = it }
             }
             JsonObject(portable)

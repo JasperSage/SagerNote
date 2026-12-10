@@ -11,6 +11,7 @@ struct AgentPanel: View {
     @AppStorage("agent.endpoint") private var endpoint = "https://api.openai.com/v1"
     @AppStorage("agent.model") private var model = ""
     @State private var apiKey = ""
+    @State private var apiKeyAccount: String?
     @State private var instruction = "梳理这些卡片，保留原有意思，让结论和依据更清楚。"
     @State private var targetIDs: Set<String>
     @State private var patch: AgentPatch?
@@ -90,9 +91,14 @@ struct AgentPanel: View {
                         Text("模型").font(.caption.weight(.medium)).foregroundStyle(.secondary)
                         TextField("模型名称", text: $model)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Text("API Key（只存在系统钥匙串）").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                        SecureField(apiKey.isEmpty ? "输入 API Key" : "已保存；输入新值可替換", text: $apiKey)
+                        Text("API Key（按服务地址保存在系统钥匙串）").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                        SecureField("输入当前服务的 API Key", text: $apiKey)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Text(apiKey.isEmpty ? "此服务尚未保存密钥" : "当前服务的密钥已保存在钥匙串中")
+                            .font(.caption2).foregroundStyle(.secondary)
+                        Button("清除当前服务的 API Key", action: clearCredential)
+                            .font(.caption)
+                            .disabled(apiKey.isEmpty || apiKeyAccount != AgentCredentialBinding.account(for: endpoint))
                     }
                     .textFieldStyle(.plain)
                     .padding(13)
@@ -166,21 +172,60 @@ struct AgentPanel: View {
             .padding(.top, 12)
         }
         .padding(20)
-        .onAppear {
-            do {
-                if let saved = try SecureVault.data(account: "model-api-key"), let value = String(data: saved, encoding: .utf8) {
-                    apiKey = value
-                }
-            } catch { localError = error.localizedDescription }
+        .onAppear { refreshCredential() }
+        .onChange(of: endpoint) { _, newValue in refreshCredential(for: newValue) }
+    }
+
+    private func refreshCredential(for value: String? = nil) {
+        let address = value ?? endpoint
+        do {
+            try loadCredential(for: address)
+            localError = nil
+        } catch { localError = error.localizedDescription }
+    }
+
+    private func loadCredential(for address: String) throws {
+        let account = AgentCredentialBinding.account(for: address)
+        guard account != apiKeyAccount else { return }
+        apiKey = ""
+        apiKeyAccount = account
+        guard let account, let saved = try SecureVault.data(account: account) else { return }
+        guard let value = String(data: saved, encoding: .utf8) else {
+            throw DocumentError.invalid("当前服务的 API Key 数据无效，请重新输入。")
         }
+        apiKey = value
+    }
+
+    private func clearCredential() {
+        do {
+            guard let account = AgentCredentialBinding.account(for: endpoint) else {
+                throw DocumentError.invalid("请输入有效的 HTTPS API 地址。")
+            }
+            if apiKeyAccount != account { try loadCredential(for: endpoint) }
+            try SecureVault.remove(account: account)
+            apiKey = ""
+            apiKeyAccount = account
+            localError = nil
+        } catch { localError = error.localizedDescription }
     }
 
     private func saveSettings() {
         do {
-            UserDefaults.standard.set(endpoint, forKey: "agent.endpoint")
-            UserDefaults.standard.set(model, forKey: "agent.model")
+            guard AgentClient.chatCompletionsURL(endpoint) != nil,
+                  let account = AgentCredentialBinding.account(for: endpoint) else {
+                throw DocumentError.invalid("请输入有效的 HTTPS API 地址。")
+            }
+            if apiKeyAccount != account { try loadCredential(for: endpoint) }
+            guard apiKeyAccount == account else {
+                throw DocumentError.invalid("API 地址已更改，请重新确认当前服务的密钥。")
+            }
             let clean = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !clean.isEmpty { try SecureVault.set(Data(clean.utf8), account: "model-api-key"); apiKey = clean }
+            if !clean.isEmpty {
+                try SecureVault.set(Data(clean.utf8), account: account)
+                apiKey = clean
+            }
+            UserDefaults.standard.set(endpoint.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "agent.endpoint")
+            UserDefaults.standard.set(model.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "agent.model")
             localError = nil
         } catch { localError = error.localizedDescription }
     }
@@ -191,7 +236,13 @@ struct AgentPanel: View {
         loading = true
         saveSettings()
         guard localError == nil else { loading = false; return }
-        let endpoint = self.endpoint
+        guard let credentialAccount = AgentCredentialBinding.account(for: endpoint),
+              apiKeyAccount == credentialAccount,
+              !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            localError = "请先为当前 API 地址填写 API Key。"
+            loading = false
+            return
+        }
         let model = self.model
         let key = apiKey
         let references = self.references
@@ -201,6 +252,7 @@ struct AgentPanel: View {
         Task {
             do {
                 let response = try await AgentClient.propose(endpoint: endpoint, model: model, apiKey: key,
+                                                             credentialAccount: credentialAccount,
                                                              boardID: boardID, cards: references, targets: targetIDs,
                                                              links: selectedLinks, types: types, instruction: instruction)
                 patch = response

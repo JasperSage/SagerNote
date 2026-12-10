@@ -135,6 +135,29 @@ class LibraryDocumentTest {
     }
 
     @Test
+    fun agentContextOmitsRawAttachmentsUrlsAndUnknownCardFieldsByDefault() {
+        val board = state.objectAt("boards").objectAt("A")
+        val cards = board.arrayAt("cards").map { raw ->
+            val card = raw as JsonObject
+            if (card["id"]?.jsonPrimitive?.content != "e_12") card else JsonObject(card + mapOf(
+                "refs" to JsonArray(listOf(JsonPrimitive("private-asset-reference"))),
+                "filename" to JsonPrimitive("private-original.wav"),
+                "url" to JsonPrimitive("https://private.example/source"),
+                "externalFutureField" to JsonPrimitive("private-unknown-field")
+            ))
+        }
+        val updatedBoard = JsonObject(board + ("cards" to JsonArray(cards)))
+        val updatedState = JsonObject(state + ("boards" to JsonObject(state.objectAt("boards") + ("A" to updatedBoard))))
+
+        val context = LibraryDocument.agentContext(updatedState, "A", setOf("e_12"), "整理成一句话")
+
+        listOf("private-asset-reference", "private-original.wav", "https://private.example/source", "private-unknown-field")
+            .forEach { assertTrue("默认不应发送 $it", !context.contains(it)) }
+        assertTrue(context.contains("e_12"))
+        assertTrue(context.contains("title"))
+    }
+
+    @Test
     fun agentContextContainsOnlySelectedCardsAndTheirDependencyEdges() {
         val context = LibraryDocument.agentContext(state, "A", setOf("e_12"), "整理成一句话")
         val parsed = json.parseToJsonElement(context) as JsonObject

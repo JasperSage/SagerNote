@@ -1,10 +1,14 @@
 import Foundation
 
 struct AgentClient {
-    static func propose(endpoint: String, model: String, apiKey: String, boardID: String,
-                        cards: [CanvasCard], targets: Set<String>, links: [[String: String]],
-                        types: [String: JSONValue], instruction: String) async throws -> AgentPatch {
+    static func propose(endpoint: String, model: String, apiKey: String, credentialAccount: String,
+                        boardID: String, cards: [CanvasCard], targets: Set<String>, links: [[String: String]],
+                        types: [String: JSONValue], instruction: String,
+                        sessionConfiguration: URLSessionConfiguration? = nil) async throws -> AgentPatch {
         guard let url = chatCompletionsURL(endpoint) else { throw DocumentError.invalid("请输入有效的 HTTPS API 地址。") }
+        guard AgentCredentialBinding.account(for: endpoint) == credentialAccount else {
+            throw DocumentError.invalid("API Key 不属于当前服务，请重新输入当前服务的密钥。")
+        }
         guard !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DocumentError.invalid("请先填写模型名称和 API Key。")
@@ -41,9 +45,30 @@ struct AgentClient {
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard data.count <= 1_500_000 else { throw DocumentError.invalid("AI 响应格式无效或内容过大。") }
+        let redirectDelegate = RejectingRedirectDelegate()
+        let configuration = sessionConfiguration ?? .ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCache = nil
+        let session = URLSession(configuration: configuration, delegate: redirectDelegate, delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw DocumentError.invalid("AI 服务没有返回有效回应。") }
+        let maxResponseBytes = 1_500_000
+        if http.expectedContentLength > maxResponseBytes {
+            throw DocumentError.invalid("AI 响应格式无效或内容过大。")
+        }
+        var data = Data()
+        if http.expectedContentLength > 0 {
+            data.reserveCapacity(Int(min(http.expectedContentLength, Int64(maxResponseBytes))))
+        }
+        for try await byte in bytes {
+            try Task.checkCancellation()
+            guard data.count < maxResponseBytes else {
+                throw DocumentError.invalid("AI 响应格式无效或内容过大。")
+            }
+            data.append(byte)
+        }
         guard (200..<300).contains(http.statusCode) else {
             let responsePayload = try? JSONSerialization.jsonObject(with: data)
             let responseObject = responsePayload as? [String: Any]
@@ -51,8 +76,7 @@ struct AgentClient {
             let reason = message?["message"] as? String
             throw DocumentError.invalid(reason.map { "AI 请求失败（HTTP \(http.statusCode)）：\($0.prefix(300))" } ?? "AI 请求失败（HTTP \(http.statusCode)）。")
         }
-        guard data.count <= 1_500_000,
-              let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let choices = root["choices"] as? [[String: Any]],
               let message = choices.first?["message"] as? [String: Any],
               let content = message["content"] as? String else {
@@ -96,5 +120,14 @@ struct AgentClient {
         }
         components.path = path
         return components.url
+    }
+}
+
+final class RejectingRedirectDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }
