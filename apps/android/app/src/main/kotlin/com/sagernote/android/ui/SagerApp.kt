@@ -111,6 +111,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
 import com.sagernote.android.domain.OutlineHeading
+import com.sagernote.android.domain.LibraryDocument
 import com.sagernote.android.domain.OutlineProjection
 import com.sagernote.android.domain.OutlineSourceCard
 import com.sagernote.android.domain.CustomCardView
