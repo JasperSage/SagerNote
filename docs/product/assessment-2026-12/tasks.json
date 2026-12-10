@@ -629,7 +629,8 @@
         "Add iOS library name search with the same return route/query semantics and tests; run iOS/macOS jobs when a Mac runner starts.",
         "Manually verify Android navigation, search return, outline scroll and dependency-safe reordering on a physical phone; keep platform coverage partial until then.",
         "After T05 parity work, continue with T06 MCP sidecar paging and retain hash, byte-count, authorization and restart checks."
-      ]
+      ],
+      "documentation_commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c"
     },
     {
       "id": "T06",
