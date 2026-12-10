@@ -1,6 +1,17 @@
 Warning: truncated output (original token count: 15906)
 
-## 最新交接（2026-12-09）：T02 Agent 修改范围跨端对齐（Android 已通过；其余待收尾）
+## 最新交接（2026-12-10）：T03 Agent 传输安全（Android 通过；iOS UI 复验待跑）
+
+代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7)。产品方向仍为「理绪 SagerThread」，GitHub 仓库名保持 SagerNote。
+
+- Android Agent 请求新增可注入 HTTPS 传输和取消中断：Bearer 请求体只用已生成的选区上下文；禁止重定向；流式响应超过 1 MB 时只多读一个字节再拒绝；服务错误不回显响应正文。新传输测试覆盖请求字段、302、不泄漏响应正文、超限读取和取消断连。Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 已通过 JVM 单测、APK 和 Android 35 Compose E2E；Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过。
+- iOS run [48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 成功构建但 UI 测试在工具栏“新增卡片”后没有出现编辑器。代码已在 [CanvasScreen.swift](apps/ios/Sources/SagerNote/CanvasScreen.swift) 将创建动作延后到菜单关闭后处理，UI 测试改用菜单项中心坐标。最新 iOS run [48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 仍 queued、0 steps，因此 iOS 仍 partial，T03 不标完成。
+- Windows run [48471429234](https://github.com/JasperSage/SagerNote/actions/runs/48471429234) 执行中；macOS run [48471429404](https://github.com/JasperSage/SagerNote/actions/runs/48471429404) queued。不要将 queued/cancelled 写成通过。Android 手工真机与 provider 演练仍待后续。
+- 本轮只通过 GitHub API 更新 PR 分支；未改动本地工作区或其他软件，也未删除本机数据。
+
+接续：先查看 iOS #48471429309 和 Windows #48471429234 的实际步骤/日志。若 iOS UI 仍失败，先检查菜单动作与 overlay 是否进入树，再决定修应用交互或测试定位；不得只删验收断言。随后同步 T03 任务状态与 coverage；T03 收尾后按计划做 T04 编辑草稿自动恢复、稳定键和 revision 冲突提示。继续阅读 [移动端进度](mobile-migration/progress.md)、[平台覆盖矩阵](platform-migration/coverage.json) 和 [执行任务队列](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
+
+## 历史交接（2026-12-09）：T02 Agent 修改范围跨端对齐（Android 已通过；其余待收尾）
 
 产品命名方向为「理绪 SagerThread」，代码仓库仍为 SagerNote。功能代码提交为 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head 为文档提交 `95de70d`，尚未合并。
 
