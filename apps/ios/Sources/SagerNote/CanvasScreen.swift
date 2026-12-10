@@ -113,18 +113,18 @@ struct CanvasScreen: View {
             if let modal {
                 GeometryReader { proxy in
                     let viewport = proxy.frame(in: .global)
-                    let viewportInScreen = activeWindow.map { $0.convert(viewport, to: $0.screen.coordinateSpace) } ?? viewport
                     let windowInScreen = activeWindow.map { $0.convert($0.bounds, to: $0.screen.coordinateSpace) }
-                    let windowCenterAdjustment = windowInScreen.map { $0.midY - viewportInScreen.midY } ?? 0
                     let notificationOverlap = keyboardFrameInScreen.map { frame in
-                        max(0, min(viewportInScreen.maxY, frame.maxY) - max(viewportInScreen.minY, frame.minY))
-                    } ?? 0
+                        let visibleWindow = windowInScreen ?? viewport
+                        max(0, min(visibleWindow.maxY, frame.maxY) - max(visibleWindow.minY, frame.minY))
+                    }
                     let safeAreaKeyboardOverlap = proxy.safeAreaInsets.bottom > 60 ? proxy.safeAreaInsets.bottom : 0
-                    let keyboardOverlap = max(notificationOverlap, safeAreaKeyboardOverlap)
+                    let keyboardOverlap = notificationOverlap ?? safeAreaKeyboardOverlap
+                    let windowHeight = windowInScreen?.height ?? proxy.size.height
                     let keyboardVisible = modal.isEditor && keyboardOverlap > 0
                     let modalHeight = keyboardVisible
-                        ? max(240, proxy.size.height - keyboardOverlap - 12)
-                        : proxy.size.height * 0.86
+                        ? max(240, windowHeight - keyboardOverlap - 12)
+                        : windowHeight * 0.86
                     ZStack {
                         Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
                         modalContent(modal, keyboardVisible: keyboardVisible)
@@ -135,13 +135,14 @@ struct CanvasScreen: View {
                             .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
-                            .offset(y: windowCenterAdjustment - (keyboardVisible ? keyboardOverlap / 2 : 0))
+                            .offset(y: keyboardVisible ? -keyboardOverlap / 2 : 0)
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
                             .accessibilityElement(children: .contain)
                             .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                .ignoresSafeArea()
                 .zIndex(10)
             }
         }
