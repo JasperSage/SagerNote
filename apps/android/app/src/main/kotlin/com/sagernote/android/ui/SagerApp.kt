@@ -169,10 +169,12 @@ fun SagerApp(model: SagerViewModel) {
     }
 
     BackHandler(
-        enabled = createKind == null && !showAgent && pendingRestore == null && openedCard == null &&
-            (state.boardId != null || folderId != null)
+        enabled = showAgent ||
+            (createKind == null && pendingRestore == null && openedCard == null &&
+                (state.boardId != null || folderId != null))
     ) {
         when {
+            showAgent -> showAgent = false
             state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
             folderId != null -> folderId = null
         }
