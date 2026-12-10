@@ -72,7 +72,9 @@ object OpenAiCompatibleAgentClient {
             "模型返回的修改版本不受支持。"
         }
         return json.encodeToString(JsonObject.serializer(), patch)
-      suspend fun request(credentials: AgentApiCredentials, selection: String): String =
+    }
+
+    suspend fun request(credentials: AgentApiCredentials, selection: String): String =
         request(credentials, selection) { url ->
             url.openConnection() as? HttpsURLConnection
                 ?: throw IllegalArgumentException("只支持 HTTPS API 地址。")
@@ -108,7 +110,6 @@ object OpenAiCompatibleAgentClient {
             connection.disconnect()
         }
     }
-   }
 
     private fun message(role: String, content: String) = buildJsonObject {
         put("role", role)
