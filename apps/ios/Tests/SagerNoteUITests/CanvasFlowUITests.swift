@@ -37,7 +37,10 @@ final class CanvasFlowUITests: XCTestCase {
         let editorPanel = app.descendants(matching: .any).matching(identifier: "markdown-card-editor-panel").firstMatch
         XCTAssertTrue(editorPanel.exists)
         let appWindow = app.windows.firstMatch
-        XCTAssertLessThan(abs(editorPanel.frame.midY - appWindow.frame.midY), 60, "The editor opens centered in the visible app window; panel=\(editorPanel.frame), window=\(appWindow.frame).")
+        let viewport = app.descendants(matching: .any).matching(identifier: "canvas-modal-viewport").firstMatch
+        XCTAssertTrue(viewport.exists)
+        XCTAssertTrue(appWindow.frame.intersects(viewport.frame), "The modal viewport must intersect the visible app window; viewport=\(viewport.frame), window=\(appWindow.frame).")
+        XCTAssertLessThan(abs(editorPanel.frame.midY - viewport.frame.midY), 60, "The editor opens centered in the visible canvas viewport; panel=\(editorPanel.frame), viewport=\(viewport.frame).")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Opening a card editor should not force text entry")
         title.tap()
         title.typeText("Interview notes")
