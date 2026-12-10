@@ -90,7 +90,7 @@
     {
       "id": "T02",
       "title": "统一 Agent 字段修改和只读参考",
-      "status": "in_progress",
+      "status": "implemented",
       "depends_on": [
         "T01"
       ],
@@ -102,7 +102,7 @@
       "failure": "某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "2d652112039975371b40f8784e67663ace8ddcf9",
+        "source_commit": "f0eea794d440a538670a95a831316ec8dcae14c5",
         "shared_fixture": "examples/selection-edit-roundtrip.v1.json",
         "covered": [
           "稀疏 owner 修改只改负责人，保留 tags、媒体来源、未知自定义值和未知卡片字段",
@@ -178,25 +178,55 @@
             "run": 48281909590,
             "result": "cancelled_no_steps",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48281909590"
+          },
+          {
+            "name": "Android latest integration",
+            "run": 48465349164,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349164"
+          },
+          {
+            "name": "Windows latest integration",
+            "run": 48465349226,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349226"
+          },
+          {
+            "name": "Repository quality latest integration",
+            "run": 48465349186,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349186"
+          },
+          {
+            "name": "iOS unit suites on source head 413abb3",
+            "run": 48464191508,
+            "result": "31 unit tests passed; UI workflow failed at toolbar accessibility tap",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48464191508"
+          },
+          {
+            "name": "macOS integration on source head 413abb3",
+            "run": 48464191550,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48464191550"
           }
         ],
         "limitations": [
           "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存操作被环境策略拒绝。远端分支的 Android fixture 测试文件已修复，本机隔离工作树不可用于提交；主工作区未修改。",
           "本机没有 Xcode；Apple 结果以 GitHub Actions 实际执行步骤为准。目前 iOS/macOS jobs 仍 queued/零步骤。",
-          "Apple workflows 使用受支持的 macos-15 标准标签。GitHub runner 文档指出高需求期间 macOS job 可能延迟启动；当前 job 没有 runner 细节，确切原因未知。",
-          "原生端参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。"
+          "原生端参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。",
+          "代码 head f0eea79 的 iOS/macOS workflows 48465349180 / 48465349307 在约 15 分钟排队后取消，均为零步骤，不能视为通过。前一实现 head 413abb3 上 iOS 31 项单测通过，整条 workflow 只在 CanvasFlowUITests 的工具栏点击定位失败；后续仅改了测试点击方式，仍待 Apple runner 复验。",
+          "历史本机 C 盘空间不足记录不代表本轮验证结论；本轮没有清理或改动用户工作区，验证证据来自 GitHub Actions。"
         ],
         "follow_up": [
-          "iOS run 48281909590 first attempt was cancelled after about 14 minutes with zero steps; the requested retry (job 148235805277) was cancelled after about 10 minutes with zero steps. Neither attempt built or tested code. Keep T02 open and retry only when a macOS runner is available or a macOS host can run the simulator workflow.",
-          "Avoid more documentation commits or repeated reruns on the PR head while they only enqueue/cancel Apple jobs; the next model should first inspect this latest run and runner capacity, then launch one stable iOS/macOS attempt.",
-          "T12 adds reference-card revision checks and stale-source messaging before a proposal can be accepted."
+          "先等待稳定的 macOS runner，再对 head f0eea794d440a538670a95a831316ec8dcae14c5 运行完整 iOS/macOS workflow。只有实际步骤执行后才更新为 verified。",
+          "T02 跨端字段/权限契约已由共享 fixture 和 iOS/Android/Web 测试覆盖；保留未知字段、稀疏写入、显式清空、noop 和整组拒绝是后续提案的回归基线。"
         ]
       }
     },
     {
       "id": "T03",
       "title": "凭证与发送内容按服务隔离",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T01"
       ],
@@ -205,7 +235,60 @@
       "steps": "绑定 profile 和 HTTPS origin；封装清除、换址、读密钥与出站白名单；按流限制请求结果；设置页用假服务演练并接入口。",
       "fixture": "切 A→B、A→同 host 不同 port、删除后重开、响应过大、取消和跨域跳转。",
       "acceptance": "B 永不携带 A 的密钥；清除持久化；未知卡字段/原件默认不出站；请求失败可回到草稿。",
-      "failure": "回退为要求重新输入凭据；保存旧笔记；日志仅状态码。"
+      "failure": "回退为要求重新输入凭据；保存旧笔记；日志仅状态码。",
+      "implementation": {
+        "source_branch": "codex/android-agent-credential-clear",
+        "source_commit": "f0eea794d440a538670a95a831316ec8dcae14c5",
+        "covered": [
+          "iOS Keychain 账号按规范化 HTTPS origin 派生；host、协议或非默认端口变化会隔离密钥，面板提供当前服务密钥清除。",
+          "Android 使用 Keystore AES-GCM 保存一个当前服务凭证；endpoint 不同（包括同 host 不同端口）时不复用旧 key，清除后同步删除偏好和 Keystore alias。",
+          "iOS ephemeral URLSession 禁用 cookie/cache、拒绝重定向，流式响应限 1.5 MB；Android 禁止自动重定向，响应最多 1 MB，并限制请求上下文长度。",
+          "Web/MCP 出站上下文保留权限过滤后的引用 ID 与必要字段，排除文件名、URL 和未知原始字段；Android 原生上下文采用相同白名单。",
+          "失败时请求面板仍显示错误，保留当前编辑和选区上下文。"
+        ],
+        "ci_runs": [
+          {
+            "name": "Android latest integration",
+            "run": 48465349164,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349164"
+          },
+          {
+            "name": "Windows latest integration",
+            "run": 48465349226,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349226"
+          },
+          {
+            "name": "Repository privacy and contract checks",
+            "run": 48465349186,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48465349186"
+          },
+          {
+            "name": "iOS service safety unit suite",
+            "run": 48464191508,
+            "result": "31 unit tests passed; overall UI workflow failed only at toolbar hit testing",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48464191508"
+          },
+          {
+            "name": "macOS integration on source head 413abb3",
+            "run": 48464191550,
+            "result": "success",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48464191550"
+          }
+        ],
+        "limitations": [
+          "Android 保存一个 active endpoint/key；切到另一服务需要输入新 key，会替换当前配置。密钥不会串用，但多服务 profile 切换与保留还未实现。",
+          "Android 目前没有对响应超限、取消、跨域重定向进行 transport fake-server 集成测试；实现有 1 MB 上限与禁止跟随重定向，但需补可测试传输层。",
+          "最新 head f0eea79 的 Apple jobs 排队约 15 分钟后零步骤取消。iOS 单测在前一代码 head 413abb3 上通过，修复后的菜单 UI 自动化尚未在 Apple runner 上复验。"
+        ],
+        "follow_up": [
+          "增加 Android 可注入的 HTTPS transport / 假服务测试，覆盖 A→B、同 host 不同 port、超限、取消、重定向和失败后仍可重试。",
+          "等稳定 Apple runner 后，对 f0eea794d440a538670a95a831316ec8dcae14c5 跑完整 iOS/macOS 工作流，再将 T03 标记 verified。",
+          "T03 通过后进入 T04：沿用 Web 草稿存储并补 new-editor 稳定键，优先实现 Android/iOS 的本地草稿恢复与 revision 冲突提示。"
+        ]
+      }
     },
     {
       "id": "T04",
@@ -427,9 +510,9 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+    "source_commit": "f0eea794d440a538670a95a831316ec8dcae14c5",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
-    "latest_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
+    "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
   }
 }

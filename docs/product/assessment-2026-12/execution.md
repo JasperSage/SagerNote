@@ -2,6 +2,22 @@
 
 用户批准开工后，从 T01 取数。T02、T03、T04、T05 分别处理改错内容、凭据混用、草稿丢失和错序，均可在 T01 完成后独立施工。T06 是第一项百倍性能交付。任务表的 planned 表示改造待实施，产品中已有的能力按原覆盖矩阵继续有效。
 
+## 最近接续记录（2026-12-10）
+
+当前实现分支为 `codex/android-agent-credential-clear`，代码 head：`f0eea794d440a538670a95a831316ec8dcae14c5`。PR #1 仍未合并；本轮只更新实现分支和本计划分支，没有合并 PR。
+
+| 验证 | 结果 | 说明 |
+| --- | --- | --- |
+| Android | [通过](https://github.com/JasperSage/SagerNote/actions/runs/48465349164) | JVM 与 Compose 模拟器用例、APK 构建完成。 |
+| Windows | [通过](https://github.com/JasperSage/SagerNote/actions/runs/48465349226) | 浏览器、MCP、本地存储、Tauri/Rust 与安装包检查完成。 |
+| 仓库契约和隐私 | [通过](https://github.com/JasperSage/SagerNote/actions/runs/48465349186) | schema、敏感信息和平台覆盖检查通过。 |
+| iOS 单测 | [31 项通过；UI workflow 未通过](https://github.com/JasperSage/SagerNote/actions/runs/48464191508) | 失败点是 XCTest 无法对导航栏 Menu 执行 AX 滚动点击，不是单测失败；随后测试已改为点击可见坐标。 |
+| Apple runner 复验 | [未执行](https://github.com/JasperSage/SagerNote/actions/runs/48465349180) · [未执行](https://github.com/JasperSage/SagerNote/actions/runs/48465349307) | iOS 与 macOS job 排队约 15 分钟后被取消，steps 为零；不能记作通过。此前 macOS 在实现 head `413abb3` 的 [运行](https://github.com/JasperSage/SagerNote/actions/runs/48464191550) 通过。 |
+
+T02 的共享字段修改、只读引用和未知字段保留已实现；T03 的 HTTPS 凭证绑定、出站白名单、响应上限和重定向保护已接入。T02 标为 implemented；T03 继续 in_progress，原因是 Android 传输层缺假服务/取消测试、Apple 最新 head 无可执行 runner。详情在 `tasks.json`。
+
+**下一步：**先补 Android 可注入 HTTPS transport 测试，然后做 T04 草稿恢复（Web 现有草稿为基础，优先 Android/iOS）。Apple runner 可用后，以 head `f0eea794d440a538670a95a831316ec8dcae14c5` 单独复验；不把排队或零步骤任务算通过。
+
 ## 新设备怎么恢复上下文
 
 新设备可运行 `git clone --branch docs/product-strategy-2026-12 https://github.com/JasperSage/SagerNote.git`，然后打开本目录 README.md。合并后也可从主干的 docs/README.md 进入。
