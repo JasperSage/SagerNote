@@ -1,15 +1,15 @@
 # SagerNote 开发接手摘要
 
-## 最新交接（2026-12-10）：T03 凭证隔离与 Keychain 复验等待 Apple runner
+## 最新交接（2026-12-10）：T03 凭证隔离等待 Apple runner
 
 - 当前实现 head [`75b835d`](https://github.com/JasperSage/SagerNote/commit/75b835d5f59e26a58acfc2b255489a9b4cf58526)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 与产品方案 PR [#2](https://github.com/JasperSage/SagerNote/pull/2) 均未合并。
-- Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 全通过；Repository Quality #258 的隐私、平台矩阵和共享契约检查通过。Windows #94 已完成 Web/MCP、存储、布局、Tauri/Rust 测试，当前在生成 NSIS 安装包。
-- T03 Android 传输层并不缺 fake：注入 HTTPS connection 和 Keystore 仪器覆盖请求、地址隔离、响应超限、取消、重定向和清除。
+- Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 全通过；Repository Quality #258 的隐私、平台矩阵和共享契约通过。Windows #94 全流程通过，含 Web/MCP E2E、存储/布局、Tauri/Rust、NSIS 安装包。
+- T03 Android 传输层已有注入 fake HTTPS connection 与 Keystore 仪器测试，覆盖请求、地址隔离、响应超限、取消、重定向和清除。
 - iOS #110 的 31 项 XCTest 通过，UI 流程仅失败在预览按钮 `isHittable`。75b835d 已改为检查按钮位于键盘上方并坐标触碰；新增随机账户测试 Keychain 删除后读回为空。
-- iOS #113 与 macOS #88 仍排队且无 runner steps。T03 保持 `in_progress`，Keychain 测试和 UI 复验尚无本轮 Apple 执行证据。Android 仍只有一个 active service profile。
+- iOS #113 与 macOS #88 仍无 runner steps。T03 保持 `in_progress`，Keychain 测试与 iOS UI 复验尚无本轮 Apple 执行证据。Android 仍只有一个 active service profile。
 - 本轮未触碰本地已有工作树；它含未提交改动且落后远端。代码通过 GitHub PR 分支提交，避免覆盖本地现场。
 
-接续：先读 #94/#113/#88 完整结果。iOS/macOS 零步骤不能当通过；T03 关闭前覆盖矩阵不升级。T03 完成后接续 T04 草稿恢复，按工单更新五端进度与交接。
+接续：先读 #113/#88 完整结果。Apple 零步骤不能当通过；T03 关闭前覆盖矩阵不升级。T03 完成后接续 T04 草稿恢复，按工单更新五端进度与交接。
 ## 2026-12-09 · SagerThread T01 固定基线已完成
 
 - 从评审分支 T01 起步，主干快照 `f093680`、开发源码 `e31796d`、对应 Android/Windows/质量 CI 代码快照 `2091648` 已分别登记；PR #2 仍未合并。评审在 [`docs/product-strategy-2026-12`](https://github.com/JasperSage/SagerNote/tree/docs/product-strategy-2026-12/docs/product/assessment-2026-12)，复跑指引见 [T01 基线](platform-migration/t01-baseline-2026-12-09.md)。
