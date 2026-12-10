@@ -319,13 +319,16 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+        "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
           "Android 用 Android Keystore AES-GCM + AtomicFile 保存到 noBackupFilesDir；iOS 使用设备密钥 AES-GCM 加密 Application Support 文件并排除系统备份。",
           "Android/iOS 编辑器在关闭或返回前确认写入；写入失败保留编辑界面与草稿，恢复提示说明草稿版本。",
-          "Web smoke、Android 数据/E2E、iOS 存储/领域/UI 测试增加草稿恢复与冲突场景。Android 增补 Kotlin serialization 插件以启用 @Serializable 模型。"
+          "Web smoke、Android 数据/E2E、iOS 存储/领域/UI 测试增加草稿恢复与冲突场景。Android 增补 Kotlin serialization 插件以启用 @Serializable 模型。",
+          "Android 弹窗新增显式系统返回处理，系统返回与关闭操作共用先保存草稿的路径；保存失败时不关闭。",
+          "Android Compose E2E 校准完整旧版本草稿提示、验证新卡草稿系统返回后恢复，并在自定义卡保存后重新打开核对字段和 Markdown。",
+          "Windows run #100 在 Chromium/WebKit、MCP、本地存储、桌面布局、Tauri、Rust 单测与 NSIS 安装包步骤全部通过；Android run #159 的 JVM/data、APK 与 Android 35 Compose E2E 全通过。"
         ],
         "ci_runs": [
           {
@@ -337,25 +340,25 @@
           {
             "name": "Android run #156",
             "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
-            "result": "in progress — Android 35 Compose E2E rerun.",
+            "result": "failed — stale-draft text assertion did not match the longer real UI message; system-back modal close and custom-card post-save assertions also needed correction.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061573"
           },
           {
             "name": "Windows run #97",
             "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
-            "result": "in progress — browser/MCP end-to-end and desktop checks.",
+            "result": "success — browser/MCP, desktop checks, Tauri and installer passed at the earlier draft-recovery commit.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061489"
           },
           {
             "name": "iOS run #116",
             "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
-            "result": "queued — no runner steps.",
+            "result": "cancelled — no usable T04 simulator evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061599"
           },
           {
             "name": "macOS run #91",
             "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
-            "result": "queued — no runner steps.",
+            "result": "cancelled — no usable T04 desktop evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061568"
           },
           {
@@ -363,6 +366,48 @@
             "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
             "result": "success — contracts, privacy scan and platform matrix.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061588"
+          },
+          {
+            "name": "Android run #157",
+            "commit": "7779493",
+            "result": "failed — Agent back navigation regression plus two E2E assertions waited for stale text and selected the wrong custom-card edit action.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48533771163"
+          },
+          {
+            "name": "Android run #158",
+            "commit": "8e2ff9a",
+            "result": "failed — Android data tests and APK passed; Compose E2E still showed the stale-copy wording, custom-card save expectation and system-back recovery needed refinement.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48535704322"
+          },
+          {
+            "name": "Android run #159",
+            "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+            "result": "success — data/JVM tests, APK and Android 35 Compose E2E all passed after explicit dialog BackHandler and accurate UI assertions.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066340"
+          },
+          {
+            "name": "Windows run #100",
+            "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+            "result": "success — Web/browser/MCP, desktop layout, Tauri, Rust tests and NSIS installer all passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066346"
+          },
+          {
+            "name": "iOS run #119",
+            "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+            "result": "queued — GitHub runner has not started; no build/test claim.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066386"
+          },
+          {
+            "name": "macOS run #94",
+            "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+            "result": "queued — GitHub runner has not started; no build/test claim.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066589"
+          },
+          {
+            "name": "Repository Quality run #264",
+            "commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+            "result": "success — repository contracts, privacy scan and platform coverage check passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48539066397"
           }
         ],
         "limitations": [
@@ -375,7 +420,19 @@
           "确认 Windows run #97 浏览器/MCP E2E 与打包完成；核查 iOS/macOS runner 实际步骤，零步骤不得记通过。",
           "完成后把实际证据同步到 HANDOFF、移动端进度、跨端进度、coverage.json 和 PR #1；保持未验收平台 partial。"
         ]
-      }
+      },
+      "limitations": [
+        "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
+        "Android and Windows passed CI on synthetic data, but iOS/macOS runs are still queued and do not count as platform verification.",
+        "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and backup/restore still need device-level acceptance.",
+        "This workstation has no JDK/Android SDK, so Android build evidence comes from GitHub Actions rather than a local Gradle run."
+      ],
+      "follow_up": [
+        "Wait for iOS run #119 and macOS run #94 to start; inspect actual build and test results. Zero-step queued/cancelled runs are not passes.",
+        "If either Apple workflow starts and fails, inspect the Xcode/Swift test logs and fix the smallest failing case, then rerun the affected job.",
+        "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep all unverified platform cells partial.",
+        "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current source commit."
+      ]
     },
     {
       "id": "T05",
@@ -583,7 +640,7 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "f0eea794d440a538670a95a831316ec8dcae14c5",
+    "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
