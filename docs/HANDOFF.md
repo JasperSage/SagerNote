@@ -1,7 +1,15 @@
-Warning: truncated output (original token count: 15906)
-Total output lines: 253
-
 # SagerNote 开发接手摘要
+
+## 最新交接（2026-12-10）：T03 凭证隔离复验进行中
+
+- 代码分支 head [`5cb3b25`](https://github.com/JasperSage/SagerNote/commit/5cb3b25a2305a62f78b06b630499ef228fa4e03d)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 与产品计划 PR [#2](https://github.com/JasperSage/SagerNote/pull/2) 都仍 open；没有合并。
+- Android [#151](https://github.com/JasperSage/SagerNote/actions/runs/48498245968) 的 JVM/data、APK 和 Android 35 Compose E2E 全通过。Repository Quality [#256](https://github.com/JasperSage/SagerNote/actions/runs/48498245943) 的隐私扫描、平台矩阵和共享合同通过。Windows [#92](https://github.com/JasperSage/SagerNote/actions/runs/48498245869) 仍在 Rust 单测阶段；此前 Web/MCP、存储、布局和 Tauri 步骤已成功。
+- Android 的注入 fake HTTPS connection 与 Keystore 仪器覆盖已补齐 T03 的超限、取消、重定向和换址不复用测试；此前任务记录“Android 缺 transport fake 测试”已过时。
+- iOS [#110](https://github.com/JasperSage/SagerNote/actions/runs/48496105968) 有 31 项 XCTest 单测通过，UI 自动化只在预览按钮 `isHittable` 断言失败。提交 [`5cb3b25`](https://github.com/JasperSage/SagerNote/commit/5cb3b25a2305a62f78b06b630499ef228fa4e03d) 现改成断言预览按钮位于键盘上方并用坐标触碰；对应 iOS [#111](https://github.com/JasperSage/SagerNote/actions/runs/48498245910) 与 macOS [#86](https://github.com/JasperSage/SagerNote/actions/runs/48498245888) 尚 queued、没有 steps。
+- T03 保持 `in_progress`；当前不能宣称 iOS UI 或 Apple build 通过。Android 当前仍是单一 active endpoint/key；iOS Keychain 删除后的重新读取还未有直接 XCTest 证据。
+- 本次没有修改本地已有工作树：它包含先前未提交的文件且落后远端；代码提交通过已授权的 GitHub PR 分支完成，避免覆盖现场。
+
+接续顺序：等 #92/#111/#86 实际结束，记录其每个 job；Apple 若无 runner 继续维持 partial。T03 通过后执行 T04「保存失败和关窗后找回文字」，并继续更新工单、五端进度及本文件。
 
 ## 2026-12-09 · SagerThread T01 固定基线已完成
 
