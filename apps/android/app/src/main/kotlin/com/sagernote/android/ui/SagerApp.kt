@@ -280,7 +280,7 @@ fun SagerApp(model: SagerViewModel) {
         if (createKind != null) {
             CreateDialog(
                 kind = createKind!!,
-                libraryId = state.library?.objectAt("library")?.string("id").orEmpty(),
+                libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
                 boardId = state.boardId,
                 model = model,
                 onDismiss = { createKind = null },
@@ -336,7 +336,7 @@ fun SagerApp(model: SagerViewModel) {
             CardDialog(
                 card = card,
                 board = boardId?.let { state.library?.objectAtPath("boards", it) } ?: JsonObject(emptyMap()),
-                libraryId = state.library?.objectAt("library")?.string("id").orEmpty(),
+                libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
                 boardId = boardId.orEmpty(),
                 model = model,
                 mediaAsset = state.mediaAssetFile?.takeIf { it.boardId == boardId && it.assetId == card.stringOrNull("assetId") },
