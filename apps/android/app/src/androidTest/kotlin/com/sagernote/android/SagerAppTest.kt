@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
@@ -195,7 +196,8 @@ class SagerAppTest {
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("关窗后仍要恢复的正文")
         compose.onNodeWithText("草稿卡片标题").assertIsDisplayed()
         compose.onNodeWithText("创建").performClick()
-        waitForText("草稿卡片标题")
+        waitForText("卡片已添加。")
+        scrollListToText("board-card-list", "草稿卡片标题")
         compose.waitUntil(5_000) { drafts.read(draftId) == null }
     }
 
@@ -229,8 +231,9 @@ class SagerAppTest {
         compose.onNodeWithText("用旧草稿新建卡片").performClick()
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("待恢复的旧正文")
         compose.onNodeWithText("保存").performClick()
-        waitForText("旧版本的研究卡")
-        compose.onNodeWithText("表单提交访谈").assertIsDisplayed()
+        waitForText("旧草稿已恢复为新卡片。")
+        scrollListToText("board-card-list", "旧版本的研究卡")
+        compose.onNodeWithText("表单提交访谈").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -286,13 +289,19 @@ class SagerAppTest {
         waitForText("表单提交访谈")
 
         val resultCardMenu = compose.onNodeWithContentDescription("卡片操作：表单提交：访谈记录")
-        resultCardMenu.performScrollTo().performClick()
+        fun openMoveMenu() {
+            resultCardMenu.performScrollTo().performClick()
+            waitForText("上移")
+        }
+        openMoveMenu()
         compose.onNodeWithText("上移").assertIsEnabled().performClick()
 
-        resultCardMenu.performScrollTo().performClick()
+        compose.waitForIdle()
+        openMoveMenu()
         compose.onNodeWithText("上移").assertIsEnabled().performClick()
 
-        resultCardMenu.performScrollTo().performClick()
+        compose.waitForIdle()
+        openMoveMenu()
         compose.onNodeWithText("上移").assertIsNotEnabled()
         compose.onNodeWithText("下移").assertIsEnabled()
     }
@@ -332,7 +341,8 @@ class SagerAppTest {
             compose.onNodeWithText("新建文件夹").performClick()
             compose.onNodeWithText("文件夹名称").performTextInput(name)
             compose.onNodeWithText("创建").performClick()
-            waitForText(name)
+            waitForText("文件夹已创建。")
+            scrollListToText("library-entry-list", name)
         }
         compose.onNodeWithText("更新后的文档").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("更新后的文档").performClick()
@@ -573,6 +583,11 @@ class SagerAppTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun scrollListToText(listTag: String, text: String) {
+        compose.onNodeWithTag(listTag).performScrollToNode(hasText(text))
+        compose.onNodeWithText(text).assertIsDisplayed()
     }
 
     private data class BundleSnapshot(val entries: Set<String>, val manifest: JsonObject)
