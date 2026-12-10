@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
+  "last_audited_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
   "audit_date": "2026-12-10",
   "platforms": [
     "web",
@@ -1105,16 +1105,103 @@
           "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       }
+    },
+    {
+      "id": "editor_draft_recovery",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs"
+        ],
+        "audit": {
+          "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Windows CI · Chromium/WebKit · file:// and HTTP browser workflows.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066346"
+          ],
+          "note": "Windows workflow passed its browser/MCP and desktop checks; this evidence is at the T04 source commit."
+        }
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/EditorDraftStore.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/EditorDraftStoreTest.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ],
+        "audit": {
+          "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+          "verification_level": "automated_e2e",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 emulator.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066340",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066397"
+          ],
+          "note": "Data/unit tests, debug APK and Compose E2E pass, including system-back draft recovery, stale-version protection, and custom-card save/readback. Physical-device low-storage and force-stop cases remain unverified."
+        }
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/EditorDraftStore.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+        ],
+        "audit": {
+          "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+          "verification_level": "runner_not_started",
+          "platform_environment": "GitHub macOS simulator workflow queued with zero steps.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066386"
+          ],
+          "note": "Implementation and encryption/recovery tests exist; this run has not built or executed them."
+        }
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          ".github/workflows/macos.yml"
+        ],
+        "audit": {
+          "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+          "verification_level": "runner_not_started",
+          "platform_environment": "GitHub macOS desktop workflow queued with zero steps.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066589"
+          ],
+          "note": "macOS reuses Web editor behavior; the current packaging workflow has not started."
+        }
+      },
+      "windows": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
+        ],
+        "audit": {
+          "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24 · Chromium browser/MCP and Windows desktop workflow.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48539066346"
+          ],
+          "note": "Web/browser/MCP tests, desktop layout, Tauri checks, Rust tests and NSIS packaging passed."
+        }
+      }
     }
   ],
   "audit_schema_version": 1,
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
+    "source_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The matrix-wide verified cells remain anchored to the previous full CI baseline 2091648. This focused T03 audit adds Android evidence on aa5c3d7 but keeps that cell partial, so it does not replace the matrix-wide verified baseline.",
+    "test_commit_note": "Matrix-wide verified cells remain anchored to test commit 2091648. Focused T04 evidence is recorded at 61e2020: Android and Windows CI passed, while iOS/macOS runners are queued. All editor-draft cells remain partial pending full platform and device verification.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Latest iOS run 48471429309 and macOS run 48471429404 were queued with zero steps at audit time. An earlier iOS run 48468416533 built successfully but failed the card-create UI test; a fix is pushed and awaits a real runner."
+    "apple_runner_result": "For T04, iOS run 48539066386 and macOS run 48539066589 were queued with zero steps at audit time; no Apple build or test is claimed."
   }
 }

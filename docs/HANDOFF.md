@@ -1,6 +1,16 @@
-Warning: truncated output (original token count: 15906)
 
-## 最新交接（2026-12-10）：T03 Agent 传输安全（Android 通过；iOS UI 复验待跑）
+## 最新交接（2026-12-10）：T04 编辑草稿恢复（Android、Windows CI 通过，Apple runner 排队）
+
+代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；当前 head 为 [`61e2020`](https://github.com/JasperSage/SagerNote/commit/61e2020052ce5d4902673eab5c8db7b0dfd1ec20)。产品方向为「理绪 SagerThread」，GitHub 仓库仍叫 SagerNote。
+
+- `editor-draft.v1` 将未保存内容与正式画板数据分离，记录 library/board/card 身份、稳定 draft ID、`base_rev`、正文、自定义字段、来源和待提交附件。相同版本可恢复；旧版本只能核对后另存为新卡片，不覆盖当前内容。
+- Web 使用本机 IndexedDB；Android 使用 Android Keystore + AES-GCM 和原子文件；iOS 使用设备密钥加密的应用私有文件。编辑器关闭、系统返回均走先保存草稿的路径，保存失败则保留编辑器。Android E2E 覆盖新卡草稿返回恢复、旧版本冲突和自定义卡编辑保存。
+- Android [run #159](https://github.com/JasperSage/SagerNote/actions/runs/48539066340) 在 Android 35 模拟器通过数据测试、APK 构建和 Compose E2E；Windows [run #100](https://github.com/JasperSage/SagerNote/actions/runs/48539066346) 通过 Web、MCP、桌面布局、Tauri、Rust 单测和 NSIS 打包。Repository Quality [run #264](https://github.com/JasperSage/SagerNote/actions/runs/48539066397) 通过。
+- iOS [run #119](https://github.com/JasperSage/SagerNote/actions/runs/48539066386) 与 macOS [run #94](https://github.com/JasperSage/SagerNote/actions/runs/48539066589) 仍排队、尚未执行；未启动不计为通过。
+- 本机没有可用 JDK/Android SDK，因此无法在此工作站本地运行 Gradle；Android 以 CI 结果为准。项目、提交和本轮 Gradle 缓存均位于 D 盘，没有迁移、清理或修改 C 盘文件。
+
+接续核实 iOS/macOS runner 是否启动并读取真实结果；再评估 Apple UI 恢复测试和 Android 真机/强杀/低存储场景。更新 [移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json) 和评审分支的 T04 队列。保持未验证平台为 `partial`；不合并 PR。
+## 历史交接（2026-12-10）：T03 Agent 传输安全（Android 通过；iOS UI 复验待跑）
 
 代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7)。产品方向仍为「理绪 SagerThread」，GitHub 仓库名保持 SagerNote。
 

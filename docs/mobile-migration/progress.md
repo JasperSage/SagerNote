@@ -1,4 +1,11 @@
 # 移动端迁移进度
+## 2026-12-10 · T04 编辑草稿恢复（Android/Windows CI 通过；Apple runner 未启动）
+
+- 共享 `editor-draft.v1` contract 记录资料库/画板/卡片 ID、稳定 draft ID、`base_rev`、正文、自定义字段、来源引用与待提交附件；详见 [契约说明](../../packages/contracts/README.md) 和 schema。
+- Android/iOS 使用设备密钥加密应用私有草稿，Web 使用 IndexedDB。编辑器关闭和系统返回会先写入，失败时保留当前编辑界面；同版本可恢复，旧版本只允许核对后另存为新卡片。
+- Android [run #159](https://github.com/JasperSage/SagerNote/actions/runs/48539066340) 已通过 JVM/data tests、debug APK 和 Android 35 Compose E2E，覆盖系统返回后新卡草稿恢复、旧版本冲突及自定义卡编辑保存后重新查看。
+- Windows [run #100](https://github.com/JasperSage/SagerNote/actions/runs/48539066346) 的 Web、MCP、桌面布局、Tauri、Rust 单测和 NSIS installer 全部通过；Repository Quality [run #264](https://github.com/JasperSage/SagerNote/actions/runs/48539066397) 通过。本轮修复 Android 返回键草稿保护，并校准两处 E2E 对真实交互的断言。
+- iOS [run #119](https://github.com/JasperSage/SagerNote/actions/runs/48539066386) 与 macOS [run #94](https://github.com/JasperSage/SagerNote/actions/runs/48539066589) 仍排队且零步骤。无本地 JDK/Android SDK；真机低存储、强杀恢复、Apple 构建与 UI 验收仍待验证。
 ## 2026-12-10 · T03 Agent API 传输安全（Android 通过；iOS 复验待 runner）
 
 - Android OpenAiCompatibleAgentClient 改为可注入 HTTPS 连接工厂，并用可取消阻塞调用处理网络读写。自动重定向关闭；响应读取最多消费上限外 1 字节后拒绝；失败只展示 HTTP 状态类错误，不回显服务响应正文。请求仍只接收当前选区生成的上下文，体积上限 250,000 字符。
