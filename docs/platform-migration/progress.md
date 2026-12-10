@@ -1,4 +1,12 @@
 # 跨端迁移进度
+## 2026-12-10 · Agent 传输边界复核（Android CI 通过，Apple 等待复验）
+
+本轮在 Android Agent 客户端加入可注入 HTTPS 连接工厂及可取消的阻塞调用；测试覆盖选区请求与 Bearer 凭证、重定向拒绝、有限响应读取、服务端错误正文不回显和取消断连。Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 已通过 JVM、APK 与 Android 35 Compose E2E，Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过。
+
+iOS 模拟器构建在 [run 48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 成功，但新增卡片的 UI 测试没有找到编辑器。已修复菜单关闭时的状态更新时序和 XCTest 点击位置；最新 iOS [run 48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 仍 queued、没有执行步骤，故不升级覆盖状态。Windows [run 48471429234](https://github.com/JasperSage/SagerNote/actions/runs/48471429234) 仍执行中，macOS [run 48471429404](https://github.com/JasperSage/SagerNote/actions/runs/48471429404) 仍排队。Agent API/MCP 的 iOS/macOS 和整体五端能力继续标 partial。
+
+接续优先核实 iOS 新建卡片/编辑器 UI 回归和 Windows 当前构建；Apple runner 未分配不等同于源码失败或构建通过。T03 的实现证据、Android 测试历史与重试原因见 [移动端进度](../mobile-migration/progress.md)；完成 T03 后再推进 T04 本地草稿恢复。
+
 
 ## 2026-12-09 · T01 固定基线与五端证据
 
@@ -237,4 +245,4 @@
 - 本机 Node 24 JS 检查、Python JSON Schema、敏感数据扫描、五端 coverage 检查与 diff whitespace 检查通过。此环境 C 盘剩余空间为 0，未能本地跑完 Android Gradle；未执行本机 Xcode 构建。远端 Android 文件已从有效分支基线恢复；受损的本地隔离工作树不得用于提交，主工作区没有改动。
 - 未完成边界：原生端仅校验参考卡 ID，没有校验读取时的参考 rev。若参考内容在 Agent 生成期间改变，目标补丁仍可能通过目标 rev 校验；应由 T12 增加引用 rev 新鲜度提示/冲突策略。暂不把此功能归入 T02 已完成能力。
 
-T02 当前仍为 `in_progress`，仅因 iOS fixture 测试还没有真实 runner 结果；Android/Windows 已完整通过。下一步检查 run 48279822780、48279822548 是否开始执行。若 Apple job 继续零步骤排队/取消，保留 partial，并把 runner 调度问题与应用失败区分；不通过改标签或重复排队臆称修复。T02 通过后更新任务 JSON、PR 说明和本接手摘要，再进入 T03。执行队列及失败重试条件见 [评审任务 JSON](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
+T02 的状态以评审任务 JSON 的当前记录为准（`implemented`）；本段原有 `in_progress` 为历史快照，已被 2026-12-10 进度覆盖。当前先完成 T03 的跨平台凭证与 Agent 传输验证，再进入 T04 草稿恢复。执行队列见[评审任务 JSON](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
