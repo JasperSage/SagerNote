@@ -736,27 +736,28 @@ private struct MarkdownCardEditor: View {
 
     var body: some View {
         GeometryReader { geometry in
-        VStack(spacing: keyboardVisible ? 4 : 10) {
+        VStack(spacing: keyboardVisible ? 2 : 10) {
             HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
                 Spacer(minLength: 8)
                 Button("保存", action: save)
                     .buttonStyle(.borderedProminent)
+                    .controlSize(keyboardVisible ? .small : .regular)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000 || !customValuesValid)
                     .accessibilityIdentifier("markdown-card-save")
-                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
+                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 32, height: 32) }
                     .accessibilityLabel("关闭")
             }
             TextField("卡片标题", text: $title)
-                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .font(.system(keyboardVisible ? .body : .title3, design: .rounded, weight: .semibold))
                 .textFieldStyle(.plain)
-                .padding(.vertical, 5)
+                .padding(.vertical, keyboardVisible ? 0 : 5)
                 .accessibilityIdentifier("markdown-card-title")
                 .focused($titleFocused)
                 .onChange(of: titleFocused) { _, _ in
                     onKeyboardStateChange(titleFocused || bodyFocused)
                 }
-            if !showingPreview, let customPresentation {
+            if !keyboardVisible, !showingPreview, let customPresentation {
                 CustomCardEditorFields(presentation: customPresentation, mediaCards: mediaCards, values: $customValues)
                     .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
             }
@@ -765,7 +766,7 @@ private struct MarkdownCardEditor: View {
                     modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
                     modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
                 }
-                .padding(3)
+                .padding(keyboardVisible ? 2 : 3)
                 .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
                 .frame(width: 150)
                 Spacer(minLength: 4)
@@ -780,7 +781,8 @@ private struct MarkdownCardEditor: View {
                 HStack(spacing: 5) {
                     ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                         Button { apply(format) } label: {
-                            Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
+                            Image(systemName: format.symbol).font(.subheadline.weight(.medium))
+                            .frame(width: keyboardVisible ? 32 : 44, height: keyboardVisible ? 32 : 44)
                                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
@@ -793,28 +795,31 @@ private struct MarkdownCardEditor: View {
                             }
                         }
                     } label: {
-                        Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
+                        Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
+                            .frame(width: keyboardVisible ? 32 : 44, height: keyboardVisible ? 32 : 44)
                             .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("更多格式")
                     .accessibilityIdentifier("markdown-more-tools")
                 }
-                .frame(height: 44)
+                .frame(height: keyboardVisible ? 32 : 44)
                 .help("选中文本后套用格式")
                 VStack(spacing: 0) {
-                    HStack {
-                        Text("Markdown").font(.subheadline.weight(.semibold))
-                        Spacer()
+                    if !keyboardVisible {
+                        HStack {
+                            Text("Markdown").font(.subheadline.weight(.semibold))
+                            Spacer()
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 11)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, keyboardVisible ? 8 : 11)
                     Divider()
                     MarkdownTextEditor(text: $bodyText, selection: $selection, isFocused: $bodyFocused)
                         .onChange(of: bodyFocused) { _, _ in
                             onKeyboardStateChange(titleFocused || bodyFocused)
                         }
                         .frame(height: keyboardVisible
-                            ? min(190, max(80, geometry.size.height * 0.19))
+                            ? min(76, max(64, geometry.size.height * 0.13))
                             : min(220, max(140, geometry.size.height * 0.42)))
                         .padding(.horizontal, 2)
                 }
@@ -840,7 +845,7 @@ private struct MarkdownCardEditor: View {
                 .accessibilityIdentifier("ios-markdown-preview")
             }
         }
-        .padding(keyboardVisible ? 10 : 16)
+        .padding(keyboardVisible ? 8 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
     }
@@ -905,7 +910,7 @@ private struct MarkdownCardEditor: View {
                 .font(.caption.weight(selected ? .semibold : .medium))
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 44)
+                .frame(height: keyboardVisible ? 30 : 44)
                 .background(selected ? Color(uiColor: .systemBackground) : .clear, in: Capsule())
                 .contentShape(Rectangle())
         }
