@@ -49,15 +49,14 @@
     return {...request,refs:[...items.values()].map(refOf),targets:[...targets]};
   }
 
-  function context(state,request,{offset=0,limit,excerpt,canReadBoard}={}){
+  function context(state,request,{offset=0,limit,excerpt}={}){
     const {board,items}=scope(state,request);
     const all=[...items.values()];
     const cards=all.slice(offset,limit===undefined?undefined:offset+limit).map(item=>{
-      const {id,rev,kind,title,body,filename,url,type,values}=item;
-      const refs=(item.refs||[]).map(ref=>ref.board_id&&canReadBoard&&!canReadBoard(ref)?{unavailable:true}:ref);
+      const {id,rev,kind,title,body,type,values}=item;
       const text=body||"";
       const snippet=excerpt?excerpt(text):null;
-      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),refs,filename,url,type,values};
+      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),type,values};
     });
     const next=offset+cards.length;
     const types=Object.fromEntries([...new Set(cards.map(item=>item.type).filter(Boolean))]
