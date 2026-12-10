@@ -280,15 +280,18 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
   const basis=await getState();
   const board=basis.state.boards.P;
   const first=M.append(board,{kind:"note",title:"选中的第一张",body:"保留原文"});
-  const existingRefs=board.cards.find(item=>Array.isArray(item.refs)&&item.refs.length)?.refs||[];
-  first.refs=JSON.parse(JSON.stringify(existingRefs));
-  first.filename="private-original.wav";
-  first.url="https://private.example/source";
-  first.opaqueFutureField="opaque-private-field";
   const second=M.append(board,{kind:"note",title:"选中的第二张",body:"统一术语"});
   const third=M.append(board,{kind:"note",title:"未选中的卡片",body:"维持原样"});
   await saveState(basis);
   const request=S.requestFor(basis.state,"P",new Set([first.id,second.id]),"调换顺序并统一术语");
+  const egressState=JSON.parse(JSON.stringify(basis.state));
+  const egressCard=egressState.boards.P.cards.find(item=>item.id===first.id);
+  Object.assign(egressCard,{filename:"private-original.wav",url:"https://private.example/source",opaqueFutureField:"opaque-private-field"});
+  const egressContext=S.context(egressState,request,{canReadBoard:()=>true});
+  const egressItem=egressContext.cards.find(item=>item.id===first.id);
+  for(const field of ["filename","url","opaqueFutureField"]){
+    assert.equal(Object.hasOwn(egressItem,field),false,"Agent context must omit "+field);
+  }
   async function create(input=request){
     const response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(input)});
     assert.equal(response.status,200);
@@ -302,9 +305,6 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
   const context=await writer.call("sager_selection",read);
   assert.deepEqual(context.cards.map(item=>item.id),[first.id,second.id]);
   assert.equal(context.prompt,request.prompt);
-  for(const field of ["filename","url","opaqueFutureField"]){
-    assert.equal(Object.hasOwn(context.cards[0],field),false,"Agent context must omit "+field);
-  }
   const patch={format:"sagernote.selection-edit",version:1,board_id:"P",
     changes:[{id:first.id,rev:1,text:"术语已统一。"}],
     flow:{rev:request.flow_rev,order:[second.id,first.id],links:[{from:second.id,to:first.id}]}};
