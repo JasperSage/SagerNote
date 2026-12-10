@@ -13,7 +13,6 @@ import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
-import java.io.InterruptedIOException
 import java.net.URL
 import java.security.cert.Certificate
 import java.util.concurrent.CountDownLatch
@@ -174,12 +173,12 @@ class OpenAiCompatibleAgentClientTest {
                 reading.countDown()
                 while (true) {
                     if (Thread.currentThread().isInterrupted) {
-                        throw InterruptedIOException("request cancelled")
+                        throw InterruptedException("request cancelled")
                     }
                     try {
                         Thread.sleep(10)
                     } catch (_: InterruptedException) {
-                        throw InterruptedIOException("request cancelled")
+                        throw InterruptedException("request cancelled")
                     }
                 }
             }
