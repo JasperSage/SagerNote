@@ -1,4 +1,17 @@
 
+## 最新交接（2026-12-10）：T05 排序与导航返回（Android CI 通过）
+
+代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；当前代码提交 [`6bd97ce`](https://github.com/JasperSage/SagerNote/commit/6bd97ce3582066d7136f1240e5f49403385dbac5)。产品名称为「理绪 SagerThread」，仓库仍为 SagerNote。
+
+- Android/iOS 的相邻卡片移动启用与实际操作共用依赖判定；非法移动不会改顺序或 revision。Android 资料库支持按画板/资料名搜索，进入画板再返回时保留查询、结果列表位置；关闭大纲时保留卡片滚动位置。
+- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 已通过数据/JVM 测试、APK 构建和 Android 35 Compose E2E（27 项，0 失败）。覆盖依赖排序、文件夹导航、搜索返回和大纲滚动恢复。artifact [16425478621](https://github.com/JasperSage/SagerNote/actions/runs/48589182497/artifacts/16425478621) 已保存在 `D:\code\_sagernote_ci_artifacts\run-173-attempt-1`，含 APK 与测试报告；SHA-256 `0af62a10c73b48c20113492ce388061748560b01f9252969b7b1c5a63e4145a5`。
+- Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 与 Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 已通过。Windows 完成浏览器/MCP、布局、Tauri、Rust、NSIS 安装、重启恢复和捆绑 MCP 检查；installer artifact 16424524536 已保存在 `D:\code\_sagernote_ci_artifacts\run-48589182512-windows-attempt-1`，安装包 SHA-256 `e4b02c4573087f8e652af2f8acc59426f2be65148e86a40a274f21c1ea7d098a`。iOS #133、macOS #108 均在第一步前取消，steps=0；没有 Apple 构建或测试证据，取消原因未知。
+- Android #172 曾通过数据/JVM 与 APK，但 E2E 在等“卡片已添加”提示时超时。用例改为等待编辑器关闭、画板中出现已恢复卡片、草稿清除；当前 #173 已通过。之前失败 artifact 保存在 `D:\code\_sagernote_ci_artifacts\run-172-attempt-1`。
+- D 盘静态检查通过：覆盖矩阵、隐私扫描、JS/Python 共享契约、`git diff --check`。本机没有 JDK/Android SDK，未本地运行 Gradle。
+- T05 仍为 `in_progress`：iOS/macOS 没有本轮构建证据，Android 真机尚未验收；Android 搜索目前只搜资料/画板名称，不搜卡片正文。未验证平台继续标为 partial。
+
+接续等待可用 Apple runner 后重跑 iOS/macOS；当前零步骤取消不作为源码失败或通过证据。随后同步覆盖矩阵、移动端/跨端进度、评审分支 T05 任务记录和 PR #1 描述。继续前先确认 PR head，禁止把排队或零步骤写成通过。
+
 ## 最新交接（2026-12-10）：T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
 
 代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线为 fc39fe8（https://github.com/JasperSage/SagerNote/commit/fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb）。产品方向为「理绪 SagerThread」，GitHub 仓库名仍为 SagerNote。

@@ -1,4 +1,14 @@
 # 移动端迁移进度
+## 2026-12-10 · T05 排序与导航返回（Android CI 通过，Apple/真机待验）
+
+- Android 排序菜单和领域写入都使用依赖感知的相邻移动判定；不允许的移动被禁用，领域测试检查顺序与 revision 均不变。
+- Android 资料库新增名称搜索；搜索状态及命中位置在打开画板后返回时保留。文件夹导航与大纲关闭也恢复各自的滚动位置。
+- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 的数据/JVM、APK 和 Android 35 Compose E2E 全通过；27 项连接测试 0 失败，覆盖合法/非法排序、搜索往返、目录返回和大纲滚动。artifact 16425478621，已在 D 盘归档。
+- Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 与 Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 全流程通过。Windows artifact 16424524536 已归档在 D 盘；iOS #133 与 macOS #108 在第一步前取消，steps=0，没有 Apple 构建或测试证据，原因未知。
+- T05 保持 `in_progress`：iOS 搜索没有和 Android 同步，iOS/macOS runner 未运行，真机低存储/进后台/进程终止场景未测；Android 搜索只覆盖名称、不覆盖卡片正文。Android 整体与 Apple 覆盖保持 partial。
+
+下一步核对 Windows 与 Apple run 的结束状态；Apple 没启动时保留 partial，再同步覆盖矩阵与任务队列。Android 真机验收继续使用合成资料，不使用个人库或附件。
+
 ## 2026-12-10 · T04 编辑草稿恢复（Android/Windows CI 通过；Apple runner 未分配）
 
 - 共用 editor-draft.v1 contract 记录资料库/画板/卡片 ID、稳定 draft ID、base_rev、正文、自定义字段、来源引用与待提交附件；见契约说明（../../packages/contracts/README.md）和 schema。

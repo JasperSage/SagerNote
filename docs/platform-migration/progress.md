@@ -1,4 +1,13 @@
 # 跨端迁移进度
+## 2026-12-10 · T05 排序与导航返回（Android CI 通过，跨端待补）
+
+- `canMoveCard` 与写入操作保持相同的依赖约束；Android/iOS 非法相邻移动不会改变 flow 顺序或 revision。Android 新增资料库名称搜索，并在从结果进入画板、关闭大纲时恢复查询和滚动锚点。
+- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 通过数据/JVM、APK 和 Android 35 Compose E2E；27 项连接测试 0 失败。Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 通过。
+- Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 全流程通过浏览器/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复与随包 MCP 检查。iOS #133 和 macOS #108 在首个步骤前取消、steps=0；没有构建证据，原因未知，不能作为代码失败或通过的证据。
+- T05 仍为 `in_progress`：当前新增搜索只在 Android，范围是画板/资料名称；卡片正文检索、iOS/macOS 运行、不同尺寸真机操作与完整五端返回语义仍待验收。Apple 与未测设备保持 partial。
+
+接续检查最新 PR head 的 Windows 与 Apple Actions，再更新覆盖矩阵和评审任务队列。runner queued/zero-step 一律不计为构建通过。
+
 ## 2026-12-10 · T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
 
 - 五端共用 editor-draft.v1 的身份和版本冲突语义：按资料库/画板/卡片定位，保存正文、字段、引用与待提交附件；同 rev 草稿可恢复，旧 rev 必须核对后另存为新卡片。

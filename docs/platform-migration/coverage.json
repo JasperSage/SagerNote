@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "61e2020052ce5d4902673eab5c8db7b0dfd1ec20",
+  "last_audited_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
   "audit_date": "2026-12-10",
   "platforms": [
     "web",
@@ -236,15 +236,15 @@
           "docs/mobile-migration/android-implementation.md"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "tested_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
           "verification_level": "automated_partial",
           "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
           ],
-          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+          "note": "Android run #173 passed data/JVM tests, APK build and 27 Android 35 Compose connected tests. This feature remains partial pending physical-device validation; library search currently covers names, not card body text."
         }
       },
       "ios": {
@@ -254,15 +254,15 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "platform_environment": "GitHub Actions iOS run #133 cancelled before the first step with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/ios/Sources/SagerNote/CanvasDocument.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48589182438"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no iOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "macos": {
@@ -272,15 +272,15 @@
           "apps/web/gestures.js"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "platform_environment": "GitHub Actions macOS run #108 cancelled before the first step with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no macOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "windows": {
@@ -1200,8 +1200,8 @@
     "source_branch": "codex/android-agent-credential-clear",
     "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "Focused T04 evidence is recorded at fc39fe8: Android run #162 and Windows run #103 passed; Repository Quality #267 and local checks passed. iOS #122 and macOS #97 remain queued with zero steps. All editor-draft cells remain partial pending Apple and physical-device verification.",
+    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed."
+    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed."
   }
 }
