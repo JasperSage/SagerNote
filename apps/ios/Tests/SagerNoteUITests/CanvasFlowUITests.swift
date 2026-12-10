@@ -46,7 +46,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
         let previewMode = app.buttons["预览"]
         XCTAssertTrue(editor.isHittable, "Markdown input must stay visible after the keyboard opens; input=\(editor.frame), title=\(title.frame), preview=\(previewMode.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
-        XCTAssertTrue(app.staticTexts["Markdown"].exists)
+        XCTAssertTrue(editor.label.contains("Markdown"), "The body field is identified as Markdown: \(editor.label)")
         let boldTool = app.buttons["粗体"]
         XCTAssertTrue(boldTool.exists)
         XCTAssertGreaterThanOrEqual(boldTool.frame.height, 44)
@@ -73,7 +73,10 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
         XCTAssertFalse(editor.exists, "Preview mode should hide the text editor")
-        app.buttons["markdown-edit-toggle"].tap()
+        let editToggle = app.buttons["markdown-edit-toggle"]
+        XCTAssertTrue(editToggle.waitForExistence(timeout: 3))
+        editToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.textViews["ios-markdown-editor"].waitForExistence(timeout: 3))
         let saveButton = app.buttons["markdown-card-save"]
         saveButton.tap()
         let editorClosed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: saveButton)
