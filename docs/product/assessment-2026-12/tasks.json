@@ -607,18 +607,18 @@
           {
             "name": "iOS run #133",
             "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-            "result": "queued with zero steps; no build or test evidence.",
+            "result": "cancelled before the first step with zero steps; cause unknown, so there is no Apple build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182438"
           },
           {
             "name": "macOS run #108",
             "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-            "result": "queued with zero steps; no build or test evidence.",
+            "result": "cancelled before the first step with zero steps; cause unknown, so there is no Apple build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
           }
         ],
         "limitations": [
-          "iOS contains the dependency-aware move rule but current CI has not built or exercised it; Android name search has no iOS equivalent yet.",
+          "iOS contains the dependency-aware move rule but current Apple runs were cancelled before their first step and have not built or exercised it; Android name search has no iOS equivalent yet.",
           "Android library search is limited to board/document/file names; it does not search card bodies or provide full-text index performance.",
           "Android emulator CI does not cover physical-device gestures, process death, low storage, accessibility services or manufacturer-specific back behavior.",
           "The D-drive workstation has no local JDK/Android SDK; Android build and E2E evidence comes from GitHub Actions."
