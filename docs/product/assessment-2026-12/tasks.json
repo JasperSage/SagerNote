@@ -450,19 +450,19 @@
           "确认 Windows run #97 浏览器/MCP E2E 与打包完成；核查 iOS/macOS runner 实际步骤，零步骤不得记通过。",
           "完成后把实际证据同步到 HANDOFF、移动端进度、跨端进度、coverage.json 和 PR #1；保持未验收平台 partial。"
         ],
-        "documentation_commit": "5a2471308c4beaa1bdad9bfebd9d2cc602d32232"
+        "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
       "limitations": [
         "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
-        "Android run #162 and Windows run #103 passed on source commit fc39fe8; repository checks #267 and local coverage/privacy/contracts checks passed. These are CI/browser/emulator results, not full five-platform verification.",
-        "Both attempts for iOS #122 and macOS #97 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed; this does not establish a source-code failure.",
+        "Android run #162 and Windows run #103 passed on code commit fc39fe8; documentation-head revalidation Android #163 attempt 2, Windows #104 and Repository Quality #268 also passed. These are CI/browser/emulator results, not full five-platform verification.",
+        "iOS #122/#97 attempts 1 and 2, and documentation-head iOS #123/macOS #98, were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed; this does not establish source-code failure.",
         "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and system backup/restore still need device-level acceptance."
       ],
       "follow_up": [
-        "Keep T04 in_progress and the Apple coverage cells partial. Run the iOS and macOS workflows when a runner is available, or capture equivalent Mac-hosted build/test logs; do not report zero-step runs as passes.",
+        "Keep T04 in_progress and iOS/macOS coverage partial. Retry Apple builds only when a macOS runner is available, or capture equivalent Mac-hosted build/test logs; zero-step runs are not passes.",
         "Continue independent planned work while Apple runners are unavailable; avoid source changes solely to compensate for jobs that never start.",
         "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep every unverified platform cell partial.",
-        "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current source commit."
+        "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current code baseline and its latest CI evidence."
       ],
       "ci_runs": [
         {
@@ -506,6 +506,42 @@
           "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
           "result": "cancelled after about 15 minutes queued; the job had zero steps and no logs. Rerun did not execute a build or test.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
+        },
+        {
+          "name": "Android run #163 attempt 1",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "failed before tests/APK: Gradle could not resolve Kotlin serialization plugin 2.4.10 from configured repositories; same code baseline had passed Android #162, so the failed dependency resolution was retried without source changes.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346816"
+        },
+        {
+          "name": "Android run #163 attempt 2",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "success — JSON/data JVM tests, debug APK and Android 35 Compose E2E passed; artifact 16412217325.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346816"
+        },
+        {
+          "name": "Windows run #104",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "success — browser/MCP, desktop layout, Tauri, Rust tests, NSIS installer, restart/restore and bundled MCP checks passed; installer artifact 16411741318.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346799"
+        },
+        {
+          "name": "Repository Quality run #268",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "success — shared contracts, sensitive-data scan and platform coverage passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346814"
+        },
+        {
+          "name": "iOS run #123",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "cancelled after about 15 minutes queued; zero steps and no logs; no iOS build or test evidence.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346709"
+        },
+        {
+          "name": "macOS run #98",
+          "commit": "942ac168a3cff72914943c593a238041e74e8003",
+          "result": "cancelled after about 15 minutes queued; zero steps and no logs; no macOS build or test evidence.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346688"
         }
       ]
     },
