@@ -58,7 +58,7 @@ struct CanvasScreen: View {
                 } description: {
                     Text(query.isEmpty ? "先放下一个想法，再用关联把线索串起来。" : "试试其他关键詞。")
                 } actions: {
-                    if query.isEmpty { Button("新增卡片") { modal = .editor(nil) }.buttonStyle(.borderedProminent).accessibilityIdentifier("empty-state-add-card") }
+                    if query.isEmpty { Button("新增卡片") { openNewEditor() }.buttonStyle(.borderedProminent).accessibilityIdentifier("empty-state-add-card") }
                 }
             } else {
                 ScrollView {
@@ -102,7 +102,7 @@ struct CanvasScreen: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button { modal = .editor(nil) } label: { Label("新增卡片", systemImage: "plus") }
+                    Button { openNewEditor() } label: { Label("新增卡片", systemImage: "plus") }
                         .accessibilityIdentifier("menu-add-card")
                     Button { modal = .agent(selectedIDs) } label: { Label("发给 AI", systemImage: "sparkles") }
                         .disabled(selectedIDs.isEmpty)
@@ -246,6 +246,13 @@ struct CanvasScreen: View {
         withAnimation(.snappy(duration: 0.2)) { toggleSelection(id) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             if longPressHandledID == id { longPressHandledID = nil }
+        }
+    }
+
+    private func openNewEditor() {
+        Task { @MainActor in
+            await Task.yield()
+            modal = .editor(nil)
         }
     }
 
