@@ -1,5 +1,12 @@
 # 移动端迁移进度
 
+## 2026-12-10 · Android Agent transport 回归通过，iOS UI 等待 runner
+
+- Android #151 的 JVM/data、APK 和 Android 35 Compose E2E 已通过；注入 HTTPS fake connection 覆盖请求头、重定向拒绝、响应超限、取消断开，Keystore 仪器覆盖换 endpoint 不复用旧 Key 与清除。Repository Quality #256 通过。
+- iOS #110 的 31 个 XCTest 单测通过，但 UI 测试被预览按钮的 `isHittable` 断言阻断；按钮坐标在键盘上方。head 5cb3b25 已将断言改为检查键盘边界并用坐标触碰。iOS #111、macOS #86 尚 queued 且无 steps，不视为通过。
+- T03 仍 in_progress；iOS 的编辑/预览/保存/读回 UI 流程要等真实模拟器 runner 验证。没有把 Android 成功外推到 Apple 平台。
+
+
 ## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
 
 - Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。验证正文和 Schema 字段编辑、保存、重开及 Markdown 预览。
