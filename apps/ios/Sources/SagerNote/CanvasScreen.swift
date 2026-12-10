@@ -32,13 +32,13 @@ struct CanvasScreen: View {
     private var modalOverlay: some View {
         if let modal {
             GeometryReader { proxy in
-                let windowRect = activeWindow.map { window in
-                    window.convert(window.bounds, to: window.screen.coordinateSpace)
-                }
-                let overlap = modalKeyboardOverlap(windowRect: windowRect, safeAreaBottom: proxy.safeAreaInsets.bottom)
+                let viewport = proxy.frame(in: .global)
+                let viewportInScreen = activeWindow.map { window in
+                    window.convert(viewport, to: window.screen.coordinateSpace)
+                } ?? viewport
+                let overlap = modalKeyboardOverlap(viewportRect: viewportInScreen, safeAreaBottom: proxy.safeAreaInsets.bottom)
                 let keyboardVisible = modal.isEditor && overlap > 0
-                let windowHeight = windowRect?.height ?? proxy.size.height
-                let modalHeight = keyboardVisible ? max(240, windowHeight - overlap - 12) : windowHeight * 0.86
+                let modalHeight = keyboardVisible ? max(240, proxy.size.height - overlap - 12) : proxy.size.height * 0.86
                 ZStack {
                     Color.black.opacity(0.3).ignoresSafeArea()
                         .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
@@ -56,15 +56,17 @@ struct CanvasScreen: View {
                         .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("canvas-modal-viewport")
             }
-            .ignoresSafeArea()
+            .ignoresSafeArea(.keyboard, edges: .bottom)
             .zIndex(10)
         }
     }
 
-    private func modalKeyboardOverlap(windowRect: CGRect?, safeAreaBottom: CGFloat) -> CGFloat {
-        if let keyboardFrameInScreen, let windowRect {
-            return max(0, min(windowRect.maxY, keyboardFrameInScreen.maxY) - max(windowRect.minY, keyboardFrameInScreen.minY))
+    private func modalKeyboardOverlap(viewportRect: CGRect, safeAreaBottom: CGFloat) -> CGFloat {
+        if let keyboardFrameInScreen {
+            return max(0, min(viewportRect.maxY, keyboardFrameInScreen.maxY) - max(viewportRect.minY, keyboardFrameInScreen.minY))
         }
         return safeAreaBottom > 60 ? safeAreaBottom : 0
     }
