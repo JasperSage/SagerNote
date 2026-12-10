@@ -455,12 +455,12 @@
       "limitations": [
         "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
         "Android run #162 and Windows run #103 passed on source commit fc39fe8; repository checks #267 and local coverage/privacy/contracts checks passed. These are CI/browser/emulator results, not full five-platform verification.",
-        "The first iOS #122 and macOS #97 attempts were cancelled after roughly 15 minutes queued with zero steps and no logs; retries are currently queued with zero steps. No Apple build or test is claimed.",
+        "Both attempts for iOS #122 and macOS #97 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed; this does not establish a source-code failure.",
         "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and system backup/restore still need device-level acceptance."
       ],
       "follow_up": [
-        "Monitor iOS run #122 attempt 2 and macOS run #97 attempt 2 for actual runner steps and results. Queued zero-step jobs are not passes.",
-        "If the Apple retries again end without steps, keep Apple partial, record the runner limitation, and continue independent tasks; do not change source code to compensate for a runner that never starts.",
+        "Keep T04 in_progress and the Apple coverage cells partial. Run the iOS and macOS workflows when a runner is available, or capture equivalent Mac-hosted build/test logs; do not report zero-step runs as passes.",
+        "Continue independent planned work while Apple runners are unavailable; avoid source changes solely to compensate for jobs that never start.",
         "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep every unverified platform cell partial.",
         "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current source commit."
       ],
@@ -498,13 +498,13 @@
         {
           "name": "iOS run #122 attempt 2",
           "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
-          "result": "rerun requested; queued with zero steps at 2026-12-10 13:10 UTC.",
+          "result": "cancelled after about 15 minutes queued; the job had zero steps and no logs. Rerun did not execute a build or test.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061369"
         },
         {
           "name": "macOS run #97 attempt 2",
           "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
-          "result": "rerun requested; queued with zero steps at 2026-12-10 13:10 UTC.",
+          "result": "cancelled after about 15 minutes queued; the job had zero steps and no logs. Rerun did not execute a build or test.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
         }
       ]
