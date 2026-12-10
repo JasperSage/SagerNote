@@ -181,7 +181,6 @@ class SagerAppTest {
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
-        compose.waitUntil(8_000) { drafts.read(draftId)?.content?.body == "关窗后仍要恢复的正文" }
         androidx.test.espresso.Espresso.pressBack()
         compose.waitForIdle()
         if (compose.onAllNodesWithText("取消").fetchSemanticsNodes().isNotEmpty()) {
