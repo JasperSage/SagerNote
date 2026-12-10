@@ -28,6 +28,47 @@ struct CanvasScreen: View {
         return values.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.body.localizedCaseInsensitiveContains(query) }
     }
 
+    @ViewBuilder
+    private var modalOverlay: some View {
+        if let modal {
+            GeometryReader { proxy in
+                let windowRect = activeWindow.map { window in
+                    window.convert(window.bounds, to: window.screen.coordinateSpace)
+                }
+                let overlap = modalKeyboardOverlap(windowRect: windowRect, safeAreaBottom: proxy.safeAreaInsets.bottom)
+                let keyboardVisible = modal.isEditor && overlap > 0
+                let windowHeight = windowRect?.height ?? proxy.size.height
+                let modalHeight = keyboardVisible ? max(240, windowHeight - overlap - 12) : windowHeight * 0.86
+                ZStack {
+                    Color.black.opacity(0.3).ignoresSafeArea()
+                        .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
+                    modalContent(modal, keyboardVisible: keyboardVisible)
+                        .frame(maxWidth: 620)
+                        .frame(height: modalHeight, alignment: modal.contentAlignment)
+                        .padding(.horizontal, 22)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
+                        .offset(y: keyboardVisible ? -overlap / 2 : 0)
+                        .transition(.scale(scale: 0.97).combined(with: .opacity))
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .ignoresSafeArea()
+            .zIndex(10)
+        }
+    }
+
+    private func modalKeyboardOverlap(windowRect: CGRect?, safeAreaBottom: CGFloat) -> CGFloat {
+        if let keyboardFrameInScreen, let windowRect {
+            return max(0, min(windowRect.maxY, keyboardFrameInScreen.maxY) - max(windowRect.minY, keyboardFrameInScreen.minY))
+        }
+        return safeAreaBottom > 60 ? safeAreaBottom : 0
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let error = store.error {
@@ -109,43 +150,7 @@ struct CanvasScreen: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { selectionBar }
-        .overlay {
-            if let modal {
-                GeometryReader { proxy in
-                    let viewport = proxy.frame(in: .global)
-                    let windowInScreen = activeWindow.map { $0.convert($0.bounds, to: $0.screen.coordinateSpace) }
-                    let notificationOverlap = keyboardFrameInScreen.map { frame in
-                        let visibleWindow = windowInScreen ?? viewport
-                        max(0, min(visibleWindow.maxY, frame.maxY) - max(visibleWindow.minY, frame.minY))
-                    }
-                    let safeAreaKeyboardOverlap = proxy.safeAreaInsets.bottom > 60 ? proxy.safeAreaInsets.bottom : 0
-                    let keyboardOverlap = notificationOverlap ?? safeAreaKeyboardOverlap
-                    let windowHeight = windowInScreen?.height ?? proxy.size.height
-                    let keyboardVisible = modal.isEditor && keyboardOverlap > 0
-                    let modalHeight = keyboardVisible
-                        ? max(240, windowHeight - keyboardOverlap - 12)
-                        : windowHeight * 0.86
-                    ZStack {
-                        Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
-                        modalContent(modal, keyboardVisible: keyboardVisible)
-                            .frame(maxWidth: 620)
-                            .frame(height: modalHeight, alignment: modal.contentAlignment)
-                            .padding(.horizontal, 22)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
-                            .offset(y: keyboardVisible ? -keyboardOverlap / 2 : 0)
-                            .transition(.scale(scale: 0.97).combined(with: .opacity))
-                            .accessibilityElement(children: .contain)
-                            .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .ignoresSafeArea()
-                .zIndex(10)
-            }
-        }
+        .overlay { modalOverlay }
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
         .onChange(of: modal?.id) { _, _ in markdownPreviewMode = false }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
