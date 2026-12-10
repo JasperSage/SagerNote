@@ -4,14 +4,15 @@
 
 ## 最近接续记录（2026-12-10）
 
-当前实现分支为 `codex/android-agent-credential-clear`，代码 head：[`5cb3b25`](https://github.com/JasperSage/SagerNote/commit/5cb3b25a2305a62f78b06b630499ef228fa4e03d)。PR #1、PR #2 均未合并。
+当前实现分支 `codex/android-agent-credential-clear` 的 head 为 [`75b835d`](https://github.com/JasperSage/SagerNote/commit/75b835d5f59e26a58acfc2b255489a9b4cf58526)。PR #1 和 PR #2 均未合并。
 
-- T03 的 Android transport 假连接测试已经存在并通过本轮 Android #151：覆盖 Bearer 请求、endpoint/key 隔离规则、响应超限、取消和重定向拒绝；Keystore 仪器测试也覆盖换地址不复用和清除。不要再把“Android 缺 fake transport 测试”当成当前缺口。
-- Android [#151](https://github.com/JasperSage/SagerNote/actions/runs/48498245968) 与 Repository Quality [#256](https://github.com/JasperSage/SagerNote/actions/runs/48498245943) 已通过。Windows [#92](https://github.com/JasperSage/SagerNote/actions/runs/48498245869) 正在运行；其 Web/MCP、存储、布局和 Tauri 步骤已通过，Rust 单测/安装包尚未完成。
-- iOS [#110](https://github.com/JasperSage/SagerNote/actions/runs/48496105968) 的 31 个 XCTest 单测通过，但 UI 流程在预览按钮 `isHittable` 断言失败；按钮实际位于键盘上方。本次提交改为检查按钮几何位置并用坐标触碰。iOS [#111](https://github.com/JasperSage/SagerNote/actions/runs/48498245910) 与 macOS [#86](https://github.com/JasperSage/SagerNote/actions/runs/48498245888) 当前仍 queued、零步骤，不能算验证通过。
-- T03 继续 `in_progress`。Android 的 fake transport 测试缺口已关闭；剩余主门槛是 Apple runner 实际启动并通过 iOS 模拟器 build/XCTest/UI 流程。Keychain 清除后的重新读取目前没有直接 XCTest 证据。
+- Android #153 的 JVM/data、APK、Android 35 Compose E2E 全通过；Repository Quality #258 的隐私/矩阵/共享契约通过。Windows #94 的 Web/MCP、存储、布局和 Rust 单测通过，当前在构建 NSIS 安装包。
+- Android fake HTTPS connection、Keystore 仪器测试覆盖 Bearer 请求、endpoint/key 隔离、超限、取消、重定向与清除。此前计划记录“Android 缺 fake transport 测试”已过时。
+- iOS #110 的 31 项 XCTest 通过，UI 测试因预览按钮 `isHittable` 误判失败。head 75b835d 改为验证预览按钮位于键盘上方并坐标触碰；还增加随机 Keychain 账户的删除后重读 XCTest。
+- 最新 iOS #113 [run](https://github.com/JasperSage/SagerNote/actions/runs/48500878081) 与 macOS #88 [run](https://github.com/JasperSage/SagerNote/actions/runs/48500878166) 无 runner steps，仍等待执行。不要把此前取消/队列状态当成通过；覆盖矩阵保持原样。
+- T03 保持 `in_progress`，待 Apple runner 执行新 iOS 单测/UI，并核对 Windows/macOS 当前 run 结果。Android 当前仅支持一个 active endpoint/key；切换后需重新输入服务密钥。
 
-**下一步：**等待 #92、#111、#86 的实际结果；失败时按 job 日志修复并重跑。Apple 若仍零步骤，保留 partial/in_progress，不得升级覆盖矩阵。T03 验收结果确认后再按工单 T04 开始草稿恢复，随后同步 tasks.json、平台进度与 HANDOFF。
+**下一步：**等待 #94/#113/#88 的实际结果；失败时按 logs 修复并重跑。T03 完成证据闭环后再进入 T04「保存失败和关窗后找回文字」，按 A/B 两板、进程恢复和 revision 冲突夹具验收。
 
 ## 新设备怎么恢复上下文
 
