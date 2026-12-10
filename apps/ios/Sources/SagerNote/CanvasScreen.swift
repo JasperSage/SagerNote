@@ -794,6 +794,7 @@ private struct MarkdownCardEditor: View {
         }
         .padding(keyboardVisible ? 10 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("markdown-card-editor-panel")
         }
     }
