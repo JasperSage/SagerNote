@@ -85,7 +85,12 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertEqual(conclusion.raw["values"]?["owner"]?.string, "Agent 建议")
         XCTAssertEqual(conclusion.raw["values"]?["tags"]?.array?.count, 2)
         XCTAssertEqual(conclusion.raw["values"]?["source"]?.object?["id"]?.string, "voice_source")
-        XCTAssertEqual(conclusion.raw["values"]?["future_field"]?.object?["confidence"]?.number, 0.91)
+        let confidence = conclusion.raw["values"]?["future_field"]?.object?["confidence"]
+        if case let .number(value)? = confidence {
+            XCTAssertEqual(value, 0.91, accuracy: 0.000001)
+        } else {
+            XCTFail("Expected the unknown confidence value to be preserved.")
+        }
         XCTAssertEqual(conclusion.raw["future_card_field"]?.object?["version"]?.int, 7)
         XCTAssertEqual(document.cards.first(where: { $0.id == "voice_source" }), sourceBefore)
         try document.validate()
@@ -319,7 +324,7 @@ final class CanvasDocumentTests: XCTestCase {
                 }
             )
         }
-        return archive.data
+        return try XCTUnwrap(archive.data)
     }
 
     private func fixture() throws -> Data {
