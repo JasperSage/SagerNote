@@ -1,5 +1,12 @@
 # 跨端迁移进度
 
+## 2026-12-10 · T03 Android/Windows 通过，Apple 等待 runner
+
+- head 75b835d：Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 通过；Repository Quality #258 通过隐私、平台矩阵和共享合同；Windows #94 全流程通过，含 MCP/Web E2E、Tauri/Rust 与 NSIS 安装包。
+- iOS #110 的 31 个 XCTest 通过，但 UI 测试因预览按钮 `isHittable` 误判失败；75b835d 加入键盘边界检查/坐标触碰和随机 Keychain 账户删除后读回测试。
+- iOS #113、macOS #88 仍 queued、零 steps；T03 保持 in_progress，不升级 Apple 覆盖状态。
+
+
 ## 2026-12-10 · T03 传输测试与 Apple UI 复验进行中
 
 - 当前代码 head [`5cb3b25`](https://github.com/JasperSage/SagerNote/commit/5cb3b25a2305a62f78b06b630499ef228fa4e03d)。Android #151 的 JVM/data、APK、Android 35 Compose E2E 全通过；Repository Quality #256 的隐私、矩阵与共享合同检查通过。
