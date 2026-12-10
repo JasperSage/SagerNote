@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import com.sagernote.android.data.AgentApiCredentials
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -191,7 +192,7 @@ class OpenAiCompatibleAgentClientTest {
             byteArrayOf(),
             blockedBody
         )
-        val task = launch {
+        val task = launch(Dispatchers.Default) {
             OpenAiCompatibleAgentClient.request(
                 AgentApiCredentials("https://provider.example/v1/chat/completions", "fixture-model", "fixture-key"),
                 """{"targets":["selected"]}"""
