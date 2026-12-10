@@ -72,10 +72,8 @@ struct CanvasScreen: View {
     }
 
     private func modalKeyboardOverlap(viewportHeight: CGFloat, safeAreaBottom: CGFloat) -> CGFloat {
-        if let keyboardFrameInScreen, let window = activeWindow {
-            let keyboardInWindow = window.convert(keyboardFrameInScreen, from: window.screen.coordinateSpace)
-            let coveredHeight = window.bounds.intersection(keyboardInWindow).height
-            return min(max(0, coveredHeight), viewportHeight)
+        if let keyboardFrameInScreen {
+            return min(max(0, keyboardFrameInScreen.height), viewportHeight)
         }
         return safeAreaBottom > 60 ? min(safeAreaBottom, viewportHeight) : 0
     }
@@ -165,7 +163,7 @@ struct CanvasScreen: View {
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
         .onChange(of: modal?.id) { _, _ in markdownPreviewMode = false }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
-            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+            let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
             keyboardFrameInScreen = frame
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
