@@ -32,11 +32,10 @@ struct CanvasScreen: View {
     private var modalOverlay: some View {
         if let modal {
             GeometryReader { proxy in
-                let viewport = proxy.frame(in: .global)
-                let viewportInScreen = activeWindow.map { window in
-                    window.convert(viewport, to: window.screen.coordinateSpace)
-                } ?? viewport
-                let overlap = modalKeyboardOverlap(viewportRect: viewportInScreen, safeAreaBottom: proxy.safeAreaInsets.bottom)
+                let overlap = modalKeyboardOverlap(
+                    viewportHeight: proxy.size.height,
+                    safeAreaBottom: proxy.safeAreaInsets.bottom
+                )
                 let keyboardVisible = modal.isEditor && overlap > 0
                 let modalHeight = keyboardVisible ? max(240, proxy.size.height - overlap - 12) : proxy.size.height * 0.86
                 ZStack {
@@ -72,11 +71,13 @@ struct CanvasScreen: View {
         }
     }
 
-    private func modalKeyboardOverlap(viewportRect: CGRect, safeAreaBottom: CGFloat) -> CGFloat {
-        if let keyboardFrameInScreen {
-            return max(0, min(viewportRect.maxY, keyboardFrameInScreen.maxY) - max(viewportRect.minY, keyboardFrameInScreen.minY))
+    private func modalKeyboardOverlap(viewportHeight: CGFloat, safeAreaBottom: CGFloat) -> CGFloat {
+        if let keyboardFrameInScreen, let window = activeWindow {
+            let keyboardInWindow = window.convert(keyboardFrameInScreen, from: window.screen.coordinateSpace)
+            let coveredHeight = window.bounds.intersection(keyboardInWindow).height
+            return min(max(0, coveredHeight), viewportHeight)
         }
-        return safeAreaBottom > 60 ? safeAreaBottom : 0
+        return safeAreaBottom > 60 ? min(safeAreaBottom, viewportHeight) : 0
     }
 
     var body: some View {
