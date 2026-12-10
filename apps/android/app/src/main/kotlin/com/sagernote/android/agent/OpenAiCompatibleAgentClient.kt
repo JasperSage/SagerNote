@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -72,13 +72,20 @@ object OpenAiCompatibleAgentClient {
             "模型返回的修改版本不受支持。"
         }
         return json.encodeToString(JsonObject.serializer(), patch)
-    }
+      suspend fun request(credentials: AgentApiCredentials, selection: String): String =
+        request(credentials, selection) { url ->
+            url.openConnection() as? HttpsURLConnection
+                ?: throw IllegalArgumentException("只支持 HTTPS API 地址。")
+        }
 
-    suspend fun request(credentials: AgentApiCredentials, selection: String): String = withContext(Dispatchers.IO) {
+    internal suspend fun request(
+        credentials: AgentApiCredentials,
+        selection: String,
+        connectionFactory: (URL) -> HttpsURLConnection
+    ): String = runInterruptible(Dispatchers.IO) {
         val url = URL(credentials.endpoint)
         require(url.protocol.equals("https", ignoreCase = true)) { "API 地址必须使用 HTTPS。" }
-        val connection = url.openConnection() as? HttpsURLConnection
-            ?: throw IllegalArgumentException("只支持 HTTPS API 地址。")
+        val connection = connectionFactory(url)
         connection.connectTimeout = CONNECT_TIMEOUT_MS
         connection.readTimeout = READ_TIMEOUT_MS
         connection.instanceFollowRedirects = false
@@ -101,6 +108,7 @@ object OpenAiCompatibleAgentClient {
             connection.disconnect()
         }
     }
+   }
 
     private fun message(role: String, content: String) = buildJsonObject {
         put("role", role)
