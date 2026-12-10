@@ -307,7 +307,7 @@
     {
       "id": "T04",
       "title": "保存失败和关窗后找回文字",
-      "status": "planned",
+      "status": "in_progress",
       "depends_on": [
         "T01"
       ],
@@ -316,7 +316,66 @@
       "steps": "先把普通笔记草稿键复用于自定义卡（library/board/card/baseRev）；让返回键、遮罩、系统销毁共用保存/保留/放弃状态机；保存回执后再退出编辑。",
       "fixture": "在 A/B 两板写同名卡，中文输入法中断→切后台→杀进程；同时由 Agent 更新 A，再回到旧草稿。",
       "acceptance": "B 完全未变；A 可查看并恢复两份；保存失败不丢选区和正文；新建无 ID 草稿也有本地稳定键。",
-      "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。"
+      "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
+      "implementation": {
+        "source_branch": "codex/android-agent-credential-clear",
+        "source_commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+        "covered": [
+          "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
+          "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
+          "Android 用 Android Keystore AES-GCM + AtomicFile 保存到 noBackupFilesDir；iOS 使用设备密钥 AES-GCM 加密 Application Support 文件并排除系统备份。",
+          "Android/iOS 编辑器在关闭或返回前确认写入；写入失败保留编辑界面与草稿，恢复提示说明草稿版本。",
+          "Web smoke、Android 数据/E2E、iOS 存储/领域/UI 测试增加草稿恢复与冲突场景。Android 增补 Kotlin serialization 插件以启用 @Serializable 模型。"
+        ],
+        "ci_runs": [
+          {
+            "name": "Android run #155",
+            "commit": "596d0ddd90fd527d3f3334bd014cfd9cec66e77b",
+            "result": "failed — data tests and APK passed; Compose E2E exposed missing Kotlin serialization compiler plugin; fixed in 4745ee1.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48528332798"
+          },
+          {
+            "name": "Android run #156",
+            "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+            "result": "in progress — Android 35 Compose E2E rerun.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061573"
+          },
+          {
+            "name": "Windows run #97",
+            "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+            "result": "in progress — browser/MCP end-to-end and desktop checks.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061489"
+          },
+          {
+            "name": "iOS run #116",
+            "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+            "result": "queued — no runner steps.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061599"
+          },
+          {
+            "name": "macOS run #91",
+            "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+            "result": "queued — no runner steps.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061568"
+          },
+          {
+            "name": "Repository Quality run #261",
+            "commit": "4745ee1bb68edba3393044c48bc6e9df2c0875ea",
+            "result": "success — contracts, privacy scan and platform matrix.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48530061588"
+          }
+        ],
+        "limitations": [
+          "Web 草稿依赖本机 IndexedDB；跨浏览器/设备不自动同步，Web 存储不提供应用层加密。",
+          "iOS/macOS runner 尚未启动；Android E2E 和 Windows 当前完整工作流尚未完成，五端均不标记 verified。",
+          "真实设备的低存储、强杀/后台恢复、系统备份恢复和用户手势体验仍待设备验收。"
+        ],
+        "follow_up": [
+          "确认 Android run #156 的编辑草稿恢复、旧 rev 不覆盖和 serializer 回归；失败时检查 JUnit/XML 和截图，修复后重跑。",
+          "确认 Windows run #97 浏览器/MCP E2E 与打包完成；核查 iOS/macOS runner 实际步骤，零步骤不得记通过。",
+          "完成后把实际证据同步到 HANDOFF、移动端进度、跨端进度、coverage.json 和 PR #1；保持未验收平台 partial。"
+        ]
+      }
     },
     {
       "id": "T05",
