@@ -423,7 +423,7 @@ struct CanvasDocument: Equatable, Sendable {
         let later = order[max(index, destination)].string
         guard let earlier, let later else { return false }
         return !(flow["links"]?.array ?? []).contains { link in
-            link["from"]?.string == later && link["to"]?.string == earlier
+            link["from"]?.string == earlier && link["to"]?.string == later
         }
     }
 

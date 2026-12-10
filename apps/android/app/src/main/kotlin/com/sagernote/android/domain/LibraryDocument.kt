@@ -416,7 +416,7 @@ object LibraryDocument {
         val later = order[maxOf(from, to)]
         return flow.arrayAt("links").none { raw ->
             val link = raw as? JsonObject ?: return@none true
-            link["from"]?.stringOrNull() == later && link["to"]?.stringOrNull() == earlier
+            link["from"]?.stringOrNull() == earlier && link["to"]?.stringOrNull() == later
         }
     }
 
