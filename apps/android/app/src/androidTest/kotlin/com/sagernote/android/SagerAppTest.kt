@@ -132,7 +132,10 @@ class SagerAppTest {
         compose.onNodeWithTag("custom-field-owner").performScrollTo().performTextClearance()
         compose.onNodeWithTag("custom-field-owner").performTextInput("产品小组")
         compose.onNodeWithText("保存").assertIsEnabled().performClick()
-        waitForText("完成")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("编辑卡片").fetchSemanticsNodes().isEmpty()
+        }
+        waitForText("提交结果决策")
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("markdown-body-preview").performScrollTo().assertIsDisplayed().assert(hasAnyDescendant(hasText("标识需要调整", substring = true)))
@@ -220,7 +223,7 @@ class SagerAppTest {
         waitForText("表单提交访谈")
         compose.onNodeWithText("表单提交访谈").performClick()
         compose.onNodeWithText("编辑").performClick()
-        waitForText("发现基于第 ${baseRev - 1} 版保存的草稿。")
+        waitForText("发现基于第 ${baseRev - 1} 版保存的草稿。", substring = true)
         compose.onNodeWithText("发现基于第 ${baseRev - 1} 版保存的草稿。", substring = true).assertIsDisplayed()
         compose.onNodeWithText("用旧草稿新建卡片").performClick()
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("待恢复的旧正文")
@@ -519,9 +522,9 @@ class SagerAppTest {
         output.delete()
     }
 
-    private fun waitForText(text: String) {
+    private fun waitForText(text: String, substring: Boolean = false) {
         compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

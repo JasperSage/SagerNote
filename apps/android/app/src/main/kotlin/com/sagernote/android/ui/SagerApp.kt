@@ -1076,6 +1076,8 @@ private fun CardDialog(
             onClose()
         }
     }
+    // Keep the dialog's own back action on the same draft-safe close path as its close button.
+    BackHandler(enabled = true, onBack = ::closeWithRecovery)
     val customValuesValid = customView?.let { customDraftIsValid(it, customValues) } ?: true
     AlertDialog(
         onDismissRequest = ::closeWithRecovery,
@@ -1832,6 +1834,9 @@ private fun CreateDialog(
             onDismiss()
         }
     }
+    // AlertDialog back handling varies with the IME and Android version; route it explicitly
+    // through the same save-before-close behavior used by the visible Cancel action.
+    BackHandler(enabled = true, onBack = ::dismissWithRecovery)
     AlertDialog(
         onDismissRequest = ::dismissWithRecovery,
         title = { Text(when (kind) { "folder" -> "新建文件夹"; "card" -> "添加卡片"; else -> "新建画板" }) },
