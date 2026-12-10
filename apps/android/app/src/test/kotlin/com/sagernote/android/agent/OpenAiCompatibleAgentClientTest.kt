@@ -6,7 +6,20 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.InterruptedIOException
+import java.net.URL
+import java.security.cert.Certificate
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.HttpsURLConnection
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -105,6 +118,92 @@ class OpenAiCompatibleAgentClientTest {
     }
 
     @Test
+    fun sendsSelectionWithBearerKeyAndDisablesRedirects() = runBlocking {
+        val selection = """{"board_id":"board","cards":[{"id":"selected","text":"selected only"}],"targets":["selected"]}"""
+        val patch = """{"format":"sagernote.selection-edit","version":1,"board_id":"board","changes":[]}"""
+        val fake = FakeHttpsURLConnection(
+            URL("https://provider.example/v1/chat/completions"),
+            200,
+            chatCompletion(JsonPrimitive(patch).toString()).toByteArray(Charsets.UTF_8)
+        )
+
+        val result = OpenAiCompatibleAgentClient.request(
+            AgentApiCredentials("https://provider.example/v1/chat/completions", "fixture-model", "fixture-key"),
+            selection
+        ) { fake }
+
+        val sent = json.parseToJsonElement(fake.requestBody).jsonObject
+        val messages = sent["messages"]!!.jsonArray
+        assertEquals(selection, messages[1].jsonObject["content"]!!.jsonPrimitive.content)
+        assertEquals("Bearer fixture-key", fake.getRequestProperty("Authorization"))
+        assertEquals("POST", fake.requestMethod)
+        assertFalse(fake.instanceFollowRedirects)
+        assertTrue(result.contains("sagernote.selection-edit"))
+        assertTrue(fake.disconnected)
+    }
+
+    @Test
+    fun rejectsRedirectResponsesWithoutFollowingOrEchoingProviderBody() {
+        val fake = FakeHttpsURLConnection(
+            URL("https://provider.example/v1/chat/completions"),
+            302,
+            """{"error":{"message":"private-provider-detail"}}""".toByteArray(Charsets.UTF_8)
+        )
+
+        val error = assertThrows(IllegalStateException::class.java) {
+            runBlocking {
+                OpenAiCompatibleAgentClient.request(
+                    AgentApiCredentials("https://provider.example/v1/chat/completions", "fixture-model", "fixture-key"),
+                    """{"targets":["selected"]}"""
+                ) { fake }
+            }
+        }
+
+        assertTrue(error.message.orEmpty().contains("HTTP 302"))
+        assertFalse(error.message.orEmpty().contains("private-provider-detail"))
+        assertFalse(fake.instanceFollowRedirects)
+        assertTrue(fake.disconnected)
+    }
+
+    @Test
+    fun cancellationInterruptsPendingResponseAndDisconnectsConnection() = runBlocking {
+        val reading = CountDownLatch(1)
+        val blockedBody = object : InputStream() {
+            override fun read(): Int {
+                reading.countDown()
+                while (true) {
+                    if (Thread.currentThread().isInterrupted) {
+                        throw InterruptedIOException("request cancelled")
+                    }
+                    try {
+                        Thread.sleep(10)
+                    } catch (_: InterruptedException) {
+                        throw InterruptedIOException("request cancelled")
+                    }
+                }
+            }
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int = read()
+        }
+        val fake = FakeHttpsURLConnection(
+            URL("https://provider.example/v1/chat/completions"),
+            200,
+            byteArrayOf(),
+            blockedBody
+        )
+        val task = launch {
+            OpenAiCompatibleAgentClient.request(
+                AgentApiCredentials("https://provider.example/v1/chat/completions", "fixture-model", "fixture-key"),
+                """{"targets":["selected"]}"""
+            ) { fake }
+        }
+
+        assertTrue("request should reach the response stream", reading.await(2, TimeUnit.SECONDS))
+        task.cancelAndJoin()
+        assertTrue(fake.disconnected)
+    }
+
+    @Test
     fun rejectsOversizedSelectionBeforeBuildingRequest() {
         val error = assertThrows(IllegalArgumentException::class.java) {
             OpenAiCompatibleAgentClient.buildRequestBody("model-test", "x".repeat(250_001))
@@ -115,4 +214,40 @@ class OpenAiCompatibleAgentClientTest {
 
     private fun chatCompletion(content: String): String =
         """{"choices":[{"message":{"content":$content}}]}"""
+}
+
+
+private class FakeHttpsURLConnection(
+    url: URL,
+    private val status: Int,
+    private val body: ByteArray,
+    private val responseStream: InputStream? = null
+) : HttpsURLConnection(url) {
+    private val outgoing = ByteArrayOutputStream()
+    var disconnected = false
+        private set
+
+    val requestBody: String
+        get() = outgoing.toString(Charsets.UTF_8.name())
+
+    override fun connect() = Unit
+
+    override fun disconnect() {
+        disconnected = true
+    }
+
+    override fun usingProxy(): Boolean = false
+
+    override fun getCipherSuite(): String = "TLS_TEST"
+
+    override fun getLocalCertificates(): Array<Certificate>? = null
+
+    override fun getServerCertificates(): Array<Certificate> = emptyArray()
+
+    override fun getResponseCode(): Int = status
+
+    override fun getOutputStream(): ByteArrayOutputStream = outgoing
+
+    override fun getInputStream(): InputStream =
+        responseStream ?: ByteArrayInputStream(body)
 }
