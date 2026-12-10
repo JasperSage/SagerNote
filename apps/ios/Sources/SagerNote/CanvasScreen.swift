@@ -114,6 +114,8 @@ struct CanvasScreen: View {
                 GeometryReader { proxy in
                     let viewport = proxy.frame(in: .global)
                     let viewportInScreen = activeWindow.map { $0.convert(viewport, to: $0.screen.coordinateSpace) } ?? viewport
+                    let windowInScreen = activeWindow.map { $0.convert($0.bounds, to: $0.screen.coordinateSpace) }
+                    let windowCenterAdjustment = windowInScreen.map { $0.midY - viewportInScreen.midY } ?? 0
                     let notificationOverlap = keyboardFrameInScreen.map { frame in
                         max(0, min(viewportInScreen.maxY, frame.maxY) - max(viewportInScreen.minY, frame.minY))
                     } ?? 0
@@ -133,7 +135,7 @@ struct CanvasScreen: View {
                             .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
-                            .offset(y: keyboardVisible ? -keyboardOverlap / 2 : 0)
+                            .offset(y: windowCenterAdjustment - (keyboardVisible ? keyboardOverlap / 2 : 0))
                             .transition(.scale(scale: 0.97).combined(with: .opacity))
                             .accessibilityElement(children: .contain)
                             .accessibilityIdentifier(modal.isEditor ? "markdown-card-editor-panel" : "canvas-modal-panel")
@@ -841,6 +843,11 @@ private struct MarkdownCardEditor: View {
     private func setPreviewMode(_ isPreview: Bool) {
         if isPreview {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first(where: \.isKeyWindow)?
+                .endEditing(true)
         }
         showingPreview = isPreview
     }
