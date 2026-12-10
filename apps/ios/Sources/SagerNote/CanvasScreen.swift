@@ -12,16 +12,11 @@ struct CanvasScreen: View {
     @State private var linkSourceID: String?
     @State private var modal: CanvasModal?
     @State private var keyboardFrameInScreen: CGRect?
+    @State private var editorKeyboardActive = false
     @State private var markdownPreviewMode = false
 
     private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
     private var title: String { board["title"]?.string ?? "画板" }
-    private var activeWindow: UIWindow? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first(where: \.isKeyWindow)
-    }
     private var cards: [CanvasCard] {
         let values = store.document.cards(on: boardID)
         guard !query.isEmpty else { return values }
@@ -32,11 +27,10 @@ struct CanvasScreen: View {
     private var modalOverlay: some View {
         if let modal {
             GeometryReader { proxy in
-                let overlap = modalKeyboardOverlap(
-                    viewportHeight: proxy.size.height,
-                    safeAreaBottom: proxy.safeAreaInsets.bottom
-                )
-                let keyboardVisible = modal.isEditor && overlap > 0
+                let keyboardVisible = modal.isEditor && editorKeyboardActive
+                let overlap = keyboardVisible
+                    ? modalKeyboardOverlap(viewportHeight: proxy.size.height, safeAreaBottom: proxy.safeAreaInsets.bottom)
+                    : 0
                 let modalHeight = keyboardVisible ? max(240, proxy.size.height - overlap - 12) : proxy.size.height * 0.86
                 ZStack {
                     Color.black.opacity(0.3).ignoresSafeArea()
@@ -49,7 +43,7 @@ struct CanvasScreen: View {
                         .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
                         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
-                        .offset(y: keyboardVisible ? -overlap / 2 : 0)
+                        .offset(y: keyboardVisible ? -(overlap + 12) / 2 : 0)
                         .transition(.scale(scale: 0.97).combined(with: .opacity))
                         .overlay {
                             if modal.isEditor {
@@ -72,10 +66,9 @@ struct CanvasScreen: View {
     }
 
     private func modalKeyboardOverlap(viewportHeight: CGFloat, safeAreaBottom: CGFloat) -> CGFloat {
-        if let keyboardFrameInScreen {
-            return min(max(0, keyboardFrameInScreen.height), viewportHeight)
-        }
-        return safeAreaBottom > 60 ? min(safeAreaBottom, viewportHeight) : 0
+        let reportedHeight = max(0, keyboardFrameInScreen?.height ?? 0)
+        let fallbackHeight = max(safeAreaBottom, 260)
+        return min(max(reportedHeight, fallbackHeight), viewportHeight * 0.55)
     }
 
     var body: some View {
@@ -161,7 +154,10 @@ struct CanvasScreen: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { selectionBar }
         .overlay { modalOverlay }
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
-        .onChange(of: modal?.id) { _, _ in markdownPreviewMode = false }
+        .onChange(of: modal?.id) { _, _ in
+            markdownPreviewMode = false
+            editorKeyboardActive = false
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
             keyboardFrameInScreen = frame
@@ -188,14 +184,15 @@ struct CanvasScreen: View {
             let mediaCards = store.document.cards(on: boardID).filter { ["image", "audio", "video", "file"].contains($0.kind) }
             MarkdownCardEditor(card: card, customPresentation: customPresentation, mediaCards: mediaCards,
                                keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode,
-                               onClose: { self.modal = nil }, onSave: { title, body, source, customValues in
+                               onKeyboardStateChange: { self.editorKeyboardActive = $0 },
+                            onClose: { self.editorKeyboardActive = false; self.modal = nil }, onSave: { title, body, source, customValues in
                 store.update { document in
                     if let source, let customValues {
                         try document.editCustomCard(source.id, expectedRev: source.rev, title: title, body: body, values: customValues)
                     } else if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
                 }
-                if store.error == nil { self.modal = nil }
+                if store.error == nil { self.editorKeyboardActive = false; self.modal = nil }
             })
         case .agent(let ids):
             AgentPanel(boardID: boardID, selectedIDs: ids, cards: store.document.cards(on: boardID),
