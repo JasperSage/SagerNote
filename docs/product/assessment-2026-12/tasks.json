@@ -455,12 +455,12 @@
       "limitations": [
         "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
         "Android run #162 and Windows run #103 passed on source commit fc39fe8; repository checks #267 and local coverage/privacy/contracts checks passed. These are CI/browser/emulator results, not full five-platform verification.",
-        "iOS run #122 and macOS run #97 are queued with zero job steps; no Apple build or test is claimed yet.",
+        "The first iOS #122 and macOS #97 attempts were cancelled after roughly 15 minutes queued with zero steps and no logs; retries are currently queued with zero steps. No Apple build or test is claimed.",
         "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and system backup/restore still need device-level acceptance."
       ],
       "follow_up": [
-        "Wait for iOS run #122 and macOS run #97 to receive runners; inspect actual build and test results. Queued zero-step jobs are not passes.",
-        "If either Apple workflow starts and fails, inspect the Swift/Xcode logs and fix the smallest failing case, then rerun only that job.",
+        "Monitor iOS run #122 attempt 2 and macOS run #97 attempt 2 for actual runner steps and results. Queued zero-step jobs are not passes.",
+        "If the Apple retries again end without steps, keep Apple partial, record the runner limitation, and continue independent tasks; do not change source code to compensate for a runner that never starts.",
         "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep every unverified platform cell partial.",
         "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current source commit."
       ],
@@ -482,6 +482,30 @@
           "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
           "result": "success — platform coverage, sensitive-data scan and shared contracts passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061392"
+        },
+        {
+          "name": "iOS run #122 attempt 1",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "cancelled after about 15 minutes queued; job had no steps/logs, so no build or test evidence and no source failure can be inferred.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061369"
+        },
+        {
+          "name": "macOS run #97 attempt 1",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "cancelled after about 15 minutes queued; job had no steps/logs, so no build or test evidence and no source failure can be inferred.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
+        },
+        {
+          "name": "iOS run #122 attempt 2",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "rerun requested; queued with zero steps at 2026-12-10 13:10 UTC.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061369"
+        },
+        {
+          "name": "macOS run #97 attempt 2",
+          "commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "result": "rerun requested; queued with zero steps at 2026-12-10 13:10 UTC.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
         }
       ]
     },
