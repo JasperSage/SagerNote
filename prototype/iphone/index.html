@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F5F7FB">
   <meta name="description" content="用画板整理笔记和附件，连接相关卡片，通过大纲快速定位。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ftmgKEnK+YQmMJAsGQQCLTlBNVpSGSzBI07fZ7Iw/4='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-INWa9GFjAbIOr5gh15QGw4NdoUINXp7XYVZa1IBwvH0='; style-src 'unsafe-inline'; media-src blob: data:; img-src blob: data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
   <title>SagerNote · 画板</title>
   <style>:root {
   color-scheme:light;
@@ -1942,14 +1942,15 @@ SOFTWARE.
     return {...request,refs:[...items.values()].map(refOf),targets:[...targets]};
   }
 
-  function context(state,request,{offset=0,limit,excerpt}={}){
+  function context(state,request,{offset=0,limit,excerpt,canReadBoard}={}){
     const {board,items}=scope(state,request);
     const all=[...items.values()];
     const cards=all.slice(offset,limit===undefined?undefined:offset+limit).map(item=>{
       const {id,rev,kind,title,body,type,values}=item;
+      const refs=(item.refs||[]).map(ref=>ref.board_id&&canReadBoard&&!canReadBoard(ref)?{unavailable:true}:ref);
       const text=body||"";
       const snippet=excerpt?excerpt(text):null;
-      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),type,values};
+      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),refs,type,values};
     });
     const next=offset+cards.length;
     const types=Object.fromEntries([...new Set(cards.map(item=>item.type).filter(Boolean))]
