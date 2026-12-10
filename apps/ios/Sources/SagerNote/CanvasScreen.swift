@@ -707,6 +707,7 @@ private struct MarkdownCardEditor: View {
     let mediaCards: [CanvasCard]
     let keyboardVisible: Bool
     @Binding var showingPreview: Bool
+    let onKeyboardStateChange: (Bool) -> Void
     let onClose: () -> Void
     let onSave: (String, String, CanvasCard?, [String: JSONValue]?) -> Void
 
@@ -714,14 +715,18 @@ private struct MarkdownCardEditor: View {
     @State private var bodyText: String
     @State private var customValues: [String: JSONValue]
     @State private var selection = NSRange(location: 0, length: 0)
+    @FocusState private var titleFocused: Bool
+    @State private var bodyFocused = false
     init(card: CanvasCard?, customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
-         showingPreview: Binding<Bool>, onClose: @escaping () -> Void,
+         showingPreview: Binding<Bool>, onKeyboardStateChange: @escaping (Bool) -> Void,
+         onClose: @escaping () -> Void,
          onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?) -> Void) {
         self.card = card
         self.customPresentation = customPresentation
         self.mediaCards = mediaCards
         self.keyboardVisible = keyboardVisible
         self._showingPreview = showingPreview
+        self.onKeyboardStateChange = onKeyboardStateChange
         self.onClose = onClose
         self.onSave = onSave
         _title = State(initialValue: card?.title ?? "")
@@ -747,6 +752,10 @@ private struct MarkdownCardEditor: View {
                 .textFieldStyle(.plain)
                 .padding(.vertical, 5)
                 .accessibilityIdentifier("markdown-card-title")
+                .focused($titleFocused)
+                .onChange(of: titleFocused) { _, _ in
+                    onKeyboardStateChange(titleFocused || bodyFocused)
+                }
             if !showingPreview, let customPresentation {
                 CustomCardEditorFields(presentation: customPresentation, mediaCards: mediaCards, values: $customValues)
                     .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
@@ -800,7 +809,10 @@ private struct MarkdownCardEditor: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, keyboardVisible ? 8 : 11)
                     Divider()
-                    MarkdownTextEditor(text: $bodyText, selection: $selection)
+                    MarkdownTextEditor(text: $bodyText, selection: $selection, isFocused: $bodyFocused)
+                        .onChange(of: bodyFocused) { _, _ in
+                            onKeyboardStateChange(titleFocused || bodyFocused)
+                        }
                         .frame(height: keyboardVisible
                             ? min(190, max(80, geometry.size.height * 0.19))
                             : min(220, max(140, geometry.size.height * 0.42)))
@@ -874,6 +886,9 @@ private struct MarkdownCardEditor: View {
 
     private func setPreviewMode(_ isPreview: Bool) {
         if isPreview {
+            titleFocused = false
+            bodyFocused = false
+            onKeyboardStateChange(false)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
