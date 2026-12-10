@@ -1,10 +1,13 @@
 # 跨端迁移进度
-## 2026-12-10 · T04 编辑草稿恢复（Android、Windows CI 通过；五端仍 partial）
+## 2026-12-10 · T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
 
-- 五端共用 `editor-draft.v1` 的身份和版本冲突语义：按资料库/画板/卡片定位，保存正文、字段、引用与待提交附件；同 rev 草稿可恢复，旧 rev 必须核对后另存为新卡片。
-- Web 使用 IndexedDB，Android/iOS 使用设备密钥加密的应用私有存储；Windows/macOS 复用 Web 编辑器。Android 的返回键、关闭操作都保留未保存草稿，只有明确保存才更新正式卡片。
-- Android [run #159](https://github.com/JasperSage/SagerNote/actions/runs/48539066340) 的 JVM/data tests、APK 与 Android 35 Compose E2E 全通过；Windows [run #100](https://github.com/JasperSage/SagerNote/actions/runs/48539066346) 的 Web/MCP、桌面打包、布局与 Rust 测试全通过；Repository Quality [run #264](https://github.com/JasperSage/SagerNote/actions/runs/48539066397) 通过。
-- iOS [run #119](https://github.com/JasperSage/SagerNote/actions/runs/48539066386) 和 macOS [run #94](https://github.com/JasperSage/SagerNote/actions/runs/48539066589) 尚未启动。T04 保持 `in_progress`，五端覆盖仍为 `partial`；真实设备、Apple 平台、跨设备恢复、低存储和强杀恢复都还没有证据。
+- 五端共用 editor-draft.v1 的身份和版本冲突语义：按资料库/画板/卡片定位，保存正文、字段、引用与待提交附件；同 rev 草稿可恢复，旧 rev 必须核对后另存为新卡片。
+- Web 使用 IndexedDB，Android/iOS 使用设备密钥加密的应用私有存储；Windows/macOS 复用 Web 编辑器。Android 返回键和关闭操作都先保留未保存草稿，明确保存才更新正式卡片。
+- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 的 JVM/data tests、APK 与 Android 35 Compose E2E 全通过；Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的 Web/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复与 MCP 打包检查全通过；Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
+- iOS #122 与 macOS #97 的两次 attempt 都排队约 15 分钟后取消且没有步骤/日志，无 Apple 验证。T04 保持 in_progress，五端覆盖仍为 partial。
+- D 盘静态覆盖、隐私、JS/Python contract 与差异检查通过。本机无 JDK/Android SDK；真实设备低存储/强杀、Apple UI、跨设备恢复和系统备份仍未验收。
+
+接续监视 Apple attempt 2 并记录实际结果；如果 runner 仍不可用，则保留 partial，继续独立任务。更新移动端进度与评审任务队列，不要把 queued/zero-step 记作通过。
 ## 2026-12-10 · Agent 传输边界复核（Android CI 通过，Apple 等待复验）
 
 本轮在 Android Agent 客户端加入可注入 HTTPS 连接工厂及可取消的阻塞调用；测试覆盖选区请求与 Bearer 凭证、重定向拒绝、有限响应读取、服务端错误正文不回显和取消断连。Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 已通过 JVM、APK 与 Android 35 Compose E2E，Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过。

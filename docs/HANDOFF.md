@@ -1,15 +1,17 @@
 
-## 最新交接（2026-12-10）：T04 编辑草稿恢复（Android、Windows CI 通过，Apple runner 排队）
+## 最新交接（2026-12-10）：T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
 
-代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；当前 head 为 [`61e2020`](https://github.com/JasperSage/SagerNote/commit/61e2020052ce5d4902673eab5c8db7b0dfd1ec20)。产品方向为「理绪 SagerThread」，GitHub 仓库仍叫 SagerNote。
+代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线为 fc39fe8（https://github.com/JasperSage/SagerNote/commit/fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb）。产品方向为「理绪 SagerThread」，GitHub 仓库名仍为 SagerNote。
 
-- `editor-draft.v1` 将未保存内容与正式画板数据分离，记录 library/board/card 身份、稳定 draft ID、`base_rev`、正文、自定义字段、来源和待提交附件。相同版本可恢复；旧版本只能核对后另存为新卡片，不覆盖当前内容。
-- Web 使用本机 IndexedDB；Android 使用 Android Keystore + AES-GCM 和原子文件；iOS 使用设备密钥加密的应用私有文件。编辑器关闭、系统返回均走先保存草稿的路径，保存失败则保留编辑器。Android E2E 覆盖新卡草稿返回恢复、旧版本冲突和自定义卡编辑保存。
-- Android [run #159](https://github.com/JasperSage/SagerNote/actions/runs/48539066340) 在 Android 35 模拟器通过数据测试、APK 构建和 Compose E2E；Windows [run #100](https://github.com/JasperSage/SagerNote/actions/runs/48539066346) 通过 Web、MCP、桌面布局、Tauri、Rust 单测和 NSIS 打包。Repository Quality [run #264](https://github.com/JasperSage/SagerNote/actions/runs/48539066397) 通过。
-- iOS [run #119](https://github.com/JasperSage/SagerNote/actions/runs/48539066386) 与 macOS [run #94](https://github.com/JasperSage/SagerNote/actions/runs/48539066589) 仍排队、尚未执行；未启动不计为通过。
-- 本机没有可用 JDK/Android SDK，因此无法在此工作站本地运行 Gradle；Android 以 CI 结果为准。项目、提交和本轮 Gradle 缓存均位于 D 盘，没有迁移、清理或修改 C 盘文件。
+- editor-draft.v1 将未保存内容与正式画板数据分离，记录资料库/画板/卡片身份、稳定 draft ID、base_rev、正文、自定义字段、来源与待提交附件。同版本可恢复；旧版本只能核对后另存新卡，不能覆盖当前内容。
+- Web 使用本机 IndexedDB；Android 使用 Android Keystore + AES-GCM 和原子文件；iOS 使用设备密钥加密的应用私有文件。编辑器关闭与 Android 系统返回先保存草稿，保存失败则保留编辑器。
+- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 在 Android 35 模拟器通过数据/JVM 测试、APK 构建与 Compose E2E，覆盖新卡系统返回后恢复、旧版本冲突、自定义卡保存后读回；artifact 为 16406749187。
+- Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的浏览器/MCP E2E、桌面布局、Tauri、Rust、NSIS 安装、重启恢复和打包 MCP 检查全通过；installer artifact 为 16407233367。Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
+- iOS #122 与 macOS #97 的 attempt 1、attempt 2 都在约 15 分钟排队后被取消，job 均无步骤、无日志。没有 Apple 构建或测试证据；这不能证明源码失败。
+- D 盘本地检查通过：覆盖矩阵、敏感数据扫描、JS/Python 契约和 git diff --check。本机无 JDK/Android SDK，未运行本地 Gradle。工作区和构建缓存均位于 D 盘，本轮没有改动或清理 C 盘文件。
+- T04 保持 in_progress，Apple 与真机覆盖保持 partial。Android 真机低存储、强杀/后台、输入法中断、系统备份以及 Apple UI 仍待验收；Web IndexedDB 不跨设备同步且没有应用层加密。
 
-接续核实 iOS/macOS runner 是否启动并读取真实结果；再评估 Apple UI 恢复测试和 Android 真机/强杀/低存储场景。更新 [移动端进度](mobile-migration/progress.md)、[跨端进度](platform-migration/progress.md)、[覆盖矩阵](platform-migration/coverage.json) 和评审分支的 T04 队列。保持未验证平台为 `partial`；不合并 PR。
+接续在可用的 Mac runner 上运行 iOS/macOS workflow 或收集等效构建日志；Apple 覆盖保持 partial，同时继续独立任务。更新移动端/跨端进度、覆盖矩阵与评审分支 T04 队列；PR 保持打开，不合并。
 ## 历史交接（2026-12-10）：T03 Agent 传输安全（Android 通过；iOS UI 复验待跑）
 
 代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7)。产品方向仍为「理绪 SagerThread」，GitHub 仓库名保持 SagerNote。
