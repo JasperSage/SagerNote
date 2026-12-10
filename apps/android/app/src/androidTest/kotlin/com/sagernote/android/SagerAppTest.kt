@@ -36,6 +36,10 @@ import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sagernote.android.data.AgentConnectionStore
+import com.sagernote.android.data.EditorDraft
+import com.sagernote.android.data.EditorDraftContent
+import com.sagernote.android.data.EditorDraftStore
+import com.sagernote.android.domain.LibraryDocument
 import com.sagernote.android.domain.OutlineProjection
 import com.sagernote.android.ui.OutlinePdfWriter
 import kotlinx.serialization.json.Json
@@ -44,6 +48,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.util.zip.ZipFile
@@ -65,6 +70,7 @@ class SagerAppTest {
     val isolatedCompose: TestRule = RuleChain.outerRule(object : ExternalResource() {
         override fun before() {
             val filesDir = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+            File(InstrumentationRegistry.getInstrumentation().targetContext.noBackupFilesDir, "sagernote/editor-drafts").deleteRecursively()
             AgentConnectionStore(InstrumentationRegistry.getInstrumentation().targetContext).clear()
             listOf(
                 "library.sager.json",
@@ -154,6 +160,67 @@ class SagerAppTest {
         compose.onNodeWithText("☐  确认内容").assertIsDisplayed()
         compose.onNodeWithText("编辑").performClick()
         editor.assertTextEquals("- [ ] **确认**内容")
+    }
+
+    @Test
+    fun newCardDraftRestoresAfterClosingBeforeItHasACardId() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sample = context.assets.open("sagernote-library.v1.json").bufferedReader().use { it.readText() }
+        val state = LibraryDocument.parse(sample)
+        val libraryId = state["library"]!!.jsonObject["id"]!!.jsonPrimitive.content
+        val boardId = state["current"]!!.jsonPrimitive.content
+        val draftId = EditorDraftStore.stableId(libraryId, boardId, null, "note")
+        val drafts = EditorDraftStore(context)
+
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("＋ 添加文字").performClick()
+        compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
+        compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(8_000) { drafts.read(draftId) != null }
+
+        compose.onNodeWithText("＋ 添加文字").performClick()
+        compose.onNodeWithText("已恢复未保存的草稿。").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("关窗后仍要恢复的正文")
+        compose.onNodeWithText("草稿卡片标题").assertIsDisplayed()
+        compose.onNodeWithText("创建").performClick()
+        waitForText("草稿卡片标题")
+        compose.waitUntil(5_000) { drafts.read(draftId) == null }
+    }
+
+    @Test
+    fun staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sample = context.assets.open("sagernote-library.v1.json").bufferedReader().use { it.readText() }
+        val state = LibraryDocument.parse(sample)
+        val libraryId = state["library"]!!.jsonObject["id"]!!.jsonPrimitive.content
+        val boardId = state["current"]!!.jsonPrimitive.content
+        val board = state["boards"]!!.jsonObject[boardId]!!.jsonObject
+        val original = board["cards"]!!.jsonArray.first { it.jsonObject["title"]?.jsonPrimitive?.content == "表单提交访谈" }.jsonObject
+        val cardId = original["id"]!!.jsonPrimitive.content
+        val baseRev = original["rev"]!!.jsonPrimitive.content.toLong()
+        val draftId = EditorDraftStore.stableId(libraryId, boardId, cardId, "note")
+        EditorDraftStore(context).write(
+            EditorDraft(
+                libraryId = libraryId, boardId = boardId, cardId = cardId, draftId = draftId,
+                baseRev = baseRev - 1, savedAt = System.currentTimeMillis(),
+                content = EditorDraftContent(kind = "note", title = "旧版本的研究卡", body = "待恢复的旧正文")
+            )
+        )
+
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+        compose.onNodeWithText("表单提交访谈").performClick()
+        compose.onNodeWithText("编辑").performClick()
+        compose.onNodeWithText("发现基于第 ${baseRev - 1} 版的草稿。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("用旧草稿新建卡片").performClick()
+        compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("待恢复的旧正文")
+        compose.onNodeWithText("保存").performClick()
+        waitForText("旧版本的研究卡")
+        compose.onNodeWithText("表单提交访谈").assertIsDisplayed()
     }
 
     @Test

@@ -46,7 +46,11 @@ const shown = p => p.locator("#sheet");
 const say = text => console.log("  PASS " + text);
 
 async function close(p) {
-  while(await p.locator("#sheet").isVisible())await button(p,"关闭","#sheet").tap();
+  while(await p.locator("#sheet").isVisible()){
+    const customEditor=await p.locator("#custom-form").isVisible().catch(()=>false);
+    await button(p,"关闭","#sheet").tap();
+    if(customEditor)await p.waitForFunction(()=>!document.querySelector("#sheet")?.open||!document.querySelector("#custom-form"));
+  }
 }
 async function switchTo(p, id) {
   await nav(p,"资料库");
@@ -116,10 +120,35 @@ async function noteFlow(p,tag) {
   await nav(p,"列表");
   await openNote(p,/研发周记/);
   await p.getByRole("textbox",{name:"正文",exact:true}).fill("检查提交状态时需要保留原话。更新版本。");
+  await p.waitForFunction(async()=> (await uiStorage.listUI("editor:")).some(item=>item?.format==="sagernote.editor-draft"&&item?.version===1&&item?.content?.title==="研发周记"&&item?.content?.body.includes("更新版本。")));
+  const noteDraft=await p.evaluate(async()=> (await uiStorage.listUI("editor:")).find(item=>item?.format==="sagernote.editor-draft"&&item?.content?.title==="研发周记"));
+  assert.ok(noteDraft&&typeof noteDraft.library_id==="string"&&typeof noteDraft.board_id==="string"&&Number.isInteger(noteDraft.base_rev));
+  assert.ok(Array.isArray(noteDraft.content.refs)&&Array.isArray(noteDraft.content.pending));
+  await p.reload();
+  await ready(p);
+  await nav(p,"列表");
+  await openNote(p,/研发周记/);
+  await p.waitForFunction(()=>document.querySelector("#editor-status")?.textContent.includes("已恢复未保存的草稿"));
+  assert.equal(await p.getByRole("textbox",{name:"正文",exact:true}).inputValue(),"检查提交状态时需要保留原话。更新版本。","The shared draft should recover after reload.");
   await button(p,"保存","#editor-screen").tap();
   await p.waitForFunction(()=>document.querySelector("#sheet .read-copy")?.textContent.includes("更新版本。"));
   assert.match(await shown(p).locator(".read-copy").innerText(),/更新版本/);
+  const mismatchedDraftKey=await p.evaluate(async()=>{
+    const card=model.boards[model.current].cards.find(item=>item.title==="研发周记");
+    const identity={id:card.id,boardId:model.current};
+    const key=editorDraftKey({...identity,rev:card.rev});
+    await uiStorage.writeUI(key,{format:"sagernote.editor-draft",version:1,library_id:model.library.id,board_id:model.current,
+      card_id:card.id,draft_id:editorDraftID(identity),base_rev:card.rev-1,saved_at:Date.now(),
+      content:{kind:"note",title:"不能覆盖当前版本",body:"过期内容",fields:{},refs:[],pending:[]}});
+    return key;
+  });
+  await button(p,"编辑","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelector("#editor-status")?.textContent.includes("发现基于旧版本的草稿"));
+  assert.equal(await p.getByRole("textbox",{name:"正文",exact:true}).inputValue(),"检查提交状态时需要保留原话。更新版本。",
+    "A draft whose base revision conflicts with its storage key must never replace the current card.");
+  await button(p,"返回","#editor-screen").tap();
   await close(p);
+  await p.evaluate(key=>uiStorage.writeUI(key,undefined),mismatchedDraftKey);
   await p.locator("#search").fill("更新版本");
   assert.equal(await list(p).locator(".list-item").count(),1);
   await p.locator("#search").fill("");
@@ -166,7 +195,7 @@ async function audioReady(p,engine) {
   await p.waitForFunction(()=>document.querySelector("audio")?.readyState>=1||
     document.querySelector(".media-message")?.textContent);
   if(await p.locator("audio").evaluate(el=>el.readyState>=1))return true;
-  assert.ok(engine==="WebKit"&&process.platform==="win32","The audio fallback is expected only for this Windows WebKit build");
+  assert.ok(engine==="WebKit"&&process.platform==="win32",`${engine}/${process.platform}: audio fallback message was "${await p.locator(".media-message").innerText()}"`);
   assert.match(await p.locator(".media-message").innerText(),/下载原文件/);
   return false;
 }
@@ -512,6 +541,16 @@ async function canvasFlow(p,engine,tag) {
   await button(p,"现场记录卡","#sheet").tap();
   await shown(p).getByLabel("标题").fill("车站现场记录");
   await shown(p).getByLabel("正文（Markdown）").fill("现场判断 **入口方向**，需要回看。");
+  await shown(p).getByLabel("观察",{exact:true}).fill("入口路牌挡住了指示（草稿）");
+  await close(p);
+  await p.waitForFunction(async()=> (await uiStorage.listUI("custom:")).some(item=>item?.content?.title==="车站现场记录"));
+  await p.reload();
+  await ready(p);
+  await addCardMenu(p,"卡片类型…");
+  await button(p,"现场记录卡","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelector("#form-error")?.textContent.includes("已恢复未保存的草稿"));
+  assert.equal(await shown(p).getByLabel("观察",{exact:true}).inputValue(),"入口路牌挡住了指示（草稿）");
+  assert.equal(await shown(p).getByLabel("正文（Markdown）").inputValue(),"现场判断 **入口方向**，需要回看。");
   await shown(p).getByLabel("观察",{exact:true}).fill("入口路牌挡住了指示");
   await shown(p).getByLabel("优先级").fill("2");
   await shown(p).getByLabel("参考地址").fill("https://example.org/location");
@@ -527,6 +566,56 @@ async function canvasFlow(p,engine,tag) {
   await button(p,"保存","#sheet").tap();
   await custom.tap();
   assert.equal(await shown(p).locator(".read-copy.markdown strong").innerText(),"指示牌需要移动");
+  await button(p,"编辑","#sheet").tap();
+  await shown(p).getByLabel("观察",{exact:true}).fill("Agent 更新前的本地草稿");
+  await close(p);
+  await p.waitForFunction(async()=> (await uiStorage.listUI("custom:")).some(item=>item?.content?.fields?.finding==="Agent 更新前的本地草稿"));
+  await p.reload();
+  await ready(p);
+  await custom.tap();
+  await button(p,"编辑","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelector("#form-error")?.textContent.includes("已恢复未保存的草稿"));
+  assert.equal(await shown(p).getByLabel("观察",{exact:true}).inputValue(),"Agent 更新前的本地草稿");
+  await shown(p).getByLabel("观察",{exact:true}).fill("草稿恢复后核对完成");
+  await button(p,"保存","#sheet").tap();
+  await custom.filter({hasText:"草稿恢复后核对完成"}).waitFor();
+  assert.match(await custom.innerText(),/草稿恢复后核对完成/);
+  const staleCardId=await custom.getAttribute("data-id");
+  await custom.tap();
+  await button(p,"编辑","#sheet").tap();
+  await shown(p).getByLabel("观察",{exact:true}).fill("旧版本待恢复的草稿");
+  await close(p);
+  await p.waitForFunction(async()=> (await uiStorage.listUI("custom:")).some(item=>item?.card_id&&item?.content?.fields?.finding==="旧版本待恢复的草稿"));
+  const staleDraftId=await p.evaluate(async cardId=>(await uiStorage.listUI("custom:")).find(item=>item?.card_id===cardId&&item?.content?.fields?.finding==="旧版本待恢复的草稿")?.draft_id,staleCardId);
+  assert.ok(staleDraftId);
+  await p.evaluate(async cardId=>{
+    const scope=model.boards[model.current], record=scope.cards.find(item=>item.id===cardId);
+    M.saveCustom(scope,record.type,record.title,{...record.values,finding:"Agent 后续版本"},record,record.body);
+    if(!await save())throw new Error("Could not persist simulated concurrent Agent edit");
+    const older=(await uiStorage.listUI("custom:")).find(item=>item?.card_id===cardId&&item?.content?.fields?.finding==="旧版本待恢复的草稿");
+    const data={libraryId:model.library.id,boardId:model.current,id:cardId,key:record.type,baseRev:record.rev};
+    data.draftId=customDraftId(data);
+    await uiStorage.writeUI(customDraftKey(data),older);
+  },staleCardId);
+  await p.reload();
+  await ready(p);
+  const updatedCard=board.locator('.card[data-kind="custom"]');
+  await updatedCard.tap();
+  await button(p,"编辑","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelector(".custom-draft-message"));
+  assert.equal(await shown(p).getByLabel("观察",{exact:true}).inputValue(),"Agent 后续版本",
+    "A custom draft with a mismatched base revision must not overwrite the latest field value.");
+  await button(p,"用旧草稿新建卡片","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelector("#form-error")?.textContent.includes("旧版本草稿已恢复"));
+  assert.equal(await shown(p).getByLabel("观察",{exact:true}).inputValue(),"旧版本待恢复的草稿");
+  await button(p,"保存","#sheet").tap();
+  await p.waitForFunction(()=>document.querySelectorAll('#board .card[data-kind="custom"]').length===2);
+  await p.waitForFunction(async draftId=>!(await uiStorage.listUI("custom:")).some(item=>item?.draft_id===draftId),staleDraftId);
+  const customCards=board.locator('.card[data-kind="custom"]');
+  assert.equal(await customCards.count(),2);
+  assert.equal(await customCards.filter({hasText:"Agent 后续版本"}).count(),1);
+  assert.equal(await customCards.filter({hasText:"旧版本待恢复的草稿"}).count(),1);
+  await customCards.filter({hasText:"Agent 后续版本"}).tap();
   await button(p,"勾选","#sheet").tap();
   assert.equal(await button(p,"取消勾选","#sheet").count(),1);
   await shown(p).getByRole("button",{name:/工单截图/}).tap();
@@ -544,6 +633,7 @@ async function canvasFlow(p,engine,tag) {
   assert.equal(item.values.score,2);
   assert.equal(item.type,"local.site-visit@1");
   assert.equal(item.body,"结论已复核：**指示牌需要移动**。");
+  assert.equal(item.values.finding,"Agent 后续版本");
   assert.deepEqual(Object.keys(bundle.board.layout[item.id]).sort(),["width","x","y"]);
   assert.ok(bundle.board.flow.order.includes(item.id));
   assert.equal(Object.hasOwn(item,"x"),false);
@@ -552,7 +642,9 @@ async function canvasFlow(p,engine,tag) {
   await p.reload();
   await ready(p);
   await nav(p,"列表");
-  await p.locator("#search").fill("入口路牌");
+  await p.locator("#search").fill("Agent 后续版本");
+  assert.equal(await list(p).getByRole("button",{name:/车站现场记录/}).count(),1);
+  await p.locator("#search").fill("旧版本待恢复的草稿");
   assert.equal(await list(p).getByRole("button",{name:/车站现场记录/}).count(),1);
   say("Canvas 数据：直接放文字，导入类型，原件引用和勾选状态可导出，刷新后还能按自定义字段搜索");
 }

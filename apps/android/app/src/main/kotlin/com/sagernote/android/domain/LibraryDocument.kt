@@ -211,6 +211,40 @@ object LibraryDocument {
         return next to id
     }
 
+    fun addCardFromDraft(
+        state: JsonObject,
+        boardId: String,
+        kind: String,
+        type: String?,
+        titleInput: String,
+        body: String,
+        fields: JsonObject,
+        refs: JsonArray = JsonArray(emptyList())
+    ): Pair<JsonObject, String> {
+        val title = cleanTitle(titleInput)
+        require(body.length <= 18_000) { "正文不能超过 18,000 个字符。" }
+        require(kind in setOf("note", "custom")) { "这个草稿类型暂不支持恢复为新卡片。" }
+        val board = state.objectAt("boards").objectAt(boardId)
+        val id = "n_${UUID.randomUUID().toString().replace("-", "").take(20)}"
+        val cardValues = linkedMapOf<String, JsonElement>(
+            "id" to s(id), "rev" to n(1), "kind" to s(kind), "title" to s(title), "body" to s(body)
+        )
+        if (refs.isNotEmpty()) cardValues["refs"] = refs
+        if (kind == "custom") {
+            require(!type.isNullOrBlank() && board.objectAt("types").containsKey(type)) { "自定义卡片类型已不可用。" }
+            cardValues["type"] = s(type)
+            cardValues["values"] = fields
+        }
+        val cards = board.arrayAt("cards") + JsonObject(cardValues)
+        val flow = board.objectAt("flow")
+            .with("rev", n((board.objectAt("flow")["rev"]?.longOrNull() ?: 1L) + 1))
+            .with("order", JsonArray(board.objectAt("flow").arrayAt("order") + s(id)))
+        val nextBoard = board.with("cards", JsonArray(cards)).with("flow", flow)
+        val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
+        validate(next)
+        return next to id
+    }
+
     fun addMedia(
         state: JsonObject,
         boardId: String,

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.sagernote.android.agent.OpenAiCompatibleAgentClient
 import com.sagernote.android.data.AgentConnectionSettings
 import com.sagernote.android.data.AgentConnectionStore
+import com.sagernote.android.data.EditorDraft
+import com.sagernote.android.data.EditorDraftStore
 import com.sagernote.android.data.JsonLibraryStore
 import com.sagernote.android.data.LibraryBundle
 import com.sagernote.android.data.LocalMediaAssetFile
@@ -22,9 +24,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
 
 data class SagerUiState(
     val library: JsonObject? = null,
@@ -45,6 +49,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         application.assets.open("sagernote-library.v1.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
     private val agentConnectionStore = AgentConnectionStore(application)
+    private val editorDraftStore = EditorDraftStore(application)
     private val mutex = Mutex()
     private var agentJob: Job? = null
     private val mediaRequestId = AtomicLong()
@@ -116,6 +121,41 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun editCustomCard(boardId: String, cardId: String, rev: Long, title: String, body: String, values: JsonObject) = mutate { current ->
         LibraryDocument.editCustomCard(current, boardId, cardId, rev, title, body, values) to { updated -> mutableState.value = updated.copy(message = "已保存。") }
+    }
+
+    suspend fun loadEditorDraft(draftId: String): EditorDraft? = withContext(Dispatchers.IO) {
+        editorDraftStore.read(draftId)
+    }
+
+    suspend fun saveEditorDraft(draft: EditorDraft) = withContext(Dispatchers.IO) {
+        editorDraftStore.write(draft)
+    }
+
+    suspend fun clearEditorDraft(draftId: String) = withContext(Dispatchers.IO) {
+        editorDraftStore.remove(draftId)
+    }
+
+    suspend fun addCardAndWait(boardId: String, title: String, body: String): Boolean = mutateAndWait { current ->
+        val (next, _) = LibraryDocument.addCard(current, boardId, title, body)
+        next to { updated -> updated.copy(boardId = boardId, message = "卡片已添加。") }
+    }
+
+    suspend fun addCardFromDraftAndWait(
+        boardId: String, kind: String, type: String?, title: String, body: String, fields: JsonObject, refs: JsonArray
+    ): Boolean = mutateAndWait { current ->
+        val (next, _) = LibraryDocument.addCardFromDraft(current, boardId, kind, type, title, body, fields, refs)
+        next to { updated -> updated.copy(boardId = boardId, message = "旧草稿已恢复为新卡片。") }
+    }
+
+    suspend fun editCardAndWait(boardId: String, cardId: String, rev: Long, title: String, body: String): Boolean =
+        mutateAndWait { current ->
+            LibraryDocument.editCard(current, boardId, cardId, rev, title, body) to { updated -> updated.copy(message = "已保存。") }
+        }
+
+    suspend fun editCustomCardAndWait(
+        boardId: String, cardId: String, rev: Long, title: String, body: String, values: JsonObject
+    ): Boolean = mutateAndWait { current ->
+        LibraryDocument.editCustomCard(current, boardId, cardId, rev, title, body, values) to { updated -> updated.copy(message = "已保存。") }
     }
 
     fun moveCard(boardId: String, cardId: String, delta: Int) = mutate { current ->
@@ -351,6 +391,25 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                 }.onFailure { showError(it) }
             }
         }
+    }
+
+    private suspend fun mutateAndWait(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>): Boolean = try {
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                val current = mutableState.value.library ?: error("资料库尚未加载。")
+                val (next, updateUi) = change(current)
+                store.save(next)
+                val before = mutableState.value
+                mutableState.value = before.copy(library = next, recoveredFrom = null)
+                updateUi(mutableState.value)
+                true
+            }
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        showError(error)
+        false
     }
 
     private fun showError(error: Throwable) {

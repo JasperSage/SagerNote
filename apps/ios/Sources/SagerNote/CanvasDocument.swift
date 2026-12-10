@@ -88,6 +88,7 @@ struct CanvasAssetEntry: Equatable, Sendable {
 
 struct CanvasDocument: Equatable, Sendable {
     private(set) var raw: JSONValue
+    var libraryID: String { raw["library"]?["id"]?.string ?? "local-library" }
 
     static func empty() -> CanvasDocument {
         let boardID = "board_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12))
@@ -267,13 +268,15 @@ struct CanvasDocument: Equatable, Sendable {
         raw = .object(root)
     }
 
-    mutating func addCard(title input: String, body: String) throws -> String {
+    mutating func addCard(title input: String, body: String, refs: [JSONValue] = []) throws -> String {
         let title = try cleanTitle(input)
         guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
         let cardID = "n_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(20))
         try updateBoard(currentID) { board in
             var cardList = board["cards"]?.array ?? []
-            cardList.append(.object(["id": .string(String(cardID)), "rev": .integer(1), "kind": .string("note"), "title": .string(title), "body": .string(body)]))
+            var card: [String: JSONValue] = ["id": .string(String(cardID)), "rev": .integer(1), "kind": .string("note"), "title": .string(title), "body": .string(body)]
+            if !refs.isEmpty { card["refs"] = .array(refs) }
+            cardList.append(.object(card))
             board["cards"] = .array(cardList)
             var flow = board["flow"]?.object ?? [:]
             var order = flow["order"]?.array ?? []
@@ -283,6 +286,31 @@ struct CanvasDocument: Equatable, Sendable {
             board["flow"] = .object(flow)
         }
         return String(cardID)
+    }
+
+    mutating func addCustomCard(title input: String, body: String, type: String,
+                                values: [String: JSONValue], refs: [JSONValue] = []) throws -> String {
+        let title = try cleanTitle(input)
+        guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
+        guard raw["boards"]?[currentID]?["types"]?[type] != nil else { throw DocumentError.invalid("自定义卡片类型已不可用。") }
+        let cardID = "n_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(20))
+        try updateBoard(currentID) { board in
+            var cardList = board["cards"]?.array ?? []
+            var card: [String: JSONValue] = [
+                "id": .string(cardID), "rev": .integer(1), "kind": .string("custom"),
+                "type": .string(type), "title": .string(title), "body": .string(body), "values": .object(values)
+            ]
+            if !refs.isEmpty { card["refs"] = .array(refs) }
+            cardList.append(.object(card))
+            board["cards"] = .array(cardList)
+            var flow = board["flow"]?.object ?? [:]
+            var order = flow["order"]?.array ?? []
+            order.append(.string(cardID))
+            flow["order"] = .array(order)
+            flow["rev"] = .integer((flow["rev"]?.int ?? 1) + 1)
+            board["flow"] = .object(flow)
+        }
+        return cardID
     }
 
     mutating func editCard(_ id: String, expectedRev: Int64, title input: String, body: String) throws {

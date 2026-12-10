@@ -15,6 +15,17 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertEqual(restored.currentBoard["futureBoardField"]?.string, "also-preserve")
     }
 
+    func testRecoveredCardCopiesDraftReferencesWithoutReplacingSource() throws {
+        var document = try CanvasDocument(data: fixture())
+        let source = try XCTUnwrap(document.cards.first(where: { $0.id == "n_one" }))
+        let ref: JSONValue = .object(["id": .string(source.id), "rev": .integer(source.rev), "title": .string(source.title)])
+        let recoveredID = try document.addCard(title: "恢复的旧结论", body: "保留正文", refs: [ref])
+
+        XCTAssertEqual(document.cards.first(where: { $0.id == "n_one" }), source)
+        XCTAssertEqual(document.cards.first(where: { $0.id == recoveredID })?.raw["refs"]?.array, [ref])
+        try document.validate()
+    }
+
     func testLegacyStateMigrationPreservesReferencesAndAddsRequiredFields() throws {
         let legacy = Data(#"{"version":1,"current":"b1","boards":{"b1":{"title":"旧画板","futureBoardField":"保留","cards":[{"id":"n_a","kind":"note","title":"起点","body":""},{"id":"n_b","kind":"note","title":"后续","body":"","refs":[{"id":"n_a"}]}]}}}"#.utf8)
         let document = try CanvasDocument(data: legacy)

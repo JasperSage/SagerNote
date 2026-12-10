@@ -59,6 +59,24 @@ class LibraryDocumentTest {
     }
 
     @Test
+    fun staleDraftRecoveryCopiesReferencesAndLeavesCurrentCardUntouched() {
+        val source = findCard("A", "e_12")
+        val ref = JsonObject(mapOf(
+            "id" to JsonPrimitive(source.string("id")),
+            "rev" to JsonPrimitive(source["rev"]!!.jsonPrimitive.content.toInt()),
+            "title" to JsonPrimitive(source.string("title"))
+        ))
+        val (updated, recoveredID) = LibraryDocument.addCardFromDraft(
+            state, "A", "note", null, "恢复的旧结论", "保留正文", JsonObject(emptyMap()), JsonArray(listOf(ref))
+        )
+
+        assertEquals(source, findCard(updated, "A", "e_12"))
+        assertEquals("恢复的旧结论", findCard(updated, "A", recoveredID).string("title"))
+        assertEquals(JsonArray(listOf(ref)), findCard(updated, "A", recoveredID).arrayAt("refs"))
+        assertTrue(updated.objectAt("boards").objectAt("A").objectAt("flow").arrayAt("order").any { it.jsonPrimitive.content == recoveredID })
+    }
+
+    @Test
     fun legacyLibraryWithoutDirectoryOrFlowMigratesAndPreservesExtensionFields() {
         val oldBoards = JsonObject(state.objectAt("boards").mapValues { (_, rawBoard) ->
             val board = rawBoard as JsonObject

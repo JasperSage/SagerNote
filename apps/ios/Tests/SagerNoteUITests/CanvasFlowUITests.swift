@@ -1,6 +1,58 @@
 import XCTest
 
 final class CanvasFlowUITests: XCTestCase {
+    func testNewCardDraftReturnsAfterEditorCloseAndAppRestart() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let libraryMenu = app.buttons["新建或管理"]
+        XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
+        libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let addBoard = app.buttons["新建画板"]
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        addBoard.tap()
+        let boardName = "Draft Recovery \(Int(Date().timeIntervalSince1970))"
+        let name = app.textFields["name-prompt"]
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText(boardName)
+        name.typeText("\n")
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+
+        let addCard = app.buttons["toolbar-add-card"]
+        XCTAssertTrue(addCard.waitForExistence(timeout: 5))
+        addCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let title = app.textFields["markdown-card-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+        title.tap()
+        title.typeText("Interview draft")
+        let editor = app.textViews["ios-markdown-editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 3))
+        editor.tap()
+        editor.typeText("Unsent finding survives a restart.")
+        let draftStatus = app.staticTexts["editor-draft-status"]
+        let autosaved = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "草稿已保存到本机"), object: draftStatus
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [autosaved], timeout: 5), .completed)
+        app.buttons["关闭"].tap()
+
+        app.terminate()
+        app.launch()
+        let reopenedAddCard = app.buttons["toolbar-add-card"]
+        XCTAssertTrue(reopenedAddCard.waitForExistence(timeout: 10))
+        reopenedAddCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["editor-draft-status"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["editor-draft-status"].label.contains("已恢复未保存的草稿"))
+        XCTAssertEqual(app.textFields["markdown-card-title"].value as? String, "Interview draft")
+        XCTAssertEqual(app.textViews["ios-markdown-editor"].value as? String, "Unsent finding survives a restart.")
+
+        let save = app.buttons["markdown-card-save"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview draft")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     func testCreateEditReadAndSelectCardForAgent() throws {
         let app = XCUIApplication()
         app.launch()

@@ -34,7 +34,10 @@ struct CanvasScreen: View {
                 let modalHeight = keyboardVisible ? max(240, proxy.size.height - overlap - 12) : proxy.size.height * 0.86
                 ZStack {
                     Color.black.opacity(0.3).ignoresSafeArea()
-                        .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
+                        .onTapGesture {
+                            guard !modal.isEditor else { return }
+                            withAnimation(.easeOut(duration: 0.18)) { self.modal = nil }
+                        }
                     modalContent(modal, keyboardVisible: keyboardVisible)
                         .frame(maxWidth: 620)
                         .frame(height: modalHeight, alignment: modal.contentAlignment)
@@ -179,20 +182,30 @@ struct CanvasScreen: View {
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
-            let customPresentation = card.flatMap { CustomCardPresentation.describe(board: board, card: $0) }
+            let currentCard = card.flatMap { stored in store.document.cards(on: boardID).first(where: { $0.id == stored.id }) } ?? card
+            let customPresentation = currentCard.flatMap { CustomCardPresentation.describe(board: board, card: $0) }
                 .flatMap { $0.typeAvailable ? $0 : nil }
             let mediaCards = store.document.cards(on: boardID).filter { ["image", "audio", "video", "file"].contains($0.kind) }
-            MarkdownCardEditor(card: card, customPresentation: customPresentation, mediaCards: mediaCards,
+            MarkdownCardEditor(card: currentCard, libraryID: store.document.libraryID, boardID: boardID,
+                               draftStore: EncryptedEditorDraftStore.shared,
+                               customPresentation: customPresentation, mediaCards: mediaCards,
                                keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode,
                                onKeyboardStateChange: { self.editorKeyboardActive = $0 },
-                            onClose: { self.editorKeyboardActive = false; self.modal = nil }, onSave: { title, body, source, customValues in
+                            onClose: { self.editorKeyboardActive = false; self.modal = nil }, onSave: { title, body, source, customValues, copyKind, copyType, copyRefs in
                 store.update { document in
-                    if let source, let customValues {
+                    if let copyKind {
+                        if copyKind == "custom" {
+                            guard let copyType else { throw DocumentError.invalid("自定义卡片类型已不可用。") }
+                            _ = try document.addCustomCard(title: title, body: body, type: copyType, values: customValues ?? [:], refs: copyRefs ?? [])
+                        } else {
+                            _ = try document.addCard(title: title, body: body, refs: copyRefs ?? [])
+                        }
+                    } else if let source, let customValues {
                         try document.editCustomCard(source.id, expectedRev: source.rev, title: title, body: body, values: customValues)
                     } else if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
                 }
-                if store.error == nil { self.editorKeyboardActive = false; self.modal = nil }
+                return store.error == nil
             })
         case .agent(let ids):
             AgentPanel(boardID: boardID, selectedIDs: ids, cards: store.document.cards(on: boardID),
@@ -703,25 +716,45 @@ private struct CustomCardEditorFields: View {
 
 private struct MarkdownCardEditor: View {
     let card: CanvasCard?
+    let libraryID: String
+    let boardID: String
+    let draftStore: EncryptedEditorDraftStore
     let customPresentation: CustomCardPresentation?
     let mediaCards: [CanvasCard]
     let keyboardVisible: Bool
     @Binding var showingPreview: Bool
     let onKeyboardStateChange: (Bool) -> Void
     let onClose: () -> Void
-    let onSave: (String, String, CanvasCard?, [String: JSONValue]?) -> Void
+    let onSave: (String, String, CanvasCard?, [String: JSONValue]?, String?, String?, [JSONValue]?) -> Bool
+
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var title: String
     @State private var bodyText: String
     @State private var customValues: [String: JSONValue]
+    @State private var draftReady = false
+    @State private var draftTouched = false
+    @State private var draftMessage = ""
+    @State private var staleDraft: EditorDraft?
+    @State private var restoredSourceDraft: EditorDraft?
+    @State private var copyKind: String?
+    @State private var copyType: String?
+    @State private var draftWriteTask: Task<Void, Never>?
     @State private var selection = NSRange(location: 0, length: 0)
     @FocusState private var titleFocused: Bool
     @State private var bodyFocused = false
-    init(card: CanvasCard?, customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
+    private let baseCardID: String?
+    private let baseRevision: Int64
+
+    init(card: CanvasCard?, libraryID: String, boardID: String, draftStore: EncryptedEditorDraftStore,
+         customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
          showingPreview: Binding<Bool>, onKeyboardStateChange: @escaping (Bool) -> Void,
          onClose: @escaping () -> Void,
-         onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?) -> Void) {
+         onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?, String?, String?, [JSONValue]?) -> Bool) {
         self.card = card
+        self.libraryID = libraryID
+        self.boardID = boardID
+        self.draftStore = draftStore
         self.customPresentation = customPresentation
         self.mediaCards = mediaCards
         self.keyboardVisible = keyboardVisible
@@ -729,9 +762,102 @@ private struct MarkdownCardEditor: View {
         self.onKeyboardStateChange = onKeyboardStateChange
         self.onClose = onClose
         self.onSave = onSave
+        self.baseCardID = card?.id
+        self.baseRevision = card?.rev ?? 0
         _title = State(initialValue: card?.title ?? "")
         _bodyText = State(initialValue: card?.body ?? "")
         _customValues = State(initialValue: card?.raw["values"]?.object ?? [:])
+    }
+
+    private var draftID: String {
+        let type = copyType ?? card?.raw["type"]?.string ?? card?.kind ?? "note"
+        return EncryptedEditorDraftStore.stableID(
+            libraryID: libraryID, boardID: boardID, cardID: copyKind == nil ? baseCardID : nil, type: type
+        )
+    }
+
+    private func makeDraft() -> EditorDraft {
+        let kind = copyKind ?? card?.kind ?? "note"
+        let type = copyType ?? card?.raw["type"]?.string
+        return EditorDraft(
+            libraryID: libraryID,
+            boardID: boardID,
+            cardID: copyKind == nil ? baseCardID : nil,
+            draftID: draftID,
+            baseRev: copyKind == nil ? baseRevision : 0,
+            content: EditorDraftContent(
+                kind: kind,
+                type: type,
+                title: title,
+                body: bodyText,
+                fields: kind == "custom" ? customValues : [:],
+                refs: restoredSourceDraft?.content.refs ?? card?.raw["refs"]?.array ?? [],
+                pending: []
+            )
+        )
+    }
+
+    private func loadDraft() {
+        draftReady = false
+        defer { draftReady = true }
+        do {
+            guard let draft = try draftStore.read(draftID: draftID) else { return }
+            let expectedCardID = copyKind == nil ? baseCardID : nil
+            let expectedRevision = copyKind == nil ? (card?.rev ?? 0) : 0
+            if draft.cardID == expectedCardID && draft.baseRev == expectedRevision {
+                guard !draftTouched else { return }
+                title = draft.content.title
+                bodyText = draft.content.body
+                if draft.content.kind == "custom" { customValues = draft.content.fields }
+                draftMessage = "已恢复未保存的草稿。"
+            } else {
+                staleDraft = draft
+                draftMessage = "发现基于第 \(draft.baseRev) 版的草稿。"
+            }
+        } catch {
+            draftMessage = "草稿暂时无法读取；原文件仍保留。"
+        }
+    }
+
+    private func scheduleDraftSave() {
+        guard draftReady else { return }
+        draftTouched = true
+        draftWriteTask?.cancel()
+        let snapshot = makeDraft()
+        draftMessage = "草稿正在保存到本机。"
+        draftWriteTask = Task { @MainActor in
+            do {
+                try await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled else { return }
+                try draftStore.write(snapshot)
+                draftMessage = "草稿已保存到本机。"
+            } catch is CancellationError {
+                return
+            } catch {
+                draftMessage = "草稿暂未安全保存。编辑器仍保持打开。"
+            }
+        }
+    }
+
+    @discardableResult
+    private func persistDraftImmediately() -> Bool {
+        guard draftReady else { return false }
+        draftWriteTask?.cancel()
+        guard draftTouched else { return true }
+        do {
+            try draftStore.write(makeDraft())
+            draftMessage = "草稿已保存到本机。"
+            return true
+        } catch {
+            draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"
+            return false
+        }
+    }
+
+    private func closeWithRecovery() {
+        guard persistDraftImmediately() else { return }
+        draftWriteTask?.cancel()
+        onClose()
     }
 
     var body: some View {
@@ -745,8 +871,39 @@ private struct MarkdownCardEditor: View {
                     .controlSize(keyboardVisible ? .small : .regular)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000 || !customValuesValid)
                     .accessibilityIdentifier("markdown-card-save")
-                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 32, height: 32) }
+                Button(action: closeWithRecovery) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 32, height: 32) }
                     .accessibilityLabel("关闭")
+            }
+            if let staleDraft, copyKind == nil {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("发现基于第 \(staleDraft.baseRev) 版保存的草稿。恢复后会另存为新卡片。")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("\(staleDraft.content.title) · \(staleDraft.content.body.prefix(100))")
+                        .font(.caption2).lineLimit(2).foregroundStyle(.secondary)
+                    Button("用旧草稿新建卡片") {
+                        let oldDraft = staleDraft
+                        draftReady = false
+                        title = oldDraft.content.title
+                        bodyText = oldDraft.content.body
+                        if oldDraft.content.kind == "custom" { customValues = oldDraft.content.fields }
+                        copyKind = oldDraft.content.kind
+                        copyType = oldDraft.content.type
+                        restoredSourceDraft = oldDraft
+                        staleDraft = nil
+                        draftTouched = true
+                        draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("restore-stale-editor-draft")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+            }
+            if !draftMessage.isEmpty {
+                Text(draftMessage).font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("editor-draft-status")
             }
             TextField("卡片标题", text: $title)
                 .font(.system(keyboardVisible ? .body : .title3, design: .rounded, weight: .semibold))
@@ -889,6 +1046,13 @@ private struct MarkdownCardEditor: View {
         }
         .padding(keyboardVisible ? 8 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .task(id: "\(draftID):\(card?.rev ?? 0)") { loadDraft() }
+        .onChange(of: title) { _, _ in scheduleDraftSave() }
+        .onChange(of: bodyText) { _, _ in scheduleDraftSave() }
+        .onChange(of: customValues) { _, _ in scheduleDraftSave() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { _ = persistDraftImmediately() }
+        }
         }
     }
 
@@ -901,7 +1065,24 @@ private struct MarkdownCardEditor: View {
     private func save() {
         let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, bodyText.count <= 18_000, customValuesValid else { return }
-        onSave(clean, bodyText, card, customPresentation == nil ? nil : customValues)
+        guard copyKind != nil || card == nil || card?.rev == baseRevision else {
+            draftMessage = "卡片已在其他位置更新。旧草稿已保留，请恢复为新卡片后保存。"
+            return
+        }
+        guard persistDraftImmediately() else { return }
+        let fields = copyKind == "custom" || (copyKind == nil && customPresentation?.typeAvailable == true) ? customValues : nil
+        let source = copyKind == nil ? card : nil
+        let refs = copyKind != nil ? (restoredSourceDraft?.content.refs ?? []) : nil
+        if onSave(clean, bodyText, source, fields, copyKind, copyType, refs) {
+            draftWriteTask?.cancel()
+            draftStore.remove(draftID: draftID)
+            if let restoredSourceDraft, restoredSourceDraft.draftID != draftID {
+                draftStore.remove(draftID: restoredSourceDraft.draftID)
+            }
+            onClose()
+        } else {
+            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+        }
     }
 
     private var customValuesValid: Bool {
