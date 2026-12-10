@@ -194,7 +194,8 @@ class SagerAppTest {
         compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("关窗后仍要恢复的正文")
         compose.onNodeWithText("草稿卡片标题").assertIsDisplayed()
         compose.onNodeWithText("创建").performClick()
-        waitForText("卡片已添加。")
+        waitForText("＋ 添加文字")
+        compose.onNodeWithText("＋ 添加文字").assertIsDisplayed()
         scrollListToText("board-card-list", "草稿卡片标题")
         compose.waitUntil(5_000) { drafts.read(draftId) == null }
     }
