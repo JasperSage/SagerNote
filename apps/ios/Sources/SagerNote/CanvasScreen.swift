@@ -101,15 +101,11 @@ struct CanvasScreen: View {
                     .accessibilityLabel("返回资料庫")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button { openNewEditor() } label: { Label("新增卡片", systemImage: "plus") }
-                        .accessibilityIdentifier("menu-add-card")
-                    Button { modal = .agent(selectedIDs) } label: { Label("发给 AI", systemImage: "sparkles") }
-                        .disabled(selectedIDs.isEmpty)
-                } label: {
+                Button { openNewEditor() } label: {
                     Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
                 }
-                .accessibilityLabel("新增或发给 AI")
+                .accessibilityLabel("新增卡片")
+                .accessibilityIdentifier("toolbar-add-card")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { selectionBar }
@@ -250,10 +246,7 @@ struct CanvasScreen: View {
     }
 
     private func openNewEditor() {
-        Task { @MainActor in
-            await Task.yield()
-            modal = .editor(nil)
-        }
+        modal = .editor(nil)
     }
 
     private func open(_ card: CanvasCard) {
