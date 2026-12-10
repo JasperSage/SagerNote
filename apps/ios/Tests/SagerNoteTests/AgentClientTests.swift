@@ -55,9 +55,16 @@ final class AgentClientTests: XCTestCase {
     }
 
     func testCancelledRequestStopsItsPendingURLProtocol() async throws {
-        URLSessionFixture.state.configure(body: try validResponseBody(), delay: 2)
+        let requestStarted = expectation(description: "Agent request started")
+        let requestCancelled = expectation(description: "URLProtocol stopped after cancellation")
+        URLSessionFixture.state.configure(
+            body: try validResponseBody(),
+            delay: 2,
+            onRequestStarted: { requestStarted.fulfill() },
+            onCancelled: { requestCancelled.fulfill() }
+        )
         let task = Task { try await invokeClient() }
-        try await Task.sleep(nanoseconds: 50_000_000)
+        await fulfillment(of: [requestStarted], timeout: 3)
         task.cancel()
         do {
             _ = try await task.value
@@ -65,6 +72,7 @@ final class AgentClientTests: XCTestCase {
         } catch {
             XCTAssertTrue(error is CancellationError || (error as? URLError)?.code == .cancelled)
         }
+        await fulfillment(of: [requestCancelled], timeout: 3)
         XCTAssertGreaterThan(URLSessionFixture.state.cancelledRequests, 0)
     }
 
@@ -122,13 +130,22 @@ private final class URLSessionFixtureState: @unchecked Sendable {
     private var delay: TimeInterval = 0
     private var requests: [URLRequest] = []
     private var cancelledCount = 0
+    private var onRequestStarted: (() -> Void)?
+    private var onCancelled: (() -> Void)?
 
-    func configure(body: Data, delay: TimeInterval = 0) {
+    func configure(
+        body: Data,
+        delay: TimeInterval = 0,
+        onRequestStarted: (() -> Void)? = nil,
+        onCancelled: (() -> Void)? = nil
+    ) {
         lock.lock()
         self.body = body
         self.delay = delay
         self.requests = []
         self.cancelledCount = 0
+        self.onRequestStarted = onRequestStarted
+        self.onCancelled = onCancelled
         lock.unlock()
     }
 
@@ -141,7 +158,9 @@ private final class URLSessionFixtureState: @unchecked Sendable {
     func record(_ request: URLRequest) {
         lock.lock()
         requests.append(request)
+        let callback = onRequestStarted
         lock.unlock()
+        callback?()
     }
 
     var requestBody: Data? {
@@ -159,7 +178,9 @@ private final class URLSessionFixtureState: @unchecked Sendable {
     func markCancelled() {
         lock.lock()
         cancelledCount += 1
+        let callback = onCancelled
         lock.unlock()
+        callback?()
     }
 }
 
