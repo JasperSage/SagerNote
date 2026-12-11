@@ -1,3 +1,17 @@
+## 最新接续（2026-12-11 · PR #1 head eed03de）
+
+## 2026-12-11 · 最新接续（PR #1 head eed03de）
+
+- 已修正三项当前回归：WebKit 媒体控件的精确系统日志匹配、Android API 配置 E2E 结束前关闭 Agent 面板、iOS simulator CI 改用 macos-26 Apple Silicon 原生架构。Android #207 已通过，Repository Quality #312 已通过。
+- macOS #141 在 WebKit 的 file 与 HTTP 入口均完成 11 组用户流程及 review smoke；随后 MCP browser verification 因 verifier 写死 Chromium 而失败。新提交 [eed03de](https://github.com/JasperSage/SagerNote/commit/eed03dea3031ee332dc804ebc47c7fac7a1977d0) 让它按 `SAGER_ENGINE` 在 WebKit/Chromium 间选择；#142 尚未运行到该步骤，当前在 Rust 工具链初始化。
+- Windows #148 已通过浏览器/MCP、桌面布局、Tauri 检查，NSIS 及安装包恢复/MCP 步骤待结束。Android #207 已全通过（JVM/data、APK、Android 35 Compose E2E）。两者均为 PR 预检，不发布 preview。
+- iOS #166 被 GitHub 取消，Code Review 指出 macOS arm64 hosted runner 多次未接手、零步骤；对该 job 的重跑生成 #167，目前仍 queued、零步骤。因此 iOS 没有本 head 的 build/XCTest 证据，保持未验收。
+- 覆盖矩阵没有提升任何 feature cell；Android 整端仍 partial，Web/iOS/macOS 的宿主及设备验收仍未完成。T04/T05 保持 `in_progress`。源码与工作流六类敏感规则扫描无命中；Quality #312 的仓库隐私检查通过。
+
+下一步：继续检查 [Windows #148](https://github.com/JasperSage/SagerNote/actions/runs/48782171593)、[macOS #142](https://github.com/JasperSage/SagerNote/actions/runs/48782171634) 和 [iOS #167](https://github.com/JasperSage/SagerNote/actions/runs/48782171835)。Mac 先验证 WebKit MCP browser flow，再要求 app build、DMG、bundle MCP/storage 检查完成；Windows 要求 NSIS 安装包和恢复/随包 MCP 都通过。iOS runner 如再次无步骤取消，记录容量限制并保留未验收，不把取消改记为成功。
+
+---
+
 # 跨端迁移进度
 
 ## 最新接续（2026-12-11 · PR #1 head 500b37a）
