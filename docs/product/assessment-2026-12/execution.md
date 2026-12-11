@@ -1,14 +1,10 @@
-## 最新接续（2026-12-11 · PR #1 head fce3d20）
+## 最新接续（2026-12-11 · PR #1 head 616015c）
 
-- 新提交 [fce3d20](https://github.com/JasperSage/SagerNote/commit/fce3d20e62bc78d7d21babe4d5d535da2fec7ae1) 把 macOS desktop layout E2E 也改为按 `SAGER_ENGINE` 选择 WebKit/Chromium；iOS CI 从频繁无步骤取消的 arm64 runner 改到 `macos-26-intel`，pin Xcode 26.5 并使用 x86_64 模拟器。提交前两份源码/workflow 文件的六类敏感规则扫描无命中。
-- Repository Quality [#313](https://github.com/JasperSage/SagerNote/actions/runs/48785432286) 已通过隐私与契约检查。Android [#208](https://github.com/JasperSage/SagerNote/actions/runs/48785432191) 的数据测试和 APK 通过，Compose E2E 正在运行；Windows [#149](https://github.com/JasperSage/SagerNote/actions/runs/48785432209) 浏览器/MCP、布局及 Tauri 检查通过，Rust 测试正在运行；macOS [#143](https://github.com/JasperSage/SagerNote/actions/runs/48785432201) 在 Rust 初始化；iOS [#168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 已获得 Intel runner，正在安装 XcodeGen，尚未编译或运行 XCTest。
-- iOS #167 在 macOS arm64 runner 多次未接手后被取消、零步骤；#168 是替代实验，未完成前不能据此标 iOS 通过。上一轮 Xcode 26.6 在 ZIPFoundation 编译时崩溃两次；此轮 Xcode 26.5 仍待证。
-- Mac #142 已通过 WebKit file/HTTP 两种模式的 11 组应用流程、review smoke 与 MCP browser 读写，随后桌面布局检查因脚本硬编码 Chromium失败。#143 应验证当前布局脚本的 WebKit 选择，后续仍需 app/DMG 构建、bundle MCP 和恢复检查。
-- 覆盖矩阵不提升任何 feature cell；T04/T05 保持 `in_progress`。Android 整端仍 partial；平台自动化不等同于真机或宿主验收。
-
-下一步：核对 [iOS #168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 的 XcodeGen、simulator build 与 XCTest；核对 [macOS #143](https://github.com/JasperSage/SagerNote/actions/runs/48785432201) 的 WebKit layout 和打包；核对 [Windows #149](https://github.com/JasperSage/SagerNote/actions/runs/48785432209) 安装器/恢复/MCP，以及 [Android #208](https://github.com/JasperSage/SagerNote/actions/runs/48785432191) 的 Compose E2E。只在真实流程全通过后更新相应覆盖证据。
-
----
+- 代码 head [616015c](https://github.com/JasperSage/SagerNote/commit/616015cdc82fbf0d55447f0ad1e3d96f9ded9efe) 仅调整 iOS CI：在 Xcode 26.5 的 simulator build 与 XCTest 命令设置 `SWIFT_ENABLE_EXPLICIT_MODULES=NO`。Apple 的 Xcode 26 发布说明列出该选项作为显式模块遇到严重问题时的规避方式；这是一项有依据的实验，不代表故障已解决。
+- 前一 iOS run [#168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 已拿到 Intel runner并生成工程，但 Xcode 在 `SwiftDriver` 阶段报告 “The Xcode build system has crashed”；无 Swift 源码诊断，app build 失败，XCTest 未启动。当前 iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) 已安装 XcodeGen并生成工程，正在编译 simulator app，测试尚未开始。
+- Repository Quality [#315](https://github.com/JasperSage/SagerNote/actions/runs/48787652169)、Android [#210](https://github.com/JasperSage/SagerNote/actions/runs/48787652178) 和 Windows [#151](https://github.com/JasperSage/SagerNote/actions/runs/48787652177) 已通过；Android 完成数据测试、APK、Android 35 Compose E2E，Windows 完成浏览器/MCP、布局、Tauri/Rust、NSIS、存储恢复和随包 MCP。macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 已取得 runner，当前仍在 Rust setup，尚未跑产品检查。
+- 六类密钥/私钥扫描已检查本次 iOS workflow 源文件；Repository Quality #315 的仓库隐私扫描通过。覆盖矩阵的 11 个功能 × 5 个平台本次不升级任何状态；T04/T05 保持 `in_progress`，Apple/设备验收保留未完成。
+- 下一步先读 iOS #170 build 和 XCTest 实际结论，再读 macOS #145 完整 app/DMG/MCP 恢复结果；若 iOS 仍崩溃，记录确切 build service 日志并继续做最小化工具链规避，不将 runner 成功获取记作通过。PR #2 文档分支仍独立保持打开，不合并。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
