@@ -1,9 +1,9 @@
 ## 最新验证（2026-12-12 · PR #1 head ee35d25）
 
-- Repository Quality [#321](https://github.com/JasperSage/SagerNote/actions/runs/48829135623)、Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)、Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605) 均已通过。Android 包和测试报告 artifact `16545563762`；Windows 安装包 artifact `16547520813`，SHA-256 `b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5`。
-- Android #216 通过 JSON/数据单测、APK 构建及 Android 35 Compose E2E；Windows #157 通过契约/隐私、本地 MCP/存储、浏览器 E2E、Rust 单测、NSIS 安装、重启恢复和随包 MCP。
-- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 已获得 runner，正在构建模拟器 App；XCTest 未开始。macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 已获得 runner，但仍在 Rust 环境准备，应用构建/测试尚未开始。
-- 覆盖状态未变；iOS/macOS 保持 partial，T04/T05 仍进行中。Quality #321 全仓隐私/共享契约/矩阵检查通过。
+- Repository Quality [#321](https://github.com/JasperSage/SagerNote/actions/runs/48829135623)、Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)、Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605) 均已通过。Android artifact `16545563762` 含 APK/测试报告；Windows 安装包 artifact `16547520813`，SHA-256：`b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5`。
+- macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 已通过共享浏览器/布局检查、Tauri 检查和桌面宿主单测，正在构建 App/DMG；应用包、恢复和随包 MCP 的构建后校验仍待执行。
+- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 已通过 XcodeGen 与工程生成，正在构建模拟器 App；XCTest 尚未开始。
+- Apple 平台仍未完成验收，覆盖状态不变且保持 partial。Quality #321 全仓隐私、共享契约和矩阵检查通过；T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
