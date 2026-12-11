@@ -513,7 +513,8 @@
           "On 5dcc39f, macOS #147 passed; iOS #172 attempts 1 and 2 were both cancelled after about 15 minutes with zero steps and no runner assignment. Cause unknown; neither attempt built or tested the iOS app.",
           "Workflow-only commit 9f9587e switches iOS CI from macOS arm64 to macos-26-intel/Xcode 26.6 and x86_64 simulator after #172 annotations confirmed hosted arm64 capacity limits. Repository Quality #318 passed; iOS #173 is queued with no steps yet.",
           "2026-12-12 on 9f9587e: Repository Quality #318, Android #213, Windows #154 and macOS #148 passed. iOS #173 acquired macos-26-intel, passed XcodeGen/project generation and is still compiling the x86_64 simulator app; XCTest has not started.",
-          "2026-12-12: iOS #173 on macos-26-intel/Xcode 26.6 reached x86_64 SagerNote EmitSwiftModule then Xcode build service terminated after ~24 minutes; there was no Swift source diagnostic and XCTest was skipped. Commit b042fc5 splits LibraryScreen list, toolbar, overlays and import/export callbacks into smaller units to reduce compiler pressure; #174 is pending."
+          "2026-12-12: iOS #173 on macos-26-intel/Xcode 26.6 reached x86_64 SagerNote EmitSwiftModule then Xcode build service terminated after ~24 minutes; there was no Swift source diagnostic and XCTest was skipped. Commit b042fc5 splits LibraryScreen list, toolbar, overlays and import/export callbacks into smaller units to reduce compiler pressure; #174 is pending.",
+          "After LibraryScreen decomposition, Repository Quality #319, Android #214 and Windows #155 passed; iOS #174 and macOS #149 remained queued with zero steps at the 2026-12-12 handoff snapshot."
         ],
         "ci_runs": [
           {
@@ -2202,35 +2203,35 @@
         {
           "name": "Repository Quality #319",
           "run": 48822733350,
-          "result": "in progress — repository privacy, shared contracts and coverage validation pending.",
+          "result": "success — sensitive-data scan, contracts and coverage validation passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733350"
         },
         {
           "name": "Android #214",
           "run": 48822733274,
-          "result": "in progress — validation of the iOS view refactor commit.",
+          "result": "success — JVM/data tests, APK build and Android 35 Compose E2E passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733274"
         },
         {
           "name": "iOS #174",
           "run": 48822733149,
-          "result": "queued — revalidates simulator build after splitting LibraryScreen into smaller SwiftUI view/callback units.",
+          "result": "queued at handoff; no build steps started. Revalidates LibraryScreen decomposition.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733149"
         },
         {
           "name": "macOS #149",
           "run": 48822733158,
-          "result": "queued — validation of shared WebKit/Desktop behavior and package.",
+          "result": "queued at handoff; no build steps started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733158"
         },
         {
           "name": "Windows #155",
           "run": 48822733117,
-          "result": "in progress — validation of the shared view refactor on desktop.",
+          "result": "success — browser/MCP/layout, Tauri/Rust, NSIS installer, restart/recovery and packaged MCP passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733117"
         }
       ],
-      "note": "iOS #173 acquired macos-26-intel/Xcode 26.6 and failed after about 24 minutes at SagerNote EmitSwiftModule with Xcode build service termination; no Swift source diagnostic and XCTest skipped. Commit b042fc5 factors LibraryScreen into smaller opaque views and callbacks to reduce SwiftUI module-emission pressure. This is a mitigation hypothesis pending iOS #174, not a confirmed compiler fix. No coverage cells promoted."
+      "note": "iOS #173 failed at EmitSwiftModule after an Xcode build-service termination without Swift source diagnostics; #174 validates a LibraryScreen decomposition intended to reduce compiler pressure. Quality, Android and Windows passed. iOS/macOS are queued; no feature coverage cells promoted."
     },
     "latest_validation_head": "b042fc511f376650f632afce787efb2a094d9a5f"
   }
