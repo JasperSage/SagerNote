@@ -117,6 +117,54 @@
             "run": 48774881037,
             "result": "in progress — macos-26-intel / Xcode 26.6; WebKit browser tests; final desktop build result pending.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881037"
+          },
+          {
+            "name": "Repository Quality #308",
+            "run": 48771750347,
+            "result": "success — privacy/contracts/platform coverage passed on head 0676063.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48771750347"
+          },
+          {
+            "name": "Android #203",
+            "run": 48771750349,
+            "result": "success — JSON/data unit tests, APK build, Android 35 Compose E2E.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48771750349"
+          },
+          {
+            "name": "Windows #144",
+            "run": 48771750222,
+            "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, recovery and packaged MCP.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48771750222"
+          },
+          {
+            "name": "Repository Quality #310",
+            "run": 48776839778,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839778"
+          },
+          {
+            "name": "Android #205",
+            "run": 48776839254,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839254"
+          },
+          {
+            "name": "Windows #146",
+            "run": 48776839275,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839275"
+          },
+          {
+            "name": "iOS #165",
+            "run": 48776839411,
+            "result": "in progress — macos-26-intel / Xcode 26.6, x86_64-only, serial build with Swift batch mode disabled; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839411"
+          },
+          {
+            "name": "macOS #140",
+            "run": 48776839279,
+            "result": "in progress — macos-26-intel / Xcode 26.6; WebKit smoke now filters only known native media placard console messages; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839279"
           }
         ],
         "apple_runs": [
@@ -433,7 +481,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "06c282e032924c25d74c7739fe0488c2c24619fe",
+        "source_commit": "500b37a5887fff7818c79964f0d1e111e36e403f",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -454,7 +502,8 @@
           "iOS #161 on macos-15-intel/Xcode 16.4 was cancelled at 45 minutes during EmitSwiftModule for SagerNote; no source error was emitted, tests were skipped, and no xcresult exists. The SHA-256 formatter simplification did not remove this toolchain stall.",
           "On prior source head 3aa3c35, iOS #143 used macos-26-arm64/Xcode 26.6, built the app and passed all 36 unit tests; its separate draft-recovery UI flow failed. c1f82c3 returns the workflow to that tested toolchain.",
           "Current head c1f82c3: Repository Quality #307 passed; Android #202 and Windows #143 passed their complete CI flows; iOS #162 and macOS #137 remain queued with zero steps. T04 remains in_progress; current Apple code validation is not yet available.",
-          "iOS #163 moved to macos-26-intel / Xcode 26.6 but the build service crashed in ZIPFoundation while compiling two simulator architectures; #164 now sets ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES for build and XCTest. macOS #138 proved Intel runner setup and common preflight steps but Playwright Chromium headless timed out after 180 seconds; #139 switches the macOS browser regression to WebKit."
+          "iOS #163 moved to macos-26-intel / Xcode 26.6 but the build service crashed in ZIPFoundation while compiling two simulator architectures; #164 now sets ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES for build and XCTest. macOS #138 proved Intel runner setup and common preflight steps but Playwright Chromium headless timed out after 180 seconds; #139 switches the macOS browser regression to WebKit.",
+          "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter."
         ],
         "ci_runs": [
           {
@@ -900,6 +949,36 @@
             "run": 48774881037,
             "result": "in progress — macos-26-intel / Xcode 26.6; WebKit browser tests; final desktop build result pending.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881037"
+          },
+          {
+            "name": "Repository Quality #310",
+            "run": 48776839778,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839778"
+          },
+          {
+            "name": "Android #205",
+            "run": 48776839254,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839254"
+          },
+          {
+            "name": "Windows #146",
+            "run": 48776839275,
+            "result": "in progress — current source head 500b37a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839275"
+          },
+          {
+            "name": "iOS #165",
+            "run": 48776839411,
+            "result": "in progress — macos-26-intel / Xcode 26.6, x86_64-only, serial build with Swift batch mode disabled; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839411"
+          },
+          {
+            "name": "macOS #140",
+            "run": 48776839279,
+            "result": "in progress — macos-26-intel / Xcode 26.6; WebKit smoke now filters only known native media placard console messages; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839279"
           }
         ],
         "limitations": [
