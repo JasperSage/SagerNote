@@ -1,5 +1,14 @@
 # 跨端迁移进度
 
+## 最新接续（2026-12-11 · PR #1 head c1f82c3）
+
+- iOS #161 在 `macos-15-intel / Xcode 16.4` 上到达 45 分钟上限，停在 `EmitSwiftModule normal x86_64 Emitting module for SagerNote`；没有 Swift 源错误，单测跳过，也没有 `.xcresult`。清理阶段终止了 3 个 `swift-frontend`、`SWBBuildService` 和 `xcodebuild`。
+- 对照 [iOS #143](https://github.com/JasperSage/SagerNote/actions/runs/48711282250)：旧 head `3aa3c35` 在 `macos-26-arm64 / Xcode 26.6` 完成 App 构建和 36 项单测；随后独立 UI 草稿恢复用例失败。基于这项工具链证据，提交 [c1f82c3](https://github.com/JasperSage/SagerNote/commit/c1f82c3b6f924f72bf05a20faad674cdb12e7faa) 将 iOS workflow 恢复到 `macos-26 / Xcode 26.6`，去掉仅 x86_64 限制。官方 runner 镜像包含 Xcode 26.6：[macOS 26 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)。
+- Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850) 通过敏感数据扫描、共享契约和覆盖矩阵。Android [#202](https://github.com/JasperSage/SagerNote/actions/runs/48768803997) 与 Windows [#143](https://github.com/JasperSage/SagerNote/actions/runs/48768804332) 仍运行中；iOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48768804073) 与 macOS [#137](https://github.com/JasperSage/SagerNote/actions/runs/48768804056) 仍排队、尚无步骤。
+- T04/T05 继续 `in_progress`；覆盖矩阵不升级任何平台。#143 的历史构建不能替代当前 head 的 iOS 复验，#136 的零步骤取消也不作为源码结果。Android 真机、Apple 真机、低存储/强杀/无障碍尚未覆盖。
+
+接续先查看 c1f82c3 的四个平台运行。iOS #162 若能启动，核对草稿稳定 ID/文件名、所有单测及草稿恢复 UI；若再次停在模块生成，保留完整日志并对照 Xcode 26.6 的项目源分批编译诊断。结果出来后更新本计划、任务队列、矩阵快照和交接；PR #1 保持打开，不合并。
+
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
 - 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
