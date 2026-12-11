@@ -4,7 +4,7 @@
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27)，只改 CI runner；应用代码基线为 e21d184。PR #1 与产品方案 PR #2 未合并。
 - iOS #159 因 hosted runner 多次未接手而取消；注释指出 macOS arm64 runner 容量受限。workflow 已切换到 macos-15-intel + Xcode 16.4，见提交 1b7a763。
-- Repository Quality #305、Android #200 已通过。iOS #160 已获得 runner并在编译；Windows #141 已通过 Web/MCP、布局、Tauri，Rust 单测运行中；macOS #135 仍排队。
+- Repository Quality #305、Android #200 已通过。iOS #160 已获得 runner并在编译；Windows #141 全流程通过。macOS #135 在 runner 启动前取消、0 steps，诊断指出 arm64 runner 未被接手；相同应用代码的前一轮 #134 已通过，本轮未产生新的 macOS 构建结果。
 - T04/T05 未完成。iOS 新代码 UI、草稿恢复 XCTest、Windows/macOS 当前 head 复验，以及真机恢复/低存储/辅助功能都未全部验收；平台矩阵不提升。
 - 后续：检查 #160/#141/#135，按失败步骤修复并记录；仅在实际证据到齐后更新 tasks.json 与覆盖矩阵。不要提交 artifact、真实资料库、密钥或签名材料。
 
