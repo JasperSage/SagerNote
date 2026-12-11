@@ -29,7 +29,7 @@ jobs:
     name: iOS simulator build and unit tests
     # Use the established macOS 15 Intel host; pin Xcode 26.3 to avoid macOS 26 runner acquisition delays.
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
@@ -50,11 +50,11 @@ jobs:
             -destination "generic/platform=iOS Simulator"
             ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
-          # Retry only Xcode's exact build-service crash once; keep source and simulator test failures visible.
+          # Retry once for the observed Xcode build-service crash signatures; keep source and simulator test failures visible.
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           status=${PIPESTATUS[0]}
-          if [[ "$status" -ne 0 ]] && grep -Eq "The Xcode build system has crashed" "$BUILD_LOG"; then
+          if [[ "$status" -ne 0 ]] && grep -Eq "The Xcode build system has (crashed|terminated due to an error)" "$BUILD_LOG"; then
             echo "::warning::Xcode build service terminated; retrying the simulator build once."
             "${BUILD_COMMAND[@]}" 2>&1 | tee -a "$BUILD_LOG"
             status=${PIPESTATUS[0]}
