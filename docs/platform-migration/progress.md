@@ -1,15 +1,14 @@
 # 跨端迁移进度
 
-## 最新接续（2026-12-11 · PR #1 head c1f82c3）
+## 最新接续（2026-12-11 · PR #1 head 06c282e）
 
-- Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850)：通过隐私扫描、共享合同和平台矩阵校验。
-- Android [#202](https://github.com/JasperSage/SagerNote/actions/runs/48768803997)：数据/JVM 单测、APK 构建、Android 35 Compose E2E 和 artifact 上传全通过。
-- Windows [#143](https://github.com/JasperSage/SagerNote/actions/runs/48768804332)：浏览器/MCP、桌面布局、Tauri/Rust、NSIS 安装、存储重启恢复和打包 MCP 全通过。
-- iOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48768804073) 与 macOS [#137](https://github.com/JasperSage/SagerNote/actions/runs/48768804056) 仍为 queued、0 steps；平台覆盖维持 partial。T04/T05 保持 in_progress，覆盖矩阵没有升级任何能力格。
-- 本机工作树有未提交改动且落后远端；本轮未触碰工作树。验证来自当前 GitHub Actions head `c1f82c3b6f924f72bf05a20faad674cdb12e7faa`。
-- 文档更新后用与 `scripts/check_sensitive_data.py` 相同的 private-key、GitHub、OpenAI、AWS、Google、Slack 凭证规则扫描上述五个文件：0 命中。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head [06c282e](https://github.com/JasperSage/SagerNote/commit/06c282e032924c25d74c7739fe0488c2c24619fe)。两个 Apple workflow 使用 x64 `macos-26-intel` 与 Xcode 26.6，避开 arm64 runner 未分配；镜像标签与 Xcode 版本见 [GitHub macOS 26 runner image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)。
+- iOS #163 的 Xcode build service 在 ZIPFoundation 同时编译 arm64/x86_64 时崩溃，无 Swift 源码诊断，XCTest 未开始。iOS #164 已将模拟器构建和测试限定为 x86_64，结果待验。
+- macOS #138 的 Web/MCP/存储预检与附件分页 benchmark 通过；共享 Chromium smoke 在启动 headless shell 时 180 秒超时，macOS app build 未运行。macOS #139 改用 WebKit 执行 Safari 引擎路径，结果待验。
+- Repository Quality #309 通过敏感数据扫描、共享契约和矩阵校验。Android #204、Windows #145、iOS #164 正在运行，macOS #139 已启动。功能矩阵不升级，T04/T05 维持 `in_progress`。
+- 本次 workflow 内容按 `scripts/check_sensitive_data.py` 六类规则扫描，0 命中。旧工作树保持未触碰。
 
-下一步等待两个 Apple job 启动并检查完整步骤。runner 未启动不能标记通过；如取消或超时，保留日志、结论和对应平台 partial 状态。
+接续先检查 [Android #204](https://github.com/JasperSage/SagerNote/actions/runs/48774881050)、[Windows #145](https://github.com/JasperSage/SagerNote/actions/runs/48774881035)、[iOS #164](https://github.com/JasperSage/SagerNote/actions/runs/48774881041) 和 [macOS #139](https://github.com/JasperSage/SagerNote/actions/runs/48774881037)。只有完整步骤结束后更新平台覆盖；Apple 未完成的构建仍为 partial。
 
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
