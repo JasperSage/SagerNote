@@ -1,12 +1,11 @@
 # 跨端迁移进度
 
-## 2026-12-11 · T04/T05 iOS runner 隔离验证中
+## 2026-12-11 · T04/T05 iOS runner 切换与跨端复验
 
-- 应用代码基线 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 的 Android #192、Windows #133、macOS #127 与 Repository Quality #297 通过；对应 Actions run：48740819195、48740819115、48740819130、48740819111。
-- iOS #152（同代码基线）在 ZIPFoundation 链接期间出现 unexpected service error: The Xcode build system has crashed，app build 失败、unit tests skipped。调整 Xcode 26.x、架构和一次重试未解决；改用 macos-15/Xcode 16.4 的 iOS #159 首次 attempt 在 runner 启动前取消、无 steps；已重跑该 job，retry job 149855383243 仍 queued。
-- PR 最新 head dec5b77 的 Android #199、Windows #140、macOS #134 与 Repository Quality #304 已通过。iOS #159 retry job 149855383243 尚无任何构建/测试结果。
-- e21d184 改善 iOS 画板打开时序、返回 accessibility ID，并加入嵌套目录和搜索返回用例；引用格式断言也改为等待 UI 文本同步。因 #152 未进入测试阶段，这些变化尚未获得 iOS UI 验证。
-- T04/T05 保持 in_progress，Apple/整体验收状态不提升。接续先检查 #159；有 runner 后按 T04 草稿恢复、T05 搜索返回和位置保留用例验收。若仍崩溃，按 runner/toolchain 证据处理，勿把零测试或队列结果标成通过。
+- PR head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27) 只调整 iOS CI runner；应用源码基线仍为 e21d184。
+- iOS #159 的 Code Review 注释说明 hosted runner 多次未接手，并提示 macOS arm64 容量约束。iOS workflow 现使用 macos-15-intel + Xcode 16.4；官方 runner 标签及 Xcode 镜像信息见 [GitHub runner images](https://github.com/actions/runner-images/blob/main/README.md)。
+- 当前 Repository Quality #305 和 Android #200 已通过。iOS #160 已获得 runner，XcodeGen/工程生成通过，simulator app build 运行中；Windows #141 的浏览器/MCP、布局、Tauri 已通过，Rust 单测运行中；macOS #135 排队。
+- iOS XCTest 尚未执行；不能把 runner 获取成功或 build in progress 记为通过。T04/T05 保持 in_progress，覆盖矩阵不提升。待 #160/#141/#135 结束后按实际结果更新。
 
 
 ## 2026-12-10 · T03 Android/Windows 通过，Apple 等待 runner
