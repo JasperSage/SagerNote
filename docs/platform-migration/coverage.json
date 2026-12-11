@@ -1117,67 +1117,38 @@
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #306 on head 7611b128",
-          "run": 48760639407,
-          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639407"
-        },
-        {
-          "name": "Android #201 on head 7611b128",
-          "run": 48760639548,
-          "result": "success — JSON/data unit tests, APK build, and Android 35 Compose E2E passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639548"
-        },
-        {
-          "name": "Windows #142 on head 7611b128",
-          "run": 48760639416,
-          "result": "success — browser/MCP E2E, desktop layout, Tauri/Rust tests, NSIS installer, restart/restore, and bundled MCP checks passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639416"
-        },
-        {
-          "name": "iOS #161 on head 7611b128",
-          "run": 48760639421,
-          "result": "cancelled at the 45-minute job limit during Swift module emission for SagerNote. The log shows no source diagnostic; unit tests were skipped and no xcresult was produced. Three swift-frontend processes, SWBBuildService, and xcodebuild were terminated during cleanup.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639421"
-        },
-        {
-          "name": "macOS #136 on head 7611b128",
-          "run": 48760639444,
-          "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
-        },
-        {
-          "name": "Repository Quality #307 on head c1f82c3",
+          "name": "Repository Quality #307",
           "run": 48768803850,
-          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed.",
+          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed on code head c1f82c3.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
         },
         {
-          "name": "Android #202 on head c1f82c3",
+          "name": "Android #202",
           "run": 48768803997,
-          "result": "in progress — data/JVM tests and APK/E2E workflow are running; final outcome pending.",
+          "result": "success — JSON/data unit tests, debug APK build, Android 35 Compose E2E, and artifact upload passed. PR release step was skipped by workflow design. Artifact sagernote-android-202-1 (16515831249), SHA-256 archive digest 624adf40cd15daf48092c95b2f1af0b91a45b5c05afd75b3eecb5e5e09ed7351.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
         },
         {
-          "name": "Windows #143 on head c1f82c3",
+          "name": "Windows #143",
           "run": 48768804332,
-          "result": "in progress — final desktop/installer checks pending.",
+          "result": "success — Web/browser/MCP E2E, desktop layout, Tauri checks, Rust unit tests, NSIS installer, storage restart/restore, and bundled MCP passed. Installer artifact sagernote-windows-installer (16515671684), SHA-256 archive digest e31b3b84273ec9fa883f26233b13616be40587ab062668496ecf4ddd2bd9d65c. Preview release was skipped for PR.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
         },
         {
-          "name": "iOS #162 on head c1f82c3",
+          "name": "iOS #162",
           "run": 48768804073,
-          "result": "queued — macos-26 / Xcode 26.6 revalidation pending; no runner steps yet.",
+          "result": "queued — macos-26 / Xcode 26.6 revalidation has zero steps; no build or tests.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
         },
         {
-          "name": "macOS #137 on head c1f82c3",
+          "name": "macOS #137",
           "run": 48768804056,
-          "result": "queued — no runner steps yet; do not count as a build or test.",
+          "result": "queued — zero steps; no build or tests.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
         }
       ],
-      "note": "Repository Quality #307 scanned secrets and validated contracts/matrix. Android #202 and Windows #143 are still running; iOS #162 and macOS #137 are queued. iOS #161 timed out during module emission on Xcode 16.4, so the workflow now uses macos-26/Xcode 26.6. Existing feature cells remain unchanged and no platform is promoted."
+      "note": "Repository Quality #307 passed privacy/contracts/coverage. Android #202 and Windows #143 passed complete CI. iOS #162 and macOS #137 remain queued with zero steps; no Apple build or test evidence exists on this head. Existing feature cells are unchanged; T04/T05 remain in_progress.",
+      "runner_note": "Previous iOS #161 stalled during Swift module emission on Xcode 16.4; this head pins Xcode 26.6 based on prior successful app build/unit-test evidence. The current rerun has not started."
     }
   }
 }
