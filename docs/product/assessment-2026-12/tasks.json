@@ -505,7 +505,8 @@
           "iOS #163 moved to macos-26-intel / Xcode 26.6 but the build service crashed in ZIPFoundation while compiling two simulator architectures; #164 now sets ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES for build and XCTest. macOS #138 proved Intel runner setup and common preflight steps but Playwright Chromium headless timed out after 180 seconds; #139 switches the macOS browser regression to WebKit.",
           "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter.",
           "On code head 616015c, iOS CI adds SWIFT_ENABLE_EXPLICIT_MODULES=NO, but run #170 still stalled in SagerNote EmitSwiftModule and Xcode terminated the build service; no Swift source error was reported and XCTest did not start.",
-          "On c0b6f6a, LibraryScreen search/empty-state/row extraction was tested in iOS #171; both Xcode build attempts still terminated at SagerNote EmitSwiftModule, without a Swift source diagnostic. XCTest did not run, so this is not accepted as a fix."
+          "On c0b6f6a, LibraryScreen search/empty-state/row extraction was tested in iOS #171; both Xcode build attempts still terminated at SagerNote EmitSwiftModule, without a Swift source diagnostic. XCTest did not run, so this is not accepted as a fix.",
+          "Workflow-only commit 5dcc39f switches iOS simulator CI to macos-26 / Xcode 26.6 / arm64, based on prior older-source success (#143), and stops retrying slow build-service termination; iOS #172 is queued, so the change is not yet accepted."
         ],
         "ci_runs": [
           {
@@ -1041,6 +1042,36 @@
             "run": 48793720124,
             "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
+          },
+          {
+            "name": "Repository Quality #317",
+            "run": 48802292713,
+            "result": "success — repository privacy scan, shared contracts and coverage validation passed on 5dcc39f.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292713"
+          },
+          {
+            "name": "Android #212",
+            "run": 48802292799,
+            "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
+          },
+          {
+            "name": "iOS #172",
+            "run": 48802292616,
+            "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
+          },
+          {
+            "name": "macOS #147",
+            "run": 48802292569,
+            "result": "in progress on 5dcc39f; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
+          },
+          {
+            "name": "Windows #153",
+            "run": 48802292605,
+            "result": "in progress on 5dcc39f; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
           }
         ],
         "limitations": [
@@ -1069,7 +1100,7 @@
           "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
-        "workflow_commit": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
+        "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
@@ -1705,6 +1736,36 @@
             "run": 48793720124,
             "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
+          },
+          {
+            "name": "Repository Quality #317",
+            "run": 48802292713,
+            "result": "success — repository privacy scan, shared contracts and coverage validation passed on 5dcc39f.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292713"
+          },
+          {
+            "name": "Android #212",
+            "run": 48802292799,
+            "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
+          },
+          {
+            "name": "iOS #172",
+            "run": 48802292616,
+            "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
+          },
+          {
+            "name": "macOS #147",
+            "run": 48802292569,
+            "result": "in progress on 5dcc39f; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
+          },
+          {
+            "name": "Windows #153",
+            "run": 48802292605,
+            "result": "in progress on 5dcc39f; final result pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
           }
         ],
         "limitations": [
@@ -1724,7 +1785,7 @@
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
           "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes."
         ],
-        "latest_validation_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
+        "latest_validation_head": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
       },
       "follow_up": [
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
@@ -2120,43 +2181,43 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
+    "current_head": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d",
     "latest_ci_snapshot": {
-      "workflow_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
+      "workflow_head": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #313",
-          "run": 48785432286,
-          "result": "passed — repository privacy scan, shared contracts, and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432286"
+          "name": "Repository Quality #317",
+          "run": 48802292713,
+          "result": "success — repository privacy scan, shared contracts and coverage validation passed on 5dcc39f.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292713"
         },
         {
-          "name": "Android #208",
-          "run": 48785432191,
-          "result": "in progress — Compose E2E; JSON/data tests and APK build passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432191"
+          "name": "Android #212",
+          "run": 48802292799,
+          "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
         },
         {
-          "name": "Windows #149",
-          "run": 48785432209,
-          "result": "in progress — browser/MCP/layout checks passed; Rust unit tests running; NSIS and post-build checks remain.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432209"
+          "name": "iOS #172",
+          "run": 48802292616,
+          "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
         },
         {
-          "name": "macOS #143",
-          "run": 48785432201,
-          "result": "in progress — macOS runner acquired; Rust toolchain setup is running. WebKit layout selection fix is not yet verified.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432201"
+          "name": "macOS #147",
+          "run": 48802292569,
+          "result": "in progress on 5dcc39f; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
         },
         {
-          "name": "iOS #168",
-          "run": 48785432194,
-          "result": "in progress — macos-26-intel acquired; Install XcodeGen is running. No simulator build/XCTest evidence yet.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432194"
+          "name": "Windows #153",
+          "run": 48802292605,
+          "result": "in progress on 5dcc39f; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
         }
       ],
-      "note": "No feature coverage cells are promoted. T04/T05 remain in_progress. iOS #167 was cancelled with zero steps due macOS arm64 hosted capacity; #168 switches to the supported macos-26-intel image with Xcode 26.5 and x86_64 simulator. Mac #142 verified WebKit smoke, review regressions and MCP browser flows, then failed in desktop layout because it hardcoded Chromium; current #143 uses the SAGER_ENGINE-selected browser."
+      "note": "T04/T05 remain in_progress. iOS #172 is a toolchain revalidation, not yet a build result. Android #212 attempt 1 failed at remote plugin resolution; attempt 2 is active. Do not promote any platform coverage cells until current-head evidence is complete."
     }
   }
 }
