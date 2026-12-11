@@ -1962,43 +1962,43 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
+    "current_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
     "latest_ci_snapshot": {
-      "workflow_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
+      "workflow_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #312",
-          "run": 48782171609,
+          "name": "Repository Quality #313",
+          "run": 48785432286,
           "result": "passed — repository privacy scan, shared contracts, and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171609"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432286"
         },
         {
-          "name": "Android #207",
-          "run": 48782171754,
-          "result": "passed — JSON/data tests, debug APK, Android 35 Compose E2E. This does not complete Android device acceptance.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171754"
+          "name": "Android #208",
+          "run": 48785432191,
+          "result": "in progress — Compose E2E; JSON/data tests and APK build passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432191"
         },
         {
-          "name": "Windows #148",
-          "run": 48782171593,
-          "result": "in progress — browser/MCP, layout, Tauri checks passed; NSIS build and post-build storage/MCP verification remain.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171593"
+          "name": "Windows #149",
+          "run": 48785432209,
+          "result": "in progress — browser/MCP/layout checks passed; Rust unit tests running; NSIS and post-build checks remain.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432209"
         },
         {
-          "name": "macOS #142",
-          "run": 48782171634,
-          "result": "in progress — runner acquired; currently in Rust toolchain setup. No current-head WebKit, app build, or package evidence yet.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171634"
+          "name": "macOS #143",
+          "run": 48785432201,
+          "result": "in progress — macOS runner acquired; Rust toolchain setup is running. WebKit layout selection fix is not yet verified.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432201"
         },
         {
-          "name": "iOS #167",
-          "run": 48782171835,
-          "result": "queued — zero steps on macos-26 arm64; no build or XCTest evidence.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171835"
+          "name": "iOS #168",
+          "run": 48785432194,
+          "result": "in progress — macos-26-intel acquired; Install XcodeGen is running. No simulator build/XCTest evidence yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432194"
         }
       ],
-      "note": "No feature coverage cells are promoted. T04 and T05 remain in_progress. iOS #166 and the user-attached cancelled check had zero runner steps; #166 diagnostics cite hosted macOS arm64 capacity. Mac #141 completed all WebKit UI flows but failed in MCP browser verification because the shared verifier still launched Chromium; current head eed03de makes that verifier follow SAGER_ENGINE, and #142 is the pending validation."
+      "note": "No feature coverage cells are promoted. T04/T05 remain in_progress. iOS #167 was cancelled with zero steps due macOS arm64 hosted capacity; #168 switches to the supported macos-26-intel image with Xcode 26.5 and x86_64 simulator. Mac #142 verified WebKit smoke, review regressions and MCP browser flows, then failed in desktop layout because it hardcoded Chromium; current #143 uses the SAGER_ENGINE-selected browser."
     }
   }
 }
