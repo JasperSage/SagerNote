@@ -564,12 +564,6 @@
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
           },
           {
-            "name": "iOS #144",
-            "run": 48718275281,
-            "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
-          },
-          {
             "name": "Android #184",
             "run": 48718275241,
             "result": "in progress on source head 1faf315.",
@@ -592,30 +586,37 @@
             "run": 48718275420,
             "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
+          },
+          {
+            "name": "iOS #144",
+            "run": 48718275281,
+            "result": "failure — simulator build and all 36 unit tests passed. All 3 UI tests stopped at name/search text entry because the keyboard had not acquired focus; the board-reopen and search-round-trip scenarios were not reached. Added explicit keyboard readiness waits locally; not yet pushed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
           }
         ],
         "limitations": [
           "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
-          "iOS #143 failed only in testNewCardDraftReturnsAfterEditorCloseAndAppRestart after tapping a saved board following relaunch; #144 runs the candidate scheduling change from 1faf315.",
-          "Physical-device low-storage, process-kill/background restore, system-backup recovery, input-method interruption and cross-device recovery remain unverified."
+          "Android #183 passes draft recovery and restore-confirmation emulator flows; physical-device process-kill, low-storage and keyboard interruption are unverified.",
+          "iOS #143 stalled on board reopen after relaunch. iOS #144 built and passed 36 unit tests, but all 3 UI tests failed before their target flows because the name/search field keyboard was not focused; draft recovery and library search remain unverified on iOS.",
+          "Physical-device restore, system backup recovery and cross-device recovery are unverified."
         ],
         "follow_up": [
-          "Complete iOS #144; if board navigation succeeds, verify the draft banner, recovered title/body, save and read-back in the same test.",
-          "If it still stalls, inspect the failing app transition and split a minimal reopen-board UI test from draft persistence; keep T04 in_progress until both paths pass.",
-          "Keep Android emulator evidence from #183 separate from physical-device recovery; retest all five workflows on one code head after a fix."
+          "Commit the new XCTest keyboard-readiness waits and rerun iOS UI tests. First verify board creation and search typing, then inspect whether the original post-relaunch board-open stall reproduces.",
+          "If the board still stalls after the form interaction is stable, split a minimal board-reopen test from draft recovery and capture diagnostics at the navigation transition.",
+          "Keep Android emulator evidence separate from physical-device recovery; record all platform workflows on one source head."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
         "Android #183 passes draft recovery and restore-confirmation emulator flows; physical-device process-kill, low-storage and keyboard interruption are unverified.",
-        "iOS #143 built and passed all unit tests, but the draft-recovery UI test stalled after relaunch when opening an existing board. Candidate navigation scheduling change is in 1faf315; iOS #144 is still running, so T04 remains in_progress.",
-        "Physical-device restore, system-backup recovery and cross-device recovery are unverified."
+        "iOS #143 stalled on board reopen after relaunch. iOS #144 built and passed 36 unit tests, but all 3 UI tests failed before their target flows because the name/search field keyboard was not focused; draft recovery and library search remain unverified on iOS.",
+        "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "Finish iOS #144 on head 1faf315. If the board-reopen test passes, confirm draft recovery continues through reopen, edit, save and read-back; if it fails, inspect the exact failing step and split navigation from draft recovery before changing product code.",
-        "Keep Android #183 draft and import-confirmation flows covered by emulator E2E; do not promote emulator evidence to physical-device coverage.",
-        "Record all five workflows on one source head and preserve physical-device, low-storage, keyboard interruption and cross-device gaps."
+        "Commit the new XCTest keyboard-readiness waits and rerun iOS UI tests. First verify board creation and search typing, then inspect whether the original post-relaunch board-open stall reproduces.",
+        "If the board still stalls after the form interaction is stable, split a minimal board-reopen test from draft recovery and capture diagnostics at the navigation transition.",
+        "Keep Android emulator evidence separate from physical-device recovery; record all platform workflows on one source head."
       ],
       "ci_runs": [
         {
@@ -697,12 +698,6 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346688"
         },
         {
-          "name": "iOS #144",
-          "run": 48718275281,
-          "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
-        },
-        {
           "name": "Android #184",
           "run": 48718275241,
           "result": "in progress on source head 1faf315.",
@@ -725,6 +720,12 @@
           "run": 48718275420,
           "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
+        },
+        {
+          "name": "iOS #144",
+          "run": 48718275281,
+          "result": "failure — simulator build and all 36 unit tests passed. All 3 UI tests stopped at name/search text entry because the keyboard had not acquired focus; the board-reopen and search-round-trip scenarios were not reached. Added explicit keyboard readiness waits locally; not yet pushed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
         }
       ]
     },
@@ -880,12 +881,6 @@
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
           },
           {
-            "name": "iOS #144",
-            "run": 48718275281,
-            "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
-          },
-          {
             "name": "Android #184",
             "run": 48718275241,
             "result": "in progress on source head 1faf315.",
@@ -908,30 +903,43 @@
             "run": 48718275420,
             "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
+          },
+          {
+            "name": "iOS #144",
+            "run": 48718275281,
+            "result": "failure — simulator build and all 36 unit tests passed. All 3 UI tests stopped at name/search text entry because the keyboard had not acquired focus; the board-reopen and search-round-trip scenarios were not reached. Added explicit keyboard readiness waits locally; not yet pushed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
           }
         ],
         "limitations": [
-          "Android library search and nested-folder route/scroll restoration are implemented and passed focused Compose coverage in #183; the earlier source-audit note claiming absence was incorrect.",
-          "iOS global search, folder-path labels and search/canvas return test are present in 1faf315; iOS #144 has not completed.",
+          "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous claim that Android lacked these features was based on a stale checkout and is withdrawn.",
+          "iOS global search and folder breadcrumbs are implemented in 1faf315, but iOS #144 failed before text entry completed; the search/canvas round-trip test did not run.",
           "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
         ],
         "follow_up": [
-          "Do not reimplement Android library search or nested-folder route/scroll restoration; retain #183 as the evidence.",
-          "Finish iOS #144 for both the relaunch/open-board draft path and the new search/canvas round-trip test; add a focused nested-folder return assertion only if coverage remains absent.",
-          "Keep T05 in_progress until five-platform checks pass on the same source head; device-only gaps remain partial."
+          "Do not reimplement Android library search or nested-folder route/scroll restoration; retain #183 Compose evidence.",
+          "Stabilize XCTest field entry with keyboard-readiness waits, then rerun the iOS library search/canvas round-trip and board-reopen tests.",
+          "Run Android, iOS, Windows, macOS and Repository Quality at the same source head; keep physical-device gaps partial."
         ]
       },
       "follow_up": [
-        "Do not reimplement Android search or folder route/scroll restoration; retain the passing #183 Compose evidence.",
-        "Finish iOS #144 and confirm both board reopen after restart and search query/result restoration. If either fails, inspect the precise UI transition and add the smallest focused regression.",
+        "Do not reimplement Android library search or nested-folder route/scroll restoration; retain #183 Compose evidence.",
+        "Stabilize XCTest field entry with keyboard-readiness waits, then rerun the iOS library search/canvas round-trip and board-reopen tests.",
         "Run Android, iOS, Windows, macOS and Repository Quality at the same source head; keep physical-device gaps partial."
       ],
       "documentation_commit": "62c165588c4899de0588f8ddf2690d8528a9e67d",
       "limitations": [
-        "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous statement that Android lacked these features was based on a stale checkout and is withdrawn.",
-        "iOS global library search, folder breadcrumbs and search/canvas return coverage are implemented in 1faf315; iOS #144 is still running. Search result list position within deeply nested folders has not been separately asserted on iOS.",
-        "The iOS board-reopen-after-relaunch issue from #143 remains unresolved until #144 completes.",
-        "Physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+        "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous claim that Android lacked these features was based on a stale checkout and is withdrawn.",
+        "iOS global search and folder breadcrumbs are implemented in 1faf315, but iOS #144 failed before text entry completed; the search/canvas round-trip test did not run.",
+        "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+      ],
+      "ci_runs": [
+        {
+          "name": "iOS #144",
+          "run": 48718275281,
+          "result": "failure — simulator build and all 36 unit tests passed. All 3 UI tests stopped at name/search text entry because the keyboard had not acquired focus; the board-reopen and search-round-trip scenarios were not reached. Added explicit keyboard readiness waits locally; not yet pushed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
+        }
       ]
     },
     {
@@ -1061,8 +1069,8 @@
       },
       "follow_up": [
         "The benchmark JSON summary is committed in this assessment directory. Full Actions artifacts have temporary retention; selected validation artifacts are preserved on D:.",
-        "T04 remains in progress: iOS #143 failed after relaunch on board navigation; candidate change and complete rerun are in #144 on head 1faf315.",
-        "T05 correction: Android search and folder route/scroll behavior already passed #183; iOS global search was added in 1faf315 and awaits #144. Do not reimplement Android. T07 depends on T04 and T05."
+        "T04 remains in progress: iOS #143 board reopen stalled; iOS #144 did not reach that flow because UI tests lost keyboard focus during text entry. Retest after the keyboard-readiness fix.",
+        "T05 correction: Android search and folder route/scroll passed #183; iOS global search is implemented but the round-trip test did not run in #144. Do not reimplement Android. T07 depends on T04 and T05."
       ],
       "completed_at": "2026-12-11"
     },
