@@ -1,11 +1,12 @@
 ## 最新验证（2026-12-12 · PR #1 head 74556ed）
 
 - Repository Quality [#324](https://github.com/JasperSage/SagerNote/actions/runs/48868902486) 已通过：全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查通过。
-- Android [#219](https://github.com/JasperSage/SagerNote/actions/runs/48868902532)：JSON/数据单测与 APK 构建已通过，Android 35 Compose E2E 运行中。
-- Windows [#160](https://github.com/JasperSage/SagerNote/actions/runs/48868902493)：Web 打包、共享契约、MCP/存储、附件分页基准、浏览器 E2E 和布局检查通过；Tauri 检查运行中。
-- macOS [#154](https://github.com/JasperSage/SagerNote/actions/runs/48868902513) 已取得 runner，正在设置 Rust，应用构建和测试尚未开始。
-- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 3 在 `SagerNote / EmitSwiftModule` 重复触发 Xcode build-service termination；配置的一次重试也失败，没有 Swift 源码诊断，XCTest 未开始且无 xcresult。
-- 工作流提交 [74556ed](https://github.com/JasperSage/SagerNote/commit/74556ed59a5642b4e061c2e62e32763cc51a91ba) 恢复 `macos-26` ARM 原生架构和 Xcode 26.6。依据是旧源码提交上的 iOS #143 曾通过模拟器 App build 与 36 项单测；该次 UI 测试失败，因此这里只作为工具链证据。iOS [#179](https://github.com/JasperSage/SagerNote/actions/runs/48868902550) 仍 queued、零 steps，当前代码尚未验证。
+- Android [#219](https://github.com/JasperSage/SagerNote/actions/runs/48868902532) 已通过数据单测、APK 构建和 Android 35 Compose E2E；APK artifact 16566128174。
+- Windows [#160](https://github.com/JasperSage/SagerNote/actions/runs/48868902493) 已通过 Web、共享契约、MCP/存储、附件分页、浏览器 E2E/布局、Tauri、Rust、NSIS 安装包、重启恢复与打包 MCP 检查。安装包 artifact 16566522991，SHA-256 `95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99`；分页 artifact 16567166104。
+- macOS [#154](https://github.com/JasperSage/SagerNote/actions/runs/48868902513) 已通过 WebKit 浏览器/布局、Tauri target、host 单测、App/DMG、打包 MCP 与存储恢复。预览 artifact 16569071006，SHA-256 `4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8`；分页 artifact 16566508307。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 3 在 `SagerNote / EmitSwiftModule` 重复触发 Xcode build-service termination；一次重试后仍失败，没有 Swift 源码诊断，XCTest 未开始且无 xcresult。
+- iOS [#179](https://github.com/JasperSage/SagerNote/actions/runs/48868902550) attempt 1 在未取得 runner 时以零步骤取消。macOS #154 释放 runner 后已定向重跑；attempt 2 的 job `150298606743` 已排队，尚无当前代码的 iOS 构建或测试证据。
+- 工作流提交 [74556ed](https://github.com/JasperSage/SagerNote/commit/74556ed59a5642b4e061c2e62e32763cc51a91ba) 恢复 `macos-26` ARM 原生架构和 Xcode 26.6。旧源码 iOS #143 曾通过模拟器 App build 与 36 项单测，但其 UI 测试失败，只作为工具链证据。
 - 覆盖矩阵没有升级；iOS 保持 partial，T04/T05 继续 in_progress。PR #1 和 PR #2 均保持 open、未合并。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
