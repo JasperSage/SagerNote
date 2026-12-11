@@ -1164,7 +1164,7 @@
       {
         "name": "Android #217",
         "run": 48836864852,
-        "result": "passed — JSON/data unit tests, APK assembly, Android 35 Compose E2E; artifact 16550529839.",
+        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16550529839.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
       },
       {
@@ -1176,16 +1176,16 @@
       {
         "name": "macOS #152",
         "run": 48836864915,
-        "result": "in progress — Tauri check is active; prior browser/layout checks and setup passed.",
+        "result": "in progress — Web, contracts, MCP/storage, benchmark, browser/layout and Tauri checks passed; desktop host unit tests are active.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
       },
       {
         "name": "iOS #177 attempt 2",
         "run": 48836864908,
-        "result": "queued — attempt 1 canceled after 15 minutes with runner_id=0, empty runner name and zero steps; attempt 2 job 150177327140 has no runner or steps yet.",
+        "result": "queued — attempt 1 canceled after 15 minutes with runner_id=0 and zero steps; rerun job 150177327140 remains without runner.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
       }
     ],
-    "note": "Quality #322, Android #217 and Windows #158 passed. Android artifact 16550529839 contains APK/test reports. Windows installer artifact 16552850943 (Actions artifact digest sha256:0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb). macOS #152 is at Tauri check; earlier macOS #151 fully passed app/DMG, MCP and recovery on parent ee35d25. iOS #176 on ee35d25 failed at EmitSwiftModule with Xcode service termination, no source diagnostic, and the old matcher missed the wording. Commit b81f683 fixes matcher/timeout. iOS #177 attempt 1 canceled after 15 minutes with runner_id 0, empty runner name, and zero steps; rerun attempt 2 job 150177327140 remains queued with no runner, so the retry has not been exercised. The user-provided old run #48745167611 likewise had runner_id 0 and zero steps on old head dec5b77. Do not mark iOS verified. Coverage unchanged."
+    "note": "Quality #322, Android #217 and Windows #158 passed. macOS #152 passed Web pack, shared contracts, local MCP/storage, attachment benchmark, browser/layout and Tauri checks; desktop host unit tests are active, App/DMG build/package verification not finished. Parent ee35d25 macOS #151 passed full App/DMG and package verification. iOS #176 failed with Xcode service termination without Swift diagnostics; b81f683 fixes the matcher/timeout. iOS #177 attempt 1 was canceled without runner assignment (runner_id 0, no name, zero steps) after 15 minutes. Rerun attempt 2 job 150177327140 remains queued without runner, so the new retry has not run. Coverage unchanged; iOS remains partial."
   }
 }
