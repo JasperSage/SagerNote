@@ -2207,35 +2207,35 @@
         {
           "name": "Repository Quality #322",
           "run": 48836864931,
-          "result": "in progress — whole-repository sensitive-data, shared-contract and coverage checks.",
+          "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864931"
         },
         {
           "name": "iOS #177",
           "run": 48836864908,
-          "result": "queued — validates the corrected one-time retry for the exact Xcode service-termination message.",
+          "result": "queued — corrected Xcode-service retry validation has not started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
         },
         {
           "name": "Android #217",
           "run": 48836864852,
-          "result": "in progress — reruns Android build and emulator E2E for the workflow-only commit.",
+          "result": "in progress — data/JVM tests and APK assembly passed; Android 35 Compose E2E is active.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
         },
         {
           "name": "Windows #158",
           "run": 48836864906,
-          "result": "in progress — reruns Windows desktop, MCP/storage, installer and restore checks.",
+          "result": "in progress — benchmark, browser/MCP E2E and desktop layout passed; Tauri check is active.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
         },
         {
           "name": "macOS #152",
           "run": 48836864915,
-          "result": "in progress — reruns macOS desktop, WebKit, app/DMG and packaged MCP/storage checks.",
+          "result": "in progress — runner acquired; Rust setup is active.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
         }
       ],
-      "note": "Code commit b81f683 is workflow-only: it retries once for both observed Xcode build-service messages (including 'terminated due to an error') and raises iOS job timeout from 45 to 60 minutes so the retry and tests can finish. Parent head ee35d25 passed Android #216, Windows #157 and macOS #151. iOS #176 failed at EmitSwiftModule after roughly 22 minutes with the Xcode build service termination message; there was no Swift source diagnostic and XCTest was skipped. The previous retry matcher only matched 'has crashed', so it never retried this exact observed message. Run #177 is the focused revalidation; other platform and quality runs #217/#158/#152/#322 are pending. No product coverage statuses changed."
+      "note": "Quality #322 passed whole-repository privacy, shared-contract and coverage checks. On head b81f683, Android #217 passed data/JVM tests and APK assembly and is running Compose E2E; Windows #158 passed benchmark, browser/MCP E2E and desktop layout and is running the Tauri check; macOS #152 acquired a runner and is setting up Rust; iOS #177 is still queued. On parent head ee35d25, Android #216, Windows #157 and macOS #151 completed successfully. iOS #176 failed at EmitSwiftModule with an Xcode service termination and no Swift diagnostic. Commit b81f683 fixes the retry matcher and extends timeout; #177 will validate it. Coverage statuses remain unchanged."
     },
     "latest_validation_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124"
   }
