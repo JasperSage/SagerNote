@@ -1,3 +1,16 @@
+## 最新验证（2026-12-12 · PR #1 head 2f947c7）
+
+- Repository Quality [#327](https://github.com/JasperSage/SagerNote/actions/runs/48889318742) 已通过全仓敏感数据扫描、共享契约和覆盖矩阵检查；本次 iOS workflow 文件的本地敏感模式扫描为 0 命中。
+- iOS [#181](https://github.com/JasperSage/SagerNote/actions/runs/48881981959) 在取得 Intel runner、生成工程后，两次 simulator build 均于 ZIPFoundation 触发 Xcode build service crash；日志显示同时编译 arm64/x86_64，使用 -j4；没有 Swift 源码诊断，XCTest 未启动。提交 [2f947c7](https://github.com/JasperSage/SagerNote/commit/2f947c7a3fdba2c6b41ca87140276df46b33b347) 将 iOS build/test 限为 x86_64，并将 xcodebuild 限为单任务。iOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48889318766) 已触发，当前仍在 XcodeGen 安装阶段，不能算通过。
+- Android [#221](https://github.com/JasperSage/SagerNote/actions/runs/48881981888) 前两次 attempt 在不同 E2E 的 Activity 销毁时出现 Compose SlotWriter 崩溃；第三次 rerun 完整通过 Android 35 Compose E2E。记录为测试/运行时不稳定后重试通过，尚未定位或修复源码原因；Android [#222](https://github.com/JasperSage/SagerNote/actions/runs/48889318684) 正在当前 head 重跑。
+- Windows [#163](https://github.com/JasperSage/SagerNote/actions/runs/48889318737) 正在运行。macOS 旧 head [#156](https://github.com/JasperSage/SagerNote/actions/runs/48881981916) 因 PR head 前进而取消，尚未完成 App/DMG 验收；新 head 的 macOS [#157](https://github.com/JasperSage/SagerNote/actions/runs/48889318672) 正在 setup。
+- 覆盖矩阵没有升级任何能力状态；iOS 仍为 partial，T04/T05 继续 in_progress。旧 iOS 检查 [#159](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤/未取得 runner 的取消，不代表当前代码失败，也不提供构建证据。PR #1/#2 均保持 open、未合并。
+
+## 上一轮最新验证（2026-12-12 · PR #1 head a899bd1）
+
+- Repository Quality [#326](https://github.com/JasperSage/SagerNote/actions/runs/48881981936) 全仓扫描与契约校验通过；Windows [#162](https://github.com/JasperSage/SagerNote/actions/runs/48881981829) 全工作流通过。
+- Android #221 在当前代码首轮和第二轮有 Activity 销毁异常；第三次失败 job 重跑通过。iOS #181 的首次工作流和一次手动重跑都在 Xcode 服务崩溃处失败；Apple 工作流结果不作为平台验收。
+
 ## 最新验证（2026-12-12 · PR #1 head a899bd1）
 
 - Repository Quality [#326](https://github.com/JasperSage/SagerNote/actions/runs/48881981936) 已通过全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查。
