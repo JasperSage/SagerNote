@@ -1,10 +1,10 @@
-## 最新接续（2026-12-11 · PR #1 head 616015c）
+## 最新接续（2026-12-11 · PR #1 head c0b6f6a）
 
-- 代码 head [616015c](https://github.com/JasperSage/SagerNote/commit/616015cdc82fbf0d55447f0ad1e3d96f9ded9efe) 的 iOS CI 曾加入 `SWIFT_ENABLE_EXPLICIT_MODULES=NO`。这个有 Apple Xcode 26 文档依据的规避仍未解决问题：iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) 成功生成工程、编译 ZIPFoundation，但主应用停在 `EmitSwiftModule` 约 16 分钟，随后 build service 以 “terminated due to an error” 退出；无 Swift 源码诊断，XCTest 未启动。
-- Repository Quality [#315](https://github.com/JasperSage/SagerNote/actions/runs/48787652169)、Android [#210](https://github.com/JasperSage/SagerNote/actions/runs/48787652178) 和 Windows [#151](https://github.com/JasperSage/SagerNote/actions/runs/48787652177) 通过。Android 完成数据测试、APK、Android 35 Compose E2E；Windows 完成 Web/MCP、布局、Tauri/Rust、NSIS、存储恢复与随包 MCP。
-- macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 已通过 WebKit 浏览器/布局、MCP/存储合同、附件分页基准、Tauri target 和桌面宿主单测；当前正在构建 app/DMG，打包 MCP/恢复验收尚待完成。
-- 当前代码和本次文档都已运行六类 token/private-key 扫描；Repository Quality #315 的仓库敏感数据扫描通过。11×5 平台矩阵不升级任何状态；T04/T05 继续 `in_progress`，iOS 仍未通过 build/XCTest，macOS 尚未完成 app 与恢复验收。
-- 下一步检查 iOS 主应用 SwiftUI 编译复杂度。将资料库搜索栏、空状态和列表行拆成独立 View 是一个隔离假设，尚无证据证明是根因；变更后重新跑 iOS build/XCTest。同步完成 macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 的 DMG 与 MCP/恢复验收。PR #2 文档分支继续独立打开，不合并。
+- 代码 head [c0b6f6a](https://github.com/JasperSage/SagerNote/commit/c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf) 增加两个 iOS 验证调整：把资料库搜索栏、空状态和卡片行拆成独立 SwiftUI View，以降低主页面 builder 的编译复杂度；CI 对 “crashed” 和 “terminated due to an error” 两种明确的 Xcode build-service 退出信息各重试一次。前者是定位编译挂起的隔离假设，尚未证明为根因。
+- iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) on prior head 616015c failed at main target `EmitSwiftModule` after about 16 minutes; Xcode terminated its build service, with no Swift source diagnostic. XCTest never started, and disabling explicit modules alone did not fix it.
+- Repository Quality [#316](https://github.com/JasperSage/SagerNote/actions/runs/48793719960) 已通过隐私与契约检查。新 head 的 iOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48793720124)、macOS [#146](https://github.com/JasperSage/SagerNote/actions/runs/48793719985)、Android [#211](https://github.com/JasperSage/SagerNote/actions/runs/48793720079) 与 Windows [#152](https://github.com/JasperSage/SagerNote/actions/runs/48793720188) 都已触发、结果待定。前一 head 616015c 的 Android #210、Windows #151、macOS #145 全流程通过；它们不替代新 head 的验证。
+- 本次 source/workflow 六类 token/private-key 扫描无命中；Repository Quality #316 的仓库扫描通过。11×5 矩阵未升格任何状态，T04/T05 继续 `in_progress`；iOS 只有在 app build 和 XCTest 通过后才更新。
+- 下一步读取当前四个平台 run 的最终结论；若 iOS #171 仍停在 EmitSwiftModule，检查诊断并继续做可回退的最小隔离，不能将 builder 拆分当成已修复。PR #2 文档分支保持独立打开。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
