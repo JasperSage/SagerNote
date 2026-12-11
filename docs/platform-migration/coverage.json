@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d",
+  "last_audited_commit": "9f9587e7e3658ab83034a19a14424b0f6487dc1e",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1111,43 +1111,43 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Current head c0b6f6a: macOS #146 passed complete app/DMG and packaged MCP/storage recovery. iOS #171 on macos-26-intel/Xcode26.5 failed twice during SagerNote EmitSwiftModule without source diagnostics; XCTest did not start. Next validation changes to Apple Silicon/Xcode26.6 based on prior successful toolchain evidence; iOS remains partial.",
+    "apple_runner_result": "iOS #172 was cancelled before steps; GitHub diagnostics explicitly attribute this to hosted macOS arm64 capacity. Workflow head 9f9587e switches to macos-26-intel/Xcode 26.6/x86_64; iOS #173 is queued. iOS stays partial until build and XCTest evidence exists.",
     "latest_ci_snapshot": {
-      "workflow_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf",
+      "workflow_head": "9f9587e7e3658ab83034a19a14424b0f6487dc1e",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #316",
-          "run": 48793719960,
-          "result": "success — privacy, shared contracts and platform matrix passed on c0b6f6a.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
+          "name": "Repository Quality #318",
+          "run": 48813106249,
+          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on 9f9587e.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106249"
         },
         {
-          "name": "Android #211",
-          "run": 48793720079,
-          "result": "success — JVM/data tests, APK, Android 35 Compose E2E passed on current head.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
+          "name": "Android #213",
+          "run": 48813106327,
+          "result": "in progress at handoff; current commit is being revalidated.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106327"
         },
         {
-          "name": "Windows #152",
-          "run": 48793720188,
-          "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current head.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
+          "name": "iOS #173",
+          "run": 48813106854,
+          "result": "queued at handoff on macos-26-intel/Xcode 26.6/x86_64; no build steps have started yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106854"
         },
         {
-          "name": "macOS #146",
-          "run": 48793719985,
-          "result": "success — WebKit/layout, MCP/storage contract, Tauri, host tests, app/DMG, packaged MCP, storage recovery and artifact upload passed on current head.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
+          "name": "macOS #148",
+          "run": 48813106459,
+          "result": "queued at handoff; no result recorded yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106459"
         },
         {
-          "name": "iOS #171",
-          "run": 48793720124,
-          "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
+          "name": "Windows #154",
+          "run": 48813106809,
+          "result": "in progress at handoff; current commit is being revalidated.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106809"
         }
       ],
-      "note": "Repository Quality, Android, Windows and macOS passed on current head. iOS #171 failed twice at SagerNote EmitSwiftModule after Xcode build-service termination; no Swift diagnostic and no XCTest. No feature cells promoted; T04/T05 remain in_progress."
+      "note": "Workflow-only iOS change selects macos-26-intel/Xcode 26.6 and x86_64 simulator after GitHub diagnostics confirmed arm64 hosted-runner capacity constraints. Repository Quality #318 passed. Android/Windows are in progress; iOS/macOS are queued at this snapshot. iOS remains partial until the simulator build and tests complete."
     },
     "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   }
