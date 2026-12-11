@@ -1,3 +1,15 @@
+## 最新接续（2026-12-11 · PR #1 head fce3d20）
+
+- 新提交 [fce3d20](https://github.com/JasperSage/SagerNote/commit/fce3d20e62bc78d7d21babe4d5d535da2fec7ae1) 把 macOS desktop layout E2E 也改为按 `SAGER_ENGINE` 选择 WebKit/Chromium；iOS CI 从频繁无步骤取消的 arm64 runner 改到 `macos-26-intel`，pin Xcode 26.5 并使用 x86_64 模拟器。提交前两份源码/workflow 文件的六类敏感规则扫描无命中。
+- Repository Quality [#313](https://github.com/JasperSage/SagerNote/actions/runs/48785432286) 已通过隐私与契约检查。Android [#208](https://github.com/JasperSage/SagerNote/actions/runs/48785432191) 的数据测试和 APK 通过，Compose E2E 正在运行；Windows [#149](https://github.com/JasperSage/SagerNote/actions/runs/48785432209) 浏览器/MCP、布局及 Tauri 检查通过，Rust 测试正在运行；macOS [#143](https://github.com/JasperSage/SagerNote/actions/runs/48785432201) 在 Rust 初始化；iOS [#168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 已获得 Intel runner，正在安装 XcodeGen，尚未编译或运行 XCTest。
+- iOS #167 在 macOS arm64 runner 多次未接手后被取消、零步骤；#168 是替代实验，未完成前不能据此标 iOS 通过。上一轮 Xcode 26.6 在 ZIPFoundation 编译时崩溃两次；此轮 Xcode 26.5 仍待证。
+- Mac #142 已通过 WebKit file/HTTP 两种模式的 11 组应用流程、review smoke 与 MCP browser 读写，随后桌面布局检查因脚本硬编码 Chromium失败。#143 应验证当前布局脚本的 WebKit 选择，后续仍需 app/DMG 构建、bundle MCP 和恢复检查。
+- 覆盖矩阵不提升任何 feature cell；T04/T05 保持 `in_progress`。Android 整端仍 partial；平台自动化不等同于真机或宿主验收。
+
+下一步：核对 [iOS #168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 的 XcodeGen、simulator build 与 XCTest；核对 [macOS #143](https://github.com/JasperSage/SagerNote/actions/runs/48785432201) 的 WebKit layout 和打包；核对 [Windows #149](https://github.com/JasperSage/SagerNote/actions/runs/48785432209) 安装器/恢复/MCP，以及 [Android #208](https://github.com/JasperSage/SagerNote/actions/runs/48785432191) 的 Compose E2E。只在真实流程全通过后更新相应覆盖证据。
+
+---
+
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
 ## 2026-12-11 · 最新接续（PR #1 head eed03de）
