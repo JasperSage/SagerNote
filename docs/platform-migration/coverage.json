@@ -1111,7 +1111,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "macos-26-intel/Xcode 26.6 successfully acquired for iOS #173, but x86_64 SagerNote EmitSwiftModule ended with Xcode build service termination after ~24m and no Swift source diagnostic. iOS #174 revalidates LibraryScreen decomposition; iOS remains partial.",
+    "apple_runner_result": "iOS #173 x86_64 app module emission failed with Xcode build-service termination and no Swift diagnostic; #174 is queued after LibraryScreen decomposition. iOS remains partial.",
     "latest_ci_snapshot": {
       "workflow_head": "b042fc511f376650f632afce787efb2a094d9a5f",
       "coverage_status_changes": [],
@@ -1119,35 +1119,35 @@
         {
           "name": "Repository Quality #319",
           "run": 48822733350,
-          "result": "in progress — repository privacy, shared contracts and coverage validation pending.",
+          "result": "success — sensitive-data scan, contracts and coverage validation passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733350"
         },
         {
           "name": "Android #214",
           "run": 48822733274,
-          "result": "in progress — validation of the iOS view refactor commit.",
+          "result": "success — JVM/data tests, APK build and Android 35 Compose E2E passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733274"
         },
         {
           "name": "iOS #174",
           "run": 48822733149,
-          "result": "queued — revalidates simulator build after splitting LibraryScreen into smaller SwiftUI view/callback units.",
+          "result": "queued at handoff; no build steps started. Revalidates LibraryScreen decomposition.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733149"
         },
         {
           "name": "macOS #149",
           "run": 48822733158,
-          "result": "queued — validation of shared WebKit/Desktop behavior and package.",
+          "result": "queued at handoff; no build steps started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733158"
         },
         {
           "name": "Windows #155",
           "run": 48822733117,
-          "result": "in progress — validation of the shared view refactor on desktop.",
+          "result": "success — browser/MCP/layout, Tauri/Rust, NSIS installer, restart/recovery and packaged MCP passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733117"
         }
       ],
-      "note": "iOS #173 acquired macos-26-intel/Xcode 26.6 and failed after about 24 minutes at SagerNote EmitSwiftModule with Xcode build service termination; no Swift source diagnostic and XCTest skipped. Commit b042fc5 factors LibraryScreen into smaller opaque views and callbacks to reduce SwiftUI module-emission pressure. This is a mitigation hypothesis pending iOS #174, not a confirmed compiler fix. No coverage cells promoted."
+      "note": "iOS #173 failed at EmitSwiftModule after an Xcode build-service termination without Swift source diagnostics; #174 validates a LibraryScreen decomposition intended to reduce compiler pressure. Quality, Android and Windows passed. iOS/macOS are queued; no feature coverage cells promoted."
     },
     "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   }
