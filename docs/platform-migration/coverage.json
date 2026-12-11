@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "ee35d25003b9f6eaeea9eb561de539010bfe1710",
+  "last_audited_commit": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1152,40 +1152,40 @@
     "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710",
+    "workflow_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #321",
-        "run": 48829135623,
-        "result": "passed — whole-repository sensitive-data scan, shared contracts and coverage checks.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135623"
+        "name": "Repository Quality #322",
+        "run": 48836864931,
+        "result": "in progress — whole-repository sensitive-data, shared-contract and coverage checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864931"
       },
       {
-        "name": "Android #216",
-        "run": 48829135475,
-        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16545563762.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
+        "name": "iOS #177",
+        "run": 48836864908,
+        "result": "queued — validates the corrected one-time retry for the exact Xcode service-termination message.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
       },
       {
-        "name": "Windows #157",
-        "run": 48829135605,
-        "result": "passed — contracts/privacy, local MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16547520813, SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135605"
+        "name": "Android #217",
+        "run": 48836864852,
+        "result": "in progress — reruns Android build and emulator E2E for the workflow-only commit.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
       },
       {
-        "name": "macOS #151",
-        "run": 48829135473,
-        "result": "in progress — shared browser/layout checks, Tauri check and desktop host unit tests passed; macOS App/DMG build is active.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
+        "name": "Windows #158",
+        "run": 48836864906,
+        "result": "in progress — reruns Windows desktop, MCP/storage, installer and restore checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
       },
       {
-        "name": "iOS #176",
-        "run": 48829135503,
-        "result": "in progress — XcodeGen and project generation passed; iOS simulator app build is active, XCTest has not started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
+        "name": "macOS #152",
+        "run": 48836864915,
+        "result": "in progress — reruns macOS desktop, WebKit, app/DMG and packaged MCP/storage checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
       }
     ],
-    "note": "Repository Quality #321, Android #216 and Windows #157 passed. Android artifact 16545563762 contains APK/test reports; Windows installer artifact 16547520813 has SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5. macOS #151 passed shared browser/layout checks, Tauri check and desktop host unit tests; App/DMG build is active. iOS #176 passed XcodeGen/project generation; simulator app build is active and XCTest has not started. Do not mark Apple platforms verified until remaining builds and tests complete; T04/T05 remain in progress."
+    "note": "Code commit b81f683 is workflow-only: it retries once for both observed Xcode build-service messages (including 'terminated due to an error') and raises iOS job timeout from 45 to 60 minutes so the retry and tests can finish. Parent head ee35d25 passed Android #216, Windows #157 and macOS #151. iOS #176 failed at EmitSwiftModule after roughly 22 minutes with the Xcode build service termination message; there was no Swift source diagnostic and XCTest was skipped. The previous retry matcher only matched 'has crashed', so it never retried this exact observed message. Run #177 is the focused revalidation; other platform and quality runs #217/#158/#152/#322 are pending. No product coverage statuses changed."
   }
 }
