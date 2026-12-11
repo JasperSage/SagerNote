@@ -1,5 +1,13 @@
 ## 最新接续（2026-12-12 · PR #1 head b042fc5）
 
+- [iOS #173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 macos-26-intel/Xcode 26.6 的 x86_64 `SagerNote / EmitSwiftModule` 阶段遇到 Xcode build-service termination；约 24 分钟后失败，没有 Swift 源码诊断，XCTest 未运行。
+- [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 LibraryScreen 的列表、工具栏、弹层、导入和导出回调拆开，以降低单个 SwiftUI View 的编译负担。此改动是待验证的缓解尝试。
+- Repository Quality [#319](https://github.com/JasperSage/SagerNote/actions/runs/48822733350)、Android [#214](https://github.com/JasperSage/SagerNote/actions/runs/48822733274)、Windows [#155](https://github.com/JasperSage/SagerNote/actions/runs/48822733117) 均通过。iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 排队，尚无步骤。
+- 本次 Swift 源码六类敏感数据模式扫描无命中；Quality #319 仓库扫描、共享契约和平台矩阵校验通过。矩阵能力状态没有变化，T04/T05 仍 `in_progress`，iOS 仍 partial。
+- 接续检查 #174、#149 的实际结果；iOS 只有 simulator build 和 XCTest 都通过才能更新验收证据。
+
+## 上一轮接续（2026-12-12 · PR #1 head b042fc5）
+
 - iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 macos-26-intel/Xcode 26.6 runner，XcodeGen 和工程生成通过；模拟器 App 在 `SagerNote` 主模块 `EmitSwiftModule normal x86_64` 阶段约 24 分钟后因 Xcode build service terminated 失败。没有 Swift 源码诊断，XCTest 被跳过。
 - [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 iOS LibraryScreen 拆为列表、工具栏、弹层和导入/导出回调，目标是降低 SwiftUI 单体视图的编译压力；这是待验证的缓解假设，不能当作已修复。
 - Repository Quality [#319](https://github.com/JasperSage/SagerNote/actions/runs/48822733350)、Android [#214](https://github.com/JasperSage/SagerNote/actions/runs/48822733274)、Windows [#155](https://github.com/JasperSage/SagerNote/actions/runs/48822733117) 正在验证；iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 排队。
