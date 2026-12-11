@@ -48,9 +48,11 @@ jobs:
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
             -destination "generic/platform=iOS Simulator"
+            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
-          # Retry once for the observed Xcode build-service crash signatures; keep source and simulator test failures visible.
+          # ZIPFoundation previously triggered Xcode service crashes while compiling both simulator architectures.
+          # Build one native Intel slice serially, then retry only the observed Xcode build-service crash signature.
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           status=${PIPESTATUS[0]}
@@ -69,6 +71,7 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
