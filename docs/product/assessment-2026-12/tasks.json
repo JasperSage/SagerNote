@@ -713,7 +713,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "queued; no runner steps yet.",
+            "result": "cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. macOS application code is unchanged from the successful run #134 on the previous PR head.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -724,14 +724,16 @@
           "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
           "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued.",
           "The quote UI assertion failure from iOS #146 has a bounded asynchronous wait in e21d184; it is a test synchronization improvement, not evidence that the toolbar action now passes.",
-          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state."
+          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state.",
+          "On workflow-only head 1b7a763, macOS #135 was cancelled before any step because the arm64 runner was not acquired. Previous run #134 passed on unchanged macOS application code; no new build evidence exists for this workflow head."
         ],
         "follow_up": [
           "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
           "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
           "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic.",
-          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result."
+          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result.",
+          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -1217,7 +1219,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "queued; no runner steps yet.",
+            "result": "cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. macOS application code is unchanged from the successful run #134 on the previous PR head.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -1226,13 +1228,15 @@
           "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified.",
           "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
           "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued.",
-          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state."
+          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state.",
+          "On workflow-only head 1b7a763, macOS #135 was cancelled before any step because the arm64 runner was not acquired. Previous run #134 passed on unchanged macOS application code; no new build evidence exists for this workflow head."
         ],
         "follow_up": [
           "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
           "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
-          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result."
+          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result.",
+          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits."
         ]
       },
       "follow_up": [
