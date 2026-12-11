@@ -509,7 +509,8 @@
           "Workflow-only commit 5dcc39f switches iOS simulator CI to macos-26 / Xcode 26.6 / arm64, based on prior older-source success (#143), and stops retrying slow build-service termination; iOS #172 is queued, so the change is not yet accepted.",
           "On workflow head 5dcc39f, Android #212 passed on failed-job rerun attempt 2 after attempt 1 failed remote plugin resolution; iOS #172 is queued on macos-26/Xcode 26.6/arm64; macOS #147 and Windows #153 are still in progress.",
           "On 5dcc39f, Windows #153 and Android #212 rerun attempt 2 passed. iOS #172 was cancelled after 15 minutes with zero steps and no assigned runner; cause unknown. macOS #147 is still in host tests; no iOS validation evidence exists.",
-          "On 5dcc39f, macOS #147 passed its app/DMG, packaged MCP, storage recovery and checksum steps. iOS #172 attempt 1 was cancelled with zero steps/no runner; after macOS released the runner, attempt 2 is queued. No iOS build or XCTest evidence yet."
+          "On 5dcc39f, macOS #147 passed its app/DMG, packaged MCP, storage recovery and checksum steps. iOS #172 attempt 1 was cancelled with zero steps/no runner; after macOS released the runner, attempt 2 is queued. No iOS build or XCTest evidence yet.",
+          "On 5dcc39f, macOS #147 passed; iOS #172 attempts 1 and 2 were both cancelled after about 15 minutes with zero steps and no runner assignment. Cause unknown; neither attempt built or tested the iOS app."
         ],
         "ci_runs": [
           {
@@ -1061,13 +1062,13 @@
           {
             "name": "iOS #172",
             "run": 48802292616,
-            "result": "attempt 1 cancelled after about 15 minutes with 0 steps and no runner name; cause unknown. Attempt 2 was queued after macOS #147 released its runner; no build or tests yet.",
+            "result": "attempt 1 and attempt 2 were both cancelled before the first step after about 15 minutes; steps=0 and no runner name on both. Cause unknown. No Xcode build or tests ran.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
           },
           {
             "name": "macOS #147",
             "run": 48802292569,
-            "result": "success — shared WebKit/layout/MCP and storage checks, host unit tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
+            "result": "success — WebKit/layout/MCP and storage checks, host unit tests, app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
           },
           {
@@ -1102,7 +1103,8 @@
           "On c0b6f6a, current-head Repository Quality #316, Android #211, Windows #152 and macOS #146 passed; iOS #171 remains in simulator build and has not started XCTest. Keep T04/T05 in_progress until iOS build/XCTest and device checks pass.",
           "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`.",
           "After macOS #147 releases its runner, queue one iOS retry on macos-26/Xcode 26.6/arm64 and check runner assignment before waiting; keep coverage partial if it again has zero steps.",
-          "iOS #172 attempt 2 is queued after macOS #147 completed. Confirm runner acquisition and the simulator build/XCTest result; zero steps remains unverified."
+          "iOS #172 attempt 2 is queued after macOS #147 completed. Confirm runner acquisition and the simulator build/XCTest result; zero steps remains unverified.",
+          "Do not repeat the same macos-26 arm64 zero-step retry. Resolve runner availability or select a confirmed available macOS runner, then verify XcodeGen, simulator app build, XCTest and (where relevant) UI tests before changing iOS coverage."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
@@ -1757,13 +1759,13 @@
           {
             "name": "iOS #172",
             "run": 48802292616,
-            "result": "attempt 1 cancelled after about 15 minutes with 0 steps and no runner name; cause unknown. Attempt 2 was queued after macOS #147 released its runner; no build or tests yet.",
+            "result": "attempt 1 and attempt 2 were both cancelled before the first step after about 15 minutes; steps=0 and no runner name on both. Cause unknown. No Xcode build or tests ran.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
           },
           {
             "name": "macOS #147",
             "run": 48802292569,
-            "result": "success — shared WebKit/layout/MCP and storage checks, host unit tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
+            "result": "success — WebKit/layout/MCP and storage checks, host unit tests, app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
           },
           {
@@ -2206,13 +2208,13 @@
         {
           "name": "iOS #172",
           "run": 48802292616,
-          "result": "attempt 1 cancelled after about 15 minutes with 0 steps and no runner name; cause unknown. Attempt 2 was queued after macOS #147 released its runner; no build or tests yet.",
+          "result": "attempt 1 and attempt 2 were both cancelled before the first step after about 15 minutes; steps=0 and no runner name on both. Cause unknown. No Xcode build or tests ran.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
         },
         {
           "name": "macOS #147",
           "run": 48802292569,
-          "result": "success — shared WebKit/layout/MCP and storage checks, host unit tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
+          "result": "success — WebKit/layout/MCP and storage checks, host unit tests, app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
         },
         {
@@ -2222,7 +2224,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
         }
       ],
-      "note": "Android #212 attempt 2, Windows #153, macOS #147 and Repository Quality #317 passed on this workflow-only head. iOS #172 attempt 1 was cancelled before any step; attempt 2 is queued now that the macOS runner is free. No iOS build/test evidence yet; do not promote coverage cells."
+      "note": "Current head passed Android #212 attempt 2, Windows #153, macOS #147 and Repository Quality #317. Both iOS #172 attempts were cancelled after about 15 minutes with steps=0 and no assigned runner; cause unknown. No iOS Xcode build or test evidence exists. T04/T05 remain in_progress and no matrix cell is promoted."
     }
   }
 }
