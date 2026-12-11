@@ -18,6 +18,8 @@ struct LibraryScreen: View {
     @State private var pendingBackup: Data?
     @State private var pendingBoardCount = 0
     @State private var searchQuery = ""
+    @State private var searchIsOpen = false
+    @FocusState private var searchFocused: Bool
 
     private var title: String {
         guard let folderID else { return "资料库" }
@@ -37,6 +39,30 @@ struct LibraryScreen: View {
 
     var body: some View {
         List {
+            if searchIsOpen {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("搜索画板和文件夹", text: $searchQuery)
+                        .textFieldStyle(.plain)
+                        .focused($searchFocused)
+                        .submitLabel(.search)
+                        .accessibilityIdentifier("library-search-field")
+                    if !searchQuery.isEmpty {
+                        Button {
+                            searchQuery = ""
+                            searchFocused = true
+                        } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("清除搜索")
+                    }
+                }
+                .padding(.vertical, 5)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
+
             if displayedItems.isEmpty {
                 ContentUnavailableView {
                     Label(isSearching ? "没有找到匹配结果" : (folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的"), systemImage: "rectangle.stack")
@@ -44,7 +70,7 @@ struct LibraryScreen: View {
                     Text(isSearching ? "试试其他关键词。" : "把想法、资料和关联放在同一张画板里。")
                 } actions: {
                     if !isSearching {
-                        Button("新建画板") { creation = CreationPrompt(kind: .canvas, parent: folderID) }
+                        Button("新建画板") { beginCreation(kind: .canvas) }
                             .buttonStyle(.borderedProminent)
                     }
                 }
@@ -53,6 +79,7 @@ struct LibraryScreen: View {
             } else {
                 ForEach(displayedItems) { item in
                     Button {
+                        searchFocused = false
                         if item.kind == "folder" { openFolder(item.id) }
                         else { openCanvas(item.id) }
                     } label: {
@@ -86,13 +113,17 @@ struct LibraryScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索画板和文件夹")
         .navigationTitle(isSearching ? "搜索结果" : title)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(action: toggleSearch) {
+                    Image(systemName: searchIsOpen ? "xmark" : "magnifyingglass")
+                }
+                .accessibilityLabel(searchIsOpen ? "关闭搜索" : "搜索")
+                .accessibilityIdentifier("library-search-toggle")
                 Menu {
-                    Button { creation = CreationPrompt(kind: .canvas, parent: folderID) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
-                    Button { creation = CreationPrompt(kind: .folder, parent: folderID) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                    Button { beginCreation(kind: .canvas) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
+                    Button { beginCreation(kind: .folder) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
                     Divider()
                     Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }
                     Menu {
@@ -106,6 +137,9 @@ struct LibraryScreen: View {
                 }
                 .accessibilityLabel("新建或管理")
             }
+        }
+        .onChange(of: creation?.id) { _, newValue in
+            if newValue != nil { searchFocused = false }
         }
         .overlay {
             if let creation {
@@ -180,6 +214,23 @@ struct LibraryScreen: View {
         } catch {
             importMessage = error.localizedDescription
         }
+    }
+
+    private func toggleSearch() {
+        searchIsOpen.toggle()
+        if searchIsOpen {
+            DispatchQueue.main.async { searchFocused = true }
+        } else {
+            searchFocused = false
+            searchQuery = ""
+        }
+    }
+
+    private func beginCreation(kind: CreationPrompt.Kind) {
+        searchFocused = false
+        searchIsOpen = false
+        searchQuery = ""
+        creation = CreationPrompt(kind: kind, parent: folderID)
     }
 
     private func icon(for kind: String) -> String {

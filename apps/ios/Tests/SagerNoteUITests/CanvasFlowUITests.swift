@@ -87,7 +87,10 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
         app.buttons["返回资料库"].tap()
 
-        let search = app.searchFields.firstMatch
+        let searchToggle = app.buttons["library-search-toggle"]
+        XCTAssertTrue(searchToggle.waitForExistence(timeout: 3))
+        searchToggle.tap()
+        let search = app.textFields["library-search-field"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The library search field must own the keyboard before typing.")
