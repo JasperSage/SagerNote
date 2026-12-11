@@ -1,4 +1,13 @@
-## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
+## 最新接续（2026-12-11 · PR #1 head 9f9587e）
+
+- GitHub 对 iOS #172 的诊断注释确认：托管 macOS arm64 runner 多次未能接手，受容量限制；任务在第一步前取消，未运行 XcodeGen、编译或 XCTest。用户提供的检查 #48745167611 属于旧 head，也不能作为当前 iOS 验收证据。
+- 代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 只改 iOS CI：切到 macos-26-intel / Xcode 26.6，模拟器构建和测试指定 x86_64。没有改应用运行逻辑。
+- Repository Quality [#318](https://github.com/JasperSage/SagerNote/actions/runs/48813106249) 已通过敏感数据扫描、共享契约和平台矩阵检查。Android [#213](https://github.com/JasperSage/SagerNote/actions/runs/48813106327) 与 Windows [#154](https://github.com/JasperSage/SagerNote/actions/runs/48813106809) 运行中；iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 和 macOS [#148](https://github.com/JasperSage/SagerNote/actions/runs/48813106459) 在本次记录时排队。
+- 敏感信息扫描：修改后的 workflow 针对 token、私钥、访问凭证模式无命中；仓库级扫描由 Quality #318 通过。文档 JSON 结构与覆盖矩阵字段在提交前解析校验；矩阵能力状态没有变化。
+- T04/T05 仍为 `in_progress`；iOS 继续标为 partial。队列中的任务不算构建结果；只有 #173 完成 XcodeGen、x86_64 simulator build 和 XCTest 后才能更新证据，真机验收仍单列。
+- 接续：先检查 #173 的 runner 是否接手，再按实际失败步骤处理。不要重复提交相同 arm64 零步骤重跑；不合并 PR #1/#2。
+
+## 上一轮审计（2026-12-11 · PR #1 head 5dcc39f）
 
 - 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
 - Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605)、macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 均通过。macOS 完成 WebKit/布局、MCP/存储契约、host 单测、app/DMG、打包 MCP、恢复、校验和与 artifact 上传。
