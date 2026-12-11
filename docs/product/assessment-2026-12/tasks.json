@@ -506,7 +506,8 @@
           "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter.",
           "On code head 616015c, iOS CI adds SWIFT_ENABLE_EXPLICIT_MODULES=NO, but run #170 still stalled in SagerNote EmitSwiftModule and Xcode terminated the build service; no Swift source error was reported and XCTest did not start.",
           "On c0b6f6a, LibraryScreen search/empty-state/row extraction was tested in iOS #171; both Xcode build attempts still terminated at SagerNote EmitSwiftModule, without a Swift source diagnostic. XCTest did not run, so this is not accepted as a fix.",
-          "Workflow-only commit 5dcc39f switches iOS simulator CI to macos-26 / Xcode 26.6 / arm64, based on prior older-source success (#143), and stops retrying slow build-service termination; iOS #172 is queued, so the change is not yet accepted."
+          "Workflow-only commit 5dcc39f switches iOS simulator CI to macos-26 / Xcode 26.6 / arm64, based on prior older-source success (#143), and stops retrying slow build-service termination; iOS #172 is queued, so the change is not yet accepted.",
+          "On workflow head 5dcc39f, Android #212 passed on failed-job rerun attempt 2 after attempt 1 failed remote plugin resolution; iOS #172 is queued on macos-26/Xcode 26.6/arm64; macOS #147 and Windows #153 are still in progress."
         ],
         "ci_runs": [
           {
@@ -1052,7 +1053,7 @@
           {
             "name": "Android #212",
             "run": 48802292799,
-            "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+            "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
           },
           {
@@ -1746,7 +1747,7 @@
           {
             "name": "Android #212",
             "run": 48802292799,
-            "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+            "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
           },
           {
@@ -2195,7 +2196,7 @@
         {
           "name": "Android #212",
           "run": 48802292799,
-          "result": "attempt 1 failed during Gradle plugin resolution (serialization plugin 2.4.10 not found); only the failed job was rerun and attempt 2 is in progress. No app tests ran in attempt 1.",
+          "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
         },
         {
@@ -2217,7 +2218,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
         }
       ],
-      "note": "T04/T05 remain in_progress. iOS #172 is a toolchain revalidation, not yet a build result. Android #212 attempt 1 failed at remote plugin resolution; attempt 2 is active. Do not promote any platform coverage cells until current-head evidence is complete."
+      "note": "Android #212 attempt 1 hit a remote plugin-resolution failure; the failed job rerun (attempt 2) passed. T04/T05 remain in_progress. iOS #172 has no build/test result yet; macOS #147 and Windows #153 are still running. No platform coverage cells are promoted."
     }
   }
 }
