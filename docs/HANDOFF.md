@@ -1,5 +1,18 @@
 
-## 最新交接（2026-12-10）：T06 MCP 附件分页读取（本机 Windows 验证通过；CI 待跑）
+## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
+
+当前实现分支 `codex/android-agent-credential-clear` 的远端 head 为 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858)。PR #1 仍未合并。所有本轮代码和临时 CI 产物都在 D 盘；没有更改 C 盘或其他软件。
+
+- T03 凭据隔离仍为 `in_progress`。本轮没有扩展凭据能力；保留此前 Android/iOS 按服务配置和只发选区的边界，后续需按任务单补齐跨端回归证据。
+- T04 草稿：Android #180 曾因重开弹窗复用状态、恢复提示被自动保存覆盖而失败；在 [`a0398c0`](https://github.com/JasperSage/SagerNote/commit/a0398c021ad27880f41a74c239fc99fd1cbecab2) 修复后，#181 的唯一失败转为备份确认弹窗在 `DefaultDispatcher` 创建 Compose Dialog，草稿恢复用例未再报错。当前 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858) 将确认状态显式切回 Main dispatcher，#182 复验中。
+- T04/T05 iOS：#140 的 Markdown 引用断言和重开画板均失败；#141 中引用格式流程通过，但重启后点击已有画板会令主线程长时间不空闲，仍无法进入画板。e86e3ff 改为只在内存更新活动画板，并将整库校验放到真实变更之后；另外让 Markdown 工具读取 UITextView 的实时选区。新增 caret 引用单测；iOS #142 复验中。
+- 上一轮 Windows #122、macOS #116 完整工作流通过，均执行 Node 24 附件分页基准；对应的 Windows #121、macOS #115 也全绿。8 MiB/342 页样本：冷进程完整读 16 MiB，热分页读 8 MiB，哈希及权限拒绝样本通过。单次读取量相对旧版 2,736 MiB 分别减少 171×/342×；不宣称整体体验或延迟提升 100 倍。性能细节见 [T06 报告](platform-migration/t06-asset-pages-2026-12-10.md)。
+- 本轮 `contracts/verify.cjs`、Python JSON Schema、敏感信息扫描、五端覆盖校验、Web standalone 检查和 `git diff --check` 均通过。Windows 主机没有 Java/JDK 或 Xcode，未本机运行 Gradle/XCTest；真实 Android 设备和 iOS 设备仍未验收。
+- e86e3ff 的 Android #182、iOS #142、macOS #117、Windows #123 正在执行；Repository Quality #287 已通过。等待完成后按日志修复并重跑；T03、T04、T05 暂不标 `verified`，不升级总体覆盖矩阵。
+
+接续：检查上述 4 个 workflow 的完整结果。若 Android 或 iOS 再失败，下载本次测试报告到 `D:\code\_sagernote_ci_artifacts\t04`，记录最小复现并修复；每次新 head 都重新查 GitHub Actions。平台通过后更新本文件、`docs/platform-migration/progress.md`、评审分支 `docs/product/assessment-2026-12/execution.md` 与 `tasks.json`，随后继续 T03–T05 未完成项。不要合并 PR，也不要把模拟器结论写成真机验收。
+
+## 历史交接（2026-12-10）：T06 MCP 附件分页读取
 
 - `prototype/bridge/store.cjs` 已改为校验后复用只读文件句柄，并按 24 KiB 区间读取。每一页仍检查资料范围、原件权限与卡片 rev；路径或内容改变、截断、哈希错误都会拒绝返回。缓存最多 8 个句柄，空闲 2 分钟过期；关闭资料库和附件回收时释放。设置 `SAGER_ASSET_CACHE=0` 可回退到逐页全量哈希，不改磁盘格式或 MCP 协议。
 - 本机 Windows Node 22.22.1：生产桥接验证通过，含路径替换、损坏、旧 rev、权限、重启、LRU/过期和回退；benchmark 冷/热各 30 次，另跑 2/8 个并发进程。8 MiB/342 页冷启动完整读取每次 16 MiB（含独立的启动完整性校验），热分页每次 8 MiB；旧评估的 2,736 MiB 基线对应读量减少 171 倍。墙钟基线 Node 24.22.3，本机 Node 22，不能宣称时间倍率。报告见 [T06 性能记录](platform-migration/t06-asset-pages-2026-12-10.md) 和原始 JSON。

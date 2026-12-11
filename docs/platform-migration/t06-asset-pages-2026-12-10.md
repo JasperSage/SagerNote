@@ -17,6 +17,8 @@ Windows 本机 Node 22.22.1 复测：30 次冷进程各读 16 MiB（8 MiB 启动
 - `prototype/bridge/verify.cjs` 覆盖哈希、缓存上限与过期、句柄关闭、文件路径替换或平台回退、数据损坏、旧 rev、逐页权限、重启恢复和取消后不再请求下一页。
 - 当前页是同步的 24 KiB 文件读取，不能被进程内信号中途打断；取消发生在页与页之间。附件格式和 MCP 分页协议不变。
 
-## 尚待验证
+## CI 复测结果
 
-本次基准在 Windows Node 22.22.1；旧基线是 Windows x64 Node 24.22.3，因此墙钟数据不可直接计算倍率。Windows 与 macOS CI 已加入 Node 24 的 30 冷/30 热/2 与 8 并发验收并上传原始 JSON；需要等待工作流实际执行，再把对应 commit 和结果登记到跨端矩阵。Apple runner 未实际运行之前不将 macOS 标为已验证。
+Windows [run #121](https://github.com/JasperSage/SagerNote/actions/runs/48705860978) 与 macOS [run #115](https://github.com/JasperSage/SagerNote/actions/runs/48705861001) 在 Node 24.23.0 上，完成 30 次冷进程、30 次热分页、2/8 并发验收，并通过分页哈希、越权拒绝与共享存储检查；对应 Windows [run #122](https://github.com/JasperSage/SagerNote/actions/runs/48707756835) 和 macOS [run #116](https://github.com/JasperSage/SagerNote/actions/runs/48707757073) 再次通过。CI 原始 JSON artifacts 已保存在本机 D 盘 `D:\code\_sagernote_ci_artifacts\t06`，基准输入是同一份 8 MiB 虚构附件。
+
+运行期间每个冷新进程的合计读取上限为 16 MiB（初始化完整性校验 8 MiB + 请求页 8 MiB）；热分页读取 8 MiB。对照旧版 2,736 MiB/完整分页，读取量分别减少 171× 与 342×。这是该固定附件用例的读取量结果，不外推为 UI 延迟或整体体验的倍率。T06 的性能工单可标 `verified`；整体 MCP 和真实设备覆盖仍按五端矩阵记录，不随此基准一并升级。

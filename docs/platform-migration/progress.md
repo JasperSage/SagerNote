@@ -1,9 +1,17 @@
 # 跨端迁移进度
-## 2026-12-10 · T06 MCP 附件分页（本机 Windows 验证通过；Node 24 CI 待跑）
+## 2026-12-11 · T03–T05 回归接续（当前 head e86e3ff，CI 部分进行中）
+
+- Android #180 草稿重开问题在 a0398c0 修复；#181 只剩备份确认对话框错误线程这一项失败，草稿恢复用例不再失败。e86e3ff 将待确认恢复状态显式派发到 Main，Android #182 正在复验。
+- iOS #141 的 Markdown 引用流程通过，但重启后重开画板仍因主线程不空闲失败。e86e3ff 避免在导航时执行整库校验和加密写入，并读取 UIKit 实时选区；iOS #142 正在复验。
+- Windows #122、macOS #116 及较早的 Windows #121、macOS #115 均完整通过，Node 24 附件基准与生产验证步骤成功。Repository Quality #287 已通过；e86e3ff 的四平台新 run #182/#142/#117/#123 仍需收敛后再记本轮结果。
+- T03、T04、T05 保持 `in_progress`；当前没有新增真机验收。Windows 主机无 Java/Xcode，契约、隐私、覆盖矩阵和 Web 包检查本机通过。
+
+## 2026-12-11 · T06 MCP 附件分页（Windows/macOS Node 24 CI 验证通过）
 
 - `Store.asset` 由“每页读+哈希整份附件”改为“首次校验、复用受限句柄、每页区间读取”。每页仍核对授权和 rev；句柄最多 8 个、2 分钟闲置过期，关闭/GC 时释放；`SAGER_ASSET_CACHE=0` 提供全量逐页校验回退。
 - `node prototype/bridge/verify.cjs` 通过：分页哈希、跨页拒权、旧 rev、缓存 LRU/过期/关闭、文件替换与损坏、重启和兼容回退。D 盘运行的基准在 Windows Node 22 上冷/热各 30 次，另测 2/8 并发进程。单次冷进程 16 MiB、热分页 8 MiB；旧评估值为 2,736 MiB，读量倍率分别为 171×/342×。原始样本与边界见 [T06 报告](t06-asset-pages-2026-12-10.md)。
-- 基线墙钟与本机 Node 版本不同，当前不报告时间改善倍率。Windows/macOS workflows 已增加 Node 24 重复基准及 JSON artifact；CI 和 macOS runner 结果未返回前，覆盖矩阵不升级为 verified。
+- Windows [run #121](https://github.com/JasperSage/SagerNote/actions/runs/48705860978) 与 macOS [run #115](https://github.com/JasperSage/SagerNote/actions/runs/48705861001) 的 Node 24.23.0 基准、共享合同和桌面工作流全通过；同样的步骤在 Windows [run #122](https://github.com/JasperSage/SagerNote/actions/runs/48707756835)、macOS [run #116](https://github.com/JasperSage/SagerNote/actions/runs/48707757073) 再次通过。Windows/macOS JSON artifact 保存在 `D:\code\_sagernote_ci_artifacts\t06`，仓库报告记录公开合成样本，不含个人资料。
+- 验收范围是附件读取量、哈希、权限拒绝、取消边界和桌面构建；没有跨 Node 版本宣称墙钟改善，也不代表整体 UI 体验提升 100 倍。T06 的性能验收可标 `verified`，整体 MCP/平台覆盖仍按矩阵保持原状态。
 
 ## 2026-12-10 · T05 排序与导航返回（Android CI 通过，跨端待补）
 

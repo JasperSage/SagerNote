@@ -1,4 +1,12 @@
 # 移动端迁移进度
+## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
+
+- #180 的新卡草稿重开恢复测试超时；a0398c0 按新建弹窗会话隔离 Compose 状态，并固定恢复提示。#181 中该草稿测试不再失败，唯一失败项是备份确认弹窗被 Compose 在 `DefaultDispatcher` 线程创建。
+- e86e3ff 在文件恢复后台处理完成后，通过 `Dispatchers.Main.immediate` 发布 Compose 弹窗状态，避免 Dialog 运行在无 Looper 的 worker。Android #182 正在复验；在 CI 全绿前不标完成。
+- 当前本机无 Java/JDK 与 Android SDK，只完成共享契约、隐私、覆盖、Web 包和差异静态检查。Android 模拟器和真机结果以 #182 与后续真机验收为准；不要把备份恢复弹窗问题混记为草稿恢复问题。
+
+接续：检查 Android #182 的 JVM/data、APK 与 Android 35 Compose E2E 结果。若失败，先从 Gradle HTML/JUnit 和 emulator logcat 找首个产品栈帧；修复后复跑完整工单并同步 `docs/HANDOFF.md` 与评审任务队列。
+
 ## 2026-12-10 · T05 排序与导航返回（Android CI 通过，Apple/真机待验）
 
 - Android 排序菜单和领域写入都使用依赖感知的相邻移动判定；不允许的移动被禁用，领域测试检查顺序与 revision 均不变。
