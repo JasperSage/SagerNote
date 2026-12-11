@@ -373,7 +373,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "e46ece29a0da874f173b7ebeec0e0936874035e8",
+        "source_commit": "e21d1840d47fbbc937c2926b2d0a2b6f68ec354c",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -386,7 +386,8 @@
           "Android a0398c0 creates a fresh Compose create-dialog session and keeps the restored-draft status visible across autosave; the recovery test no longer appears among #181 failures.",
           "e86e3ff sends the bundle-restore confirmation state to Dispatchers.Main.immediate after background parsing; Android #182 is the pending regression run.",
           "iOS #141 quote-format UI path passed, but reopening a board after app restart kept the main thread busy. e86e3ff changes active-board selection to session state to avoid validating/encrypting the whole library during navigation; iOS #142 is pending.",
-          "Commit 1faf315 defers active-board session selection to the next SwiftUI task turn and adds relaunch/open-board diagnostics; iOS #144 is the first rerun of the failing draft-recovery path and remains pending."
+          "Commit 1faf315 defers active-board session selection to the next SwiftUI task turn and adds relaunch/open-board diagnostics; iOS #144 is the first rerun of the failing draft-recovery path and remains pending.",
+          "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests."
         ],
         "ci_runs": [
           {
@@ -624,46 +625,78 @@
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48720123311"
           },
           {
-            "name": "iOS #146",
-            "run": 48721976950,
-            "result": "in progress — head e46ece2 removes the always-visible native search field and uses an explicit list search row to avoid focus contention with the centered create dialog.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976950"
+            "name": "Repository Quality #297 on code e21d184",
+            "run": 48740819111,
+            "result": "success — privacy scan, platform matrix and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819111"
           },
           {
-            "name": "Android #186",
-            "run": 48721976941,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976941"
+            "name": "Android #192 on code e21d184",
+            "run": 48740819195,
+            "result": "success — data/JVM tests, APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819195"
           },
           {
-            "name": "macOS #121",
-            "run": 48721976936,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976936"
+            "name": "Windows #133 on code e21d184",
+            "run": 48740819115,
+            "result": "success — browser/MCP, layout, Tauri/Rust, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819115"
           },
           {
-            "name": "Windows #127",
-            "run": 48721976960,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976960"
+            "name": "macOS #127 on code e21d184",
+            "run": 48740819130,
+            "result": "success — browser/layout, host tests, app/DMG, packaged MCP and storage recovery passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819130"
           },
           {
-            "name": "Repository Quality #291",
-            "run": 48721977058,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721977058"
+            "name": "iOS #152 on code e21d184",
+            "run": 48740819117,
+            "result": "failure before tests — Xcode build service crashed while linking ZIPFoundation; simulator app build failed and unit tests were skipped. This is runner/toolchain evidence, not an application compile diagnostic.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819117"
+          },
+          {
+            "name": "Repository Quality #304 on dec5b77 workflow head",
+            "run": 48745167586,
+            "result": "success — sensitive-data scan, platform matrix and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167586"
+          },
+          {
+            "name": "Android #199 on dec5b77 workflow head",
+            "run": 48745167661,
+            "result": "success — data/JVM tests, APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167661"
+          },
+          {
+            "name": "Windows #140 on dec5b77 workflow head",
+            "run": 48745167534,
+            "result": "success — Web/MCP, storage/layout, Rust, NSIS installer, restart/restore and packaged MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167534"
+          },
+          {
+            "name": "macOS #134 on dec5b77 workflow head",
+            "run": 48745167699,
+            "result": "success — Web/contracts, storage/MCP, desktop host tests, app/DMG and recovery checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167699"
+          },
+          {
+            "name": "iOS #159 on dec5b77 workflow head",
+            "run": 48745167611,
+            "result": "queued — macos-15 / Xcode 16.4 runner has not started; no build or test evidence yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
           }
         ],
         "limitations": [
           "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
           "Android #183 passes draft recovery and restore-confirmation emulator flows; physical-device process-kill, low-storage and keyboard interruption are unverified.",
-          "iOS #143 stalled after relaunch on board open. #144 failed before the target paths due to field-entry keyboard focus, and #145 showed the keyboard but still failed to focus the name field; the draft reopen path remains unverified. Commit e46ece2 removes the always-visible system search field and moves library search into an explicit list row; #146 is running.",
-          "Physical-device restore, system backup recovery and cross-device recovery are unverified."
+          "Physical-device restore, system backup recovery and cross-device recovery are unverified.",
+          "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
+          "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued."
         ],
         "follow_up": [
-          "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
           "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
-          "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps."
+          "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
+          "Wait for iOS #159 on macos-15/Xcode 16.4. If it starts, inspect build output; if build passes, run the quote-format, library search/back and draft close/relaunch/reopen/read-back UI paths on code e21d184.",
+          "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -864,14 +897,15 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "e46ece29a0da874f173b7ebeec0e0936874035e8",
+        "source_commit": "e21d1840d47fbbc937c2926b2d0a2b6f68ec354c",
         "covered": [
           "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
           "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
           "The iOS NavigationStack keeps the parent library route when a canvas is pushed, but LibraryScreen has no global name search; iOS board re-entry after app restart still fails the #143 UI flow.",
           "Android #183 validates the current draft recovery, backup confirmation and card flows. Navigation search/scroll claims from earlier notes have not yet been demonstrated by source and tests.",
           "Android already implements library name search, preserves its query/result when returning from a canvas, and restores nested-folder route/scroll position; the focused Compose tests passed in Android #183. The prior note claiming this was missing came from a stale source audit and was incorrect.",
-          "iOS LibraryScreen now searches all library entries, shows each result's folder path, and preserves the query in the NavigationStack parent when opening/returning from a canvas; a focused UI round-trip test is included in 1faf315 and awaits iOS #144."
+          "iOS LibraryScreen now searches all library entries, shows each result's folder path, and preserves the query in the NavigationStack parent when opening/returning from a canvas; a focused UI round-trip test is included in 1faf315 and awaits iOS #144.",
+          "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests."
         ],
         "ci_runs": [
           {
@@ -1061,45 +1095,77 @@
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48720123311"
           },
           {
-            "name": "iOS #146",
-            "run": 48721976950,
-            "result": "in progress — head e46ece2 removes the always-visible native search field and uses an explicit list search row to avoid focus contention with the centered create dialog.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976950"
+            "name": "Repository Quality #297 on code e21d184",
+            "run": 48740819111,
+            "result": "success — privacy scan, platform matrix and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819111"
           },
           {
-            "name": "Android #186",
-            "run": 48721976941,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976941"
+            "name": "Android #192 on code e21d184",
+            "run": 48740819195,
+            "result": "success — data/JVM tests, APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819195"
           },
           {
-            "name": "macOS #121",
-            "run": 48721976936,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976936"
+            "name": "Windows #133 on code e21d184",
+            "run": 48740819115,
+            "result": "success — browser/MCP, layout, Tauri/Rust, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819115"
           },
           {
-            "name": "Windows #127",
-            "run": 48721976960,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721976960"
+            "name": "macOS #127 on code e21d184",
+            "run": 48740819130,
+            "result": "success — browser/layout, host tests, app/DMG, packaged MCP and storage recovery passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819130"
           },
           {
-            "name": "Repository Quality #291",
-            "run": 48721977058,
-            "result": "in progress on source head e46ece2.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48721977058"
+            "name": "iOS #152 on code e21d184",
+            "run": 48740819117,
+            "result": "failure before tests — Xcode build service crashed while linking ZIPFoundation; simulator app build failed and unit tests were skipped. This is runner/toolchain evidence, not an application compile diagnostic.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48740819117"
+          },
+          {
+            "name": "Repository Quality #304 on dec5b77 workflow head",
+            "run": 48745167586,
+            "result": "success — sensitive-data scan, platform matrix and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167586"
+          },
+          {
+            "name": "Android #199 on dec5b77 workflow head",
+            "run": 48745167661,
+            "result": "success — data/JVM tests, APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167661"
+          },
+          {
+            "name": "Windows #140 on dec5b77 workflow head",
+            "run": 48745167534,
+            "result": "success — Web/MCP, storage/layout, Rust, NSIS installer, restart/restore and packaged MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167534"
+          },
+          {
+            "name": "macOS #134 on dec5b77 workflow head",
+            "run": 48745167699,
+            "result": "success — Web/contracts, storage/MCP, desktop host tests, app/DMG and recovery checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167699"
+          },
+          {
+            "name": "iOS #159 on dec5b77 workflow head",
+            "run": 48745167611,
+            "result": "queued — macos-15 / Xcode 16.4 runner has not started; no build or test evidence yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
           }
         ],
         "limitations": [
           "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous claim that Android lacked these features was based on a stale checkout and is withdrawn.",
-          "iOS global library search and breadcrumbs are implemented. The always-visible .searchable field correlated with the iOS #144/#145 name-field focus failures; e46ece2 replaces it with a toolbar-triggered in-list search row. iOS #146 is the first validation of that interaction and the round-trip test.",
-          "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+          "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified.",
+          "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
+          "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued."
         ],
         "follow_up": [
           "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
-          "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
-          "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps."
+          "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
+          "Wait for iOS #159 on macos-15/Xcode 16.4. If it starts, inspect build output; if build passes, run the quote-format, library search/back and draft close/relaunch/reopen/read-back UI paths on code e21d184.",
+          "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate."
         ]
       },
       "follow_up": [
