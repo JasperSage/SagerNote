@@ -1,4 +1,12 @@
-## 最新接续（2026-12-12 · PR #1 head c8f3385）
+## 最新接续（2026-12-12 · PR #1 head ee35d25）
+
+- iOS #173 在 Xcode `EmitSwiftModule` 因 build-service termination 失败、无 Swift 诊断；iOS #174/#175 与 macOS #149/#150 都在第一步前取消。多次 Code Review 注释均为 hosted runner 未接手；不能算作源码通过/失败。
+- iOS workflow 已切至 `macos-15-intel` / Xcode 26.3 / x86_64；此前 iOS #175 仍因 runner 未获取取消。新 iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 与 macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 排队。
+- Android #215 第一次因测试 Activity 销毁时 Compose SlotTable 异常而失败；只重跑失败 job 后 attempt 2 通过。提交 [ee35d25](https://github.com/JasperSage/SagerNote/commit/ee35d25003b9f6eaeea9eb561de539010bfe1710) 在 Agent 修改 E2E 结束时显式关闭卡片详情，Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475) 正在验证。
+- Repository Quality [#320](https://github.com/JasperSage/SagerNote/actions/runs/48826062997) 与 Windows [#156](https://github.com/JasperSage/SagerNote/actions/runs/48826063064) 已通过；Quality #321 与 Android #216/Windows #157 运行中。
+- 修改的 Kotlin 测试文件六类敏感信息模式扫描无命中；矩阵结构未变。T04/T05 保持 `in_progress`；iOS 仍 partial。
+
+## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
 - iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 `SagerNote / EmitSwiftModule` 因 Xcode build-service termination 失败，没有 Swift 源码诊断，XCTest 未开始。#174 的 LibraryScreen 拆分仍未验证。
 - iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 均在第一步前取消；Code Review 注释说明 hosted runner 多次未接手。
