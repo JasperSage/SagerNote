@@ -1,14 +1,14 @@
 # 跨端迁移进度
 
-## 最新接续（2026-12-11 · PR #1 head 06c282e）
+## 最新接续（2026-12-11 · PR #1 head 500b37a）
 
-- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head [06c282e](https://github.com/JasperSage/SagerNote/commit/06c282e032924c25d74c7739fe0488c2c24619fe)。两个 Apple workflow 使用 x64 `macos-26-intel` 与 Xcode 26.6，避开 arm64 runner 未分配；镜像标签与 Xcode 版本见 [GitHub macOS 26 runner image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)。
-- iOS #163 的 Xcode build service 在 ZIPFoundation 同时编译 arm64/x86_64 时崩溃，无 Swift 源码诊断，XCTest 未开始。iOS #164 已将模拟器构建和测试限定为 x86_64，结果待验。
-- macOS #138 的 Web/MCP/存储预检与附件分页 benchmark 通过；共享 Chromium smoke 在启动 headless shell 时 180 秒超时，macOS app build 未运行。macOS #139 改用 WebKit 执行 Safari 引擎路径，结果待验。
-- Repository Quality #309 通过敏感数据扫描、共享契约和矩阵校验。Android #204、Windows #145、iOS #164 正在运行，macOS #139 已启动。功能矩阵不升级，T04/T05 维持 `in_progress`。
-- 本次 workflow 内容按 `scripts/check_sensitive_data.py` 六类规则扫描，0 命中。旧工作树保持未触碰。
+- iOS #164 在 x86_64-only 下仍因 Xcode build service 于 ZIPFoundation 编译中崩溃两次，未出现 Swift 源码错误，XCTest 跳过。新 head [500b37a](https://github.com/JasperSage/SagerNote/commit/500b37a5887fff7818c79964f0d1e111e36e403f) 再加入 `-jobs 1` 和 `SWIFT_ENABLE_BATCH_MODE=NO`，iOS #165 待验。
+- macOS #139 的 WebKit 用例成功运行 11 组产品流程；strict console assertion 只因 WebKit 原生媒体控件的 placard 资源日志失败。新 head 在 [smoke.cjs](https://github.com/JasperSage/SagerNote/blob/500b37a5887fff7818c79964f0d1e111e36e403f/apps/web/smoke.cjs) 仅忽略 WebKit 下三种确切媒体 placard 消息，保留其他所有 console/page 错误；macOS #140 待验。
+- Repository Quality #310、Android #205、Windows #146、iOS #165、macOS #140 目前均已触发；#310/平台最终结果待定。前一 head 06c282e 的 Android #204 和 Windows #145 全通过；Android 包与 Windows 安装包当前不发布，因为是 PR 验证。
+- 覆盖矩阵不提升任何格，T04/T05 保持 `in_progress`。源文件与 workflow 的六类敏感规则扫描无命中；更新后五份文档另行扫描。
+- 文档 PR #2 保持打开；文档分支没有跑完整 repo CI（PR 路径过滤），本次执行 coverage 结构校验与敏感规则扫描，不把它标为完整 CI。
 
-接续先检查 [Android #204](https://github.com/JasperSage/SagerNote/actions/runs/48774881050)、[Windows #145](https://github.com/JasperSage/SagerNote/actions/runs/48774881035)、[iOS #164](https://github.com/JasperSage/SagerNote/actions/runs/48774881041) 和 [macOS #139](https://github.com/JasperSage/SagerNote/actions/runs/48774881037)。只有完整步骤结束后更新平台覆盖；Apple 未完成的构建仍为 partial。
+接续先核对 [iOS #165](https://github.com/JasperSage/SagerNote/actions/runs/48776839411)、[macOS #140](https://github.com/JasperSage/SagerNote/actions/runs/48776839279) 和其余当前 head 工作流，确认构建与测试实际通过后再更新覆盖状态。
 
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
