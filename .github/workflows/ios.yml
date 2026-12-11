@@ -44,7 +44,7 @@ jobs:
         run: |
           SIMULATOR_ARCH="$(uname -m)"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
-            -destination "generic/platform=iOS Simulator,arch=$SIMULATOR_ARCH" \
+            -destination "generic/platform=iOS Simulator" \
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
             ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES build
 
@@ -56,7 +56,7 @@ jobs:
           test -n "$DEVICE_ID"
           SIMULATOR_ARCH="$(uname -m)"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID,arch=$SIMULATOR_ARCH" \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
             ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES test
 
