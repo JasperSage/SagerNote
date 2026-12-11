@@ -1,4 +1,12 @@
-## 最新接续（2026-12-11 · PR #1 head 9f9587e）
+## 最新接续（2026-12-12 · PR #1 head 9f9587e）
+
+- iOS #172 的 GitHub 诊断明确指出 arm64 hosted runner 容量不足；它没有运行任何构建步骤。代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 将 iOS workflow 改为 macos-26-intel / Xcode 26.6 / x86_64 simulator。
+- 当前 iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 runner；XcodeGen、工程生成通过，App 编译仍在执行，XCTest 未开始。
+- 同一 head 的 [Repository Quality #318](https://github.com/JasperSage/SagerNote/actions/runs/48813106249)、[Android #213](https://github.com/JasperSage/SagerNote/actions/runs/48813106327)、[Windows #154](https://github.com/JasperSage/SagerNote/actions/runs/48813106809)、[macOS #148](https://github.com/JasperSage/SagerNote/actions/runs/48813106459) 均通过；macOS 验证包含 WebKit、MCP/存储、App/DMG、恢复及校验和。
+- 六类敏感数据模式扫描与 Quality #318 仓库扫描通过；任务和矩阵 JSON 已解析验证。五端覆盖矩阵状态没有变化；T04/T05 继续 `in_progress`，iOS 仍 partial。
+- 接续先等 #173 编译和 XCTest 给出结果。若失败，读取 job log 针对性修复；不得把 runner 接手、工程生成或编译中视作完成。PR #1/#2 保持 open、未合并。
+
+## 上一轮接续（2026-12-11 · PR #1 head 9f9587e）
 
 - GitHub 对 iOS #172 的诊断注释确认：托管 macOS arm64 runner 多次未能接手，受容量限制；任务在第一步前取消，未运行 XcodeGen、编译或 XCTest。用户提供的检查 #48745167611 属于旧 head，也不能作为当前 iOS 验收证据。
 - 代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 只改 iOS CI：切到 macos-26-intel / Xcode 26.6，模拟器构建和测试指定 x86_64。没有改应用运行逻辑。
