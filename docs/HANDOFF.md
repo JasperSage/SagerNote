@@ -1,15 +1,14 @@
 # SagerNote 开发接手摘要
 
-## 最新接续（2026-12-11 · PR #1 head c1f82c3）
+## 最新接续（2026-12-11 · PR #1 head 06c282e）
 
-- Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850) 通过敏感数据扫描、共享契约和平台矩阵。
-- Android [#202](https://github.com/JasperSage/SagerNote/actions/runs/48768803997) 全通过：数据/JVM 测试、APK、Android 35 Compose E2E。上传 artifact [16515831249](https://github.com/JasperSage/SagerNote/actions/runs/48768803997)，归档 SHA-256 `624adf40cd15daf48092c95b2f1af0b91a45b5c05afd75b3eecb5e5e09ed7351`。
-- Windows [#143](https://github.com/JasperSage/SagerNote/actions/runs/48768804332) 全通过：Web/MCP、布局、Tauri/Rust、NSIS 安装、存储恢复及随包 MCP。安装包 artifact [16515671684](https://github.com/JasperSage/SagerNote/actions/runs/48768804332)，归档 SHA-256 `e31b3b84273ec9fa883f26233b13616be40587ab062668496ecf4ddd2bd9d65c`。
-- iOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48768804073) 与 macOS [#137](https://github.com/JasperSage/SagerNote/actions/runs/48768804056) 仍 queued、0 步骤；不可标记完成。T04/T05 继续 in_progress，所有功能格不升级。
-- iOS #161 曾在 Xcode 16.4 module emission 阶段达到 45 分钟上限。c1f82c3 改用此前成功构建和通过 36 项单测的 Xcode 26.6 镜像；当前 #162 尚未取得 runner，尚无复验结论。
-- 重新按仓库敏感扫描器六类凭证规则检查更新后的任务、矩阵、计划、进度、handoff：0 命中。当前 PR #1 和 docs PR #2 都保持打开；未合并。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head [06c282e](https://github.com/JasperSage/SagerNote/commit/06c282e032924c25d74c7739fe0488c2c24619fe)。两个 Apple workflow 使用 x64 `macos-26-intel` 与 Xcode 26.6，避开 arm64 runner 未分配；镜像标签与 Xcode 版本见 [GitHub macOS 26 runner image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)。
+- iOS #163 的 Xcode build service 在 ZIPFoundation 同时编译 arm64/x86_64 时崩溃，无 Swift 源码诊断，XCTest 未开始。iOS #164 已将模拟器构建和测试限定为 x86_64，结果待验。
+- macOS #138 的 Web/MCP/存储预检与附件分页 benchmark 通过；共享 Chromium smoke 在启动 headless shell 时 180 秒超时，macOS app build 未运行。macOS #139 改用 WebKit 执行 Safari 引擎路径，结果待验。
+- Repository Quality #309 通过敏感数据扫描、共享契约和矩阵校验。Android #204、Windows #145、iOS #164 正在运行，macOS #139 已启动。功能矩阵不升级，T04/T05 维持 `in_progress`。
+- 本次 workflow 内容按 `scripts/check_sensitive_data.py` 六类规则扫描，0 命中。旧工作树保持未触碰。
 
-接续先检查 iOS #162 和 macOS #137；只有看到 runner 实际步骤并完成构建/测试才更新 Apple 平台。详情按 [实施模型工作手册](product/assessment-2026-12/execution.md)、[任务队列](product/assessment-2026-12/tasks.json) 与[覆盖矩阵](platform-migration/coverage.json)接着做。
+接续先检查 [Android #204](https://github.com/JasperSage/SagerNote/actions/runs/48774881050)、[Windows #145](https://github.com/JasperSage/SagerNote/actions/runs/48774881035)、[iOS #164](https://github.com/JasperSage/SagerNote/actions/runs/48774881041) 和 [macOS #139](https://github.com/JasperSage/SagerNote/actions/runs/48774881037)。只有完整步骤结束后更新平台覆盖；Apple 未完成的构建仍为 partial。
 
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
