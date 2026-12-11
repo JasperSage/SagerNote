@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
+  "last_audited_commit": "06c282e032924c25d74c7739fe0488c2c24619fe",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1113,42 +1113,41 @@
     "assessment_branch": "docs/product-strategy-2026-12",
     "apple_runner_result": "Both Apple jobs were cancelled before any step ran; cause is unknown.",
     "latest_ci_snapshot": {
-      "workflow_head": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
+      "workflow_head": "06c282e032924c25d74c7739fe0488c2c24619fe",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #307",
-          "run": 48768803850,
-          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed on code head c1f82c3.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
+          "name": "Repository Quality #309",
+          "run": 48774881036,
+          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed on code head 06c282e.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881036"
         },
         {
-          "name": "Android #202",
-          "run": 48768803997,
-          "result": "success — JSON/data unit tests, debug APK build, Android 35 Compose E2E, and artifact upload passed. PR release step was skipped by workflow design. Artifact sagernote-android-202-1 (16515831249), SHA-256 archive digest 624adf40cd15daf48092c95b2f1af0b91a45b5c05afd75b3eecb5e5e09ed7351.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
+          "name": "Android #204",
+          "run": 48774881050,
+          "result": "in progress — current head 06c282e; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881050"
         },
         {
-          "name": "Windows #143",
-          "run": 48768804332,
-          "result": "success — Web/browser/MCP E2E, desktop layout, Tauri checks, Rust unit tests, NSIS installer, storage restart/restore, and bundled MCP passed. Installer artifact sagernote-windows-installer (16515671684), SHA-256 archive digest e31b3b84273ec9fa883f26233b13616be40587ab062668496ecf4ddd2bd9d65c. Preview release was skipped for PR.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
+          "name": "Windows #145",
+          "run": 48774881035,
+          "result": "in progress — current head 06c282e; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881035"
         },
         {
-          "name": "iOS #162",
-          "run": 48768804073,
-          "result": "queued — macos-26 / Xcode 26.6 revalidation has zero steps; no build or tests.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
+          "name": "iOS #164",
+          "run": 48774881041,
+          "result": "in progress — macos-26-intel / Xcode 26.6, simulator build restricted to x86_64; final build/unit-test result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881041"
         },
         {
-          "name": "macOS #137",
-          "run": 48768804056,
-          "result": "queued — zero steps; no build or tests.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
+          "name": "macOS #139",
+          "run": 48774881037,
+          "result": "in progress — macos-26-intel / Xcode 26.6; WebKit browser tests; final desktop build result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48774881037"
         }
       ],
-      "note": "Repository Quality #307 passed privacy/contracts/coverage. Android #202 and Windows #143 passed complete CI. iOS #162 and macOS #137 remain queued with zero steps; no Apple build or test evidence exists on this head. Existing feature cells are unchanged; T04/T05 remain in_progress.",
-      "runner_note": "Previous iOS #161 stalled during Swift module emission on Xcode 16.4; this head pins Xcode 26.6 based on prior successful app build/unit-test evidence. The current rerun has not started."
+      "note": "Repository Quality #309 passed privacy/contracts/matrix. Android #204, Windows #145, iOS #164 and macOS #139 have started but are not complete. Previous head 0676063 passed Android #203 and Windows #144, while iOS #163 failed in Xcode's build service during dual-architecture dependency compilation and macOS #138 timed out launching Chromium headless. No feature cells are promoted; T04/T05 stay in_progress."
     }
   }
 }
