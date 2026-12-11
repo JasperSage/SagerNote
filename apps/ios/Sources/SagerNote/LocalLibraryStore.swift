@@ -393,6 +393,16 @@ final class LibraryStore: ObservableObject {
     @Published var error: String?
     private let persistence: EncryptedLibraryStore?
     private var preservingUnreadableSource = false
+    private var sessionBoardID: String?
+
+    var activeBoardID: String {
+        guard let sessionBoardID, document.boards[sessionBoardID] != nil else { return document.currentID }
+        return sessionBoardID
+    }
+
+    var activeBoard: JSONValue {
+        document.boards[activeBoardID] ?? .object([:])
+    }
 
     init() {
         var resolved: EncryptedLibraryStore?
@@ -416,6 +426,7 @@ final class LibraryStore: ObservableObject {
         }
         persistence = resolved
         document = initialDocument
+        sessionBoardID = initialDocument.currentID
         message = initialMessage
         self.error = initialError
     }
@@ -423,8 +434,19 @@ final class LibraryStore: ObservableObject {
     func update(_ change: (inout CanvasDocument) throws -> Void) {
         do {
             var next = document
+            if let sessionBoardID, next.boards[sessionBoardID] != nil {
+                try next.selectBoard(sessionBoardID)
+            }
             try change(&next)
             if next == document {
+                if !preservingUnreadableSource, error != nil { error = nil }
+                return
+            }
+            var withoutSessionRouting = next
+            if withoutSessionRouting.boards[document.currentID] != nil {
+                try withoutSessionRouting.selectBoard(document.currentID)
+            }
+            if withoutSessionRouting == document {
                 if !preservingUnreadableSource, error != nil { error = nil }
                 return
             }
@@ -434,22 +456,17 @@ final class LibraryStore: ObservableObject {
             }
             try persistence.save(next)
             document = next
+            sessionBoardID = next.currentID
             error = nil
             message = "已保存在本机。"
         } catch let failure { self.error = failure.localizedDescription }
     }
 
-    /// The active board is a session routing hint. Persist it with the next real edit,
-    /// rather than validating, encrypting, and rewriting the complete library on navigation.
+    /// Route changes are session state. Keep them out of the published document until a
+    /// real content edit so navigation never invalidates every document view.
     func selectBoardForSession(_ id: String) {
-        guard document.currentID != id, document.boards[id] != nil else { return }
-        var next = document
-        do {
-            try next.selectBoard(id)
-            document = next
-        } catch let failure {
-            error = failure.localizedDescription
-        }
+        guard document.boards[id] != nil else { return }
+        sessionBoardID = id
     }
 
     func export() throws -> Data {
@@ -463,6 +480,7 @@ final class LibraryStore: ObservableObject {
             guard let persistence else { throw DocumentError.invalid("本机存储暂不可用，无法恢复备份。") }
             try persistence.save(next)
             document = next
+            sessionBoardID = next.currentID
             preservingUnreadableSource = false
             error = nil
             message = "备份已恢复到本机。"

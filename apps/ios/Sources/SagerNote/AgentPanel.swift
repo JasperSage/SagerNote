@@ -292,7 +292,7 @@ struct AgentPanel: View {
         let key = apiKey
         let references = self.references
         let targetIDs = self.targetIDs
-        let types = store.document.currentBoard["types"]?.object ?? [:]
+        let types = store.activeBoard["types"]?.object ?? [:]
         let instruction = self.instruction
         Task {
             do {
@@ -316,7 +316,7 @@ struct AgentPanel: View {
     private func fieldLabel(cardID: String, key: String) -> String {
         guard let card = references.first(where: { $0.id == cardID }),
               let typeKey = card.raw["type"]?.string,
-              let fields = store.document.currentBoard["types"]?.object?[typeKey]?.object?["fields"]?.array,
+              let fields = store.activeBoard["types"]?.object?[typeKey]?.object?["fields"]?.array,
               let label = fields.first(where: { $0["key"]?.string == key })?["label"]?.string else { return key }
         return label
     }
