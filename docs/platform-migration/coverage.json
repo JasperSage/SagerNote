@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+  "last_audited_commit": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1111,46 +1111,46 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed at SagerNote EmitSwiftModule after retry due to Xcode build-service termination; no source diagnostic, XCTest skipped. iOS #179 attempt 1 was cancelled with zero steps/no runner; after macOS #154 released its runner, targeted attempt 2 job 150298606743 is queued on macos-26 ARM/native Xcode 26.6. iOS remains partial.",
+    "apple_runner_result": "iOS #179 attempt 1 and targeted attempt 2 were cancelled with zero steps/no runner. Workflow commit a13d6cf switches to standard macos-15 ARM/Xcode26.3 based on current runner-image availability; iOS #180 is queued with no steps. iOS remains partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+      "workflow_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #324",
-          "run": 48868902486,
+          "name": "Repository Quality #325",
+          "run": 48877393348,
           "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902486"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393348"
         },
         {
-          "name": "Android #219",
-          "run": 48868902532,
-          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; APK artifact 16566128174.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902532"
+          "name": "Android #220",
+          "run": 48877393331,
+          "result": "in progress — JSON/data tests and APK build are running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393331"
         },
         {
-          "name": "Windows #160",
-          "run": 48868902493,
-          "result": "passed — Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS installer, restart/restore and packaged MCP; installer artifact 16566522991 (sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99), paging artifact 16567166104.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
+          "name": "Windows #161",
+          "run": 48877393360,
+          "result": "in progress — dependency setup is active; build/tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393360"
         },
         {
-          "name": "macOS #154",
-          "run": 48868902513,
-          "result": "passed — packed Web, contracts, MCP/storage, paging benchmark, WebKit browser/layout, Tauri target, host tests, app/DMG, packaged MCP and storage recovery; preview artifact 16569071006 (sha256:4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8), paging artifact 16566508307.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
+          "name": "macOS #155",
+          "run": 48877393321,
+          "result": "in progress — Rust setup is active; app build/tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393321"
         },
         {
-          "name": "iOS #179 attempt 1",
-          "run": 48868902550,
-          "result": "cancelled with zero steps/no runner. A targeted rerun was started after macOS #154 released its runner; attempt 2 job 150298606743 is queued and current-source build/tests remain unverified.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
+          "name": "iOS #180",
+          "run": 48877393361,
+          "result": "queued — standard macos-15 ARM runner with Xcode 26.3 selected; runner/build/tests not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393361"
         }
       ],
-      "note": "On code head 74556ed, Repository Quality #324 passed whole-repository sensitive-data scan, shared contracts and platform coverage. Android #219 passed data/JVM tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 passed Web, contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS, restart/restore and packaged MCP (installer 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 passed shared browser/layout, Tauri target, host tests, App/DMG, packaged MCP and storage recovery (preview artifact 16569071006, sha256:4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8; paging artifact 16566508307). iOS #178 attempt 3 on Intel/x86_64 failed after one retry at SagerNote EmitSwiftModule due to Xcode build-service termination; no source diagnostic, XCTest skipped, no xcresult. iOS #179 attempt 1 cancelled with zero steps/no runner. After macOS released its runner, a targeted rerun was triggered; attempt 2 job 150298606743 is queued on macos-26 ARM/native Xcode 26.6. Older-source #143 passed app build and 36 unit tests but failed a UI flow; toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 in_progress."
+      "note": "Workflow-only code head a13d6cf moves iOS CI from macos-26/Xcode26.6 to standard macos-15 Apple Silicon/Xcode26.3 after two zero-step runner cancellations on iOS #179 and earlier ARM capacity cancellations; this is a fresh runner/toolchain experiment, not verified. GitHub runner reference lists macos-15 as standard arm64; macos-15 ARM image includes Xcode26.3. Project targets iOS17 and Swift5.9. Repository Quality #325 passed whole-repository sensitive-data scan, shared contracts and coverage check. Android #220, Windows #161, macOS #155 are running; iOS #180 is queued. Previous app source code on 74556ed passed Android #219, Windows #160 and macOS #154, but those workflows are re-running at the new head. Keep iOS partial, no coverage status changes, T04/T05 in_progress."
     },
-    "current_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
-    "latest_validation_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba"
+    "current_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
+    "latest_validation_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe"
   },
   "latest_ci_snapshot": {
     "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
