@@ -4,7 +4,7 @@
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head dec5b77；应用代码基线 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c)。PR #1 和产品方案 PR #2 未合并。
 - e21d184 的 Android #192、Windows #133、macOS #127 与 Repository Quality #297 全通过。当前 PR head 的 Android #199、Windows #140、macOS #134、Repository Quality #304 也全通过。
-- iOS #152 在 ZIPFoundation 链接时 Xcode build service 崩溃，unit/UI 测试都没有运行。Xcode 26.x、架构限制和一次重试没有解决；macos-15/Xcode 16.4 的 iOS #159 尚在队列，没有 runner steps。
+- iOS #152 在 ZIPFoundation 链接时 Xcode build service 崩溃，unit/UI 测试都没有运行。Xcode 26.x、架构限制和一次重试没有解决；macos-15/Xcode 16.4 的 iOS #159 首次 attempt 在 runner 启动前取消（0 steps）；已重跑，retry job 149855383243 仍在队列。
 - e21d184 已加入 iOS 资料库 Button 导航、同步选定画板会话、稳定返回 accessibility ID 和搜索返回用例；它们仍没有 iOS XCTest 结果。此前 #146 的 build/单测通过但 UI 有引用格式断言、旧返回 ID 和重启后导航挂起问题，当前代码尚未复验这些路径。
 - T04 草稿恢复、T05 排序/搜索/导航继续标记 in_progress；覆盖矩阵的 Apple/整体状态保持 partial。Android emulator 通过不等于真机恢复、低存储、输入法或辅助功能已验收。
 
