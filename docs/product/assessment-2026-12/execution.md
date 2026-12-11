@@ -1,10 +1,10 @@
 ## 最新接续（2026-12-11 · PR #1 head 616015c）
 
-- 代码 head [616015c](https://github.com/JasperSage/SagerNote/commit/616015cdc82fbf0d55447f0ad1e3d96f9ded9efe) 仅调整 iOS CI：在 Xcode 26.5 的 simulator build 与 XCTest 命令设置 `SWIFT_ENABLE_EXPLICIT_MODULES=NO`。Apple 的 Xcode 26 发布说明列出该选项作为显式模块遇到严重问题时的规避方式；这是一项有依据的实验，不代表故障已解决。
-- 前一 iOS run [#168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194) 已拿到 Intel runner并生成工程，但 Xcode 在 `SwiftDriver` 阶段报告 “The Xcode build system has crashed”；无 Swift 源码诊断，app build 失败，XCTest 未启动。当前 iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) 已安装 XcodeGen并生成工程，正在编译 simulator app，测试尚未开始。
-- Repository Quality [#315](https://github.com/JasperSage/SagerNote/actions/runs/48787652169)、Android [#210](https://github.com/JasperSage/SagerNote/actions/runs/48787652178) 和 Windows [#151](https://github.com/JasperSage/SagerNote/actions/runs/48787652177) 已通过；Android 完成数据测试、APK、Android 35 Compose E2E，Windows 完成浏览器/MCP、布局、Tauri/Rust、NSIS、存储恢复和随包 MCP。macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 已取得 runner，当前仍在 Rust setup，尚未跑产品检查。
-- 六类密钥/私钥扫描已检查本次 iOS workflow 源文件；Repository Quality #315 的仓库隐私扫描通过。覆盖矩阵的 11 个功能 × 5 个平台本次不升级任何状态；T04/T05 保持 `in_progress`，Apple/设备验收保留未完成。
-- 下一步先读 iOS #170 build 和 XCTest 实际结论，再读 macOS #145 完整 app/DMG/MCP 恢复结果；若 iOS 仍崩溃，记录确切 build service 日志并继续做最小化工具链规避，不将 runner 成功获取记作通过。PR #2 文档分支仍独立保持打开，不合并。
+- 代码 head [616015c](https://github.com/JasperSage/SagerNote/commit/616015cdc82fbf0d55447f0ad1e3d96f9ded9efe) 的 iOS CI 曾加入 `SWIFT_ENABLE_EXPLICIT_MODULES=NO`。这个有 Apple Xcode 26 文档依据的规避仍未解决问题：iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) 成功生成工程、编译 ZIPFoundation，但主应用停在 `EmitSwiftModule` 约 16 分钟，随后 build service 以 “terminated due to an error” 退出；无 Swift 源码诊断，XCTest 未启动。
+- Repository Quality [#315](https://github.com/JasperSage/SagerNote/actions/runs/48787652169)、Android [#210](https://github.com/JasperSage/SagerNote/actions/runs/48787652178) 和 Windows [#151](https://github.com/JasperSage/SagerNote/actions/runs/48787652177) 通过。Android 完成数据测试、APK、Android 35 Compose E2E；Windows 完成 Web/MCP、布局、Tauri/Rust、NSIS、存储恢复与随包 MCP。
+- macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 已通过 WebKit 浏览器/布局、MCP/存储合同、附件分页基准、Tauri target 和桌面宿主单测；当前正在构建 app/DMG，打包 MCP/恢复验收尚待完成。
+- 当前代码和本次文档都已运行六类 token/private-key 扫描；Repository Quality #315 的仓库敏感数据扫描通过。11×5 平台矩阵不升级任何状态；T04/T05 继续 `in_progress`，iOS 仍未通过 build/XCTest，macOS 尚未完成 app 与恢复验收。
+- 下一步检查 iOS 主应用 SwiftUI 编译复杂度。将资料库搜索栏、空状态和列表行拆成独立 View 是一个隔离假设，尚无证据证明是根因；变更后重新跑 iOS build/XCTest。同步完成 macOS [#145](https://github.com/JasperSage/SagerNote/actions/runs/48787652145) 的 DMG 与 MCP/恢复验收。PR #2 文档分支继续独立打开，不合并。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
