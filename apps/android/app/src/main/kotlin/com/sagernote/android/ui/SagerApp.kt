@@ -108,6 +108,7 @@ import com.sagernote.android.data.EditorDraftStore
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -172,11 +173,17 @@ fun SagerApp(model: SagerViewModel) {
         }
     }
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
+    var createDialogSession by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
     var openedCard by remember { mutableStateOf<JsonObject?>(null) }
     var pendingRestore by remember { mutableStateOf<PendingLibraryRestore?>(null) }
     var backupDescription by remember { mutableStateOf<String?>(null) }
     val selectedIds = remember(state.boardId) { mutableStateSetOf<String>() }
+
+    fun openCreateDialog(kind: String) {
+        createDialogSession = UUID.randomUUID().toString()
+        createKind = kind
+    }
 
     fun discardPendingRestore() {
         (pendingRestore as? PendingLibraryRestore.BundleBackup)?.let { model.discardPreparedImport(it.prepared) }
@@ -302,7 +309,7 @@ fun SagerApp(model: SagerViewModel) {
                     onOpenSearch = { librarySearchOpen = true },
                     onSearchQueryChange = { librarySearchQuery = it },
                     onCloseSearch = { librarySearchOpen = false },
-                    onCreate = { createKind = it },
+                    onCreate = ::openCreateDialog,
                     onAgent = { showAgent = true },
                     onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
                     onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
@@ -315,7 +322,7 @@ fun SagerApp(model: SagerViewModel) {
                 selected = selectedIds,
                 onBack = { selectedIds.clear(); model.backToLibrary() },
                 onAgent = { showAgent = true },
-                onAddCard = { createKind = "card" },
+                onAddCard = { openCreateDialog("card") },
                 onImportMedia = { mediaImportLauncher.launch(arrayOf("*/*")) },
                 onOpenCard = { card -> openedCard = card },
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
@@ -326,21 +333,23 @@ fun SagerApp(model: SagerViewModel) {
         }
 
         if (createKind != null) {
-            CreateDialog(
-                kind = createKind!!,
-                libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
-                boardId = state.boardId,
-                model = model,
-                onDismiss = { createKind = null },
-                onCreate = { title, body ->
-                    when (createKind) {
-                        "folder" -> { model.createFolder(title, folderId); true }
-                        "canvas" -> { model.createBoard(title, folderId); true }
-                        "card" -> state.boardId?.let { model.addCardAndWait(it, title, body) } ?: false
-                        else -> false
+            key(createDialogSession) {
+                CreateDialog(
+                    kind = createKind!!,
+                    libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
+                    boardId = state.boardId,
+                    model = model,
+                    onDismiss = { createKind = null },
+                    onCreate = { title, body ->
+                        when (createKind) {
+                            "folder" -> { model.createFolder(title, folderId); true }
+                            "canvas" -> { model.createBoard(title, folderId); true }
+                            "card" -> state.boardId?.let { model.addCardAndWait(it, title, body) } ?: false
+                            else -> false
+                        }
                     }
-                }
-            )
+                )
+            }
         }
         if (showAgent) {
             AgentDialog(
@@ -1886,18 +1895,23 @@ private fun CreateDialog(
     var preview by rememberSaveable(kind) { mutableStateOf(false) }
     var draftTouched by rememberSaveable(kind) { mutableStateOf(false) }
     var draftReady by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftRestored by rememberSaveable(kind) { mutableStateOf(false) }
     var draftMessage by rememberSaveable(kind) { mutableStateOf("") }
     var saving by rememberSaveable(kind) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val isNewNote = kind == "card" && !boardId.isNullOrBlank()
     val draftId = remember(libraryId, boardId) { EditorDraftStore.stableId(libraryId, boardId.orEmpty(), null, "note") }
     LaunchedEffect(kind, draftId) {
+        draftReady = false
+        draftRestored = false
+        draftMessage = ""
         if (isNewNote) {
             runCatching { model.loadEditorDraft(draftId) }
                 .onSuccess { draft ->
                     if (draft != null && draft.cardId == null && draft.baseRev == 0L && draft.content.kind == "note") {
                         title = draft.content.title
                         body = TextFieldValue(draft.content.body)
+                        draftRestored = true
                         draftMessage = "已恢复未保存的草稿。"
                     }
                 }
@@ -1943,7 +1957,8 @@ private fun CreateDialog(
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 6.dp))
                     if (preview) MarkdownPreview(body.text)
                     else MarkdownComposer(body, { body = it; draftTouched = true })
-                    if (draftMessage.isNotBlank()) Text(draftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val visibleDraftMessage = if (draftRestored) "已恢复未保存的草稿。" else draftMessage
+                    if (visibleDraftMessage.isNotBlank()) Text(visibleDraftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
@@ -1961,6 +1976,7 @@ private fun CreateDialog(
                                 body = TextFieldValue()
                                 preview = false
                                 draftTouched = false
+                                draftRestored = false
                                 draftMessage = ""
                                 onDismiss()
                             } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
