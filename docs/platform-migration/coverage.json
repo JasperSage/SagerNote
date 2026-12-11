@@ -1158,34 +1158,34 @@
       {
         "name": "Repository Quality #321",
         "run": 48829135623,
-        "result": "passed — repository privacy scan, shared data contracts and coverage checks succeeded.",
+        "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135623"
       },
       {
         "name": "Android #216",
         "run": 48829135475,
-        "result": "in progress — Compose E2E validates explicit dismissal of the Agent card reader before Activity teardown.",
+        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; APK and test reports uploaded as artifact 16545563762.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
       },
       {
         "name": "Windows #157",
         "run": 48829135605,
-        "result": "in progress — desktop build and storage/MCP checks.",
+        "result": "in progress — browser/MCP E2E, desktop layout, Tauri and Rust tests passed; NSIS installer build is running.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135605"
+      },
+      {
+        "name": "macOS #151",
+        "run": 48829135473,
+        "result": "in progress — hosted runner acquired; environment setup is still running, app build/tests not yet reported.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
       },
       {
         "name": "iOS #176",
         "run": 48829135503,
         "result": "queued — no build/test steps have started.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
-      },
-      {
-        "name": "macOS #151",
-        "run": 48829135473,
-        "result": "queued — no build/test steps have started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
       }
     ],
-    "note": "Quality #321 whole-repository privacy/data-contract/coverage checks passed. Android #215 attempt 1 exposed a Compose SlotTable exception during Activity teardown; its failed-job rerun passed. Test-only commit ee35d25 explicitly closes the card reader before teardown and #216 is the focused revalidation. Windows #157 is still running. iOS #176 and macOS #151 remain queued after repeated hosted-runner acquisition cancellations; iOS #173 separately failed in Xcode build-service emission without a Swift diagnostic. Keep iOS/macOS partial/unverified and T04/T05 in progress."
+    "note": "Repository Quality #321 passed. Android #216 passed JSON/data unit tests, APK assembly, Android 35 Compose E2E and artifact upload; artifact 16545563762. This confirms the explicit card-reader dismissal cleanup after #215's first-attempt teardown failure (failed-job rerun attempt 2 had passed). Windows #157 has passed browser/MCP E2E, desktop layout, Tauri and Rust tests; NSIS installer is running. macOS #151 acquired a runner but is still in environment setup. iOS #176 remains queued without build/test steps. Keep iOS/macOS coverage partial until actual build and test evidence is available; T04/T05 remain in progress."
   }
 }
