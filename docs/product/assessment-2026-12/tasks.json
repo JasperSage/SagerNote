@@ -520,7 +520,8 @@
           "On code head 74556ed, iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after one retry at SagerNote EmitSwiftModule with Xcode build-service termination; no Swift source diagnostic, XCTest skipped, no xcresult. Workflow commit 74556ed restores macos-26 ARM/native Xcode 26.6 based on older-source iOS #143 app-build and 36-unit-test success; #143 UI flow failed. iOS #179 is queued with zero steps, so current iOS build/tests remain unverified.",
           "On code head 74556ed, Android #219 passed JVM/data tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 passed packed Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri/Rust, NSIS installer, restart/restore and bundled MCP (installer artifact 16566522991, SHA-256 95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 remains in Set up Rust; iOS #179 is queued without steps.",
           "macOS #154 on code head 74556ed passed shared WebKit/browser/layout, Tauri target, host tests, macOS App/DMG, packaged MCP and storage recovery; preview artifact 16569071006 (SHA-256 4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8), paging artifact 16566508307.",
-          "Workflow-only commit a13d6cf tries macos-15 Apple Silicon with bundled Xcode 26.3 after iOS #179 attempt 1 and targeted attempt 2 both ended zero-step/no-runner. Official GitHub runner docs list macos-15 as standard arm64 and the macos-15 ARM image includes Xcode 26.3; project.yml targets iOS 17 / Swift 5.9. iOS #180 is queued, so this configuration is not yet verified."
+          "Workflow-only commit a13d6cf tries macos-15 Apple Silicon with bundled Xcode 26.3 after iOS #179 attempt 1 and targeted attempt 2 both ended zero-step/no-runner. Official GitHub runner docs list macos-15 as standard arm64 and the macos-15 ARM image includes Xcode 26.3; project.yml targets iOS 17 / Swift 5.9. iOS #180 is queued, so this configuration is not yet verified.",
+          "Workflow-only commit a899bd1 switches iOS to macos-15-intel/Xcode 26.3 after macos-26 and macos-15 ARM jobs repeatedly ended zero-step/no-runner. iOS #181 has acquired a macos-15 Intel runner; XcodeGen install is active. This is the first execution of this configuration; project generation, simulator build and XCTest remain pending."
         ],
         "ci_runs": [
           {
@@ -1152,6 +1153,42 @@
             "commit": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
             "result": "queued — standard macos-15 ARM/Xcode26.3; no runner or steps yet.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393361"
+          },
+          {
+            "name": "iOS #180",
+            "commit": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
+            "result": "cancelled with zero steps/no runner on macos-15 ARM; no source build/test evidence.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393361"
+          },
+          {
+            "name": "Repository Quality #326",
+            "commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+            "result": "success — whole-repository sensitive-data scan, shared contracts and platform coverage passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981936"
+          },
+          {
+            "name": "iOS #181",
+            "commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+            "result": "in progress — macos-15-intel/Xcode26.3 runner acquired; Install XcodeGen active; build and XCTest pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981959"
+          },
+          {
+            "name": "Android #221",
+            "commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+            "result": "in progress — JSON/data tests and APK assembly active.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981888"
+          },
+          {
+            "name": "Windows #162",
+            "commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+            "result": "in progress — dependency setup/browser test preparation active.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981829"
+          },
+          {
+            "name": "macOS #156",
+            "commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+            "result": "in progress — Node setup active; build/tests pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981916"
           }
         ],
         "limitations": [
@@ -1181,7 +1218,7 @@
           "After macOS #147 releases its runner, queue one iOS retry on macos-26/Xcode 26.6/arm64 and check runner assignment before waiting; keep coverage partial if it again has zero steps.",
           "iOS #172 attempt 2 is queued after macOS #147 completed. Confirm runner acquisition and the simulator build/XCTest result; zero steps remains unverified.",
           "Do not repeat the same macos-26 arm64 zero-step retry. Resolve runner availability or select a confirmed available macOS runner, then verify XcodeGen, simulator app build, XCTest and (where relevant) UI tests before changing iOS coverage.",
-          "iOS #179 attempt 1 and targeted attempt 2 both ended zero-step/no-runner. Workflow head a13d6cf switches the current code to macos-15 ARM/Xcode26.3; iOS #180 is queued. Verify runner acquisition, app build and XCTest before changing iOS coverage. Previous macos-26 ARM/Xcode26.6 failures were scheduling cancellations; Intel/Xcode26.6 reached module emission but crashed. Keep T04/T05 in_progress."
+          "iOS #179 attempts 1/2 and #180 all cancelled with zero steps/no runner on ARM configurations. Current workflow head a899bd1 uses macos-15-intel/Xcode26.3; iOS #181 acquired a runner and is installing XcodeGen. Continue through project generation, simulator build and XCTest; keep iOS partial unless all pass. Android #221, Windows #162 and macOS #156 are also pending at current head. Keep T04/T05 in_progress."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
@@ -2273,44 +2310,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
+    "current_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
     "latest_ci_snapshot": {
-      "workflow_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe",
+      "workflow_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #325",
-          "run": 48877393348,
+          "name": "Repository Quality #326",
+          "run": 48881981936,
           "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393348"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981936"
         },
         {
-          "name": "Android #220",
-          "run": 48877393331,
-          "result": "in progress — JSON/data tests and APK build are running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393331"
+          "name": "iOS #181",
+          "run": 48881981959,
+          "result": "in progress — macos-15-intel/Xcode 26.3 runner acquired; Install XcodeGen is active. Project generation, simulator build and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981959"
         },
         {
-          "name": "Windows #161",
-          "run": 48877393360,
-          "result": "in progress — dependency setup is active; build/tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393360"
+          "name": "Android #221",
+          "run": 48881981888,
+          "result": "in progress — JSON/data tests and APK assembly active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981888"
         },
         {
-          "name": "macOS #155",
-          "run": 48877393321,
-          "result": "in progress — Rust setup is active; app build/tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393321"
+          "name": "Windows #162",
+          "run": 48881981829,
+          "result": "in progress — dependency setup/browser test preparation active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981829"
         },
         {
-          "name": "iOS #180",
-          "run": 48877393361,
-          "result": "queued — standard macos-15 ARM runner with Xcode 26.3 selected; runner/build/tests not started.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48877393361"
+          "name": "macOS #156",
+          "run": 48881981916,
+          "result": "in progress — Node setup active; build/tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981916"
         }
       ],
-      "note": "Workflow-only code head a13d6cf moves iOS CI from macos-26/Xcode26.6 to standard macos-15 Apple Silicon/Xcode26.3 after two zero-step runner cancellations on iOS #179 and earlier ARM capacity cancellations; this is a fresh runner/toolchain experiment, not verified. GitHub runner reference lists macos-15 as standard arm64; macos-15 ARM image includes Xcode26.3. Project targets iOS17 and Swift5.9. Repository Quality #325 passed whole-repository sensitive-data scan, shared contracts and coverage check. Android #220, Windows #161, macOS #155 are running; iOS #180 is queued. Previous app source code on 74556ed passed Android #219, Windows #160 and macOS #154, but those workflows are re-running at the new head. Keep iOS partial, no coverage status changes, T04/T05 in_progress."
+      "note": "Workflow-only head a899bd1 switches iOS to macos-15-intel with Xcode26.3 after ARM jobs on macos-26 and macos-15 were repeatedly cancelled with zero steps/no runner. iOS #181 has now acquired a runner; Install XcodeGen is active, and project generation, simulator build and XCTest are pending. This is the first actual execution of the macos-15 Intel/Xcode26.3 combination; do not infer a build/test pass. Repository Quality #326 passed whole-repository privacy, shared contract and coverage checks. Android #221, Windows #162 and macOS #156 are in progress. Previous-head Android/Windows/macOS pass evidence remains documented, but current head results are pending. Coverage unchanged; iOS remains partial; T04/T05 in_progress."
     },
-    "latest_validation_head": "a13d6cf4124b1b7402aaedede1ff97396d0755fe"
+    "latest_validation_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8"
   }
 }
