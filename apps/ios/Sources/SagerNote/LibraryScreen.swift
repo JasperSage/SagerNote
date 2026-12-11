@@ -94,7 +94,6 @@ struct LibraryScreen: View {
                     }
                     .accessibilityIdentifier("library-item-\(item.id)")
                     .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
-                    .simultaneousGesture(TapGesture().onEnded { searchFocused = false })
                 }
             }
 
