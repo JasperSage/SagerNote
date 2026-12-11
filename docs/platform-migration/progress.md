@@ -1,5 +1,14 @@
 # 跨端迁移进度
 
+## 最新接续（2026-12-11 · PR #1 head 7611b128）
+
+- 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
+- Repository Quality [#306](https://github.com/JasperSage/SagerNote/actions/runs/48760639407) 已通过敏感数据扫描、共享契约与覆盖矩阵校验。Android [#201](https://github.com/JasperSage/SagerNote/actions/runs/48760639548) 全通过，包含数据单测、APK 与 Android 35 Compose E2E。Windows [#142](https://github.com/JasperSage/SagerNote/actions/runs/48760639416) 全通过，包含 Web/MCP、Tauri/Rust、NSIS 安装、重启恢复及随包 MCP。
+- iOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48760639421) 已取得 macos-15-intel runner；XcodeGen 和工程生成通过，模拟器 App 编译仍在执行，XCTest 尚未开始。macOS [#136](https://github.com/JasperSage/SagerNote/actions/runs/48760639444) 仍排队、没有步骤。
+- T04/T05 均保持 `in_progress`；覆盖矩阵的各能力格不升级。现有历史 macOS 成功记录只覆盖此前未改变的应用代码，不能替代当前 head 的构建证据。真实设备、强杀/低存储和辅助功能仍是单独验收项。
+
+接续先查 #161、#136。只有运行完整步骤后才记平台验证；若 iOS 编译再次到 45 分钟，读取该 head 的诊断与日志，再决定 Swift 源拆分或 runner/Xcode 方案。完成后更新本节、任务队列、矩阵快照和 GitHub 交接；不要合并 PR。
+
 ## 2026-12-11 · T04/T05 iOS runner 切换与跨端复验
 
 - PR head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27) 只调整 iOS CI runner；应用源码基线仍为 e21d184。
