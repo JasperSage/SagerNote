@@ -9,14 +9,14 @@ PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head 为 [1b7a763
 - **T04/T05 保持 in_progress。** e21d184 的 Android、Windows、macOS 与仓库质量检查通过。iOS #152 在 Xcode/ZIPFoundation 链接阶段发生 build service crash；Code Review 对 iOS #159 的诊断明确为 runner 多次尝试仍未接手，并提示 macOS arm64 容量受限。
 - **iOS workflow 已换到 Intel runner。** [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27) 将 runs-on 从 macos-15 改为 macos-15-intel，仍 pin Xcode 16.4、按 runner 原生架构单架构构建。GitHub 当前文档列出 macos-15-intel 为 macOS 15 Intel runner，runner 镜像含 Xcode 16.4：[runner labels](https://github.com/actions/runner-images/blob/main/README.md) · [macOS 15 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)。
 - 当前 head 的 Repository Quality [#305](https://github.com/JasperSage/SagerNote/actions/runs/48752847155) 通过敏感扫描、平台矩阵和共享契约；Android [#200](https://github.com/JasperSage/SagerNote/actions/runs/48752847108) 的单测、APK、Android 35 E2E 全通过。
-- iOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48752847177) 已获得 Intel runner，XcodeGen 与工程生成通过，simulator app build 正在运行；XCTest 尚未开始。Windows [#141](https://github.com/JasperSage/SagerNote/actions/runs/48752847195) 全流程通过。macOS [#135](https://github.com/JasperSage/SagerNote/actions/runs/48752847162) 在 runner 启动前取消（0 steps）；诊断指出 arm64 runner 多次未接手且容量受限。应用代码未变化，上一轮 macOS #134 已通过。
+- iOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48752847177) 已获得 Intel runner，XcodeGen 与工程生成通过，simulator app build 正在运行；XCTest 尚未开始。Windows [#141](https://github.com/JasperSage/SagerNote/actions/runs/48752847195) 全流程通过。macOS [#135](https://github.com/JasperSage/SagerNote/actions/runs/48752847162) 首次在 runner 启动前取消（0 steps）；诊断指出 arm64 runner 多次未接手且容量受限。已针对该 job 重试，job 149884459118 仍排队。应用代码未变化，上一轮 macOS #134 已通过。
 - e21d184 已修复 iOS 画板导航时序、稳定返回 accessibility ID、搜索返回测试及引用格式测试的异步等待；这些 iOS UI 用例尚未由当前 head 的 XCTest 执行。
 - Android 搜索/嵌套目录导航在 #183/#185 已通过模拟器测试。强杀恢复、低存储、输入法、TalkBack/VoiceOver 等设备验收仍未完成；Web 草稿仅保存本机 IndexedDB，不跨设备同步且没有应用层加密。
 
 **接下来按顺序做：**
 
 1. 完成 iOS #160；如 simulator build 成功，检查 XCTest 的引用格式、搜索往返和草稿重启恢复用例。
-2. 等待 Windows #141 与 macOS #135 完成；任何失败均按步骤日志修复并在新 head 重验。
+2. Windows #141 已通过；等待 iOS #160 和 macOS #135 retry job 149884459118 完成，任何代码失败均按步骤日志修复并在新 head 重验。
 3. 仅在该 head 相关验收完成后更新任务状态；未覆盖的真机能力继续标 partial。
 4. T04/T05 完成后再按 tasks.json 接 T07。
 
