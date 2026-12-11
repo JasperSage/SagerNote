@@ -40,68 +40,28 @@ struct LibraryScreen: View {
     var body: some View {
         List {
             if searchIsOpen {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("搜索画板和文件夹", text: $searchQuery)
-                        .textFieldStyle(.plain)
-                        .focused($searchFocused)
-                        .submitLabel(.search)
-                        .accessibilityIdentifier("library-search-field")
-                    if !searchQuery.isEmpty {
-                        Button {
-                            searchQuery = ""
-                            searchFocused = true
-                        } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("清除搜索")
-                    }
-                }
-                .padding(.vertical, 5)
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+                LibrarySearchRow(query: $searchQuery, focused: $searchFocused)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
 
             if displayedItems.isEmpty {
-                ContentUnavailableView {
-                    Label(isSearching ? "没有找到匹配结果" : (folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的"), systemImage: "rectangle.stack")
-                } description: {
-                    Text(isSearching ? "试试其他关键词。" : "把想法、资料和关联放在同一张画板里。")
-                } actions: {
-                    if !isSearching {
-                        Button("新建画板") { beginCreation(kind: .canvas) }
-                            .buttonStyle(.borderedProminent)
-                    }
+                LibraryEmptyState(isSearching: isSearching, folderID: folderID) {
+                    beginCreation(kind: .canvas)
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayedItems) { item in
-                    Button {
+                    LibraryItemRow(
+                        item: item,
+                        subtitle: subtitle(for: item),
+                        iconName: icon(for: item.kind)
+                    ) {
                         searchFocused = false
                         if item.kind == "folder" { openFolder(item.id) }
                         else { openCanvas(item.id) }
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: icon(for: item.kind))
-                                .font(.system(size: 18, weight: .medium))
-                                .foregroundStyle(item.kind == "folder" ? Color.orange : Color.indigo)
-                                .frame(width: 38, height: 38)
-                                .background(item.kind == "folder" ? Color.orange.opacity(0.12) : Color.indigo.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                                Text(isSearching ? pathLabel(for: item) : (item.kind == "folder" ? "文件夹" : "画板 · \(store.document.cards(on: item.id).count) 张卡片"))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-                        }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("library-item-\(item.id)")
-                    .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
                 }
             }
 
@@ -203,6 +163,12 @@ struct LibraryScreen: View {
         } message: { Text(importMessage ?? "") }
     }
 
+    private func subtitle(for item: LibraryItem) -> String {
+        if isSearching { return pathLabel(for: item) }
+        if item.kind == "folder" { return "文件夹" }
+        return "画板 · \(store.document.cards(on: item.id).count) 张卡片"
+    }
+
     private func prepareExport(asBundle: Bool) {
         do {
             let backup = try store.export()
@@ -252,6 +218,97 @@ struct LibraryScreen: View {
             parentID = parent.parent
         }
         return path.reversed().joined(separator: " / ")
+    }
+}
+
+private struct LibrarySearchRow: View {
+    @Binding var query: String
+    @FocusState.Binding var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("搜索画板和文件夹", text: $query)
+                .textFieldStyle(.plain)
+                .focused($focused)
+                .submitLabel(.search)
+                .accessibilityIdentifier("library-search-field")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    focused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("清除搜索")
+            }
+        }
+        .padding(.vertical, 5)
+    }
+}
+
+private struct LibraryEmptyState: View {
+    let isSearching: Bool
+    let folderID: String?
+    let onCreate: () -> Void
+
+    private var title: String {
+        if isSearching { return "没有找到匹配结果" }
+        return folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的"
+    }
+
+    private var description: String {
+        isSearching ? "试试其他关键词。" : "把想法、资料和关联放在同一张画板里。"
+    }
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(title, systemImage: "rectangle.stack")
+        } description: {
+            Text(description)
+        } actions: {
+            if !isSearching {
+                Button("新建画板", action: onCreate)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+}
+
+private struct LibraryItemRow: View {
+    let item: LibraryItem
+    let subtitle: String
+    let iconName: String
+    let onOpen: () -> Void
+
+    private var isFolder: Bool { item.kind == "folder" }
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 14) {
+                Image(systemName: iconName)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(isFolder ? Color.orange : Color.indigo)
+                    .frame(width: 38, height: 38)
+                    .background(
+                        isFolder ? Color.orange.opacity(0.12) : Color.indigo.opacity(0.1),
+                        in: RoundedRectangle(cornerRadius: 12)
+                    )
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("library-item-\(item.id)")
+        .accessibilityHint(isFolder ? "打开文件夹" : "打开画板")
     }
 }
 
