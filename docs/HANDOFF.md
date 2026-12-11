@@ -1,3 +1,16 @@
+## 最新接续（2026-12-11 · PR #1 head fce3d20）
+
+- PR #1 当前 head [fce3d20](https://github.com/JasperSage/SagerNote/commit/fce3d20e62bc78d7d21babe4d5d535da2fec7ae1)；PR #2 文档分支独立保持打开，勿合并。
+- 修复 macOS desktop layout 浏览器选择：在 `SAGER_ENGINE=WebKit` 时使用 Playwright WebKit，否则保持 Chromium。iOS CI 避开 arm64 容量：改为 `macos-26-intel`、Xcode 26.5、x86_64 simulator，保留串行构建设置。源码/workflow 六类 token/private-key 扫描干净。
+- 最新 Repository Quality [#313](https://github.com/JasperSage/SagerNote/actions/runs/48785432286) 已通过。Android [#208](https://github.com/JasperSage/SagerNote/actions/runs/48785432191)：data tests/APK pass，Compose E2E in progress。Windows [#149](https://github.com/JasperSage/SagerNote/actions/runs/48785432209)：浏览器/MCP/layout/Tauri pass，Rust 单测执行中。macOS [#143](https://github.com/JasperSage/SagerNote/actions/runs/48785432201)：Rust setup 中。iOS [#168](https://github.com/JasperSage/SagerNote/actions/runs/48785432194)：已取得 Intel runner，安装 XcodeGen 中；当前还没有 simulator build/XCTest 证据。
+- iOS arm64 #167 和更早用户附带的取消 job 都没有执行步骤。#168 当前使用 Intel runner/Xcode 26.5；若编译或 XCTest失败，需按实际日志修复，不将 runner 获取算成通过。
+- Mac #142 已通过 11 组 WebKit 应用流程、review smoke 和 MCP 浏览器写读流程；desktop layout 脚本因硬编码 Chromium失败。新 #143 使用 WebKit 执行 layout，后续还需本机 app、DMG、bundle MCP/恢复完整通过。
+- 覆盖矩阵 feature 状态未升格，T04/T05 继续 `in_progress`；Android 整端仍 partial。Quality #313 覆盖仓库隐私扫描；文档分支未获得完整平台 workflow证据，不能把文档检查说成端到端 CI。
+
+接续只读本节、[实施手册](product/assessment-2026-12/execution.md)、[任务队列](product/assessment-2026-12/tasks.json)、[覆盖矩阵](platform-migration/coverage.json)、[迁移进度](platform-migration/progress.md)，以 tasks.json 的当前工单继续。
+
+---
+
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
 - PR #1 当前代码 head 为 [eed03de](https://github.com/JasperSage/SagerNote/commit/eed03dea3031ee332dc804ebc47c7fac7a1977d0)，PR #2 文档分支仍保持独立。不要合并任何 PR。
