@@ -6,21 +6,22 @@
 
 代码分支 `codex/android-agent-credential-clear` 当前 head 为 [`1faf315`](https://github.com/JasperSage/SagerNote/commit/1faf315301ea4a5669ab6c8c24d80fbd18fd0ebe)。PR #1、PR #2 均未合并。
 
-- **T03 已验证。** iOS/Android 凭证隔离、请求白名单和清除路径由此前的 iOS #143 与 Android #183 覆盖。
-- **T04 仍在验证。** iOS #143 的构建与单测通过，但“关闭编辑器 → 终止重启 → 打开已有画板”时 UI 测试卡住。1faf315 将画板会话选择延后一帧，并重新跑完整 iOS UI；[iOS #144](https://github.com/JasperSage/SagerNote/actions/runs/48718275281) 当前在运行，不能先标通过。Android #183 的草稿恢复与导入确认模拟器流程通过。
-- **T05 的 Android 记录已纠正。** 最新代码分支包含资料库名称搜索、返回后保留查询/结果、嵌套目录路径与滚动恢复，并有 Compose 回归；[Android #183](https://github.com/JasperSage/SagerNote/actions/runs/48711282282) 通过。旧记录是基于过期 checkout 的误判，Android 不需要重复实现。
-- **T05 iOS 搜索已实现，等待验证。** 1faf315 在资料库加入全局名称搜索和结果路径，并增加从搜索结果打开画板、返回后保留查询的 UI 测试；随 [iOS #144](https://github.com/JasperSage/SagerNote/actions/runs/48718275281) 验证。
-- **同一代码 head 的其它 CI：** [Android #184](https://github.com/JasperSage/SagerNote/actions/runs/48718275241)、[macOS #119](https://github.com/JasperSage/SagerNote/actions/runs/48718275340)、[Windows #125](https://github.com/JasperSage/SagerNote/actions/runs/48718275280) 正在运行；[Repository Quality #289](https://github.com/JasperSage/SagerNote/actions/runs/48718275420) 已通过。
+- **T03 已验证。** iOS/Android 凭证隔离、请求白名单和清除路径此前由 iOS #143 与 Android #183 覆盖。
+- **T04/T05 仍在进行。** [iOS #144](https://github.com/JasperSage/SagerNote/actions/runs/48718275281) 构建通过、36 项单测通过；3 项 UI 测试都在画板名/搜索词输入时因为键盘未取得焦点而失败，草稿恢复和搜索往返都没有跑到。已在本地为字段输入加键盘就绪等待，尚未推送；下一轮先验证测试交互再检查原导航卡点。
+- **Android 记录已纠正。** Android 资料库名称搜索、返回后保留查询/结果、嵌套目录路径与滚动恢复均在当前代码分支实现并有 Compose 覆盖；[Android #183](https://github.com/JasperSage/SagerNote/actions/runs/48711282282) 与同一新提交的 [Android #184](https://github.com/JasperSage/SagerNote/actions/runs/48718275241) 均通过。旧缺口记录来自过期 checkout，Android 不用重复实现。
+- **iOS 搜索代码已落地，尚无 UI 通过证据。** 1faf315 加入全库搜索、所属路径以及打开画板后返回保留查询的测试；#144 在输入阶段提前失败，需在下次 iOS run 验证。
+- **macOS #119 与 Repository Quality #289 通过。** Windows [#125](https://github.com/JasperSage/SagerNote/actions/runs/48718275280) 仍在运行。
 - 本机 Node 22/Python 共享合同、Web 打包、平台矩阵和行尾检查通过。Windows 主机没有 Xcode；iOS 结论以 GitHub macOS runner 为准。
-- iOS #143 测试结果包 ID 16486434726 保存在 D 盘 `D:\\code\\_sagernote_ci_artifacts\\t04\\run-143`；完整压缩包和解包目录均保留，不要提交到仓库。
+- iOS #143 测试结果包 ID 16486434726 保存在 D 盘 `D:\code\_sagernote_ci_artifacts\t04\run-143`；完整压缩包和解包目录均保留，不要提交到仓库。
 - **T06 已验证。** 8 MiB/342 页的读取量由 2,736 MiB 降为冷读 16 MiB、热读 8 MiB，分别减少 171×/342×；只代表附件读取量，不代表 UI 延迟或整体体验提升。详见 `docs/platform-migration/t06-asset-pages-2026-12-10.md`。
 
 **接下来按顺序做：**
 
-1. 等待 #144。若 iOS 草稿恢复和资料库搜索 UI 均通过，记录通过的精确测试名；若失败，先依据日志定位是导航、持久化还是测试同步，再只修该切片。
-2. 等 #184、#119、#125 与 #289 在相同提交上给出结果；失败就按对应日志修复并在新 head 全量复验。
-3. 回写 tasks.json、progress.md 和平台覆盖矩阵。真实设备的 Keychain、SAF、低存储、进程强杀、VoiceOver 与键盘中断仍单独标记，不能用模拟器结果替代。
-4. 完成 T04/T05 后再进入依赖它们的 T07；不要重做已通过的 T03、T06。
+1. 推送键盘就绪等待后复跑 iOS；先确认表单输入、画板创建和搜索查询通过，再检查草稿重新打开及搜索往返。
+2. 若草稿测试仍停在重启后导航，拆出最小重启/打开测试并在导航切换处采集诊断；不要将键盘测试失败误报为产品导航失败。
+3. 补齐 Windows #125 结果，并在修复后等 Android、iOS、Windows、macOS、Repository Quality 同一提交的状态。
+4. 回写 tasks.json、progress.md 与覆盖矩阵。真机 Keychain、SAF、低存储、强杀、VoiceOver、键盘中断仍单独标记，不用模拟器替代。
+5. 完成 T04/T05 后再进入 T07；不要重做 T03、T06。
 
 ## 新设备怎么恢复上下文
 
