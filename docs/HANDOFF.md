@@ -1,16 +1,11 @@
-## 最新验证（2026-12-12 · PR #1 head a13d6cf）
+## 最新验证（2026-12-12 · PR #1 head a899bd1）
 
-- Repository Quality [#325](https://github.com/JasperSage/SagerNote/actions/runs/48877393348) 已通过全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查。
-- iOS #179 的初次运行和定向重跑都因未取得 runner 以零步骤取消。工作流提交 [a13d6cf](https://github.com/JasperSage/SagerNote/commit/a13d6cf4124b1b7402aaedede1ff97396d0755fe) 改用标准 `macos-15` ARM runner 和镜像自带的 Xcode 26.3；GitHub 镜像文档列明此 ARM 镜像与版本。项目最低 iOS 17、Swift 5.9。该组合仍需当前代码构建与 XCTest 验证。
-- iOS [#180](https://github.com/JasperSage/SagerNote/actions/runs/48877393361) 已触发但仍 queued、没有 steps；不能推断为源码失败。
-- Android [#220](https://github.com/JasperSage/SagerNote/actions/runs/48877393331)、Windows [#161](https://github.com/JasperSage/SagerNote/actions/runs/48877393360) 和 macOS [#155](https://github.com/JasperSage/SagerNote/actions/runs/48877393321) 正在新 head 上重跑。上一工作流 head 74556ed 的 Android #219、Windows #160、macOS #154 均通过；新 head 只改 iOS CI 配置，仍等待本轮复验。
-- 当前 iOS 源码在 Intel/Xcode 26.6 的 #178 attempt 3 于 `EmitSwiftModule` 遇到 Xcode build-service termination，无 Swift 源码诊断、XCTest 未开始；ARM/Xcode 26.6 的 #179 则未取得 runner。覆盖矩阵未升级，iOS 保持 partial，T04/T05 继续 in_progress。
-- 本次 iOS workflow 敏感模式扫描无命中；文档更新后再执行同样的模式扫描。PR #1/#2 保持 open、未合并。
-
-## Runner 背景
-
-- [GitHub macOS 15 ARM 镜像清单](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md)列有 Xcode 26.3。
-- [GitHub-hosted runner 标签](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)将 `macos-15` 列为标准 ARM64 macOS runner。
+- Repository Quality [#326](https://github.com/JasperSage/SagerNote/actions/runs/48881981936) 已通过全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查。
+- 工作流提交 [a899bd1](https://github.com/JasperSage/SagerNote/commit/a899bd1642324323fb07bd8ab9bb4aab45164af8) 将 iOS runner 改为 `macos-15-intel`、Xcode 26.3。前一轮 macos-26 ARM 和 macos-15 ARM 均因零步骤、未取得 runner 取消；#178 Intel/Xcode26.6 则在 Swift 模块编译时发生 Xcode 服务终止。
+- iOS [#181](https://github.com/JasperSage/SagerNote/actions/runs/48881981959) 已取得 macos-15 Intel runner，正在安装 XcodeGen；工程生成、模拟器 build 与 XCTest 尚未完成。这是该 runner/Xcode 组合首次实际执行，不能先行认定通过。
+- Android [#221](https://github.com/JasperSage/SagerNote/actions/runs/48881981888)、Windows [#162](https://github.com/JasperSage/SagerNote/actions/runs/48881981829) 与 macOS [#156](https://github.com/JasperSage/SagerNote/actions/runs/48881981916) 正在当前 head 上重跑。
+- 上一 workflow head 的 Android #220、Windows #161、macOS #155 均通过；本次只改 iOS CI runner/toolchain，但当前 head 的其他平台结果仍以本轮工作流为准。
+- [GitHub macOS 15 镜像](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)包含 Xcode 26.3；本轮敏感模式扫描无命中。覆盖矩阵未升级，iOS 保持 partial，T04/T05 继续 in_progress。PR #1/#2 保持 open、未合并。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
