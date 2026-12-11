@@ -388,7 +388,8 @@
           "iOS #141 quote-format UI path passed, but reopening a board after app restart kept the main thread busy. e86e3ff changes active-board selection to session state to avoid validating/encrypting the whole library during navigation; iOS #142 is pending.",
           "Commit 1faf315 defers active-board session selection to the next SwiftUI task turn and adds relaunch/open-board diagnostics; iOS #144 is the first rerun of the failing draft-recovery path and remains pending.",
           "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests.",
-          "On e21d184 the quote-format UI assertion waits up to four seconds for the UITextView value to reflect the toolbar action, avoiding an immediate read before SwiftUI/UIKit state propagation; this test change still needs iOS XCTest execution."
+          "On e21d184 the quote-format UI assertion waits up to four seconds for the UITextView value to reflect the toolbar action, avoiding an immediate read before SwiftUI/UIKit state propagation; this test change still needs iOS XCTest execution.",
+          "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete."
         ],
         "ci_runs": [
           {
@@ -682,8 +683,38 @@
           {
             "name": "iOS #159 on dec5b77 workflow head",
             "run": 48745167611,
-            "result": "first attempt was cancelled before runner startup (job 149846870549, steps=null); reran only this job, retry job 149855383243 is queued. No iOS build/test evidence yet.",
+            "result": "cancelled before runner acquisition (0 steps); Code Review annotation: hosted runner was not acquired after multiple attempts and macOS arm64 capacity was constrained. Workflow was changed from macos-15 (arm64) to macos-15-intel; revalidation is run #160.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
+          },
+          {
+            "name": "Repository Quality #305 on workflow head 1b7a763",
+            "run": 48752847155,
+            "result": "success — sensitive-data scan, platform coverage and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847155"
+          },
+          {
+            "name": "Android #200 on workflow head 1b7a763",
+            "run": 48752847108,
+            "result": "success — JSON/data unit tests, APK build and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847108"
+          },
+          {
+            "name": "iOS #160 on workflow head 1b7a763",
+            "run": 48752847177,
+            "result": "in progress on macos-15-intel / Xcode 16.4; runner acquired, XcodeGen and project generation passed, simulator app build is running. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847177"
+          },
+          {
+            "name": "Windows #141 on workflow head 1b7a763",
+            "run": 48752847195,
+            "result": "in progress; shared browser/MCP and desktop checks passed, Rust unit tests are running.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847195"
+          },
+          {
+            "name": "macOS #135 on workflow head 1b7a763",
+            "run": 48752847162,
+            "result": "queued; no runner steps yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
         "limitations": [
@@ -692,14 +723,15 @@
           "Physical-device restore, system backup recovery and cross-device recovery are unverified.",
           "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
           "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued.",
-          "The quote UI assertion failure from iOS #146 has a bounded asynchronous wait in e21d184; it is a test synchronization improvement, not evidence that the toolbar action now passes."
+          "The quote UI assertion failure from iOS #146 has a bounded asynchronous wait in e21d184; it is a test synchronization improvement, not evidence that the toolbar action now passes.",
+          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state."
         ],
         "follow_up": [
           "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
           "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
-          "Wait for iOS #159 on macos-15/Xcode 16.4. If it starts, inspect build output; if build passes, run the quote-format, library search/back and draft close/relaunch/reopen/read-back UI paths on code e21d184.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
-          "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic."
+          "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic.",
+          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -908,7 +940,8 @@
           "Android #183 validates the current draft recovery, backup confirmation and card flows. Navigation search/scroll claims from earlier notes have not yet been demonstrated by source and tests.",
           "Android already implements library name search, preserves its query/result when returning from a canvas, and restores nested-folder route/scroll position; the focused Compose tests passed in Android #183. The prior note claiming this was missing came from a stale source audit and was incorrect.",
           "iOS LibraryScreen now searches all library entries, shows each result's folder path, and preserves the query in the NavigationStack parent when opening/returning from a canvas; a focused UI round-trip test is included in 1faf315 and awaits iOS #144.",
-          "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests."
+          "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests.",
+          "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete."
         ],
         "ci_runs": [
           {
@@ -1154,21 +1187,52 @@
           {
             "name": "iOS #159 on dec5b77 workflow head",
             "run": 48745167611,
-            "result": "first attempt was cancelled before runner startup (job 149846870549, steps=null); reran only this job, retry job 149855383243 is queued. No iOS build/test evidence yet.",
+            "result": "cancelled before runner acquisition (0 steps); Code Review annotation: hosted runner was not acquired after multiple attempts and macOS arm64 capacity was constrained. Workflow was changed from macos-15 (arm64) to macos-15-intel; revalidation is run #160.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
+          },
+          {
+            "name": "Repository Quality #305 on workflow head 1b7a763",
+            "run": 48752847155,
+            "result": "success — sensitive-data scan, platform coverage and shared contracts passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847155"
+          },
+          {
+            "name": "Android #200 on workflow head 1b7a763",
+            "run": 48752847108,
+            "result": "success — JSON/data unit tests, APK build and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847108"
+          },
+          {
+            "name": "iOS #160 on workflow head 1b7a763",
+            "run": 48752847177,
+            "result": "in progress on macos-15-intel / Xcode 16.4; runner acquired, XcodeGen and project generation passed, simulator app build is running. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847177"
+          },
+          {
+            "name": "Windows #141 on workflow head 1b7a763",
+            "run": 48752847195,
+            "result": "in progress; shared browser/MCP and desktop checks passed, Rust unit tests are running.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847195"
+          },
+          {
+            "name": "macOS #135 on workflow head 1b7a763",
+            "run": 48752847162,
+            "result": "queued; no runner steps yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
         "limitations": [
           "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous claim that Android lacked these features was based on a stale checkout and is withdrawn.",
           "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified.",
           "iOS run #146 on e46ece2 passed build and unit tests but failed UI checks: the quote-format toolbar assertion failed, search-return could not find the missing stable back accessibility ID, and draft recovery stalled after app relaunch while reopening a board. e21d184 adds navigation/accessibility fixes, but has no UI-test result because run #152 crashed during the Xcode build phase.",
-          "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued."
+          "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued.",
+          "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state."
         ],
         "follow_up": [
           "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
           "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
-          "Wait for iOS #159 on macos-15/Xcode 16.4. If it starts, inspect build output; if build passes, run the quote-format, library search/back and draft close/relaunch/reopen/read-back UI paths on code e21d184.",
-          "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate."
+          "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
+          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result."
         ]
       },
       "follow_up": [
