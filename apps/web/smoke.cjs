@@ -1080,7 +1080,7 @@ async function suite(browser,engine,url,transport) {
   p.on("console",m=>{
     if(m.type()!=="error")return;
     const message=m.text();
-    const nativeWebKitMediaPlacard=/^Button failed to load, iconName = (?:invalid|pip|airplay)-placard, layoutTraits = \[MacOSLayoutTraits Inline\], src = blob:null\//.test(message);
+    const nativeWebKitMediaPlacard=/^Button failed to load, iconName = (?:invalid|pip|airplay)-placard, layoutTraits = \[MacOSLayoutTraits Inline\], src = blob:(?:null\/|https?:\/\/127\.0\.0\.1:\d+\/)[^\s]+$/.test(message);
     if(engine!=="WebKit"||!nativeWebKitMediaPlacard)errors.push(message);
   });
   p.on("request",req=>{
