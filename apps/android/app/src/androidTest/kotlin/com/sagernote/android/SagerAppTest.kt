@@ -424,6 +424,12 @@ class SagerAppTest {
         compose.onNodeWithText("Agent 已核对").performClick()
         compose.onNodeWithText("编辑").assertIsDisplayed()
         compose.onAllNodesWithText("列表仍需确认。").assertCountEquals(2)
+
+        // Close the reader before Activity teardown so Compose disposes the panel cleanly.
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("编辑").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     @Test
