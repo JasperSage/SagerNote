@@ -76,8 +76,8 @@ jobs:
         run: npm ci
         working-directory: apps/windows
 
-      - name: Install Chromium for shared Web checks
-        run: npx playwright install chromium
+      - name: Install WebKit for native macOS browser checks
+        run: npx playwright install webkit
         working-directory: apps/windows
 
       - name: Verify packed Web app
@@ -106,7 +106,7 @@ jobs:
           npm run test:desktop-layout
         working-directory: apps/windows
         env:
-          SAGER_ENGINE: Chromium
+          SAGER_ENGINE: WebKit
           SAGER_DESKTOP_PLATFORM: macos
 
       - name: Prepare macOS resources
