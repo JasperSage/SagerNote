@@ -1,11 +1,11 @@
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 
-- 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 是 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
-- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) 的 attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605) 和 macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 均通过。macOS 完成 WebKit/布局、MCP/存储契约、host 单测、app/DMG、打包 MCP、恢复、校验和与 artifact 上传。
-- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。工作流已切到 macos-26 / Xcode 26.6 / arm64。iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) attempt 1 等待约 15 分钟后以 0 steps、无 runner 名取消，原因未知；macOS runner 释放后已重跑失败 job，attempt 2 目前 queued，尚无 build/test 证据。
-- Android #212 首次失败于 Gradle 插件仓库解析，attempt 2 在同一 head 通过数据/JVM、APK 和 Android 35 Compose E2E。PR 预览发布步骤按 workflow 设计跳过。
-- workflow 与交接记录的六类敏感凭证规则无命中；Quality #317 的仓库隐私扫描通过。平台矩阵没有状态变化，T04/T05 保持 `in_progress`，iOS 未验收。
-- 接续时检查 iOS #172 attempt 2 是否取得 runner并完成 simulator build/XCTest；零步骤取消不作通过。PR #2 文档分支独立开放。
+- 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
+- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605)、macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 均通过。macOS 完成 WebKit/布局、MCP/存储契约、host 单测、app/DMG、打包 MCP、恢复、校验和与 artifact 上传。
+- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。改用 macos-26 / Xcode 26.6 / arm64 后，iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) attempt 1 与 attempt 2 都等待约 15 分钟后取消，均为 0 steps、runner 名为空，原因未知；两次都没有进入 XcodeGen或编译。
+- Android #212 首次失败于 Gradle 插件仓库解析；attempt 2 在同一 head 通过数据/JVM、APK 和 Android 35 Compose E2E。PR 预览发布步骤按 workflow 设计跳过。
+- 六类敏感凭证规则扫描对 workflow 与文档无命中；Quality #317 仓库隐私扫描通过。平台矩阵无状态变化，T04/T05 保持 `in_progress`；iOS 仍 partial，不能标记完成。
+- 下一步先解决 macOS runner 可用性或改选确认可用的 runner；不能重复相同 arm64 零步骤任务。iOS 的 XcodeGen、模拟器 build、XCTest 都需要新证据后再改矩阵。PR #2 文档分支独立开放。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
