@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head b81f683）
 
 - Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931) 已通过全仓敏感信息、共享数据契约和覆盖矩阵检查。
-- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 在 `EmitSwiftModule normal x86_64` 后因 Xcode build-service termination 失败，无 Swift 源码诊断，XCTest 未开始。工作流旧匹配条件没有命中实际文本；[b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 补齐了该文本的一次重试并把超时调到 60 分钟。iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) 仍排队。
-- Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852) 已过数据/JVM 测试和 APK 构建，正在跑 Compose E2E。Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906) 已过分页基准、浏览器/MCP E2E 和桌面布局，正在检查 Tauri 工程。macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 已获得 runner，正在准备 Rust。
-- 父提交 ee35d25 的 Android #216、Windows #157、macOS #151 均通过；Apple 旧 runner 取消的用户检查 #48745167611 为零步骤且无日志，不能作构建证据。
-- 覆盖状态保持不变；iOS 仍 partial，T04/T05 继续进行中。
+- Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852) 已通过 JSON/数据单测、APK 构建和 Android 35 Compose E2E；artifact 见该运行记录。旧提交 ee35d25 的 Android #216、Windows #157、macOS #151 也已全绿。
+- Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906) 已过附件基准、浏览器/MCP E2E、桌面布局和 Tauri 检查，正在跑 Rust 单测。macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 已接手 runner，正在配置 Rust。
+- iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) 仍排队；实际 Xcode termination 重试尚未验证。旧 #176 的失败已定位为 Xcode build-service termination、无 Swift 诊断；[b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 修正匹配规则并调高超时。
+- 覆盖矩阵能力状态不变；iOS 仍 partial，T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
