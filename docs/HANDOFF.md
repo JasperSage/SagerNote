@@ -1,9 +1,9 @@
 ## 最新验证（2026-12-12 · PR #1 head 1259602）
 
-- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过。Android artifact `16557186912`；Windows 安装包 `16556502670`（SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`）；macOS 预览包 `16559720529`。
-- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 1 已获得 runner，XcodeGen/工程生成通过；约 54 分钟后 run 以 failure 结束，但 job 仍显示 build `in_progress`，日志为 `BlobNotFound`，故源码或 runner 原因未知，XCTest 未开始。
-- iOS #178 attempt 2 在队列约 15 分钟后 `cancelled`，job `150234659149`，零 steps、未分配 runner。attempt 3 已触发，job `150244449549` 当前 queued；这是 runner 调度结果，不是源码构建结论。
-- Quality #323 的全仓隐私/共享契约/覆盖检查通过；本次文档变更另行执行敏感凭证模式扫描。平台覆盖状态未变，iOS partial，T04/T05 继续进行中。PR #1/#2 均 open、未合并。
+- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过；artifact 信息保留在下方记录中。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 1 获得 runner、通过 XcodeGen/工程生成后以 failure 结束，日志不可用（BlobNotFound），源码或 runner 原因未知，XCTest 未开始。attempt 2 排队约 15 分钟后以 cancelled 结束，job `150234659149` 零 steps、未分配 runner。
+- attempt 3 job `150244449549` 已获得 `macos-26-intel` runner，正在执行 `Install XcodeGen`；工程生成、模拟器构建、XCTest 仍待执行。iOS coverage 仍是 partial。
+- 全仓 Quality #323 的隐私/共享契约/覆盖检查通过；本次更新文档另做敏感凭证模式扫描。覆盖矩阵未升级；T04/T05 继续进行中，PR #1/#2 均 open、未合并。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
