@@ -434,8 +434,11 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
 }
 
 async function browserFlow(url){
-  const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
-  const browser=await chromium.launch(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{});
+  const {chromium,webkit,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+  const useWebKit=process.env.SAGER_ENGINE==="WebKit";
+  const browserType=useWebKit?webkit:chromium;
+  const launchOptions=!useWebKit&&process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{};
+  const browser=await browserType.launch(launchOptions);
   let client;
   try{
     const page=await browser.newPage({...devices["iPhone 13"]}), sheet=page.locator("#sheet");
