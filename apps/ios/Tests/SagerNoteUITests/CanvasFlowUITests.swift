@@ -116,7 +116,7 @@ final class CanvasFlowUITests: XCTestCase {
         let quoteFormat = app.buttons["引用"]
         XCTAssertTrue(quoteFormat.waitForExistence(timeout: 2))
         quoteFormat.tap()
-        XCTAssertTrue((editor.value as? String ?? "").contains("> A clear finding."))
+        XCTAssertTrue((editor.value as? String ?? "").contains("> A clear finding."), "The quote tool formats the line at the active caret; markdown=\(String(describing: editor.value))")
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
         let keyboardFrame = app.keyboards.firstMatch.frame

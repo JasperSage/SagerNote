@@ -412,4 +412,9 @@ final class MarkdownFormatterTests: XCTestCase {
         let result = MarkdownFormatter.apply(.task, to: "before\none\ntwo\nafter", selection: NSRange(location: 8, length: 3))
         XCTAssertEqual(result.text, "before\n- [ ] one\n- [ ] two\nafter")
     }
+    func testQuoteFormatsTheLineAtTheCaret() {
+        let source = "## Finding\nA clear finding."
+        let result = MarkdownFormatter.apply(.quote, to: source, selection: NSRange(location: (source as NSString).length, length: 0))
+        XCTAssertEqual(result.text, "## Finding\n> A clear finding.")
+    }
 }

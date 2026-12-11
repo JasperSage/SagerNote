@@ -100,16 +100,22 @@ enum MarkdownFormatter {
     }
 }
 
+final class MarkdownTextViewHandle {
+    weak var textView: UITextView?
+}
+
 struct MarkdownTextEditor: UIViewRepresentable {
     @Binding var text: String
     @Binding var selection: NSRange
     @Binding var isFocused: Bool
+    let handle: MarkdownTextViewHandle
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.delegate = context.coordinator
+        handle.textView = view
         view.font = .preferredFont(forTextStyle: .body)
         view.adjustsFontForContentSizeCategory = true
         view.backgroundColor = .clear
@@ -123,6 +129,7 @@ struct MarkdownTextEditor: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
+        handle.textView = view
         if view.text != text { view.text = text }
         if view.selectedRange != selection, selection.location <= (text as NSString).length {
             view.selectedRange = NSRange(location: selection.location, length: min(selection.length, (text as NSString).length - selection.location))

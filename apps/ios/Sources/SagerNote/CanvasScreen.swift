@@ -170,7 +170,7 @@ struct CanvasScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrameInScreen = nil
         }
-        .onAppear { store.update { try $0.selectBoard(boardID) } }
+        .onAppear { store.selectBoardForSession(boardID) }
     }
 
     @ViewBuilder
@@ -745,6 +745,7 @@ private struct MarkdownCardEditor: View {
     @State private var copyType: String?
     @State private var draftWriteTask: Task<Void, Never>?
     @State private var selection = NSRange(location: 0, length: 0)
+    @State private var textViewHandle = MarkdownTextViewHandle()
     @State private var showingMoreFormats = false
     @FocusState private var titleFocused: Bool
     @State private var bodyFocused = false
@@ -1016,7 +1017,7 @@ private struct MarkdownCardEditor: View {
                         .padding(.horizontal, 14).padding(.vertical, 11)
                     }
                     Divider()
-                    MarkdownTextEditor(text: $bodyText, selection: $selection, isFocused: $bodyFocused)
+                    MarkdownTextEditor(text: $bodyText, selection: $selection, isFocused: $bodyFocused, handle: textViewHandle)
                         .onChange(of: bodyFocused) { _, _ in
                             onKeyboardStateChange(titleFocused || bodyFocused)
                         }
@@ -1066,9 +1067,14 @@ private struct MarkdownCardEditor: View {
     }
 
     private func apply(_ format: MarkdownFormat) {
-        let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: selection)
+        let activeSelection = textViewHandle.textView?.selectedRange ?? selection
+        let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: activeSelection)
         bodyText = formatted.text
         selection = formatted.selection
+        if let textView = textViewHandle.textView {
+            if textView.text != formatted.text { textView.text = formatted.text }
+            textView.selectedRange = formatted.selection
+        }
     }
 
     private func save() {

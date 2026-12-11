@@ -424,11 +424,11 @@ final class LibraryStore: ObservableObject {
         do {
             var next = document
             try change(&next)
-            try next.validate()
             if next == document {
                 if !preservingUnreadableSource, error != nil { error = nil }
                 return
             }
+            try next.validate()
             guard !preservingUnreadableSource, let persistence else {
                 throw DocumentError.invalid("本机资料库暂时无法安全保存。请先导入可读取的备份；原文件仍保留。")
             }
@@ -437,6 +437,19 @@ final class LibraryStore: ObservableObject {
             error = nil
             message = "已保存在本机。"
         } catch let failure { self.error = failure.localizedDescription }
+    }
+
+    /// The active board is a session routing hint. Persist it with the next real edit,
+    /// rather than validating, encrypting, and rewriting the complete library on navigation.
+    func selectBoardForSession(_ id: String) {
+        guard document.currentID != id, document.boards[id] != nil else { return }
+        var next = document
+        do {
+            try next.selectBoard(id)
+            document = next
+        } catch let failure {
+            error = failure.localizedDescription
+        }
     }
 
     func export() throws -> Data {

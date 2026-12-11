@@ -267,8 +267,10 @@ fun SagerApp(model: SagerViewModel) {
                 if (imported is PendingLibraryRestore.BundleBackup) model.discardPreparedImport(imported.prepared)
                 return@launch
             }
-            pendingRestore = imported
-            backupDescription = description
+            withContext(Dispatchers.Main.immediate) {
+                pendingRestore = imported
+                backupDescription = description
+            }
         }
     }
     val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
