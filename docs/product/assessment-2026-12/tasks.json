@@ -2213,29 +2213,29 @@
         {
           "name": "Android #217",
           "run": 48836864852,
-          "result": "passed — JSON/data tests, APK assembly and Android 35 Compose E2E; artifact 16550529839.",
+          "result": "passed — JSON/data unit tests, APK assembly, Android 35 Compose E2E; artifact 16550529839.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
         },
         {
           "name": "Windows #158",
           "run": 48836864906,
-          "result": "passed — local MCP/storage, browser E2E, desktop layout, Rust tests, NSIS installer, restart/restore and bundled MCP; installer artifact 16552850943, digest sha256:0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb.",
+          "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16552850943.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
         },
         {
           "name": "macOS #152",
           "run": 48836864915,
-          "result": "in progress — currently at Run shared browser and desktop layout checks; build and package verification have not completed.",
+          "result": "in progress — Tauri check is active; prior browser/layout checks and setup passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
         },
         {
-          "name": "iOS #177",
+          "name": "iOS #177 attempt 2",
           "run": 48836864908,
-          "result": "queued — currently no build/test step is running; retry fix not yet verified.",
+          "result": "queued — attempt 1 canceled after 15 minutes with runner_id=0, empty runner name and zero steps; attempt 2 job 150177327140 has no runner or steps yet.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
         }
       ],
-      "note": "Quality #322, Android #217 and Windows #158 passed. Android artifact 16550529839 contains APK/test reports. Windows installer artifact 16552850943 has SHA-256 digest 0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb. macOS #152 remains at Run shared browser and desktop layout checks and iOS #177 is queued. Parent ee35d25 passed macOS #151 with App/DMG, packaged MCP/storage and checksum verification; Android #216 and Windows #157 also passed. iOS #176 had only the Xcode service termination, no Swift diagnostic or XCTest. b81f683 fixes the retry match and timeout; #177 has not started. Keep iOS partial and matrix unchanged."
+      "note": "Quality #322, Android #217 and Windows #158 passed. Android artifact 16550529839 contains APK/test reports. Windows installer artifact 16552850943 (Actions artifact digest sha256:0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb). macOS #152 is at Tauri check; earlier macOS #151 fully passed app/DMG, MCP and recovery on parent ee35d25. iOS #176 on ee35d25 failed at EmitSwiftModule with Xcode service termination, no source diagnostic, and the old matcher missed the wording. Commit b81f683 fixes matcher/timeout. iOS #177 attempt 1 canceled after 15 minutes with runner_id 0, empty runner name, and zero steps; rerun attempt 2 job 150177327140 remains queued with no runner, so the retry has not been exercised. The user-provided old run #48745167611 likewise had runner_id 0 and zero steps on old head dec5b77. Do not mark iOS verified. Coverage unchanged."
     },
     "latest_validation_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124"
   }
