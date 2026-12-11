@@ -1,13 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head 1259602）
 
-- 提交 [1259602](https://github.com/JasperSage/SagerNote/commit/12596022652d87bcf9131ddee99bb4a93e85575c) 仅调整 iOS CI runner：macos-26-intel / Xcode 26.6。前置依据是 iOS #173 曾实际接手该 x64 runner，且 macOS #152 在同 runner 全绿；b81f683 的精确错误重试和 60 分钟 job timeout 保留。
-- 父提交 b81f683 的 Quality #322、Android #217、Windows #158、macOS #152 已通过。macOS artifact `16554896293`，Windows installer artifact `16552850943`，Android artifact `16550529839`。
-- iOS #176 在 `EmitSwiftModule` 因 Xcode service termination 失败、无 Swift 编译诊断。iOS #177 的 attempt 1–3 都在 runner 分配前取消，`runner_id=0`、零步骤，重试代码未执行。
-- 新 head 当前 CI：
-  - Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)：completed/success
-  - iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252)：in_progress — Install XcodeGen
-  - Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)：in_progress — Run JSON/data unit tests and assemble APK；Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)：in_progress — Install desktop dependencies；macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120)：in_progress — Set up Rust。
-- 矩阵状态未变；iOS 保持 partial，T04/T05 继续进行中。只有 iOS build 与 XCTest 均完成后才更新验收状态。
+- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140) 均已通过。Android artifact `16557186912`；Windows 安装包 artifact `16556502670`，SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) 已获得 macOS 26 x64 runner，XcodeGen 和工程生成通过，正在构建模拟器 App；XCTest 未开始。macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过工具链准备，正在安装 WebKit。
+- 新 head 之前的 #177 attempts 1–3 都因 runner 未分配而零步骤取消。1259602 依照 #173 的真实 runner 获取记录切回 macos-26-intel/Xcode 26.6，保留 b81f683 的准确错误文本重试和 60 分钟超时。
+- iOS #176 的源码构建诊断仍是 Xcode service termination、无 Swift 错误。新 #178 的构建/重试/XCTest尚待结果。
+- Quality #323 全仓隐私、共享契约与矩阵检查通过；覆盖状态未变化，iOS 保持 partial，T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
