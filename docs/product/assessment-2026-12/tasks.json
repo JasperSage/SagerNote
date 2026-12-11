@@ -518,7 +518,8 @@
           "2026-12-12: iOS #174 and macOS #149 were cancelled before steps; annotations state hosted runners were not acquired after multiple attempts. Workflow commit c8f3385 switches iOS to macos-15-intel with Xcode 26.3/x86_64; iOS #175 is queued.",
           "Android #215 attempt 1 failed at test Activity destruction with Compose SlotTable ArrayIndexOutOfBoundsException; rerun attempt 2 passed on the same source. Commit ee35d25 explicitly closes the card reader before test teardown; Android #216 is the focused revalidation.",
           "On code head 74556ed, iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after one retry at SagerNote EmitSwiftModule with Xcode build-service termination; no Swift source diagnostic, XCTest skipped, no xcresult. Workflow commit 74556ed restores macos-26 ARM/native Xcode 26.6 based on older-source iOS #143 app-build and 36-unit-test success; #143 UI flow failed. iOS #179 is queued with zero steps, so current iOS build/tests remain unverified.",
-          "On code head 74556ed, Android #219 passed JVM/data tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 passed packed Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri/Rust, NSIS installer, restart/restore and bundled MCP (installer artifact 16566522991, SHA-256 95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 remains in Set up Rust; iOS #179 is queued without steps."
+          "On code head 74556ed, Android #219 passed JVM/data tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 passed packed Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri/Rust, NSIS installer, restart/restore and bundled MCP (installer artifact 16566522991, SHA-256 95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 remains in Set up Rust; iOS #179 is queued without steps.",
+          "macOS #154 on code head 74556ed passed shared WebKit/browser/layout, Tauri target, host tests, macOS App/DMG, packaged MCP and storage recovery; preview artifact 16569071006 (SHA-256 4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8), paging artifact 16566508307."
         ],
         "ci_runs": [
           {
@@ -1094,7 +1095,7 @@
           {
             "name": "iOS #179",
             "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
-            "result": "queued — macos-26 ARM/native Xcode 26.6; no runner or steps yet.",
+            "result": "attempt 1 cancelled with zero steps/no runner; targeted rerun after macOS #154 released its runner, attempt 2 job 150298606743 is queued.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
           },
           {
@@ -1118,7 +1119,7 @@
           {
             "name": "macOS #154",
             "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
-            "result": "in progress — runner acquired; Rust setup running before app build/tests.",
+            "result": "success — shared browser/layout, Tauri target, host tests, App/DMG, packaged MCP and storage recovery passed; preview artifact 16569071006, sha256:4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8; paging artifact 16566508307.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
           }
         ],
@@ -1149,7 +1150,7 @@
           "After macOS #147 releases its runner, queue one iOS retry on macos-26/Xcode 26.6/arm64 and check runner assignment before waiting; keep coverage partial if it again has zero steps.",
           "iOS #172 attempt 2 is queued after macOS #147 completed. Confirm runner acquisition and the simulator build/XCTest result; zero steps remains unverified.",
           "Do not repeat the same macos-26 arm64 zero-step retry. Resolve runner availability or select a confirmed available macOS runner, then verify XcodeGen, simulator app build, XCTest and (where relevant) UI tests before changing iOS coverage.",
-          "iOS #179 remains queued on macos-26 ARM/native Xcode 26.6; verify runner acquisition, simulator app build and XCTest before changing iOS coverage. iOS #143 is older-source toolchain evidence only and its UI flow failed. Android #219 and Windows #160 passed; macOS #154 is still in Set up Rust. Keep T04/T05 in_progress."
+          "iOS #179 attempt 1 was cancelled with zero steps/no runner; a targeted rerun after macOS #154 released the runner is attempt 2, job 150298606743, currently queued on macos-26 ARM/native Xcode 26.6. Verify runner acquisition, simulator app build and XCTest before changing iOS coverage. iOS #143 remains older-source toolchain evidence only and its UI flow failed. Android #219, Windows #160 and macOS #154 passed; keep T04/T05 in_progress."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
@@ -2261,23 +2262,23 @@
         {
           "name": "Windows #160",
           "run": 48868902493,
-          "result": "passed — packed Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E, layout, Tauri, Rust tests, NSIS installer, restart/restore and bundled MCP; installer artifact 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104.",
+          "result": "passed — Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS installer, restart/restore and packaged MCP; installer artifact 16566522991 (sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99), paging artifact 16567166104.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
         },
         {
           "name": "macOS #154",
           "run": 48868902513,
-          "result": "in progress — runner acquired; Set up Rust remains active. App build, host tests and packaged storage/MCP verification have not started; log endpoint currently returns no content.",
+          "result": "passed — packed Web, contracts, MCP/storage, paging benchmark, WebKit browser/layout, Tauri target, host tests, app/DMG, packaged MCP and storage recovery; preview artifact 16569071006 (sha256:4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8), paging artifact 16566508307.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
         },
         {
-          "name": "iOS #179",
+          "name": "iOS #179 attempt 1",
           "run": 48868902550,
-          "result": "queued — no runner/steps yet. Uses macos-26 ARM/native Xcode 26.6 configuration restored from older-source #143 toolchain evidence; current-source build and tests remain unverified.",
+          "result": "cancelled with zero steps/no runner. A targeted rerun was started after macOS #154 released its runner; attempt 2 job 150298606743 is queued and current-source build/tests remain unverified.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
         }
       ],
-      "note": "On code head 74556ed, Repository Quality #324 passed whole-repository sensitive-data scan, shared contracts and platform coverage. Android #219 fully passed data/JVM tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 fully passed Web, contract, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS, restart/restore and bundled MCP checks (installer artifact 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 has a runner but remains in Set up Rust; app build/tests are not reached and log endpoint returned no content. iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after the one retry at SagerNote EmitSwiftModule due to Xcode build-service termination; no source diagnostic, XCTest skipped, no xcresult. iOS #179 is queued on macos-26 ARM/native. Older-source #143 passed app build and all 36 unit tests but failed a UI flow; toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 in_progress."
+      "note": "On code head 74556ed, Repository Quality #324 passed whole-repository sensitive-data scan, shared contracts and platform coverage. Android #219 passed data/JVM tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 passed Web, contracts, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS, restart/restore and packaged MCP (installer 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 passed shared browser/layout, Tauri target, host tests, App/DMG, packaged MCP and storage recovery (preview artifact 16569071006, sha256:4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8; paging artifact 16566508307). iOS #178 attempt 3 on Intel/x86_64 failed after one retry at SagerNote EmitSwiftModule due to Xcode build-service termination; no source diagnostic, XCTest skipped, no xcresult. iOS #179 attempt 1 cancelled with zero steps/no runner. After macOS released its runner, a targeted rerun was triggered; attempt 2 job 150298606743 is queued on macos-26 ARM/native Xcode 26.6. Older-source #143 passed app build and 36 unit tests but failed a UI flow; toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 in_progress."
     },
     "latest_validation_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba"
   }
