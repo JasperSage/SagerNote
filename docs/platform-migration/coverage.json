@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "b042fc511f376650f632afce787efb2a094d9a5f",
+  "last_audited_commit": "c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1111,43 +1111,43 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #173 x86_64 app module emission failed with Xcode build-service termination and no Swift diagnostic; #174 is queued after LibraryScreen decomposition. iOS remains partial.",
+    "apple_runner_result": "iOS #173 x86_64 module emission failed with an Xcode build-service termination without Swift diagnostics. iOS #174 and macOS #149 were cancelled before steps because hosted runners were not acquired after multiple attempts. iOS workflow moves to previously acquired macos-15-intel/Xcode 26.3/x86_64; #175 is pending. iOS remains partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "b042fc511f376650f632afce787efb2a094d9a5f",
+      "workflow_head": "c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #319",
-          "run": 48822733350,
-          "result": "success — sensitive-data scan, contracts and coverage validation passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733350"
+          "name": "Repository Quality #320",
+          "run": 48826062997,
+          "result": "in progress — repository privacy, shared contracts and coverage validation pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826062997"
         },
         {
-          "name": "Android #214",
-          "run": 48822733274,
-          "result": "success — JVM/data tests, APK build and Android 35 Compose E2E passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733274"
+          "name": "Android #215",
+          "run": 48826063348,
+          "result": "in progress — validation after the iOS view decomposition.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063348"
         },
         {
-          "name": "iOS #174",
-          "run": 48822733149,
-          "result": "queued at handoff; no build steps started. Revalidates LibraryScreen decomposition.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733149"
+          "name": "iOS #175",
+          "run": 48826063070,
+          "result": "queued — macos-15-intel/Xcode 26.3/x86_64 revalidation; no steps started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063070"
         },
         {
-          "name": "macOS #149",
-          "run": 48822733158,
-          "result": "queued at handoff; no build steps started.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733158"
+          "name": "macOS #150",
+          "run": 48826063272,
+          "result": "queued — no steps started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063272"
         },
         {
-          "name": "Windows #155",
-          "run": 48822733117,
-          "result": "success — browser/MCP/layout, Tauri/Rust, NSIS installer, restart/recovery and packaged MCP passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733117"
+          "name": "Windows #156",
+          "run": 48826063064,
+          "result": "in progress — validation after the iOS view decomposition.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063064"
         }
       ],
-      "note": "iOS #173 failed at EmitSwiftModule after an Xcode build-service termination without Swift source diagnostics; #174 validates a LibraryScreen decomposition intended to reduce compiler pressure. Quality, Android and Windows passed. iOS/macOS are queued; no feature coverage cells promoted."
+      "note": "iOS #173 reached Xcode build then failed at SagerNote EmitSwiftModule due Xcode build-service termination without Swift source diagnostic. The LibraryScreen decomposition is pending validation. iOS #174 and macOS #149 cancelled before steps; GitHub annotations say hosted runners were not acquired after multiple attempts. iOS workflow now uses the previously acquired macos-15-intel label with Xcode 26.3 and x86_64 simulator. No feature coverage promotion."
     },
     "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   }
