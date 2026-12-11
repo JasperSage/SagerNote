@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "7611b12852547e7efe0d306761cc3c39acaed592",
+  "last_audited_commit": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1113,7 +1113,7 @@
     "assessment_branch": "docs/product-strategy-2026-12",
     "apple_runner_result": "Both Apple jobs were cancelled before any step ran; cause is unknown.",
     "latest_ci_snapshot": {
-      "workflow_head": "7611b12852547e7efe0d306761cc3c39acaed592",
+      "workflow_head": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
       "coverage_status_changes": [],
       "runs": [
         {
@@ -1137,7 +1137,7 @@
         {
           "name": "iOS #161 on head 7611b128",
           "run": 48760639421,
-          "result": "in progress — macos-15-intel runner acquired; XcodeGen and project generation passed; simulator app build is still running and XCTest has not started.",
+          "result": "cancelled at the 45-minute job limit during Swift module emission for SagerNote. The log shows no source diagnostic; unit tests were skipped and no xcresult was produced. Three swift-frontend processes, SWBBuildService, and xcodebuild were terminated during cleanup.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639421"
         },
         {
@@ -1145,9 +1145,39 @@
           "run": 48760639444,
           "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
+        },
+        {
+          "name": "Repository Quality #307 on head c1f82c3",
+          "run": 48768803850,
+          "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
+        },
+        {
+          "name": "Android #202 on head c1f82c3",
+          "run": 48768803997,
+          "result": "in progress — data/JVM tests and APK/E2E workflow are running; final outcome pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
+        },
+        {
+          "name": "Windows #143 on head c1f82c3",
+          "run": 48768804332,
+          "result": "in progress — final desktop/installer checks pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
+        },
+        {
+          "name": "iOS #162 on head c1f82c3",
+          "run": 48768804073,
+          "result": "queued — macos-26 / Xcode 26.6 revalidation pending; no runner steps yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
+        },
+        {
+          "name": "macOS #137 on head c1f82c3",
+          "run": 48768804056,
+          "result": "queued — no runner steps yet; do not count as a build or test.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
         }
       ],
-      "note": "Android and Windows passed. iOS build remains in progress. macOS was cancelled before any job step (0 steps), and diagnostics provide no cause or source log. Existing feature cells remain unchanged; this snapshot does not promote any platform to verified."
+      "note": "Repository Quality #307 scanned secrets and validated contracts/matrix. Android #202 and Windows #143 are still running; iOS #162 and macOS #137 are queued. iOS #161 timed out during module emission on Xcode 16.4, so the workflow now uses macos-26/Xcode 26.6. Existing feature cells remain unchanged and no platform is promoted."
     }
   }
 }
