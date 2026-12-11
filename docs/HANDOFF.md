@@ -1,10 +1,13 @@
-## 最新验证（2026-12-12 · PR #1 head b81f683）
+## 最新验证（2026-12-12 · PR #1 head 1259602）
 
-- Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931)、Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852)、Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906)、macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 均已通过。Android artifact `16550529839`；Windows 安装包 artifact `16552850943`，SHA-256 `0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb`；macOS 预览包 artifact `16554896293`，SHA-256 `6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881`。
-- macOS #152 已通过 WebKit/浏览器/布局、Tauri/宿主单测、App/DMG、包内 MCP、存储恢复和 checksum 验证。Windows #158 通过安装包、重启恢复和随包 MCP；Android #217 通过单测、APK 与 Android 35 E2E。
-- iOS #176 在 `EmitSwiftModule` 遇到 Xcode build-service termination，无 Swift 诊断；提交 [b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 已修正一次重试匹配和 60 分钟超时。
-- iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) attempt 1、2 均在 15 分钟后取消，`runner_id=0`、无 runner 名称、零步骤。attempt 3 job `150187408891` 正在排队，无 runner，重试尚未执行。用户提供的旧检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 也因旧 head 无 runner、零步骤取消。
-- 覆盖能力状态未变；iOS 保持 partial，T04/T05 仍进行中。无 runner 的取消不算构建或测试通过。
+- 提交 [1259602](https://github.com/JasperSage/SagerNote/commit/12596022652d87bcf9131ddee99bb4a93e85575c) 仅调整 iOS CI runner：macos-26-intel / Xcode 26.6。前置依据是 iOS #173 曾实际接手该 x64 runner，且 macOS #152 在同 runner 全绿；b81f683 的精确错误重试和 60 分钟 job timeout 保留。
+- 父提交 b81f683 的 Quality #322、Android #217、Windows #158、macOS #152 已通过。macOS artifact `16554896293`，Windows installer artifact `16552850943`，Android artifact `16550529839`。
+- iOS #176 在 `EmitSwiftModule` 因 Xcode service termination 失败、无 Swift 编译诊断。iOS #177 的 attempt 1–3 都在 runner 分配前取消，`runner_id=0`、零步骤，重试代码未执行。
+- 新 head 当前 CI：
+  - Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)：completed/success
+  - iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252)：in_progress — Install XcodeGen
+  - Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)：in_progress — Run JSON/data unit tests and assemble APK；Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)：in_progress — Install desktop dependencies；macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120)：in_progress — Set up Rust。
+- 矩阵状态未变；iOS 保持 partial，T04/T05 继续进行中。只有 iOS build 与 XCTest 均完成后才更新验收状态。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
