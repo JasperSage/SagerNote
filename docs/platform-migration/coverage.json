@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "12596022652d87bcf9131ddee99bb4a93e85575c",
+  "last_audited_commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1111,46 +1111,46 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #178 attempt 1 ended failure after 54m with missing logs; cause unknown, XCTest did not start. Attempt 2 cancelled queued with zero steps/no runner. Attempt 3 acquired macos-26-intel; XcodeGen install is running and simulator build/tests are pending. iOS remains partial.",
+    "apple_runner_result": "iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed at SagerNote EmitSwiftModule after the configured retry due to Xcode build-service termination; no source diagnostic, XCTest skipped, no xcresult. iOS #179 on macos-26 ARM/native Xcode 26.6 is queued with zero steps. iOS remains partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
+      "workflow_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #323",
-          "run": 48845927096,
-          "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927096"
+          "name": "Repository Quality #324",
+          "run": 48868902486,
+          "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902486"
         },
         {
-          "name": "Android #218",
-          "run": 48845927178,
-          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16557186912.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927178"
+          "name": "Android #219",
+          "run": 48868902532,
+          "result": "in progress — JSON/data unit tests and APK assembly passed; Android 35 Compose E2E is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902532"
         },
         {
-          "name": "Windows #159",
-          "run": 48845927140,
-          "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16556502670, digest sha256:7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
+          "name": "Windows #160",
+          "run": 48868902493,
+          "result": "in progress — packed Web, contracts, MCP/storage, paging benchmark, browser E2E and layout passed; Tauri check is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
         },
         {
-          "name": "macOS #153",
-          "run": 48845927120,
-          "result": "passed — WebKit/browser/layout, Tauri/host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16559720529; sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
+          "name": "macOS #154",
+          "run": 48868902513,
+          "result": "in progress — runner acquired; Rust setup is running before app build and tests.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
         },
         {
-          "name": "iOS #178",
-          "run": 48845930252,
-          "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and project generation passed, but job still reports build in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m queued, zero steps/no runner. Attempt 3 acquired macos-26-intel; Install XcodeGen is running, project generation/build/tests pending (job 150244449549).",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
+          "name": "iOS #179",
+          "run": 48868902550,
+          "result": "queued — no runner/steps yet. Uses macos-26 ARM/native Xcode 26.6 configuration restored from the known-good #143 toolchain; current-source build and tests remain unverified.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
         }
       ],
-      "note": "On 1259602, Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired runner, passed XcodeGen/project generation then ended failure after 54m; logs return BlobNotFound while job step remains in_progress, so cause unknown and XCTest did not start. Attempt 2 cancelled after ~15m in queue, zero steps/no runner. Attempt 3 job 150244449549 acquired macos-26-intel and is running Install XcodeGen; build and XCTest pending. Coverage unchanged, iOS partial."
+      "note": "On code head 74556ed, Repository Quality #324 passed the whole-repository sensitive-data scan, shared data contract and platform-matrix checks. Android #219 passed JVM/data tests and APK assembly; Compose E2E is active. Windows #160 passed browser/MCP/storage, attachment paging benchmark and layout checks; Tauri check is active. macOS #154 acquired a runner and is setting up Rust. iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after the one configured retry at SagerNote EmitSwiftModule when Xcode reported 'The Xcode build system has terminated due to an error'; no Swift source diagnostic, XCTest skipped, no xcresult. iOS #179 is queued on macos-26 ARM/native configuration. Historical iOS #143 on an older source commit built the simulator app and passed all 36 unit tests on macos-26 ARM/Xcode 26.6, but its UI test flow failed; this is toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 remain in_progress."
     },
-    "current_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
-    "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
+    "current_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+    "latest_validation_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba"
   },
   "latest_ci_snapshot": {
     "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
