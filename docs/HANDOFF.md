@@ -1,15 +1,15 @@
 # SagerNote 开发接手摘要
 
-## 最新交接（2026-12-10）：T03 凭证隔离等待 Apple runner
+## 最新交接（2026-12-11）：T04/T05 等待 iOS 验收
 
-- 当前实现 head [`75b835d`](https://github.com/JasperSage/SagerNote/commit/75b835d5f59e26a58acfc2b255489a9b4cf58526)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 与产品方案 PR [#2](https://github.com/JasperSage/SagerNote/pull/2) 均未合并。
-- Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 全通过；Repository Quality #258 的隐私、平台矩阵和共享契约通过。Windows #94 全流程通过，含 Web/MCP E2E、存储/布局、Tauri/Rust、NSIS 安装包。
-- T03 Android 传输层已有注入 fake HTTPS connection 与 Keystore 仪器测试，覆盖请求、地址隔离、响应超限、取消、重定向和清除。
-- iOS #110 的 31 项 XCTest 通过，UI 流程仅失败在预览按钮 `isHittable`。75b835d 已改为检查按钮位于键盘上方并坐标触碰；新增随机账户测试 Keychain 删除后读回为空。
-- iOS #113 与 macOS #88 仍无 runner steps。T03 保持 `in_progress`，Keychain 测试与 iOS UI 复验尚无本轮 Apple 执行证据。Android 仍只有一个 active service profile。
-- 本轮未触碰本地已有工作树；它含未提交改动且落后远端。代码通过 GitHub PR 分支提交，避免覆盖本地现场。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head dec5b77；应用代码基线 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c)。PR #1 和产品方案 PR #2 未合并。
+- e21d184 的 Android #192、Windows #133、macOS #127 与 Repository Quality #297 全通过。当前 PR head 的 Android #199、Windows #140、macOS #134、Repository Quality #304 也全通过。
+- iOS #152 在 ZIPFoundation 链接时 Xcode build service 崩溃，unit/UI 测试都没有运行。Xcode 26.x、架构限制和一次重试没有解决；macos-15/Xcode 16.4 的 iOS #159 尚在队列，没有 runner steps。
+- e21d184 已加入 iOS 资料库 Button 导航、同步选定画板会话、稳定返回 accessibility ID 和搜索返回用例；它们仍没有 iOS XCTest 结果。此前 #146 的 build/单测通过但 UI 有引用格式断言、旧返回 ID 和重启后导航挂起问题，当前代码尚未复验这些路径。
+- T04 草稿恢复、T05 排序/搜索/导航继续标记 in_progress；覆盖矩阵的 Apple/整体状态保持 partial。Android emulator 通过不等于真机恢复、低存储、输入法或辅助功能已验收。
 
-接续：先读 #113/#88 完整结果。Apple 零步骤不能当通过；T03 关闭前覆盖矩阵不升级。T03 完成后接续 T04 草稿恢复，按工单更新五端进度与交接。
+接续：先检查 [iOS #159](https://github.com/JasperSage/SagerNote/actions/runs/48745167611)。有 runner 后读 build/XCTest 日志并按真实失败修复；通过后再更新 T04/T05 与覆盖矩阵。若 Xcode 服务仍在依赖链接阶段崩溃，记录工具链失败并选一次有依据的隔离方案，不反复盲目更换配置。CI artifact、个人资料库、API Key 和签名材料不提交。
+
 ## 2026-12-09 · SagerThread T01 固定基线已完成
 
 - 从评审分支 T01 起步，主干快照 `f093680`、开发源码 `e31796d`、对应 Android/Windows/质量 CI 代码快照 `2091648` 已分别登记；PR #2 仍未合并。评审在 [`docs/product-strategy-2026-12`](https://github.com/JasperSage/SagerNote/tree/docs/product-strategy-2026-12/docs/product/assessment-2026-12)，复跑指引见 [T01 基线](platform-migration/t01-baseline-2026-12-09.md)。
