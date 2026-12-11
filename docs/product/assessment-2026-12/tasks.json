@@ -713,7 +713,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "first attempt cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. Targeted retry job 149884459118 is queued. macOS application code is unchanged from successful run #134.",
+            "result": "both attempts cancelled before runner startup (jobs 149872694438 and 149884459118; 0 steps). Code Review annotations for both report hosted runner acquisition failed after multiple attempts due macOS arm64 capacity constraints. The app source was unchanged; prior macOS #134 passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -733,7 +733,7 @@
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
           "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic.",
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
-          "Complete iOS #160 and the macOS #135 targeted retry (job 149884459118); Windows #141 already passed. Update coverage only from completed workflow steps."
+          "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -1219,7 +1219,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "first attempt cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. Targeted retry job 149884459118 is queued. macOS application code is unchanged from successful run #134.",
+            "result": "both attempts cancelled before runner startup (jobs 149872694438 and 149884459118; 0 steps). Code Review annotations for both report hosted runner acquisition failed after multiple attempts due macOS arm64 capacity constraints. The app source was unchanged; prior macOS #134 passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -1236,7 +1236,7 @@
           "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
-          "Complete iOS #160 and the macOS #135 targeted retry (job 149884459118); Windows #141 already passed. Update coverage only from completed workflow steps."
+          "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes."
         ]
       },
       "follow_up": [
