@@ -15,6 +15,7 @@ final class CanvasFlowUITests: XCTestCase {
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 3))
         name.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText(boardName)
         name.typeText("\n")
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
@@ -89,6 +90,7 @@ final class CanvasFlowUITests: XCTestCase {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The library search field must own the keyboard before typing.")
         search.typeText(boardName)
         let result = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 5))
@@ -120,6 +122,7 @@ final class CanvasFlowUITests: XCTestCase {
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 3))
         name.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText("Research")
         XCTAssertEqual(name.value as? String, "Research")
         XCTAssertTrue(app.buttons["name-create"].isEnabled)
