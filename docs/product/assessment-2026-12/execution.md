@@ -1,7 +1,5 @@
 # 实施模型工作手册
 
-# 实施模型工作手册
-
 ## 最新接续（2026-12-11 · PR #1 head c1f82c3）
 
 - Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850) 通过敏感数据扫描、共享契约和覆盖矩阵检查。
@@ -12,6 +10,7 @@
 - 本轮更新后重新按 `scripts/check_sensitive_data.py` 六类规则扫描 5 个维护文档，结果：0 命中。没有把密钥、个人资料或本机路径写入工单。
 
 接续先等待 iOS #162 和 macOS #137 真正进入步骤；若 Apple runner 仍未分配，记录 0-step 基础设施状态，不重复标为源码失败。完成 Apple 复验后更新本节、任务队列、覆盖矩阵、平台进度与 handoff。PR #1 与文档 PR #2 均保持打开，不合并。
+
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
 - 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
