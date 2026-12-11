@@ -713,7 +713,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. macOS application code is unchanged from the successful run #134 on the previous PR head.",
+            "result": "first attempt cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. Targeted retry job 149884459118 is queued. macOS application code is unchanged from successful run #134.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -732,8 +732,8 @@
           "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
           "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic.",
-          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result.",
-          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits."
+          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
+          "Complete iOS #160 and the macOS #135 targeted retry (job 149884459118); Windows #141 already passed. Update coverage only from completed workflow steps."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -1219,7 +1219,7 @@
           {
             "name": "macOS #135 on workflow head 1b7a763",
             "run": 48752847162,
-            "result": "cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. macOS application code is unchanged from the successful run #134 on the previous PR head.",
+            "result": "first attempt cancelled before runner startup (0 steps); Code Review annotation reports hosted runner acquisition failed after multiple attempts and macOS arm64 capacity constraints. Targeted retry job 149884459118 is queued. macOS application code is unchanged from successful run #134.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48752847162"
           }
         ],
@@ -1235,8 +1235,8 @@
           "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
           "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
-          "Complete iOS #160 on macos-15-intel/Xcode 16.4 and inspect simulator build plus XCTest, including quote formatting, library search/back and draft recovery. Also wait for Windows #141 and macOS #135 before recording this head's cross-platform result.",
-          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits."
+          "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
+          "Complete iOS #160 and the macOS #135 targeted retry (job 149884459118); Windows #141 already passed. Update coverage only from completed workflow steps."
         ]
       },
       "follow_up": [
