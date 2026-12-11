@@ -385,7 +385,8 @@
           "Windows run #100 在 Chromium/WebKit、MCP、本地存储、桌面布局、Tauri、Rust 单测与 NSIS 安装包步骤全部通过；Android run #159 的 JVM/data、APK 与 Android 35 Compose E2E 全通过。",
           "Android a0398c0 creates a fresh Compose create-dialog session and keeps the restored-draft status visible across autosave; the recovery test no longer appears among #181 failures.",
           "e86e3ff sends the bundle-restore confirmation state to Dispatchers.Main.immediate after background parsing; Android #182 is the pending regression run.",
-          "iOS #141 quote-format UI path passed, but reopening a board after app restart kept the main thread busy. e86e3ff changes active-board selection to session state to avoid validating/encrypting the whole library during navigation; iOS #142 is pending."
+          "iOS #141 quote-format UI path passed, but reopening a board after app restart kept the main thread busy. e86e3ff changes active-board selection to session state to avoid validating/encrypting the whole library during navigation; iOS #142 is pending.",
+          "Commit 1faf315 defers active-board session selection to the next SwiftUI task turn and adds relaunch/open-board diagnostics; iOS #144 is the first rerun of the failing draft-recovery path and remains pending."
         ],
         "ci_runs": [
           {
@@ -594,14 +595,14 @@
           }
         ],
         "limitations": [
-          "Web drafts stay in local IndexedDB, do not sync between devices and have no application-layer encryption.",
-          "The iOS board-reopen flow failed in #141 and awaits #142. Android #181 had an unrelated bundle-import confirmation thread error; #182 is pending.",
+          "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
+          "iOS #143 failed only in testNewCardDraftReturnsAfterEditorCloseAndAppRestart after tapping a saved board following relaunch; #144 runs the candidate scheduling change from 1faf315.",
           "Physical-device low-storage, process-kill/background restore, system-backup recovery, input-method interruption and cross-device recovery remain unverified."
         ],
         "follow_up": [
-          "Check Android #182 JVM/data tests, APK and Android 35 Compose E2E; confirm both draft restore and bundle-import confirmation complete.",
-          "Check iOS #142 XCTest and UI tests, especially save, close, terminate, relaunch, reopen board, recover draft and save the recovered card.",
-          "If either fails, keep the failing synthetic fixture and artifact on D:, repair the product path, then wait for all workflows on the new head. Keep T04 in_progress until each supported platform path is evidenced."
+          "Complete iOS #144; if board navigation succeeds, verify the draft banner, recovered title/body, save and read-back in the same test.",
+          "If it still stalls, inspect the failing app transition and split a minimal reopen-board UI test from draft persistence; keep T04 in_progress until both paths pass.",
+          "Keep Android emulator evidence from #183 separate from physical-device recovery; retest all five workflows on one code head after a fix."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
@@ -910,14 +911,14 @@
           }
         ],
         "limitations": [
-          "iOS #141 ran but its board-reopen UI test stalled; e86e3ff fix awaits #142. iOS library search parity is still missing.",
-          "Android library search covers names, not card bodies or indexed full-text search.",
-          "Physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+          "Android library search and nested-folder route/scroll restoration are implemented and passed focused Compose coverage in #183; the earlier source-audit note claiming absence was incorrect.",
+          "iOS global search, folder-path labels and search/canvas return test are present in 1faf315; iOS #144 has not completed.",
+          "iOS nested-folder list-position restoration has not been separately asserted; physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
         ],
         "follow_up": [
-          "Read iOS #142 UI test logs and confirm that opening an existing canvas after relaunch completes promptly; do not raise coverage based only on build success.",
-          "Recheck Android #182 connected tests and Windows #123 desktop checks; preserve dependency-aware sort and all navigation-return assertions.",
-          "Then document the remaining iOS search parity choice and device-only gaps; keep unsupported scenarios partial/needs_device."
+          "Do not reimplement Android library search or nested-folder route/scroll restoration; retain #183 as the evidence.",
+          "Finish iOS #144 for both the relaunch/open-board draft path and the new search/canvas round-trip test; add a focused nested-folder return assertion only if coverage remains absent.",
+          "Keep T05 in_progress until five-platform checks pass on the same source head; device-only gaps remain partial."
         ]
       },
       "follow_up": [
@@ -925,7 +926,7 @@
         "Finish iOS #144 and confirm both board reopen after restart and search query/result restoration. If either fails, inspect the precise UI transition and add the smallest focused regression.",
         "Run Android, iOS, Windows, macOS and Repository Quality at the same source head; keep physical-device gaps partial."
       ],
-      "documentation_commit": "pending",
+      "documentation_commit": "62c165588c4899de0588f8ddf2690d8528a9e67d",
       "limitations": [
         "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous statement that Android lacked these features was based on a stale checkout and is withdrawn.",
         "iOS global library search, folder breadcrumbs and search/canvas return coverage are implemented in 1faf315; iOS #144 is still running. Search result list position within deeply nested folders has not been separately asserted on iOS.",
