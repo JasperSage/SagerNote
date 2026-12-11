@@ -373,7 +373,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "7611b12852547e7efe0d306761cc3c39acaed592",
+        "source_commit": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -390,7 +390,9 @@
           "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests.",
           "On e21d184 the quote-format UI assertion waits up to four seconds for the UITextView value to reflect the toolbar action, avoiding an immediate read before SwiftUI/UIKit state propagation; this test change still needs iOS XCTest execution.",
           "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete.",
-          "On head 7611b128, SHA-256 bytes are converted to lowercase hex with an explicit loop; XCTest asserts the stable draft ID and encrypted draft filename remain byte-for-byte compatible."
+          "On head 7611b128, SHA-256 bytes are converted to lowercase hex with an explicit loop; XCTest asserts the stable draft ID and encrypted draft filename remain byte-for-byte compatible.",
+          "iOS #161 on macos-15-intel/Xcode 16.4 was cancelled at 45 minutes during EmitSwiftModule for SagerNote; no source error was emitted, tests were skipped, and no xcresult exists. The SHA-256 formatter simplification did not remove this toolchain stall.",
+          "On prior source head 3aa3c35, iOS #143 used macos-26-arm64/Xcode 26.6, built the app and passed all 36 unit tests; its separate draft-recovery UI flow failed. c1f82c3 returns the workflow to that tested toolchain."
         ],
         "ci_runs": [
           {
@@ -738,7 +740,7 @@
           {
             "name": "iOS #161 on head 7611b128",
             "run": 48760639421,
-            "result": "in progress — macos-15-intel runner acquired; XcodeGen and project generation passed; simulator app build is still running and XCTest has not started.",
+            "result": "cancelled at the 45-minute job limit during Swift module emission for SagerNote. The log shows no source diagnostic; unit tests were skipped and no xcresult was produced. Three swift-frontend processes, SWBBuildService, and xcodebuild were terminated during cleanup.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639421"
           },
           {
@@ -746,6 +748,36 @@
             "run": 48760639444,
             "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
+          },
+          {
+            "name": "Repository Quality #307 on head c1f82c3",
+            "run": 48768803850,
+            "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
+          },
+          {
+            "name": "Android #202 on head c1f82c3",
+            "run": 48768803997,
+            "result": "in progress — data/JVM tests and APK/E2E workflow are running; final outcome pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
+          },
+          {
+            "name": "Windows #143 on head c1f82c3",
+            "run": 48768804332,
+            "result": "in progress — final desktop/installer checks pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
+          },
+          {
+            "name": "iOS #162 on head c1f82c3",
+            "run": 48768804073,
+            "result": "queued — macos-26 / Xcode 26.6 revalidation pending; no runner steps yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
+          },
+          {
+            "name": "macOS #137 on head c1f82c3",
+            "run": 48768804056,
+            "result": "queued — no runner steps yet; do not count as a build or test.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
           }
         ],
         "limitations": [
@@ -756,9 +788,11 @@
           "iOS run #152 (code e21d184, Xcode 26.6) failed with `unexpected service error: The Xcode build system has crashed` while linking ZIPFoundation; no unit/UI tests ran. Architecture-limiting, a single retry and Xcode 26.5/26.2 or debug-dylib adjustments did not remove the crash. The latest macOS-15/Xcode-16.4 run #159 is queued.",
           "The quote UI assertion failure from iOS #146 has a bounded asynchronous wait in e21d184; it is a test synchronization improvement, not evidence that the toolbar action now passes.",
           "Latest run on workflow head 1b7a763: Android #200 and Repository Quality #305 passed; iOS #160 build, Windows #141 and macOS #135 have not completed. Do not update platform coverage from this partial CI state.",
-          "On workflow-only head 1b7a763, macOS #135 was cancelled before any step because the arm64 runner was not acquired. Previous run #134 passed on unchanged macOS application code; no new build evidence exists for this workflow head."
+          "On workflow-only head 1b7a763, macOS #135 was cancelled before any step because the arm64 runner was not acquired. Previous run #134 passed on unchanged macOS application code; no new build evidence exists for this workflow head.",
+          "Current iOS code head has not passed on the updated workflow yet. The #143 Xcode 26.6 result predates current source; it is evidence for the toolchain, not acceptance of c1f82c3."
         ],
         "follow_up": [
+          "Head c1f82c3 restores macos-26/Xcode 26.6, the toolchain that built the app and passed 36 unit tests in iOS #143. Recheck iOS #162. If the runner starts, verify the SHA-256 draft ID/filename assertions and all UI tests; keep T04 in_progress until full acceptance and device gaps are closed.",
           "Current head 7611b adds a byte-loop SHA-256 hex formatter and deterministic draft ID/filename assertions; preserve the prior exact identifiers and filenames. Wait for iOS #161 build and XCTest; do not promote T04 until its full acceptance and device gaps are addressed.",
           "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
           "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
@@ -966,7 +1000,7 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "7611b12852547e7efe0d306761cc3c39acaed592",
+        "source_commit": "c1f82c3b6f924f72bf05a20faad674cdb12e7faa",
         "covered": [
           "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
           "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
@@ -1275,7 +1309,7 @@
           {
             "name": "iOS #161 on head 7611b128",
             "run": 48760639421,
-            "result": "in progress — macos-15-intel runner acquired; XcodeGen and project generation passed; simulator app build is still running and XCTest has not started.",
+            "result": "cancelled at the 45-minute job limit during Swift module emission for SagerNote. The log shows no source diagnostic; unit tests were skipped and no xcresult was produced. Three swift-frontend processes, SWBBuildService, and xcodebuild were terminated during cleanup.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639421"
           },
           {
@@ -1283,6 +1317,36 @@
             "run": 48760639444,
             "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
+          },
+          {
+            "name": "Repository Quality #307 on head c1f82c3",
+            "run": 48768803850,
+            "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
+          },
+          {
+            "name": "Android #202 on head c1f82c3",
+            "run": 48768803997,
+            "result": "in progress — data/JVM tests and APK/E2E workflow are running; final outcome pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
+          },
+          {
+            "name": "Windows #143 on head c1f82c3",
+            "run": 48768804332,
+            "result": "in progress — final desktop/installer checks pending.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
+          },
+          {
+            "name": "iOS #162 on head c1f82c3",
+            "run": 48768804073,
+            "result": "queued — macos-26 / Xcode 26.6 revalidation pending; no runner steps yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
+          },
+          {
+            "name": "macOS #137 on head c1f82c3",
+            "run": 48768804056,
+            "result": "queued — no runner steps yet; do not count as a build or test.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
           }
         ],
         "limitations": [
@@ -1294,6 +1358,7 @@
           "On workflow-only head 1b7a763, macOS #135 was cancelled before any step because the arm64 runner was not acquired. Previous run #134 passed on unchanged macOS application code; no new build evidence exists for this workflow head."
         ],
         "follow_up": [
+          "Head c1f82c3 has Repository Quality #307 passed, Android #202 and Windows #143 in progress, and iOS #162/macOS #137 queued. Keep T05 in_progress and do not promote platform cells.",
           "Current-head validation: Android #201 and Windows #142 passed; iOS #161 is still building and macOS #136 is queued. Keep T05 in_progress and all unverified Apple/device coverage partial.",
           "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
           "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
