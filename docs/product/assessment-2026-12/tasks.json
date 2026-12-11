@@ -515,7 +515,8 @@
           "2026-12-12 on 9f9587e: Repository Quality #318, Android #213, Windows #154 and macOS #148 passed. iOS #173 acquired macos-26-intel, passed XcodeGen/project generation and is still compiling the x86_64 simulator app; XCTest has not started.",
           "2026-12-12: iOS #173 on macos-26-intel/Xcode 26.6 reached x86_64 SagerNote EmitSwiftModule then Xcode build service terminated after ~24 minutes; there was no Swift source diagnostic and XCTest was skipped. Commit b042fc5 splits LibraryScreen list, toolbar, overlays and import/export callbacks into smaller units to reduce compiler pressure; #174 is pending.",
           "After LibraryScreen decomposition, Repository Quality #319, Android #214 and Windows #155 passed; iOS #174 and macOS #149 remained queued with zero steps at the 2026-12-12 handoff snapshot.",
-          "2026-12-12: iOS #174 and macOS #149 were cancelled before steps; annotations state hosted runners were not acquired after multiple attempts. Workflow commit c8f3385 switches iOS to macos-15-intel with Xcode 26.3/x86_64; iOS #175 is queued."
+          "2026-12-12: iOS #174 and macOS #149 were cancelled before steps; annotations state hosted runners were not acquired after multiple attempts. Workflow commit c8f3385 switches iOS to macos-15-intel with Xcode 26.3/x86_64; iOS #175 is queued.",
+          "Android #215 attempt 1 failed at test Activity destruction with Compose SlotTable ArrayIndexOutOfBoundsException; rerun attempt 2 passed on the same source. Commit ee35d25 explicitly closes the card reader before test teardown; Android #216 is the focused revalidation."
         ],
         "ci_runs": [
           {
@@ -1127,7 +1128,8 @@
         "Track iOS #173 on macos-26-intel/Xcode 26.6/x86_64; require XcodeGen, simulator app build, and unit tests to pass before changing iOS coverage. If it fails after runner acquisition, inspect build logs and fix the actual compile/test failure; if it remains queued/cancelled, keep iOS partial.",
         "Poll iOS #173 to completion. Require simulator build and unit tests; keep iOS partial if compilation/test does not pass. Real-device draft recovery remains separate.",
         "Review iOS #174 build output. If EmitSwiftModule still terminates, use compiler diagnostics / smaller target or view isolation; do not claim the refactor fixed the issue without a successful simulator build and XCTest.",
-        "Validate #175 on macos-15-intel/Xcode 26.3. If the runner starts but EmitSwiftModule terminates again, save the log and isolate the costly Swift target; if runner acquisition fails, record it separately from source results."
+        "Validate #175 on macos-15-intel/Xcode 26.3. If the runner starts but EmitSwiftModule terminates again, save the log and isolate the costly Swift target; if runner acquisition fails, record it separately from source results.",
+        "Verify Android #216 after adding explicit reader dismissal; preserve the #215 attempt-1 teardown failure and attempt-2 pass in the test history."
       ],
       "ci_runs": [
         {
@@ -2197,44 +2199,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5",
+    "current_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710",
     "latest_ci_snapshot": {
-      "workflow_head": "c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5",
+      "workflow_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #320",
-          "run": 48826062997,
-          "result": "in progress — repository privacy, shared contracts and coverage validation pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826062997"
+          "name": "Repository Quality #321",
+          "run": 48829135623,
+          "result": "in progress — sensitive-data scan, shared contracts and coverage checks pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135623"
         },
         {
-          "name": "Android #215",
-          "run": 48826063348,
-          "result": "in progress — validation after the iOS view decomposition.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063348"
+          "name": "Android #216",
+          "run": 48829135475,
+          "result": "in progress — revalidates Android E2E cleanup after Activity teardown failure in #215 attempt 1; attempt 2 of #215 passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
         },
         {
-          "name": "iOS #175",
-          "run": 48826063070,
-          "result": "queued — macos-15-intel/Xcode 26.3/x86_64 revalidation; no steps started.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063070"
+          "name": "iOS #176",
+          "run": 48829135503,
+          "result": "queued — hosted macOS runner has repeatedly not been acquired on recent heads.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
         },
         {
-          "name": "macOS #150",
-          "run": 48826063272,
-          "result": "queued — no steps started.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063272"
+          "name": "macOS #151",
+          "run": 48829135473,
+          "result": "queued — hosted macOS runner has repeatedly not been acquired on recent heads.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
         },
         {
-          "name": "Windows #156",
-          "run": 48826063064,
-          "result": "in progress — validation after the iOS view decomposition.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48826063064"
+          "name": "Windows #157",
+          "run": 48829135605,
+          "result": "in progress — validates Android test-only commit on desktop.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135605"
         }
       ],
-      "note": "iOS #173 reached Xcode build then failed at SagerNote EmitSwiftModule due Xcode build-service termination without Swift source diagnostic. The LibraryScreen decomposition is pending validation. iOS #174 and macOS #149 cancelled before steps; GitHub annotations say hosted runners were not acquired after multiple attempts. iOS workflow now uses the previously acquired macos-15-intel label with Xcode 26.3 and x86_64 simulator. No feature coverage promotion."
+      "note": "Workflow-only c8f3385 run: Repository Quality #320 passed; Android #215 attempt 1 failed due Compose SlotTable disposal crash when test Activity was destroyed, attempt 2 rerun passed; Windows #156 passed. iOS #175 and macOS #150 were cancelled before steps because hosted runners were not acquired. Commit ee35d25 closes the card reader explicitly before Compose test teardown; #216 is pending. iOS remains unverified."
     },
-    "latest_validation_head": "c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5"
+    "latest_validation_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710"
   }
 }
