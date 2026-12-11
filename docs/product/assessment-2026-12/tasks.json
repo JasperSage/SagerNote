@@ -681,7 +681,7 @@
           {
             "name": "iOS #159 on dec5b77 workflow head",
             "run": 48745167611,
-            "result": "queued — macos-15 / Xcode 16.4 runner has not started; no build or test evidence yet.",
+            "result": "first attempt was cancelled before runner startup (job 149846870549, steps=null); reran only this job, retry job 149855383243 is queued. No iOS build/test evidence yet.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
           }
         ],
@@ -1151,7 +1151,7 @@
           {
             "name": "iOS #159 on dec5b77 workflow head",
             "run": 48745167611,
-            "result": "queued — macos-15 / Xcode 16.4 runner has not started; no build or test evidence yet.",
+            "result": "first attempt was cancelled before runner startup (job 149846870549, steps=null); reran only this job, retry job 149855383243 is queued. No iOS build/test evidence yet.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
           }
         ],
