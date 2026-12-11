@@ -1,4 +1,12 @@
-## 最新接续（2026-12-12 · PR #1 head b042fc5）
+## 最新接续（2026-12-12 · PR #1 head c8f3385）
+
+- iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 `SagerNote / EmitSwiftModule` 因 Xcode build-service termination 失败，没有 Swift 源码诊断，XCTest 未开始。#174 的 LibraryScreen 拆分仍未验证。
+- iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 均在第一步前取消；Code Review 注释说明 hosted runner 多次未接手。
+- 工作流提交 [c8f3385](https://github.com/JasperSage/SagerNote/commit/c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5) 将 iOS CI 调到此前实际接手过 runner 的 `macos-15-intel`，锁定已安装的 Xcode 26.3，继续用 x86_64 模拟器。iOS [#175](https://github.com/JasperSage/SagerNote/actions/runs/48826063070) 已排队。
+- Repository Quality [#320](https://github.com/JasperSage/SagerNote/actions/runs/48826062997)、Android [#215](https://github.com/JasperSage/SagerNote/actions/runs/48826063348)、Windows [#156](https://github.com/JasperSage/SagerNote/actions/runs/48826063064) 运行中；macOS [#150](https://github.com/JasperSage/SagerNote/actions/runs/48826063272) 排队。
+- workflow 文件敏感数据模式扫描无命中；#320 仓库级扫描待验。覆盖矩阵状态未变化，T04/T05 为 `in_progress`，iOS remains partial。
+
+## 上一轮接续（2026-12-12 · PR #1 head b042fc5）
 
 - [iOS #173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 macos-26-intel/Xcode 26.6 的 x86_64 `SagerNote / EmitSwiftModule` 阶段遇到 Xcode build-service termination；约 24 分钟后失败，没有 Swift 源码诊断，XCTest 未运行。
 - [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 LibraryScreen 的列表、工具栏、弹层、导入和导出回调拆开，以降低单个 SwiftUI View 的编译负担。此改动是待验证的缓解尝试。
