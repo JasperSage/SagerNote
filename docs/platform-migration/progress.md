@@ -1,5 +1,13 @@
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
+- Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 敏感模式扫描 0 命中。
+- Android [#224](https://github.com/JasperSage/SagerNote/actions/runs/48898378499) 当前 head 全流程通过：JVM/data、Debug APK、Android 35 Compose E2E；工件 [16580973363](https://github.com/JasperSage/SagerNote/actions/runs/48898378499/artifacts/16580973363)，SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89。
+- Windows [#165](https://github.com/JasperSage/SagerNote/actions/runs/48898378408) 当前 head 全流程通过：浏览器/MCP、Tauri/Rust、NSIS、存储重启恢复与随包 MCP；Windows 安装包工件 [16582991179](https://github.com/JasperSage/SagerNote/actions/runs/48898378408/artifacts/16582991179)，SHA-256 `23e4bd09054f4c8400dbe39b441128768a51df298f7a1b519146df936cba1eb4`。- iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 两次构建都在 SagerNote 的 EmitSwiftModule 阶段遇到 Xcode build service 终止；ZIPFoundation 已编译成功，没有 Swift 源码诊断，XCTest 未开始。提交 de351a5 为 iOS build/test 加入 SWIFT_COMPILATION_MODE=wholemodule；iOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/48898378447) 仍在模拟器 App build，XCTest 未开始。
+- macOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48898378459) 仍在 Rust 环境准备。覆盖状态无变化：iOS partial，T04/T05 继续 in_progress；Android #221 的 teardown SlotWriter 两次失败、第三次通过仍是未定位风险。PR #1/#2 保持 open、未合并。
+- 接续：检查 #184 完整 build/XCTest、#159 全工作流；如 iOS 仍在模块发射阶段失败，基于日志隔离 SwiftUI 视图/目标。不要把等待或工程生成当作验收。
+
+## 最新接续（2026-12-12 · PR #1 head de351a5）
+
 - Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 文件敏感模式扫描 0 命中。
 - Android [#224](https://github.com/JasperSage/SagerNote/actions/runs/48898378499) 当前 head 全流程通过：JVM/data、Debug APK、Android 35 Compose E2E 和工件上传；工件 [16580973363](https://github.com/JasperSage/SagerNote/actions/runs/48898378499/artifacts/16580973363)，SHA-256 为 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89。
 - iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 两次构建尝试都在 SagerNote 的 EmitSwiftModule 阶段遇到 Xcode build service 终止；ZIPFoundation 已编译成功、没有 Swift 源码诊断，XCTest 未开始。
