@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head 393411a）
 
-- Repository Quality [#328](https://github.com/JasperSage/SagerNote/actions/runs/48891034523) 已通过全仓敏感数据扫描、共享契约和覆盖矩阵检查。本次 iOS workflow 改动文件的本地敏感模式扫描为 0 命中。
-- iOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48889318766) 已按 x86_64 和 xcodebuild -jobs 1 构建，但 Swift 编译仍使用 -j4、批量编译和显式模块；Xcode build service 两次在 ZIPFoundation 阶段崩溃，XCTest 未启动。提交 [393411a](https://github.com/JasperSage/SagerNote/commit/393411ab9b4af4447abb4d30117be7ededbbd7e7) 进一步将 Swift batch mode 和 explicit modules 关闭。iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 正在跑，尚未完成 XcodeGen 安装。
-- Android [#222](https://github.com/JasperSage/SagerNote/actions/runs/48889318684) 已通过 JVM/data、APK 和 Android 35 Compose E2E。Windows [#163](https://github.com/JasperSage/SagerNote/actions/runs/48889318737) 通过 Web/MCP、桌面、Tauri/Rust、NSIS 和恢复验证。它们验证的是前一代码头 2f947c7；当前头 Android [#223](https://github.com/JasperSage/SagerNote/actions/runs/48891034524) 与 Windows [#164](https://github.com/JasperSage/SagerNote/actions/runs/48891034588) 正在重跑。
-- Android #221 前两次在不同 E2E 的 Activity 销毁时出现 SlotWriter 崩溃，第三次完整重跑通过；作为尚未定位的 flaky teardown 风险保留。macOS [#157](https://github.com/JasperSage/SagerNote/actions/runs/48889318672) 在 Rust setup 阶段因 PR head 前进被取消；当前 head 尚无 macOS 验收。
-- 覆盖矩阵没有升级任何能力状态；iOS/macOS 保持 partial，T04/T05 继续 in_progress。用户提到的 iOS #159 [旧检查](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤/未取得 runner 的取消，不代表当前代码失败，也不提供构建证据。PR #1/#2 均保持 open、未合并。
+- Repository Quality [#328](https://github.com/JasperSage/SagerNote/actions/runs/48891034523) 已通过全仓敏感数据扫描、共享契约与平台覆盖检查；workflow 改动文件本地敏感模式扫描 0 命中。
+- Android [#223](https://github.com/JasperSage/SagerNote/actions/runs/48891034524) 全流程通过：JVM/data、APK、Android 35 Compose E2E；工件 [16579790457](https://github.com/JasperSage/SagerNote/actions/runs/48891034524)。Windows [#164](https://github.com/JasperSage/SagerNote/actions/runs/48891034588) 全流程通过：Web/MCP/存储、浏览器 E2E、Tauri/Rust、NSIS 安装包与恢复验证；安装包工件 16578227001。
+- macOS [#158](https://github.com/JasperSage/SagerNote/actions/runs/48891034541) 当前 head 全流程通过：WebKit/桌面布局、Tauri、宿主单测、App/DMG、随包 MCP、存储恢复及校验和；预览工件 16579877079，附件分页基准 16579791433。
+- iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 已完成 XcodeGen 和工程生成，simulator app build 仍进行中，XCTest 尚未开始。新设置为 x86_64、xcodebuild -jobs 1、关闭 Swift batch mode 和 explicit modules。前一轮 iOS #182 两次在 ZIPFoundation 触发 Xcode build-service crash，未开始 XCTest；只有 #183 的 build 与 XCTest 都通过才更新 iOS 覆盖状态。
+- Android #221 曾在两次不同 E2E 的 Activity 销毁时出现 Compose SlotWriter 崩溃，第三次完整重跑通过；仍记录为未定位的稳定性风险。覆盖矩阵状态无变更，iOS 保持 partial，T04/T05 仍 in_progress。用户提供的 [iOS #159 旧检查](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤/未取得 runner 取消，不是当前代码失败，也不提供构建证据。PR #1/#2 仍 open、未合并。
 
 ## 上一轮最新验证（2026-12-12 · PR #1 head a899bd1）
 
