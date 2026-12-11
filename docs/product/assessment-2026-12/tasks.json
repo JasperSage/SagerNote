@@ -373,7 +373,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "e86e3fff3ca775398eaba1b997f15f2b38a8d858",
+        "source_commit": "1faf315301ea4a5669ab6c8c24d80fbd18fd0ebe",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -561,6 +561,36 @@
             "run": 48711282243,
             "result": "success — shared contracts, privacy scan and platform coverage passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
+          },
+          {
+            "name": "iOS #144",
+            "run": 48718275281,
+            "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
+          },
+          {
+            "name": "Android #184",
+            "run": 48718275241,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275241"
+          },
+          {
+            "name": "macOS #119",
+            "run": 48718275340,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275340"
+          },
+          {
+            "name": "Windows #125",
+            "run": 48718275280,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275280"
+          },
+          {
+            "name": "Repository Quality #289",
+            "run": 48718275420,
+            "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
           }
         ],
         "limitations": [
@@ -578,13 +608,13 @@
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
         "Android #183 passes draft recovery and restore-confirmation emulator flows; physical-device process-kill, low-storage and keyboard interruption are unverified.",
-        "iOS #143 builds and all unit tests pass, but the draft recovery UI test still stalls when reopening an existing board after app relaunch; T04 remains in_progress.",
-        "Physical-device restore, system backup recovery and cross-device recovery are unverified."
+        "iOS #143 built and passed all unit tests, but the draft-recovery UI test stalled after relaunch when opening an existing board. Candidate navigation scheduling change is in 1faf315; iOS #144 is still running, so T04 remains in_progress.",
+        "Physical-device restore, system-backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "Investigate the iOS #143 board-reopen UI stall using the preserved xcresult bundle and a minimal restart/open-board regression; rerun the complete iOS UI suite after the fix.",
-        "Keep the Android #183 draft and import-confirmation flows covered by the existing emulator E2E; do not promote emulator evidence to physical-device coverage.",
-        "After a fix, wait for all platform workflows at the same source head and record any failed run before retrying."
+        "Finish iOS #144 on head 1faf315. If the board-reopen test passes, confirm draft recovery continues through reopen, edit, save and read-back; if it fails, inspect the exact failing step and split navigation from draft recovery before changing product code.",
+        "Keep Android #183 draft and import-confirmation flows covered by emulator E2E; do not promote emulator evidence to physical-device coverage.",
+        "Record all five workflows on one source head and preserve physical-device, low-storage, keyboard interruption and cross-device gaps."
       ],
       "ci_runs": [
         {
@@ -664,6 +694,36 @@
           "commit": "942ac168a3cff72914943c593a238041e74e8003",
           "result": "cancelled after about 15 minutes queued; zero steps and no logs; no macOS build or test evidence.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48557346688"
+        },
+        {
+          "name": "iOS #144",
+          "run": 48718275281,
+          "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
+        },
+        {
+          "name": "Android #184",
+          "run": 48718275241,
+          "result": "in progress on source head 1faf315.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275241"
+        },
+        {
+          "name": "macOS #119",
+          "run": 48718275340,
+          "result": "in progress on source head 1faf315.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275340"
+        },
+        {
+          "name": "Windows #125",
+          "run": 48718275280,
+          "result": "in progress on source head 1faf315.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275280"
+        },
+        {
+          "name": "Repository Quality #289",
+          "run": 48718275420,
+          "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
         }
       ]
     },
@@ -682,12 +742,14 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "e86e3fff3ca775398eaba1b997f15f2b38a8d858",
+        "source_commit": "1faf315301ea4a5669ab6c8c24d80fbd18fd0ebe",
         "covered": [
           "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
           "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
           "The iOS NavigationStack keeps the parent library route when a canvas is pushed, but LibraryScreen has no global name search; iOS board re-entry after app restart still fails the #143 UI flow.",
-          "Android #183 validates the current draft recovery, backup confirmation and card flows. Navigation search/scroll claims from earlier notes have not yet been demonstrated by source and tests."
+          "Android #183 validates the current draft recovery, backup confirmation and card flows. Navigation search/scroll claims from earlier notes have not yet been demonstrated by source and tests.",
+          "Android already implements library name search, preserves its query/result when returning from a canvas, and restores nested-folder route/scroll position; the focused Compose tests passed in Android #183. The prior note claiming this was missing came from a stale source audit and was incorrect.",
+          "iOS LibraryScreen now searches all library entries, shows each result's folder path, and preserves the query in the NavigationStack parent when opening/returning from a canvas; a focused UI round-trip test is included in 1faf315 and awaits iOS #144."
         ],
         "ci_runs": [
           {
@@ -815,6 +877,36 @@
             "run": 48711282243,
             "result": "success — shared contracts, privacy scan and platform coverage passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
+          },
+          {
+            "name": "iOS #144",
+            "run": 48718275281,
+            "result": "in progress — simulator app build passed; unit/UI tests are running on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275281"
+          },
+          {
+            "name": "Android #184",
+            "run": 48718275241,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275241"
+          },
+          {
+            "name": "macOS #119",
+            "run": 48718275340,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275340"
+          },
+          {
+            "name": "Windows #125",
+            "run": 48718275280,
+            "result": "in progress on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275280"
+          },
+          {
+            "name": "Repository Quality #289",
+            "run": 48718275420,
+            "result": "success — shared contracts, privacy scan and platform coverage passed on source head 1faf315.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48718275420"
           }
         ],
         "limitations": [
@@ -829,16 +921,15 @@
         ]
       },
       "follow_up": [
-        "Fix and regress the iOS #143 board-reopen stall before claiming the restart/navigation path works.",
-        "Implement cross-platform library name search with folder breadcrumbs, and preserve the search query and result/list position when opening a canvas and returning.",
-        "Preserve per-folder list scroll position on Android; add focused Android Compose and iOS UI tests for nested-folder return, search/canvas round-trip and route/position restoration.",
-        "Run Android, iOS, Windows, macOS and Repository Quality on the same new source head; retain physical-device gaps as partial."
+        "Do not reimplement Android search or folder route/scroll restoration; retain the passing #183 Compose evidence.",
+        "Finish iOS #144 and confirm both board reopen after restart and search query/result restoration. If either fails, inspect the precise UI transition and add the smallest focused regression.",
+        "Run Android, iOS, Windows, macOS and Repository Quality at the same source head; keep physical-device gaps partial."
       ],
-      "documentation_commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+      "documentation_commit": "pending",
       "limitations": [
-        "Source audit at head 3aa3c35 found no Android library search query, result filtering, or folder scroll anchor in SagerApp.kt; earlier notes claiming those behaviors were inaccurate.",
-        "iOS LibraryScreen lists only immediate children and has no global library search or result breadcrumb.",
-        "iOS #143 still stalls while opening an existing board after app relaunch; build and unit tests passed, but UI route recovery did not.",
+        "Android library name search and nested-folder route/scroll restoration are implemented in SagerApp.kt and covered by Compose tests; Android #183 passed. The previous statement that Android lacked these features was based on a stale checkout and is withdrawn.",
+        "iOS global library search, folder breadcrumbs and search/canvas return coverage are implemented in 1faf315; iOS #144 is still running. Search result list position within deeply nested folders has not been separately asserted on iOS.",
+        "The iOS board-reopen-after-relaunch issue from #143 remains unresolved until #144 completes.",
         "Physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
       ]
     },
@@ -969,8 +1060,8 @@
       },
       "follow_up": [
         "The benchmark JSON summary is committed in this assessment directory. Full Actions artifacts have temporary retention; selected validation artifacts are preserved on D:.",
-        "Continue T04 from iOS #143: build and unit tests pass, but draft recovery UI still stalls on board reopen after relaunch; keep the task in_progress until fixed.",
-        "Continue T05 with implemented and tested library search/scroll parity; T07 depends on T04 and T05."
+        "T04 remains in progress: iOS #143 failed after relaunch on board navigation; candidate change and complete rerun are in #144 on head 1faf315.",
+        "T05 correction: Android search and folder route/scroll behavior already passed #183; iOS global search was added in 1faf315 and awaits #144. Do not reimplement Android. T07 depends on T04 and T05."
       ],
       "completed_at": "2026-12-11"
     },
