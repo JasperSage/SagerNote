@@ -1,4 +1,12 @@
-## 最新接续（2026-12-12 · PR #1 head 9f9587e）
+## 最新接续（2026-12-12 · PR #1 head b042fc5）
+
+- iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 macos-26-intel/Xcode 26.6 runner，XcodeGen 和工程生成通过；模拟器 App 在 `SagerNote` 主模块 `EmitSwiftModule normal x86_64` 阶段约 24 分钟后因 Xcode build service terminated 失败。没有 Swift 源码诊断，XCTest 被跳过。
+- [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 iOS LibraryScreen 拆为列表、工具栏、弹层和导入/导出回调，目标是降低 SwiftUI 单体视图的编译压力；这是待验证的缓解假设，不能当作已修复。
+- Repository Quality [#319](https://github.com/JasperSage/SagerNote/actions/runs/48822733350)、Android [#214](https://github.com/JasperSage/SagerNote/actions/runs/48822733274)、Windows [#155](https://github.com/JasperSage/SagerNote/actions/runs/48822733117) 正在验证；iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 排队。
+- #173 之前的 Quality #318 全仓敏感数据扫描、共享契约和覆盖矩阵通过；本次 Swift 文件六类凭证/私钥模式扫描无命中。文档 JSON 结构有效，矩阵能力状态无变化。
+- T04/T05 继续 `in_progress`；iOS 保持 partial。只有 #174 的模拟器 build 和 XCTest 都通过，才登记新的自动化验收证据。
+
+## 上一轮接续（2026-12-12 · PR #1 head 9f9587e）
 
 - iOS #172 的 GitHub 诊断明确指出 arm64 hosted runner 容量不足；它没有运行任何构建步骤。代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 将 iOS workflow 改为 macos-26-intel / Xcode 26.6 / x86_64 simulator。
 - 当前 iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 runner；XcodeGen、工程生成通过，App 编译仍在执行，XCTest 未开始。
