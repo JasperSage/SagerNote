@@ -4,7 +4,7 @@
 
 - PR head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27) 只调整 iOS CI runner；应用源码基线仍为 e21d184。
 - iOS #159 的 Code Review 注释说明 hosted runner 多次未接手，并提示 macOS arm64 容量约束。iOS workflow 现使用 macos-15-intel + Xcode 16.4；官方 runner 标签及 Xcode 镜像信息见 [GitHub runner images](https://github.com/actions/runner-images/blob/main/README.md)。
-- 当前 Repository Quality #305 和 Android #200 已通过。iOS #160 已获得 runner，XcodeGen/工程生成通过，simulator app build 运行中；Windows #141 全流程通过。macOS #135 在 runner 启动前取消、无 steps；诊断提示 arm64 runner 容量受限。上一轮 #134 对相同 macOS 应用代码的构建/恢复检查通过，本轮没有新 macOS 构建证据。
+- 当前 Repository Quality #305 和 Android #200 已通过。iOS #160 已获得 runner，XcodeGen/工程生成通过，simulator app build 运行中；Windows #141 全流程通过。macOS #135 在 runner 启动前取消、无 steps；诊断提示 arm64 runner 容量受限。上一轮 #134 对相同 macOS 应用代码的构建/恢复检查通过，本轮没有新 macOS 构建证据；针对 macOS #135 的 retry job 149884459118 仍 queued。
 - iOS XCTest 尚未执行；不能把 runner 获取成功或 build in progress 记为通过。T04/T05 保持 in_progress，覆盖矩阵不提升。待 #160/#141/#135 结束后按实际结果更新。
 
 
