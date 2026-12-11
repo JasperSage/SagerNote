@@ -1459,25 +1459,25 @@
         {
           "name": "Android #224",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "result": "passed — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload; artifact 16580973363, SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
         },
         {
           "name": "macOS #159",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Rust setup active; final result pending.",
+          "result": "in progress — current head; Rust toolchain setup active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
         },
         {
           "name": "iOS #184",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "result": "in progress — whole-module Swift compilation experiment; simulator app build active; XCTest pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
         },
         {
           "name": "Windows #165",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "result": "in progress — current head; NSIS installer build active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
         }
       ]
@@ -1995,7 +1995,7 @@
         "Recheck Android #222 and keep the #221 two-failure/third-pass teardown flake documented; do not claim a source fix until reproduced and corrected. Complete Windows #163 and macOS #157 on head 2f947c7. Keep iOS partial until #182 build and XCTest pass.",
         "Keep #221 Android teardown failures and third-attempt pass visible as an unresolved flake; inspect any recurrence on #223 before changing source. Finish Android #223 and Windows #164. Rerun macOS on current source when triggered; do not count #157 as a build.",
         "Current-head Android, Windows and macOS complete CI passed; keep their artifact links. Continue iOS #183 through build and XCTest. Android #221 teardown failures remain a separate unresolved stability risk.",
-        "On current PR head de351a5, Quality #329 passed; Android #224, macOS #159, Windows #165 and iOS #184 are still running. iOS #183 failed at SagerNote EmitSwiftModule and is not a test pass. Re-check current-head results and keep iOS partial; retain Android #221 teardown flake as unresolved."
+        "On current PR head de351a5, Quality #329 and Android #224 passed (JVM/data, APK, Android 35 Compose E2E; artifact 16580973363). Windows #165 is at NSIS build, macOS #159 at Rust setup, and iOS #184 at simulator app build; all final results remain pending. iOS #183 failed at SagerNote EmitSwiftModule, with XCTest not started; keep iOS partial. Android #221 teardown flake remains unresolved."
       ],
       "documentation_commit": "e2fc0b43f83aae2b0eb950fb0c038b7d3a4d04ff",
       "limitations": [
@@ -2178,25 +2178,25 @@
         {
           "name": "Android #224",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "result": "passed — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload; artifact 16580973363, SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
         },
         {
           "name": "macOS #159",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Rust setup active; final result pending.",
+          "result": "in progress — current head; Rust toolchain setup active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
         },
         {
           "name": "iOS #184",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "result": "in progress — whole-module Swift compilation experiment; simulator app build active; XCTest pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
         },
         {
           "name": "Windows #165",
           "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "result": "in progress — current head; NSIS installer build active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
         }
       ]
@@ -2529,29 +2529,29 @@
         {
           "name": "Android #224",
           "run": 48898378499,
-          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "result": "passed — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload; artifact 16580973363, SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
         },
         {
           "name": "macOS #159",
           "run": 48898378459,
-          "result": "in progress — current head; Rust setup active; final result pending.",
+          "result": "in progress — current head; Rust toolchain setup active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
         },
         {
           "name": "iOS #184",
           "run": 48898378447,
-          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "result": "in progress — whole-module Swift compilation experiment; simulator app build active; XCTest pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
         },
         {
           "name": "Windows #165",
           "run": 48898378408,
-          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "result": "in progress — current head; NSIS installer build active; final result pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
         }
       ],
-      "note": "Current code PR head de351a5: Repository Quality #329 passed whole-repository privacy, shared contract and coverage validation. Android #224, macOS #159 and Windows #165 are active; #223/#158/#164 passed on prior app-code head 393411a and must not replace current-head results. iOS #183 completed XcodeGen/project generation but both simulator build attempts failed at SwiftEmitModule for the SagerNote app target after ZIPFoundation compiled; no Swift source diagnostic and XCTest never started. Commit de351a5 adds SWIFT_COMPILATION_MODE=wholemodule to both iOS build/test commands as a controlled compiler-mode experiment; #184 is active. Android #221's two Activity-teardown SlotWriter failures followed by a passing third attempt remain an unresolved stability risk. Coverage changes: none; iOS partial; T04/T05 in_progress."
+      "note": "On current PR code head de351a5, Repository Quality #329 and Android #224 passed; the Android run includes JVM/data tests, Debug APK, Android 35 Compose E2E and uploaded artifact 16580973363 (SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89). Windows #165 is building the NSIS installer; macOS #159 is setting up Rust; iOS #184 is building the simulator app with SWIFT_COMPILATION_MODE=wholemodule and has not started XCTest. iOS #183 on prior workflow head failed twice at SagerNote EmitSwiftModule after ZIPFoundation compiled; no Swift diagnostic, tests did not start. Coverage changes: none; iOS partial; T04/T05 in_progress. Android #221 teardown flake remains unresolved."
     },
     "latest_validation_head": "de351a566752d8db09ff989fe61404d36ace7958"
   }
