@@ -1111,7 +1111,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #178 attempt 1 acquired runner and generated project but ended failure after 54m; job logs are unavailable, source/runner cause unknown, no XCTest. Attempt 2 cancelled after ~15m queued with zero steps and no runner. Attempt 3 job 150244449549 queued. iOS remains partial.",
+    "apple_runner_result": "iOS #178 attempt 1 ended failure after 54m with missing logs; cause unknown, XCTest did not start. Attempt 2 cancelled queued with zero steps/no runner. Attempt 3 acquired macos-26-intel; XcodeGen install is running and simulator build/tests are pending. iOS remains partial.",
     "latest_ci_snapshot": {
       "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
       "coverage_status_changes": [],
@@ -1143,11 +1143,11 @@
         {
           "name": "iOS #178",
           "run": 48845930252,
-          "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and XcodeGen/project generation passed, but the job concluded failure while the build step remained marked in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m in queue with zero steps and no runner. Attempt 3 queued (job 150244449549).",
+          "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and project generation passed, but job still reports build in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m queued, zero steps/no runner. Attempt 3 acquired macos-26-intel; Install XcodeGen is running, project generation/build/tests pending (job 150244449549).",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
         }
       ],
-      "note": "Code head 1259602: Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired macos-26-intel, passed XcodeGen/project generation, then ended failure after 54m; logs return BlobNotFound and the job API still labels the build step in_progress, so the cause is unknown; XCTest did not start. Attempt 2 was cancelled after ~15m with zero steps and no runner. Attempt 3 is queued as job 150244449549. Coverage unchanged; iOS partial. Docs updates receive a separate credential-pattern scan."
+      "note": "On 1259602, Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired runner, passed XcodeGen/project generation then ended failure after 54m; logs return BlobNotFound while job step remains in_progress, so cause unknown and XCTest did not start. Attempt 2 cancelled after ~15m in queue, zero steps/no runner. Attempt 3 job 150244449549 acquired macos-26-intel and is running Install XcodeGen; build and XCTest pending. Coverage unchanged, iOS partial."
     },
     "current_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
     "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
@@ -1183,10 +1183,10 @@
       {
         "name": "iOS #178",
         "run": 48845930252,
-        "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and XcodeGen/project generation passed, but the job concluded failure while the build step remained marked in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m in queue with zero steps and no runner. Attempt 3 queued (job 150244449549).",
+        "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and project generation passed, but job still reports build in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m queued, zero steps/no runner. Attempt 3 acquired macos-26-intel; Install XcodeGen is running, project generation/build/tests pending (job 150244449549).",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
       }
     ],
-    "note": "Code head 1259602: Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired macos-26-intel, passed XcodeGen/project generation, then ended failure after 54m; logs return BlobNotFound and the job API still labels the build step in_progress, so the cause is unknown; XCTest did not start. Attempt 2 was cancelled after ~15m with zero steps and no runner. Attempt 3 is queued as job 150244449549. Coverage unchanged; iOS partial. Docs updates receive a separate credential-pattern scan."
+    "note": "On 1259602, Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired runner, passed XcodeGen/project generation then ended failure after 54m; logs return BlobNotFound while job step remains in_progress, so cause unknown and XCTest did not start. Attempt 2 cancelled after ~15m in queue, zero steps/no runner. Attempt 3 job 150244449549 acquired macos-26-intel and is running Install XcodeGen; build and XCTest pending. Coverage unchanged, iOS partial."
   }
 }
