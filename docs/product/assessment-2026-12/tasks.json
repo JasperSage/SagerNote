@@ -57,6 +57,36 @@
             "commit": "99d0d99830c8d8412b614bf5094696c5b8afaec3",
             "result": "success",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48262002323"
+          },
+          {
+            "name": "Repository Quality #307",
+            "run": 48768803850,
+            "result": "success — sensitive-data scan, shared contracts, and platform coverage validation passed on code head c1f82c3.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803850"
+          },
+          {
+            "name": "Android #202",
+            "run": 48768803997,
+            "result": "success — JSON/data unit tests, debug APK build, Android 35 Compose E2E, and artifact upload passed. PR release step was skipped by workflow design. Artifact sagernote-android-202-1 (16515831249), SHA-256 archive digest 624adf40cd15daf48092c95b2f1af0b91a45b5c05afd75b3eecb5e5e09ed7351.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768803997"
+          },
+          {
+            "name": "Windows #143",
+            "run": 48768804332,
+            "result": "success — Web/browser/MCP E2E, desktop layout, Tauri checks, Rust unit tests, NSIS installer, storage restart/restore, and bundled MCP passed. Installer artifact sagernote-windows-installer (16515671684), SHA-256 archive digest e31b3b84273ec9fa883f26233b13616be40587ab062668496ecf4ddd2bd9d65c. Preview release was skipped for PR.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804332"
+          },
+          {
+            "name": "iOS #162",
+            "run": 48768804073,
+            "result": "queued — macos-26 / Xcode 26.6 revalidation has zero steps; no build or tests.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804073"
+          },
+          {
+            "name": "macOS #137",
+            "run": 48768804056,
+            "result": "queued — zero steps; no build or tests.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48768804056"
           }
         ],
         "apple_runs": [
@@ -392,7 +422,8 @@
           "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete.",
           "On head 7611b128, SHA-256 bytes are converted to lowercase hex with an explicit loop; XCTest asserts the stable draft ID and encrypted draft filename remain byte-for-byte compatible.",
           "iOS #161 on macos-15-intel/Xcode 16.4 was cancelled at 45 minutes during EmitSwiftModule for SagerNote; no source error was emitted, tests were skipped, and no xcresult exists. The SHA-256 formatter simplification did not remove this toolchain stall.",
-          "On prior source head 3aa3c35, iOS #143 used macos-26-arm64/Xcode 26.6, built the app and passed all 36 unit tests; its separate draft-recovery UI flow failed. c1f82c3 returns the workflow to that tested toolchain."
+          "On prior source head 3aa3c35, iOS #143 used macos-26-arm64/Xcode 26.6, built the app and passed all 36 unit tests; its separate draft-recovery UI flow failed. c1f82c3 returns the workflow to that tested toolchain.",
+          "Current head c1f82c3: Repository Quality #307 passed; Android #202 and Windows #143 passed their complete CI flows; iOS #162 and macOS #137 remain queued with zero steps. T04 remains in_progress; current Apple code validation is not yet available."
         ],
         "ci_runs": [
           {
