@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = path.resolve(appDir, "..", "..");
@@ -45,7 +45,8 @@ function waitForUrl() {
 
 try {
   const url = await waitForUrl();
-  const browser = await chromium.launch();
+  const browserType = process.env.SAGER_ENGINE === "WebKit" ? webkit : chromium;
+  const browser = await browserType.launch();
   try {
     const context = await browser.newContext({
       viewport: { width: 1366, height: 768 },
