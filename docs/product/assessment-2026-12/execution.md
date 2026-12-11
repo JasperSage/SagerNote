@@ -1,10 +1,9 @@
 ## 最新接续（2026-12-11 · PR #1 head c0b6f6a）
 
-- 代码 head [c0b6f6a](https://github.com/JasperSage/SagerNote/commit/c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf) 把 iOS 资料库搜索栏、空状态和列表行拆成独立 SwiftUI View，以隔离之前主应用 `EmitSwiftModule` 长时间挂起的复杂度；CI 对两种明确的 Xcode build-service 退出消息重试一次。编译隔离仍是待验证假设。
-- Repository Quality [#316](https://github.com/JasperSage/SagerNote/actions/runs/48793719960)、Android [#211](https://github.com/JasperSage/SagerNote/actions/runs/48793720079)、Windows [#152](https://github.com/JasperSage/SagerNote/actions/runs/48793720188) 和 macOS [#146](https://github.com/JasperSage/SagerNote/actions/runs/48793719985) 均已通过当前 head。macOS 已完成 WebKit/布局、MCP/存储合同、Tauri、host tests、app/DMG、包内 MCP 与恢复验证。
-- iOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48793720124) 已生成 Xcode 工程，目前正在编译 simulator app；XCTest 未开始。前一 iOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48787652139) 在 `EmitSwiftModule` 被 Xcode build service 终止，未出现 Swift 源码诊断。
-- 本次 source/workflow 与文档六类 token/private-key 扫描无命中，Quality #316 的仓库敏感扫描通过。11×5 覆盖矩阵不升格任何状态；T04/T05 保持 `in_progress`，iOS 未验收。
-- 下一步等 iOS #171 build/XCTest 终态；通过才记录为 build/test 证据，失败则保留日志并继续定位。PR #2 文档分支保持独立打开。
+- iOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48793720124) 对资料库 View 拆分后的代码仍失败：XcodeGen/工程生成通过，simulator app build 两次都在主 target `EmitSwiftModule` 终止，并显示 “The Xcode build system has terminated due to an error”。没有 Swift 源码错误诊断，XCTest 未开始；明确的重试条件已命中，但第二次结果相同，因此资料库 View 拆分没有证明有效。
+- Repository Quality [#316](https://github.com/JasperSage/SagerNote/actions/runs/48793719960)、Android [#211](https://github.com/JasperSage/SagerNote/actions/runs/48793720079)、Windows [#152](https://github.com/JasperSage/SagerNote/actions/runs/48793720188) 和 macOS [#146](https://github.com/JasperSage/SagerNote/actions/runs/48793719985) 均在当前 head 通过。macOS 完成 app/DMG、WebKit/布局、host tests、MCP 与存储恢复。
+- 六类敏感数据规则扫描通过；Quality #316 仓库隐私扫描通过。11×5 覆盖矩阵不升级任何状态，T04/T05 保持 `in_progress`；iOS 未 build/test 验收。
+- 下一步将 iOS CI 改回 `macos-26` Apple Silicon / Xcode 26.6 / arm64 simulator，依据此前 iOS #143 在该 runner 成功构建并通过 36 项 unit tests 的工具链证据；那次代码早于当前变更，故本次只能作为新验证，且要监控 arm64 runner 是否取得。移除针对慢速 “terminated due to an error” 的自动重试，保留快速的明确 “crashed” 单次重试。新 head 结果出来前不升级 iOS 覆盖。PR #2 文档分支保持独立打开。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
