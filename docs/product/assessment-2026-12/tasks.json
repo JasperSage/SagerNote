@@ -511,7 +511,8 @@
           "On 5dcc39f, Windows #153 and Android #212 rerun attempt 2 passed. iOS #172 was cancelled after 15 minutes with zero steps and no assigned runner; cause unknown. macOS #147 is still in host tests; no iOS validation evidence exists.",
           "On 5dcc39f, macOS #147 passed its app/DMG, packaged MCP, storage recovery and checksum steps. iOS #172 attempt 1 was cancelled with zero steps/no runner; after macOS released the runner, attempt 2 is queued. No iOS build or XCTest evidence yet.",
           "On 5dcc39f, macOS #147 passed; iOS #172 attempts 1 and 2 were both cancelled after about 15 minutes with zero steps and no runner assignment. Cause unknown; neither attempt built or tested the iOS app.",
-          "Workflow-only commit 9f9587e switches iOS CI from macOS arm64 to macos-26-intel/Xcode 26.6 and x86_64 simulator after #172 annotations confirmed hosted arm64 capacity limits. Repository Quality #318 passed; iOS #173 is queued with no steps yet."
+          "Workflow-only commit 9f9587e switches iOS CI from macOS arm64 to macos-26-intel/Xcode 26.6 and x86_64 simulator after #172 annotations confirmed hosted arm64 capacity limits. Repository Quality #318 passed; iOS #173 is queued with no steps yet.",
+          "2026-12-12 on 9f9587e: Repository Quality #318, Android #213, Windows #154 and macOS #148 passed. iOS #173 acquired macos-26-intel, passed XcodeGen/project generation and is still compiling the x86_64 simulator app; XCTest has not started."
         ],
         "ci_runs": [
           {
@@ -1120,7 +1121,8 @@
         "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
-        "Track iOS #173 on macos-26-intel/Xcode 26.6/x86_64; require XcodeGen, simulator app build, and unit tests to pass before changing iOS coverage. If it fails after runner acquisition, inspect build logs and fix the actual compile/test failure; if it remains queued/cancelled, keep iOS partial."
+        "Track iOS #173 on macos-26-intel/Xcode 26.6/x86_64; require XcodeGen, simulator app build, and unit tests to pass before changing iOS coverage. If it fails after runner acquisition, inspect build logs and fix the actual compile/test failure; if it remains queued/cancelled, keep iOS partial.",
+        "Poll iOS #173 to completion. Require simulator build and unit tests; keep iOS partial if compilation/test does not pass. Real-device draft recovery remains separate."
       ],
       "ci_runs": [
         {
@@ -2198,35 +2200,35 @@
         {
           "name": "Repository Quality #318",
           "run": 48813106249,
-          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on 9f9587e.",
+          "result": "success — repository privacy scan, shared contracts and platform coverage validation passed on current head.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106249"
         },
         {
           "name": "Android #213",
           "run": 48813106327,
-          "result": "in progress at handoff; current commit is being revalidated.",
+          "result": "success — JVM/data tests, APK build and Android 35 Compose E2E passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106327"
         },
         {
           "name": "iOS #173",
           "run": 48813106854,
-          "result": "queued at handoff on macos-26-intel/Xcode 26.6/x86_64; no build steps have started yet.",
+          "result": "in progress — macos-26-intel runner acquired; XcodeGen and project generation passed; x86_64 simulator app build running. XCTest has not started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106854"
         },
         {
           "name": "macOS #148",
           "run": 48813106459,
-          "result": "queued at handoff; no result recorded yet.",
+          "result": "success — WebKit/layout, MCP/storage, host tests, app/DMG, packaged MCP, storage recovery and checksums passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106459"
         },
         {
           "name": "Windows #154",
           "run": 48813106809,
-          "result": "in progress at handoff; current commit is being revalidated.",
+          "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP checks passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106809"
         }
       ],
-      "note": "Workflow-only iOS change selects macos-26-intel/Xcode 26.6 and x86_64 simulator after GitHub diagnostics confirmed arm64 hosted-runner capacity constraints. Repository Quality #318 passed. Android/Windows are in progress; iOS/macOS are queued at this snapshot. iOS remains partial until the simulator build and tests complete."
+      "note": "macOS arm64 queue capacity was confirmed as the cause of iOS #172 zero-step cancellations. Workflow-only head 9f9587e now uses macos-26-intel/Xcode 26.6/x86_64. Android, Windows, macOS and repository quality pass; iOS build is still running, with no XCTest result. No platform coverage promotion."
     },
     "latest_validation_head": "9f9587e7e3658ab83034a19a14424b0f6487dc1e"
   }
