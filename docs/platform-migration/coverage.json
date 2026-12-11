@@ -1111,45 +1111,46 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "macos-15-intel/Xcode 26.3 attempt #175 and macOS #150 were cancelled before any steps because hosted runners were not acquired; iOS #176 and macOS #151 are queued. iOS remains partial.",
+    "apple_runner_result": "iOS #178 attempt 1 acquired macos-26-intel, generated the project, then ended failure after 54 minutes; job metadata still marks the build step in_progress and its log archive is unavailable. Source vs runner cause is unknown; XCTest did not run. Attempt 2 job 150234659149 is queued. Keep iOS partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710",
+      "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #321",
-          "run": 48829135623,
-          "result": "in progress — sensitive-data scan, shared contracts and coverage checks pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135623"
+          "name": "Repository Quality #323",
+          "run": 48845927096,
+          "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927096"
         },
         {
-          "name": "Android #216",
-          "run": 48829135475,
-          "result": "in progress — revalidates Android E2E cleanup after Activity teardown failure in #215 attempt 1; attempt 2 of #215 passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
+          "name": "Android #218",
+          "run": 48845927178,
+          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16557186912.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927178"
         },
         {
-          "name": "iOS #176",
-          "run": 48829135503,
-          "result": "queued — hosted macOS runner has repeatedly not been acquired on recent heads.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
+          "name": "Windows #159",
+          "run": 48845927140,
+          "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16556502670, digest sha256:7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
         },
         {
-          "name": "macOS #151",
-          "run": 48829135473,
-          "result": "queued — hosted macOS runner has repeatedly not been acquired on recent heads.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
+          "name": "macOS #153",
+          "run": 48845927120,
+          "result": "passed — WebKit/browser/layout, Tauri/host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16559720529; sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
         },
         {
-          "name": "Windows #157",
-          "run": 48829135605,
-          "result": "in progress — validates Android test-only commit on desktop.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135605"
+          "name": "iOS #178",
+          "run": 48845930252,
+          "result": "attempt 1 failed after 54m; runner acquired; XcodeGen/project generation passed. The job concluded failure while GitHub still reports the build step in_progress; log download returns BlobNotFound, so the source/runner cause is unknown. XCTest did not start. Attempt 2 is queued (job 150234659149).",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
         }
       ],
-      "note": "Workflow-only c8f3385 run: Repository Quality #320 passed; Android #215 attempt 1 failed due Compose SlotTable disposal crash when test Activity was destroyed, attempt 2 rerun passed; Windows #156 passed. iOS #175 and macOS #150 were cancelled before steps because hosted runners were not acquired. Commit ee35d25 closes the card reader explicitly before Compose test teardown; #216 is pending. iOS remains unverified."
+      "note": "On code head 1259602, Repository Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired macos-26-intel and passed XcodeGen/project generation, then ended failure after 54 minutes; the job API left the build step in_progress and the log archive is unavailable (BlobNotFound), so no compiler diagnostic or runner cause is known. XCTest did not start. Attempt 2 is queued as job 150234659149. Coverage is unchanged; iOS remains partial. Repository Quality #323's whole-repository privacy scan passed before this documentation update; the changed documents are separately scanned in this handoff update."
     },
-    "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
+    "current_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
+    "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
   },
   "latest_ci_snapshot": {
     "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
@@ -1182,10 +1183,10 @@
       {
         "name": "iOS #178",
         "run": 48845930252,
-        "result": "in progress — macos-26-intel runner acquired; XcodeGen/project generation passed; simulator app build is active; XCTest not started.",
+        "result": "attempt 1 failed after 54m; runner acquired; XcodeGen/project generation passed. The job concluded failure while GitHub still reports the build step in_progress; log download returns BlobNotFound, so the source/runner cause is unknown. XCTest did not start. Attempt 2 is queued (job 150234659149).",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
       }
     ],
-    "note": "Commit 1259602 switches iOS CI to macos-26-intel/Xcode 26.6 after macos-15 runner acquisition repeatedly failed. Quality #323, Android #218, Windows #159 and macOS #153 passed. macOS preview artifact 16559720529 digest sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9. Windows installer artifact 16556502670; Android artifact 16557186912. iOS #178 acquired the runner, passed XcodeGen and project generation, and is still building the simulator app; XCTest has not started. b81f683's exact service-error retry match and 60-minute timeout are active but not yet exercised. Previous #176 source-less Xcode service termination remains the only iOS source-build error; #177 attempts 1-3 had no runner. Coverage unchanged; iOS partial."
+    "note": "On code head 1259602, Repository Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired macos-26-intel and passed XcodeGen/project generation, then ended failure after 54 minutes; the job API left the build step in_progress and the log archive is unavailable (BlobNotFound), so no compiler diagnostic or runner cause is known. XCTest did not start. Attempt 2 is queued as job 150234659149. Coverage is unchanged; iOS remains partial. Repository Quality #323's whole-repository privacy scan passed before this documentation update; the changed documents are separately scanned in this handoff update."
   }
 }
