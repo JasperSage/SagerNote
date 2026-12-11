@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+  "last_audited_commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1111,82 +1111,82 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #179 and #180 ARM attempts ended zero-step/no-runner; the current workflow uses macos-15-intel/Xcode26.3. iOS #181 acquired a runner and is in XcodeGen setup; build and XCTest pending. iOS remains partial.",
+    "apple_runner_result": "iOS #181 on macos-15 Intel/Xcode 26.3 acquired a runner but both simulator build attempts crashed the Xcode build service while ZIPFoundation was compiled for arm64 and x86_64; XCTest did not start. Workflow commit 2f947c7 limits Intel simulator build/test to x86_64 and xcodebuild -jobs 1. iOS #182 is still in XcodeGen setup; no current build/test pass. Keep iOS partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+      "workflow_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #326",
-          "run": 48881981936,
-          "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981936"
+          "name": "Repository Quality #327",
+          "run": 48889318742,
+          "result": "passed — full-repository sensitive-data scan, shared contracts, and coverage validation.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318742"
         },
         {
-          "name": "iOS #181",
-          "run": 48881981959,
-          "result": "in progress — macos-15-intel/Xcode 26.3 runner acquired; Install XcodeGen is active. Project generation, simulator build and XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981959"
+          "name": "iOS #182",
+          "run": 48889318766,
+          "result": "in progress — macos-15-intel / Xcode 26.3 runner setup; XcodeGen installation active; project generation, simulator build, and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318766"
         },
         {
-          "name": "Android #221",
-          "run": 48881981888,
-          "result": "in progress — JSON/data tests and APK assembly active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981888"
+          "name": "Android #222",
+          "run": 48889318684,
+          "result": "in progress — current head JVM/data tests and APK assembly active; emulator E2E pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318684"
         },
         {
-          "name": "Windows #162",
-          "run": 48881981829,
-          "result": "in progress — dependency setup/browser test preparation active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981829"
+          "name": "Windows #163",
+          "run": 48889318737,
+          "result": "in progress — current head shared MCP/storage checks running; desktop and installer checks pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318737"
         },
         {
-          "name": "macOS #156",
-          "run": 48881981916,
-          "result": "in progress — Node setup active; build/tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981916"
+          "name": "macOS #157",
+          "run": 48889318672,
+          "result": "in progress — current head setup; WebKit, app/DMG, host tests, packaged MCP and recovery checks pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
         }
       ],
-      "note": "Workflow-only head a899bd1 switches iOS to macos-15-intel with Xcode26.3 after ARM jobs on macos-26 and macos-15 were repeatedly cancelled with zero steps/no runner. iOS #181 has now acquired a runner; Install XcodeGen is active, and project generation, simulator build and XCTest are pending. This is the first actual execution of the macos-15 Intel/Xcode26.3 combination; do not infer a build/test pass. Repository Quality #326 passed whole-repository privacy, shared contract and coverage checks. Android #221, Windows #162 and macOS #156 are in progress. Previous-head Android/Windows/macOS pass evidence remains documented, but current head results are pending. Coverage unchanged; iOS remains partial; T04/T05 in_progress."
+      "note": "Head 2f947c7 changes only iOS simulator build settings: the prior Intel/Xcode26.3 attempts both crashed the Xcode build service while ZIPFoundation compiled arm64 and x86_64 with -j4. The new workflow limits build and test to x86_64, uses xcodebuild -jobs 1, and retains one retry for the observed build-service crash. iOS #182 has not reached build/tests yet. On prior head a899bd1, Android #221 attempt 1 and attempt 2 failed in Compose SlotWriter during Activity teardown on different tests; targeted attempt 3 passed the complete Android 35 Compose E2E. Keep this as a flake requiring follow-up, not a source fix. Windows #162 passed. macOS #156 was cancelled after the PR head advanced before app/DMG validation; #157 is current. Coverage status changes: none; iOS partial; T04/T05 in_progress."
     },
-    "current_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
-    "latest_validation_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8"
+    "current_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+    "latest_validation_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
+    "workflow_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #323",
-        "run": 48845927096,
-        "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927096"
+        "name": "Repository Quality #327",
+        "run": 48889318742,
+        "result": "passed — full-repository sensitive-data scan, shared contracts, and coverage validation.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318742"
       },
       {
-        "name": "Android #218",
-        "run": 48845927178,
-        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16557186912.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927178"
+        "name": "iOS #182",
+        "run": 48889318766,
+        "result": "in progress — macos-15-intel / Xcode 26.3 runner setup; XcodeGen installation active; project generation, simulator build, and XCTest pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318766"
       },
       {
-        "name": "Windows #159",
-        "run": 48845927140,
-        "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16556502670, digest sha256:7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
+        "name": "Android #222",
+        "run": 48889318684,
+        "result": "in progress — current head JVM/data tests and APK assembly active; emulator E2E pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318684"
       },
       {
-        "name": "macOS #153",
-        "run": 48845927120,
-        "result": "passed — WebKit/browser/layout, Tauri/host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16559720529; sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
+        "name": "Windows #163",
+        "run": 48889318737,
+        "result": "in progress — current head shared MCP/storage checks running; desktop and installer checks pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318737"
       },
       {
-        "name": "iOS #178",
-        "run": 48845930252,
-        "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and project generation passed, but job still reports build in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m queued, zero steps/no runner. Attempt 3 acquired macos-26-intel; Install XcodeGen is running, project generation/build/tests pending (job 150244449549).",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
+        "name": "macOS #157",
+        "run": 48889318672,
+        "result": "in progress — current head setup; WebKit, app/DMG, host tests, packaged MCP and recovery checks pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
       }
     ],
-    "note": "On 1259602, Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired runner, passed XcodeGen/project generation then ended failure after 54m; logs return BlobNotFound while job step remains in_progress, so cause unknown and XCTest did not start. Attempt 2 cancelled after ~15m in queue, zero steps/no runner. Attempt 3 job 150244449549 acquired macos-26-intel and is running Install XcodeGen; build and XCTest pending. Coverage unchanged, iOS partial."
+    "note": "Head 2f947c7 changes only iOS simulator build settings: the prior Intel/Xcode26.3 attempts both crashed the Xcode build service while ZIPFoundation compiled arm64 and x86_64 with -j4. The new workflow limits build and test to x86_64, uses xcodebuild -jobs 1, and retains one retry for the observed build-service crash. iOS #182 has not reached build/tests yet. On prior head a899bd1, Android #221 attempt 1 and attempt 2 failed in Compose SlotWriter during Activity teardown on different tests; targeted attempt 3 passed the complete Android 35 Compose E2E. Keep this as a flake requiring follow-up, not a source fix. Windows #162 passed. macOS #156 was cancelled after the PR head advanced before app/DMG validation; #157 is current. Coverage status changes: none; iOS partial; T04/T05 in_progress."
   }
 }
