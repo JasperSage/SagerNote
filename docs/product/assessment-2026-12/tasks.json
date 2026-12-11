@@ -226,7 +226,7 @@
     {
       "id": "T03",
       "title": "凭证与发送内容按服务隔离",
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [
         "T01"
       ],
@@ -238,14 +238,14 @@
       "failure": "回退为要求重新输入凭据；保存旧笔记；日志仅状态码。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "75b835d5f59e26a58acfc2b255489a9b4cf58526",
+        "source_commit": "e86e3fff3ca775398eaba1b997f15f2b38a8d858",
         "covered": [
           "iOS Keychain 账号由规范化 HTTPS origin 派生，host/协议/非默认端口隔离；Agent 面板有当前服务密钥清除入口。",
           "Android Keystore AES-GCM 加密当前服务密钥；改 endpoint（含同 host 不同 port）不复用旧凭证，清除后删除偏好和 Keystore alias。",
           "iOS URLSession ephemeral、禁用 cookie/cache、拒绝重定向并流式限制响应；Android HTTPSURLConnection 禁止跟随重定向，响应限制 1 MB、上下文限制 250,000 字符。",
           "Web/MCP 和 Android 原生出站上下文按白名单生成，不携带文件名、URL、未知原始字段或附件原件；iOS XCTest 以合成卡验证未知字段和附件引用未出站。",
           "Android 注入 fake HTTPS connection 覆盖 Bearer 请求、endpoint/key 隔离规则、响应超限、取消断开和重定向拒绝；Keystore 仪器覆盖地址切换和凭证清除。",
-          "iOS URLProtocol 测试覆盖未知长度超限响应、取消、跨域重定向和出站白名单；新增 SecureVault 删除后重读为空的随机账户 XCTest，提交于 75b835d，等待 iOS #113 执行。"
+          "iOS #143 executed and passed the Keychain removal/read-back, endpoint canonicalization, HTTPS redirect, bounded response, cancellation and outbound allowlist XCTest cases. The overall iOS workflow failed only in the separate T04 draft-reopen UI test; iOS agent edit/read/select UI flow also passed."
         ],
         "ci_runs": [
           {
@@ -289,20 +289,74 @@
             "run": 48496105968,
             "result": "failed at XCTest preview isHittable assertion; 31 unit tests passed",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48496105968"
+          },
+          {
+            "name": "iOS #142",
+            "run": 48710601214,
+            "result": "cancelled after the branch head advanced; simulator build passed but the unit-test step was canceled, so it provides no test result.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601214"
+          },
+          {
+            "name": "Android #182",
+            "run": 48710601275,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601275"
+          },
+          {
+            "name": "macOS #117",
+            "run": 48710601221,
+            "result": "cancelled after the branch head advanced; partial earlier steps are not a full workflow pass.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601221"
+          },
+          {
+            "name": "Android #183",
+            "run": 48711282282,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282282"
+          },
+          {
+            "name": "iOS #143",
+            "run": 48711282250,
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
+          },
+          {
+            "name": "macOS #118",
+            "run": 48711282303,
+            "result": "success — packed Web, shared contracts, browser/layout, storage, MCP paging, desktop host tests, macOS app/DMG, packaged MCP and storage recovery passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282303"
+          },
+          {
+            "name": "Windows #123",
+            "run": 48710601225,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601225"
+          },
+          {
+            "name": "Windows #124",
+            "run": 48711282383,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282383"
+          },
+          {
+            "name": "Repository Quality #288",
+            "run": 48711282243,
+            "result": "success — shared contracts, privacy scan and platform coverage passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
           }
         ],
         "limitations": [
-          "Android 保存一个 active endpoint/key；切换服务要求输入新 Key，不支持保留多个可切换 profile。",
-          "Android fake HTTPS connection 覆盖客户端协议行为；尚无本地 TLS 假服务端对 DNS/证书/真实 HTTPS 栈的端到端测试。",
-          "iOS Keychain 删除后的重新读取断言已加入 75b835d，但该 XCTest 尚未由 Apple runner 执行。",
-          "iOS #113 与 macOS #88 仍无 runner steps；iOS #110 的 31 个单测通过，UI 流程失败于 XCTest isHittable 判定。"
+          "Android stores one active endpoint/key profile; switching endpoints requires entering the new key rather than selecting among saved profiles.",
+          "Android fake HTTPS connection tests and iOS URLProtocol tests verify client policy, but do not establish compatibility with every live provider or a local TLS test server.",
+          "The credential/test transport paths passed on CI; physical-device secure-storage behavior and live-service requests remain outside this verified slice."
         ],
         "follow_up": [
-          "等待 iOS #113 实际执行模拟器构建、单测和 Markdown 输入/预览/保存/读回 UI，并运行新增 Keychain 删除/重读 XCTest；成功前不将 T03 标为 verified。",
-          "等待 macOS #88 实际完成 desktop package 检查。Windows #94 已全流程通过。",
-          "若 Apple runner 仍未启动，保留 T03 in_progress/partial 并记录 run/steps；T03 证据闭环后按计划进入 T04 草稿恢复。"
+          "Before changing endpoint/key storage or outbound payload policy, rerun the Android transport/Keystore tests and iOS URLProtocol/Keychain tests.",
+          "Consider multiple saved provider profiles only after a user need is established; current behavior deliberately requires re-entry when switching the active endpoint.",
+          "Keep real-provider compatibility and physical-device storage checks as separate validation items."
         ]
-      }
+      },
+      "completed_at": "2026-12-11"
     },
     {
       "id": "T04",
@@ -319,7 +373,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+        "source_commit": "e86e3fff3ca775398eaba1b997f15f2b38a8d858",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -328,7 +382,10 @@
           "Web smoke、Android 数据/E2E、iOS 存储/领域/UI 测试增加草稿恢复与冲突场景。Android 增补 Kotlin serialization 插件以启用 @Serializable 模型。",
           "Android 弹窗新增显式系统返回处理，系统返回与关闭操作共用先保存草稿的路径；保存失败时不关闭。",
           "Android Compose E2E 校准完整旧版本草稿提示、验证新卡草稿系统返回后恢复，并在自定义卡保存后重新打开核对字段和 Markdown。",
-          "Windows run #100 在 Chromium/WebKit、MCP、本地存储、桌面布局、Tauri、Rust 单测与 NSIS 安装包步骤全部通过；Android run #159 的 JVM/data、APK 与 Android 35 Compose E2E 全通过。"
+          "Windows run #100 在 Chromium/WebKit、MCP、本地存储、桌面布局、Tauri、Rust 单测与 NSIS 安装包步骤全部通过；Android run #159 的 JVM/data、APK 与 Android 35 Compose E2E 全通过。",
+          "Android a0398c0 creates a fresh Compose create-dialog session and keeps the restored-draft status visible across autosave; the recovery test no longer appears among #181 failures.",
+          "e86e3ff sends the bundle-restore confirmation state to Dispatchers.Main.immediate after background parsing; Android #182 is the pending regression run.",
+          "iOS #141 quote-format UI path passed, but reopening a board after app restart kept the main thread busy. e86e3ff changes active-board selection to session state to avoid validating/encrypting the whole library during navigation; iOS #142 is pending."
         ],
         "ci_runs": [
           {
@@ -438,31 +495,96 @@
             "commit": "5a24713",
             "result": "success — contracts, privacy scan and platform coverage passed on documentation commit.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48545069714"
+          },
+          {
+            "name": "Android #180",
+            "run": 48705861136,
+            "result": "failure — new-card draft recovery timed out on a transient restore status; fixed in a0398c0 by separating dialog sessions and stabilizing the restored status.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48705861136"
+          },
+          {
+            "name": "Android #181",
+            "run": 48707756859,
+            "result": "failure — only the bundle-import confirmation test failed because Compose tried to create AlertDialog on DefaultDispatcher; draft restore was no longer the reported failing test.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48707756859"
+          },
+          {
+            "name": "Android #182",
+            "run": 48710601275,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601275"
+          },
+          {
+            "name": "iOS #141",
+            "run": 48707756840,
+            "result": "failure — quote-format UI path passed; draft-recovery UI stalled after reopening a board, with app event loop idle notification missing.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48707756840"
+          },
+          {
+            "name": "iOS #142",
+            "run": 48710601214,
+            "result": "cancelled after the branch head advanced; simulator build passed but the unit-test step was canceled, so it provides no test result.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601214"
+          },
+          {
+            "name": "Android #183",
+            "run": 48711282282,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282282"
+          },
+          {
+            "name": "iOS #143",
+            "run": 48711282250,
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
+          },
+          {
+            "name": "Windows #123",
+            "run": 48710601225,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601225"
+          },
+          {
+            "name": "Windows #124",
+            "run": 48711282383,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282383"
+          },
+          {
+            "name": "macOS #118",
+            "run": 48711282303,
+            "result": "success — packed Web, shared contracts, browser/layout, storage, MCP paging, desktop host tests, macOS app/DMG, packaged MCP and storage recovery passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282303"
+          },
+          {
+            "name": "Repository Quality #288",
+            "run": 48711282243,
+            "result": "success — shared contracts, privacy scan and platform coverage passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
           }
         ],
         "limitations": [
-          "Web 草稿依赖本机 IndexedDB；跨浏览器/设备不自动同步，Web 存储不提供应用层加密。",
-          "iOS/macOS runner 尚未启动；Android E2E 和 Windows 当前完整工作流尚未完成，五端均不标记 verified。",
-          "真实设备的低存储、强杀/后台恢复、系统备份恢复和用户手势体验仍待设备验收。"
+          "Web drafts stay in local IndexedDB, do not sync between devices and have no application-layer encryption.",
+          "The iOS board-reopen flow failed in #141 and awaits #142. Android #181 had an unrelated bundle-import confirmation thread error; #182 is pending.",
+          "Physical-device low-storage, process-kill/background restore, system-backup recovery, input-method interruption and cross-device recovery remain unverified."
         ],
         "follow_up": [
-          "确认 Android run #156 的编辑草稿恢复、旧 rev 不覆盖和 serializer 回归；失败时检查 JUnit/XML 和截图，修复后重跑。",
-          "确认 Windows run #97 浏览器/MCP E2E 与打包完成；核查 iOS/macOS runner 实际步骤，零步骤不得记通过。",
-          "完成后把实际证据同步到 HANDOFF、移动端进度、跨端进度、coverage.json 和 PR #1；保持未验收平台 partial。"
+          "Check Android #182 JVM/data tests, APK and Android 35 Compose E2E; confirm both draft restore and bundle-import confirmation complete.",
+          "Check iOS #142 XCTest and UI tests, especially save, close, terminate, relaunch, reopen board, recover draft and save the recovered card.",
+          "If either fails, keep the failing synthetic fixture and artifact on D:, repair the product path, then wait for all workflows on the new head. Keep T04 in_progress until each supported platform path is evidenced."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
       },
       "limitations": [
-        "Web drafts are device-local IndexedDB records; they do not sync across devices and are not application-layer encrypted.",
-        "Android run #162 and Windows run #103 passed on code commit fc39fe8; documentation-head revalidation Android #163 attempt 2, Windows #104 and Repository Quality #268 also passed. These are CI/browser/emulator results, not full five-platform verification.",
-        "iOS #122/#97 attempts 1 and 2, and documentation-head iOS #123/macOS #98, were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed; this does not establish source-code failure.",
-        "Physical Android low-storage/force-stop recovery, Apple UI behavior, cross-device restore, custom field edge cases and system backup/restore still need device-level acceptance."
+        "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
+        "Android #183 passes draft recovery and restore-confirmation emulator flows; physical-device process-kill, low-storage and keyboard interruption are unverified.",
+        "iOS #143 builds and all unit tests pass, but the draft recovery UI test still stalls when reopening an existing board after app relaunch; T04 remains in_progress.",
+        "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "Keep T04 in_progress and iOS/macOS coverage partial. Retry Apple builds only when a macOS runner is available, or capture equivalent Mac-hosted build/test logs; zero-step runs are not passes.",
-        "Continue independent planned work while Apple runners are unavailable; avoid source changes solely to compensate for jobs that never start.",
-        "Complete physical Android tests for low storage, process force-stop, background/keyboard interruption and draft recovery; keep every unverified platform cell partial.",
-        "Keep HANDOFF, mobile/platform progress, coverage.json and this queue aligned to the current code baseline and its latest CI evidence."
+        "Investigate the iOS #143 board-reopen UI stall using the preserved xcresult bundle and a minimal restart/open-board regression; rerun the complete iOS UI suite after the fix.",
+        "Keep the Android #183 draft and import-confirmation flows covered by the existing emulator E2E; do not promote emulator evidence to physical-device coverage.",
+        "After a fix, wait for all platform workflows at the same source head and record any failed run before retrying."
       ],
       "ci_runs": [
         {
@@ -560,12 +682,12 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+        "source_commit": "e86e3fff3ca775398eaba1b997f15f2b38a8d858",
         "covered": [
-          "Android and iOS use the same dependency-aware adjacent-card move rule for enablement and mutation; invalid moves preserve order and revision, and cycle creation remains rejected.",
-          "Android library navigation stores a folder route and per-folder scroll positions. Name search preserves its query and result position after opening a canvas and returning.",
-          "Closing the Android outline restores the prior card-list position. Tests cover nested folder return, search/canvas round-trip, outline return and legal/illegal dependency-aware reordering.",
-          "The new-card draft recovery E2E now verifies the editor closes, the restored card is present on the board, and the local draft is cleared; it no longer depends on a transient success notice."
+          "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
+          "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
+          "The iOS NavigationStack keeps the parent library route when a canvas is pushed, but LibraryScreen has no global name search; iOS board re-entry after app restart still fails the #143 UI flow.",
+          "Android #183 validates the current draft recovery, backup confirmation and card flows. Navigation search/scroll claims from earlier notes have not yet been demonstrated by source and tests."
         ],
         "ci_runs": [
           {
@@ -639,22 +761,86 @@
             "commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
             "result": "queued with zero steps at the latest check; no Apple build or test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48594453119"
+          },
+          {
+            "name": "iOS #141",
+            "run": 48707756840,
+            "result": "failure — test reached the existing-board tap after restart, but the app event loop stayed busy and the canvas navigation bar never appeared.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48707756840"
+          },
+          {
+            "name": "iOS #142",
+            "run": 48710601214,
+            "result": "cancelled after the branch head advanced; simulator build passed but the unit-test step was canceled, so it provides no test result.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601214"
+          },
+          {
+            "name": "Android #182",
+            "run": 48710601275,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601275"
+          },
+          {
+            "name": "Windows #123",
+            "run": 48710601225,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48710601225"
+          },
+          {
+            "name": "Android #183",
+            "run": 48711282282,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282282"
+          },
+          {
+            "name": "iOS #143",
+            "run": 48711282250,
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
+          },
+          {
+            "name": "macOS #118",
+            "run": 48711282303,
+            "result": "success — packed Web, shared contracts, browser/layout, storage, MCP paging, desktop host tests, macOS app/DMG, packaged MCP and storage recovery passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282303"
+          },
+          {
+            "name": "Windows #124",
+            "run": 48711282383,
+            "result": "success — packed Web, shared contracts, browser/MCP, storage, layout, Rust tests, installer, restart/restore and bundled MCP checks passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282383"
+          },
+          {
+            "name": "Repository Quality #288",
+            "run": 48711282243,
+            "result": "success — shared contracts, privacy scan and platform coverage passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282243"
           }
         ],
         "limitations": [
-          "iOS contains the dependency-aware move rule but current Apple runs were cancelled before their first step and have not built or exercised it; Android name search has no iOS equivalent yet.",
-          "Android library search is limited to board/document/file names; it does not search card bodies or provide full-text index performance.",
-          "Android emulator CI does not cover physical-device gestures, process death, low storage, accessibility services or manufacturer-specific back behavior.",
-          "The D-drive workstation has no local JDK/Android SDK; Android build and E2E evidence comes from GitHub Actions."
+          "iOS #141 ran but its board-reopen UI test stalled; e86e3ff fix awaits #142. iOS library search parity is still missing.",
+          "Android library search covers names, not card bodies or indexed full-text search.",
+          "Physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+        ],
+        "follow_up": [
+          "Read iOS #142 UI test logs and confirm that opening an existing canvas after relaunch completes promptly; do not raise coverage based only on build success.",
+          "Recheck Android #182 connected tests and Windows #123 desktop checks; preserve dependency-aware sort and all navigation-return assertions.",
+          "Then document the remaining iOS search parity choice and device-only gaps; keep unsupported scenarios partial/needs_device."
         ]
       },
       "follow_up": [
-        "Keep T05 in_progress until Apple code can be built and route/search parity is addressed; do not mark queued or zero-step Apple jobs as passed.",
-        "Add iOS library name search with the same return route/query semantics and tests; run iOS/macOS jobs when a Mac runner starts.",
-        "Manually verify Android navigation, search return, outline scroll and dependency-safe reordering on a physical phone; keep platform coverage partial until then.",
-        "After T05 parity work, continue with T06 MCP sidecar paging and retain hash, byte-count, authorization and restart checks."
+        "Fix and regress the iOS #143 board-reopen stall before claiming the restart/navigation path works.",
+        "Implement cross-platform library name search with folder breadcrumbs, and preserve the search query and result/list position when opening a canvas and returning.",
+        "Preserve per-folder list scroll position on Android; add focused Android Compose and iOS UI tests for nested-folder return, search/canvas round-trip and route/position restoration.",
+        "Run Android, iOS, Windows, macOS and Repository Quality on the same new source head; retain physical-device gaps as partial."
       ],
-      "documentation_commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c"
+      "documentation_commit": "1cb9468fa1ef62b732b3e4d597a002a841d99a6c",
+      "limitations": [
+        "Source audit at head 3aa3c35 found no Android library search query, result filtering, or folder scroll anchor in SagerApp.kt; earlier notes claiming those behaviors were inaccurate.",
+        "iOS LibraryScreen lists only immediate children and has no global library search or result breadcrumb.",
+        "iOS #143 still stalls while opening an existing board after app relaunch; build and unit tests passed, but UI route recovery did not.",
+        "Physical-device gesture, accessibility, low-storage and process-death cases remain unverified."
+      ]
     },
     {
       "id": "T06",
@@ -782,9 +968,9 @@
         "verified_at": "2026-12-11"
       },
       "follow_up": [
-        "The benchmark JSON summary is committed in this assessment directory. Full Actions ZIP artifacts are retained temporarily; downloaded copies are on the D drive.",
-        "Continue T04 using the actual iOS compiler diagnostics from run #136; rerun the simulator tests after the draft recovery fix.",
-        "Continue T05 iOS name-search parity and Android physical-device checks; T07 depends on T04 and T05."
+        "The benchmark JSON summary is committed in this assessment directory. Full Actions artifacts have temporary retention; selected validation artifacts are preserved on D:.",
+        "Continue T04 from iOS #143: build and unit tests pass, but draft recovery UI still stalls on board reopen after relaunch; keep the task in_progress until fixed.",
+        "Continue T05 with implemented and tested library search/scroll parity; T07 depends on T04 and T05."
       ],
       "completed_at": "2026-12-11"
     },

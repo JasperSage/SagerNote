@@ -1,18 +1,23 @@
 # 实施模型工作手册
 
-用户批准开工后，从 T01 取数。T02、T03、T04、T05 分别处理改错内容、凭据混用、草稿丢失和错序，均可在 T01 完成后独立施工。T06 是第一项百倍性能交付。任务表的 planned 表示改造待实施，产品中已有的能力按原覆盖矩阵继续有效。
+本计划已经开工。新设备或新模型先读本文件的最近接续记录、docs/HANDOFF.md 和 tasks.json，从最新未完成工单继续；T01 已完成，T06 已验证。不要重做已通过任务，也不要把模拟器结果说成真机验收。
 
-## 最近接续记录（2026-12-10）
+## 最近接续记录（2026-12-11）
 
-当前实现分支 `codex/android-agent-credential-clear` 的 head 为 [`75b835d`](https://github.com/JasperSage/SagerNote/commit/75b835d5f59e26a58acfc2b255489a9b4cf58526)。PR #1 和 PR #2 均未合并。
+代码分支 codex/android-agent-credential-clear 当前 head 为 3aa3c35（https://github.com/JasperSage/SagerNote/commit/3aa3c35c6395475619b40e40c0f90a64d973db03），产品代码修复提交为 e86e3ff（https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858）。PR #1、PR #2 均未合并。
 
-- Android #153 的 JVM/data、APK、Android 35 Compose E2E 全通过；Repository Quality #258 的隐私/矩阵/共享契约通过。Windows #94 全流程通过：Web/MCP、存储、布局、Tauri/Rust、NSIS 安装包和随包检查。
-- Android fake HTTPS connection、Keystore 仪器测试覆盖 Bearer 请求、endpoint/key 隔离、超限、取消、重定向与清除。此前计划记录“Android 缺 fake transport 测试”已过时。
-- iOS #110 的 31 项 XCTest 通过，UI 测试因预览按钮 `isHittable` 误判失败。head 75b835d 改为验证预览按钮位于键盘上方并坐标触碰；还增加随机 Keychain 账户的删除后重读 XCTest。
-- iOS #113 [run](https://github.com/JasperSage/SagerNote/actions/runs/48500878081) 与 macOS #88 [run](https://github.com/JasperSage/SagerNote/actions/runs/48500878166) 尚无 runner steps。不要把此前取消/队列状态当成通过；覆盖矩阵保持原样。
-- T03 保持 `in_progress`，待 Apple runner 执行新 iOS 单测/UI，并完成 macOS desktop 检查。Android 当前仅支持一个 active endpoint/key；切换后需重新输入服务密钥。
+- **Android #183 与 Repository Quality #288 通过。** Android 数据/JVM、APK、Android 35 Compose E2E 全通过；仓库合同、隐私扫描和端覆盖检查通过。
+- **Windows #124 与 macOS #118 通过。** 浏览器/MCP、存储、布局、Rust、安装包、重启恢复与打包 MCP 检查全通过；macOS 的应用包与 DMG 检查也通过。Windows #123 同样全通过。macOS #117 在此前 head 推进时取消，不能算通过。
+- **iOS #143 构建通过、测试失败。** 全部 iOS 单测通过，testCreateEditReadAndSelectCardForAgent 通过；testNewCardDraftReturnsAfterEditorCloseAndAppRestart 在重启后点开已有画板时主线程不再空闲，导航栏查询超时。e86e3ff 已把活动画板改成会话内存路由，但没有解决此回归。#142 在单测中途因 head 推进取消。测试结果包 ID 16486434726 已保存在 D 盘 D:\code\_sagernote_ci_artifacts\t04\run-143，完整压缩包和解包目录均保留；不要提交到仓库。
+- **T03 已验证，T04/T05 仍在进行。** Android #183 通过；iOS #143 的 Keychain、endpoint 隔离、HTTPS 边界、请求白名单与取消单测全部通过，Agent 编辑/选择 UI 流程也通过。#143 的整体失败仅来自 T04 草稿恢复 UI 回归。T04 需修复该回归；源码复核发现 T05 记录的 Android 搜索与目录滚动恢复并未出现在代码中，iOS 资料库也没有全局搜索，必须按实际实现补齐并补测试。
+- **T06 已验证。** Windows #121/#122 与 macOS #115/#116 的 Node 24.23.0 附件基准和桌面工作流通过。固定 8 MiB、342 页样本旧版读取 2,736 MiB；新实现冷进程完整读取 16 MiB、热分页 8 MiB，读量减少 171×/342×。只代表附件读取量、哈希、权限和取消边界，不代表 UI 延迟或整体体验提升。详见 docs/platform-migration/t06-asset-pages-2026-12-10.md。
 
-**下一步：**等待 #113/#88 的实际结果；失败时按 logs 修复并重跑。T03 证据闭环后再进入 T04「保存失败和关窗后找回文字」，按 A/B 两板、进程恢复和 revision 冲突夹具验收。
+**接下来按顺序做：**
+
+1. 分析 iOS #143 的 UI 结果和重启后打开画板的主线程卡点，添加最小可复现回归断言；修改后先看单测，再复跑完整 iOS UI 流程。
+2. 按 T05 补齐 Android/iOS 资料库名称搜索、搜索结果打开后返回保留查询与位置、文件夹返回滚动位置；测试直接按源码实现核对，不引用旧文档里的未落地能力。
+3. 代码提交后等待新 head 的 Android、iOS、Windows、macOS 与 Repository Quality；任何失败按日志定位、修复、重跑，不能沿用旧 head 的通过记录。
+4. 更新 tasks.json、本文件、docs/HANDOFF.md、docs/platform-migration/progress.md 与覆盖矩阵。模拟器/CI 通过不替代真实手机、进程强杀、低存储和辅助功能验收。
 
 ## 新设备怎么恢复上下文
 
