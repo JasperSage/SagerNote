@@ -27,11 +27,11 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Use the established macOS 15 Intel host; pin Xcode 26.3 to avoid macOS 26 runner acquisition delays.
-    runs-on: macos-15-intel
+    # Use the x64 macOS 26 host, which acquired the iOS runner on run #173; keep Xcode pinned to the installed 26.6.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
