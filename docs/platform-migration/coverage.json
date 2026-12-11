@@ -1174,18 +1174,18 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
       },
       {
-        "name": "iOS #178",
-        "run": 48845930252,
-        "result": "in progress — runner acquired; XcodeGen/project generation passed; simulator app build is active; XCTest not started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
-      },
-      {
         "name": "macOS #153",
         "run": 48845927120,
-        "result": "in progress — runner acquired; setup completed; installing WebKit for native browser checks.",
+        "result": "passed — WebKit/browser/layout, Tauri/host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16559720529; sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
+      },
+      {
+        "name": "iOS #178",
+        "run": 48845930252,
+        "result": "in progress — macos-26-intel runner acquired; XcodeGen/project generation passed; simulator app build is active; XCTest not started.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
       }
     ],
-    "note": "Workflow-only commit 1259602 uses macos-26-intel/Xcode 26.6 after macos-15-intel runs failed to acquire runners; it retains b81f683's Xcode service termination retry matcher and 60-minute timeout. Quality #323, Android #218 and Windows #159 passed; Android artifact 16557186912; Windows installer artifact 16556502670 with SHA-256 digest 7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5. iOS #178 acquired runner, XcodeGen and project generation passed, simulator app build active; XCTest not started. macOS #153 acquired runner and is installing WebKit. Earlier iOS #176 had only Xcode service termination without Swift diagnostic; #177 attempts 1–3 were canceled before steps with runner_id 0. Coverage unchanged and iOS remains partial."
+    "note": "Commit 1259602 switches iOS CI to macos-26-intel/Xcode 26.6 after macos-15 runner acquisition repeatedly failed. Quality #323, Android #218, Windows #159 and macOS #153 passed. macOS preview artifact 16559720529 digest sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9. Windows installer artifact 16556502670; Android artifact 16557186912. iOS #178 acquired the runner, passed XcodeGen and project generation, and is still building the simulator app; XCTest has not started. b81f683's exact service-error retry match and 60-minute timeout are active but not yet exercised. Previous #176 source-less Xcode service termination remains the only iOS source-build error; #177 attempts 1-3 had no runner. Coverage unchanged; iOS partial."
   }
 }
