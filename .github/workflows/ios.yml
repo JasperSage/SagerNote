@@ -55,8 +55,8 @@ jobs:
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           status=${PIPESTATUS[0]}
-          if [[ "$status" -ne 0 ]] && grep -Fq "The Xcode build system has crashed" "$BUILD_LOG"; then
-            echo "::warning::Xcode build service crashed; retrying the simulator build once."
+          if [[ "$status" -ne 0 ]] && grep -Eq "The Xcode build system has (crashed|terminated due to an error)" "$BUILD_LOG"; then
+            echo "::warning::Xcode build service terminated; retrying the simulator build once."
             "${BUILD_COMMAND[@]}" 2>&1 | tee -a "$BUILD_LOG"
             status=${PIPESTATUS[0]}
           fi
