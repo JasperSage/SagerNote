@@ -883,9 +883,9 @@ private struct MarkdownCardEditor: View {
         let draftTitle = draft.content.title
         let bodyPreview = String(draft.content.body.prefix(100))
         return VStack(alignment: .leading, spacing: 7) {
-            Text("发现基于第 \\(revision) 版保存的草稿。恢复后会另存为新卡片。")
+            Text("发现基于第 \(revision) 版保存的草稿。恢复后会另存为新卡片。")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("\\(draftTitle) · \\(bodyPreview)")
+            Text("\(draftTitle) · \(bodyPreview)")
                 .font(.caption2).lineLimit(2).foregroundStyle(.secondary)
             Button("用旧草稿新建卡片") { restoreStaleDraft(draft) }
                 .buttonStyle(.bordered)
