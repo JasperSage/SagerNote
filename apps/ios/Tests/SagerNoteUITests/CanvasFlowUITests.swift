@@ -39,6 +39,9 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.terminate()
         app.launch()
+        let reopenedBoard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
+        XCTAssertTrue(reopenedBoard.waitForExistence(timeout: 5))
+        reopenedBoard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let reopenedAddCard = app.buttons["toolbar-add-card"]
         XCTAssertTrue(reopenedAddCard.waitForExistence(timeout: 10))
         reopenedAddCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

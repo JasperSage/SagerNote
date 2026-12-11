@@ -745,6 +745,7 @@ private struct MarkdownCardEditor: View {
     @State private var copyType: String?
     @State private var draftWriteTask: Task<Void, Never>?
     @State private var selection = NSRange(location: 0, length: 0)
+    @State private var showingMoreFormats = false
     @FocusState private var titleFocused: Bool
     @State private var bodyFocused = false
     private let baseCardID: String?
@@ -896,6 +897,18 @@ private struct MarkdownCardEditor: View {
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
     }
 
+    private var moreFormatsButton: some View {
+        Button { showingMoreFormats = true } label: {
+            Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("更多格式")
+        .accessibilityIdentifier("markdown-more-tools")
+    }
+
     var body: some View {
         GeometryReader { geometry in
         VStack(spacing: keyboardVisible ? 2 : 10) {
@@ -941,20 +954,7 @@ private struct MarkdownCardEditor: View {
                         .padding(2)
                         .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
                         .frame(width: 150)
-                        Menu {
-                            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
-                                Button { apply(format) } label: {
-                                    Label(format.label, systemImage: format.symbol)
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
-                                .frame(width: 44, height: 44)
-                                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("更多格式")
-                        .accessibilityIdentifier("markdown-more-tools")
+                        moreFormatsButton
                         ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                             Button { apply(format) } label: {
                                 Image(systemName: format.symbol).font(.subheadline.weight(.medium))
@@ -999,20 +999,7 @@ private struct MarkdownCardEditor: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(format.label)
                     }
-                    Menu {
-                        ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
-                            Button { apply(format) } label: {
-                                Label(format.label, systemImage: format.symbol)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
-                            .frame(width: 44, height: 44)
-                            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("更多格式")
-                    .accessibilityIdentifier("markdown-more-tools")
+                    moreFormatsButton
                 }
                     .frame(height: 44)
                     .help("选中文本后套用格式")
@@ -1065,6 +1052,12 @@ private struct MarkdownCardEditor: View {
         .onChange(of: customValues) { _, _ in scheduleDraftSave() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { _ = persistDraftImmediately() }
+        }
+        .confirmationDialog("更多格式", isPresented: $showingMoreFormats, titleVisibility: .visible) {
+            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
+                Button(format.label) { apply(format) }
+            }
+            Button("取消", role: .cancel) {}
         }
         }
     }
