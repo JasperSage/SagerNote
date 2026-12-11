@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct LibraryScreen: View {
     @EnvironmentObject private var store: LibraryStore
     let folderID: String?
+    let openFolder: (String) -> Void
     let openCanvas: (String) -> Void
 
     @State private var creation: CreationPrompt?
@@ -77,7 +78,11 @@ struct LibraryScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayedItems) { item in
-                    NavigationLink(value: item.kind == "folder" ? LibraryRoute.folder(item.id) : LibraryRoute.canvas(item.id)) {
+                    Button {
+                        searchFocused = false
+                        if item.kind == "folder" { openFolder(item.id) }
+                        else { openCanvas(item.id) }
+                    } label: {
                         HStack(spacing: 14) {
                             Image(systemName: icon(for: item.kind))
                                 .font(.system(size: 18, weight: .medium))
@@ -89,9 +94,12 @@ struct LibraryScreen: View {
                                 Text(isSearching ? pathLabel(for: item) : (item.kind == "folder" ? "文件夹" : "画板 · \(store.document.cards(on: item.id).count) 张卡片"))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
                         }
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("library-item-\(item.id)")
                     .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
                 }

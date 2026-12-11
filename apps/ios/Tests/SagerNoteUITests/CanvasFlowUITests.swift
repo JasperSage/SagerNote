@@ -105,6 +105,53 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertEqual(search.value as? String, boardName, "Returning from a canvas should preserve the library search query.")
     }
 
+    func testFolderAndCanvasNavigationReturnsToOriginalFolder() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let libraryMenu = app.buttons["新建或管理"]
+        XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
+        libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let addFolder = app.buttons["新建文件夹"]
+        XCTAssertTrue(addFolder.waitForExistence(timeout: 3))
+        addFolder.tap()
+
+        let folderName = "Navigation Folder \(Int(Date().timeIntervalSince1970))"
+        let folderField = app.textFields["name-prompt"]
+        XCTAssertTrue(folderField.waitForExistence(timeout: 3))
+        folderField.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        folderField.typeText(folderName)
+        folderField.typeText("\n")
+        let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
+        XCTAssertTrue(folderRow.waitForExistence(timeout: 5))
+        folderRow.tap()
+        XCTAssertTrue(app.navigationBars[folderName].waitForExistence(timeout: 5))
+
+        let folderMenu = app.buttons["新建或管理"]
+        XCTAssertTrue(folderMenu.waitForExistence(timeout: 3))
+        folderMenu.tap()
+        let addBoard = app.buttons["新建画板"]
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        addBoard.tap()
+        let boardName = "Nested Board \(Int(Date().timeIntervalSince1970))"
+        let boardField = app.textFields["name-prompt"]
+        XCTAssertTrue(boardField.waitForExistence(timeout: 3))
+        boardField.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        boardField.typeText(boardName)
+        boardField.typeText("\n")
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+
+        app.buttons["canvas-back-to-library"].tap()
+        XCTAssertTrue(app.navigationBars[folderName].waitForExistence(timeout: 5), "Closing a canvas should return to the folder that opened it.")
+        let rootBack = app.navigationBars[folderName].buttons.firstMatch
+        XCTAssertTrue(rootBack.waitForExistence(timeout: 3))
+        rootBack.tap()
+        XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5), "Closing a folder should return to the library root.")
+        XCTAssertTrue(folderRow.exists, "The created folder remains visible after returning to the library root.")
+    }
+
     func testCreateEditReadAndSelectCardForAgent() throws {
         let app = XCUIApplication()
         app.launch()
