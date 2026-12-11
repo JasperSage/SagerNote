@@ -27,8 +27,8 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Retry on the standard macOS 15 Apple Silicon image with bundled Xcode 26.3 after macOS 26 ARM jobs repeatedly received no runner; current source still needs full simulator build and XCTest acceptance.
-    runs-on: macos-15
+    # Retry on macos-15 Intel/Xcode 26.3 after ARM jobs repeatedly received no runner; macOS 26 Intel/Xcode 26.6 failed at Swift module emission. Current-source build and XCTest remain required.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
