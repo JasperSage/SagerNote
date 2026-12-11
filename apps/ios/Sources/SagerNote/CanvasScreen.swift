@@ -146,7 +146,8 @@ struct CanvasScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: { Image(systemName: "books.vertical") }
-                    .accessibilityLabel("返回资料庫")
+                    .accessibilityLabel("返回资料库")
+                    .accessibilityIdentifier("canvas-back-to-library")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { openNewEditor() } label: {
@@ -169,10 +170,6 @@ struct CanvasScreen: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrameInScreen = nil
-        }
-        .task(id: boardID) {
-            await Task.yield()
-            store.selectBoardForSession(boardID)
         }
     }
 

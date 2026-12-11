@@ -26,13 +26,13 @@ struct SagerRootView: View {
         NavigationStack(path: $path) {
             LibraryScreen(folderID: nil,
                           openFolder: { path.append(.folder($0)) },
-                          openCanvas: { path.append(.canvas($0)) })
+                          openCanvas: { openCanvas($0) })
                 .navigationDestination(for: LibraryRoute.self) { route in
                     switch route {
                     case .folder(let id):
                         LibraryScreen(folderID: id,
                                       openFolder: { path.append(.folder($0)) },
-                                      openCanvas: { path.append(.canvas($0)) })
+                                      openCanvas: { openCanvas($0) })
                     case .canvas(let id):
                         CanvasScreen(boardID: id)
                     }
@@ -46,5 +46,10 @@ struct SagerRootView: View {
         } message: {
             Text(store.error ?? "请稍后重试。")
         }
+    }
+
+    private func openCanvas(_ id: String) {
+        store.selectBoardForSession(id)
+        path.append(.canvas(id))
     }
 }

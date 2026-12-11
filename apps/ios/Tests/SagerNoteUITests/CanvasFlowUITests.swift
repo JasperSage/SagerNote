@@ -85,7 +85,7 @@ final class CanvasFlowUITests: XCTestCase {
         name.typeText(boardName)
         name.typeText("\n")
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
-        app.buttons["返回资料库"].tap()
+        app.buttons["canvas-back-to-library"].tap()
 
         let searchToggle = app.buttons["library-search-toggle"]
         XCTAssertTrue(searchToggle.waitForExistence(timeout: 3))
@@ -99,7 +99,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
-        app.buttons["返回资料库"].tap()
+        app.buttons["canvas-back-to-library"].tap()
 
         XCTAssertTrue(result.waitForExistence(timeout: 5), "Returning from the canvas should restore the matching library result.")
         XCTAssertEqual(search.value as? String, boardName, "Returning from a canvas should preserve the library search query.")
@@ -165,7 +165,11 @@ final class CanvasFlowUITests: XCTestCase {
         let quoteFormat = app.buttons["引用"]
         XCTAssertTrue(quoteFormat.waitForExistence(timeout: 2))
         quoteFormat.tap()
-        XCTAssertTrue((editor.value as? String ?? "").contains("> A clear finding."), "The quote tool formats the line at the active caret; markdown=\(String(describing: editor.value))")
+        let quoteApplied = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "> A clear finding."), object: editor
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [quoteApplied], timeout: 4), .completed,
+                       "The quote tool formats the line at the active caret; markdown=\(String(describing: editor.value))")
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
         let keyboardFrame = app.keyboards.firstMatch.frame
