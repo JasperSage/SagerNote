@@ -41,10 +41,12 @@ jobs:
         run: xcodegen generate --spec project.yml
 
       - name: Build iOS simulator app
-        run: >-
-          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
+        run: |
+          SIMULATOR_ARCH="$(uname -m)"
+          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
+            -destination "generic/platform=iOS Simulator,arch=$SIMULATOR_ARCH" \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
+            ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES build
 
       - name: Run iOS unit tests
         env:
@@ -52,9 +54,11 @@ jobs:
         run: |
           DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]{36})\).*/\1/p' | head -n 1)"
           test -n "$DEVICE_ID"
+          SIMULATOR_ARCH="$(uname -m)"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
+            -destination "platform=iOS Simulator,id=$DEVICE_ID,arch=$SIMULATOR_ARCH" \
+            -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
+            ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES test
 
       - name: Upload test results
         if: always()
