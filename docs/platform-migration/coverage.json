@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
+  "last_audited_commit": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1111,44 +1111,44 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Both Apple jobs were cancelled before any step ran; cause is unknown.",
+    "apple_runner_result": "iOS #170 acquired macos-26-intel and is compiling the simulator app with SWIFT_ENABLE_EXPLICIT_MODULES=NO; XCTest is pending. macOS #145 acquired a runner but has not finished Rust setup. Neither platform is marked complete.",
     "latest_ci_snapshot": {
-      "workflow_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1",
+      "workflow_head": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #313",
-          "run": 48785432286,
-          "result": "passed — repository privacy scan, shared contracts, and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432286"
+          "name": "Repository Quality #315",
+          "run": 48787652169,
+          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head 616015c.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652169"
         },
         {
-          "name": "Android #208",
-          "run": 48785432191,
-          "result": "in progress — Compose E2E; JSON/data tests and APK build passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432191"
+          "name": "Android #210",
+          "run": 48787652178,
+          "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed on code head 616015c. PR preview release was skipped by workflow design.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652178"
         },
         {
-          "name": "Windows #149",
-          "run": 48785432209,
-          "result": "in progress — browser/MCP/layout checks passed; Rust unit tests running; NSIS and post-build checks remain.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432209"
+          "name": "Windows #151",
+          "run": 48787652177,
+          "result": "success — browser/MCP, desktop layout, Tauri, Rust unit tests, NSIS installer, storage restart/restore and bundled MCP passed on code head 616015c.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652177"
         },
         {
-          "name": "macOS #143",
-          "run": 48785432201,
-          "result": "in progress — macOS runner acquired; Rust toolchain setup is running. WebKit layout selection fix is not yet verified.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432201"
+          "name": "iOS #170",
+          "run": 48787652139,
+          "result": "in progress — macos-26-intel acquired; XcodeGen and project generation passed; simulator app build running with SWIFT_ENABLE_EXPLICIT_MODULES=NO. XCTest has not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652139"
         },
         {
-          "name": "iOS #168",
-          "run": 48785432194,
-          "result": "in progress — macos-26-intel acquired; Install XcodeGen is running. No simulator build/XCTest evidence yet.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48785432194"
+          "name": "macOS #145",
+          "run": 48787652145,
+          "result": "in progress — macos-26-intel acquired; runner is still in Rust toolchain setup. Browser, app/DMG and storage/MCP checks have not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652145"
         }
       ],
-      "note": "No feature coverage cells are promoted. T04/T05 remain in_progress. iOS #167 was cancelled with zero steps due macOS arm64 hosted capacity; #168 switches to the supported macos-26-intel image with Xcode 26.5 and x86_64 simulator. Mac #142 verified WebKit smoke, review regressions and MCP browser flows, then failed in desktop layout because it hardcoded Chromium; current #143 uses the SAGER_ENGINE-selected browser."
+      "note": "Repository Quality, Android and Windows passed. iOS simulator build and macOS desktop workflow are still running. The Xcode 26 explicit-module opt-out is under validation; no feature coverage cells are promoted. T04/T05 remain in_progress; device/host acceptance gaps remain."
     },
-    "current_head": "fce3d20e62bc78d7d21babe4d5d535da2fec7ae1"
+    "current_head": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe"
   }
 }
