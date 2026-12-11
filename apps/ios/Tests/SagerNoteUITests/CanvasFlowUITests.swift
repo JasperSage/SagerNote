@@ -39,9 +39,19 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.terminate()
         app.launch()
+        let storageAlert = app.alerts["无法完成操作"]
+        if storageAlert.waitForExistence(timeout: 2) {
+            let details = storageAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
+            XCTFail("App storage initialization error after relaunch: \(details)")
+            return
+        }
         let reopenedBoard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
         XCTAssertTrue(reopenedBoard.waitForExistence(timeout: 5))
         reopenedBoard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let reopenedScreenshot = XCTAttachment(screenshot: app.screenshot())
+        reopenedScreenshot.name = "Board immediately after relaunch navigation"
+        reopenedScreenshot.lifetime = .keepAlways
+        add(reopenedScreenshot)
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Reopening a saved board should finish navigation before showing its toolbar")
         let reopenedAddCard = app.buttons["toolbar-add-card"]
         XCTAssertTrue(reopenedAddCard.waitForExistence(timeout: 10))
@@ -55,6 +65,39 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled)
         save.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview draft")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testLibrarySearchKeepsQueryWhenReturningFromCanvas() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let libraryMenu = app.buttons["新建或管理"]
+        XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
+        libraryMenu.tap()
+        let addBoard = app.buttons["新建画板"]
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        addBoard.tap()
+        let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
+        let name = app.textFields["name-prompt"]
+        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        name.tap()
+        name.typeText(boardName)
+        name.typeText("\n")
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+        app.buttons["返回资料库"].tap()
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(boardName)
+        let result = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+        app.buttons["返回资料库"].tap()
+
+        XCTAssertTrue(result.waitForExistence(timeout: 5), "Returning from the canvas should restore the matching library result.")
+        XCTAssertEqual(search.value as? String, boardName, "Returning from a canvas should preserve the library search query.")
     }
 
     func testCreateEditReadAndSelectCardForAgent() throws {

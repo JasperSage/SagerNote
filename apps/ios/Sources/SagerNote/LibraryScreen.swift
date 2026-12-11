@@ -17,6 +17,7 @@ struct LibraryScreen: View {
     @State private var importMessage: String?
     @State private var pendingBackup: Data?
     @State private var pendingBoardCount = 0
+    @State private var searchQuery = ""
 
     private var title: String {
         guard let folderID else { return "资料库" }
@@ -25,22 +26,32 @@ struct LibraryScreen: View {
     private var items: [LibraryItem] {
         store.document.libraryItems.filter { $0.parent == folderID }
     }
+    private var displayedItems: [LibraryItem] {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return items }
+        return store.document.libraryItems.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+    private var isSearching: Bool {
+        !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         List {
-            if items.isEmpty {
+            if displayedItems.isEmpty {
                 ContentUnavailableView {
-                    Label(folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的", systemImage: "rectangle.stack")
+                    Label(isSearching ? "没有找到匹配结果" : (folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的"), systemImage: "rectangle.stack")
                 } description: {
-                    Text("把想法、资料和关联放在同一张画板里。")
+                    Text(isSearching ? "试试其他关键词。" : "把想法、资料和关联放在同一张画板里。")
                 } actions: {
-                    Button("新建画板") { creation = CreationPrompt(kind: .canvas, parent: folderID) }
-                        .buttonStyle(.borderedProminent)
+                    if !isSearching {
+                        Button("新建画板") { creation = CreationPrompt(kind: .canvas, parent: folderID) }
+                            .buttonStyle(.borderedProminent)
+                    }
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
             } else {
-                ForEach(items) { item in
+                ForEach(displayedItems) { item in
                     Button {
                         if item.kind == "folder" { openFolder(item.id) }
                         else { openCanvas(item.id) }
@@ -53,7 +64,7 @@ struct LibraryScreen: View {
                                 .background(item.kind == "folder" ? Color.orange.opacity(0.12) : Color.indigo.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                                Text(item.kind == "folder" ? "文件夹" : "画板 · \(store.document.cards(on: item.id).count) 张卡片")
+                                Text(isSearching ? pathLabel(for: item) : (item.kind == "folder" ? "文件夹" : "画板 · \(store.document.cards(on: item.id).count) 张卡片"))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 8)
@@ -62,6 +73,7 @@ struct LibraryScreen: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("library-item-\(item.id)")
                     .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
                 }
             }
@@ -74,7 +86,8 @@ struct LibraryScreen: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle(title)
+        .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索画板和文件夹")
+        .navigationTitle(isSearching ? "搜索结果" : title)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -176,6 +189,18 @@ struct LibraryScreen: View {
         case "file": "doc"
         default: "rectangle.stack"
         }
+    }
+
+    private func pathLabel(for item: LibraryItem) -> String {
+        let entries = Dictionary(uniqueKeysWithValues: store.document.libraryItems.map { ($0.id, $0) })
+        var path = [item.name]
+        var parentID = item.parent
+        var visited = Set<String>()
+        while let id = parentID, visited.insert(id).inserted, let parent = entries[id] {
+            path.append(parent.name)
+            parentID = parent.parent
+        }
+        return path.reversed().joined(separator: " / ")
     }
 }
 

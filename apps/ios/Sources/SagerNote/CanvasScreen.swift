@@ -170,7 +170,10 @@ struct CanvasScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrameInScreen = nil
         }
-        .onAppear { store.selectBoardForSession(boardID) }
+        .task(id: boardID) {
+            await Task.yield()
+            store.selectBoardForSession(boardID)
+        }
     }
 
     @ViewBuilder
