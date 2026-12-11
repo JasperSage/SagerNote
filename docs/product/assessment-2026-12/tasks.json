@@ -2199,44 +2199,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124",
+    "current_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
     "latest_ci_snapshot": {
-      "workflow_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124",
+      "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #322",
-          "run": 48836864931,
-          "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864931"
+          "name": "Quality #323",
+          "run": 48845927096,
+          "result": "completed/success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927096"
         },
         {
-          "name": "Android #217",
-          "run": 48836864852,
-          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16550529839.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
+          "name": "iOS #178",
+          "run": 48845930252,
+          "result": "in_progress — Install XcodeGen",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
         },
         {
-          "name": "Windows #158",
-          "run": 48836864906,
-          "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16552850943.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
+          "name": "Android #218",
+          "run": 48845927178,
+          "result": "in_progress — Run JSON/data unit tests and assemble APK",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927178"
         },
         {
-          "name": "macOS #152",
-          "run": 48836864915,
-          "result": "passed — WebKit/browser/layout, Tauri and host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16554896293, digest sha256:6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
+          "name": "Windows #159",
+          "run": 48845927140,
+          "result": "in_progress — Install desktop dependencies",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
         },
         {
-          "name": "iOS #177 attempt 3",
-          "run": 48836864908,
-          "result": "queued — attempts 1 and 2 were canceled with runner_id=0 and zero steps; attempt 3 job 150187408891 is waiting with no runner.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
+          "name": "macOS #153",
+          "run": 48845927120,
+          "result": "in_progress — Set up Rust",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
         }
       ],
-      "note": "On head b81f683, Quality #322, Android #217, Windows #158 and macOS #152 passed. Android artifact 16550529839; Windows installer artifact 16552850943 (artifact SHA-256 0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb); macOS preview artifact 16554896293 (artifact SHA-256 6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881). iOS #176 failed at Xcode build-service termination with no Swift diagnostics. b81f683 corrects retry wording and job timeout. iOS #177 attempts 1 and 2 were canceled before steps with runner_id 0 and no assigned runner; attempt 3 job 150187408891 is queued and not yet assigned, so retry behavior remains unverified. The user's original run #48745167611 was likewise an old-head runner cancellation. Keep iOS partial; coverage unchanged."
+      "note": "Workflow-only commit 1259602 changes iOS to macos-26-intel/Xcode 26.6, based on prior actual runner acquisition on #173 and successful macOS #152, while keeping the exact service-termination retry matcher and 60-minute timeout from b81f683. On parent b81f683, Quality #322, Android #217, Windows #158 and macOS #152 passed. iOS #176 failed at Xcode service termination without Swift diagnostic. iOS #177 attempts 1-3 were canceled before steps with runner_id=0/no runner; the retry code was never exercised. New iOS #178 and Android #218, Windows #159, macOS #153, Quality #323 are now running. Coverage unchanged; keep iOS partial."
     },
-    "latest_validation_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124"
+    "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
   }
 }
