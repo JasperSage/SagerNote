@@ -4,24 +4,22 @@
 
 ## 最近接续记录（2026-12-11）
 
-代码分支 `codex/android-agent-credential-clear` 当前 head 为 [`e46ece2`](https://github.com/JasperSage/SagerNote/commit/e46ece29a0da874f173b7ebeec0e0936874035e8)。PR #1、PR #2 均未合并。
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head 为 dec5b77（仅 CI 配置后续提交）；T04/T05 应用代码基线为 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c)。PR #1、产品方案 PR #2 均未合并。
 
-- **T03 已验证。** iOS/Android 凭证隔离、请求白名单和清除路径已有 CI 证据。
-- **T04/T05 的 iOS 输入问题仍在修复。** #144/#145 均构建成功、36 项 iOS 单测通过；UI 测试中键盘出现但“画板名称”输入框没有拿到焦点，草稿恢复和搜索往返都未执行。单纯等待键盘不够。e46ece2 移除了常驻的系统搜索栏，改为点工具栏后在列表内打开搜索行，避免搜索栏与居中命名框争夺焦点；[iOS #146](https://github.com/JasperSage/SagerNote/actions/runs/48721976950) 正在验证。
-- **Android 搜索无需重做。** 全库名称搜索、返回后保留查询/结果、嵌套文件夹路径和滚动恢复均已实现；Android #183/#184/#185 的数据、APK 和 Compose 流程通过。旧缺口记录来自过期 checkout。
-- **iOS 搜索代码已实现，尚未验收。** e46ece2 用显式搜索按钮和列表内输入行搜索所有资料库项目，显示所属文件夹路径；UI 用例验证命名、搜索、打开结果后返回保留查询，等待 #146。
-- **上一同 head e46ece2 的 CI：** [Repository Quality #291](https://github.com/JasperSage/SagerNote/actions/runs/48721977058)、[Android #186](https://github.com/JasperSage/SagerNote/actions/runs/48721976941)、[macOS #121](https://github.com/JasperSage/SagerNote/actions/runs/48721976936)、[Windows #127](https://github.com/JasperSage/SagerNote/actions/runs/48721976960) 均在运行。
-- 之前代码 head 的 Android #185、macOS #120、Windows #126 和 Repository Quality #290 通过。本机 Node 22/Python 共享合同、Web 打包、平台矩阵和行尾检查通过。Windows 主机没有 Xcode，iOS 证据来自 GitHub macOS runner。
-- iOS #143 结果包 ID 16486434726 保存在 D 盘 `D:\code\_sagernote_ci_artifacts\t04\run-143`；完整压缩包和解包目录保留，不要提交。
-- **T06 已验证。** 8 MiB/342 页附件冷读 16 MiB、热读 8 MiB，相对旧读法减少 171×/342×；只代表读取量，不代表 UI 速度或整体体验提升。
+- **T04/T05 保持 in_progress。** Android、Windows、macOS 和仓库质量检查在代码基线 e21d184 全通过：Android [#192](https://github.com/JasperSage/SagerNote/actions/runs/48740819195)、Windows [#133](https://github.com/JasperSage/SagerNote/actions/runs/48740819115)、macOS [#127](https://github.com/JasperSage/SagerNote/actions/runs/48740819130)、Repository Quality [#297](https://github.com/JasperSage/SagerNote/actions/runs/48740819111)。
+- **iOS 仍缺当前代码的测试证据。** e21d184 的 iOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48740819117) 在 ZIPFoundation 链接阶段报 Xcode build service crashed，测试步骤未执行；日志没有 Swift 源码诊断。此前 e46ece2 的 [iOS #146](https://github.com/JasperSage/SagerNote/actions/runs/48721976950) 虽完成 build/单测，但 UI 有三处未通过：Markdown 引用工具栏断言、搜索返回缺少稳定的返回按钮 accessibility ID、重启后打开画板时 UI 空闲等待超时。
+- e21d184 已修正 iOS 导航时序和可访问性：打开画板前同步设置当前会话、移除延迟 .task 选中；资料库结果使用明确 Button；新增 canvas-back-to-library ID 和嵌套文件夹/搜索返回用例。因为 #152 在构建阶段失败，这些修正还没有 iOS UI 测试证据。
+- 当前 PR head 的 iOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 排队中，配置为 macos-15 / Xcode 16.4。此前调整架构、重试次数和 Xcode 26.x 版本仍遇到相同构建服务崩溃。排队不能当作通过。
+- 当前 PR head 的 Android [#199](https://github.com/JasperSage/SagerNote/actions/runs/48745167661)、Windows [#140](https://github.com/JasperSage/SagerNote/actions/runs/48745167534)、macOS [#134](https://github.com/JasperSage/SagerNote/actions/runs/48745167699)、Repository Quality [#304](https://github.com/JasperSage/SagerNote/actions/runs/48745167586) 均通过；其中 macOS run 的成功不能替代 iOS simulator workflow。
+- Android 搜索、嵌套目录返回与位置恢复已有 #183/#185 的 Compose 证据。Android 真机的强杀恢复、低存储、输入法和无障碍仍是独立未验项；Web 草稿仅保存本机 IndexedDB，不跨设备同步且没有应用层加密。
+- D 盘保留之前 iOS #143 结果包；不要提交 CI artifact、个人资料、API Key 或签名材料。
 
 **接下来按顺序做：**
 
-1. 等待 #146 验证命名框获取焦点、搜索输入、打开结果返回和草稿恢复完整路径。
-2. 如果焦点仍失败，先单独解决居中命名框的输入焦点，再回到重启恢复 UI 测试；不要把测试输入错误归因为数据恢复错误。
-3. 等待同 head 的五个工作流。失败时按失败步骤修复，并在新 head 重跑。
-4. 更新 tasks.json、进度和平台覆盖矩阵。真机 Keychain、SAF、低存储、强杀、VoiceOver 与键盘中断仍分别标记。
-5. 完成 T04/T05 后再进入 T07；不要重做 T03、T06。
+1. 检查 iOS #159 是否拿到 macOS runner；启动后读取 build 和 XCTest 结果。
+2. 若 build 通过，验证引用格式、资料库搜索/返回保留查询、草稿关闭/重启/重新打开/恢复/保存/读回。
+3. 若再次是 Xcode 构建服务崩溃，记录为基础设施/工具链失败，不归因于业务代码；尝试一个有证据支持的 runner/toolchain 变体，避免无意义重复改配置。
+4. iOS 代码和目标 UI 用例通过后，再更新 T04/T05 状态与覆盖矩阵；否则保持 partial。通过后再按 tasks.json 接 T07。
 
 ## 新设备怎么恢复上下文
 
