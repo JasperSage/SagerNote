@@ -1,7 +1,5 @@
 # SagerNote 开发接手摘要
 
-# SagerNote 开发接手摘要
-
 ## 最新接续（2026-12-11 · PR #1 head c1f82c3）
 
 - Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850) 通过敏感数据扫描、共享契约和平台矩阵。
@@ -12,6 +10,7 @@
 - 重新按仓库敏感扫描器六类凭证规则检查更新后的任务、矩阵、计划、进度、handoff：0 命中。当前 PR #1 和 docs PR #2 都保持打开；未合并。
 
 接续先检查 iOS #162 和 macOS #137；只有看到 runner 实际步骤并完成构建/测试才更新 Apple 平台。详情按 [实施模型工作手册](product/assessment-2026-12/execution.md)、[任务队列](product/assessment-2026-12/tasks.json) 与[覆盖矩阵](platform-migration/coverage.json)接着做。
+
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
 - 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
