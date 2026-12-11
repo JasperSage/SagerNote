@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "500b37a5887fff7818c79964f0d1e111e36e403f",
+  "last_audited_commit": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1113,41 +1113,42 @@
     "assessment_branch": "docs/product-strategy-2026-12",
     "apple_runner_result": "Both Apple jobs were cancelled before any step ran; cause is unknown.",
     "latest_ci_snapshot": {
-      "workflow_head": "500b37a5887fff7818c79964f0d1e111e36e403f",
+      "workflow_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #310",
-          "run": 48776839778,
-          "result": "in progress — current source head 500b37a.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839778"
+          "name": "Repository Quality #312",
+          "run": 48782171609,
+          "result": "passed — repository privacy scan, shared contracts, and coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171609"
         },
         {
-          "name": "Android #205",
-          "run": 48776839254,
-          "result": "in progress — current source head 500b37a.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839254"
+          "name": "Android #207",
+          "run": 48782171754,
+          "result": "passed — JSON/data tests, debug APK, Android 35 Compose E2E. This does not complete Android device acceptance.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171754"
         },
         {
-          "name": "Windows #146",
-          "run": 48776839275,
-          "result": "in progress — current source head 500b37a.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839275"
+          "name": "Windows #148",
+          "run": 48782171593,
+          "result": "in progress — browser/MCP, layout, Tauri checks passed; NSIS build and post-build storage/MCP verification remain.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171593"
         },
         {
-          "name": "iOS #165",
-          "run": 48776839411,
-          "result": "in progress — macos-26-intel / Xcode 26.6, x86_64-only, serial build with Swift batch mode disabled; final result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839411"
+          "name": "macOS #142",
+          "run": 48782171634,
+          "result": "in progress — runner acquired; currently in Rust toolchain setup. No current-head WebKit, app build, or package evidence yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171634"
         },
         {
-          "name": "macOS #140",
-          "run": 48776839279,
-          "result": "in progress — macos-26-intel / Xcode 26.6; WebKit smoke now filters only known native media placard console messages; final result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839279"
+          "name": "iOS #167",
+          "run": 48782171835,
+          "result": "queued — zero steps on macos-26 arm64; no build or XCTest evidence.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171835"
         }
       ],
-      "note": "Repository Quality #310, Android #205, Windows #146, iOS #165 and macOS #140 are running on this source head. Previous head 06c282e has successful Android #204 and Windows #145; iOS #164 failed in Xcode build service and macOS #139 completed all WebKit app flows but failed only the strict console assertion on native media placards. No feature cells are promoted; T04/T05 stay in_progress."
-    }
+      "note": "No feature coverage cells are promoted. T04 and T05 remain in_progress. iOS #166 and the user-attached cancelled check had zero runner steps; #166 diagnostics cite hosted macOS arm64 capacity. Mac #141 completed all WebKit UI flows but failed in MCP browser verification because the shared verifier still launched Chromium; current head eed03de makes that verifier follow SAGER_ENGINE, and #142 is the pending validation."
+    },
+    "current_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0"
   }
 }
