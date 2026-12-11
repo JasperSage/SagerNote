@@ -10,6 +10,7 @@ final class EditorDraftStoreTests: XCTestCase {
         let key = SymmetricKey(data: Data(repeating: 0x52, count: 32))
         let store = EncryptedEditorDraftStore(directory: directory, keyProvider: { key })
         let draftID = EncryptedEditorDraftStore.stableID(libraryID: "library-a", boardID: "board-a", cardID: nil, type: "note")
+        XCTAssertEqual(draftID, "draft_9ae4961b9a0eb13817e7b4ebe77ebddd")
         let draft = EditorDraft(
             libraryID: "library-a", boardID: "board-a", cardID: nil, draftID: draftID, baseRev: 0,
             savedAt: 1_796_870_400_000,
@@ -23,6 +24,7 @@ final class EditorDraftStoreTests: XCTestCase {
         try store.write(draft)
         XCTAssertEqual(try store.read(draftID: draftID), draft)
         let stored = try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: directory.path).first)
+        XCTAssertEqual(stored, "9ae4961b9a0eb13817e7b4ebe77ebddd647834556c38646dbc1da24fec27d018.draft")
         let payload = try Data(contentsOf: directory.appendingPathComponent(stored))
         XCTAssertFalse(String(decoding: payload, as: UTF8.self).contains("未保存的正文"))
         let serialized = try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any]
