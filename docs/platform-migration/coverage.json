@@ -1164,28 +1164,28 @@
       {
         "name": "Android #217",
         "run": 48836864852,
-        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact uploaded.",
+        "result": "passed — JSON/data tests, APK assembly and Android 35 Compose E2E; artifact 16550529839.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
       },
       {
         "name": "Windows #158",
         "run": 48836864906,
-        "result": "in progress — benchmark, browser/MCP E2E, desktop layout and Tauri check passed; Rust unit tests are active.",
+        "result": "passed — local MCP/storage, browser E2E, desktop layout, Rust tests, NSIS installer, restart/restore and bundled MCP; installer artifact 16552850943, digest sha256:0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
       },
       {
         "name": "macOS #152",
         "run": 48836864915,
-        "result": "in progress — hosted runner acquired; Rust setup is active.",
+        "result": "in progress — currently at Run shared browser and desktop layout checks; build and package verification have not completed.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
       },
       {
         "name": "iOS #177",
         "run": 48836864908,
-        "result": "queued — corrected one-time retry not yet exercised.",
+        "result": "queued — currently no build/test step is running; retry fix not yet verified.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
       }
     ],
-    "note": "Quality #322 passed whole-repository privacy/contracts/coverage; Android #217 passed JSON/data tests, APK assembly and Android 35 Compose E2E (artifact list saved in run 48836864852). Windows #158 passed benchmark, browser/MCP E2E, desktop layout and Tauri check, and is running Rust tests. macOS #152 has a runner and is in Rust setup. iOS #177 remains queued; the retry correction has not yet been exercised. Parent head ee35d25 had Android #216, Windows #157 and macOS #151 all pass; iOS #176 failed only at Xcode's build-service termination, no Swift diagnostics. Commit b81f683 corrects retry matcher and job timeout. Coverage unchanged."
+    "note": "Quality #322, Android #217 and Windows #158 passed. Android artifact 16550529839 contains APK/test reports. Windows installer artifact 16552850943 has SHA-256 digest 0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb. macOS #152 remains at Run shared browser and desktop layout checks and iOS #177 is queued. Parent ee35d25 passed macOS #151 with App/DMG, packaged MCP/storage and checksum verification; Android #216 and Windows #157 also passed. iOS #176 had only the Xcode service termination, no Swift diagnostic or XCTest. b81f683 fixes the retry match and timeout; #177 has not started. Keep iOS partial and matrix unchanged."
   }
 }
