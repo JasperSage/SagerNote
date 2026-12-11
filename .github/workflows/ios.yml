@@ -27,8 +27,8 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Use the x64 macOS 26 host, which acquired the iOS runner on run #173; keep Xcode pinned to the installed 26.6.
-    runs-on: macos-26-intel
+    # Use the macos-26 ARM image and native simulator architecture: iOS #143 built successfully on Xcode 26.6 here; Intel/x86_64 builds repeatedly lost the Xcode module-emission service.
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -46,9 +46,9 @@ jobs:
       - name: Build iOS simulator app
         run: |
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
-          BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1
+          BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
             -destination "generic/platform=iOS Simulator"
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # Retry once for the observed Xcode build-service crash signatures; keep source and simulator test failures visible.
           set +e
@@ -67,9 +67,8 @@ jobs:
         run: |
           DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]{36})\).*/\1/p' | head -n 1)"
           test -n "$DEVICE_ID"
-          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1 \
+          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
