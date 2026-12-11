@@ -1125,29 +1125,29 @@
         {
           "name": "Android #219",
           "run": 48868902532,
-          "result": "in progress — JSON/data unit tests and APK assembly passed; Android 35 Compose E2E is running.",
+          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; APK artifact 16566128174.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902532"
         },
         {
           "name": "Windows #160",
           "run": 48868902493,
-          "result": "in progress — packed Web, contracts, MCP/storage, paging benchmark, browser E2E and layout passed; Tauri check is running.",
+          "result": "passed — packed Web, shared contracts, MCP/storage, attachment paging benchmark, browser E2E, layout, Tauri, Rust tests, NSIS installer, restart/restore and bundled MCP; installer artifact 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
         },
         {
           "name": "macOS #154",
           "run": 48868902513,
-          "result": "in progress — runner acquired; Rust setup is running before app build and tests.",
+          "result": "in progress — runner acquired; Set up Rust remains active. App build, host tests and packaged storage/MCP verification have not started; log endpoint currently returns no content.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
         },
         {
           "name": "iOS #179",
           "run": 48868902550,
-          "result": "queued — no runner/steps yet. Uses macos-26 ARM/native Xcode 26.6 configuration restored from the known-good #143 toolchain; current-source build and tests remain unverified.",
+          "result": "queued — no runner/steps yet. Uses macos-26 ARM/native Xcode 26.6 configuration restored from older-source #143 toolchain evidence; current-source build and tests remain unverified.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
         }
       ],
-      "note": "On code head 74556ed, Repository Quality #324 passed the whole-repository sensitive-data scan, shared data contract and platform-matrix checks. Android #219 passed JVM/data tests and APK assembly; Compose E2E is active. Windows #160 passed browser/MCP/storage, attachment paging benchmark and layout checks; Tauri check is active. macOS #154 acquired a runner and is setting up Rust. iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after the one configured retry at SagerNote EmitSwiftModule when Xcode reported 'The Xcode build system has terminated due to an error'; no Swift source diagnostic, XCTest skipped, no xcresult. iOS #179 is queued on macos-26 ARM/native configuration. Historical iOS #143 on an older source commit built the simulator app and passed all 36 unit tests on macos-26 ARM/Xcode 26.6, but its UI test flow failed; this is toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 remain in_progress."
+      "note": "On code head 74556ed, Repository Quality #324 passed whole-repository sensitive-data scan, shared contracts and platform coverage. Android #219 fully passed data/JVM tests, APK assembly and Android 35 Compose E2E (artifact 16566128174). Windows #160 fully passed Web, contract, MCP/storage, attachment paging benchmark, browser E2E/layout, Tauri, Rust, NSIS, restart/restore and bundled MCP checks (installer artifact 16566522991, sha256:95b1df2f9367b7258b33df12ac17a6c1a20623e6eb0a1df37416fbdd36726d99; paging artifact 16567166104). macOS #154 has a runner but remains in Set up Rust; app build/tests are not reached and log endpoint returned no content. iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after the one retry at SagerNote EmitSwiftModule due to Xcode build-service termination; no source diagnostic, XCTest skipped, no xcresult. iOS #179 is queued on macos-26 ARM/native. Older-source #143 passed app build and all 36 unit tests but failed a UI flow; toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 in_progress."
     },
     "current_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
     "latest_validation_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba"
