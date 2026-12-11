@@ -505,7 +505,7 @@
           "iOS #163 moved to macos-26-intel / Xcode 26.6 but the build service crashed in ZIPFoundation while compiling two simulator architectures; #164 now sets ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES for build and XCTest. macOS #138 proved Intel runner setup and common preflight steps but Playwright Chromium headless timed out after 180 seconds; #139 switches the macOS browser regression to WebKit.",
           "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter.",
           "On code head 616015c, iOS CI adds SWIFT_ENABLE_EXPLICIT_MODULES=NO, but run #170 still stalled in SagerNote EmitSwiftModule and Xcode terminated the build service; no Swift source error was reported and XCTest did not start.",
-          "On c0b6f6a, LibraryScreen search/empty-state/row expressions are isolated into separate SwiftUI Views as a compile-complexity experiment; iOS #171 is the first validation and remains pending."
+          "On c0b6f6a, LibraryScreen search/empty-state/row extraction was tested in iOS #171; both Xcode build attempts still terminated at SagerNote EmitSwiftModule, without a Swift source diagnostic. XCTest did not run, so this is not accepted as a fix."
         ],
         "ci_runs": [
           {
@@ -1015,31 +1015,31 @@
           {
             "name": "Repository Quality #316",
             "run": 48793719960,
-            "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head c0b6f6a.",
+            "result": "success — privacy, shared contracts and platform matrix passed on c0b6f6a.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
           },
           {
             "name": "Android #211",
             "run": 48793720079,
-            "result": "success — data/JVM tests, APK build and Android 35 Compose E2E passed on current code head c0b6f6a.",
+            "result": "success — JVM/data tests, APK, Android 35 Compose E2E passed on current head.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
           },
           {
             "name": "Windows #152",
             "run": 48793720188,
-            "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current code head c0b6f6a.",
+            "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current head.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
           },
           {
             "name": "macOS #146",
             "run": 48793719985,
-            "result": "success — WebKit browser/layout, MCP/storage contract, attachment paging, Tauri target, host tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed on current code head c0b6f6a.",
+            "result": "success — WebKit/layout, MCP/storage contract, Tauri, host tests, app/DMG, packaged MCP, storage recovery and artifact upload passed on current head.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
           },
           {
             "name": "iOS #171",
             "run": 48793720124,
-            "result": "in progress — XcodeGen and project generation passed; simulator app build is running with extracted LibraryScreen subviews and one exact build-service retry. XCTest has not started.",
+            "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
           }
         ],
@@ -1065,7 +1065,8 @@
           "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes.",
           "After iOS #170, SWIFT_ENABLE_EXPLICIT_MODULES=NO still ended with an Xcode build-service termination in SagerNote EmitSwiftModule after ~16 minutes; no XCTest ran. A proposed LibraryScreen subview extraction (search field, empty state and row) is only a compiler-isolation hypothesis. Test it on a new head; do not claim the hang is fixed without successful iOS build and XCTest.",
           "On c0b6f6a, verify the extracted SwiftUI row/search/empty-state views in iOS #171. Treat this as an isolation experiment, not a confirmed root-cause fix; T04 remains in_progress unless the app build and XCTest pass.",
-          "On c0b6f6a, current-head Repository Quality #316, Android #211, Windows #152 and macOS #146 passed; iOS #171 remains in simulator build and has not started XCTest. Keep T04/T05 in_progress until iOS build/XCTest and device checks pass."
+          "On c0b6f6a, current-head Repository Quality #316, Android #211, Windows #152 and macOS #146 passed; iOS #171 remains in simulator build and has not started XCTest. Keep T04/T05 in_progress until iOS build/XCTest and device checks pass.",
+          "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
@@ -1673,6 +1674,36 @@
             "name": "iOS #171",
             "run": 48793720124,
             "result": "in progress — XcodeGen and project generation passed; simulator app build is running with extracted LibraryScreen subviews and one exact build-service retry. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
+          },
+          {
+            "name": "Repository Quality #316",
+            "run": 48793719960,
+            "result": "success — privacy, shared contracts and platform matrix passed on c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
+          },
+          {
+            "name": "Android #211",
+            "run": 48793720079,
+            "result": "success — JVM/data tests, APK, Android 35 Compose E2E passed on current head.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
+          },
+          {
+            "name": "Windows #152",
+            "run": 48793720188,
+            "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current head.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
+          },
+          {
+            "name": "macOS #146",
+            "run": 48793719985,
+            "result": "success — WebKit/layout, MCP/storage contract, Tauri, host tests, app/DMG, packaged MCP, storage recovery and artifact upload passed on current head.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
+          },
+          {
+            "name": "iOS #171",
+            "run": 48793720124,
+            "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
           }
         ],
