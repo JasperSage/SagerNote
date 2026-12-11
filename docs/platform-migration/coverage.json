@@ -1111,7 +1111,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Current head c0b6f6a: macOS #146 passed full browser/layout, app/DMG, packaged MCP and storage recovery checks. iOS #171 is compiling the simulator app; XCTest has not started. iOS is not marked complete.",
+    "apple_runner_result": "Current head c0b6f6a: macOS #146 passed complete app/DMG and packaged MCP/storage recovery. iOS #171 on macos-26-intel/Xcode26.5 failed twice during SagerNote EmitSwiftModule without source diagnostics; XCTest did not start. Next validation changes to Apple Silicon/Xcode26.6 based on prior successful toolchain evidence; iOS remains partial.",
     "latest_ci_snapshot": {
       "workflow_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf",
       "coverage_status_changes": [],
@@ -1119,35 +1119,35 @@
         {
           "name": "Repository Quality #316",
           "run": 48793719960,
-          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head c0b6f6a.",
+          "result": "success — privacy, shared contracts and platform matrix passed on c0b6f6a.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
         },
         {
           "name": "Android #211",
           "run": 48793720079,
-          "result": "success — data/JVM tests, APK build and Android 35 Compose E2E passed on current code head c0b6f6a.",
+          "result": "success — JVM/data tests, APK, Android 35 Compose E2E passed on current head.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
         },
         {
           "name": "Windows #152",
           "run": 48793720188,
-          "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current code head c0b6f6a.",
+          "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current head.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
         },
         {
           "name": "macOS #146",
           "run": 48793719985,
-          "result": "success — WebKit browser/layout, MCP/storage contract, attachment paging, Tauri target, host tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed on current code head c0b6f6a.",
+          "result": "success — WebKit/layout, MCP/storage contract, Tauri, host tests, app/DMG, packaged MCP, storage recovery and artifact upload passed on current head.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
         },
         {
           "name": "iOS #171",
           "run": 48793720124,
-          "result": "in progress — XcodeGen and project generation passed; simulator app build is running with extracted LibraryScreen subviews and one exact build-service retry. XCTest has not started.",
+          "result": "failure — project generated; simulator app build ran twice after exact build-service retry. Both attempts stopped in the SagerNote EmitSwiftModule step with “The Xcode build system has terminated due to an error.” No Swift source diagnostic; XCTest did not start. Extracting LibraryScreen views did not resolve it.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
         }
       ],
-      "note": "Repository Quality, Android, Windows and macOS passed on current head. iOS #171 has generated the project and is compiling the simulator app; XCTest has not started. No feature cells promoted; T04/T05 remain in_progress."
+      "note": "Repository Quality, Android, Windows and macOS passed on current head. iOS #171 failed twice at SagerNote EmitSwiftModule after Xcode build-service termination; no Swift diagnostic and no XCTest. No feature cells promoted; T04/T05 remain in_progress."
     },
     "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   }
