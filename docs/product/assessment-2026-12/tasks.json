@@ -704,50 +704,77 @@
             2,
             8
           ],
-          "report": "docs/platform-migration/t06-asset-pages-windows-node22.json"
+          "report": "docs/platform-migration/t06-asset-pages-windows-node22.json",
+          "node24_ci": {
+            "runtime": "24.23.0",
+            "fixture_bytes": 8388608,
+            "pages": 342,
+            "fixture_sha256": "f28704964dadd8720c3d10f1daa5c242bdddf4b257baa08d100ddcee9c726aac",
+            "windows": {
+              "cold_median_ms": 92.14,
+              "cold_p95_ms": 97.75,
+              "cold_read_mib_per_fresh_process": 16,
+              "warm_median_ms": 75.62,
+              "warm_p95_ms": 88.75,
+              "warm_read_mib_per_pass": 8,
+              "concurrent_2_wall_ms": 205.45,
+              "concurrent_8_wall_ms": 655.2,
+              "concurrent_8_read_mib": 128,
+              "denied_read_bytes": 0,
+              "cancel_boundary_bytes": 24576,
+              "artifact_id": 16431628120,
+              "artifact_sha256": "2c0da1efde648aa040c8c1949045fd9ef02b2e627675b9def9e7a29391f1fc67"
+            },
+            "macos": {
+              "cold_median_ms": 94.96,
+              "cold_p95_ms": 114.59,
+              "cold_read_mib_per_fresh_process": 16,
+              "warm_median_ms": 76.74,
+              "warm_p95_ms": 125.02,
+              "warm_read_mib_per_pass": 8,
+              "concurrent_2_wall_ms": 282.07,
+              "concurrent_8_wall_ms": 748.13,
+              "concurrent_8_read_mib": 128,
+              "denied_read_bytes": 0,
+              "cancel_boundary_bytes": 24576,
+              "artifact_id": 16480210273,
+              "artifact_sha256": "293c1477d30c8cc10194870691314d2b9d61d263290ee162712516fcd51cecd3"
+            }
+          }
         },
         "ci_runs": [
           {
-            "name": "Windows desktop",
+            "name": "Windows desktop #116",
             "run": 48603873663,
-            "result": "in_progress",
+            "commit": "01da64782433422f164a01d13d55f83cb32f9c52",
+            "result": "success",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873663"
           },
           {
-            "name": "macOS desktop",
-            "run": 48603873738,
-            "result": "queued",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873738"
-          },
-          {
-            "name": "Repository Quality",
-            "run": 48603873757,
+            "name": "Repository Quality #281",
+            "run": 48697423205,
+            "commit": "034327954a164063ac5243d57fcd4280bd343695",
             "result": "success",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873757"
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48697423205"
           },
           {
-            "name": "Android",
-            "run": 48603873683,
-            "result": "in_progress",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873683"
-          },
-          {
-            "name": "iOS",
-            "run": 48603873773,
-            "result": "queued",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48603873773"
+            "name": "macOS desktop #111 on macos-26",
+            "run": 48697423218,
+            "commit": "034327954a164063ac5243d57fcd4280bd343695",
+            "result": "in_progress_benchmark_and_artifact_passed_full_desktop_job_pending",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48697423218"
           }
         ],
         "limitations": [
-          "Local benchmark uses Node 22.22.1; documented baseline uses Node 24.22.3, so no wall-clock multiplier is claimed until same-version CI evidence is available.",
-          "A synchronous 24 KiB page cannot be interrupted mid-read; cancellation stops subsequent page requests.",
-          "macOS/iOS workflows have not started at the time of this update; their coverage remains partial."
+          "Node 24.23.0 Windows and macOS runs use the same 8 MiB fixture SHA and each satisfy the 16 MiB cold-process and 8 MiB warm-pass read budgets. Node 22 local wall-clock values are not used for cross-version speed claims.",
+          "Initial macOS desktop #110 and iOS #135 were cancelled before steps; switching the Apple workflows to the currently supported macos-26 runner started both jobs. macOS #111 benchmark and artifact steps have passed; shared UI, Tauri, app/DMG, bundle MCP and recovery steps are still running.",
+          "T06 acceptance remains in progress until the full macOS desktop job completes. iOS and Android results do not substitute for the macOS T06 scope."
         ]
       },
       "follow_up": [
-        "Wait for Windows and macOS Node 24 benchmark artifacts, save them to D, and compare cold/warm byte counts and hashes.",
-        "If any CI check fails, preserve the previous fallback path, diagnose and rerun before updating platform coverage.",
-        "Keep T06 in_progress until platform CI has actual steps and required artifacts; do not infer an Apple result from queued state."
+        "Wait for macOS desktop #111 to finish shared browser/layout checks, Tauri check, host tests, app/DMG build, bundled MCP verification and storage recovery; mark T06 verified only if those steps pass.",
+        "If the macOS job fails after runner allocation, inspect the failing step, retain the old cache-off fallback, patch and rerun; keep the benchmark artifact results separate from the app build result.",
+        "Preserve Node 24 Windows/macOS JSON as durable project evidence after the full macOS result; maintain the no-data-loss and zero unauthorized-read acceptance."
       ]
     },
     {
