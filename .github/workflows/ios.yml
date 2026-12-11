@@ -27,9 +27,9 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # macos-26-arm64 / Xcode 26.6 built the app and passed all unit tests in iOS #143.
-    # Xcode 16.4 on macos-15-intel stalled during SagerNote module emission in iOS #161.
-    runs-on: macos-26
+    # macos-26 arm64 jobs #162/#137 were cancelled before steps after hosted runner acquisition failed.
+    # Use the x64 macos-26 image with Xcode 26.6; Xcode 16.4 previously stalled during module emission in iOS #161.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
