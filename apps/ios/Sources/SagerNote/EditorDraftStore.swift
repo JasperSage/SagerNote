@@ -136,12 +136,31 @@ final class EncryptedEditorDraftStore {
     static func stableID(libraryID: String, boardID: String, cardID: String?, type: String) -> String {
         let identity = [libraryID, boardID, cardID ?? "new:\(type)"].joined(separator: "\u{0}")
         let digest = SHA256.hash(data: Data(identity.utf8))
-        return "draft_" + digest.prefix(16).map { String(format: "%02x", $0) }.joined()
+        let shortHash = hexadecimal(digest, prefixCount: 16)
+        return "draft_" + shortHash
+    }
+
+
+    private static let hexDigits = Array("0123456789abcdef")
+
+    private static func hexadecimal(_ digest: SHA256.Digest, prefixCount: Int? = nil) -> String {
+        let byteCount = min(prefixCount ?? digest.count, digest.count)
+        var output = ""
+        output.reserveCapacity(byteCount * 2)
+        var index = 0
+        for byte in digest {
+            if index >= byteCount { break }
+            let value = Int(byte)
+            output.append(hexDigits[value >> 4])
+            output.append(hexDigits[value & 0x0f])
+            index += 1
+        }
+        return output
     }
 
     private func fileURL(_ draftID: String) -> URL {
         let digest = SHA256.hash(data: Data(draftID.utf8))
-        let filename = digest.map { String(format: "%02x", $0) }.joined()
+        let filename = Self.hexadecimal(digest)
         return directory.appendingPathComponent(filename + ".draft")
     }
 }
