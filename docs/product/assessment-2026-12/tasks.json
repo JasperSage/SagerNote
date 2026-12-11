@@ -507,7 +507,8 @@
           "On code head 616015c, iOS CI adds SWIFT_ENABLE_EXPLICIT_MODULES=NO, but run #170 still stalled in SagerNote EmitSwiftModule and Xcode terminated the build service; no Swift source error was reported and XCTest did not start.",
           "On c0b6f6a, LibraryScreen search/empty-state/row extraction was tested in iOS #171; both Xcode build attempts still terminated at SagerNote EmitSwiftModule, without a Swift source diagnostic. XCTest did not run, so this is not accepted as a fix.",
           "Workflow-only commit 5dcc39f switches iOS simulator CI to macos-26 / Xcode 26.6 / arm64, based on prior older-source success (#143), and stops retrying slow build-service termination; iOS #172 is queued, so the change is not yet accepted.",
-          "On workflow head 5dcc39f, Android #212 passed on failed-job rerun attempt 2 after attempt 1 failed remote plugin resolution; iOS #172 is queued on macos-26/Xcode 26.6/arm64; macOS #147 and Windows #153 are still in progress."
+          "On workflow head 5dcc39f, Android #212 passed on failed-job rerun attempt 2 after attempt 1 failed remote plugin resolution; iOS #172 is queued on macos-26/Xcode 26.6/arm64; macOS #147 and Windows #153 are still in progress.",
+          "On 5dcc39f, Windows #153 and Android #212 rerun attempt 2 passed. iOS #172 was cancelled after 15 minutes with zero steps and no assigned runner; cause unknown. macOS #147 is still in host tests; no iOS validation evidence exists."
         ],
         "ci_runs": [
           {
@@ -1053,25 +1054,25 @@
           {
             "name": "Android #212",
             "run": 48802292799,
-            "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
+            "result": "attempt 1 failed during remote Kotlin serialization plugin resolution; rerun attempt 2 passed JVM/data tests, APK build and Android 35 Compose E2E.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
           },
           {
             "name": "iOS #172",
             "run": 48802292616,
-            "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+            "result": "cancelled after 15 minutes with 0 steps and an empty runner name; cancellation cause unknown. No build or tests ran.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
           },
           {
             "name": "macOS #147",
             "run": 48802292569,
-            "result": "in progress on 5dcc39f; final result pending.",
+            "result": "in progress on 5dcc39f; shared checks passed, host unit tests are running; app/DMG, packaged MCP and recovery checks pending.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
           },
           {
             "name": "Windows #153",
             "run": 48802292605,
-            "result": "in progress on 5dcc39f; final result pending.",
+            "result": "success — browser/MCP, desktop layout, Tauri, Rust, NSIS installer, storage recovery and packaged MCP passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
           }
         ],
@@ -1098,7 +1099,8 @@
           "After iOS #170, SWIFT_ENABLE_EXPLICIT_MODULES=NO still ended with an Xcode build-service termination in SagerNote EmitSwiftModule after ~16 minutes; no XCTest ran. A proposed LibraryScreen subview extraction (search field, empty state and row) is only a compiler-isolation hypothesis. Test it on a new head; do not claim the hang is fixed without successful iOS build and XCTest.",
           "On c0b6f6a, verify the extracted SwiftUI row/search/empty-state views in iOS #171. Treat this as an isolation experiment, not a confirmed root-cause fix; T04 remains in_progress unless the app build and XCTest pass.",
           "On c0b6f6a, current-head Repository Quality #316, Android #211, Windows #152 and macOS #146 passed; iOS #171 remains in simulator build and has not started XCTest. Keep T04/T05 in_progress until iOS build/XCTest and device checks pass.",
-          "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`."
+          "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`.",
+          "After macOS #147 releases its runner, queue one iOS retry on macos-26/Xcode 26.6/arm64 and check runner assignment before waiting; keep coverage partial if it again has zero steps."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
@@ -1747,25 +1749,25 @@
           {
             "name": "Android #212",
             "run": 48802292799,
-            "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
+            "result": "attempt 1 failed during remote Kotlin serialization plugin resolution; rerun attempt 2 passed JVM/data tests, APK build and Android 35 Compose E2E.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
           },
           {
             "name": "iOS #172",
             "run": 48802292616,
-            "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+            "result": "cancelled after 15 minutes with 0 steps and an empty runner name; cancellation cause unknown. No build or tests ran.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
           },
           {
             "name": "macOS #147",
             "run": 48802292569,
-            "result": "in progress on 5dcc39f; final result pending.",
+            "result": "in progress on 5dcc39f; shared checks passed, host unit tests are running; app/DMG, packaged MCP and recovery checks pending.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
           },
           {
             "name": "Windows #153",
             "run": 48802292605,
-            "result": "in progress on 5dcc39f; final result pending.",
+            "result": "success — browser/MCP, desktop layout, Tauri, Rust, NSIS installer, storage recovery and packaged MCP passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
           }
         ],
@@ -2196,29 +2198,29 @@
         {
           "name": "Android #212",
           "run": 48802292799,
-          "result": "attempt 1 failed because Gradle could not resolve the Kotlin serialization plugin 2.4.10; rerun of the failed job (attempt 2) passed on the same head. JVM/data tests, APK, and Android 35 Compose E2E completed successfully.",
+          "result": "attempt 1 failed during remote Kotlin serialization plugin resolution; rerun attempt 2 passed JVM/data tests, APK build and Android 35 Compose E2E.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292799"
         },
         {
           "name": "iOS #172",
           "run": 48802292616,
-          "result": "queued on macos-26 / Xcode 26.6 / arm64 simulator; no build or tests yet.",
+          "result": "cancelled after 15 minutes with 0 steps and an empty runner name; cancellation cause unknown. No build or tests ran.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292616"
         },
         {
           "name": "macOS #147",
           "run": 48802292569,
-          "result": "in progress on 5dcc39f; final result pending.",
+          "result": "in progress on 5dcc39f; shared checks passed, host unit tests are running; app/DMG, packaged MCP and recovery checks pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292569"
         },
         {
           "name": "Windows #153",
           "run": 48802292605,
-          "result": "in progress on 5dcc39f; final result pending.",
+          "result": "success — browser/MCP, desktop layout, Tauri, Rust, NSIS installer, storage recovery and packaged MCP passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
         }
       ],
-      "note": "Android #212 attempt 1 hit a remote plugin-resolution failure; the failed job rerun (attempt 2) passed. T04/T05 remain in_progress. iOS #172 has no build/test result yet; macOS #147 and Windows #153 are still running. No platform coverage cells are promoted."
+      "note": "T04/T05 remain in_progress. iOS #172 was cancelled before its first step; steps=0 and no runner name, cause unknown. Do not treat this as iOS validation. Windows #153 and Android #212 attempt 2 passed. macOS #147 remains active in host unit tests. No coverage cells are promoted."
     }
   }
 }
