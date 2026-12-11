@@ -27,11 +27,11 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Avoid hosted arm64 capacity limits; Xcode 26.6 is also available on x64.
-    runs-on: macos-26-intel
+    # Use the established macOS 15 Intel host; pin Xcode 26.3 to avoid macOS 26 runner acquisition delays.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
