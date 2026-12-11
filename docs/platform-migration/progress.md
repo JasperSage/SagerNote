@@ -1,9 +1,12 @@
-## 最新验证（2026-12-12 · PR #1 head 1259602）
+## 最新验证（2026-12-12 · PR #1 head 74556ed）
 
-- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过；artifact 信息保留在下方记录中。
-- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 1 获得 runner、通过 XcodeGen/工程生成后以 failure 结束，日志不可用（BlobNotFound），源码或 runner 原因未知，XCTest 未开始。attempt 2 排队约 15 分钟后以 cancelled 结束，job `150234659149` 零 steps、未分配 runner。
-- attempt 3 job `150244449549` 已获得 `macos-26-intel` runner，正在执行 `Install XcodeGen`；工程生成、模拟器构建、XCTest 仍待执行。iOS coverage 仍是 partial。
-- 全仓 Quality #323 的隐私/共享契约/覆盖检查通过；本次更新文档另做敏感凭证模式扫描。覆盖矩阵未升级；T04/T05 继续进行中，PR #1/#2 均 open、未合并。
+- Repository Quality [#324](https://github.com/JasperSage/SagerNote/actions/runs/48868902486) 已通过：全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查通过。
+- Android [#219](https://github.com/JasperSage/SagerNote/actions/runs/48868902532)：JSON/数据单测与 APK 构建已通过，Android 35 Compose E2E 运行中。
+- Windows [#160](https://github.com/JasperSage/SagerNote/actions/runs/48868902493)：Web 打包、共享契约、MCP/存储、附件分页基准、浏览器 E2E 和布局检查通过；Tauri 检查运行中。
+- macOS [#154](https://github.com/JasperSage/SagerNote/actions/runs/48868902513) 已取得 runner，正在设置 Rust，应用构建和测试尚未开始。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 3 在 `SagerNote / EmitSwiftModule` 重复触发 Xcode build-service termination；配置的一次重试也失败，没有 Swift 源码诊断，XCTest 未开始且无 xcresult。
+- 工作流提交 [74556ed](https://github.com/JasperSage/SagerNote/commit/74556ed59a5642b4e061c2e62e32763cc51a91ba) 恢复 `macos-26` ARM 原生架构和 Xcode 26.6。依据是旧源码提交上的 iOS #143 曾通过模拟器 App build 与 36 项单测；该次 UI 测试失败，因此这里只作为工具链证据。iOS [#179](https://github.com/JasperSage/SagerNote/actions/runs/48868902550) 仍 queued、零 steps，当前代码尚未验证。
+- 覆盖矩阵没有升级；iOS 保持 partial，T04/T05 继续 in_progress。PR #1 和 PR #2 均保持 open、未合并。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
