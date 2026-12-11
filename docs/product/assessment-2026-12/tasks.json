@@ -481,7 +481,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+        "source_commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -522,7 +522,8 @@
           "macOS #154 on code head 74556ed passed shared WebKit/browser/layout, Tauri target, host tests, macOS App/DMG, packaged MCP and storage recovery; preview artifact 16569071006 (SHA-256 4df22f5929e17cc6195ffe47bdf6db0480b8c7db9c4fcda482bb2539cf97fff8), paging artifact 16566508307.",
           "Workflow-only commit a13d6cf tries macos-15 Apple Silicon with bundled Xcode 26.3 after iOS #179 attempt 1 and targeted attempt 2 both ended zero-step/no-runner. Official GitHub runner docs list macos-15 as standard arm64 and the macos-15 ARM image includes Xcode 26.3; project.yml targets iOS 17 / Swift 5.9. iOS #180 is queued, so this configuration is not yet verified.",
           "Workflow-only commit a899bd1 switches iOS to macos-15-intel/Xcode 26.3 after macos-26 and macos-15 ARM jobs repeatedly ended zero-step/no-runner. iOS #181 has acquired a macos-15 Intel runner; XcodeGen install is active. This is the first execution of this configuration; project generation, simulator build and XCTest remain pending.",
-          "2026-12-12 on a899bd1: iOS #181 acquired macos-15 Intel/Xcode 26.3, generated the project, then both simulator build attempts crashed the Xcode build service in ZIPFoundation while compiling arm64 and x86_64 with -j4; no Swift diagnostic and no XCTest. Workflow commit 2f947c7 limits simulator build/test to x86_64 with xcodebuild -jobs 1 and retains one service-crash retry. iOS #182 is pending at XcodeGen; do not mark T04/iOS accepted until simulator build and XCTest pass."
+          "2026-12-12 on a899bd1: iOS #181 acquired macos-15 Intel/Xcode 26.3, generated the project, then both simulator build attempts crashed the Xcode build service in ZIPFoundation while compiling arm64 and x86_64 with -j4; no Swift diagnostic and no XCTest. Workflow commit 2f947c7 limits simulator build/test to x86_64 with xcodebuild -jobs 1 and retains one service-crash retry. iOS #182 is pending at XcodeGen; do not mark T04/iOS accepted until simulator build and XCTest pass.",
+          "2026-12-12: iOS #182 confirmed xcodebuild -jobs 1 and x86_64 still allowed Swift -j4, batch mode and explicit-module build; Xcode build service crashed twice in ZIPFoundation before XCTest. Commit 393411a also sets SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO for both simulator build and tests. iOS #183 is the first check of those compiler settings and remains pending."
         ],
         "ci_runs": [
           {
@@ -1222,7 +1223,7 @@
           "iOS #179 attempts 1/2 and #180 all cancelled with zero steps/no runner on ARM configurations. Current workflow head a899bd1 uses macos-15-intel/Xcode26.3; iOS #181 acquired a runner and is installing XcodeGen. Continue through project generation, simulator build and XCTest; keep iOS partial unless all pass. Android #221, Windows #162 and macOS #156 are also pending at current head. Keep T04/T05 in_progress."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
-        "workflow_commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347"
+        "workflow_commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
@@ -1242,7 +1243,8 @@
         "iOS #178 attempt 1 ended failure after XcodeGen/project generation; the published job still shows its build step in_progress and log download returned BlobNotFound, so do not classify the cause as source or runner failure. XCTest did not start. Track attempt 2 job 150234659149; keep iOS partial until a fresh simulator build and XCTest pass.",
         "iOS #178 attempt 2 was cancelled after roughly 15 minutes queued, with zero steps and no runner. Attempt 3 is job 150244449549; only actual simulator build + XCTest may change iOS coverage.",
         "iOS #178 attempt 3 job 150244449549 acquired macos-26-intel; Install XcodeGen is active. Continue through project generation, simulator build and XCTest before changing iOS coverage.",
-        "On 2f947c7, verify iOS #182 through project generation, the x86_64-only serial simulator build, XCTest, and result-bundle upload. If the service still crashes, inspect the new architecture/compiler log before changing source; keep iOS partial."
+        "On 2f947c7, verify iOS #182 through project generation, the x86_64-only serial simulator build, XCTest, and result-bundle upload. If the service still crashes, inspect the new architecture/compiler log before changing source; keep iOS partial.",
+        "Validate iOS #183 after disabling Swift batch and explicit-module scheduling. Confirm the logged swiftc command no longer includes -enable-batch-mode/-explicit-module-build and that build plus XCTest pass before changing iOS coverage."
       ],
       "ci_runs": [
         {
@@ -1424,6 +1426,18 @@
           "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
           "result": "in progress — x86_64-only serial simulator build workflow is being checked; currently at XcodeGen install.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318766"
+        },
+        {
+          "name": "iOS #182",
+          "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+          "result": "failed twice — x86_64-only build and xcodebuild -jobs 1 took effect, but Swift retained -j4, batch mode and explicit modules; Xcode build service crashed in ZIPFoundation; XCTest not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318766"
+        },
+        {
+          "name": "iOS #183",
+          "commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+          "result": "in progress — x86_64-only, serial build/test with Swift batch mode and explicit modules disabled; XcodeGen install active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ]
     },
@@ -1442,7 +1456,7 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+        "source_commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
         "covered": [
           "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
           "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
@@ -1452,7 +1466,8 @@
           "iOS LibraryScreen now searches all library entries, shows each result's folder path, and preserves the query in the NavigationStack parent when opening/returning from a canvas; a focused UI round-trip test is included in 1faf315 and awaits iOS #144.",
           "Code head e21d184 updates iOS library navigation: opening a board synchronously selects its session before pushing the route, removes deferred active-board selection, gives library rows explicit button semantics, and adds a stable canvas-back-to-library accessibility ID plus nested-folder/search-return UI coverage. This source change has not yet reached XCTest because Xcode build-service failures stopped the later run before tests.",
           "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete.",
-          "2026-12-12 on a899bd1: Android #221 attempt 1 and attempt 2 failed at Compose SlotWriter during Activity teardown in two different E2E tests; the targeted third rerun passed the complete Android 35 E2E. Keep the flake visible; no Android source fix is established. Windows #162 passed. macOS #156 was cancelled after head advance before App/DMG validation. Current head 2f947c7 has Android #222, Windows #163 and macOS #157 active; no coverage status was promoted."
+          "2026-12-12 on a899bd1: Android #221 attempt 1 and attempt 2 failed at Compose SlotWriter during Activity teardown in two different E2E tests; the targeted third rerun passed the complete Android 35 E2E. Keep the flake visible; no Android source fix is established. Windows #162 passed. macOS #156 was cancelled after head advance before App/DMG validation. Current head 2f947c7 has Android #222, Windows #163 and macOS #157 active; no coverage status was promoted.",
+          "2026-12-12: Android #222 passed full emulator E2E and Windows #163 passed desktop/installer/recovery checks on head 2f947c7. Current head 393411a reruns Android #223 and Windows #164; macOS #157 was cancelled at Rust setup before app build, with no current-head evidence. Do not upgrade cells based on previous workflow-only head."
         ],
         "ci_runs": [
           {
@@ -1929,13 +1944,14 @@
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
           "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes."
         ],
-        "latest_validation_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347"
+        "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
       },
       "follow_up": [
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
         "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
-        "Recheck Android #222 and keep the #221 two-failure/third-pass teardown flake documented; do not claim a source fix until reproduced and corrected. Complete Windows #163 and macOS #157 on head 2f947c7. Keep iOS partial until #182 build and XCTest pass."
+        "Recheck Android #222 and keep the #221 two-failure/third-pass teardown flake documented; do not claim a source fix until reproduced and corrected. Complete Windows #163 and macOS #157 on head 2f947c7. Keep iOS partial until #182 build and XCTest pass.",
+        "Keep #221 Android teardown failures and third-attempt pass visible as an unresolved flake; inspect any recurrence on #223 before changing source. Finish Android #223 and Windows #164. Rerun macOS on current source when triggered; do not count #157 as a build."
       ],
       "documentation_commit": "e2fc0b43f83aae2b0eb950fb0c038b7d3a4d04ff",
       "limitations": [
@@ -2045,9 +2061,45 @@
           "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
           "result": "in progress — current-head workflow setup; app/DMG and package verification pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
+        },
+        {
+          "name": "Android #222",
+          "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+          "result": "passed — JVM/data tests, APK and full Android 35 Compose E2E.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318684"
+        },
+        {
+          "name": "Windows #163",
+          "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+          "result": "passed — Web/MCP, desktop layout, Tauri/Rust, NSIS installer and recovery.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318737"
+        },
+        {
+          "name": "Repository Quality #328",
+          "commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+          "result": "passed — repository-wide sensitive-data scan, shared contracts and platform matrix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034523"
+        },
+        {
+          "name": "Android #223",
+          "commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+          "result": "in progress — current-head unit/data and APK stage active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034524"
+        },
+        {
+          "name": "Windows #164",
+          "commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+          "result": "in progress — current-head desktop/installer workflow active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034588"
+        },
+        {
+          "name": "macOS #157",
+          "commit": "2f947c7a3fdba2c6b41ca87140276df46b33b347",
+          "result": "cancelled while Set up Rust was active after branch head advanced; no app/DMG build or packaged MCP/storage recovery result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
         }
       ],
-      "latest_validation_head": "2f947c7a3fdba2c6b41ca87140276df46b33b347"
+      "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
     },
     {
       "id": "T06",
