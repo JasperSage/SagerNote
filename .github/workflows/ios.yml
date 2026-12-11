@@ -49,11 +49,12 @@ jobs:
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
             -destination "generic/platform=iOS Simulator"
             -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES
+            SWIFT_COMPILATION_MODE=wholemodule
             SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # ZIPFoundation previously triggered Xcode service crashes while compiling both simulator architectures.
-          # Build one native Intel slice serially and disable Swift batch/explicit-module scheduling, which kept -j4 active despite xcodebuild -jobs 1.
+          # Build one native Intel slice serially and disable Swift batch/explicit-module scheduling. The app target still stalled in module emission, so try whole-module compilation as one controlled compiler-mode change.
           # Retry only the observed Xcode build-service crash signature.
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
@@ -74,6 +75,7 @@ jobs:
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
+            SWIFT_COMPILATION_MODE=wholemodule \
             SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
