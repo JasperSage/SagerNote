@@ -27,7 +27,8 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    runs-on: macos-15
+    # The default macos-15 label selects arm64; use Intel to avoid the reported arm64 capacity queue.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
@@ -51,7 +52,7 @@ jobs:
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
             ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES build)
 
-          # Xcode 26 may crash its build service transiently. Retry only that exact failure once.
+          # Retry only Xcode's exact build-service crash once; keep source and simulator test failures visible.
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           status=${PIPESTATUS[0]}
