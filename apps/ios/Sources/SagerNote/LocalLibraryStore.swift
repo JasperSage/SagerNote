@@ -426,7 +426,7 @@ final class LibraryStore: ObservableObject {
             try change(&next)
             try next.validate()
             if next == document {
-                if !preservingUnreadableSource { error = nil }
+                if !preservingUnreadableSource, error != nil { error = nil }
                 return
             }
             guard !preservingUnreadableSource, let persistence else {

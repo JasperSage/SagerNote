@@ -945,29 +945,32 @@ private struct MarkdownCardEditor: View {
                     .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
             }
             if keyboardVisible && !showingPreview {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 5) {
-                        HStack(spacing: 2) {
-                            modeButton("编辑", selected: true) { setPreviewMode(false) }
-                            modeButton("预览", selected: false) { setPreviewMode(true) }
-                        }
-                        .padding(2)
-                        .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
-                        .frame(width: 150)
-                        moreFormatsButton
-                        ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
-                            Button { apply(format) } label: {
-                                Image(systemName: format.symbol).font(.subheadline.weight(.medium))
-                                    .frame(width: 44, height: 44)
-                                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                HStack(spacing: 5) {
+                    HStack(spacing: 2) {
+                        modeButton("编辑", selected: true) { setPreviewMode(false) }
+                        modeButton("预览", selected: false) { setPreviewMode(true) }
+                    }
+                    .padding(2)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                    .frame(width: 132)
+                    moreFormatsButton
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 5) {
+                            ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
+                                Button { apply(format) } label: {
+                                    Image(systemName: format.symbol).font(.subheadline.weight(.medium))
+                                        .frame(width: 44, height: 44)
+                                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(format.label)
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(format.label)
                         }
                     }
-                    .padding(.horizontal, 1)
+                    .scrollIndicators(.hidden)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .scrollIndicators(.hidden)
+                .padding(.horizontal, 1)
                 .frame(height: 44)
             } else {
                 HStack(spacing: 10) {

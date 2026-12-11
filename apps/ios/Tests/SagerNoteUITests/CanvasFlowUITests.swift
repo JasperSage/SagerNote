@@ -42,6 +42,7 @@ final class CanvasFlowUITests: XCTestCase {
         let reopenedBoard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
         XCTAssertTrue(reopenedBoard.waitForExistence(timeout: 5))
         reopenedBoard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Reopening a saved board should finish navigation before showing its toolbar")
         let reopenedAddCard = app.buttons["toolbar-add-card"]
         XCTAssertTrue(reopenedAddCard.waitForExistence(timeout: 10))
         reopenedAddCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
