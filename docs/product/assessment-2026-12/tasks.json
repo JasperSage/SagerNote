@@ -1961,6 +1961,44 @@
     "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
-    "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929"
+    "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
+    "current_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
+    "latest_ci_snapshot": {
+      "workflow_head": "eed03dea3031ee332dc804ebc47c7fac7a1977d0",
+      "coverage_status_changes": [],
+      "runs": [
+        {
+          "name": "Repository Quality #312",
+          "run": 48782171609,
+          "result": "passed — repository privacy scan, shared contracts, and coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171609"
+        },
+        {
+          "name": "Android #207",
+          "run": 48782171754,
+          "result": "passed — JSON/data tests, debug APK, Android 35 Compose E2E. This does not complete Android device acceptance.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171754"
+        },
+        {
+          "name": "Windows #148",
+          "run": 48782171593,
+          "result": "in progress — browser/MCP, layout, Tauri checks passed; NSIS build and post-build storage/MCP verification remain.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171593"
+        },
+        {
+          "name": "macOS #142",
+          "run": 48782171634,
+          "result": "in progress — runner acquired; currently in Rust toolchain setup. No current-head WebKit, app build, or package evidence yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171634"
+        },
+        {
+          "name": "iOS #167",
+          "run": 48782171835,
+          "result": "queued — zero steps on macos-26 arm64; no build or XCTest evidence.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48782171835"
+        }
+      ],
+      "note": "No feature coverage cells are promoted. T04 and T05 remain in_progress. iOS #166 and the user-attached cancelled check had zero runner steps; #166 diagnostics cite hosted macOS arm64 capacity. Mac #141 completed all WebKit UI flows but failed in MCP browser verification because the shared verifier still launched Chromium; current head eed03de makes that verifier follow SAGER_ENGINE, and #142 is the pending validation."
+    }
   }
 }
