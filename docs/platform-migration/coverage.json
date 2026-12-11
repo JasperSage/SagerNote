@@ -1111,7 +1111,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #182 used x86_64 and xcodebuild -jobs 1, but Swift still ran -j4 with batch/explicit modules and Xcode service crashed twice in ZIPFoundation; XCTest did not start. Workflow commit 393411a disables batch mode and explicit modules too; iOS #183 is still at XcodeGen install. iOS remains partial. macOS #157 was cancelled during Rust setup before build on the latest prior head; no current-head macOS evidence.",
+    "apple_runner_result": "macOS #158 passed App/DMG, host tests, packaged MCP and storage recovery on current head. iOS #183 passed XcodeGen and project generation but is still compiling the simulator app with x86_64, jobs=1, batch mode and explicit modules disabled; XCTest not started. Keep iOS partial.",
     "latest_ci_snapshot": {
       "workflow_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
       "coverage_status_changes": [],
@@ -1119,35 +1119,35 @@
         {
           "name": "Repository Quality #328",
           "run": 48891034523,
-          "result": "passed — full-repository sensitive-data scan, shared contracts, and platform coverage checks.",
+          "result": "passed — repository-wide sensitive-data scan, shared contracts and platform coverage validation.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034523"
-        },
-        {
-          "name": "iOS #183",
-          "run": 48891034561,
-          "result": "in progress — serial x86_64 simulator workflow after disabling Swift batch mode and explicit modules; XcodeGen installation active, build and XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         },
         {
           "name": "Android #223",
           "run": 48891034524,
-          "result": "in progress — current-head JVM/data tests and APK assembly active; emulator E2E pending.",
+          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E. Artifact 16579790457.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034524"
         },
         {
           "name": "Windows #164",
           "run": 48891034588,
-          "result": "in progress — current-head desktop test and installer workflow active.",
+          "result": "passed — Web/browser/MCP/storage, Tauri/Rust, NSIS installer and restart/restore. Installer artifact 16578227001; paging artifact 16579160159.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034588"
         },
         {
-          "name": "macOS #157",
-          "run": 48889318672,
-          "result": "cancelled after head advance while Set up Rust was active; no App/DMG or package/recovery verification completed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
+          "name": "macOS #158",
+          "run": 48891034541,
+          "result": "passed — WebKit/layout, Tauri/host tests, App/DMG, packaged MCP, storage recovery and checksums. Preview artifact 16579877079; paging artifact 16579791433.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034541"
+        },
+        {
+          "name": "iOS #183",
+          "run": 48891034561,
+          "result": "in progress — XcodeGen and project generation passed; serial x86_64 simulator app build active; XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "note": "Head 393411a disables Swift batch mode and explicit-module scheduling in addition to limiting iOS simulator builds/tests to x86_64 and xcodebuild -jobs 1. The previous head #182 still crashed twice in ZIPFoundation before XCTest; its compiler command confirms xcodebuild -jobs 1 alone left swiftc -j4, batch mode and explicit modules active. iOS #183 is pending at XcodeGen. Android #222 and Windows #163 passed on prior head 2f947c7, but current-head #223/#164 are active. Android #221 had two Activity-teardown SlotWriter failures on different tests before a complete third-attempt pass; retain as an unresolved flake. macOS #157 was cancelled before build, and no macOS result is available on current head. Coverage status changes: none; Apple platforms partial; T04/T05 in_progress."
+      "note": "On current head 393411a, Repository Quality #328, Android #223, Windows #164 and macOS #158 passed. Android and Windows uploaded their PR artifacts; macOS uploaded App/DMG preview and attachment paging artifacts. iOS #183 has completed XcodeGen and project generation but simulator app build is still active; no XCTest result. It uses x86_64, xcodebuild -jobs 1, SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO. Previous iOS #182 crashed twice in ZIPFoundation before XCTest when Swift still used -j4/batch/explicit modules. Android #221's two distinct Activity-teardown SlotWriter failures followed by a passing third attempt remain an unresolved flake. Coverage status changes: none; iOS partial; T04/T05 in_progress."
     },
     "current_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
     "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
@@ -1159,34 +1159,34 @@
       {
         "name": "Repository Quality #328",
         "run": 48891034523,
-        "result": "passed — full-repository sensitive-data scan, shared contracts, and platform coverage checks.",
+        "result": "passed — repository-wide sensitive-data scan, shared contracts and platform coverage validation.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034523"
-      },
-      {
-        "name": "iOS #183",
-        "run": 48891034561,
-        "result": "in progress — serial x86_64 simulator workflow after disabling Swift batch mode and explicit modules; XcodeGen installation active, build and XCTest pending.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
       },
       {
         "name": "Android #223",
         "run": 48891034524,
-        "result": "in progress — current-head JVM/data tests and APK assembly active; emulator E2E pending.",
+        "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E. Artifact 16579790457.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034524"
       },
       {
         "name": "Windows #164",
         "run": 48891034588,
-        "result": "in progress — current-head desktop test and installer workflow active.",
+        "result": "passed — Web/browser/MCP/storage, Tauri/Rust, NSIS installer and restart/restore. Installer artifact 16578227001; paging artifact 16579160159.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034588"
       },
       {
-        "name": "macOS #157",
-        "run": 48889318672,
-        "result": "cancelled after head advance while Set up Rust was active; no App/DMG or package/recovery verification completed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48889318672"
+        "name": "macOS #158",
+        "run": 48891034541,
+        "result": "passed — WebKit/layout, Tauri/host tests, App/DMG, packaged MCP, storage recovery and checksums. Preview artifact 16579877079; paging artifact 16579791433.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034541"
+      },
+      {
+        "name": "iOS #183",
+        "run": 48891034561,
+        "result": "in progress — XcodeGen and project generation passed; serial x86_64 simulator app build active; XCTest pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
       }
     ],
-    "note": "Head 393411a disables Swift batch mode and explicit-module scheduling in addition to limiting iOS simulator builds/tests to x86_64 and xcodebuild -jobs 1. The previous head #182 still crashed twice in ZIPFoundation before XCTest; its compiler command confirms xcodebuild -jobs 1 alone left swiftc -j4, batch mode and explicit modules active. iOS #183 is pending at XcodeGen. Android #222 and Windows #163 passed on prior head 2f947c7, but current-head #223/#164 are active. Android #221 had two Activity-teardown SlotWriter failures on different tests before a complete third-attempt pass; retain as an unresolved flake. macOS #157 was cancelled before build, and no macOS result is available on current head. Coverage status changes: none; Apple platforms partial; T04/T05 in_progress."
+    "note": "On current head 393411a, Repository Quality #328, Android #223, Windows #164 and macOS #158 passed. Android and Windows uploaded their PR artifacts; macOS uploaded App/DMG preview and attachment paging artifacts. iOS #183 has completed XcodeGen and project generation but simulator app build is still active; no XCTest result. It uses x86_64, xcodebuild -jobs 1, SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO. Previous iOS #182 crashed twice in ZIPFoundation before XCTest when Swift still used -j4/batch/explicit modules. Android #221's two distinct Activity-teardown SlotWriter failures followed by a passing third attempt remain an unresolved flake. Coverage status changes: none; iOS partial; T04/T05 in_progress."
   }
 }
