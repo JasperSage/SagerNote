@@ -4,20 +4,23 @@
 
 ## 最近接续记录（2026-12-11）
 
-代码分支 codex/android-agent-credential-clear 当前 head 为 3aa3c35（https://github.com/JasperSage/SagerNote/commit/3aa3c35c6395475619b40e40c0f90a64d973db03），产品代码修复提交为 e86e3ff（https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858）。PR #1、PR #2 均未合并。
+代码分支 `codex/android-agent-credential-clear` 当前 head 为 [`1faf315`](https://github.com/JasperSage/SagerNote/commit/1faf315301ea4a5669ab6c8c24d80fbd18fd0ebe)。PR #1、PR #2 均未合并。
 
-- **Android #183 与 Repository Quality #288 通过。** Android 数据/JVM、APK、Android 35 Compose E2E 全通过；仓库合同、隐私扫描和端覆盖检查通过。
-- **Windows #124 与 macOS #118 通过。** 浏览器/MCP、存储、布局、Rust、安装包、重启恢复与打包 MCP 检查全通过；macOS 的应用包与 DMG 检查也通过。Windows #123 同样全通过。macOS #117 在此前 head 推进时取消，不能算通过。
-- **iOS #143 构建通过、测试失败。** 全部 iOS 单测通过，testCreateEditReadAndSelectCardForAgent 通过；testNewCardDraftReturnsAfterEditorCloseAndAppRestart 在重启后点开已有画板时主线程不再空闲，导航栏查询超时。e86e3ff 已把活动画板改成会话内存路由，但没有解决此回归。#142 在单测中途因 head 推进取消。测试结果包 ID 16486434726 已保存在 D 盘 D:\code\_sagernote_ci_artifacts\t04\run-143，完整压缩包和解包目录均保留；不要提交到仓库。
-- **T03 已验证，T04/T05 仍在进行。** Android #183 通过；iOS #143 的 Keychain、endpoint 隔离、HTTPS 边界、请求白名单与取消单测全部通过，Agent 编辑/选择 UI 流程也通过。#143 的整体失败仅来自 T04 草稿恢复 UI 回归。T04 需修复该回归；源码复核发现 T05 记录的 Android 搜索与目录滚动恢复并未出现在代码中，iOS 资料库也没有全局搜索，必须按实际实现补齐并补测试。
-- **T06 已验证。** Windows #121/#122 与 macOS #115/#116 的 Node 24.23.0 附件基准和桌面工作流通过。固定 8 MiB、342 页样本旧版读取 2,736 MiB；新实现冷进程完整读取 16 MiB、热分页 8 MiB，读量减少 171×/342×。只代表附件读取量、哈希、权限和取消边界，不代表 UI 延迟或整体体验提升。详见 docs/platform-migration/t06-asset-pages-2026-12-10.md。
+- **T03 已验证。** iOS/Android 凭证隔离、请求白名单和清除路径由此前的 iOS #143 与 Android #183 覆盖。
+- **T04 仍在验证。** iOS #143 的构建与单测通过，但“关闭编辑器 → 终止重启 → 打开已有画板”时 UI 测试卡住。1faf315 将画板会话选择延后一帧，并重新跑完整 iOS UI；[iOS #144](https://github.com/JasperSage/SagerNote/actions/runs/48718275281) 当前在运行，不能先标通过。Android #183 的草稿恢复与导入确认模拟器流程通过。
+- **T05 的 Android 记录已纠正。** 最新代码分支包含资料库名称搜索、返回后保留查询/结果、嵌套目录路径与滚动恢复，并有 Compose 回归；[Android #183](https://github.com/JasperSage/SagerNote/actions/runs/48711282282) 通过。旧记录是基于过期 checkout 的误判，Android 不需要重复实现。
+- **T05 iOS 搜索已实现，等待验证。** 1faf315 在资料库加入全局名称搜索和结果路径，并增加从搜索结果打开画板、返回后保留查询的 UI 测试；随 [iOS #144](https://github.com/JasperSage/SagerNote/actions/runs/48718275281) 验证。
+- **同一代码 head 的其它 CI：** [Android #184](https://github.com/JasperSage/SagerNote/actions/runs/48718275241)、[macOS #119](https://github.com/JasperSage/SagerNote/actions/runs/48718275340)、[Windows #125](https://github.com/JasperSage/SagerNote/actions/runs/48718275280) 正在运行；[Repository Quality #289](https://github.com/JasperSage/SagerNote/actions/runs/48718275420) 已通过。
+- 本机 Node 22/Python 共享合同、Web 打包、平台矩阵和行尾检查通过。Windows 主机没有 Xcode；iOS 结论以 GitHub macOS runner 为准。
+- iOS #143 测试结果包 ID 16486434726 保存在 D 盘 `D:\\code\\_sagernote_ci_artifacts\\t04\\run-143`；完整压缩包和解包目录均保留，不要提交到仓库。
+- **T06 已验证。** 8 MiB/342 页的读取量由 2,736 MiB 降为冷读 16 MiB、热读 8 MiB，分别减少 171×/342×；只代表附件读取量，不代表 UI 延迟或整体体验提升。详见 `docs/platform-migration/t06-asset-pages-2026-12-10.md`。
 
 **接下来按顺序做：**
 
-1. 分析 iOS #143 的 UI 结果和重启后打开画板的主线程卡点，添加最小可复现回归断言；修改后先看单测，再复跑完整 iOS UI 流程。
-2. 按 T05 补齐 Android/iOS 资料库名称搜索、搜索结果打开后返回保留查询与位置、文件夹返回滚动位置；测试直接按源码实现核对，不引用旧文档里的未落地能力。
-3. 代码提交后等待新 head 的 Android、iOS、Windows、macOS 与 Repository Quality；任何失败按日志定位、修复、重跑，不能沿用旧 head 的通过记录。
-4. 更新 tasks.json、本文件、docs/HANDOFF.md、docs/platform-migration/progress.md 与覆盖矩阵。模拟器/CI 通过不替代真实手机、进程强杀、低存储和辅助功能验收。
+1. 等待 #144。若 iOS 草稿恢复和资料库搜索 UI 均通过，记录通过的精确测试名；若失败，先依据日志定位是导航、持久化还是测试同步，再只修该切片。
+2. 等 #184、#119、#125 与 #289 在相同提交上给出结果；失败就按对应日志修复并在新 head 全量复验。
+3. 回写 tasks.json、progress.md 和平台覆盖矩阵。真实设备的 Keychain、SAF、低存储、进程强杀、VoiceOver 与键盘中断仍单独标记，不能用模拟器结果替代。
+4. 完成 T04/T05 后再进入依赖它们的 T07；不要重做已通过的 T03、T06。
 
 ## 新设备怎么恢复上下文
 
