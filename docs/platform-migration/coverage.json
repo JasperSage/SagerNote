@@ -1158,13 +1158,13 @@
       {
         "name": "Repository Quality #321",
         "run": 48829135623,
-        "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
+        "result": "passed — whole-repository sensitive-data scan, shared contracts and coverage checks.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135623"
       },
       {
         "name": "Android #216",
         "run": 48829135475,
-        "result": "passed — JSON/data unit tests, APK assembly, Android 35 Compose E2E; artifact 16545563762.",
+        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16545563762.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
       },
       {
@@ -1176,16 +1176,16 @@
       {
         "name": "macOS #151",
         "run": 48829135473,
-        "result": "in progress — hosted runner acquired; Rust setup remains active, app build/tests have not started.",
+        "result": "in progress — shared browser/layout checks, Tauri check and desktop host unit tests passed; macOS App/DMG build is active.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
       },
       {
         "name": "iOS #176",
         "run": 48829135503,
-        "result": "in progress — hosted runner acquired and iOS simulator app build has started; XCTest has not started.",
+        "result": "in progress — XcodeGen and project generation passed; iOS simulator app build is active, XCTest has not started.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
       }
     ],
-    "note": "Repository Quality #321, Android #216 and Windows #157 passed. Android artifact 16545563762 includes APK/test reports; Windows installer artifact 16547520813 has SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5. iOS #176 acquired a hosted runner and started the simulator app build; XCTest has not started. macOS #151 acquired a runner but remains in Rust setup, before app build/tests. Keep Apple platform coverage partial/unverified until both build and test results complete; T04/T05 remain in progress."
+    "note": "Repository Quality #321, Android #216 and Windows #157 passed. Android artifact 16545563762 contains APK/test reports; Windows installer artifact 16547520813 has SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5. macOS #151 passed shared browser/layout checks, Tauri check and desktop host unit tests; App/DMG build is active. iOS #176 passed XcodeGen/project generation; simulator app build is active and XCTest has not started. Do not mark Apple platforms verified until remaining builds and tests complete; T04/T05 remain in progress."
   }
 }
