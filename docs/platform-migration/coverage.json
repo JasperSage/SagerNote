@@ -1162,30 +1162,30 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864931"
       },
       {
-        "name": "iOS #177",
-        "run": 48836864908,
-        "result": "queued — corrected Xcode-service retry validation has not started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
-      },
-      {
         "name": "Android #217",
         "run": 48836864852,
-        "result": "in progress — data/JVM tests and APK assembly passed; Android 35 Compose E2E is active.",
+        "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact uploaded.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864852"
       },
       {
         "name": "Windows #158",
         "run": 48836864906,
-        "result": "in progress — benchmark, browser/MCP E2E and desktop layout passed; Tauri check is active.",
+        "result": "in progress — benchmark, browser/MCP E2E, desktop layout and Tauri check passed; Rust unit tests are active.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864906"
       },
       {
         "name": "macOS #152",
         "run": 48836864915,
-        "result": "in progress — runner acquired; Rust setup is active.",
+        "result": "in progress — hosted runner acquired; Rust setup is active.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
+      },
+      {
+        "name": "iOS #177",
+        "run": 48836864908,
+        "result": "queued — corrected one-time retry not yet exercised.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
       }
     ],
-    "note": "Quality #322 passed whole-repository privacy, shared-contract and coverage checks. On head b81f683, Android #217 passed data/JVM tests and APK assembly and is running Compose E2E; Windows #158 passed benchmark, browser/MCP E2E and desktop layout and is running the Tauri check; macOS #152 acquired a runner and is setting up Rust; iOS #177 is still queued. On parent head ee35d25, Android #216, Windows #157 and macOS #151 completed successfully. iOS #176 failed at EmitSwiftModule with an Xcode service termination and no Swift diagnostic. Commit b81f683 fixes the retry matcher and extends timeout; #177 will validate it. Coverage statuses remain unchanged."
+    "note": "Quality #322 passed whole-repository privacy/contracts/coverage; Android #217 passed JSON/data tests, APK assembly and Android 35 Compose E2E (artifact list saved in run 48836864852). Windows #158 passed benchmark, browser/MCP E2E, desktop layout and Tauri check, and is running Rust tests. macOS #152 has a runner and is in Rust setup. iOS #177 remains queued; the retry correction has not yet been exercised. Parent head ee35d25 had Android #216, Windows #157 and macOS #151 all pass; iOS #176 failed only at Xcode's build-service termination, no Swift diagnostics. Commit b81f683 corrects retry matcher and job timeout. Coverage unchanged."
   }
 }
