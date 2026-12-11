@@ -1019,28 +1019,28 @@
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
           },
           {
-            "name": "iOS #171",
-            "run": 48793720124,
-            "result": "in progress — PR head c0b6f6a; testing extracted LibraryScreen subviews and one retry for exact Xcode build-service termination messages. Build/XCTest result pending.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
-          },
-          {
-            "name": "macOS #146",
-            "run": 48793719985,
-            "result": "in progress — current head c0b6f6a; full desktop workflow result pending. Previous head 616015c run #145 passed app/DMG, WebKit/layout, host tests, MCP and storage recovery.",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
-          },
-          {
             "name": "Android #211",
             "run": 48793720079,
-            "result": "in progress — current head c0b6f6a; latest run pending. Previous head 616015c run #210 passed JVM/data tests, APK and Android 35 Compose E2E.",
+            "result": "success — data/JVM tests, APK build and Android 35 Compose E2E passed on current code head c0b6f6a.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
           },
           {
             "name": "Windows #152",
             "run": 48793720188,
-            "result": "in progress — current head c0b6f6a; latest run pending. Previous head 616015c run #151 passed Web/MCP/layout/Tauri/Rust/NSIS/storage recovery.",
+            "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current code head c0b6f6a.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
+          },
+          {
+            "name": "macOS #146",
+            "run": 48793719985,
+            "result": "success — WebKit browser/layout, MCP/storage contract, attachment paging, Tauri target, host tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed on current code head c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
+          },
+          {
+            "name": "iOS #171",
+            "run": 48793720124,
+            "result": "in progress — XcodeGen and project generation passed; simulator app build is running with extracted LibraryScreen subviews and one exact build-service retry. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
           }
         ],
         "limitations": [
@@ -1064,7 +1064,8 @@
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
           "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes.",
           "After iOS #170, SWIFT_ENABLE_EXPLICIT_MODULES=NO still ended with an Xcode build-service termination in SagerNote EmitSwiftModule after ~16 minutes; no XCTest ran. A proposed LibraryScreen subview extraction (search field, empty state and row) is only a compiler-isolation hypothesis. Test it on a new head; do not claim the hang is fixed without successful iOS build and XCTest.",
-          "On c0b6f6a, verify the extracted SwiftUI row/search/empty-state views in iOS #171. Treat this as an isolation experiment, not a confirmed root-cause fix; T04 remains in_progress unless the app build and XCTest pass."
+          "On c0b6f6a, verify the extracted SwiftUI row/search/empty-state views in iOS #171. Treat this as an isolation experiment, not a confirmed root-cause fix; T04 remains in_progress unless the app build and XCTest pass.",
+          "On c0b6f6a, current-head Repository Quality #316, Android #211, Windows #152 and macOS #146 passed; iOS #171 remains in simulator build and has not started XCTest. Keep T04/T05 in_progress until iOS build/XCTest and device checks pass."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
@@ -1643,6 +1644,36 @@
             "run": 48793720188,
             "result": "in progress — current head c0b6f6a; latest run pending. Previous head 616015c run #151 passed Web/MCP/layout/Tauri/Rust/NSIS/storage recovery.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
+          },
+          {
+            "name": "Repository Quality #316",
+            "run": 48793719960,
+            "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
+          },
+          {
+            "name": "Android #211",
+            "run": 48793720079,
+            "result": "success — data/JVM tests, APK build and Android 35 Compose E2E passed on current code head c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
+          },
+          {
+            "name": "Windows #152",
+            "run": 48793720188,
+            "result": "success — Web/MCP, layout, Tauri, Rust, NSIS, storage recovery and packaged MCP passed on current code head c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
+          },
+          {
+            "name": "macOS #146",
+            "run": 48793719985,
+            "result": "success — WebKit browser/layout, MCP/storage contract, attachment paging, Tauri target, host tests, macOS app/DMG, packaged MCP, storage recovery, checksums and artifact upload passed on current code head c0b6f6a.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
+          },
+          {
+            "name": "iOS #171",
+            "run": 48793720124,
+            "result": "in progress — XcodeGen and project generation passed; simulator app build is running with extracted LibraryScreen subviews and one exact build-service retry. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
           }
         ],
         "limitations": [
