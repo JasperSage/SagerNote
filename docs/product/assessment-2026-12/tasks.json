@@ -512,7 +512,8 @@
           "On 5dcc39f, macOS #147 passed its app/DMG, packaged MCP, storage recovery and checksum steps. iOS #172 attempt 1 was cancelled with zero steps/no runner; after macOS released the runner, attempt 2 is queued. No iOS build or XCTest evidence yet.",
           "On 5dcc39f, macOS #147 passed; iOS #172 attempts 1 and 2 were both cancelled after about 15 minutes with zero steps and no runner assignment. Cause unknown; neither attempt built or tested the iOS app.",
           "Workflow-only commit 9f9587e switches iOS CI from macOS arm64 to macos-26-intel/Xcode 26.6 and x86_64 simulator after #172 annotations confirmed hosted arm64 capacity limits. Repository Quality #318 passed; iOS #173 is queued with no steps yet.",
-          "2026-12-12 on 9f9587e: Repository Quality #318, Android #213, Windows #154 and macOS #148 passed. iOS #173 acquired macos-26-intel, passed XcodeGen/project generation and is still compiling the x86_64 simulator app; XCTest has not started."
+          "2026-12-12 on 9f9587e: Repository Quality #318, Android #213, Windows #154 and macOS #148 passed. iOS #173 acquired macos-26-intel, passed XcodeGen/project generation and is still compiling the x86_64 simulator app; XCTest has not started.",
+          "2026-12-12: iOS #173 on macos-26-intel/Xcode 26.6 reached x86_64 SagerNote EmitSwiftModule then Xcode build service terminated after ~24 minutes; there was no Swift source diagnostic and XCTest was skipped. Commit b042fc5 splits LibraryScreen list, toolbar, overlays and import/export callbacks into smaller units to reduce compiler pressure; #174 is pending."
         ],
         "ci_runs": [
           {
@@ -1122,7 +1123,8 @@
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
         "Track iOS #173 on macos-26-intel/Xcode 26.6/x86_64; require XcodeGen, simulator app build, and unit tests to pass before changing iOS coverage. If it fails after runner acquisition, inspect build logs and fix the actual compile/test failure; if it remains queued/cancelled, keep iOS partial.",
-        "Poll iOS #173 to completion. Require simulator build and unit tests; keep iOS partial if compilation/test does not pass. Real-device draft recovery remains separate."
+        "Poll iOS #173 to completion. Require simulator build and unit tests; keep iOS partial if compilation/test does not pass. Real-device draft recovery remains separate.",
+        "Review iOS #174 build output. If EmitSwiftModule still terminates, use compiler diagnostics / smaller target or view isolation; do not claim the refactor fixed the issue without a successful simulator build and XCTest."
       ],
       "ci_runs": [
         {
@@ -2192,44 +2194,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "9f9587e7e3658ab83034a19a14424b0f6487dc1e",
+    "current_head": "b042fc511f376650f632afce787efb2a094d9a5f",
     "latest_ci_snapshot": {
-      "workflow_head": "9f9587e7e3658ab83034a19a14424b0f6487dc1e",
+      "workflow_head": "b042fc511f376650f632afce787efb2a094d9a5f",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #318",
-          "run": 48813106249,
-          "result": "success — repository privacy scan, shared contracts and platform coverage validation passed on current head.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106249"
+          "name": "Repository Quality #319",
+          "run": 48822733350,
+          "result": "in progress — repository privacy, shared contracts and coverage validation pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733350"
         },
         {
-          "name": "Android #213",
-          "run": 48813106327,
-          "result": "success — JVM/data tests, APK build and Android 35 Compose E2E passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106327"
+          "name": "Android #214",
+          "run": 48822733274,
+          "result": "in progress — validation of the iOS view refactor commit.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733274"
         },
         {
-          "name": "iOS #173",
-          "run": 48813106854,
-          "result": "in progress — macos-26-intel runner acquired; XcodeGen and project generation passed; x86_64 simulator app build running. XCTest has not started.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106854"
+          "name": "iOS #174",
+          "run": 48822733149,
+          "result": "queued — revalidates simulator build after splitting LibraryScreen into smaller SwiftUI view/callback units.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733149"
         },
         {
-          "name": "macOS #148",
-          "run": 48813106459,
-          "result": "success — WebKit/layout, MCP/storage, host tests, app/DMG, packaged MCP, storage recovery and checksums passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106459"
+          "name": "macOS #149",
+          "run": 48822733158,
+          "result": "queued — validation of shared WebKit/Desktop behavior and package.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733158"
         },
         {
-          "name": "Windows #154",
-          "run": 48813106809,
-          "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP checks passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48813106809"
+          "name": "Windows #155",
+          "run": 48822733117,
+          "result": "in progress — validation of the shared view refactor on desktop.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48822733117"
         }
       ],
-      "note": "macOS arm64 queue capacity was confirmed as the cause of iOS #172 zero-step cancellations. Workflow-only head 9f9587e now uses macos-26-intel/Xcode 26.6/x86_64. Android, Windows, macOS and repository quality pass; iOS build is still running, with no XCTest result. No platform coverage promotion."
+      "note": "iOS #173 acquired macos-26-intel/Xcode 26.6 and failed after about 24 minutes at SagerNote EmitSwiftModule with Xcode build service termination; no Swift source diagnostic and XCTest skipped. Commit b042fc5 factors LibraryScreen into smaller opaque views and callbacks to reduce SwiftUI module-emission pressure. This is a mitigation hypothesis pending iOS #174, not a confirmed compiler fix. No coverage cells promoted."
     },
-    "latest_validation_head": "9f9587e7e3658ab83034a19a14424b0f6487dc1e"
+    "latest_validation_head": "b042fc511f376650f632afce787efb2a094d9a5f"
   }
 }
