@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe",
+  "last_audited_commit": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf",
   "audit_date": "2026-12-11",
   "platforms": [
     "web",
@@ -1111,44 +1111,44 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #170 acquired macos-26-intel and generated the project, but the app build stopped at EmitSwiftModule; XCTest did not run. macOS #145 has passed shared browser/layout, MCP/storage contract, Tauri target and host unit tests and is building the app/DMG; packaged MCP/storage recovery is pending. Neither platform is marked complete.",
+    "apple_runner_result": "Prior head 616015c: macOS #145 passed complete app/DMG, WebKit/layout, host unit, packaged MCP and storage recovery checks. Current head c0b6f6a: iOS #171 and macOS #146 are in progress; iOS build/XCTest and current-head macOS checks are not complete.",
     "latest_ci_snapshot": {
-      "workflow_head": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe",
+      "workflow_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #315",
-          "run": 48787652169,
-          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head 616015c.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652169"
+          "name": "Repository Quality #316",
+          "run": 48793719960,
+          "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head c0b6f6a.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719960"
         },
         {
-          "name": "Android #210",
-          "run": 48787652178,
-          "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed on code head 616015c. PR preview release was skipped by workflow design.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652178"
+          "name": "iOS #171",
+          "run": 48793720124,
+          "result": "in progress — PR head c0b6f6a; testing extracted LibraryScreen subviews and one retry for exact Xcode build-service termination messages. Build/XCTest result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720124"
         },
         {
-          "name": "Windows #151",
-          "run": 48787652177,
-          "result": "success — browser/MCP, desktop layout, Tauri, Rust unit tests, NSIS installer, storage restart/restore and bundled MCP passed on code head 616015c.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652177"
+          "name": "macOS #146",
+          "run": 48793719985,
+          "result": "in progress — current head c0b6f6a; full desktop workflow result pending. Previous head 616015c run #145 passed app/DMG, WebKit/layout, host tests, MCP and storage recovery.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793719985"
         },
         {
-          "name": "iOS #170",
-          "run": 48787652139,
-          "result": "failure — XcodeGen and project generation passed. With SWIFT_ENABLE_EXPLICIT_MODULES=NO, ZIPFoundation compiled, but the SagerNote target hung in EmitSwiftModule and Xcode terminated the build service after about 16 minutes. No Swift source diagnostic was emitted; simulator app build failed and XCTest did not start.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652139"
+          "name": "Android #211",
+          "run": 48793720079,
+          "result": "in progress — current head c0b6f6a; latest run pending. Previous head 616015c run #210 passed JVM/data tests, APK and Android 35 Compose E2E.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720079"
         },
         {
-          "name": "macOS #145",
-          "run": 48787652145,
-          "result": "in progress — shared WebKit/browser/layout, MCP/storage contract, benchmark, Tauri target and host unit tests passed; macOS app and DMG build is running. Packaged MCP/storage recovery remains pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652145"
+          "name": "Windows #152",
+          "run": 48793720188,
+          "result": "in progress — current head c0b6f6a; latest run pending. Previous head 616015c run #151 passed Web/MCP/layout/Tauri/Rust/NSIS/storage recovery.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48793720188"
         }
       ],
-      "note": "Repository Quality, Android and Windows passed. iOS #170 failed during the SagerNote EmitSwiftModule step after Xcode terminated the build service; XCTest did not run. macOS #145 is building the app/DMG after its shared checks passed. No coverage cells were promoted; T04/T05 remain in_progress."
+      "note": "Repository Quality #316 passed. iOS #171, macOS #146, Android #211 and Windows #152 are pending on this head. Previous 616015c platform runs are recorded as prior-head evidence only. No feature cells promoted; T04/T05 remain in_progress."
     },
-    "current_head": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe"
+    "current_head": "c0b6f6a9298cf6310c5aeb5a6192e3a4825e3acf"
   }
 }
