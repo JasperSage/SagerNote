@@ -1,14 +1,12 @@
 # SagerNote 开发接手摘要
 
-## 最新交接（2026-12-11）：T04/T05 等待 iOS 验收
+## 最新交接（2026-12-11）：T04/T05 跨端复验进行中
 
-- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head dec5b77；应用代码基线 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c)。PR #1 和产品方案 PR #2 未合并。
-- e21d184 的 Android #192、Windows #133、macOS #127 与 Repository Quality #297 全通过。当前 PR head 的 Android #199、Windows #140、macOS #134、Repository Quality #304 也全通过。
-- iOS #152 在 ZIPFoundation 链接时 Xcode build service 崩溃，unit/UI 测试都没有运行。Xcode 26.x、架构限制和一次重试没有解决；macos-15/Xcode 16.4 的 iOS #159 首次 attempt 在 runner 启动前取消（0 steps）；已重跑，retry job 149855383243 仍在队列。
-- e21d184 已加入 iOS 资料库 Button 导航、同步选定画板会话、稳定返回 accessibility ID、搜索返回用例，并将引用格式断言改为等待 UITextView 更新；这些改动仍没有 iOS XCTest 结果。此前 #146 的 build/单测通过但 UI 有引用格式断言、旧返回 ID 和重启后导航挂起问题，当前代码尚未复验这些路径。
-- T04 草稿恢复、T05 排序/搜索/导航继续标记 in_progress；覆盖矩阵的 Apple/整体状态保持 partial。Android emulator 通过不等于真机恢复、低存储、输入法或辅助功能已验收。
-
-接续：先检查 [iOS #159](https://github.com/JasperSage/SagerNote/actions/runs/48745167611)。有 runner 后读 build/XCTest 日志并按真实失败修复；通过后再更新 T04/T05 与覆盖矩阵。若 Xcode 服务仍在依赖链接阶段崩溃，记录工具链失败并选一次有依据的隔离方案，不反复盲目更换配置。CI artifact、个人资料库、API Key 和签名材料不提交。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27)，只改 CI runner；应用代码基线为 e21d184。PR #1 与产品方案 PR #2 未合并。
+- iOS #159 因 hosted runner 多次未接手而取消；注释指出 macOS arm64 runner 容量受限。workflow 已切换到 macos-15-intel + Xcode 16.4，见提交 1b7a763。
+- Repository Quality #305、Android #200 已通过。iOS #160 已获得 runner并在编译；Windows #141 已通过 Web/MCP、布局、Tauri，Rust 单测运行中；macOS #135 仍排队。
+- T04/T05 未完成。iOS 新代码 UI、草稿恢复 XCTest、Windows/macOS 当前 head 复验，以及真机恢复/低存储/辅助功能都未全部验收；平台矩阵不提升。
+- 后续：检查 #160/#141/#135，按失败步骤修复并记录；仅在实际证据到齐后更新 tasks.json 与覆盖矩阵。不要提交 artifact、真实资料库、密钥或签名材料。
 
 ## 2026-12-09 · SagerThread T01 固定基线已完成
 
