@@ -1,10 +1,9 @@
 ## 最新验证（2026-12-12 · PR #1 head 1259602）
 
-- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 均已通过。Android artifact `16557186912`；Windows 安装包 `16556502670`，SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`；macOS 预览包 artifact `16559720529`。
-- macOS #153 已通过 WebKit/布局、Tauri/宿主单测、App/DMG、包内 MCP、存储恢复和 checksum 验证。Android #218 通过 APK/单测/Android 35 E2E；Windows #159 通过本地 MCP/存储、安装包和恢复验证。
-- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) 已获得 macos-26-intel runner；XcodeGen、工程生成通过，模拟器 App 正在编译，XCTest 未开始。b81f683 修正的服务错误重试和 60 分钟超时还未触发验证。
-- iOS #176 曾在 `EmitSwiftModule` 因 Xcode service termination 失败，无 Swift 编译诊断；#177 三次尝试均在 runner 分配前取消。新 runner 配置的 #178 正在验证实际编译。
-- Quality #323 全仓隐私、共享契约与矩阵检查通过。覆盖矩阵状态未变；iOS 仍 partial，T04/T05 继续进行中。
+- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过。Android artifact `16557186912`；Windows 安装包 `16556502670`（SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`）；macOS 预览包 `16559720529`。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) attempt 1 已取得 `macos-26-intel` runner，XcodeGen 与工程生成通过；约 54 分钟后 run 以 failure 结束，但 GitHub job 仍把模拟器构建步骤标为 `in_progress`，日志下载返回 `BlobNotFound`。没有可核对的编译诊断，无法判定是源码还是 runner 中断；XCTest 未启动。不能将它登记为通过，也不据此断言源码错误。
+- 同一 run 的 attempt 2 已触发，job `150234659149` 目前 queued。需等待构建日志、模拟器 build 和 XCTest 的终态；此前的服务错误重试是否触发也无法从缺失日志确认。
+- 全仓隐私/共享契约/覆盖检查由 Quality #323 通过；本次更新的交接文件另做敏感模式扫描。覆盖矩阵状态未变，iOS 保持 partial，T04/T05 继续进行中。PR #1/#2 均保持 open、未合并。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
