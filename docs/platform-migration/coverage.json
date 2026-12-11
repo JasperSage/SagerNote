@@ -1143,11 +1143,11 @@
         {
           "name": "macOS #136 on head 7611b128",
           "run": 48760639444,
-          "result": "queued — no runner steps yet; do not count as a build or test.",
+          "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
         }
       ],
-      "note": "CI was rechecked on this source head. Android and Windows passed; iOS build remains in progress and macOS is queued. Existing feature cells remain unchanged; this snapshot does not promote any platform to verified."
+      "note": "Android and Windows passed. iOS build remains in progress. macOS was cancelled before any job step (0 steps), and diagnostics provide no cause or source log. Existing feature cells remain unchanged; this snapshot does not promote any platform to verified."
     }
   }
 }
