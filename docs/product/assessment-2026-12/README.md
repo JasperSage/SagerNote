@@ -2,13 +2,9 @@
 
 ## 当前执行状态（2026-12-12 · PR #1 head de351a5）
 
-- Repository Quality #329 和 Android #224 已通过当前 head；Android 35 Compose E2E 与 APK 工件上传成功（工件 16580973363）。
-- iOS #183 在主 App 的 EmitSwiftModule 阶段连续两次遇到 Xcode build service 终止，XCTest 未启动。#184 采用 whole-module 编译重新验证，模拟器 App 构建中；未通过前 iOS 保持 partial。
-- Windows #165 正在构建安装包，macOS #159 正在准备 Rust 环境。T04/T05 继续进行中；当前无覆盖矩阵状态变化。按 [跨端进度](../../platform-migration/progress.md)、[覆盖矩阵](../../platform-migration/coverage.json)、[任务队列](tasks.json) 和 [接手摘要](../../HANDOFF.md) 接续。
-
-2026-12-09｜面向产品负责人、设计师、工程师和接手仓库的 Agent
-
-**推荐最终产品名「理绪 SagerThread」。产品类别是个人研究工作台。** 理绪是把散落的线索理出头绪。Sager 延续原名，Thread 是一条能从结论走回原件的线。用户应能用一句话描述它：“把这周的材料放进来，我和 AI 一起写出有出处的判断。”工程仓库、已有文件扩展名、MCP 工具名和应用标识继续沿用 SagerNote。品牌投产前做中英文口述记忆、搜索辨识、商店、域名和商标核验。此处给出产品选择，未取得名称专有权结论。
+- Repository Quality #329、Android #224、Windows #165 已通过当前 head；Android Compose E2E/APK 和 Windows 安装包都有 CI 工件，Windows SHA-256 为 23e4bd09054f4c8400dbe39b441128768a51df298f7a1b519146df936cba1eb4。
+- iOS #183 两次在主 App 的 EmitSwiftModule 阶段遇到 Xcode build service 终止，XCTest 未启动。#184 使用 whole-module 编译重新验证，当前 simulator app build 中；iOS 未通过前保持 partial。
+- macOS #159 正在准备 Rust 环境。T04/T05 继续进行中，覆盖矩阵没有升级；详情见[跨端进度](../../platform-migration/progress.md)、[覆盖矩阵](../../platform-migration/coverage.json)、[任务队列](tasks.json) 和[接手摘要](../../HANDOFF.md)。
 
 ## 先做哪一种人会舍不得换走的产品
 
