@@ -1129,7 +1129,8 @@
         "Poll iOS #173 to completion. Require simulator build and unit tests; keep iOS partial if compilation/test does not pass. Real-device draft recovery remains separate.",
         "Review iOS #174 build output. If EmitSwiftModule still terminates, use compiler diagnostics / smaller target or view isolation; do not claim the refactor fixed the issue without a successful simulator build and XCTest.",
         "Validate #175 on macos-15-intel/Xcode 26.3. If the runner starts but EmitSwiftModule terminates again, save the log and isolate the costly Swift target; if runner acquisition fails, record it separately from source results.",
-        "Verify Android #216 after adding explicit reader dismissal; preserve the #215 attempt-1 teardown failure and attempt-2 pass in the test history."
+        "Verify Android #216 after adding explicit reader dismissal; preserve the #215 attempt-1 teardown failure and attempt-2 pass in the test history.",
+        "iOS #178 attempt 1 ended failure after XcodeGen/project generation; the published job still shows its build step in_progress and log download returned BlobNotFound, so do not classify the cause as source or runner failure. XCTest did not start. Track attempt 2 job 150234659149; keep iOS partial until a fresh simulator build and XCTest pass."
       ],
       "ci_runs": [
         {
@@ -2231,11 +2232,11 @@
         {
           "name": "iOS #178",
           "run": 48845930252,
-          "result": "in progress — macos-26-intel runner acquired; XcodeGen/project generation passed; simulator app build is active; XCTest not started.",
+          "result": "attempt 1 failed after 54m; runner acquired; XcodeGen/project generation passed. The job concluded failure while GitHub still reports the build step in_progress; log download returns BlobNotFound, so the source/runner cause is unknown. XCTest did not start. Attempt 2 is queued (job 150234659149).",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
         }
       ],
-      "note": "Commit 1259602 switches iOS CI to macos-26-intel/Xcode 26.6 after macos-15 runner acquisition repeatedly failed. Quality #323, Android #218, Windows #159 and macOS #153 passed. macOS preview artifact 16559720529 digest sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9. Windows installer artifact 16556502670; Android artifact 16557186912. iOS #178 acquired the runner, passed XcodeGen and project generation, and is still building the simulator app; XCTest has not started. b81f683's exact service-error retry match and 60-minute timeout are active but not yet exercised. Previous #176 source-less Xcode service termination remains the only iOS source-build error; #177 attempts 1-3 had no runner. Coverage unchanged; iOS partial."
+      "note": "On code head 1259602, Repository Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired macos-26-intel and passed XcodeGen/project generation, then ended failure after 54 minutes; the job API left the build step in_progress and the log archive is unavailable (BlobNotFound), so no compiler diagnostic or runner cause is known. XCTest did not start. Attempt 2 is queued as job 150234659149. Coverage is unchanged; iOS remains partial. Repository Quality #323's whole-repository privacy scan passed before this documentation update; the changed documents are separately scanned in this handoff update."
     },
     "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
   }
