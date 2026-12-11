@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head 1259602）
 
-- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140) 均已通过。Android artifact `16557186912`；Windows 安装包 artifact `16556502670`，SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`。
-- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) 已获得 macOS 26 x64 runner，XcodeGen 和工程生成通过，正在构建模拟器 App；XCTest 未开始。macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 已通过工具链准备，正在安装 WebKit。
-- 新 head 之前的 #177 attempts 1–3 都因 runner 未分配而零步骤取消。1259602 依照 #173 的真实 runner 获取记录切回 macos-26-intel/Xcode 26.6，保留 b81f683 的准确错误文本重试和 60 分钟超时。
-- iOS #176 的源码构建诊断仍是 Xcode service termination、无 Swift 错误。新 #178 的构建/重试/XCTest尚待结果。
-- Quality #323 全仓隐私、共享契约与矩阵检查通过；覆盖状态未变化，iOS 保持 partial，T04/T05 继续进行中。
+- Repository Quality [#323](https://github.com/JasperSage/SagerNote/actions/runs/48845927096)、Android [#218](https://github.com/JasperSage/SagerNote/actions/runs/48845927178)、Windows [#159](https://github.com/JasperSage/SagerNote/actions/runs/48845927140)、macOS [#153](https://github.com/JasperSage/SagerNote/actions/runs/48845927120) 均已通过。Android artifact `16557186912`；Windows 安装包 `16556502670`，SHA-256 `7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5`；macOS 预览包 artifact `16559720529`。
+- macOS #153 已通过 WebKit/布局、Tauri/宿主单测、App/DMG、包内 MCP、存储恢复和 checksum 验证。Android #218 通过 APK/单测/Android 35 E2E；Windows #159 通过本地 MCP/存储、安装包和恢复验证。
+- iOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48845930252) 已获得 macos-26-intel runner；XcodeGen、工程生成通过，模拟器 App 正在编译，XCTest 未开始。b81f683 修正的服务错误重试和 60 分钟超时还未触发验证。
+- iOS #176 曾在 `EmitSwiftModule` 因 Xcode service termination 失败，无 Swift 编译诊断；#177 三次尝试均在 runner 分配前取消。新 runner 配置的 #178 正在验证实际编译。
+- Quality #323 全仓隐私、共享契约与矩阵检查通过。覆盖矩阵状态未变；iOS 仍 partial，T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
