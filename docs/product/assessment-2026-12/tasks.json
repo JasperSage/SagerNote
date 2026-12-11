@@ -516,7 +516,8 @@
           "2026-12-12: iOS #173 on macos-26-intel/Xcode 26.6 reached x86_64 SagerNote EmitSwiftModule then Xcode build service terminated after ~24 minutes; there was no Swift source diagnostic and XCTest was skipped. Commit b042fc5 splits LibraryScreen list, toolbar, overlays and import/export callbacks into smaller units to reduce compiler pressure; #174 is pending.",
           "After LibraryScreen decomposition, Repository Quality #319, Android #214 and Windows #155 passed; iOS #174 and macOS #149 remained queued with zero steps at the 2026-12-12 handoff snapshot.",
           "2026-12-12: iOS #174 and macOS #149 were cancelled before steps; annotations state hosted runners were not acquired after multiple attempts. Workflow commit c8f3385 switches iOS to macos-15-intel with Xcode 26.3/x86_64; iOS #175 is queued.",
-          "Android #215 attempt 1 failed at test Activity destruction with Compose SlotTable ArrayIndexOutOfBoundsException; rerun attempt 2 passed on the same source. Commit ee35d25 explicitly closes the card reader before test teardown; Android #216 is the focused revalidation."
+          "Android #215 attempt 1 failed at test Activity destruction with Compose SlotTable ArrayIndexOutOfBoundsException; rerun attempt 2 passed on the same source. Commit ee35d25 explicitly closes the card reader before test teardown; Android #216 is the focused revalidation.",
+          "On code head 74556ed, iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after one retry at SagerNote EmitSwiftModule with Xcode build-service termination; no Swift source diagnostic, XCTest skipped, no xcresult. Workflow commit 74556ed restores macos-26 ARM/native Xcode 26.6 based on older-source iOS #143 app-build and 36-unit-test success; #143 UI flow failed. iOS #179 is queued with zero steps, so current iOS build/tests remain unverified."
         ],
         "ci_runs": [
           {
@@ -1082,6 +1083,42 @@
             "run": 48802292605,
             "result": "success — browser/MCP, desktop layout, Tauri, Rust, NSIS installer, storage recovery and packaged MCP passed.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48802292605"
+          },
+          {
+            "name": "iOS #178 attempt 3",
+            "commit": "12596022652d87bcf9131ddee99bb4a93e85575c",
+            "result": "failure — retry reached SagerNote EmitSwiftModule then Xcode build service terminated; no Swift source diagnostic, XCTest skipped, no xcresult.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
+          },
+          {
+            "name": "iOS #179",
+            "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+            "result": "queued — macos-26 ARM/native Xcode 26.6; no runner or steps yet.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
+          },
+          {
+            "name": "Repository Quality #324",
+            "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+            "result": "success — whole-repository sensitive-data scan, shared contracts and platform matrix passed.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902486"
+          },
+          {
+            "name": "Android #219",
+            "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+            "result": "in progress — JVM/data tests and APK assembly passed; Android 35 Compose E2E running.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902532"
+          },
+          {
+            "name": "Windows #160",
+            "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+            "result": "in progress — packed Web, browser/MCP/storage, paging benchmark and layout passed; Tauri check running.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
+          },
+          {
+            "name": "macOS #154",
+            "commit": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
+            "result": "in progress — runner acquired; Rust setup running before app build/tests.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
           }
         ],
         "limitations": [
@@ -1110,7 +1147,8 @@
           "iOS #171 repeated the main SagerNote EmitSwiftModule service termination on both attempts after view extraction; no Swift source diagnostic and no XCTest. Next run uses macos-26 Apple Silicon/Xcode 26.6/arm64 based on prior toolchain evidence; track runner acquisition, keep coverage partial, and do not auto-repeat slow `terminated due to an error`.",
           "After macOS #147 releases its runner, queue one iOS retry on macos-26/Xcode 26.6/arm64 and check runner assignment before waiting; keep coverage partial if it again has zero steps.",
           "iOS #172 attempt 2 is queued after macOS #147 completed. Confirm runner acquisition and the simulator build/XCTest result; zero steps remains unverified.",
-          "Do not repeat the same macos-26 arm64 zero-step retry. Resolve runner availability or select a confirmed available macOS runner, then verify XcodeGen, simulator app build, XCTest and (where relevant) UI tests before changing iOS coverage."
+          "Do not repeat the same macos-26 arm64 zero-step retry. Resolve runner availability or select a confirmed available macOS runner, then verify XcodeGen, simulator app build, XCTest and (where relevant) UI tests before changing iOS coverage.",
+          "iOS #179 is queued on the restored macos-26 ARM/native Xcode 26.6 workflow; verify runner acquisition, simulator app build and XCTest before changing iOS coverage. iOS #143 is older-source toolchain evidence only, and its UI flow failed. Keep T04/T05 in_progress while #219/#160/#154 are still running and #179 has no steps."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "5dcc39f852f0a49fd001c997b353d048ee9b7c2d"
@@ -2202,44 +2240,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
+    "current_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
     "latest_ci_snapshot": {
-      "workflow_head": "12596022652d87bcf9131ddee99bb4a93e85575c",
+      "workflow_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #323",
-          "run": 48845927096,
-          "result": "passed — whole-repository sensitive-data scan, shared data contracts and coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927096"
+          "name": "Repository Quality #324",
+          "run": 48868902486,
+          "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902486"
         },
         {
-          "name": "Android #218",
-          "run": 48845927178,
-          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16557186912.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927178"
+          "name": "Android #219",
+          "run": 48868902532,
+          "result": "in progress — JSON/data unit tests and APK assembly passed; Android 35 Compose E2E is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902532"
         },
         {
-          "name": "Windows #159",
-          "run": 48845927140,
-          "result": "passed — MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP; artifact 16556502670, digest sha256:7deb4beac6e0b9676c626bd7e3a639b44b0afc89ca9fb52f9c7e846f7d2113f5.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927140"
+          "name": "Windows #160",
+          "run": 48868902493,
+          "result": "in progress — packed Web, contracts, MCP/storage, paging benchmark, browser E2E and layout passed; Tauri check is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902493"
         },
         {
-          "name": "macOS #153",
-          "run": 48845927120,
-          "result": "passed — WebKit/browser/layout, Tauri/host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16559720529; sha256:50190c70113e2a18427ef216cf001eea8fe40ab5045a371fb896ba3f7119aee9.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845927120"
+          "name": "macOS #154",
+          "run": 48868902513,
+          "result": "in progress — runner acquired; Rust setup is running before app build and tests.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902513"
         },
         {
-          "name": "iOS #178",
-          "run": 48845930252,
-          "result": "attempt 1 failed after 54m with no retrievable build log; runner acquired and project generation passed, but job still reports build in_progress. Cause unknown; XCTest not started. Attempt 2 cancelled after ~15m queued, zero steps/no runner. Attempt 3 acquired macos-26-intel; Install XcodeGen is running, project generation/build/tests pending (job 150244449549).",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48845930252"
+          "name": "iOS #179",
+          "run": 48868902550,
+          "result": "queued — no runner/steps yet. Uses macos-26 ARM/native Xcode 26.6 configuration restored from the known-good #143 toolchain; current-source build and tests remain unverified.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48868902550"
         }
       ],
-      "note": "On 1259602, Quality #323, Android #218, Windows #159 and macOS #153 passed. iOS #178 attempt 1 acquired runner, passed XcodeGen/project generation then ended failure after 54m; logs return BlobNotFound while job step remains in_progress, so cause unknown and XCTest did not start. Attempt 2 cancelled after ~15m in queue, zero steps/no runner. Attempt 3 job 150244449549 acquired macos-26-intel and is running Install XcodeGen; build and XCTest pending. Coverage unchanged, iOS partial."
+      "note": "On code head 74556ed, Repository Quality #324 passed the whole-repository sensitive-data scan, shared data contract and platform-matrix checks. Android #219 passed JVM/data tests and APK assembly; Compose E2E is active. Windows #160 passed browser/MCP/storage, attachment paging benchmark and layout checks; Tauri check is active. macOS #154 acquired a runner and is setting up Rust. iOS #178 attempt 3 on macos-26-intel/Xcode 26.6/x86_64 failed after the one configured retry at SagerNote EmitSwiftModule when Xcode reported 'The Xcode build system has terminated due to an error'; no Swift source diagnostic, XCTest skipped, no xcresult. iOS #179 is queued on macos-26 ARM/native configuration. Historical iOS #143 on an older source commit built the simulator app and passed all 36 unit tests on macos-26 ARM/Xcode 26.6, but its UI test flow failed; this is toolchain evidence only. Coverage unchanged; iOS remains partial, T04/T05 remain in_progress."
     },
-    "latest_validation_head": "12596022652d87bcf9131ddee99bb4a93e85575c"
+    "latest_validation_head": "74556ed59a5642b4e061c2e62e32763cc51a91ba"
   }
 }
