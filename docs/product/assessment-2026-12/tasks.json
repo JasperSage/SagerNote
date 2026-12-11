@@ -2213,19 +2213,19 @@
         {
           "name": "Android #216",
           "run": 48829135475,
-          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; APK and test reports uploaded as artifact 16545563762.",
+          "result": "passed — JSON/data unit tests, APK assembly and Android 35 Compose E2E; artifact 16545563762 uploaded.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135475"
         },
         {
           "name": "Windows #157",
           "run": 48829135605,
-          "result": "in progress — browser/MCP E2E, desktop layout, Tauri and Rust tests passed; NSIS installer build is running.",
+          "result": "passed — contracts/privacy, local MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP checks. Installer artifact 16547520813; SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135605"
         },
         {
           "name": "macOS #151",
           "run": 48829135473,
-          "result": "in progress — hosted runner acquired; environment setup is still running, app build/tests not yet reported.",
+          "result": "in progress — hosted runner acquired; setup Rust is still running, app build/tests have not started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135473"
         },
         {
@@ -2235,7 +2235,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48829135503"
         }
       ],
-      "note": "Repository Quality #321 passed. Android #216 passed JSON/data unit tests, APK assembly, Android 35 Compose E2E and artifact upload; artifact 16545563762. This confirms the explicit card-reader dismissal cleanup after #215's first-attempt teardown failure (failed-job rerun attempt 2 had passed). Windows #157 has passed browser/MCP E2E, desktop layout, Tauri and Rust tests; NSIS installer is running. macOS #151 acquired a runner but is still in environment setup. iOS #176 remains queued without build/test steps. Keep iOS/macOS coverage partial until actual build and test evidence is available; T04/T05 remain in progress."
+      "note": "Repository Quality #321 passed. Android #216 passed JSON/data unit tests, APK assembly, Android 35 Compose E2E and artifact upload (16545563762). Windows #157 passed privacy/contracts, local MCP/storage, browser E2E, Rust tests, NSIS installer, restart/restore and bundled MCP checks; installer artifact 16547520813 has SHA-256 b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5. macOS #151 acquired a runner but is still in Rust setup; app build/tests have not started. iOS #176 is still queued with no steps. Keep iOS/macOS partial/unverified until builds and tests complete; T04/T05 remain in progress."
     },
     "latest_validation_head": "ee35d25003b9f6eaeea9eb561de539010bfe1710"
   }
