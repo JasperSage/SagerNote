@@ -1,9 +1,10 @@
-## 最新验证（2026-12-12 · PR #1 head ee35d25）
+## 最新验证（2026-12-12 · PR #1 head b81f683）
 
-- Repository Quality [#321](https://github.com/JasperSage/SagerNote/actions/runs/48829135623)、Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)、Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605) 均已通过。Android artifact `16545563762` 含 APK/测试报告；Windows 安装包 artifact `16547520813`，SHA-256：`b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5`。
-- macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 已通过共享浏览器/布局检查、Tauri 检查和桌面宿主单测，正在构建 App/DMG；应用包、恢复和随包 MCP 的构建后校验仍待执行。
-- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 已通过 XcodeGen 与工程生成，正在构建模拟器 App；XCTest 尚未开始。
-- Apple 平台仍未完成验收，覆盖状态不变且保持 partial。Quality #321 全仓隐私、共享契约和矩阵检查通过；T04/T05 继续进行中。
+- 代码提交 [b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 只修改 iOS CI：将一次重试匹配扩展到实测的 “Xcode build system has terminated due to an error”，并将 job 超时由 45 分钟调为 60 分钟，留出重试和 XCTest 时间。
+- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 在 macOS 15 Intel/Xcode 26.3 上成功完成 runner、XcodeGen 和工程生成；约 22 分钟后在 `EmitSwiftModule normal x86_64` 因 Xcode build-service termination 失败。日志没有 Swift 源码诊断，XCTest 被跳过。旧匹配只接住 “has crashed”，未覆盖真实错误文本。
+- 上一提交 [ee35d25](https://github.com/JasperSage/SagerNote/commit/ee35d25003b9f6eaeea9eb561de539010bfe1710) 上 Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)、Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605)、macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 均通过。Android artifact `16545563762`；Windows installer artifact `16547520813`，SHA-256 `b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5`；macOS preview artifact `16550143722`，benchmark artifact `16550365195`。
+- 新 head b81f683 的 Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931)、Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852)、Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906)、macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 均在执行；iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) 排队，等待复测重试逻辑。
+- workflow 六类敏感模式扫描无命中；Quality #322 尚在运行。覆盖能力状态不变，iOS 仍 partial；T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
