@@ -27,9 +27,9 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # macos-26 arm64 jobs #162/#137 were cancelled before steps after hosted runner acquisition failed.
-    # Use Xcode 26.6 on x64 and build only the native simulator architecture to avoid dual-arch Xcode service crashes.
-    runs-on: macos-26-intel
+    # Use the Apple Silicon macos-26 runner and its native simulator architecture.
+    # The Intel Xcode 26.6 build service crashed repeatedly while compiling ZIPFoundation.
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -49,7 +49,7 @@ jobs:
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1
             -destination "generic/platform=iOS Simulator"
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # Retry only Xcode's exact build-service crash once; keep source and simulator test failures visible.
           set +e
@@ -70,7 +70,7 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1 \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
