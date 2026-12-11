@@ -2225,17 +2225,17 @@
         {
           "name": "macOS #152",
           "run": 48836864915,
-          "result": "in progress — Web, contracts, MCP/storage, benchmark, browser/layout and Tauri checks passed; desktop host unit tests are active.",
+          "result": "passed — WebKit/browser/layout, Tauri and host tests, App/DMG, packaged MCP and storage recovery; preview artifact 16554896293, digest sha256:6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864915"
         },
         {
-          "name": "iOS #177 attempt 2",
+          "name": "iOS #177 attempt 3",
           "run": 48836864908,
-          "result": "queued — attempt 1 canceled after 15 minutes with runner_id=0 and zero steps; rerun job 150177327140 remains without runner.",
+          "result": "queued — attempts 1 and 2 were canceled with runner_id=0 and zero steps; attempt 3 job 150187408891 is waiting with no runner.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48836864908"
         }
       ],
-      "note": "Quality #322, Android #217 and Windows #158 passed. macOS #152 passed Web pack, shared contracts, local MCP/storage, attachment benchmark, browser/layout and Tauri checks; desktop host unit tests are active, App/DMG build/package verification not finished. Parent ee35d25 macOS #151 passed full App/DMG and package verification. iOS #176 failed with Xcode service termination without Swift diagnostics; b81f683 fixes the matcher/timeout. iOS #177 attempt 1 was canceled without runner assignment (runner_id 0, no name, zero steps) after 15 minutes. Rerun attempt 2 job 150177327140 remains queued without runner, so the new retry has not run. Coverage unchanged; iOS remains partial."
+      "note": "On head b81f683, Quality #322, Android #217, Windows #158 and macOS #152 passed. Android artifact 16550529839; Windows installer artifact 16552850943 (artifact SHA-256 0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb); macOS preview artifact 16554896293 (artifact SHA-256 6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881). iOS #176 failed at Xcode build-service termination with no Swift diagnostics. b81f683 corrects retry wording and job timeout. iOS #177 attempts 1 and 2 were canceled before steps with runner_id 0 and no assigned runner; attempt 3 job 150187408891 is queued and not yet assigned, so retry behavior remains unverified. The user's original run #48745167611 was likewise an old-head runner cancellation. Keep iOS partial; coverage unchanged."
     },
     "latest_validation_head": "b81f6838b9bc959cc8ff97b67d9060c0c8c4b124"
   }
