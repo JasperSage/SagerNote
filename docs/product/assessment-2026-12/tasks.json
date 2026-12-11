@@ -744,7 +744,7 @@
           {
             "name": "macOS #136 on head 7611b128",
             "run": 48760639444,
-            "result": "queued — no runner steps yet; do not count as a build or test.",
+            "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
           }
         ],
@@ -1281,7 +1281,7 @@
           {
             "name": "macOS #136 on head 7611b128",
             "run": 48760639444,
-            "result": "queued — no runner steps yet; do not count as a build or test.",
+            "result": "cancelled before any job step (0 steps); current diagnostics returned no runner log or annotation, so there is no current-head build/test evidence.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48760639444"
           }
         ],
