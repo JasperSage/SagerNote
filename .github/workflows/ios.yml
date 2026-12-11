@@ -27,8 +27,8 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Revalidate on the previously successful Apple Silicon / Xcode 26.6 toolchain.
-    runs-on: macos-26
+    # Avoid hosted arm64 capacity limits; Xcode 26.6 is also available on x64.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -48,7 +48,7 @@ jobs:
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1
             -destination "generic/platform=iOS Simulator"
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # Retry only Xcode's exact build-service crash once; keep source and simulator test failures visible.
           set +e
@@ -69,7 +69,7 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1 \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
