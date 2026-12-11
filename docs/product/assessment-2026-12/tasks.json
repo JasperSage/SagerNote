@@ -503,7 +503,8 @@
           "On prior source head 3aa3c35, iOS #143 used macos-26-arm64/Xcode 26.6, built the app and passed all 36 unit tests; its separate draft-recovery UI flow failed. c1f82c3 returns the workflow to that tested toolchain.",
           "Current head c1f82c3: Repository Quality #307 passed; Android #202 and Windows #143 passed their complete CI flows; iOS #162 and macOS #137 remain queued with zero steps. T04 remains in_progress; current Apple code validation is not yet available.",
           "iOS #163 moved to macos-26-intel / Xcode 26.6 but the build service crashed in ZIPFoundation while compiling two simulator architectures; #164 now sets ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES for build and XCTest. macOS #138 proved Intel runner setup and common preflight steps but Playwright Chromium headless timed out after 180 seconds; #139 switches the macOS browser regression to WebKit.",
-          "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter."
+          "On #164, restricting iOS simulator to x86_64 did not prevent Xcode service crashes; head 500b37a also serializes xcodebuild with -jobs 1 and disables Swift batch compilation. On #139, WebKit completed all 11 user flows; the only failure was the expected native media placard console output, so head 500b37a adds a narrowly scoped WebKit-only filter.",
+          "On code head 616015c, iOS CI adds SWIFT_ENABLE_EXPLICIT_MODULES=NO to simulator build and XCTest as a focused Xcode 26 workaround; run #170 has generated the project and is compiling the simulator app, with XCTest pending."
         ],
         "ci_runs": [
           {
@@ -979,6 +980,36 @@
             "run": 48776839279,
             "result": "in progress — macos-26-intel / Xcode 26.6; WebKit smoke now filters only known native media placard console messages; final result pending.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48776839279"
+          },
+          {
+            "name": "Repository Quality #315",
+            "run": 48787652169,
+            "result": "success — sensitive-data scan, shared contracts and platform coverage validation passed on code head 616015c.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652169"
+          },
+          {
+            "name": "Android #210",
+            "run": 48787652178,
+            "result": "success — data/JVM tests, debug APK and Android 35 Compose E2E passed on code head 616015c. PR preview release was skipped by workflow design.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652178"
+          },
+          {
+            "name": "Windows #151",
+            "run": 48787652177,
+            "result": "success — browser/MCP, desktop layout, Tauri, Rust unit tests, NSIS installer, storage restart/restore and bundled MCP passed on code head 616015c.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652177"
+          },
+          {
+            "name": "iOS #170",
+            "run": 48787652139,
+            "result": "in progress — macos-26-intel acquired; XcodeGen and project generation passed; simulator app build running with SWIFT_ENABLE_EXPLICIT_MODULES=NO. XCTest has not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652139"
+          },
+          {
+            "name": "macOS #145",
+            "run": 48787652145,
+            "result": "in progress — macos-26-intel acquired; runner is still in Rust toolchain setup. Browser, app/DMG and storage/MCP checks have not started.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/48787652145"
           }
         ],
         "limitations": [
@@ -1000,9 +1031,11 @@
           "Keep T04/T05 `in_progress` and Apple/overall coverage partial until iOS code build and focused UI tests pass; keep physical-device recovery, accessibility, keyboard interruption and low-storage checks separate.",
           "Once iOS build succeeds, confirm the bounded quote-format assertion passes; if it times out, inspect active text selection and the toolbar action before changing formatter logic.",
           "Keep macOS artifact architecture unchanged. Treat the macos-26 zero-step cancellation as infrastructure; use the prior successful macOS run only for the unchanged app code, and retry ARM64 when runner capacity permits.",
-          "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes."
+          "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes.",
+          "On 616015c, wait for iOS #170 and macOS #145; keep T04/T05 in_progress until actual app build, XCTest, macOS package checks and remaining device acceptance are complete."
         ],
-        "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003"
+        "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
+        "workflow_commit": "616015cdc82fbf0d55447f0ad1e3d96f9ded9efe"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
