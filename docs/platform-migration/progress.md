@@ -1,11 +1,11 @@
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 
 - 用户附的 iOS 检查属于旧 head `dec5b77`；诊断工具提示 PR 已更新，重新加载后确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
-- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。工作流已切到 macos-26 / Xcode 26.6 / arm64，并仅对明确的 build-service crash 重试一次。iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) 仍排队；此前 #143 的 36 项单测来自较早代码，不替代当前验证。
-- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713) 通过。Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) 首次因 Gradle 插件仓库解析失败退出；只重跑失败 job 后，attempt 2 的数据/JVM 测试、APK 与 Android 35 Compose E2E 全通过。
-- macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 与 Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605) 仍在运行。没有新增 Web 运行；应用功能代码未因 workflow-only commit 改动。覆盖矩阵无状态变化，T04/T05 保持 `in_progress`。
-- 六类敏感凭证规则扫描对 workflow 和交接文件均无命中；Repository Quality #317 的仓库隐私扫描通过。当前未验证平台保持 partial。
-- 接续时检查 iOS #172、macOS #147、Windows #153 最终结果；遇到零步骤取消不算通过，Swift 模块构建未完成则不标记 iOS 已验收。PR #2 文档分支独立开放。
+- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。工作流已切到 macos-26 / Xcode 26.6 / arm64，并仅对明确的 build-service crash 重试一次。iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) 后来被取消：等待约 15 分钟、0 steps、runner 名为空，取消原因未知；没有构建或测试证据。
+- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) 的失败 job 重跑 attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605) 均通过。Android 首次失败是 Gradle 插件仓库解析，attempt 2 的数据/JVM、APK、Android 35 Compose E2E 全通过。
+- macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 共享检查已通过，目前正在跑 host 单测，app/DMG、打包 MCP 与恢复检查待结束。其他平台的成功不替代 iOS 验证。
+- 六类敏感凭证规则扫描对工作流和文档无命中；Quality #317 的仓库隐私扫描通过。覆盖矩阵不变，T04/T05 保持 `in_progress`；iOS、macOS 尚未完成当前 head 验收。
+- 接续时先等 macOS #147 完成，再在 runner 空闲时尝试 iOS；若仍 0 steps，记为未执行且继续保持 partial，不标记 iOS 完成。PR #2 文档分支独立开放。
 
 ## 最新接续（2026-12-11 · PR #1 head eed03de）
 
