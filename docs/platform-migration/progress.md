@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head ee35d25）
 
 - Repository Quality [#321](https://github.com/JasperSage/SagerNote/actions/runs/48829135623) 已通过：全仓敏感数据扫描、共享数据契约和平台矩阵检查通过。
-- Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475) 正在运行 Compose E2E。此前 #215 首次运行在 Activity 销毁时发生 Compose SlotTable 异常，失败 job 重跑通过；[ee35d25](https://github.com/JasperSage/SagerNote/commit/ee35d25003b9f6eaeea9eb561de539010bfe1710) 为测试显式关闭卡片详情后再结束 Activity，本轮是针对性复验。
-- Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605) 正在构建。iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 与 macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 仍排队，尚未开始构建或测试。
-- 最近 iOS #174/#175、macOS #149/#150 均因 hosted runner 未接手而在首步前取消；iOS #173 曾在 Swift 模块编译阶段遇到 Xcode build-service termination、无源码诊断。macos-15-intel / Xcode 26.3 的尝试仍待 #176 验证。
-- 测试改动六类敏感信息模式扫描无命中，Quality #321 全仓扫描通过。覆盖状态未改变；T04/T05 仍进行中，iOS/macOS 未验收平台保持 partial。
+- Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475) 已通过 JSON/数据单元测试、APK 构建及 Android 35 Compose E2E；APK 与测试报告 artifact [16545563762](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)。这次确认了 [ee35d25](https://github.com/JasperSage/SagerNote/commit/ee35d25003b9f6eaeea9eb561de539010bfe1710) 显式关闭卡片详情后再结束 Activity 的测试清理。
+- Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605) 已通过浏览器/MCP E2E、桌面布局、Tauri 和 Rust 测试，当前构建 NSIS 安装包。macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 已获得 runner，但仍在环境准备阶段，尚无应用构建/测试结果。
+- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 仍排队、没有构建步骤。此前多次 Apple runner 取消仍需区分容量问题；iOS/macOS 尚未全部验收，保持 partial。
+- 六类敏感信息模式扫描无命中；Quality #321 全仓扫描通过。覆盖矩阵能力状态未变；T04/T05 仍进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
