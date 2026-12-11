@@ -38,6 +38,33 @@ struct LibraryScreen: View {
     }
 
     var body: some View {
+        libraryList
+            .toolbar { toolbarContent }
+            .onChange(of: creation?.id) { _, newValue in
+                if newValue != nil { searchFocused = false }
+            }
+            .overlay { promptOverlay }
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [.json, .sagerBundle],
+                allowsMultipleSelection: false,
+                onCompletion: importSelection
+            )
+            .fileExporter(
+                isPresented: $showExporter,
+                document: exportDocument,
+                contentType: exportContentType,
+                defaultFilename: exportFilename,
+                onCompletion: exportCompletion
+            )
+            .alert("文件操作", isPresented: importAlertPresented) {
+                Button("知道了", role: .cancel) { importMessage = nil }
+            } message: {
+                Text(importMessage ?? "")
+            }
+    }
+
+    private var libraryList: some View {
         List {
             if searchIsOpen {
                 LibrarySearchRow(query: $searchQuery, focused: $searchFocused)
@@ -74,93 +101,101 @@ struct LibraryScreen: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(isSearching ? "搜索结果" : title)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(action: toggleSearch) {
-                    Image(systemName: searchIsOpen ? "xmark" : "magnifyingglass")
-                }
-                .accessibilityLabel(searchIsOpen ? "关闭搜索" : "搜索")
-                .accessibilityIdentifier("library-search-toggle")
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button(action: toggleSearch) {
+                Image(systemName: searchIsOpen ? "xmark" : "magnifyingglass")
+            }
+            .accessibilityLabel(searchIsOpen ? "关闭搜索" : "搜索")
+            .accessibilityIdentifier("library-search-toggle")
+            Menu {
+                Button { beginCreation(kind: .canvas) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
+                Button { beginCreation(kind: .folder) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                Divider()
+                Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }
                 Menu {
-                    Button { beginCreation(kind: .canvas) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
-                    Button { beginCreation(kind: .folder) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
-                    Divider()
-                    Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }
-                    Menu {
-                        Button { prepareExport(asBundle: true) } label: { Text("完整备份（.sager.bundle）") }
-                        Button { prepareExport(asBundle: false) } label: { Text("JSON 备份（.json）") }
-                    } label: {
-                        Label("导出备份", systemImage: "square.and.arrow.up")
-                    }
+                    Button { prepareExport(asBundle: true) } label: { Text("完整备份（.sager.bundle）") }
+                    Button { prepareExport(asBundle: false) } label: { Text("JSON 备份（.json）") }
                 } label: {
-                    Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
+                    Label("导出备份", systemImage: "square.and.arrow.up")
                 }
-                .accessibilityLabel("新建或管理")
+            } label: {
+                Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
             }
+            .accessibilityLabel("新建或管理")
         }
-        .onChange(of: creation?.id) { _, newValue in
-            if newValue != nil { searchFocused = false }
-        }
-        .overlay {
-            if let creation {
-                CenterScrim { self.creation = nil }
-                NamePromptSheet(
-                    title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
-                    placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
-                    onCancel: { self.creation = nil },
-                    onCreate: { name in
-                        let kind = creation.kind
-                        let parent = creation.parent
-                        store.update { document in
-                            if kind == .canvas { _ = try document.createBoard(title: name, parent: parent) }
-                            else { try document.createFolder(title: name, parent: parent) }
-                        }
-                        self.creation = nil
-                        if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
+    }
+
+    @ViewBuilder
+    private var promptOverlay: some View {
+        if let creation {
+            CenterScrim { self.creation = nil }
+            NamePromptSheet(
+                title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
+                placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
+                onCancel: { self.creation = nil },
+                onCreate: { name in
+                    let kind = creation.kind
+                    let parent = creation.parent
+                    store.update { document in
+                        if kind == .canvas { _ = try document.createBoard(title: name, parent: parent) }
+                        else { try document.createFolder(title: name, parent: parent) }
                     }
-                )
-                .zIndex(1)
-            }
-            if pendingBackup != nil {
-                CenterScrim { pendingBackup = nil }
-                RestorePrompt(
-                    boardCount: pendingBoardCount,
-                    onCancel: { pendingBackup = nil },
-                    onRestore: {
-                        guard let data = pendingBackup else { return }
-                        store.importBackup(data)
-                        if let error = store.error { importMessage = error }
-                        else { pendingBackup = nil }
-                    }
-                )
-                .zIndex(2)
-            }
-        }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .sagerBundle], allowsMultipleSelection: false) { result in
-            do {
-                guard let url = try result.get().first else { return }
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                let isBundle = url.pathExtension.lowercased() == "bundle"
-                let data: Data
-                if isBundle {
-                    data = try SagerBundle.unpack(SagerBundle.read(from: url))
-                } else {
-                    data = try Data(contentsOf: url, options: .mappedIfSafe)
+                    self.creation = nil
+                    if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
                 }
-                let backup = try CanvasDocument(backupData: data)
-                pendingBoardCount = backup.boards.count
-                pendingBackup = data
-            } catch {
-                if (error as? CocoaError)?.code != .userCancelled { importMessage = error.localizedDescription }
+            )
+            .zIndex(1)
+        }
+
+        if pendingBackup != nil {
+            CenterScrim { pendingBackup = nil }
+            RestorePrompt(
+                boardCount: pendingBoardCount,
+                onCancel: { pendingBackup = nil },
+                onRestore: {
+                    guard let data = pendingBackup else { return }
+                    store.importBackup(data)
+                    if let error = store.error { importMessage = error }
+                    else { pendingBackup = nil }
+                }
+            )
+            .zIndex(2)
+        }
+    }
+
+    private var importAlertPresented: Binding<Bool> {
+        Binding(
+            get: { importMessage != nil },
+            set: { if !$0 { importMessage = nil } }
+        )
+    }
+
+    private func importSelection(_ result: Result<[URL], Error>) {
+        do {
+            guard let url = try result.get().first else { return }
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            let isBundle = url.pathExtension.lowercased() == "bundle"
+            let data: Data
+            if isBundle {
+                data = try SagerBundle.unpack(SagerBundle.read(from: url))
+            } else {
+                data = try Data(contentsOf: url, options: .mappedIfSafe)
             }
+            let backup = try CanvasDocument(backupData: data)
+            pendingBoardCount = backup.boards.count
+            pendingBackup = data
+        } catch {
+            if (error as? CocoaError)?.code != .userCancelled { importMessage = error.localizedDescription }
         }
-        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: exportContentType, defaultFilename: exportFilename) { result in
-            if case .failure(let error) = result { importMessage = error.localizedDescription }
-        }
-        .alert("文件操作", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
-            Button("知道了", role: .cancel) { importMessage = nil }
-        } message: { Text(importMessage ?? "") }
+    }
+
+    private func exportCompletion(_ result: Result<URL, Error>) {
+        if case .failure(let error) = result { importMessage = error.localizedDescription }
     }
 
     private func subtitle(for item: LibraryItem) -> String {
