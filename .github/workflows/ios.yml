@@ -43,10 +43,22 @@ jobs:
       - name: Build iOS simulator app
         run: |
           SIMULATOR_ARCH="$(uname -m)"
-          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
-            -destination "generic/platform=iOS Simulator" \
-            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- \
-            ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES build
+          BUILD_LOG="$RUNNER_TEMP/ios-build.log"
+          BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
+            -destination "generic/platform=iOS Simulator"
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
+            ARCHS="$SIMULATOR_ARCH" ONLY_ACTIVE_ARCH=YES build)
+
+          # Xcode 26 may crash its build service transiently. Retry only that exact failure once.
+          set +e
+          "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
+          status=${PIPESTATUS[0]}
+          if [[ "$status" -ne 0 ]] && grep -Fq "The Xcode build system has crashed" "$BUILD_LOG"; then
+            echo "::warning::Xcode build service crashed; retrying the simulator build once."
+            "${BUILD_COMMAND[@]}" 2>&1 | tee -a "$BUILD_LOG"
+            status=${PIPESTATUS[0]}
+          fi
+          exit "$status"
 
       - name: Run iOS unit tests
         env:
