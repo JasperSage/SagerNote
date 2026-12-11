@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head b81f683）
 
-- Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931)、Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852)、Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906) 均已通过。Android artifact `16550529839` 含 APK/测试报告；Windows 安装包 artifact `16552850943`，SHA-256 `0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb`。
-- macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 已通过 Web 打包、共享契约、本地 MCP/存储、分页基准、浏览器/布局及 Tauri 检查，正在跑桌面宿主单测；App/DMG 和包内恢复校验尚未完成。父提交 ee35d25 的 macOS #151 已完整通过。
-- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 在 `EmitSwiftModule` 因 Xcode service termination 失败、无 Swift 诊断；b81f683 修正匹配和超时。
-- iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) attempt 1 在 15 分钟后取消：runner_id=0、无 runner 名称、零步骤。attempt 2 job `150177327140` 仍排队，尚未分配 runner，重试逻辑未实际运行。用户提供的旧检查 #48745167611 同样是旧 head、runner_id=0、零步骤。
-- 覆盖状态不变，iOS 继续 partial；T04/T05 仍进行中。
+- Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931)、Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852)、Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906)、macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 均已通过。Android artifact `16550529839`；Windows 安装包 artifact `16552850943`，SHA-256 `0338037a1d5ddd06806c77d43210e06ac1d07202698924bbab5819da76e761eb`；macOS 预览包 artifact `16554896293`，SHA-256 `6ac92a07f6e3f4d3c3fd101eefc40947b70cd1ee58a64e69377bedbb81ef9881`。
+- macOS #152 已通过 WebKit/浏览器/布局、Tauri/宿主单测、App/DMG、包内 MCP、存储恢复和 checksum 验证。Windows #158 通过安装包、重启恢复和随包 MCP；Android #217 通过单测、APK 与 Android 35 E2E。
+- iOS #176 在 `EmitSwiftModule` 遇到 Xcode build-service termination，无 Swift 诊断；提交 [b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 已修正一次重试匹配和 60 分钟超时。
+- iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) attempt 1、2 均在 15 分钟后取消，`runner_id=0`、无 runner 名称、零步骤。attempt 3 job `150187408891` 正在排队，无 runner，重试尚未执行。用户提供的旧检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 也因旧 head 无 runner、零步骤取消。
+- 覆盖能力状态未变；iOS 保持 partial，T04/T05 仍进行中。无 runner 的取消不算构建或测试通过。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
