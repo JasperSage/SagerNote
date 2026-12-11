@@ -388,6 +388,11 @@ class SagerAppTest {
 
         compose.onNodeWithText("已连接 test-model", substring = true).assertIsDisplayed()
         compose.onNodeWithText("让 AI 修改").assertIsEnabled()
+
+        // Close the live Agent panel before Compose tears the activity down.
+        compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onAllNodesWithText("让 AI 修改").assertCountEquals(0)
     }
 
     @Test
