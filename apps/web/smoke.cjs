@@ -1077,7 +1077,12 @@ async function suite(browser,engine,url,transport) {
   p.setDefaultTimeout(16000);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
-  p.on("console",m=>{if(m.type()==="error") errors.push(m.text());});
+  p.on("console",m=>{
+    if(m.type()!=="error")return;
+    const message=m.text();
+    const nativeWebKitMediaPlacard=/^Button failed to load, iconName = (?:invalid|pip|airplay)-placard, layoutTraits = \[MacOSLayoutTraits Inline\], src = blob:null\//.test(message);
+    if(engine!=="WebKit"||!nativeWebKitMediaPlacard)errors.push(message);
+  });
   p.on("request",req=>{
     const target=new URL(req.url());
     if(/^https?:$/.test(target.protocol)&&target.origin!==new URL(url).origin)errors.push(req.url());
