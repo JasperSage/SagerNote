@@ -1,7 +1,5 @@
 # 跨端迁移进度
 
-# 跨端迁移进度
-
 ## 最新接续（2026-12-11 · PR #1 head c1f82c3）
 
 - Repository Quality [#307](https://github.com/JasperSage/SagerNote/actions/runs/48768803850)：通过隐私扫描、共享合同和平台矩阵校验。
@@ -12,6 +10,7 @@
 - 文档更新后用与 `scripts/check_sensitive_data.py` 相同的 private-key、GitHub、OpenAI、AWS、Google、Slack 凭证规则扫描上述五个文件：0 命中。
 
 下一步等待两个 Apple job 启动并检查完整步骤。runner 未启动不能标记通过；如取消或超时，保留日志、结论和对应平台 partial 状态。
+
 ## 最新接续（2026-12-11 · PR #1 head 7611b128）
 
 - 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
