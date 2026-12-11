@@ -1,3 +1,19 @@
+## 最新接续（2026-12-11 · PR #1 head eed03de）
+
+- PR #1 当前代码 head 为 [eed03de](https://github.com/JasperSage/SagerNote/commit/eed03dea3031ee332dc804ebc47c7fac7a1977d0)，PR #2 文档分支仍保持独立。不要合并任何 PR。
+- 本轮修复：Android API Key 配置 Compose E2E 主动按返回关闭 Agent 面板，避免测试 teardown 时 Compose SlotTable 崩溃；WebKit 严格错误检查只过滤 macOS 原生媒体 placard 且支持 file/null 与 localhost blob 来源；MCP 浏览器验收按 `SAGER_ENGINE` 选择 WebKit 或默认 Chromium；iOS workflow 改为 macos-26 Apple Silicon + arm64 simulator。
+- 已通过当前 head 的 Repository Quality [#312](https://github.com/JasperSage/SagerNote/actions/runs/48782171609) 和 Android [#207](https://github.com/JasperSage/SagerNote/actions/runs/48782171754)。Windows [#148](https://github.com/JasperSage/SagerNote/actions/runs/48782171593) 正在执行安装包与安装后检查；macOS [#142](https://github.com/JasperSage/SagerNote/actions/runs/48782171634) 正在执行，尚停在 Rust toolchain setup；iOS [#167](https://github.com/JasperSage/SagerNote/actions/runs/48782171835) queued、0 steps。
+- iOS #166 在 macos-26 arm64 runner 多次未接手后被取消；重跑 #167 仍排队，尚无 XcodeGen、simulator build 或 XCTest。用户最初附带的取消检查 #48745167611 也没有任何 steps。Apple 取消不是 build pass；iOS remains unverified。
+- macOS #141 在本 head 之前的提交完成所有 11 组 WebKit 产品流程和 review smoke，但 bridge MCP browser flow 失败，因为 `verify.cjs` 硬编码 Chromium，而 CI 仅安装 WebKit。#142 将验证依据切到 `SAGER_ENGINE=WebKit`，结果仍待查。上一轮 Windows #147/#Android #206 的通过记录不能替代当前 head。
+- 当前 feature 覆盖矩阵无状态变化，T04/T05 仍为 `in_progress`；Android 整端仍 partial。不要把 CI 自动化外推到真实设备、WebView2/WKWebView 手工验收。
+- 源代码改动已用六类 token/private-key pattern 扫描，Quality #312 隐私扫描通过。五份文档提交前也执行相同规则与 JSON/矩阵结构校验；不含用户库、真实附件、API Key、签名材料或本机路径。
+
+接续先查 #148/#142/#167 的当前结果。平台只在完整 workflow 通过后记录自动构建通过；真机/宿主检查继续单列。之后沿 T04、T05 工单验收草稿恢复、精准排序和目录返回，状态不要提前升级。
+
+**新设备恢复上下文**：clone 后先读本节、[实施模型手册](product/assessment-2026-12/execution.md)、[任务队列](product/assessment-2026-12/tasks.json)、[五端覆盖矩阵](platform-migration/coverage.json)和[迁移进度](platform-migration/progress.md)。当前 docs 分支的 `latest_ci_snapshot.workflow_head` 是可复核的代码 head。
+
+---
+
 # SagerNote 开发接手摘要
 
 ## 最新接续（2026-12-11 · PR #1 head 500b37a）
