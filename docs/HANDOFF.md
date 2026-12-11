@@ -1,10 +1,10 @@
 ## 最新验证（2026-12-12 · PR #1 head b81f683）
 
-- 代码提交 [b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 只修改 iOS CI：将一次重试匹配扩展到实测的 “Xcode build system has terminated due to an error”，并将 job 超时由 45 分钟调为 60 分钟，留出重试和 XCTest 时间。
-- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 在 macOS 15 Intel/Xcode 26.3 上成功完成 runner、XcodeGen 和工程生成；约 22 分钟后在 `EmitSwiftModule normal x86_64` 因 Xcode build-service termination 失败。日志没有 Swift 源码诊断，XCTest 被跳过。旧匹配只接住 “has crashed”，未覆盖真实错误文本。
-- 上一提交 [ee35d25](https://github.com/JasperSage/SagerNote/commit/ee35d25003b9f6eaeea9eb561de539010bfe1710) 上 Android [#216](https://github.com/JasperSage/SagerNote/actions/runs/48829135475)、Windows [#157](https://github.com/JasperSage/SagerNote/actions/runs/48829135605)、macOS [#151](https://github.com/JasperSage/SagerNote/actions/runs/48829135473) 均通过。Android artifact `16545563762`；Windows installer artifact `16547520813`，SHA-256 `b5997b2a5c3d4ea6890a73fc44a0628afb854b9d0f77331414281040a75c8dd5`；macOS preview artifact `16550143722`，benchmark artifact `16550365195`。
-- 新 head b81f683 的 Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931)、Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852)、Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906)、macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 均在执行；iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) 排队，等待复测重试逻辑。
-- workflow 六类敏感模式扫描无命中；Quality #322 尚在运行。覆盖能力状态不变，iOS 仍 partial；T04/T05 继续进行中。
+- Repository Quality [#322](https://github.com/JasperSage/SagerNote/actions/runs/48836864931) 已通过全仓敏感信息、共享数据契约和覆盖矩阵检查。
+- iOS [#176](https://github.com/JasperSage/SagerNote/actions/runs/48829135503) 在 `EmitSwiftModule normal x86_64` 后因 Xcode build-service termination 失败，无 Swift 源码诊断，XCTest 未开始。工作流旧匹配条件没有命中实际文本；[b81f683](https://github.com/JasperSage/SagerNote/commit/b81f6838b9bc959cc8ff97b67d9060c0c8c4b124) 补齐了该文本的一次重试并把超时调到 60 分钟。iOS [#177](https://github.com/JasperSage/SagerNote/actions/runs/48836864908) 仍排队。
+- Android [#217](https://github.com/JasperSage/SagerNote/actions/runs/48836864852) 已过数据/JVM 测试和 APK 构建，正在跑 Compose E2E。Windows [#158](https://github.com/JasperSage/SagerNote/actions/runs/48836864906) 已过分页基准、浏览器/MCP E2E 和桌面布局，正在检查 Tauri 工程。macOS [#152](https://github.com/JasperSage/SagerNote/actions/runs/48836864915) 已获得 runner，正在准备 Rust。
+- 父提交 ee35d25 的 Android #216、Windows #157、macOS #151 均通过；Apple 旧 runner 取消的用户检查 #48745167611 为零步骤且无日志，不能作构建证据。
+- 覆盖状态保持不变；iOS 仍 partial，T04/T05 继续进行中。
 
 ## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
 
