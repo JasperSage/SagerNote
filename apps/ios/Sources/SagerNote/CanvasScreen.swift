@@ -864,6 +864,38 @@ private struct MarkdownCardEditor: View {
         onClose()
     }
 
+    private func restoreStaleDraft(_ draft: EditorDraft) {
+        draftReady = false
+        defer { draftReady = true }
+        title = draft.content.title
+        bodyText = draft.content.body
+        if draft.content.kind == "custom" { customValues = draft.content.fields }
+        copyKind = draft.content.kind
+        copyType = draft.content.type
+        restoredSourceDraft = draft
+        staleDraft = nil
+        draftTouched = true
+        draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
+    }
+
+    private func staleDraftBanner(for draft: EditorDraft) -> some View {
+        let revision = String(draft.baseRev)
+        let draftTitle = draft.content.title
+        let bodyPreview = String(draft.content.body.prefix(100))
+        return VStack(alignment: .leading, spacing: 7) {
+            Text("发现基于第 \\(revision) 版保存的草稿。恢复后会另存为新卡片。")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("\\(draftTitle) · \\(bodyPreview)")
+                .font(.caption2).lineLimit(2).foregroundStyle(.secondary)
+            Button("用旧草稿新建卡片") { restoreStaleDraft(draft) }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("restore-stale-editor-draft")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
     var body: some View {
         GeometryReader { geometry in
         VStack(spacing: keyboardVisible ? 2 : 10) {
@@ -879,30 +911,7 @@ private struct MarkdownCardEditor: View {
                     .accessibilityLabel("关闭")
             }
             if let staleDraft, copyKind == nil {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("发现基于第 \(staleDraft.baseRev) 版保存的草稿。恢复后会另存为新卡片。")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Text("\(staleDraft.content.title) · \(staleDraft.content.body.prefix(100))")
-                        .font(.caption2).lineLimit(2).foregroundStyle(.secondary)
-                    Button("用旧草稿新建卡片") {
-                        let oldDraft = staleDraft
-                        draftReady = false
-                        title = oldDraft.content.title
-                        bodyText = oldDraft.content.body
-                        if oldDraft.content.kind == "custom" { customValues = oldDraft.content.fields }
-                        copyKind = oldDraft.content.kind
-                        copyType = oldDraft.content.type
-                        restoredSourceDraft = oldDraft
-                        staleDraft = nil
-                        draftTouched = true
-                        draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("restore-stale-editor-draft")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                staleDraftBanner(for: staleDraft)
             }
             if !draftMessage.isEmpty {
                 Text(draftMessage).font(.caption).foregroundStyle(.secondary)

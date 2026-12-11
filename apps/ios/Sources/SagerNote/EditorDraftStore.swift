@@ -117,11 +117,12 @@ final class EncryptedEditorDraftStore {
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         var directoryValues = URLResourceValues()
         directoryValues.isExcludedFromBackup = true
-        try? directory.setResourceValues(directoryValues)
+        var directoryURL = directory
+        try? directoryURL.setResourceValues(directoryValues)
         let plain = try JSONEncoder().encode(draft)
         let sealed = try AES.GCM.seal(plain, using: keyProvider())
         guard let combined = sealed.combined else { throw DocumentError.invalid("无法加密本机草稿。") }
-        let url = fileURL(draft.draftID)
+        var url = fileURL(draft.draftID)
         try (prefix + combined).write(to: url, options: .atomic)
         var fileValues = URLResourceValues()
         fileValues.isExcludedFromBackup = true
