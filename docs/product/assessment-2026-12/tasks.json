@@ -1224,7 +1224,7 @@
           "iOS #179 attempts 1/2 and #180 all cancelled with zero steps/no runner on ARM configurations. Current workflow head a899bd1 uses macos-15-intel/Xcode26.3; iOS #181 acquired a runner and is installing XcodeGen. Continue through project generation, simulator build and XCTest; keep iOS partial unless all pass. Android #221, Windows #162 and macOS #156 are also pending at current head. Keep T04/T05 in_progress."
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
-        "workflow_commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
+        "workflow_commit": "de351a566752d8db09ff989fe61404d36ace7958"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
@@ -1246,7 +1246,8 @@
         "iOS #178 attempt 3 job 150244449549 acquired macos-26-intel; Install XcodeGen is active. Continue through project generation, simulator build and XCTest before changing iOS coverage.",
         "On 2f947c7, verify iOS #182 through project generation, the x86_64-only serial simulator build, XCTest, and result-bundle upload. If the service still crashes, inspect the new architecture/compiler log before changing source; keep iOS partial.",
         "Validate iOS #183 after disabling Swift batch and explicit-module scheduling. Confirm the logged swiftc command no longer includes -enable-batch-mode/-explicit-module-build and that build plus XCTest pass before changing iOS coverage.",
-        "Continue iOS #183 through simulator build and XCTest; inspect actual swiftc flags from completed logs. Do not change iOS coverage while the app build or tests are pending."
+        "Continue iOS #183 through simulator build and XCTest; inspect actual swiftc flags from completed logs. Do not change iOS coverage while the app build or tests are pending.",
+        "iOS #183 on 393411a failed both simulator build attempts at EmitSwiftModule for the SagerNote app target after ZIPFoundation compiled; no Swift diagnostic and XCTest did not start. On de351a5, #184 applies SWIFT_COMPILATION_MODE=wholemodule to both build and test. Verify its logged setting, app build, XCTest and result upload before changing coverage; if module emission still terminates, stop blind retries and isolate/refactor the responsible target or view using compiler diagnostics."
       ],
       "ci_runs": [
         {
@@ -1446,6 +1447,38 @@
           "commit": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
           "result": "in progress — x86_64 serial simulator build with Swift batch mode and explicit modules disabled; project generated, app build active; XCTest pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
+        }
+      ],
+      "latest_ci_runs": [
+        {
+          "name": "Repository Quality #329",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "passed — repository-wide sensitive-data scan, shared contracts and coverage validation on de351a5.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378754"
+        },
+        {
+          "name": "Android #224",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
+        },
+        {
+          "name": "macOS #159",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; Rust setup active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+        },
+        {
+          "name": "iOS #184",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+        },
+        {
+          "name": "Windows #165",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
         }
       ]
     },
@@ -1961,7 +1994,8 @@
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
         "Recheck Android #222 and keep the #221 two-failure/third-pass teardown flake documented; do not claim a source fix until reproduced and corrected. Complete Windows #163 and macOS #157 on head 2f947c7. Keep iOS partial until #182 build and XCTest pass.",
         "Keep #221 Android teardown failures and third-attempt pass visible as an unresolved flake; inspect any recurrence on #223 before changing source. Finish Android #223 and Windows #164. Rerun macOS on current source when triggered; do not count #157 as a build.",
-        "Current-head Android, Windows and macOS complete CI passed; keep their artifact links. Continue iOS #183 through build and XCTest. Android #221 teardown failures remain a separate unresolved stability risk."
+        "Current-head Android, Windows and macOS complete CI passed; keep their artifact links. Continue iOS #183 through build and XCTest. Android #221 teardown failures remain a separate unresolved stability risk.",
+        "On current PR head de351a5, Quality #329 passed; Android #224, macOS #159, Windows #165 and iOS #184 are still running. iOS #183 failed at SagerNote EmitSwiftModule and is not a test pass. Re-check current-head results and keep iOS partial; retain Android #221 teardown flake as unresolved."
       ],
       "documentation_commit": "e2fc0b43f83aae2b0eb950fb0c038b7d3a4d04ff",
       "limitations": [
@@ -2133,7 +2167,39 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7"
+      "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+      "latest_ci_runs": [
+        {
+          "name": "Repository Quality #329",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "passed — repository-wide sensitive-data scan, shared contracts and coverage validation on de351a5.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378754"
+        },
+        {
+          "name": "Android #224",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
+        },
+        {
+          "name": "macOS #159",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; Rust setup active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+        },
+        {
+          "name": "iOS #184",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+        },
+        {
+          "name": "Windows #165",
+          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
+          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
+        }
+      ]
     },
     {
       "id": "T06",
@@ -2449,44 +2515,44 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+    "current_head": "de351a566752d8db09ff989fe61404d36ace7958",
     "latest_ci_snapshot": {
-      "workflow_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8",
+      "workflow_head": "de351a566752d8db09ff989fe61404d36ace7958",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #326",
-          "run": 48881981936,
-          "result": "passed — whole-repository sensitive-data scan, shared contracts and platform coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981936"
+          "name": "Repository Quality #329",
+          "run": 48898378754,
+          "result": "passed — repository-wide sensitive-data scan, shared contracts and coverage validation on de351a5.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378754"
         },
         {
-          "name": "iOS #181",
-          "run": 48881981959,
-          "result": "in progress — macos-15-intel/Xcode 26.3 runner acquired; Install XcodeGen is active. Project generation, simulator build and XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981959"
+          "name": "Android #224",
+          "run": 48898378499,
+          "result": "in progress — current head; Compose end-to-end tests active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
         },
         {
-          "name": "Android #221",
-          "run": 48881981888,
-          "result": "in progress — JSON/data tests and APK assembly active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981888"
+          "name": "macOS #159",
+          "run": 48898378459,
+          "result": "in progress — current head; Rust setup active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
         },
         {
-          "name": "Windows #162",
-          "run": 48881981829,
-          "result": "in progress — dependency setup/browser test preparation active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981829"
+          "name": "iOS #184",
+          "run": 48898378447,
+          "result": "in progress — current head de351a5 includes whole-module Swift compilation experiment; runner acquired, XcodeGen active; build and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
         },
         {
-          "name": "macOS #156",
-          "run": 48881981916,
-          "result": "in progress — Node setup active; build/tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48881981916"
+          "name": "Windows #165",
+          "run": 48898378408,
+          "result": "in progress — current head; browser/MCP end-to-end checks active; final result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
         }
       ],
-      "note": "Workflow-only head a899bd1 switches iOS to macos-15-intel with Xcode26.3 after ARM jobs on macos-26 and macos-15 were repeatedly cancelled with zero steps/no runner. iOS #181 has now acquired a runner; Install XcodeGen is active, and project generation, simulator build and XCTest are pending. This is the first actual execution of the macos-15 Intel/Xcode26.3 combination; do not infer a build/test pass. Repository Quality #326 passed whole-repository privacy, shared contract and coverage checks. Android #221, Windows #162 and macOS #156 are in progress. Previous-head Android/Windows/macOS pass evidence remains documented, but current head results are pending. Coverage unchanged; iOS remains partial; T04/T05 in_progress."
+      "note": "Current code PR head de351a5: Repository Quality #329 passed whole-repository privacy, shared contract and coverage validation. Android #224, macOS #159 and Windows #165 are active; #223/#158/#164 passed on prior app-code head 393411a and must not replace current-head results. iOS #183 completed XcodeGen/project generation but both simulator build attempts failed at SwiftEmitModule for the SagerNote app target after ZIPFoundation compiled; no Swift source diagnostic and XCTest never started. Commit de351a5 adds SWIFT_COMPILATION_MODE=wholemodule to both iOS build/test commands as a controlled compiler-mode experiment; #184 is active. Android #221's two Activity-teardown SlotWriter failures followed by a passing third attempt remain an unresolved stability risk. Coverage changes: none; iOS partial; T04/T05 in_progress."
     },
-    "latest_validation_head": "a899bd1642324323fb07bd8ab9bb4aab45164af8"
+    "latest_validation_head": "de351a566752d8db09ff989fe61404d36ace7958"
   }
 }
