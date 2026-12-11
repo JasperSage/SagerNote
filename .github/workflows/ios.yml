@@ -27,12 +27,11 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Avoid repeated macos-26 arm64 capacity cancellations; use a supported Intel runner.
-    # Pin Xcode 26.5 after Xcode 26.6's build service crashed during ZIPFoundation compilation.
-    runs-on: macos-26-intel
+    # Revalidate on the previously successful Apple Silicon / Xcode 26.6 toolchain.
+    runs-on: macos-26
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -49,13 +48,13 @@ jobs:
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1
             -destination "generic/platform=iOS Simulator"
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # Retry only Xcode's exact build-service crash once; keep source and simulator test failures visible.
           set +e
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           status=${PIPESTATUS[0]}
-          if [[ "$status" -ne 0 ]] && grep -Eq "The Xcode build system has (crashed|terminated due to an error)" "$BUILD_LOG"; then
+          if [[ "$status" -ne 0 ]] && grep -Eq "The Xcode build system has crashed" "$BUILD_LOG"; then
             echo "::warning::Xcode build service terminated; retrying the simulator build once."
             "${BUILD_COMMAND[@]}" 2>&1 | tee -a "$BUILD_LOG"
             status=${PIPESTATUS[0]}
@@ -70,7 +69,7 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote -jobs 1 \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES SWIFT_ENABLE_BATCH_MODE=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
