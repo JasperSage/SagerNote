@@ -5,7 +5,7 @@
 - iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 模拟器 App build 通过、XCTest 仍运行。#194 的 36/36 单测与 3/4 UI 通过；最后失败是 8 秒内读取文本框值未更新，但后续成功创建标题为 Research 的画板。a547420 移除这条重复中间断言，保留创建后标题核验。
 - macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在 Rust setup；前一头 #168 完整通过，但不替代当前头。
 - 用户旧 iOS #48745167611 是零步骤取消。覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不代替真机。
-- 文档分支当前新快照需在 D 盘隔离克隆重新复跑敏感扫描、11×5 覆盖、Web 打包与 JS/Python 契约检查，再更新本行验证头。
+- 文档 head [42950aa](https://github.com/JasperSage/SagerNote/commit/42950aadc29a36ee704e773e4689be1f43b3185c) 已在 D 盘隔离克隆通过敏感扫描、11×5 覆盖、独立 Web 打包和 JS/Python 契约检查；更新本交接行后会再复跑。
 
 
 
