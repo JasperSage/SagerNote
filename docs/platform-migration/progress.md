@@ -1,13 +1,13 @@
-## 最新接续（2026-12-12 · PR #1 head 94a0b79）
+## 最新接续（2026-12-12 · PR #1 head 620da7c）
 
-- Repository Quality [#330](https://github.com/JasperSage/SagerNote/actions/runs/48904713380) 已通过当前代码头的全仓敏感数据扫描、共享契约与平台覆盖检查。
-- Android [#225](https://github.com/JasperSage/SagerNote/actions/runs/48904713318) 的 JVM/data 与 APK 阶段已通过，Android 35 Compose E2E 进行中；Windows [#166](https://github.com/JasperSage/SagerNote/actions/runs/48904713384) 的浏览器/MCP 与附件分页已通过，桌面布局检查进行中。二者还没有当前 head 的最终验收结论。
-- macOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48898378459) 在 PR 更新时于宿主单测阶段取消，未完成 App/DMG 与恢复验收；当前 head 的 [#160](https://github.com/JasperSage/SagerNote/actions/runs/48904713331) 正在安装 Rust。
-- iOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/48898378447) 两次在编译全部 12 个 SagerNote Swift 源文件约 22 分钟后被 Xcode build service 终止，没有 Swift 源码诊断，XCTest 未开始。代码提交 [94a0b79](https://github.com/JasperSage/SagerNote/commit/94a0b79540f2890a5ddbb918dd857e00eeb8ae8c) 让 [#185](https://github.com/JasperSage/SagerNote/actions/runs/48904713415) 恢复 Swift batch 模式并输出慢速表达式/函数类型检查提示；当前仍在安装 XcodeGen，构建尚未启动。
-- 本次未升级平台覆盖：iOS 继续 partial，T04/T05 继续 in_progress；Android #221 的 Activity teardown SlotWriter 偶发失败仍是未定位风险。CI 结果与下一步入口已同步到任务队列、覆盖矩阵和交接文档。
+- 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
+- 增加 scripts/verify_source_encoding.mjs 并纳入 Repository Quality。D 盘本机检查覆盖 217 个追踪源码/配置文件、0 个编码错误；当前 head 的 [Quality #331](https://github.com/JasperSage/SagerNote/actions/runs/48907703444) 隐私、源码编码、共享契约和平台矩阵检查均通过。
+- 旧代码头 94a0b79 的 Android [#225](https://github.com/JasperSage/SagerNote/actions/runs/48904713318)、Windows [#166](https://github.com/JasperSage/SagerNote/actions/runs/48904713384)、macOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48904713331) 均全流程通过；Android、Windows、macOS 工件与 SHA‑256 保存在机器快照。这些是修复前代码头证据，不冒充当前头验收。
+- 修复后的当前 head：Android [#226](https://github.com/JasperSage/SagerNote/actions/runs/48907703361) 已过 JVM/data 与 APK，Compose E2E 进行中；Windows [#167](https://github.com/JasperSage/SagerNote/actions/runs/48907703362) 已过浏览器/MCP、附件分页和布局检查，Tauri 检查进行中；macOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48907703392) 正在配置 Rust；iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 正在安装 XcodeGen，尚未构建。
+- iOS [#185](https://github.com/JasperSage/SagerNote/actions/runs/48904713415) 使用损坏源码，在 EmitSwiftModule 阶段仍由 Xcode service 终止，XCTest 未开始；不能用于判断恢复是否有效。#186 是首个有效源码复验。本轮覆盖状态未升级：iOS partial，T04/T05 in_progress；Android #221 teardown 波动仍未定位。
 
 ### 下一步
-先检查 #185 是否输出具体慢类型检查点，再决定是否拆分对应视图或模型；继续收齐 #225/#166/#160。若 build service 再次终止，记录当前编译分区与日志后再调整，不做同参数重跑。
+收齐 #186 的模拟器 build 与 XCTest，再按当前 head 收齐 #226/#167/#161。若恢复源码后模块发射仍失败，依照慢类型检查诊断拆分热点并继续留存失败步骤、日志与回退点。
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
 - Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 文件敏感模式扫描 0 命中。
