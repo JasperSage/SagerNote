@@ -2515,62 +2515,80 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76",
+    "current_head": "e01d12b92beaa3873a37d8155e661621b535bba4",
     "latest_ci_snapshot": {
-      "workflow_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76",
+      "workflow_head": "e01d12b92beaa3873a37d8155e661621b535bba4",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #333",
-          "run": 48910046009,
+          "name": "Repository Quality #334",
+          "run": 48914245912,
           "result": "passed — UTF-8 source guard, repository-wide sensitive-data scan, shared contracts and platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046009"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
         },
         {
-          "name": "Android #227",
-          "run": 48908754729,
-          "result": "failed — data/JVM and APK passed; Compose E2E crashed during custom-card reader teardown with SlotWriter ArrayIndexOutOfBoundsException.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754729"
-        },
-        {
-          "name": "Android #228",
+          "name": "Android #228 on 4f67c0b",
           "run": 48910046007,
-          "result": "passed — current-head JSON/data/JVM tests, APK, Android 35 Compose E2E and artifact upload; teardown fix passed once, repeat stability still open. Artifact SHA-256 c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b.",
+          "result": "passed — JSON/data/JVM tests, APK, Android 35 Compose E2E and artifact upload; teardown change passed once, repeated stability remains open.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046007"
         },
         {
-          "name": "Windows #169",
+          "name": "Windows #169 on 4f67c0b",
           "run": 48910046014,
-          "result": "in_progress — browser/MCP, paging, layout, Tauri and Rust unit tests passed; NSIS installer is building, restore and bundled MCP pending.",
+          "result": "passed — browser/MCP, attachment paging, desktop layout, Tauri/Rust, NSIS, restart/restore and bundled MCP.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046014"
         },
         {
-          "name": "macOS #163",
+          "name": "macOS #163 on 4f67c0b",
           "run": 48910046013,
-          "result": "in_progress — Rust setup; app/DMG and packaged recovery checks have not started.",
+          "result": "passed — WebKit/layout, shared host tests, App/DMG, packaged MCP, storage recovery and artifact upload.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046013"
         },
         {
-          "name": "iOS #188",
+          "name": "iOS #188 on 4f67c0b",
           "run": 48910046032,
-          "result": "in_progress — XcodeGen install; project generation, simulator build and XCTest have not started.",
+          "result": "failed tests — app build passed; 35/36 unit tests and 1/4 UI tests passed. Failures: wrong stable draft filename fixture; restore notice overwritten by autosave after content restoration; duplicate menu/empty-state button label; immediate text assertion observed only first character.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046032"
         },
         {
-          "name": "iOS #187",
-          "run": 48908754707,
-          "result": "cancelled after PR head advanced from f53f327; XCTest did not produce a completed result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
+          "name": "Repository Quality #334 on e01d12b",
+          "run": 48914245912,
+          "result": "passed — sensitive data, tracked source encoding, shared contracts and platform matrix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
+        },
+        {
+          "name": "iOS #189",
+          "run": 48914245952,
+          "result": "in_progress — XcodeGen install; project generation/build/XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245952"
+        },
+        {
+          "name": "macOS #164",
+          "run": 48914245949,
+          "result": "in_progress — Rust setup; app/DMG and recovery pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245949"
+        },
+        {
+          "name": "Android #229",
+          "run": 48914245945,
+          "result": "in_progress — JSON/data unit tests and APK assembly.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245945"
+        },
+        {
+          "name": "Windows #170",
+          "run": 48914246018,
+          "result": "in_progress — browser/MCP E2E after shared contract and storage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914246018"
         },
         {
           "name": "iOS #48745167611 (user-reported)",
           "run": 48745167611,
-          "result": "cancelled; job reported no steps and logs are unavailable. No source failure or current-head build/test evidence can be inferred.",
+          "result": "cancelled; job had no steps, logs unavailable, no source failure or build/test evidence.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Current automated evidence is limited to the tested paths. Android #228 passed once after explicit reader/editor dismissal, but prior #221/#227 teardown instability remains open pending repeat evidence. iOS/macOS remain partial; T04/T05 remain in_progress. Do not treat a cancelled zero-step job as a build failure or as a pass."
+      "note": "Current iOS code head e01d12b contains a targeted repair for the #188 test findings; #189 is the first revalidation. Keep iOS/macOS partial and T04/T05 in_progress until required current-head tests pass. Android teardown instability remains an open repeated-run risk; platform status cells do not change based on one test pass."
     },
-    "latest_validation_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76"
+    "latest_validation_head": "e01d12b92beaa3873a37d8155e661621b535bba4"
   }
 }

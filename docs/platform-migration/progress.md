@@ -1,18 +1,17 @@
-## 最新接续（2026-12-12 · PR #1 head 4f67c0b）
+## 最新接续（2026-12-12 · PR #1 head e01d12b）
 
-- 代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过 UTF-8 源码检查、全仓敏感数据扫描、共享契约和覆盖矩阵校验。
-- Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 在当前代码头全流程通过：JSON/data 与 JVM 单测、APK、Android 35 Compose E2E、工件上传。工件 SHA-256：`c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`。这次验证了测试关闭阅读/编辑弹层后不再触发 #227 teardown 崩溃；因此前出现过间歇性 SlotWriter 故障，稳定性风险仍保留，尚需重复运行确认。
-- Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) 当前正在构建 NSIS 安装包；浏览器/MCP、附件分页、桌面布局、Tauri 和 Rust 单测已过，安装、重启恢复与随包 MCP 步骤尚未完成。
-- macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 仍在 Rust 环境安装阶段；App/DMG、打包 MCP 和本机恢复没有当前头证据。
-- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) 仍在安装 XcodeGen；工程生成、模拟器构建和 XCTest 尚未开始。iOS #187 在旧代码头 f53f327 上随 PR 头前进而取消，未完成 XCTest。
-- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 结论是 `cancelled`，job 未记录任何步骤，日志已不可取；它不能证明源码构建失败，也不提供当前代码头的构建/测试证据。
-- 本次不提升平台覆盖状态：iOS/macOS 继续 partial，T04/T05 继续 in_progress；Android 的模拟器覆盖不等同于真机验收。PR #1 和 PR #2 保持打开、未合并.
+- 当前代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。Repository Quality [#334](https://github.com/JasperSage/SagerNote/actions/runs/48914245912) 已通过源码编码、全仓敏感数据扫描、共享契约和五端覆盖矩阵检查。
+- 前一代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007)、Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014)、macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 全流程通过。Android 测试包 SHA-256 `c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`；Windows 安装包工件 SHA-256 `49c41153b42f325c18d89c0ee7a9ab3f25153f8751e34bb451bcc8a21fd1f08c`；macOS 预览工件 SHA-256 `6279b52628660f7acd061760ebffd01f3916a27d5debab605e4e523ffd898b7f`。
+- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) App 构建通过，但 XCTest 有 1/36 失败，UI 流程 3/4 失败。失败分析：草稿文件名测试期待了 identity 摘要而非 draftID 摘要；恢复后的正文和标题实际存在，但自动保存覆盖了“已恢复”状态；资料库菜单与空状态操作同名导致 UI 查询歧义；输入值断言早于系统输入稳定。
+- 修复已提交到当前头：草稿载入后记录最后持久化内容，未变化时不触发自动保存；菜单项/空状态项使用不同无障碍标识；测试期望修正为 draftID 的 SHA-256；UI 测试等待完整字段值再断言。[变更提交 d7e34a5](https://github.com/JasperSage/SagerNote/commit/d7e34a5748b0758850af84572d280aa2a7bb6355) · [最终测试提交 e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。
+- 当前头复验正在运行：iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 在 XcodeGen 安装；macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 在 Rust setup；Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 正跑数据/JVM与 APK；Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 已过公共契约/浏览器打包准备，正在跑浏览器/MCP E2E。未有这些运行的最终结论。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为 `cancelled` 且 job 没有步骤，日志已不可取；这不证明源码失败或通过。覆盖状态不升级：iOS/macOS 仍 partial，T04/T05 仍 in_progress。Android 模拟器测试也不替代真机验收。
 
 ### 接续步骤
-1. 收齐 Windows #169 的 NSIS、重启恢复和随包 MCP 结果；收齐 macOS #163 的 App/DMG 与恢复结果。
-2. 继续等 iOS #188。若 XcodeGen 成功，检查 simulator build 与 XCTest 两步；若再次取消，分清 runner 未分配和构建失败，不改覆盖状态。
-3. 为 Android teardown 修复增加重复 E2E 证据，并继续追踪 #221 的历史波动。保持 T04/T05 进行中，五端整体不标完成。
-4. 每次代码头变化都更新覆盖矩阵、迁移进度、任务队列、接手摘要、敏感数据扫描和 PR 交接。
+1. 收齐 e01d12b 当前头的 Android #229、Windows #170、macOS #164、iOS #189 全流程。重点确认 iOS 36 个领域单测和 4 个 UI 流程是否通过。
+2. 若 iOS 草稿状态或 UI 流程仍失败，先读取 #189 的 XCTest 结果工件和行号，再修产品行为或测试等待条件；不重跑相同代码来掩盖失败。
+3. 对 Android #221/#227/#228 的 teardown 风险，保留历史失败并继续取得重复通过证据。平台矩阵不因单轮绿灯整体升级。
+4. 更新下一次交接时记录代码头、工件摘要、隐私扫描、平台矩阵、任务队列及剩余真机/人工验收。
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
 - Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 文件敏感模式扫描 0 命中。
