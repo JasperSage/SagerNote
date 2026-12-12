@@ -17,12 +17,12 @@ PR #1 代码头 f7b5cb7 的 iOS [#206](https://github.com/JasperSage/SagerNote/a
 
 ### 当前头 CI 与验收循环
 
-- Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576)、macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 已通过。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1 取消且 0 steps；重跑 attempt 2 的 job [150718440531](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150718440531) 仍排队，无代码测试结论。
+- Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576)、macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 已通过。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1/2 均取消且 0 steps；重跑 attempt 3 的 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 仍排队，无代码测试结论。
 - f7b5cb7 上 Android #246 attempt 2、Windows #187、macOS #181 和 Quality #351 都通过；这些不能代替 b1d18bc 当前头检查。
 - D 盘文档副本的敏感扫描（无凭证/私钥）、12×5 矩阵、JS/Python 契约、Web 包一致性、229 个 UTF-8 源码/配置文件和 git diff --check 全部通过。本机为 Windows，没有 Xcode；等待 GitHub Actions 的 iOS 模拟器结果。
 - coverage_status_changes=[]。T04/T05 in_progress，iOS/macOS partial；仍缺真机、VoiceOver、低存储、进程终止与跨设备恢复验收。
 
-执行顺序：等待 iOS #207 attempt 2 获得 runner → 读取 App build、单元测试、UI 测试和 xcresult → 必要时按首个有效失败定点修复 → 重跑隐私、Schema、平台矩阵、Web 包和源编码检查 → 更新 coverage、handoff、PR 描述。
+执行顺序：等待 iOS #207 attempt 3 获得 runner → 读取 App build、单元测试、UI 测试和 xcresult → 必要时按首个有效失败定点修复 → 重跑隐私、Schema、平台矩阵、Web 包和源编码检查 → 更新 coverage、handoff、PR 描述。
 
 ## 2026-12-12 · T04 Android 原子写入失败恢复续验
 

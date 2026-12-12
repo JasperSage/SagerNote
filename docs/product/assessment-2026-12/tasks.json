@@ -1294,7 +1294,7 @@
         "PR #1 head f7b5cb7 reruns iOS after #205 attempt 3 failed to find the SwiftUI New Canvas item through a Button-only query; current iOS CI 48993023213 is in progress. The test now matches any accessibility element by stable identifier or label, waits for the create action to enable, and attaches failure screenshot/tree. Keep T04 in_progress and iOS partial until the full current-head simulator/UI run passes; physical-device and interrupted-write gaps remain.",
         "Android #246 attempt 1 on f7b5cb7 passed unit tests/APK but one Compose E2E timed out waiting for the card move menu label “上移”; attempt 2 job 150694998016 is rerunning. iOS simulator build passed and XCTest is running. Keep T04 in_progress and iOS partial until current-head CI completes; no platform status is promoted.",
         "On f7b5cb7, Android #246 attempt 1 had a Compose wait timeout; attempt 2 passed JVM/data, APK and Android 35 E2E (artifact 16625038694). Windows #187 and macOS #181 passed their desktop build/recovery workflows. iOS #206 simulator app build passed and XCTest remains in progress; keep T04 in_progress and iOS partial until the current suite ends and device/recovery gaps are closed.",
-        "iOS #206 on f7b5cb7: simulator app build and 38/38 unit tests passed; UI 5/6. The failed create/edit/select UI case typed the board name without first tapping the custom name field and waiting for the keyboard. The root/nested scroll UI cases took 569s/832s while creating 8/12 boards. Artifact 16625983394, archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f. On b1d18bc, the test now taps and waits for the keyboard; scroll fixtures are 6/8 and still assert off-screen navigation/position restoration. Current-head runs: Quality #352, Android #247, Windows #188 and macOS #182 passed; iOS #207 attempt 1 canceled before steps and attempt 2 job 150718440531 queued with no build/test result. Keep T04/T05 in_progress and iOS/macOS partial."
+        "iOS #206 on f7b5cb7: simulator app build and 38/38 unit tests passed; UI 5/6. The failed create/edit/select UI case typed the board name without first tapping the custom name field and waiting for the keyboard. The root/nested scroll UI cases took 569s/832s while creating 8/12 boards. Artifact 16625983394, archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f. On b1d18bc, the test now taps and waits for the keyboard; scroll fixtures are 6/8 and still assert off-screen navigation/position restoration. Current-head runs: Quality #352, Android #247, Windows #188 and macOS #182 passed; iOS #207 attempts 1 and 2 canceled before steps; attempt 3 job 150724758910 queued with no build/test result. Keep T04/T05 in_progress and iOS/macOS partial."
       ],
       "ci_runs": [
         {
@@ -1559,7 +1559,7 @@
           "name": "iOS #207",
           "run": 48998482572,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "attempt 1 canceled before steps; attempt 2 job 150718440531 queued with no build/test steps; no pass claimed.",
+          "result": "attempts 1 and 2 canceled before steps; attempt 3 job 150724758910 queued with no build/test steps; no pass claimed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
         }
       ],
@@ -2070,7 +2070,7 @@
         "Current-head iOS #203 confirms root and nested scroll restoration in the simulator; next validate real-device scroll/gesture, VoiceOver and broader folder navigation before closing T05.",
         "On f7b5cb7, iOS library menu UI checks now use type-agnostic accessibility matching and explicit Chinese labels; current five-platform CI is still in progress. Keep T05 in_progress until current-head tests finish; no coverage is promoted by this change.",
         "Current-head Android #246 attempt 2, Windows #187 and macOS #181 passed; iOS #206 simulator app build passed but XCTest/UI is still running. Keep T05 in_progress and platform coverage unchanged until iOS finishes; physical device and accessibility acceptance remain separate.",
-        "iOS #206 on f7b5cb7: simulator app build and 38/38 unit tests passed; UI 5/6. The failed create/edit/select UI case typed the board name without first tapping the custom name field and waiting for the keyboard. The root/nested scroll UI cases took 569s/832s while creating 8/12 boards. Artifact 16625983394, archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f. On b1d18bc, the test now taps and waits for the keyboard; scroll fixtures are 6/8 and still assert off-screen navigation/position restoration. Current-head runs: Quality #352, Android #247, Windows #188 and macOS #182 passed; iOS #207 attempt 1 canceled before steps and attempt 2 job 150718440531 queued with no build/test result. Keep T04/T05 in_progress and iOS/macOS partial."
+        "iOS #206 on f7b5cb7: simulator app build and 38/38 unit tests passed; UI 5/6. The failed create/edit/select UI case typed the board name without first tapping the custom name field and waiting for the keyboard. The root/nested scroll UI cases took 569s/832s while creating 8/12 boards. Artifact 16625983394, archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f. On b1d18bc, the test now taps and waits for the keyboard; scroll fixtures are 6/8 and still assert off-screen navigation/position restoration. Current-head runs: Quality #352, Android #247, Windows #188 and macOS #182 passed; iOS #207 attempts 1 and 2 canceled before steps; attempt 3 job 150724758910 queued with no build/test result. Keep T04/T05 in_progress and iOS/macOS partial."
       ],
       "documentation_commit": "e2fc0b43f83aae2b0eb950fb0c038b7d3a4d04ff",
       "limitations": [
@@ -2288,7 +2288,7 @@
           "name": "iOS #207",
           "run": 48998482572,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "attempt 1 canceled before steps; attempt 2 job 150718440531 queued with no build/test steps; no pass claimed.",
+          "result": "attempts 1 and 2 canceled before steps; attempt 3 job 150724758910 queued with no build/test steps; no pass claimed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
         }
       ]

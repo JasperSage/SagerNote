@@ -14,7 +14,7 @@ PR #1 新代码提交 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b
 | Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611) | 通过 |
 | Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) | 通过 |
 | macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) | 通过 |
-| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1 取消且 0 steps；attempt 2 的 job [150718440531](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150718440531) 仍排队，尚无构建/测试步骤 |
+| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1/2 均取消且 0 steps；attempt 3 的 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 排队，尚无构建/测试步骤 |
 
 f7b5cb7 头上的 Repository Quality、Android 重跑、Windows 和 macOS 曾通过，但这些结果不是 b1d18bc 当前提交上的 CI 结论。用户报告的原始 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消（0 steps），没有源码结论。
 
@@ -24,7 +24,7 @@ D 盘更新后的文档副本通过敏感数据扫描（未发现凭证/私钥�
 
 ### 下一步
 
-等待 iOS #207 attempt 2 获得 runner → 检查 App build、单元测试、UI 测试和 xcresult → 若失败按首个有效诊断修复 → 重跑隐私扫描、契约、覆盖检查 → 同步 PR #1、PR #2 和本交接。iOS 只有当前头 App build、全部单元测试和全部 UI 测试通过，才记录模拟器路径通过。
+等待 iOS #207 attempt 3 获得 runner → 检查 App build、单元测试、UI 测试和 xcresult → 若失败按首个有效诊断修复 → 重跑隐私扫描、契约、覆盖检查 → 同步 PR #1、PR #2 和本交接。iOS 只有当前头 App build、全部单元测试和全部 UI 测试通过，才记录模拟器路径通过。
 
 ## 最新接续（2026-12-12 · PR #1 head b62b529）
 
