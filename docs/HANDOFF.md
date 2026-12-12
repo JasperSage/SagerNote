@@ -1,11 +1,11 @@
-## 当前接续（2026-12-12 · PR #1 head 1d13ae2）
+## 当前接续（2026-12-12 · PR #1 head 1f09403）
 
-- 当前代码头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65)。Repository Quality [#336](https://github.com/JasperSage/SagerNote/actions/runs/48920762351) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
-- 前一头 5e6833e 的 Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704) 全流程通过。当前工件摘要已记在平台进度文档。
-- iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782) 36/36 单测通过、UI 3/4 通过；唯一失败为输入字段刚键入 `Research` 时立即断言，只读到 `R`。提交 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 增加等待完整值的 predicate。
-- 当前头 Quality #336 通过；iOS #191、macOS #166、Android #231、Windows #172 正在执行。旧用户报告 #48745167611 零步骤取消，不作代码验收证据。
-- 覆盖不升级：iOS/macOS 仍 partial；T04/T05 仍 in_progress。Android 35 模拟器不等于真机验收。
-- D 盘隔离验证克隆在 docs-only head `22dd854` 上通过敏感扫描、11×5 覆盖、Web 打包、JS/Python Schema 和 JSON 检查；本次文档更新后将再次在 D 盘复跑。
+- 当前代码头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc)。Repository Quality [#337](https://github.com/JasperSage/SagerNote/actions/runs/48924083369) 已通过源码编码、敏感数据、共享契约与 11×5 覆盖检查。
+- 前一头 1d13ae2 的 Android #231、Windows #172、macOS #166 全流程通过。Android、Windows、macOS 预览工件摘要已写入平台进度文档。
+- iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330) 36/36 单测与 UI 3/4 通过；唯一 UI 失败是在自动聚焦后重复点击名称框，软键盘查询超时。结果工件 [16594698496](https://github.com/JasperSage/SagerNote/actions/runs/48920762330/artifacts/16594698496)。
+- 当前头修复 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 不再重复点按或查询软键盘，直接对自动聚焦字段输入，并等待完整名称。Quality #337 通过；iOS #192、macOS #167、Android #232、Windows #173 运行中。
+- 用户旧 iOS #48745167611 是零步骤取消，不作代码证据。覆盖保持 iOS/macOS partial、T04/T05 in_progress。
+- D 盘隔离克隆此前在 docs-only head 22dd854 通过敏感扫描、11×5 覆盖、Web 打包、JS/Python Schema 和 JSON 检查；本次文档更新后会再复跑。源码编码由当前 Quality #337 覆盖。
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 
 - iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
