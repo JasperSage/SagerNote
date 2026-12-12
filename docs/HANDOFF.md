@@ -1,18 +1,17 @@
-## 当前接续（2026-12-12 · PR #1 head 4f67c0b）
+## 当前接续（2026-12-12 · PR #1 head e01d12b）
 
-- 代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过 UTF-8 源码检查、全仓敏感数据扫描、共享契约和覆盖矩阵校验。
-- Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 在当前代码头全流程通过：JSON/data 与 JVM 单测、APK、Android 35 Compose E2E、工件上传。工件 SHA-256：`c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`。这次验证了测试关闭阅读/编辑弹层后不再触发 #227 teardown 崩溃；因此前出现过间歇性 SlotWriter 故障，稳定性风险仍保留，尚需重复运行确认。
-- Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) 当前正在构建 NSIS 安装包；浏览器/MCP、附件分页、桌面布局、Tauri 和 Rust 单测已过，安装、重启恢复与随包 MCP 步骤尚未完成。
-- macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 仍在 Rust 环境安装阶段；App/DMG、打包 MCP 和本机恢复没有当前头证据。
-- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) 仍在安装 XcodeGen；工程生成、模拟器构建和 XCTest 尚未开始。iOS #187 在旧代码头 f53f327 上随 PR 头前进而取消，未完成 XCTest。
-- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 结论是 `cancelled`，job 未记录任何步骤，日志已不可取；它不能证明源码构建失败，也不提供当前代码头的构建/测试证据。
-- 本次不提升平台覆盖状态：iOS/macOS 继续 partial，T04/T05 继续 in_progress；Android 的模拟器覆盖不等同于真机验收。PR #1 和 PR #2 保持打开、未合并.
+- 当前代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。Repository Quality [#334](https://github.com/JasperSage/SagerNote/actions/runs/48914245912) 已通过源码编码、全仓敏感数据扫描、共享契约和五端覆盖矩阵检查。
+- 前一代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007)、Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014)、macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 全流程通过。Android 工件 SHA-256 `c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`；Windows `49c41153b42f325c18d89c0ee7a9ab3f25153f8751e34bb451bcc8a21fd1f08c`；macOS `6279b52628660f7acd061760ebffd01f3916a27d5debab605e4e523ffd898b7f`。
+- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) App 构建通过，但 XCTest 1/36 失败、UI 流程 3/4 失败。原因分别是草稿文件名测试向量不正确、恢复提示被自动保存状态覆盖、菜单按钮查询重名，以及输入状态即时断言过早。
+- 当前头修正：草稿恢复时比较最后持久化内容避免覆盖恢复提示；菜单与空状态按钮有不同无障碍 ID；改正 SHA-256 文件名期望；UI 测试等待完整输入值。[源码修复 d7e34a5](https://github.com/JasperSage/SagerNote/commit/d7e34a5748b0758850af84572d280aa2a7bb6355) · [测试修复 e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。
+- 当前头复验：iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 在 XcodeGen 安装；macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 在 Rust setup；Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 正跑数据/JVM 与 APK；Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 正跑浏览器/MCP E2E。未有最终结论。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是 cancelled、job 无步骤且日志不可用，不证明源码失败或通过。iOS/macOS 继续 partial，T04/T05 继续 in_progress；Android 模拟器测试不替代真机验收。
 
 ### 接续步骤
-1. 收齐 Windows #169 的 NSIS、重启恢复和随包 MCP 结果；收齐 macOS #163 的 App/DMG 与恢复结果。
-2. 继续等 iOS #188。若 XcodeGen 成功，检查 simulator build 与 XCTest 两步；若再次取消，分清 runner 未分配和构建失败，不改覆盖状态。
-3. 为 Android teardown 修复增加重复 E2E 证据，并继续追踪 #221 的历史波动。保持 T04/T05 进行中，五端整体不标完成。
-4. 每次代码头变化都更新覆盖矩阵、迁移进度、任务队列、接手摘要、敏感数据扫描和 PR 交接。
+1. 收齐 e01d12b 当前头的 Android #229、Windows #170、macOS #164、iOS #189 结果；重点确认 iOS 单测与 4 个 UI 流程。
+2. 若 iOS 仍失败，按 #189 的行号和结果工件定位，再修产品行为或测试条件；不以重复相同代码掩盖失败。
+3. 对 Android teardown 历史波动继续取得重复通过证据；不提升平台矩阵状态，直到证据覆盖完整验收条件。
+4. 后续更新同步代码头、工件摘要、敏感扫描、覆盖矩阵、执行计划与剩余设备验收。
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 
 - iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
