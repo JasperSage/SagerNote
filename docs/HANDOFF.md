@@ -1,13 +1,12 @@
-## 当前接续（2026-12-12 · PR #1 head a547420）
+## 当前接续（2026-12-12 · PR #1 head 035643d）
 
-- 当前代码提交 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf)。Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 隐私、源码编码、共享契约与覆盖检查通过。
-- Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 与 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 当前头全流程通过；产物摘要见平台进度文档。
-- - iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 当前头全流程通过：simulator build、36/36 领域单测、4/4 UI 测试；结果工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 \`da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76\`。#194 的失败是中间输入值快照超时，后续提交和标题为 \`Research\` 的导航成功；a547420 移除重复快照并保留最终标题验收。
-- macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在 Rust setup；前一头 #168 完整通过，但不替代当前头。
-- 用户旧 iOS #48745167611 是零步骤取消。覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不代替真机。
-- 文档 head [df86226](https://github.com/JasperSage/SagerNote/commit/df862269fa335c33b614cd2b1a8ebac3c5a8ac41) 已在 D 盘隔离克隆通过敏感扫描、11×5 覆盖、独立 Web 打包和 JS/Python 契约检查；本行更新后会再复跑。
-
-
+- 代码头 [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 仅改 macOS workflow 的 Rust setup/cache；应用源码和行为未变。
+- Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764) 已通过仓库隐私、编码、共享契约和 12×5 矩阵检查。D 盘隔离副本的隐私扫描、覆盖、JS/Python Schema、Web 打包和 YAML 检查也通过。
+- 当前头 Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830) 的 JVM/APK 通过、Compose E2E 运行中；Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 在 Tauri check；iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 在 XcodeGen；macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 尚在队列。
+- macOS #170 当时仍卡在 Set up Rust，无 App/DMG 或恢复测试结果；新 #171 用 dtolnay/rust-toolchain@stable + Swatinem/rust-cache@v2 绕开 Homebrew bash 源码编译，必须等待完整结果再判断。
+- iOS #195 在前一应用代码头 a547420 完整通过：simulator、36/36 单测、4/4 UI；当前 #196 仍需完成复验。用户旧检查 #48745167611 为零步骤取消，无源码失败/通过结论。
+- 覆盖不升级：iOS/macOS partial；T04/T05 in_progress；Android 模拟器仍不代替设备测试。PR #1/#2 open、未合并。下一次接手先收齐 #171/#236/#177/#196，然后只按失败证据修复。
+- 文档最新上一头 [555fe30](https://github.com/JasperSage/SagerNote/commit/555fe3042fc719c635bee908c32ea86f1ac7fe38) 的 D 盘校验已通过；本次交接更新提交后再对新 docs head 复跑扫描与契约检查。
 
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 
