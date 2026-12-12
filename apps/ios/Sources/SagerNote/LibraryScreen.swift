@@ -136,37 +136,49 @@ struct LibraryScreen: View {
     @ViewBuilder
     private var promptOverlay: some View {
         if let creation {
-            CenterScrim { self.creation = nil }
-            NamePromptSheet(
-                title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
-                placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
-                onCancel: { self.creation = nil },
-                onCreate: { name in
-                    let kind = creation.kind
-                    let parent = creation.parent
-                    store.update { document in
-                        if kind == .canvas { _ = try document.createBoard(title: name, parent: parent) }
-                        else { try document.createFolder(title: name, parent: parent) }
+            ZStack {
+                CenterScrim { self.creation = nil }
+                NamePromptSheet(
+                    title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
+                    placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
+                    onCancel: { self.creation = nil },
+                    onCreate: { name in
+                        let kind = creation.kind
+                        let parent = creation.parent
+                        store.update { document in
+                            if kind == .canvas { _ = try document.createBoard(title: name, parent: parent) }
+                            else { try document.createFolder(title: name, parent: parent) }
+                        }
+                        self.creation = nil
+                        if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
                     }
-                    self.creation = nil
-                    if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
-                }
-            )
+                )
+                .zIndex(1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("creation-prompt-overlay")
             .zIndex(1)
         }
 
         if pendingBackup != nil {
-            CenterScrim { pendingBackup = nil }
-            RestorePrompt(
-                boardCount: pendingBoardCount,
-                onCancel: { pendingBackup = nil },
-                onRestore: {
-                    guard let data = pendingBackup else { return }
-                    store.importBackup(data)
-                    if let error = store.error { importMessage = error }
-                    else { pendingBackup = nil }
-                }
-            )
+            ZStack {
+                CenterScrim { pendingBackup = nil }
+                RestorePrompt(
+                    boardCount: pendingBoardCount,
+                    onCancel: { pendingBackup = nil },
+                    onRestore: {
+                        guard let data = pendingBackup else { return }
+                        store.importBackup(data)
+                        if let error = store.error { importMessage = error }
+                        else { pendingBackup = nil }
+                    }
+                )
+                .zIndex(1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("restore-prompt-overlay")
             .zIndex(2)
         }
     }
@@ -454,5 +466,6 @@ struct CenterScrim: View {
     var body: some View {
         Color.black.opacity(0.28).ignoresSafeArea().onTapGesture(perform: onClose)
             .transition(.opacity)
+            .accessibilityHidden(true)
     }
 }

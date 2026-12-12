@@ -369,7 +369,7 @@ final class CanvasFlowUITests: XCTestCase {
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
-        XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
+        XCTAssertTrue(waitForHittable(name, timeout: 10), "The new-canvas name field should be reachable above the dimmed backdrop.")
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText("Research")
@@ -463,6 +463,13 @@ final class CanvasFlowUITests: XCTestCase {
             predicate: NSPredicate(format: "isEnabled == true"), object: element
         )
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
+    }
+
+    private func waitForHittable(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let hittable = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "isHittable == true"), object: element
+        )
+        return XCTWaiter.wait(for: [hittable], timeout: timeout) == .completed
     }
 
     private func waitForMenuAction(
