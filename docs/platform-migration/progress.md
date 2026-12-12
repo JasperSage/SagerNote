@@ -1,16 +1,16 @@
-## 最新接续（2026-12-12 · PR #1 head 1f09403）
+## 最新接续（2026-12-12 · PR #1 head 5e1e619）
 
-- 当前代码头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc)。Repository Quality [#337](https://github.com/JasperSage/SagerNote/actions/runs/48924083369) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
-- 前一头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 的 Android [#231](https://github.com/JasperSage/SagerNote/actions/runs/48920762334)、Windows [#172](https://github.com/JasperSage/SagerNote/actions/runs/48920762352)、macOS [#166](https://github.com/JasperSage/SagerNote/actions/runs/48920762326) 全流程通过。Android 工件 SHA-256 `8ba79a0e70ea317d0faf89c1709200b9e4d0f41c4b3408d74954eee03c4b629a`；Windows 安装包 `13a5b27262d24b0ee23df43ad207cffe5118c421d908bd3fad52af7fa5c1316c`；macOS 预览/DMG `90434386767ca8aa6faa7ab0d13c9a22781e5d6e26d0ce187815dcf02dc24700`。
-- iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330) 的 36/36 领域单测通过，UI 4 项有 1 项失败：弹层自动聚焦后，测试再次点击名称框并等待系统键盘，查询超时；其余 3 个 UI 流程通过。结果工件 [16594698496](https://github.com/JasperSage/SagerNote/actions/runs/48920762330/artifacts/16594698496)，SHA-256 `66c31e745c2f7f0d58493849e93edb6f548eec9098b81e8368277d0933e8700e`。
-- 修复提交 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 去掉重复点击和脆弱的键盘元素等待；利用弹层的自动聚焦直接输入，并等待名称完整值。当前头 iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360)、macOS [#167](https://github.com/JasperSage/SagerNote/actions/runs/48924083439)、Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371)、Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 正在执行。
-- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消、job 无步骤；不代表源码失败或通过。覆盖状态不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
+- 当前代码头 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4)。Repository Quality [#338](https://github.com/JasperSage/SagerNote/actions/runs/48926363044) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
+- 前一头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 的 Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371) 和 Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 全流程通过。Android 工件 SHA-256 `8ba79a0e70ea317d0faf89c1709200b9e4d0f41c4b3408d74954eee03c4b629a`；Windows 安装包 `13a5b27262d24b0ee23df43ad207cffe5118c421d908bd3fad52af7fa5c1316c`。macOS #167 仍在 DMG 构建，结论待定。
+- iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360) 的 36/36 单测通过，UI 4 项有 1 项失败：唯一无障碍菜单项在 3 秒窗口内未从模拟器快照出现，但随后可点击、创建流程继续。测试工件 [16595463358](https://github.com/JasperSage/SagerNote/actions/runs/48924083360/artifacts/16595463358)，SHA-256 `a9ecf28a274bb5da55820de3bc73f4ac25c788b9b245aacc921cce8fd217d630`。
+- 修复提交 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4) 将四处新建画板、一处新建文件夹的无障碍菜单查询等待由 3 秒增至 10 秒。当前头 iOS [#193](https://github.com/JasperSage/SagerNote/actions/runs/48926363064)、Android [#233](https://github.com/JasperSage/SagerNote/actions/runs/48926363056)、Windows [#174](https://github.com/JasperSage/SagerNote/actions/runs/48926363117) 正在运行；macOS [#168](https://github.com/JasperSage/SagerNote/actions/runs/48926363065) 排队中。
+- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为首步前取消、job 无步骤，不代表源码失败或通过。平台覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
 
 ### 接续步骤
-1. 收齐当前头 iOS #192 与其余三个平台工作流；重点检查自动聚焦输入和完整值断言。
-2. 若 UI 仍失败，读取新的结果工件和日志，修复具体交互或测试状态后再复验。
-3. 保留 Android teardown 历史风险；当前多轮通过不能替代真机与跨进程恢复验收。
-4. 每次变更同步敏感扫描、任务队列、覆盖矩阵和 PR 交接；未验收平台不标记完成。
+1. 收齐当前头的 iOS #193、Android #233、Windows #174 与 macOS #168。
+2. 若 iOS 仍失败，读取准确失败行和结果工件；继续修复快照等待或实际交互，不用重复运行旧提交规避失败。
+3. 保留 Android teardown 历史风险；继续补充重复运行、真机和跨进程恢复证据。
+4. 每次更新同步敏感数据扫描、任务队列、覆盖矩阵与 GitHub 交接；未验收端不标记完成。
 
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
