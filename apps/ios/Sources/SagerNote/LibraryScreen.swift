@@ -113,8 +113,10 @@ struct LibraryScreen: View {
             .accessibilityIdentifier("library-search-toggle")
             Menu {
                 Button { beginCreation(kind: .canvas) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
+                    .accessibilityLabel("新建画板")
                     .accessibilityIdentifier("library-menu-create-canvas")
                 Button { beginCreation(kind: .folder) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                    .accessibilityLabel("新建文件夹")
                     .accessibilityIdentifier("library-menu-create-folder")
                 Divider()
                 Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }

@@ -11,11 +11,7 @@ final class CanvasFlowUITests: XCTestCase {
             return
         }
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addBoard = app.buttons["library-menu-create-canvas"]
-        guard addBoard.waitForExistence(timeout: 30) else {
-            XCTFail("The menu should expose the new canvas action.")
-            return
-        }
+        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 30) else { return }
         addBoard.tap()
         let boardName = "Draft Recovery \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
@@ -24,7 +20,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText(boardName)
         let createButton = app.buttons["name-create"]
-        guard createButton.waitForExistence(timeout: 5), createButton.isEnabled else {
+        guard createButton.waitForExistence(timeout: 5), waitForEnabled(createButton) else {
             XCTFail("A non-empty canvas name should enable creation.")
             return
         }
@@ -95,8 +91,7 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.tap()
-        let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
+        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 10) else { return }
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
@@ -132,8 +127,7 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addFolder = app.buttons["library-menu-create-folder"]
-        XCTAssertTrue(addFolder.waitForExistence(timeout: 10))
+        guard let addFolder = waitForMenuAction(in: app, identifier: "library-menu-create-folder", label: "新建文件夹", timeout: 10) else { return }
         addFolder.tap()
 
         let folderName = "Navigation Folder \(Int(Date().timeIntervalSince1970))"
@@ -144,7 +138,7 @@ final class CanvasFlowUITests: XCTestCase {
         folderField.typeText(folderName)
         let createFolder = app.buttons["name-create"]
         XCTAssertTrue(createFolder.waitForExistence(timeout: 5))
-        XCTAssertTrue(createFolder.isEnabled)
+        XCTAssertTrue(waitForEnabled(createFolder), "Typing a folder name should enable creation.")
         createFolder.tap()
         let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
         guard folderRow.waitForExistence(timeout: 10) else {
@@ -161,8 +155,7 @@ final class CanvasFlowUITests: XCTestCase {
         let folderMenu = app.buttons["新建或管理"]
         XCTAssertTrue(folderMenu.waitForExistence(timeout: 3))
         folderMenu.tap()
-        let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
+        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 10) else { return }
         addBoard.tap()
         let boardName = "Nested Board \(Int(Date().timeIntervalSince1970))"
         let boardField = app.textFields["name-prompt"]
@@ -192,8 +185,7 @@ final class CanvasFlowUITests: XCTestCase {
             let libraryMenu = app.buttons["新建或管理"]
             XCTAssertTrue(libraryMenu.waitForExistence(timeout: 5))
             libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            let addBoard = app.buttons["library-menu-create-canvas"]
-            XCTAssertTrue(addBoard.waitForExistence(timeout: 5))
+            guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 5) else { return }
             addBoard.tap()
 
             let name = app.textFields["name-prompt"]
@@ -203,7 +195,7 @@ final class CanvasFlowUITests: XCTestCase {
             name.typeText(boardName)
             let createButton = app.buttons["name-create"]
             XCTAssertTrue(createButton.waitForExistence(timeout: 5))
-            XCTAssertTrue(createButton.isEnabled, "The canvas name should enable creation.")
+            XCTAssertTrue(waitForEnabled(createButton), "The canvas name should enable creation.")
             createButton.tap()
             XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
@@ -243,11 +235,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return nil
             }
             libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            let addFolder = app.buttons["library-menu-create-folder"]
-            guard addFolder.waitForExistence(timeout: 5) else {
-                XCTFail("The library menu should offer folder creation.")
-                return nil
-            }
+            guard let addFolder = waitForMenuAction(in: app, identifier: "library-menu-create-folder", label: "新建文件夹", timeout: 5) else { return nil }
             addFolder.tap()
 
             let folderField = app.textFields["name-prompt"]
@@ -262,7 +250,7 @@ final class CanvasFlowUITests: XCTestCase {
             }
             folderField.typeText(folderName)
             let createButton = app.buttons["name-create"]
-            guard createButton.waitForExistence(timeout: 5), createButton.isEnabled else {
+            guard createButton.waitForExistence(timeout: 5), waitForEnabled(createButton) else {
                 XCTFail("The create-folder action should be enabled.")
                 return nil
             }
@@ -291,11 +279,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return false
             }
             libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            let addBoard = app.buttons["library-menu-create-canvas"]
-            guard addBoard.waitForExistence(timeout: 5) else {
-                XCTFail("The folder menu should offer canvas creation.")
-                return false
-            }
+            guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 5) else { return false }
             addBoard.tap()
 
             let nameField = app.textFields["name-prompt"]
@@ -381,18 +365,14 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addBoard = app.buttons["library-menu-create-canvas"]
-        guard addBoard.waitForExistence(timeout: 30) else {
-            XCTFail("The menu should expose the new canvas action.")
-            return
-        }
+        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 30) else { return }
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
         name.typeText("Research")
         let createButton = app.buttons["name-create"]
-        guard createButton.waitForExistence(timeout: 5), createButton.isEnabled else {
+        guard createButton.waitForExistence(timeout: 5), waitForEnabled(createButton) else {
             XCTFail("A non-empty canvas name should enable creation.")
             return
         }
@@ -474,6 +454,37 @@ final class CanvasFlowUITests: XCTestCase {
         savedCard.press(forDuration: 0.45)
         XCTAssertTrue(app.staticTexts["已选 1 张"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
+    }
+
+    private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let enabled = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "isEnabled == true"), object: element
+        )
+        return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
+    }
+
+    private func waitForMenuAction(
+        in app: XCUIApplication,
+        identifier: String,
+        label: String,
+        timeout: TimeInterval,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> XCUIElement? {
+        let predicate = NSPredicate(format: "identifier == %@ OR label CONTAINS %@", identifier, label)
+        let action = app.descendants(matching: .any).matching(predicate).firstMatch
+        guard action.waitForExistence(timeout: timeout) else {
+            XCTContext.runActivity(named: "Missing menu action: \(label)") { activity in
+                let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                screenshot.name = "Menu state when \(label) was missing"
+                screenshot.lifetime = .keepAlways
+                activity.add(screenshot)
+                activity.add(XCTAttachment(string: app.debugDescription))
+            }
+            XCTFail("The menu should expose the \(label) action. See the attached accessibility tree and screenshot.", file: file, line: line)
+            return nil
+        }
+        return action
     }
 }
 
