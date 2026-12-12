@@ -174,7 +174,14 @@ final class CanvasFlowUITests: XCTestCase {
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText("Research")
-        XCTAssertEqual(name.value as? String, "Research")
+        let researchEntered = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", "Research"), object: name
+        )
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [researchEntered], timeout: 8),
+            .completed,
+            "The board name should finish composing before the form is submitted."
+        )
         XCTAssertTrue(app.buttons["name-create"].isEnabled)
         name.typeText("\n")
         XCTAssertTrue(app.navigationBars["Research"].waitForExistence(timeout: 5))
