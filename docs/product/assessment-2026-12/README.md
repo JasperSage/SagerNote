@@ -1,12 +1,12 @@
-## 最新工程验收（2026-12-12 · PR #1 head a547420）
+## 最新工程验收（2026-12-13 · PR #1 head b1d18bc）
 
-- Repository Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 已通过隐私扫描、源码编码、共享契约和 11×5 覆盖检查。
-- Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 与 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 在当前代码头全流程通过；APK/安装包均已生成并记录摘要。
-- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 当前头全流程通过：36/36 单测、4/4 UI 测试；工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 `da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76`。macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在配置 Rust runner；前一头 #168 不代替当前头结果。
-- iOS 前次 UI 失败是测试对文本框中间值的读取超时；提交 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf) 改为检查提交后导航标题，保留对完整名称写入的验收。
-- 旧 iOS #48745167611 在首步骤前取消；覆盖矩阵不升级，iOS/macOS partial，T04/T05 in_progress。
+- Repository Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) 与 macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 在当前代码头通过。
+- iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 的前三次尝试未取得 runner；重跑 job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) 已取得 macos-15-intel，XcodeGen、项目生成与模拟器 App 编译通过，XCTest 仍在运行。当前不记录 iOS 测试通过。
+- D 盘本机复核通过敏感数据扫描、12×5 覆盖、JS/Python 共享契约、Web 独立包检查，以及 Windows Chromium 下的 Web 主流程、审阅回归和 MCP 浏览器/stdio 闭环。临时 npm 与 Playwright 工具保存在 D 盘，不改动系统 Node/npm。
+- T04/T05 保持 in_progress；iOS/macOS 保持 partial。覆盖矩阵未因 runner 或单独编译成功而升级；真机、VoiceOver、低存储及进程终止恢复仍待验收。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
+
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
 
 - 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。

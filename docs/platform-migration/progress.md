@@ -4,7 +4,7 @@
 
 iOS [#206](https://github.com/JasperSage/SagerNote/actions/runs/48993023213) 在 f7b5cb7 上 simulator App build 与 38/38 单元测试通过，UI 5/6。首个有效失败是 UI 测试未点击自定义名称字段、未等待键盘便输入；创建按钮因此仍 disabled。根目录与嵌套目录滚动测试的 8/12 张临时画板分别耗时 569/832 秒。
 
-新代码头 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b1d18bc06d3bf15c50db48815146d5194dae0070) 的 UI 测试已加入触碰名称框和等待键盘，滚动 fixture 降为 6/8 张，仍验证屏外目标行与返回偏移。本机无 Xcode。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1–3 均在 runner 分配前取消且无 steps，最后 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 的 `runner_name` 为空；没有构建结果，不能记录为通过。
+新代码头 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b1d18bc06d3bf15c50db48815146d5194dae0070) 的 UI 测试已加入触碰名称框和等待键盘，滚动 fixture 降为 6/8 张，仍验证屏外目标行与返回偏移。本机无 Xcode。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1–3 在 runner 分配前取消且无 steps；job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 的 hosted runner 多次尝试仍未分配。随后重跑 job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) 已取得 runner，XcodeGen、项目生成和 simulator App build 通过，XCTest 正在运行；记录时尚无单测/UI 测试结论。
 
 | 当前头工作流 | 状态 |
 | --- | --- |
@@ -12,9 +12,9 @@ iOS [#206](https://github.com/JasperSage/SagerNote/actions/runs/48993023213) 在
 | Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611) | 通过 |
 | Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) | 通过 |
 | macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) | 通过 |
-| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1–3 取消且 0 steps；最后 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 未分配 runner |
+| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1–3 取消且 0 steps；重跑 job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) 已取得 runner，XcodeGen/项目生成/模拟器 App build 通过，XCTest 运行中 |
 
-当前提交仅调整 iOS UI 自动化步骤和测试造数，未改应用运行时代码、共享 Schema 或本地存储格式。D 盘文档副本的敏感扫描、12×5 覆盖、JS/Python 契约、Web 包一致性、229 个源码/配置文件 UTF-8 与 git diff --check 均通过；本机无 Xcode。T04/T05 继续 in_progress；iOS/macOS 继续 partial，真机、辅助功能、恢复故障注入仍未完成。
+当前提交仅调整 iOS UI 自动化步骤和测试造数，未改应用运行时代码、共享 Schema 或本地存储格式。D 盘复核通过敏感数据扫描、12×5 覆盖、JS/Python 契约、独立 Web 包一致性与 `git diff --check`；Windows Playwright Chromium 的主流程、审阅回归和 MCP 浏览器闭环通过。本机无 Xcode；iOS XCTest 仍在 GitHub 运行。覆盖矩阵保持不变：T04/T05 in_progress，iOS/macOS partial；真机、辅助功能、恢复故障注入仍未完成。
 
 ## 最新验证（2026-12-12 · PR #1 head b62b529）
 
