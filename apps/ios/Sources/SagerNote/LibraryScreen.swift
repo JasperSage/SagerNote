@@ -43,7 +43,13 @@ struct LibraryScreen: View {
             .onChange(of: creation?.id) { _, newValue in
                 if newValue != nil { searchFocused = false }
             }
-            .overlay { promptOverlay }
+            .overlay {
+                promptOverlay
+                    // Keep the scrim and dialog tied to the full viewport. SwiftUI otherwise
+                    // shrinks this overlay for the keyboard before the measured offset runs,
+                    // which can move the prompt twice and leave its controls untappable.
+                    .ignoresSafeArea(.keyboard, edges: .bottom)
+            }
             .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: [.json, .sagerBundle],
@@ -417,7 +423,6 @@ private struct NamePromptSheet: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             withAnimation(.easeOut(duration: 0.2)) { keyboardOverlap = 0 }
         }
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { focused = true } }
     }
 
     private func updateKeyboardOverlap(from notification: Notification) {
@@ -427,7 +432,7 @@ private struct NamePromptSheet: View {
             .flatMap { $0.windows }
             .first(where: \.isKeyWindow)
         let overlap = window.map { window in
-            let frameInWindow = window.convert(keyboardFrame, from: nil)
+            let frameInWindow = window.convert(keyboardFrame, from: window.screen.coordinateSpace)
             return max(0, window.bounds.intersection(frameInWindow).height)
         } ?? 0
         withAnimation(.easeOut(duration: 0.2)) { keyboardOverlap = overlap }

@@ -84,7 +84,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Interview draft")).firstMatch.waitForExistence(timeout: 5))
     }
 
-    func testLibrarySearchKeepsQueryWhenReturningFromCanvas() throws {
+    func testCanvasSearchKeepsQueryWhenReturningFromLibrary() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -97,8 +97,12 @@ final class CanvasFlowUITests: XCTestCase {
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         name.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText(boardName)
-        name.typeText("\n")
+        let createButton = app.buttons["name-create"]
+        XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        XCTAssertTrue(waitForHittable(createButton), "The create action should remain visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        createButton.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
         app.buttons["canvas-back-to-library"].tap()
 
@@ -138,7 +142,8 @@ final class CanvasFlowUITests: XCTestCase {
         folderField.typeText(folderName)
         let createFolder = app.buttons["name-create"]
         XCTAssertTrue(createFolder.waitForExistence(timeout: 5))
-        XCTAssertTrue(waitForEnabledAndHittable(createFolder), "Typing a folder name should make creation available above the keyboard.")
+        XCTAssertTrue(waitForEnabled(createFolder), "Typing a folder name should enable creation; value=\(String(describing: folderField.value)), button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+        XCTAssertTrue(waitForHittable(createFolder), "The folder creation action should remain visible above the keyboard; button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         createFolder.tap()
         let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
         guard folderRow.waitForExistence(timeout: 10) else {
@@ -250,8 +255,16 @@ final class CanvasFlowUITests: XCTestCase {
             }
             folderField.typeText(folderName)
             let createButton = app.buttons["name-create"]
-            guard createButton.waitForExistence(timeout: 5), waitForEnabledAndHittable(createButton) else {
-                XCTFail("The create-folder action should be enabled.")
+            guard createButton.waitForExistence(timeout: 5) else {
+                XCTFail("The create-folder action should exist after entering a name.")
+                return nil
+            }
+            guard waitForEnabled(createButton) else {
+                XCTFail("The create-folder action should be enabled; value=\(String(describing: folderField.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+                return nil
+            }
+            guard waitForHittable(createButton) else {
+                XCTFail("The create-folder action should stay visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
                 return nil
             }
             createButton.tap()
@@ -293,7 +306,16 @@ final class CanvasFlowUITests: XCTestCase {
                 return false
             }
             nameField.typeText(boardName)
-            nameField.typeText("\n")
+            let createButton = app.buttons["name-create"]
+            guard waitForEnabled(createButton) else {
+                XCTFail("A non-empty canvas name should enable creation; value=\(String(describing: nameField.value)).")
+                return false
+            }
+            guard waitForHittable(createButton) else {
+                XCTFail("The canvas creation action should remain visible above the keyboard.")
+                return false
+            }
+            createButton.tap()
             guard app.navigationBars[boardName].waitForExistence(timeout: 5) else {
                 XCTFail("The new canvas should open after its name is submitted.")
                 return false
@@ -369,13 +391,21 @@ final class CanvasFlowUITests: XCTestCase {
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
-        XCTAssertTrue(waitForHittable(name, timeout: 10), "The new-canvas name field should be reachable above the dimmed backdrop.")
+        XCTAssertTrue(waitForHittable(name, timeout: 10), "The new-canvas name field should be reachable; field=\(name.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText("Research")
         let createButton = app.buttons["name-create"]
-        guard createButton.waitForExistence(timeout: 5), waitForEnabledAndHittable(createButton) else {
-            XCTFail("A non-empty canvas name should enable creation.")
+        guard createButton.waitForExistence(timeout: 5) else {
+            XCTFail("The create action should exist after entering a canvas name.")
+            return
+        }
+        guard waitForEnabled(createButton) else {
+            XCTFail("A non-empty canvas name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+            return
+        }
+        guard waitForHittable(createButton) else {
+            XCTFail("The create action should stay visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             return
         }
         createButton.tap()
@@ -463,6 +493,11 @@ final class CanvasFlowUITests: XCTestCase {
             predicate: NSPredicate(format: "isEnabled == true AND isHittable == true"), object: element
         )
         return XCTWaiter.wait(for: [available], timeout: timeout) == .completed
+    }
+
+    private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
+        return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
     }
 
     private func waitForHittable(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
