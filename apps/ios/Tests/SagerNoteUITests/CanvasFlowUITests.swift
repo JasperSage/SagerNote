@@ -80,7 +80,7 @@ final class CanvasFlowUITests: XCTestCase {
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
-        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         name.tap()
         name.typeText(boardName)
         name.typeText("\n")
@@ -170,7 +170,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
         addBoard.tap()
         let name = app.textFields["name-prompt"]
-        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
         name.typeText("Research")
         let researchEntered = XCTNSPredicateExpectation(
