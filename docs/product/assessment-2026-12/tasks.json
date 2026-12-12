@@ -2515,68 +2515,50 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "620da7cfeef7afc83072a6c481223c24e089aa76",
+    "current_head": "f53f3276bac66501ff6a3c9944e968645118bcc9",
     "latest_ci_snapshot": {
-      "workflow_head": "620da7cfeef7afc83072a6c481223c24e089aa76",
+      "workflow_head": "f53f3276bac66501ff6a3c9944e968645118bcc9",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #331",
-          "run": 48907703444,
-          "result": "passed — source UTF-8 integrity, repository-wide sensitive-data scan, shared contracts and platform coverage checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703444"
-        },
-        {
-          "name": "Android #225",
-          "run": 48904713318,
-          "result": "passed on prior code head 94a0b79 — JVM/data tests, APK and Android 35 Compose E2E; artifact 16586865145, SHA-256 0444229a3eb3fabe483ee3f1c2d6b5a14261250a3c95f6a637c0feb0de9a5941.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713318"
-        },
-        {
-          "name": "Android #226",
-          "run": 48907703361,
-          "result": "in progress on current head — JVM/data and APK passed; Android 35 Compose E2E active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703361"
-        },
-        {
-          "name": "Windows #166",
-          "run": 48904713384,
-          "result": "passed on prior code head 94a0b79 — browser/MCP, attachment paging, desktop layout, Tauri/Rust, NSIS and restore checks; installer artifact 16586177322, SHA-256 07b1dc1c20b73ee7fbef0a542308d3abbe1820665196dd20856e1fab4055e97a.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713384"
-        },
-        {
-          "name": "Windows #167",
-          "run": 48907703362,
-          "result": "in progress on current head — browser/MCP, attachment paging, layout passed; Tauri check active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703362"
-        },
-        {
-          "name": "macOS #160",
-          "run": 48904713331,
-          "result": "passed on prior code head 94a0b79 — WebKit/layout, Tauri, host tests, App/DMG, packaged MCP and recovery; preview artifact 16585139743 SHA-256 0302e429b7507438967162b029813b5d8bb20cf59883e69b52c3d790c5c09db2; paging artifact 16585444614 SHA-256 db6f3cc00af7b5ddaee255b43b8d31f1ab5b0b59e264e1c7f2382b4513930846.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713331"
-        },
-        {
-          "name": "macOS #161",
-          "run": 48907703392,
-          "result": "in progress on current head — Rust toolchain setup active.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703392"
-        },
-        {
-          "name": "iOS #185",
-          "run": 48904713415,
-          "result": "failed on old head 94a0b79 at EmitSwiftModule after Xcode build-service termination; source was later confirmed non-UTF-8, XCTest did not start.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713415"
+          "name": "Repository Quality #332",
+          "run": 48908754700,
+          "result": "passed — source UTF-8 integrity, sensitive-data scan, shared contracts and platform coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754700"
         },
         {
           "name": "iOS #186",
           "run": 48907703422,
-          "result": "in progress on current head — restored UTF-8 CanvasScreen and source-encoding guard; XcodeGen install is active, build/XCTest not started.",
+          "result": "failed with real Swift diagnostics in EditorDraftStore.swift line 147; Swift interpreted SHA256.Digest.count as the Sequence count(where:) function; XCTest did not start.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703422"
+        },
+        {
+          "name": "iOS #187",
+          "run": 48908754707,
+          "result": "in_progress — fixes the fixed-length SHA-256 digest byte count; build and tests are not yet accepted.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
+        },
+        {
+          "name": "Android #227",
+          "run": 48908754729,
+          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754729"
+        },
+        {
+          "name": "Windows #168",
+          "run": 48908755012,
+          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908755012"
+        },
+        {
+          "name": "macOS #162",
+          "run": 48908754681,
+          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754681"
         }
       ],
-      "note": "Code head 620da7c restores apps/ios/Sources/SagerNote/CanvasScreen.swift from valid UTF-8 history, keeps the navigation accessibility id, removes deferred board selection because SagerRootView now selects synchronously before navigation, and adds a tracked-text UTF-8 verifier to Repository Quality. Local verifier scanned 217 tracked source/configuration files successfully; current-head Repository Quality #331 passed. CI runs #225/#166/#160 passed on prior code head 94a0b79; the iOS-source recovery commit triggers current-head #226/#167/#161/#186. Do not treat the prior successful platform runs as current-head evidence. iOS remains partial; T04/T05 in_progress; Android #221 teardown flake remains unresolved."
+      "note": "Code head f53f327 includes the CanvasScreen UTF-8 recovery and source-encoding quality guard from 620da7c, then fixes the actual Swift compile error exposed by iOS #186: SHA256.Digest.count resolved as a Sequence method rather than an integer. The digest length is now the SHA-256 fixed 32 bytes; existing stable-ID tests assert the exact 16-byte prefix and 32-byte filename hash. Repository Quality #332 passed on current head. iOS #187 and other platform revalidations are not yet complete. Coverage remains unchanged: iOS partial; T04/T05 in_progress. The compiler also reported CanvasScreen body at line 357 taking 1.958 seconds to type-check; follow up only after the build/test result."
     },
-    "latest_validation_head": "620da7cfeef7afc83072a6c481223c24e089aa76"
+    "latest_validation_head": "f53f3276bac66501ff6a3c9944e968645118bcc9"
   }
 }
