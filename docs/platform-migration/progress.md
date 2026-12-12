@@ -1,13 +1,12 @@
-## 最新接续（2026-12-12 · PR #1 head f53f327）
+## 最新接续（2026-12-12 · PR #1 head 4f67c0b）
 
-- iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
-- iOS #186 的慢类型检查提示指出 CanvasScreen.swift 第 357 行的 body 约 1.958 秒，另外两个 body 分别约 532 ms 和 428 ms。当前优先让修复后代码通过编译和 XCTest；若后续仍需拆分，先针对这一段，不预先做大规模重构。
-- 当前 head 的 Repository Quality [#332](https://github.com/JasperSage/SagerNote/actions/runs/48908754700) 已通过源码编码、敏感数据、共享契约和覆盖矩阵检查。本机 217 个追踪源码/配置文件 UTF‑8 扫描也通过。
-- 当前 head CI 状态：iOS #187 in_progress，Android #227 in_progress，Windows #168 in_progress，macOS #162 in_progress。各端未完成项见对应 Actions；本次覆盖矩阵未升级，iOS partial，T04/T05 in_progress。
-- iOS #185/#186 的 Xcode 服务/源码错误均发生在未通过 build 的版本，XCTest 没有开始；只有 #187 build 与测试通过后才可改变 iOS 覆盖状态。Android #221 teardown flaky 风险仍未定位。
+- Android [#227](https://github.com/JasperSage/SagerNote/actions/runs/48908754729) 的 data/JVM 与 APK 通过，Compose E2E 在 custom-card 阅读弹层测试结束时发生 SlotWriter ArrayIndexOutOfBounds 崩溃，测试进程中断。提交 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 为该测试关闭阅读弹层，并在 Markdown 编辑测试结尾关闭编辑器，避免 Activity teardown 时仍有弹层组合树。
+- 当前 head 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过敏感数据、源码编码、共享契约和平台覆盖检查。Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 正在重跑模拟器测试，尚无结果。
+- iOS [#187](https://github.com/JasperSage/SagerNote/actions/runs/48908754707) 在 f53f327 上已通过 app build，XCTest 仍在运行；当前 head [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) pending。Windows #168 在 f53f327 上全流程通过，当前 head [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) in_progress。macOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48908754681) 因 head 前进于 Rust setup 取消，当前 head [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) in_progress。
+- 覆盖状态不升级：iOS 仍 partial，T04/T05 in_progress；Android #221/#227 暴露的 teardown 崩溃仍未有通过当前修复后的证据。
 
 ### 下一步
-检查 #187 的慢类型检查与 build/XCTest 完整结果，并收齐 #227/#168/#162。若只剩 CanvasScreen 复杂表达式导致构建压力，再拆分行 357 对应的视图，保留交互与无障碍 ID，随后按当前 head 重跑 Apple 检查。
+Android #228 必须通过 Compose E2E，观察是否复现 custom-card teardown 崩溃；等待 iOS #187 XCTest/#188 current head、Windows #169 和 macOS #163。覆盖矩阵维持原状态。
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
 - Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 文件敏感模式扫描 0 命中。
