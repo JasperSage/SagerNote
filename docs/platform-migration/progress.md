@@ -1,20 +1,29 @@
-## 最新验证（2026-12-13 · PR #1 head 224d009）
+## 最新验证（2026-12-13 · PR #1 head c945645）
+### iOS #207 失败、修复与当前复验
 
-iOS #207 第 4 次重跑 [实际运行](https://github.com/JasperSage/SagerNote/actions/runs/48998482572)：模拟器 App build 和 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现名称框虽在辅助功能树中，但 `isHittable == false`，点击 `name-prompt` 超时；工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位为弹层层级阻挡，不记为完整 iOS 通过。
+iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 和 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现创建画板的名称框虽然出现在辅助功能树中，但 `name.isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位到弹层层级阻挡，不能记为 UI 全通过。
 
-PR #1 提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 将创建/恢复弹层改为全屏 ZStack，明确面板层级并调整辅助功能容器；测试等待输入框可交互后再点击。未改运行时数据格式或共享 Schema。当前 iOS #208 job [150755229853](https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853) 排队中，无构建/测试结果。
+代码提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 把创建和恢复弹层放进全屏 ZStack，明确面板在遮罩之上，并等待输入框可点击后再输入。随后发现该提交把两个 Swift 文件的行尾从 LF 改为 CRLF，产生整文件噪声；提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅恢复原有 LF 行尾，保留原功能变更。自 b1d18bc 起，净差异为 iOS 弹层和 UI 测试的小范围改动。
 
-| 当前头工作流 | 状态 |
+### 当前头 CI（c945645）
+
+| 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) | 通过：敏感数据、UTF-8、共享契约、12×5 矩阵 |
-| Android [#248](https://github.com/JasperSage/SagerNote/actions/runs/49012610200) | 进行中：JVM/data、Debug APK 已过；Compose E2E 中 |
-| Windows [#189](https://github.com/JasperSage/SagerNote/actions/runs/49012610201) | 进行中：浏览器/MCP、布局、Tauri 检查已过；Rust 单测中 |
-| macOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/49012610221) | 进行中：WebKit/MCP、布局已过；Tauri 检查中 |
-| iOS [#208](https://github.com/JasperSage/SagerNote/actions/runs/49012610219) | 排队：未运行步骤，无本头结果 |
+| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、UTF-8、共享契约、12×5 覆盖 |
+| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 进行中：工具链准备阶段，测试未完成 |
+| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 进行中：Rust 环境准备，测试未完成 |
+| macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 进行中：runner 环境准备，测试未完成 |
+| iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) | 排队中，无已执行步骤和构建/测试结果 |
 
-D 盘提交前检查通过敏感扫描、12×5 矩阵、JS/Python 契约、Web 包一致性与 `git diff --check`；本机无 Xcode。Quality #353 是当前代码头隐私与共享契约的 CI 证据。此次没有覆盖状态变化：T04/T05 为 `in_progress)，iOS/macOS 为 `partial)。真机、VoiceOver、低存储和进程终止恢复仍待验收。
+此前 #208 在 c945645 更新后被取消，不能代表新头。用户最初提供的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 也是首步前取消（0 steps），没有源码结论。
 
-##
+### 隐私、平台矩阵与下一步
+
+当前头的 [Quality #354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) 已通过敏感数据、UTF-8、共享契约及 12×5 矩阵检查；矩阵状态没有升级：T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。本机没有 Xcode，iOS 需以 GitHub runner 的完整模拟器与 UI 结果为准。当前的代码更新没有改共享 Schema 或本地存储格式。
+
+继续等待 #209 的 runner，并收齐 Android #249、Windows #190、macOS #184。若 iOS 再失败，先读取 xcresult、首个断言和截图再定点修复；真机、VoiceOver、低存储、进程终止与跨设备恢复仍是独立验收项。后续代码改动继续同步敏感数据扫描、平台矩阵、开发计划和 GitHub 交接。
+
+
 
 ## 最新验证（2026-12-12 · PR #1 head b62b529）
 

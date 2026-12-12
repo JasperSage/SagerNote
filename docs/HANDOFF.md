@@ -1,30 +1,27 @@
-## 最新接续（2026-12-13 · PR #1 head 224d009）
+## 最新接续（2026-12-13 · PR #1 head c945645）
+### iOS #207 失败、修复与当前复验
 
-### iOS #207 实际失败与针对性修复
+iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 和 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现创建画板的名称框虽然出现在辅助功能树中，但 `name.isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位到弹层层级阻挡，不能记为 UI 全通过。
 
-PR #1 当前代码提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复创建画板弹层中名称输入框不可点的问题。iOS [#207 重跑第 4 次](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 已取得 macOS runner：模拟器 App build 通过、38/38 单元测试通过，6 个 UI 测试通过 5 个。唯一失败在 `testCreateEditReadAndSelectCardForAgent`：名称框出现在辅助功能树中，但 `name.isHittable == false`，点击 `name-prompt` 超时。结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这次失败说明弹层视图层级确实挡住了首个创建流程，不能仅归因于测试时序。
+代码提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 把创建和恢复弹层放进全屏 ZStack，明确面板在遮罩之上，并等待输入框可点击后再输入。随后发现该提交把两个 Swift 文件的行尾从 LF 改为 CRLF，产生整文件噪声；提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅恢复原有 LF 行尾，保留原功能变更。自 b1d18bc 起，净差异为 iOS 弹层和 UI 测试的小范围改动。
 
-提交 224d009 将创建和恢复弹层改为全屏 ZStack，明确让面板位于遮罩之上，并为弹层添加辅助功能容器；遮罩仍能点击关闭，但不再抢占辅助功能焦点。UI 测试改为等待输入框达到 `isHittable == true`（最多 10 秒）后再点击。改动只涉及 iOS 弹层与 UI 测试，不改共享 Schema、本地存储格式或其他平台运行时代码。
-
-### 当前头 CI（224d009）
+### 当前头 CI（c945645）
 
 | 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) | 通过：敏感数据、源码编码、共享契约及 12×5 覆盖检查 |
-| Android [#248](https://github.com/JasperSage/SagerNote/actions/runs/49012610200) | 进行中：JVM/data 与 Debug APK 已通过，Android 35 Compose E2E 运行中 |
-| Windows [#189](https://github.com/JasperSage/SagerNote/actions/runs/49012610201) | 进行中：浏览器/MCP、桌面布局与 Tauri 检查已通过，Rust 单测运行中 |
-| macOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/49012610221) | 进行中：WebKit 浏览器/MCP 与布局检查已通过，Tauri 目标检查运行中 |
-| iOS [#208](https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853) | 排队中，尚未取得 runner；无本次代码头的构建或测试结果 |
+| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、UTF-8、共享契约、12×5 覆盖 |
+| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 进行中：工具链准备阶段，测试未完成 |
+| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 进行中：Rust 环境准备，测试未完成 |
+| macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 进行中：runner 环境准备，测试未完成 |
+| iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) | 排队中，无已执行步骤和构建/测试结果 |
 
-用户最初提供的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首个 job step 前取消（0 steps），没有源码结论。#207 的前三次尝试也在 runner 分配前取消；第 4 次才运行并暴露上述 UI 失败。新提交 #208 仍需实际构建和全套 UI 用例，不把排队当作验证。
+此前 #208 在 c945645 更新后被取消，不能代表新头。用户最初提供的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 也是首步前取消（0 steps），没有源码结论。
 
-### 隐私检查、平台矩阵与本机验证
+### 隐私、平台矩阵与下一步
 
-当前头的 [Repository Quality #353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) 已通过全仓敏感数据扫描、UTF-8、JS/Python 共享数据契约和 12×5 平台覆盖校验。D 盘隔离工作副本在提交前通过同一敏感扫描、覆盖检查、契约验证、Web 独立包一致性与 `git diff --check`；此前 Chromium Web 主流程、审阅回归及 MCP stdio/浏览器闭环通过。本机没有 Xcode，iOS 证据来自 GitHub runner。此次 iOS 修复不改变平台覆盖单元：T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。
+当前头的 [Quality #354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) 已通过敏感数据、UTF-8、共享契约及 12×5 矩阵检查；矩阵状态没有升级：T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。本机没有 Xcode，iOS 需以 GitHub runner 的完整模拟器与 UI 结果为准。当前的代码更新没有改共享 Schema 或本地存储格式。
 
-### 下一步
-
-先等 iOS #208 获取 runner，核对弹层输入框可点击、38 项单测及所有 UI 测试的完整结果；若失败，先读取 xcresult 与首个断言再修。并行收齐 Android #248、Windows #189、macOS #183 的终态。物理设备、VoiceOver、低存储、进程中断和跨设备恢复仍是独立验收项。每次代码更新后重跑隐私/契约/矩阵门禁，并同步 PR #1、PR #2、[平台进度](docs/platform-migration/progress.md)、[机器任务队列](docs/product/assessment-2026-12/tasks.json)和本交接。
+继续等待 #209 的 runner，并收齐 Android #249、Windows #190、macOS #184。若 iOS 再失败，先读取 xcresult、首个断言和截图再定点修复；真机、VoiceOver、低存储、进程终止与跨设备恢复仍是独立验收项。后续代码改动继续同步敏感数据扫描、平台矩阵、开发计划和 GitHub 交接。
 
 
 ## 最新接续（2026-12-12 · PR #1 head b62b529）

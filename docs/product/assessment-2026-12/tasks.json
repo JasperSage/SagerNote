@@ -1274,7 +1274,7 @@
         "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "2026-12-13, code head 224d009: iOS #207 rerun attempt 4 reached a macOS runner; simulator App build and 38/38 unit tests passed, UI 5/6. The create/edit/select case failed because the visible name field was not hittable and tap timed out (artifact 16632850505). Commit 224d009 adds full-screen modal ZStack ordering and an XCTest hittability wait. iOS #208 job 150755229853 is queued. Keep T04 in_progress and iOS partial until current-head build/UI suite and device/recovery acceptance pass.",
+        "Current head c945645: Quality #354 passed; Android #249, Windows #190 and macOS #184 are in progress; iOS #209 is queued. On prior head b1d18bc, iOS #207 attempt 4 built and passed 38/38 unit tests but UI was 5/6 because the create name field was not hittable (artifact 16632850505). Commit 224d009 fixed modal layering; c945645 only normalizes LF endings. Keep T04 in_progress and iOS partial until current-head UI, device and recovery acceptance pass.",
         "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
@@ -2061,7 +2061,7 @@
         "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "follow_up": [
-        "2026-12-13, code head 224d009: iOS #207 attempt 4's board-creation prompt was present but not tappable; artifact 16632850505. Commit 224d009 fixes overlay ordering and tests wait for a hittable field. Current iOS #208 job 150755229853 is queued. Keep T05 in_progress and iOS partial; continue to require current-head UI navigation/scroll restoration plus real-device, gesture and accessibility evidence.",
+        "Current head c945645: Quality #354 passed; Android #249, Windows #190 and macOS #184 are in progress; iOS #209 is queued. On prior head b1d18bc, the create prompt was present but not tappable; commit 224d009 fixed overlay ordering and waits for a hittable field. c945645 only normalizes LF endings. Keep T05 in_progress and iOS partial; require current-head UI navigation/scroll restoration plus real-device and accessibility evidence.",
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
         "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
@@ -2611,50 +2611,53 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6",
-    "current_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+    "current_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
     "latest_ci_snapshot": {
-      "workflow_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+      "workflow_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #353",
-          "run": 49012610211,
-          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "name": "Repository Quality #354",
+          "run": 49013754098,
+          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
           "result": "success — sensitive data, source encoding, shared contracts, and 12×5 platform matrix passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610211"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013754098"
         },
         {
-          "name": "Android #248",
-          "run": 49012610200,
-          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
-          "result": "in_progress — Android JVM/data tests and Debug APK passed; Android 35 Compose E2E is running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610200"
+          "name": "Android #249",
+          "run": 49013753654,
+          "job": 150758908039,
+          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+          "result": "in_progress — workflow started; Android build tools setup is running; tests/E2E are not complete.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753654"
         },
         {
-          "name": "Windows #189",
-          "run": 49012610201,
-          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
-          "result": "in_progress — browser/MCP, desktop layout and Tauri check passed; Rust unit tests are running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610201"
+          "name": "Windows #190",
+          "run": 49013753657,
+          "job": 150758907574,
+          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+          "result": "in_progress — Rust setup is running; build/tests are not complete.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753657"
         },
         {
-          "name": "macOS #183",
-          "run": 49012610221,
-          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
-          "result": "in_progress — WebKit/browser/MCP and desktop layout checks passed; Tauri target check is running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610221"
+          "name": "macOS #184",
+          "run": 49013753751,
+          "job": 150758999403,
+          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+          "result": "in_progress — runner setup is active; build/tests are not complete.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753751"
         },
         {
-          "name": "iOS #208",
-          "run": 49012610219,
-          "job": 150755229853,
-          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
-          "result": "queued — simulator job has not started; no build or test result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853"
+          "name": "iOS #209",
+          "run": 49013753666,
+          "job": 150758910650,
+          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+          "result": "queued — simulator job has no executed steps; no build/test result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666"
         }
       ],
-      "note": "Quality #353 passed; Android #248, Windows #189 and macOS #183 were in progress at the snapshot; iOS #208 queued with no steps. iOS #207 attempt 4 built and passed 38/38 unit tests but failed 1/6 UI cases because the creation name field was not hittable. Commit 224d009 applies the modal layering fix and waits for hittability. T04/T05 remain in_progress; iOS/macOS remain partial."
+      "note": "Quality #354 passed; Android #249, Windows #190 and macOS #184 are in progress, iOS #209 queued with zero steps. iOS #207 attempt 4 built and passed 38/38 unit tests but failed one of six UI cases because the creation name field was not hittable. Commit 224d009 applies the overlay fix; c945645 restores LF line endings only. T04/T05 remain in_progress; iOS/macOS remain partial."
     },
-    "latest_validation_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af"
+    "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0"
   }
 }

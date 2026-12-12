@@ -1,9 +1,9 @@
-## 最新工程验收（2026-12-13 · PR #1 head 224d009）
+## 最新工程验收（2026-12-13 · PR #1 head c945645）
 
-- Repository Quality [#353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) 已通过敏感数据扫描、源码编码、共享契约与 12×5 覆盖校验。
-- iOS #207 第 4 次重跑完成模拟器 App build 与 38/38 单测，UI 5/6。创建画板的名称框不可点击（`isHittable == false`），测试点击超时；工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复弹层层级并让 UI 测试等待输入框可交互。
-- 当前 iOS [#208](https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853) 尚在 runner 队列，不能记为构建通过。Android [#248](https://github.com/JasperSage/SagerNote/actions/runs/49012610200)、Windows [#189](https://github.com/JasperSage/SagerNote/actions/runs/49012610201)、macOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/49012610221) 仍在运行；阶段结果与证据见[平台进度](../../platform-migration/progress.md)。
-- D 盘提交前检查通过敏感扫描、12×5 矩阵、JS/Python 契约、Web 包一致性和 `git diff --check`。没有本机 Xcode。T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)；没有能力单元升级。
+- Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) 已通过敏感数据扫描、源码编码、共享契约与 12×5 矩阵校验。
+- iOS #207 的实际结果是模拟器 build、38/38 单测通过，UI 5/6；创建画板名称框不可点击，工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复弹层层级；[c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 只恢复原有 LF 行尾，避免整文件差异。
+- 当前 Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654)、Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657)、macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) 仍在运行；iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) 排队，尚无构建/测试结果。
+- 覆盖状态不变：T04/T05 `in_progress)，iOS/macOS `partial)。完整结果与后续步骤见[平台进度](../../platform-migration/progress.md)和[交接摘要](../../HANDOFF.md)。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 
