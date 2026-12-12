@@ -1,5 +1,16 @@
 # 理绪 SagerThread · 产品定义与五端改造评审
 
+## 最新工程验收（2026-12-12 · PR #1 head 4f67c0b）
+
+- Android [#227](https://github.com/JasperSage/SagerNote/actions/runs/48908754729) 的 data/JVM 与 APK 通过，Compose E2E 在 custom-card 阅读弹层测试结束时发生 SlotWriter ArrayIndexOutOfBounds 崩溃，测试进程中断。提交 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 为该测试关闭阅读弹层，并在 Markdown 编辑测试结尾关闭编辑器，避免 Activity teardown 时仍有弹层组合树。
+- 当前 head 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过敏感数据、源码编码、共享契约和平台覆盖检查。Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 正在重跑模拟器测试，尚无结果。
+- iOS [#187](https://github.com/JasperSage/SagerNote/actions/runs/48908754707) 在 f53f327 上已通过 app build，XCTest 仍在运行；当前 head [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) pending。Windows #168 在 f53f327 上全流程通过，当前 head [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) in_progress。macOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48908754681) 因 head 前进于 Rust setup 取消，当前 head [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) in_progress。
+- 覆盖状态不升级：iOS 仍 partial，T04/T05 in_progress；Android #221/#227 暴露的 teardown 崩溃仍未有通过当前修复后的证据。
+
+覆盖矩阵保持原状态；执行顺序和失败回退见[实施手册](execution.md)与[机器任务队列](tasks.json)。
+
+---
+
 ## 最新工程验收（2026-12-12 · PR #1 head f53f327）
 
 - iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
