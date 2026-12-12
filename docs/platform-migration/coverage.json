@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-  "audit_date": "2026-12-10",
+  "last_audited_commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+  "audit_date": "2026-12-12",
   "platforms": [
     "web",
     "android",
@@ -236,15 +236,15 @@
           "docs/mobile-migration/android-implementation.md"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-          "tested_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "automated_partial",
           "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
           ],
-          "note": "Android run #173 passed data/JVM tests, APK build and 27 Android 35 Compose connected tests. This feature remains partial pending physical-device validation; library search currently covers names, not card body text."
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       },
       "ios": {
@@ -254,15 +254,15 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "GitHub Actions iOS run #133 cancelled before the first step with zero steps; cause unknown",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/ios/Sources/SagerNote/CanvasDocument.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182438"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
           ],
-          "note": "The workflow was cancelled before its first step; no iOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "macos": {
@@ -272,15 +272,15 @@
           "apps/web/gestures.js"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "GitHub Actions macOS run #108 cancelled before the first step with zero steps; cause unknown",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/macos/desktop.css",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
           ],
-          "note": "The workflow was cancelled before its first step; no macOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "windows": {
@@ -427,40 +427,36 @@
         "evidence": [
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt",
-          "docs/mobile-migration/progress.md",
-          "apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt"
+          "docs/mobile-migration/progress.md"
         ],
         "audit": {
-          "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "tested_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "verification_level": "automated_e2e",
-          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · JVM unit, APK, Compose E2E",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48471429341"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
           ],
-          "note": "The recorded Android unit, APK, and emulator checks passed. The feature remains partial pending real-device/provider acceptance and complete platform parity."
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       },
       "ios": {
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/AgentClient.swift",
-          "apps/ios/Sources/SagerNote/AgentPanel.swift",
-          "apps/ios/Tests/SagerNoteTests/AgentClientTests.swift",
-          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+          "apps/ios/Sources/SagerNote/AgentPanel.swift"
         ],
         "audit": {
-          "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "attempted_commit": "eb1016dd3bc0542040c66ee64136bc2b42b1e7f9",
-          "verification_level": "automated_partial",
-          "platform_environment": "macos-15-arm64 · Xcode simulator; latest iOS run 48471429309 queued with zero steps",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48468416533",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48471429309"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/AgentClient.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
           ],
-          "note": "The earlier simulator build succeeded but the card-create UI test failed before the latest menu-timing fix. The latest workflow has not started; do not treat it as validation."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "macos": {
@@ -1198,10 +1194,116 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
+    "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed."
-  }
+    "apple_runner_result": "At PR #1 code head f7b5cb7, iOS workflow 48993023213 has passed simulator app build and is running XCTest. On prior head b62b529, attempt 1 passed build/38 unit tests with 4/6 UI tests; attempt 2 failed before UI tests initialized (XCTDaemonErrorDomain Code 18); attempt 3 passed build/38 unit tests but 5/6 UI tests, with a missing SwiftUI menu action found by Button-only query. Current code uses explicit labels, type-agnostic queries, asynchronous enabled waits, and failure screenshot/tree attachments. No iOS pass claimed.",
+    "latest_ci_snapshot": {
+      "workflow_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+      "coverage_status_changes": [],
+      "runs": [
+        {
+          "name": "Repository Quality",
+          "run": 48993023290,
+          "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+          "result": "success - sensitive-data scan, UTF-8, shared contracts and the 12x5 matrix passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023290"
+        },
+        {
+          "name": "Android desktop/mobile",
+          "run": 48993023183,
+          "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+          "result": "attempt 1: unit tests and APK passed; Android 35 Compose E2E failed because reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks timed out waiting for “上移” after opening the card move menu. Attempt 2 job 150694998016 is rerunning; no Android pass claimed yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023183",
+          "attempt": 2,
+          "job": 150694998016,
+          "artifact": {
+            "id": 16624364525,
+            "name": "sagernote-android-246-1",
+            "sha256": "d36b612587e4528d7f5ff19dab280b5396b2c1088ef8e1fc5ccb766a56d52589"
+          }
+        },
+        {
+          "name": "Windows desktop",
+          "run": 48993023219,
+          "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+          "result": "in_progress - no final build/test result recorded yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023219"
+        },
+        {
+          "name": "macOS desktop",
+          "run": 48993023211,
+          "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+          "result": "in_progress - no final build/test result recorded yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023211"
+        },
+        {
+          "name": "iOS simulator build and test",
+          "run": 48993023213,
+          "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+          "result": "in_progress - tests now use type-agnostic menu lookup, stable labels, enabled-state waits and failure diagnostics; no iOS result claimed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023213"
+        }
+      ],
+      "note": "PR #1 code head f7b5cb7. Repository Quality passed. Android attempt 1 unit tests/APK passed but one existing Compose menu test timed out; attempt 2 job 150694998016 is rerunning. Windows installer, macOS host tests and iOS XCTest are still in progress. The iOS change follows three failed attempts on b62b529; the type-agnostic accessibility fix is under current-head CI. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending device, accessibility and recovery acceptance.",
+      "current_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+      "latest_validation_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111"
+    },
+    "current_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+    "latest_validation_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+    "previous_documentation_commit": "ced37770eed0fb810ef4517de8863dad17d49232"
+  },
+  "latest_ci_snapshot": {
+    "workflow_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+    "coverage_status_changes": [],
+    "runs": [
+      {
+        "name": "Repository Quality",
+        "run": 48993023290,
+        "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+        "result": "success - sensitive-data scan, UTF-8, shared contracts and the 12x5 matrix passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023290"
+      },
+      {
+        "name": "Android desktop/mobile",
+        "run": 48993023183,
+        "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+        "result": "attempt 1: unit tests and APK passed; Android 35 Compose E2E failed because reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks timed out waiting for “上移” after opening the card move menu. Attempt 2 job 150694998016 is rerunning; no Android pass claimed yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023183",
+        "attempt": 2,
+        "job": 150694998016,
+        "artifact": {
+          "id": 16624364525,
+          "name": "sagernote-android-246-1",
+          "sha256": "d36b612587e4528d7f5ff19dab280b5396b2c1088ef8e1fc5ccb766a56d52589"
+        }
+      },
+      {
+        "name": "Windows desktop",
+        "run": 48993023219,
+        "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+        "result": "in_progress - no final build/test result recorded yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023219"
+      },
+      {
+        "name": "macOS desktop",
+        "run": 48993023211,
+        "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+        "result": "in_progress - no final build/test result recorded yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023211"
+      },
+      {
+        "name": "iOS simulator build and test",
+        "run": 48993023213,
+        "commit": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+        "result": "in_progress - tests now use type-agnostic menu lookup, stable labels, enabled-state waits and failure diagnostics; no iOS result claimed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48993023213"
+      }
+    ],
+    "note": "PR #1 code head f7b5cb7. Repository Quality passed. Android attempt 1 unit tests/APK passed but one existing Compose menu test timed out; attempt 2 job 150694998016 is rerunning. Windows installer, macOS host tests and iOS XCTest are still in progress. The iOS change follows three failed attempts on b62b529; the type-agnostic accessibility fix is under current-head CI. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending device, accessibility and recovery acceptance.",
+    "current_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111",
+    "latest_validation_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111"
+  },
+  "latest_validation_head": "f7b5cb798681102d92b8a02a03d940e4fcca1111"
 }
