@@ -10,12 +10,19 @@
 | [canvas.v2](canvas.v2.schema.json) | 画板包及保存的变更历史。加载时注册同目录的 schema 供相对引用解析。 |
 | [element.v1](element.v1.schema.json) | 类型声明、实例值和可选的 `{id,rev}` 更新目标。顶层 `$defs.cardType` 也可单独导入。 |
 | [insight.v1](insight.v1.schema.json) | 基于一个上下文快照的要点、主题和来源引用。 |
+| [editor-draft.v1](editor-draft.v1.schema.json) | 尚未写入画板的本地编辑草稿，按资料库、画板、卡片和基础版本隔离。 |
+
+选区请求中的 refs 是 Agent 可读取的材料，targets 是明确授权修改的卡片，后者必须是前者的子集。补丁采用稀疏语义：未提供的字段保持不变，`text: ""` 清空正文，`values` 中的 `null` 或空字符串清空对应自定义字段；附件引用保持只读。未知的既有卡片字段原样保留，未知的补丁字段整体拒绝。空 `changes` 是有效的“无需修改”结果，不会推进卡片版本。
 
 ## 自定义元素
 
 `fields` 支持 `text`、`number`、`flag`、`url`、`media`、`choice` 和 `list`。`choice.options` 声明选项，`media` 引用已有附件的 `{id,rev}`。`presentation.accent` 选择共用色，`presentation.preview` 指定画板上最多四个字段及顺序。详情按声明顺序显示所有已填字段。 [完整决策卡示例](../../examples/decision-element.json)
 
 交互顺序是校验结构、检查画板内的值与引用、预览、采用。字段键和选项唯一，URL 只接受 HTTP(S)，附件要在本画板。结构相同的类型 ID 和版本可复用。修改字段或样式时提高版本。更新实例沿用原卡 ID，检查原 `rev`，人工采用后提升版本。撤销恢复旧类型和字段。已保存卡片的旧附件可以显示过期状态，重新提交时检查当前版本。
+
+## 编辑草稿
+
+编辑器关闭、应用切到后台或写入失败时，草稿与画板数据分开保存。草稿携带 `library_id`、`board_id`、可空的 `card_id`、稳定 `draft_id` 和 `base_rev`；新卡片在分配正式 ID 前也要有稳定的本地键。`content.kind` 和可空 `content.type` 标识笔记或自定义元素，`title`、`body` 与 `fields` 原样保存，以保留不完整或尚未通过校验的输入。`refs` 保留已选来源，`pending` 保留尚未随笔记提交的附件。恢复时若卡片版本已变化，必须先显示旧草稿供核对；恢复旧版本草稿会作为新卡片草稿打开，不能覆盖后来版本。原画板保存仍由用户明确提交。Android 和 Apple 端使用设备密钥进行本机加密，Web 端保存在本机 IndexedDB；草稿不会进入资料库备份。
 
 ## 大纲与分析
 

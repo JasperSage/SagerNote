@@ -53,11 +53,11 @@
     const {board,items}=scope(state,request);
     const all=[...items.values()];
     const cards=all.slice(offset,limit===undefined?undefined:offset+limit).map(item=>{
-      const {id,rev,kind,title,body,filename,url,type,values}=item;
+      const {id,rev,kind,title,body,type,values}=item;
       const refs=(item.refs||[]).map(ref=>ref.board_id&&canReadBoard&&!canReadBoard(ref)?{unavailable:true}:ref);
       const text=body||"";
       const snippet=excerpt?excerpt(text):null;
-      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),refs,filename,url,type,values};
+      return {id,rev,kind,title,text:snippet?.text??text,...(snippet?.next_offset!=null?{text_truncated:true}:{}),refs,type,values};
     });
     const next=offset+cards.length;
     const types=Object.fromEntries([...new Set(cards.map(item=>item.type).filter(Boolean))]
@@ -132,7 +132,11 @@
             throw new Error("原件引用可在卡片详情中修改。");
           }
         }
-        const values=C.customValues(board,item.type,{...item.values,...change.values},{allowStaleMedia:true});
+        const fields=new Set((board.types[item.type]?.fields||[]).map(field=>field.key));
+        const existing=item.values||{};
+        const opaque=Object.fromEntries(Object.entries(existing).filter(([key])=>!fields.has(key)));
+        const known=Object.fromEntries(Object.entries(existing).filter(([key])=>fields.has(key)));
+        const values={...opaque,...C.customValues(board,item.type,{...known,...change.values},{allowStaleMedia:true})};
         if(!equal(values,item.values))data.values=values;
       }
       if(Object.keys(data).length)edits.push({item,data});
@@ -142,7 +146,6 @@
       if(!allowFlow)throw new Error("此连接没有调整顺序和连线的权限。");
       flow=planFlow(board,new Map([...items].filter(([id])=>targetIds.has(id))),request,patch.flow);
     }
-    if(!edits.length&&!flow)throw new Error("没有可应用的更改。");
     return {board,edits,flow};
   }
 

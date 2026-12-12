@@ -139,6 +139,15 @@
     return true;
   }
 
+  function canMove(flow,id,delta) {
+    if(delta!==-1&&delta!==1)return false;
+    const from=flow.order.indexOf(id), to=from+delta;
+    if(from<0||to<0||to>=flow.order.length)return false;
+    const order=flow.order.slice();
+    [order[from],order[to]]=[order[to],order[from]];
+    return followsLinks(order,flow.links);
+  }
+
   function reorder(flow,id,before) {
     if(!flow.order.includes(id)||before===id)return false;
     const order=flow.order.filter(item=>item!==id);
@@ -158,7 +167,7 @@
     return true;
   }
 
-  const api={ensure,validate,insert,remove,restore,connect,disconnect,reorder,arrange};
+  const api={ensure,validate,insert,remove,restore,connect,disconnect,canMove,reorder,arrange};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else window.SagerFlow=api;
 })();

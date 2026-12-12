@@ -1,9 +1,8 @@
 # Android 开发执行计划
 
-Android 是当前原生主线。先把 Web 已有的 Library、Canvas、卡片、流程和 Agent 修改契约搬到 Kotlin/Compose，再增加 SAF、系统分享、系统返回、触觉等 Android 交互。Agent 主流程在应用内调用用户配置的模型 API，结果经过原有契约校验、预览后写回。所有平台写同一套版本化 JSON；Android 不单独发明数据格式。
+## 最新回归状态（2026-12-09）
 
-下一位开发者从仓库根目录开始，先读 [接手摘要](../HANDOFF.md)、[本进度](progress.md)、[仓库约定](../../AGENTS.md)，再按本文件任务和 [任务图](tasks.json) 一次只做一个可验收切片。
-
+Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文编辑、Schema 字段编辑、保存、重开和 Markdown 阅读预览。预览容器 testTag 消除了画板摘要与详情正文的测试歧义。artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。3c87ee3 仅规范 Kotlin 文件行尾到 LF；新 head 将再次运行 Android workflow。custom_card_markdown_body 保持 verified；Android 整体仍 partial。
 ## 产品闭环
 
 ```mermaid
@@ -61,6 +60,14 @@ flowchart TD
 | ANDROID-09 | 收敛手势、系统导航、无障碍与大屏适配。 | 长按/圈选/滚动互不误触；返回、触觉、TalkBack、系统字号和折叠屏有设备证据。 |
 | ANDROID-10 | 干净克隆发布验收及 MCP/Agent 安全边界复核。 | CI、数据恢复、Agent 往返、低内存与进程回收闭环有结果；API Key 备份/清除、请求范围、生产签名和权限边界经单独审阅。 |
 
+#### ANDROID-10 Agent 凭证安全回归
+
+API Key 与画板资料分开保存：连接参数放在应用私有偏好，密钥用 Android Keystore AES-GCM 加密；`allowBackup=false` 避免系统只恢复密文却没有原 Keystore 密钥。便携 `.sager.json`/`.sager.bundle` 只包含资料库和附件，不包含 Agent 连接设置。换 API 地址时必须再次输入密钥；删除操作同步提交偏好清除，再移除 Keystore 密钥，失败时界面提示重试。
+
+`apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt` 在 Android 环境直接检查这些边界。另有数据层测试校验 HTTPS、只发圈选上下文、拒绝越选区写入和 stale rev；模型 API 是应用主动请求能力，不能描述成 Android 原生 MCP Host。Android 原生 stdio MCP 的 transport、认证与授权 scope 尚未设计，保持平台限制。
+
+Android CI 将 Gradle 输出写入 artifact，失败时附带 AndroidTest 结果目录中的 XML、设备列表和有限长度 logcat；adb 采集必须有超时。`reactivecircus/android-emulator-runner` 会把 `script` 按换行拆成独立 shell 命令，因此需将“运行 Gradle、捕获退出码、输出日志、退出”写在同一行，不能跨行传 shell 变量。遇到失败时先区分测试编译失败、具体用例失败、Runner 脚本错误与模拟器启动失败；空报告、取消和排队都不等于通过。
+
 ### ANDROID-08 大纲投影与离线 PDF
 
 #### 数据边界
@@ -91,7 +98,8 @@ Android CreateDocument(application/pdf) 打开系统保存位置选择器；生�
 
 - 卡片点按直接打开详情；长按用于加入或移出 Agent 选区。按压时的细进度条读取 LocalViewConfiguration.longPressTimeoutMillis，线性走完后触发系统长按；不在产品里写死 500ms。滚动一旦移动超出长按手势范围，由 combinedClickable 取消长按，避免滑动列表时误选。
 - 选中入口属于卡片手势，溢出菜单只提供上移/下移。菜单按钮有按卡片标题生成的可访问名称；卡片语义包括标题、选中状态、状态说明与选择/取消选择长按操作。实际长按继续使用系统触觉反馈。
-- 自动回归：longPressSelectsCardAndExposesAgentAction、scrollingCardListDoesNotAccidentallySelectCards、cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture。Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 的 JVM、APK 构建与 Android 35 Compose E2E 通过。#72 编译失败于外层容器闭合；#73 修复后暴露 `Modifier.align` 作用域错误；#74 发现测试依赖没有 `assertDoesNotExist`。对应回修均保留在历史中，#75 全流程通过。
+- 资料库省略号菜单公布“资料库操作菜单”，画板返回箭头公布“返回资料库”；Compose E2E 通过这些语义名称实际打开菜单和返回资料库，避免只有视觉 glyph 的控件被屏幕阅读器读成无意义符号。
+- 自动回归：longPressSelectsCardAndExposesAgentAction、scrollingCardListDoesNotAccidentallySelectCards、cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture、libraryMenuHasAnAccessibleNameAndOpensItsActions、canvasBackControlHasAnAccessibleNameAndReturnsToLibrary。卡片交互历史由 Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 验收；Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 的 19 项 Android 35 仪器测试全通过，含资料库菜单、画板返回与大纲投影切换用例，artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。真机 TalkBack、字号、方向/分屏、折叠屏和实体触控仍待验收。
 - **未完成的人工验收**：真机 TalkBack 读出标题/状态/动作并操作选区；系统最大字号、横竖屏与分屏下卡片/弹层可读且可滚动；实体触屏比较短点按、长按进度、触觉与上滑误选。记录机型、Android 版本、显示字号与每项结论前，ANDROID-09 不可标为完成。
 
 ### ANDROID-07 分阶段边界
@@ -136,7 +144,7 @@ JVM 回归验证 `importsSafMediaDirectlyIntoSidecarWithoutInlineBase64`（包�
 
 媒体通过系统文件选择器读取并复制到 Canvas v2 sidecar；旧 inline `dataUrl` 仍可读取与迁移，单附件上限 8 MiB。Android [run #47](https://github.com/JasperSage/SagerNote/actions/runs/47913437721) 验证了本机 sidecar 原子写入和迁移；[run #48](https://github.com/JasperSage/SagerNote/actions/runs/47920381896) 验证 `.sager.bundle` 文件式 staging、确认后恢复与取消清理。当前工作区继续将 sidecar 保持为元数据，启动/普通保存只检查附件文件与长度；打开媒体卡片时再校验 SHA-256 并交给图片/音视频预览，避免全库 Base64 常驻内存。`.sager.bundle` sidecar 导出逐文件流式写入并校验摘要。为避免低内存设备在内联 JSON 备份时膨胀，`.sager.json` 备份限制媒体总量 8 MiB，较大的资料库应导出 bundle。当前每附件 8 MiB、bundle 32 MiB、manifest 4 MiB、最多 4096 个附件；0 字节旧附件继续 inline 保存。
 
-run #47/#48 的 JVM、APK、Android 35 Compose E2E 和预览发布证据已通过。本轮按需读取、损坏附件打开时验证、JSON 备份限额和 sidecar bundle 流式导出由 Android [run #50](https://github.com/JasperSage/SagerNote/actions/runs/47927947990) 的 JVM、APK、Android 35 Compose E2E 与预览发布验证通过；产物为 [android-preview-v0.1.50.1](https://github.com/JasperSage/SagerNote/releases/tag/android-preview-v0.1.50.1)，APK SHA-256 `de60c034dfa0df82914fee1baba88690b9647e23927af05dc6bbc52a8679cf67`。repo-quality [run #35](https://github.com/JasperSage/SagerNote/actions/runs/47927947505) 全步骤通过。ANDROID-07 保持 partial：真实 SAF provider/播放、低空间与进程强杀、sidecar GC/删除、自定义元素编辑和真机验收仍待完成。
+早期 run #47/#48/#50 的 JVM、APK、Android 35 Compose E2E 与附件侧车证据已通过。最近 Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 再次通过 JVM/data 测试、APK 与 Android 35 Compose E2E，覆盖 Schema 自定义卡片字段编辑、rev 冲突、未知字段保留及表单读写；artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)，SHA-256 `f8b6e544038093b1d9e6ed1d78a0d4987f3fc0d8b08f740be6a0382c0a86f0ad`。提交 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 新增正文编辑/渲染 E2E；该用例等待新 CI。ANDROID-07 仍 partial：真实 SAF provider/播放、低空间与进程强杀、自定义类型管理和真机验收仍待完成。
 
 #### ANDROID-07 后续执行顺序
 
@@ -144,7 +152,7 @@ run #47/#48 的 JVM、APK、Android 35 Compose E2E 和预览发布证据已通�
 
 1. `.sager.bundle` 有界 ZIP 流式导入已实现：单附件 8 MiB、附件总量 32 MiB、manifest 4 MiB、完整压缩流（含中央目录与尾随数据）38 MiB、最多 4096 个附件；原件校验 SHA-256 并 fsync 到 app-private cache staging。用户确认后恢复，取消与进程重启会清理暂存。继续审阅加密 ZIP、中央目录元数据策略和低空间行为；这不代表支持大于 8/32 MiB 的文件。
 2. 应用私有 content-addressed sidecar 已实现：元数据记录 `filename`、`mimeType`、`byteSize`、`sha256`，摘要作安全文件名；附件先写临时文件、校验并同步，再原子重命名并原子切换索引。恢复快照目前直接引用同一 sidecar；后续 GC 必须先计算当前索引和三个快照的引用并保护仍可恢复附件。
-3. 本轮加入按需媒体读取：启动和普通保存只检查 sidecar 元数据/文件长度；卡片打开时校验 SHA-256 并读取本机文件，图片按屏幕尺寸采样解码。bundle sidecar 导出逐文件流式写入并校验；inline `.sager.json` 限制附件合计 8 MiB。Android run #50 已通过 JVM、APK、Compose E2E 和 Release。
+3. 本轮加入按需媒体读取：启动和普通保存只检查 sidecar 元数据/文件长度；卡片打开时校验 SHA-256 并读取本机文件，图片按屏幕尺寸采样解码。bundle sidecar 导出逐文件流式写入并校验；inline `.sager.json` 限制附件合计 8 MiB。自定义 Schema 字段编辑、rev 冲突与未知字段保护由 Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 的 JVM、APK、Compose E2E 验证通过。ANDROID-07 仍 partial，剩余真机 SAF、低存储/强杀、自定义类型管理与媒体播放。
 4. JVM 测试覆盖 inline 迁移、哈希/字节、重开、损坏回退、不可用 staging、迁移提醒、空文件兼容、bundle 暂存与失败/取消保护、38 MiB 完整 ZIP 流上限，以及 SAF 分块导入/侧车原件/索引提交失败/部分 staging 清理；run #58 与 #61 的 JVM、APK、Android 35 Compose E2E 均通过。接着覆盖目录缺失、真实低存储和磁盘写入中断；Compose E2E 与真机还需验证 SAF provider、撤销 URI、预览/删除及进程强杀恢复。
 5. 每一步先跑 `JsonLibraryStoreTest`/对应 bundle JVM 测试，再跑 `testDebugUnitTest assembleDebug` 与 `connectedDebugAndroidTest`；跨端合同继续跑 Node 24 与 Python 校验。记录失败栈、runner URL、SHA 和真机缺口；矩阵在剩余项目验收前保持 `partial`。
 

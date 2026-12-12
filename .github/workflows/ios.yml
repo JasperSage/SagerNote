@@ -27,8 +27,11 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    runs-on: macos-26
-    timeout-minutes: 45
+    # Retry on macos-15 Intel/Xcode 26.3 after ARM jobs repeatedly received no runner; macOS 26 Intel/Xcode 26.6 failed at Swift module emission. Current-source build and XCTest remain required.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -41,10 +44,20 @@ jobs:
         run: xcodegen generate --spec project.yml
 
       - name: Build iOS simulator app
-        run: >-
-          xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
+        run: |
+          BUILD_LOG="$RUNNER_TEMP/ios-build.log"
+          BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
+            -destination "generic/platform=iOS Simulator"
+            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES
+            SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO
+            OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100'
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
+
+          # ZIPFoundation previously triggered Xcode service crashes while compiling both simulator architectures.
+          # Keep a single Intel simulator slice and serial build. Whole-module mode still terminated during the app compile,
+          # so use Swift's normal batch driver and emit slow type-check warnings to identify source hotspots.
+          "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
+          exit "${PIPESTATUS[0]}"
 
       - name: Run iOS unit tests
         env:
@@ -54,6 +67,9 @@ jobs:
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
+            SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100' \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
       - name: Upload test results
@@ -64,3 +80,4 @@ jobs:
           path: ${{ runner.temp }}/SagerNote-iOS.xcresult
           if-no-files-found: warn
           retention-days: 30
+

@@ -466,7 +466,7 @@ function dirty() { return view==="editor"&&edit&&draftSnapshot()!==edit.original
 
 function setEditor(record={},from=view,message="") {
   const reader=record.id&&modal?.type==="preview"?{parent:modal.parent,scrollTop:sheet.scrollTop,returnToLibrary:modal.data.returnToLibrary}:null;
-  edit={id:record.id||null,rev:record.rev||0,boardId:model.current,refs:(record.refs||[]).map(item=>({...item})),
+  edit={id:record.id||null,rev:record.rev||0,kind:record.kind||"note",type:record.type||null,boardId:model.current,refs:(record.refs||[]).map(item=>({...item})),
     pending:[],from:from==="board"?"board":"notes",original:"",reader,touched:false};
   close();
   screen("editor");
@@ -488,6 +488,28 @@ function setEditor(record={},from=view,message="") {
 
 const editorDraftPrefix=editor=>"editor:"+editor.boardId+":"+(editor.id||"new")+":";
 const editorDraftKey=editor=>editorDraftPrefix(editor)+editor.rev;
+function stableDraftID(identity){
+  let hash=2166136261;
+  for(const char of identity)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+  return "draft_"+(hash>>>0).toString(16).padStart(8,"0");
+}
+function editorDraftID(editor){
+  const identity=[model.library.id,editor.boardId,editor.id||"new:note"].map(value=>encodeURIComponent(String(value))).join(":");
+  return stableDraftID(identity);
+}
+function normalizeEditorDraft(value,editor){
+  if(!value||typeof value!=="object")return null;
+  if(value.format==="sagernote.editor-draft"&&value.version===1){
+    if(value.library_id!==model.library.id||value.board_id!==editor.boardId||value.card_id!==(editor.id||null)||value.draft_id!==editorDraftID(editor)||!Number.isSafeInteger(value.base_rev)||value.base_rev<0||!Number.isSafeInteger(value.saved_at)||value.saved_at<0||!value.content)return null;
+    return {...value,content:{...value.content,fields:value.content.fields||{},refs:Array.isArray(value.content.refs)?value.content.refs:[],
+      pending:Array.isArray(value.content.pending)?value.content.pending:[]}};
+  }
+  if(value.boardId!==editor.boardId||value.id!==(editor.id||null)||!Number.isSafeInteger(value.rev)||value.rev<0)return null;
+  return {format:"sagernote.editor-draft",version:1,library_id:model.library.id,board_id:editor.boardId,
+    card_id:editor.id||null,draft_id:editorDraftID(editor),base_rev:value.rev,saved_at:value.savedAt||Date.now(),
+    content:{kind:editor.kind||"note",type:editor.type||null,title:value.title||"",body:value.body||"",fields:{},
+      refs:Array.isArray(value.refs)?value.refs:[],pending:Array.isArray(value.pending)?value.pending:[]}};
+}
 
 function saveEditorDraft(){
   if(!edit)return;
@@ -504,8 +526,10 @@ function saveEditorDraft(){
       return copy;
     }));
     if(edit!==editor||editor.draftSaveVersion!==version)return;
-    const draft={id:editor.id,boardId:editor.boardId,rev:editor.rev,title:$("edit-title").value,body:$("edit-body").value,
-      refs:structuredClone(editor.refs),pending,savedAt:Date.now()};
+    const draft={format:"sagernote.editor-draft",version:1,library_id:model.library.id,board_id:editor.boardId,
+      card_id:editor.id||null,draft_id:editorDraftID(editor),base_rev:editor.rev,saved_at:Date.now(),
+      content:{kind:editor.kind||"note",type:editor.type||null,title:$("edit-title").value,body:$("edit-body").value,
+        fields:{},refs:structuredClone(editor.refs),pending}};
     await uiStorage.writeUI(editorDraftKey(editor),draft);
   })().catch(()=>toast("草稿暂未保存。"));
 }
@@ -514,20 +538,25 @@ const draftFileData=new WeakMap();
 
 async function restoreEditorDraft(editor){
   try{
-    const draft=await uiStorage.readUI(editorDraftKey(editor));
+    const exactKey=editorDraftKey(editor), raw=await uiStorage.readUI(exactKey);
+    const candidate=normalizeEditorDraft(raw,editor);
+    const exact=candidate?.base_rev===editor.rev?candidate:null;
+    if(exact&&(raw?.format!=="sagernote.editor-draft"||!raw.content?.fields||!Array.isArray(raw.content.refs)||!Array.isArray(raw.content.pending)))
+      await uiStorage.writeUI(exactKey,exact);
     if(edit!==editor||editor.touched)return;
-    if(draft){
-      $("edit-title").value=draft.title||"";
-      $("edit-body").value=draft.body||"";
-      editor.refs=draft.refs||[];
-      editor.pending=draft.pending||[];
+    if(exact){
+      $("edit-title").value=exact.content.title||"";
+      $("edit-body").value=exact.content.body||"";
+      editor.refs=exact.content.refs||[];
+      editor.pending=exact.content.pending||[];
       renderReferences();
       refreshNotePreview();
       $("editor-status").textContent="已恢复未保存的草稿。";
     }
-    const others=(await uiStorage.listUI(editorDraftPrefix(editor))).filter(item=>item.rev!==editor.rev);
+    const others=(await uiStorage.listUI(editorDraftPrefix(editor))).map(item=>normalizeEditorDraft(item,editor))
+      .filter(item=>item&&item.base_rev!==editor.rev).sort((a,b)=>b.saved_at-a.saved_at);
     if(edit===editor&&others.length){
-      editor.oldDraft=others.sort((a,b)=>b.savedAt-a.savedAt)[0];
+      editor.oldDraft=others[0];
       $("editor-status").textContent="发现基于旧版本的草稿。";
       $("editor-footer").insertAdjacentHTML("afterbegin",btn("old-draft","查看旧草稿"));
     }
@@ -537,8 +566,8 @@ async function restoreEditorDraft(editor){
 function oldDraftView(){
   const draft=edit?.oldDraft;
   if(!draft)return sub("没有旧草稿。");
-  return sub("草稿基于第 "+draft.rev+" 版。可以复制内容，核对当前版本后再编辑。")+
-    '<label class="field">旧草稿<textarea id="old-draft-copy" readonly>'+esc((draft.title||"")+"\n\n"+(draft.body||""))+'</textarea></label>'+
+  return sub("草稿基于第 "+draft.base_rev+" 版。可以复制内容，核对当前版本后再编辑。")+
+    '<label class="field">旧草稿<textarea id="old-draft-copy" readonly>'+esc((draft.content?.title||"")+"\n\n"+(draft.content?.body||""))+'</textarea></label>'+
     btn("copy-old-draft","复制草稿","primary")+error;
 }
 
@@ -699,6 +728,7 @@ function renderModal(focus=true,keep=false) {
   if(focus)$("sheet-title").focus({preventScroll:true});
 }
 function show(type,data={},parent=null) {
+  if(modal?.type==="custom"&&type!=="custom")persistCustomDraftNow(modal);
   if(parent&&sheet.open)parent.scrollTop=sheet.scrollTop;
   if(!sheet.open) {
     trigger=document.activeElement;
@@ -707,8 +737,15 @@ function show(type,data={},parent=null) {
     else if (typeof sheet.showModal==="function") sheet.showModal();
     else sheet.setAttribute("open","");
   }
+  if(type==="custom"){
+    const boardId=data.boardId||model.current;
+    const existing=data.id&&model.boards[boardId]?M.getCard(model.boards[boardId],data.id):null;
+    data={...data,boardId,libraryId:model.library.id,baseRev:data.restoreDraft?0:(existing?.rev||0)};
+    data.draftId=customDraftId(data);
+  }
   modal={type,data,parent};
   renderModal();
+  if(type==="custom")restoreCustomDraft(modal);
 }
 
 function sheetButtons(action,id){
@@ -726,6 +763,20 @@ function showOutlineReader(data,button){
 
 function close() {
   if(!sheet.open)return;
+  if(modal?.type==="custom"&&!modal.data.saved){
+    const active=modal,form=$("custom-form");
+    if(form)form.inert=true;
+    persistCustomDraftNow(active).then(saved=>{
+      if(modal!==active)return;
+      if(!saved){if(form)form.inert=false;return;}
+      closeNow();
+    });
+    return;
+  }
+  closeNow();
+}
+function closeNow(){
+  if(!sheet.open)return;
   stopMedia();modal=null;
   if(typeof sheet.close==="function")sheet.close();
   else sheet.removeAttribute("open");
@@ -733,13 +784,27 @@ function close() {
   if(trigger?.isConnected)trigger.focus({preventScroll:true});
 }
 function back() {
-  if(!modal?.parent){
-    const toLibrary=modal?.data.returnToLibrary;
-    close();
+  if(modal?.type==="custom"){
+    const active=modal,form=$("custom-form");
+    if(form)form.inert=true;
+    persistCustomDraftNow(active).then(saved=>{
+      if(modal!==active)return;
+      if(!saved){if(form)form.inert=false;return;}
+      backFrom(active);
+    });
+    return;
+  }
+  backFrom(modal);
+}
+function backFrom(active){
+  if(!active?.parent){
+    const toLibrary=active?.data.returnToLibrary;
+    closeNow();
     if(toLibrary)openLibrary();
     return;
   }
-  modal=modal.parent;renderModal();
+  modal=active.parent;renderModal();
+  if(modal.type==="custom")restoreCustomDraft(modal);
   sheet.scrollTop=modal.scrollTop||0;
   if(modal.returnFocus){
     const {action,id,index}=modal.returnFocus;
@@ -931,8 +996,9 @@ function previewView({id,boardId=model.current,anchor=""}) {
     if(boardId===model.current)controls=btn("edit-custom","编辑","primary",idAttr(id))+btn("element-export","导出卡片 JSON","secondary",idAttr(id));
   }
   return '<p class="subline">'+esc(kindName(item,scope)+(item.anchor?" · 时间 "+item.anchor:""))+'</p><h3>'+esc(item.title)+'</h3>'+media+
+    (item.kind==="custom"&&item.body?.trim()?'<article class="read-copy markdown">'+Markdown.render(item.body)+"</article>":"")+
     (item.assetId||item.sample?row(btn("download-asset","下载原文件","secondary",idAttr(item.id)+' data-board="'+esc(boardId)+'"')):"")+
-    (item.body?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
+    (item.body&&item.kind!=="custom"?'<p class="read-copy">'+esc(item.body)+"</p>":"")+
     (controls?row(controls):"");
 }
 function activityView() {
@@ -1045,6 +1111,115 @@ async function portableAssets(board){
 function placed(item) {
   clearSelection();close();screen("board");focusBoard(item.id);return save();
 }
+
+let customDraftTimer=null;
+let customDraftWrites=Promise.resolve();
+function customDraftIdentity(data){
+  return [data.libraryId,data.boardId,data.id||"new:"+data.key].map(value=>encodeURIComponent(String(value))).join(":");
+}
+function customDraftPrefix(data){return "custom:"+customDraftIdentity(data)+":";}
+function customDraftKey(data,rev=data.baseRev){return customDraftPrefix(data)+rev;}
+function customDraftId(data){return stableDraftID(customDraftIdentity(data));}
+function customDraftFields(form){
+  const fields={};
+  for(const control of form.elements){
+    if(!control.name||control.name==="card_title"||control.name==="card_body")continue;
+    fields[control.name]=control.type==="checkbox"?control.checked:control.value;
+  }
+  return fields;
+}
+function normalizeCustomDraft(value,data){
+  if(!value||value.format!=="sagernote.editor-draft"||value.version!==1||value.library_id!==data.libraryId||
+      value.board_id!==data.boardId||value.card_id!==(data.id||null)||value.draft_id!==data.draftId||
+      !Number.isSafeInteger(value.base_rev)||value.base_rev<0||!Number.isSafeInteger(value.saved_at)||value.saved_at<0||
+      !value.content||typeof value.content!=="object")return null;
+  return {...value,content:{...value.content,fields:value.content.fields||{},
+    refs:Array.isArray(value.content.refs)?value.content.refs:[],pending:Array.isArray(value.content.pending)?value.content.pending:[]}};
+}
+function queueCustomDraftWrite(data,value){
+  const key=customDraftKey(data);
+  customDraftWrites=customDraftWrites.catch(()=>{}).then(()=>uiStorage.writeUI(key,value));
+  return customDraftWrites.then(()=>true,()=>{
+    if(modal?.type==="custom"&&modal.data.draftId===data.draftId){
+      const status=$("form-error");if(status)status.textContent="草稿暂未保存，请保持此页打开后重试。";
+    }
+    return false;
+  });
+}
+function persistCustomDraftNow(active=modal){
+  clearTimeout(customDraftTimer);customDraftTimer=null;
+  if(active?.type!=="custom"||active.data.saved||!active.data.customTouched)return Promise.resolve(true);
+  const form=$("custom-form");if(!form)return Promise.resolve(true);
+  const draft={format:"sagernote.editor-draft",version:1,library_id:active.data.libraryId,board_id:active.data.boardId,
+    card_id:active.data.id||null,draft_id:active.data.draftId,base_rev:active.data.baseRev,saved_at:Date.now(),
+    content:{kind:"custom",type:active.data.key,title:form.elements.namedItem("card_title").value,
+      body:form.elements.namedItem("card_body").value,fields:customDraftFields(form),refs:[],pending:[]}};
+  return queueCustomDraftWrite(active.data,draft);
+}
+function scheduleCustomDraft(){
+  if(modal?.type!=="custom")return;
+  modal.data.customTouched=true;
+  clearTimeout(customDraftTimer);
+  customDraftTimer=setTimeout(()=>persistCustomDraftNow(modal),220);
+}
+function applyCustomDraft(form,draft){
+  const content=draft?.content||{};
+  form.elements.namedItem("card_title").value=content.title||"";
+  form.elements.namedItem("card_body").value=content.body||"";
+  for(const [name,value] of Object.entries(content.fields||{})){
+    const control=form.elements.namedItem(name);if(!control)continue;
+    if(control.type==="checkbox")control.checked=value===true;
+    else if(Array.isArray(value))control.value=value.join("\n");
+    else if(value&&typeof value==="object"&&typeof value.id==="string")control.value=value.id;
+    else control.value=value==null?"":String(value);
+  }
+}
+async function restoreCustomDraft(active){
+  const form=$("custom-form");if(!form)return;
+  const status=$("form-error");if(status)status.textContent="正在检查草稿…";
+  try{
+    await customDraftWrites.catch(()=>{});
+    const data=active.data;
+    if(modal!==active||data.customTouched)return;
+    let exact=data.restoreDraft;
+    if(!exact){
+      const candidate=normalizeCustomDraft(await uiStorage.readUI(customDraftKey(data)),data);
+      if(candidate?.base_rev===data.baseRev)exact=candidate;
+    }
+    if(modal!==active||data.customTouched)return;
+    if(exact){
+      applyCustomDraft(form,exact);
+      if(status)status.textContent=data.restoreDraft?"旧版本草稿已恢复为新卡片，请核对后保存。":"已恢复未保存的草稿。";
+      delete data.restoreDraft;
+    }
+    const older=(await uiStorage.listUI(customDraftPrefix(data))).map(item=>normalizeCustomDraft(item,data))
+      .filter(item=>item&&item.base_rev!==data.baseRev)
+      .sort((a,b)=>(b.saved_at||0)-(a.saved_at||0));
+    if(modal!==active||data.customTouched)return;
+    if(!older.length){if(status&&!exact)status.textContent="";return;}
+    data.staleDraft=older[0];
+    const notice=document.createElement("div");notice.className="message custom-draft-message";
+    const copy=document.createElement("p");copy.textContent=`发现基于第 ${data.staleDraft.base_rev} 版的草稿。可以查看后恢复为新卡片。`;
+    const restore=document.createElement("button");restore.type="button";restore.className="secondary";
+    restore.dataset.act="custom-restore-old-draft";restore.textContent="用旧草稿新建卡片";
+    notice.append(copy,restore);form.before(notice);
+  }catch{
+    if(modal===active){const status=$("form-error");if(status)status.textContent="草稿暂时无法读取。";}
+  }
+}
+async function clearCustomDraft(active){
+  active.data.saved=true;
+  const keys=[customDraftKey(active.data),active.data.restoredFromKey].filter((key,index,all)=>key&&all.indexOf(key)===index);
+  customDraftWrites=customDraftWrites.catch(()=>{}).then(async()=>{
+    for(const key of keys)await uiStorage.writeUI(key,undefined);
+  });
+  try{await customDraftWrites;return true;}
+  catch{
+    toast("卡片已保存，但草稿副本未能清理。可在本机存储恢复后再次打开编辑器。");
+    return false;
+  }
+}
+window.addEventListener("pagehide",()=>persistCustomDraftNow());
 
 async function openQuickText(){
   const target=model.current;
@@ -1259,6 +1434,12 @@ function act(name,node) {
       break;
     case "use-type": show("custom",{key:id},modal);break;
     case "edit-custom": if(card(id))show("custom",{key:card(id).type,id},modal);break;
+    case "custom-restore-old-draft":
+      if(modal?.type==="custom"&&modal.data.staleDraft){
+        const stale=modal.data.staleDraft;
+        show("custom",{key:modal.data.key,restoreDraft:stale,restoredFromKey:customDraftKey(modal.data,stale.base_rev)});
+      }
+      break;
     case "custom-toggle": toggleField(id,node.dataset.field);break;
     case "edit-note": if(view!=="editor"&&card(id)&&isNote(card(id)))setEditor(card(id));break;
     case "note-mode": noteMode(node.dataset.noteMode,true);break;
@@ -1417,6 +1598,7 @@ document.addEventListener("paste",event=>{
 $("search").addEventListener("input",renderList);
 $("library-search").addEventListener("input",event=>{libraryQuery=event.target.value;renderLibraryItems();});
 sheet.addEventListener("change",event=>{
+  if(event.target.form?.id==="custom-form")scheduleCustomDraft();
   if(event.target.id==="workflow-focus"&&modal?.type==="outline"){
     modal.data.flowFocus=event.target.value;renderModal(false,true);$("workflow-focus")?.focus({preventScroll:true});
   }
@@ -1455,6 +1637,7 @@ sheet.addEventListener("error",event=>{
   event.target.replaceWith(message);
 },true);
 sheet.addEventListener("input",event=>{
+  if(event.target.form?.id==="custom-form")scheduleCustomDraft();
   if(event.target.form?.id==="selection-import"&&modal?.data.id){
     const item=agentRequests[modal.data.id];
     if(item){modal.data.draft=event.target.value;rememberAgentRequest({...item,draft:event.target.value}).catch(()=>toast("修改内容暂未保存。"));}
@@ -1514,9 +1697,15 @@ sheet.addEventListener("submit",async event=>{
       save();show("cardTypes");toast("已导入「"+spec.label+"」");
     }catch(error){if(modal===active)$("form-error").textContent=error.message;}
   }else if(form.id==="custom-form"){
+    const active=modal, submit=form.querySelector('[type="submit"]');
+    submit.disabled=true;form.inert=true;
     try{
-      const {key,id}=modal.data;
-      const fields=Object.fromEntries(current().types[key].fields.flatMap(field=>{
+      await persistCustomDraftNow(active);
+      if(modal!==active)return;
+      const {key,id,boardId,baseRev}=active.data, scope=model.boards[boardId];
+      if(!scope||!L.visible(model,boardId))throw new Error("画板已不可用，请先保存草稿再重试。");
+      const type=scope.types[key];if(!type)throw new Error("卡片类型已更新，请重新打开编辑器。");
+      const fields=Object.fromEntries(type.fields.flatMap(field=>{
         if(field.type==="flag")return [[field.key,values.has(field.key)]];
         const value=values.get(field.key);
         if(!value)return [];
@@ -1526,16 +1715,28 @@ sheet.addEventListener("submit",async event=>{
           return items.length?[[field.key,items]]:[];
         }
         if(field.type==="media"){
-          const item=card(value);
+          const item=M.getCard(scope,value);
           if(!item)throw new Error("附件已删除。");
           return [[field.key,{id:item.id,rev:item.rev}]];
         }
         return [[field.key,value]];
       }));
-      const existing=card(id);
+      const existing=id?M.getCard(scope,id):null;
       if(id&&!existing)throw new Error("卡片已删除。");
-      placed(M.saveCustom(current(),key,String(values.get("card_title")||""),fields,existing));
-    }catch(error){$("form-error").textContent=error.message;}
+      if(existing&&existing.rev!==baseRev)throw new Error("卡片已在其他位置更新。草稿已保留，请重新打开并核对新版本。");
+      const previous=scope,next=structuredClone(scope);
+      const item=M.saveCustom(next,key,String(values.get("card_title")||""),fields,existing?M.getCard(next,id):null,String(values.get("card_body")||""));
+      model.boards[boardId]=next;
+      if(!await save()){
+        model.boards[boardId]=previous;
+        throw new Error("保存失败，卡片和草稿仍保留在本机；检查存储空间后重试。");
+      }
+      if(modal!==active)return;
+      await clearCustomDraft(active);
+      clearSelection();close();screen("board");focusBoard(item.id);
+      toast(id?"卡片已保存。":"卡片已添加。");
+    }catch(error){if(modal===active){const status=$("form-error");if(status)status.textContent=error.message;}}
+    finally{if(modal===active){submit.disabled=false;form.inert=false;}}
   }else if(form.id==="import-form"){
     const scope=current();
     const active=modal;

@@ -413,6 +413,7 @@
       "steps": [
         "让卡片点按继续直达阅读；长按在系统时限内显示线性进度，触发后选择/取消选择并保留触觉反馈；列表滚动取消长按。",
         "把选区操作留在卡片手势中，溢出菜单只提供排序；补齐卡片标题、选中状态与长按动作的无障碍语义。",
+        "为仅使用省略号或箭头的资料库菜单、画板返回控件提供明确的 TalkBack 名称，并用 Compose 语义动作验证入口可用。",
         "用 Compose E2E 验证长按选区、滑动不误选、菜单无选择入口；在真机完成 TalkBack、系统字号、方向变化、分屏和折叠屏检查。",
         "如设备检查暴露产品行为冲突，先记录 Android 决策日志，再继续其余不受影响的工作。"
       ],
@@ -430,6 +431,7 @@
       "acceptance": [
         "点按卡片打开阅读详情；长按进度按系统长按时限运行并选择/取消选区；滑动卡片列表不会误选，且保留触觉反馈。",
         "卡片菜单只包含可用的上移/下移操作；卡片无障碍语义公布标题、选中状态和长按动作。",
+        "无文字的资料库菜单与画板返回箭头具备可访问名称；Compose E2E 能以该语义完成打开菜单和返回资料库。",
         "Compose E2E 通过，并在 progress.md 记录提交与 Actions 结果；在本任务 manual 检查全部记录前保持 Android 手势/平台覆盖为 partial。"
       ]
     },
@@ -446,6 +448,8 @@
       "environment": "Windows / macOS / Linux + JDK 17 / Android SDK 37.2",
       "scope": [
         "apps/android",
+        ".github/workflows/android.yml",
+        "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
         "docs/mobile-migration/progress.md"
       ],
       "references": [
@@ -464,13 +468,16 @@
         "automatic": [
           "apps/android/gradlew -p apps/android testDebugUnitTest",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
+          "python scripts/check_sensitive_data.py",
           "python packages/contracts/verify.py",
-          "node apps/web/review-smoke.cjs"
+          "node apps/web/review-smoke.cjs",
+          "node prototype/bridge/verify.cjs"
         ],
         "manual": []
       },
       "acceptance": [
-        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果。"
+        "Android 模拟器验证 Keystore 密钥加密、资料库备份排除、同地址复用、换地址重输与同步清除；保留已有 HTTPS、选区范围、stale rev 拒绝回归。",
+        "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果；真机、性能、正式签名或未经 CI 验证的项目保持未完成。"
       ]
     },
     {

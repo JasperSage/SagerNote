@@ -15,6 +15,35 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertEqual(restored.currentBoard["futureBoardField"]?.string, "also-preserve")
     }
 
+    func testFolderCanContainBoardsAndRoundTrips() throws {
+        var document = try CanvasDocument(data: fixture())
+        try document.createFolder(title: "研究资料")
+        let folder = try XCTUnwrap(document.libraryItems.first(where: { $0.name == "研究资料" }))
+        XCTAssertEqual(folder.kind, "folder")
+        XCTAssertNil(folder.parent)
+
+        let boardID = try document.createBoard(title: "访谈分析", parent: folder.id)
+        let nestedBoard = try XCTUnwrap(document.libraryItems.first(where: { $0.id == boardID }))
+        XCTAssertEqual(nestedBoard.kind, "canvas")
+        XCTAssertEqual(nestedBoard.parent, folder.id)
+
+        let restored = try CanvasDocument(backupData: document.backupData())
+        XCTAssertEqual(restored.libraryItems.first(where: { $0.id == folder.id })?.name, "研究资料")
+        XCTAssertEqual(restored.libraryItems.first(where: { $0.id == boardID })?.parent, folder.id)
+        try restored.validate()
+    }
+
+    func testRecoveredCardCopiesDraftReferencesWithoutReplacingSource() throws {
+        var document = try CanvasDocument(data: fixture())
+        let source = try XCTUnwrap(document.cards.first(where: { $0.id == "n_one" }))
+        let ref: JSONValue = .object(["id": .string(source.id), "rev": .integer(source.rev), "title": .string(source.title)])
+        let recoveredID = try document.addCard(title: "恢复的旧结论", body: "保留正文", refs: [ref])
+
+        XCTAssertEqual(document.cards.first(where: { $0.id == "n_one" }), source)
+        XCTAssertEqual(document.cards.first(where: { $0.id == recoveredID })?.raw["refs"]?.array, [ref])
+        try document.validate()
+    }
+
     func testLegacyStateMigrationPreservesReferencesAndAddsRequiredFields() throws {
         let legacy = Data(#"{"version":1,"current":"b1","boards":{"b1":{"title":"旧画板","futureBoardField":"保留","cards":[{"id":"n_a","kind":"note","title":"起点","body":""},{"id":"n_b","kind":"note","title":"后续","body":"","refs":[{"id":"n_a"}]}]}}}"#.utf8)
         let document = try CanvasDocument(data: legacy)
@@ -43,6 +72,24 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertThrowsError(try document.editCard("n_one", expectedRev: 1, title: "冲突", body: ""))
     }
 
+    func testCustomCardEditWritesTypedValuesAndPreservesUnknownFields() throws {
+        var document = try CanvasDocument(data: customFixture())
+        try document.editCustomCard(
+            "c_one", expectedRev: 1, title: "已确认决策", body: "补充正文",
+            values: ["status": .string("已决定"), "future_note": .string("保留原值")]
+        )
+
+        let card = try XCTUnwrap(document.cards.first)
+        XCTAssertEqual(card.title, "已确认决策")
+        XCTAssertEqual(card.body, "补充正文")
+        XCTAssertEqual(card.rev, 2)
+        XCTAssertEqual(card.raw["values"]?["status"]?.string, "已决定")
+        XCTAssertEqual(card.raw["values"]?["future_note"]?.string, "保留原值")
+        XCTAssertEqual(card.raw["externalRef"]?.string, "ref-custom")
+        XCTAssertThrowsError(try document.editCustomCard("c_one", expectedRev: 1, title: "冲突", body: "", values: [:]))
+        try document.validate()
+    }
+
     func testAgentPatchCanEditOnlySelectedCardAndBodyOnly() throws {
         let patch = try AgentPatch(data: Data(#"{"format":"sagernote.selection-edit","version":1,"board_id":"b1","changes":[{"id":"n_one","rev":1,"text":"更新后的正文"}]}"#.utf8))
         var document = try CanvasDocument(data: fixture())
@@ -53,9 +100,77 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertThrowsError(try document.apply(patch, selectedIDs: ["other-card"]))
     }
 
-    func testManualMoveCannotBreakDependency() throws {
+    func testAgentPatchSeparatesReferencesAndTargetsAndMergesSparseFields() throws {
+        let patch = try selectionPatch("change_owner")
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        var document = try CanvasDocument(data: agentFixture())
+        let sourceBefore = try XCTUnwrap(document.cards.first(where: { $0.id == "voice_source" }))
+
+        try document.apply(patch, referenceIDs: references, targetIDs: targets)
+
+        let conclusion = try XCTUnwrap(document.cards.first(where: { $0.id == "conclusion" }))
+        XCTAssertEqual(conclusion.rev, 4)
+        XCTAssertEqual(conclusion.raw["values"]?["owner"]?.string, "Agent 建议")
+        XCTAssertEqual(conclusion.raw["values"]?["tags"]?.array?.count, 2)
+        XCTAssertEqual(conclusion.raw["values"]?["source"]?.object?["id"]?.string, "voice_source")
+        let confidence = conclusion.raw["values"]?["future_field"]?.object?["confidence"]
+        if case let .number(value)? = confidence {
+            XCTAssertEqual(value, 0.91, accuracy: 0.000001)
+        } else {
+            XCTFail("Expected the unknown confidence value to be preserved.")
+        }
+        XCTAssertEqual(conclusion.raw["future_card_field"]?.object?["version"]?.int, 7)
+        XCTAssertEqual(document.cards.first(where: { $0.id == "voice_source" }), sourceBefore)
+        try document.validate()
+    }
+
+    func testAgentRejectsReadonlyStaleUnknownAndPartialChangesAtomically() throws {
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        for name in ["stale", "reference_write", "unknown_field", "media_write", "partial_out_of_scope"] {
+            let patch = try selectionPatch(name)
+            var document = try CanvasDocument(data: agentFixture())
+            let before = document.raw
+            XCTAssertThrowsError(try document.apply(patch, referenceIDs: references, targetIDs: targets))
+            XCTAssertEqual(document.raw, before)
+        }
+    }
+
+    func testAgentNoopAndExplicitFieldClearDoNotDropOtherValues() throws {
+        let references = try selectionReferences()
+        let targets = try selectionTargets()
+        let noop = try selectionPatch("no_change")
+        var document = try CanvasDocument(data: agentFixture())
+        let before = document.raw
+        try document.apply(noop, referenceIDs: references, targetIDs: targets)
+        XCTAssertEqual(document.raw, before)
+
+        for name in ["clear_owner", "clear_owner_empty"] {
+            var clearedDocument = try CanvasDocument(data: agentFixture())
+            try clearedDocument.apply(try selectionPatch(name), referenceIDs: references, targetIDs: targets)
+            let conclusion = try XCTUnwrap(clearedDocument.cards.first(where: { $0.id == "conclusion" }))
+            XCTAssertNil(conclusion.raw["values"]?["owner"])
+            XCTAssertEqual(conclusion.raw["values"]?["tags"]?.array?.count, 2)
+            XCTAssertNotNil(conclusion.raw["values"]?["future_field"])
+            XCTAssertEqual(conclusion.rev, 4)
+        }
+    }
+
+    func testMoveAvailabilityMatchesDependencyValidation() throws {
         var document = try CanvasDocument(data: fixture())
+        XCTAssertFalse(document.canMoveCard("n_one", delta: -1))
         XCTAssertThrowsError(try document.moveCard("n_one", delta: 1))
+
+        let unrelated = try document.addCard(title: "无关联卡片", body: "")
+        XCTAssertTrue(document.canMoveCard(unrelated, delta: -1))
+        try document.moveCard(unrelated, delta: -1)
+        XCTAssertTrue(document.canMoveCard("n_two", delta: -1))
+        try document.moveCard("n_two", delta: -1)
+        XCTAssertFalse(document.canMoveCard("n_two", delta: -1))
+        let beforeRejectedMove = document.raw
+        XCTAssertThrowsError(try document.moveCard("n_two", delta: -1))
+        XCTAssertEqual(document.raw, beforeRejectedMove)
     }
 
     func testLinkIsDirectionalAndFollowsCanvasOrder() throws {
@@ -249,11 +364,56 @@ final class CanvasDocumentTests: XCTestCase {
                 }
             )
         }
-        return archive.data
+        return try XCTUnwrap(archive.data)
     }
 
     private func fixture() throws -> Data {
         Data(#"{"version":2,"current":"b1","futureState":"preserve-me","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"n_one","rev":1,"kind":"note","title":"一条记录","body":"事实","externalRef":"ref-1"},{"id":"n_two","rev":1,"kind":"note","title":"第二条","body":"依据"}],"types":{},"assets":{},"layout":{},"flow":{"rev":1,"order":["n_one","n_two"],"links":[{"from":"n_one","to":"n_two"}]},"futureBoardField":"also-preserve"}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
+    }
+
+    private func sharedSelectionFixture() throws -> [String: Any] {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let url = root.appendingPathComponent("examples/selection-edit-roundtrip.v1.json")
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    private func selectionPatch(_ name: String) throws -> AgentPatch {
+        let fixture = try sharedSelectionFixture()
+        let patches = try XCTUnwrap(fixture["patches"] as? [String: [String: Any]])
+        return try AgentPatch(data: JSONSerialization.data(withJSONObject: try XCTUnwrap(patches[name])))
+    }
+
+    private func selectionReferences() throws -> Set<String> {
+        let refs = try XCTUnwrap(sharedSelectionFixture()["refs"] as? [[String: Any]])
+        return Set(refs.compactMap { $0["id"] as? String })
+    }
+
+    private func selectionTargets() throws -> Set<String> {
+        Set(try XCTUnwrap(sharedSelectionFixture()["targets"] as? [String]))
+    }
+
+    private func agentFixture() throws -> Data {
+        let fixture = try sharedSelectionFixture()
+        let boardID = try XCTUnwrap(fixture["board_id"] as? String)
+        let cards = try XCTUnwrap(fixture["cards"] as? [[String: Any]])
+        let types = try XCTUnwrap(fixture["types"] as? [String: Any])
+        let ids = cards.compactMap { $0["id"] as? String }
+        let board: [String: Any] = [
+            "title": "研究", "next": cards.count + 1, "activity": [], "cards": cards,
+            "types": types, "assets": [:], "layout": [:],
+            "flow": ["rev": 1, "order": ids, "links": [["from": "voice_source", "to": "conclusion"]]]
+        ]
+        let entry: [String: Any] = ["id": boardID, "kind": "canvas", "name": "研究", "parent": NSNull(), "tags": []]
+        let state: [String: Any] = [
+            "version": 2, "current": boardID, "boards": [boardID: board],
+            "library": ["version": 1, "rev": 1, "entries": [boardID: entry]]
+        ]
+        return try JSONSerialization.data(withJSONObject: state)
+    }
+
+    private func customFixture() -> Data {
+        Data(#"{"version":2,"current":"b1","boards":{"b1":{"title":"研究","next":2,"activity":[],"cards":[{"id":"c_one","rev":1,"kind":"custom","type":"local.decision@1","title":"决策","body":"原正文","values":{"status":"待确认","future_note":"保留原值"},"externalRef":"ref-custom"}],"types":{"local.decision@1":{"id":"local.decision","version":1,"label":"决策卡","fields":[{"key":"status","label":"状态","type":"choice","options":["待确认","已决定"]}],"presentation":{"preview":["status"]}}},"assets":{},"layout":{},"flow":{"rev":1,"order":["c_one"],"links":[]}}},"library":{"version":1,"rev":1,"entries":{"b1":{"id":"b1","kind":"canvas","name":"研究","parent":null,"tags":[]}}}}"#.utf8)
     }
 }
 
@@ -269,5 +429,10 @@ final class MarkdownFormatterTests: XCTestCase {
     func testListFormatsOnlySelectedLines() {
         let result = MarkdownFormatter.apply(.task, to: "before\none\ntwo\nafter", selection: NSRange(location: 8, length: 3))
         XCTAssertEqual(result.text, "before\n- [ ] one\n- [ ] two\nafter")
+    }
+    func testQuoteFormatsTheLineAtTheCaret() {
+        let source = "## Finding\nA clear finding."
+        let result = MarkdownFormatter.apply(.quote, to: source, selection: NSRange(location: (source as NSString).length, length: 0))
+        XCTAssertEqual(result.text, "## Finding\n> A clear finding.")
     }
 }

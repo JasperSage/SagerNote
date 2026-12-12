@@ -1,6 +1,75 @@
 # 移动端迁移进度
+## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 
-- 未验收项仍包括真实设备 Keychain/媒体操作、`.sager.bundle` 导入导出、VoiceOver/大字号、外部 MCP 和 Android SAF 真机路径。模拟器通过不等于 iOS 整体完成。
+- #180 的新卡草稿重开恢复测试超时；a0398c0 按新建弹窗会话隔离 Compose 状态，并固定恢复提示。#181 中该草稿测试不再失败，唯一失败项是备份确认弹窗被 Compose 在 `DefaultDispatcher` 线程创建。
+- e86e3ff 在文件恢复后台处理完成后，通过 `Dispatchers.Main.immediate` 发布 Compose 弹窗状态，避免 Dialog 运行在无 Looper 的 worker。Android #182 正在复验；在 CI 全绿前不标完成。
+- 当前本机无 Java/JDK 与 Android SDK，只完成共享契约、隐私、覆盖、Web 包和差异静态检查。Android 模拟器和真机结果以 #182 与后续真机验收为准；不要把备份恢复弹窗问题混记为草稿恢复问题。
+
+接续：检查 Android #182 的 JVM/data、APK 与 Android 35 Compose E2E 结果。若失败，先从 Gradle HTML/JUnit 和 emulator logcat 找首个产品栈帧；修复后复跑完整工单并同步 `docs/HANDOFF.md` 与评审任务队列。
+
+## 2026-12-10 · T05 排序与导航返回（Android CI 通过，Apple/真机待验）
+
+- Android 排序菜单和领域写入都使用依赖感知的相邻移动判定；不允许的移动被禁用，领域测试检查顺序与 revision 均不变。
+- Android 资料库新增名称搜索；搜索状态及命中位置在打开画板后返回时保留。文件夹导航与大纲关闭也恢复各自的滚动位置。
+- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 的数据/JVM、APK 和 Android 35 Compose E2E 全通过；27 项连接测试 0 失败，覆盖合法/非法排序、搜索往返、目录返回和大纲滚动。artifact 16425478621，已在 D 盘归档。
+- Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 与 Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 全流程通过。Windows artifact 16424524536 已归档在 D 盘；iOS #133 与 macOS #108 在第一步前取消，steps=0，没有 Apple 构建或测试证据，原因未知。
+- T05 保持 `in_progress`：iOS 搜索没有和 Android 同步，iOS/macOS runner 未运行，真机低存储/进后台/进程终止场景未测；Android 搜索只覆盖名称、不覆盖卡片正文。Android 整体与 Apple 覆盖保持 partial。
+
+下一步核对 Windows 与 Apple run 的结束状态；Apple 没启动时保留 partial，再同步覆盖矩阵与任务队列。Android 真机验收继续使用合成资料，不使用个人库或附件。
+
+## 2026-12-10 · T04 编辑草稿恢复（Android/Windows CI 通过；Apple runner 未分配）
+
+- 共用 editor-draft.v1 contract 记录资料库/画板/卡片 ID、稳定 draft ID、base_rev、正文、自定义字段、来源引用与待提交附件；见契约说明（../../packages/contracts/README.md）和 schema。
+- Android/iOS 使用设备密钥加密的应用私有草稿，Web 使用 IndexedDB。Android 系统返回和编辑器关闭先写草稿，保存失败时保留编辑界面；同版本可恢复，旧版本只能核对后另存为新卡片。
+- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 通过 JVM/data tests、debug APK 与 Android 35 Compose E2E，覆盖新卡系统返回恢复、旧版本冲突及自定义卡保存后重新查看。Artifact：16406749187。
+- Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的 Web/MCP、桌面布局、Tauri、Rust 单测、NSIS installer、重启恢复及打包 MCP 检查全部通过；installer artifact：16407233367。Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
+- iOS #122 与 macOS #97 的两次 attempt 都排队约 15 分钟后取消，且没有步骤/日志，因此没有 Apple 构建或测试证据。本机无 JDK/Android SDK，Android 构建来自 CI。
+- 真机低存储、强杀/后台恢复、系统备份、输入法中断与跨设备恢复仍待设备验收；保持未验证平台 partial。
+
+下一步核实 Apple attempt 2 是否启动；未启动不视作源码失败，也不能记为通过。
+## 2026-12-10 · T03 Agent API 传输安全（Android 通过；iOS 复验待 runner）
+
+- Android OpenAiCompatibleAgentClient 改为可注入 HTTPS 连接工厂，并用可取消阻塞调用处理网络读写。自动重定向关闭；响应读取最多消费上限外 1 字节后拒绝；失败只展示 HTTP 状态类错误，不回显服务响应正文。请求仍只接收当前选区生成的上下文，体积上限 250,000 字符。
+- 新增 JVM 传输测试：核对 Bearer Key 和选区请求体、重定向响应被拒绝且不跟随、响应内容不回显、取消请求可打断并断开连接。凭证存储原有 Android 模拟器测试覆盖同地址复用、跨域/跨端口换址要求新 Key、清除 KeyStore alias、密钥不进入备份。
+- Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 的数据/Agent JVM 单测、APK 构建、Android 35 Compose E2E 全通过；Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过隐私与共享 Schema 检查。此为 CI 模拟器证据，真实手机/服务商验收仍未完成。
+- CI 调试中曾发现新测试缺少凭证类型导入；首次取消夹具阻塞了 runBlocking 事件线程，导致超时。现以 Dispatchers.Default 启动夹具，并以 InterruptedException 对齐 runInterruptible 取消语义；通过的是上述最新 run，旧失败 run 不作为通过证据。
+- iOS run [48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 构建成功，但 UI 测试在从工具栏菜单新增卡片后未出现编辑器。CanvasScreen 已将编辑器开启延至菜单关闭后的主线程轮次，UI 测试也改为点菜单项中心；新 iOS run [48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 在本记录时仍 queued、0 steps，因此这项修复未验证，iOS 保持 partial。macOS run 48471429404 queued；Windows run 48471429234 执行中。
+- 代码提交 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7) 是本轮 Android 通过验证的代码基线；后续提交只有进度文档。所有源代码修改通过 GitHub PR 分支完成，未改动本地工作区或其他软件。
+
+下一步先等 iOS [run 48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 启动并核对新增卡片编辑器 UI 路径；失败时读 XCTest 诊断并修复产品交互/自动化定位，不绕过断言。保持 T03 `in_progress` 直到 iOS 结果可核验，然后同步评审任务 JSON、覆盖矩阵与交接文档；再按依赖进入 T04 Android/iOS 草稿保存与 revision 冲突恢复。
+
+
+## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
+
+- Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过；artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。验证正文和 Schema 字段编辑、保存、重开及 Markdown 预览。
+- 代码修复 ba7d06f 限定 Markdown 预览语义容器；维护提交 3c87ee3 只将 Android Kotlin 源码与测试行尾规范为 LF，匹配 eol=lf，无行为变化。会在提交后重跑 Android CI。
+- Windows #39 的浏览器/MCP、Rust、恢复与安装包全通过。iOS #58、macOS #33 重跑无 runner steps，维持 partial。Android 整体仍 partial，其他真机/SAF/恢复项目未验收。
+## 2026-12-09 · 自定义卡片 Markdown 正文编辑（Android E2E 待 CI）
+
+- Web 和桌面共享自定义卡片编辑器已补 Markdown 正文保存/渲染；Android 自定义卡片编辑器已有正文栏，本轮将 Compose E2E 扩展为正文与字段共同编辑、保存后重新打开并检查渲染。代码见 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d)。
+- Android #95 验证的是字段表单编辑，不覆盖本次新增的正文 UI 断言；当前 head 的 Android workflow 尚待启动。iOS 领域测试覆盖正文保存，但当前代码尚无模拟器构建证据。
+- Web Playwright smoke 已包含 Markdown 新建/编辑/详情/导出往返；本机缺 Playwright 未能启动，等待 Windows CI。Android 真实 SAF、低存储/强杀、读屏和大字设备验收继续作为人工缺口。
+
+## 2026-12-09 · 跨平台 Schema 自定义字段编辑（Android 通过；iOS 待构建）
+
+- Android 与 iOS 现按类型 Schema 编辑文本、数字、布尔、选项、列表和已有媒体引用；标题、Markdown 正文和自定义值通过一次 rev 校验保存。未知字段继续保留。Android Compose E2E 验证编辑、保存、关闭后重开；领域测试覆盖 rev 冲突和未知字段。Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 全部通过，APK artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)。
+- iOS `CanvasScreen` 与 `CanvasDocument` 编辑代码和 XCTest 已加入 [fb6b2de](https://github.com/JasperSage/SagerNote/commit/fb6b2dee4913467f5d9c8bcc27f9536e469b98d0)，但 [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) queued、0 steps，尚无编译证据。Android/iOS 的类型导入/管理、原生附件采集仍未完成。
+- 下一步先检查 iOS runner 是否启动，再实现类型管理与媒体采集。真实设备 SAF/文件提供方、低存储/强杀、读屏和大字体验收保持待办；不要因 Android 模拟器通过而提升其他端状态。
+
+## 2026-12-09 · Android-09 无障碍导航与大纲切换（Android #84 全通过）
+
+- 资料库的“•••”操作菜单和画板的“‹”返回箭头现分别公布“资料库操作菜单”“返回资料库”语义名称，避免屏幕阅读器只读出图形符号。
+- 新增 Compose E2E，通过可访问名称打开资料库菜单并确认新建入口可见，以及通过返回语义从画板回到资料库。Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 的大纲切换测试触发 Compose `SlotWriter.moveSlotGapTo` 数组越界，仪器进程崩溃；菜单语义测试已通过、返回语义测试未执行。
+- 代码提交 [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 先关闭大纲 Dialog，等待一帧后再打开来源卡片 Dialog。Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 全流程通过，Android 35 报告为 19 tests、0 failures；资料库菜单语义、画板返回和大纲切换回归均通过，artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。Repository Quality [#189](https://github.com/JasperSage/SagerNote/actions/runs/48115312565) 通过。敏感扫描、平台矩阵、共享 Schema、MCP 回归和差异检查本地通过；共享 JS 检查使用 Node 22.22.1。
+- Android-09 仍为 `partial`：Compose E2E 通过，但真机 TalkBack、最大系统字号、方向/分屏、折叠屏和实体触控检查尚未完成；自动化语义测试不代替设备验收。
+
+## 2026-12-09 · Android Agent 凭证清理与备份边界（CI #80 全通过；真机待验）
+
+- `AgentConnectionStore.clear()` 现在先同步提交凭证删除，再移除 Keystore 密钥；删除写入失败会保留可见错误，不会在界面上误报成功。ViewModel 捕获清理失败并保留当前连接状态供用户重试。
+- 新增 Android 仪器测试，验证 API Key 在偏好中仅保存密文、资料库备份不包含独立连接凭证、Android 自动备份关闭、同一 HTTPS 地址可复用 Key、换地址必须重新输入、清除后偏好和凭证读取均为空。请求只发送圈选内容、HTTPS 限制、越选区修改拒绝和 stale rev 拒绝已有规则/数据层测试覆盖。
+- Android run [#78](https://github.com/JasperSage/SagerNote/actions/runs/48101041250) 的 JVM/APK 通过，但仪器测试编译因 `JsonLibraryStore` 漏传 `seedJson` 失败；已修复测试夹具。run [#79](https://github.com/JasperSage/SagerNote/actions/runs/48103191596) 的 JVM、APK、instrumentation 编译通过；Android 35 报告含 17 项测试、0 失败、测试退出码 0，三项 `AgentConnectionStoreTest` 均在报告中。
+- #79 的 Gradle 和 17 项仪器测试通过，workflow 却因 Runner 将多行脚本拆成独立 shell 而 exit 2。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 把 Gradle、日志尾部和退出码放入同一命令；Android [run #80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 全流程通过，artifact [16189400578](https://github.com/JasperSage/SagerNote/actions/runs/48105550895/artifacts/16189400578) 的 XML 显示 17 tests、0 failures、exit 0。Repository Quality [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 通过。
+- 当前没有本机 JDK/Android SDK；Android `agent_api_and_mcp` 仍为 `partial`，凭证回归已验收但 Android 原生 MCP Host、真实设备、系统备份恢复与进程中断仍未完成。
 
 ## 2026-12-08 · Android-09 卡片手势反馈与无障碍语义（Android run #75 全通过；真机待验）
 

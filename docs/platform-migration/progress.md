@@ -1,6 +1,115 @@
 # 跨端迁移进度
+## 2026-12-11 · T03–T05 回归接续（当前 head e86e3ff，CI 部分进行中）
 
-最后更新：2026-12-08
+- Android #180 草稿重开问题在 a0398c0 修复；#181 只剩备份确认对话框错误线程这一项失败，草稿恢复用例不再失败。e86e3ff 将待确认恢复状态显式派发到 Main，Android #182 正在复验。
+- iOS #141 的 Markdown 引用流程通过，但重启后重开画板仍因主线程不空闲失败。e86e3ff 避免在导航时执行整库校验和加密写入，并读取 UIKit 实时选区；iOS #142 正在复验。
+- Windows #122、macOS #116 及较早的 Windows #121、macOS #115 均完整通过，Node 24 附件基准与生产验证步骤成功。Repository Quality #287 已通过；e86e3ff 的四平台新 run #182/#142/#117/#123 仍需收敛后再记本轮结果。
+- T03、T04、T05 保持 `in_progress`；当前没有新增真机验收。Windows 主机无 Java/Xcode，契约、隐私、覆盖矩阵和 Web 包检查本机通过。
+
+## 2026-12-11 · T06 MCP 附件分页（Windows/macOS Node 24 CI 验证通过）
+
+- `Store.asset` 由“每页读+哈希整份附件”改为“首次校验、复用受限句柄、每页区间读取”。每页仍核对授权和 rev；句柄最多 8 个、2 分钟闲置过期，关闭/GC 时释放；`SAGER_ASSET_CACHE=0` 提供全量逐页校验回退。
+- `node prototype/bridge/verify.cjs` 通过：分页哈希、跨页拒权、旧 rev、缓存 LRU/过期/关闭、文件替换与损坏、重启和兼容回退。D 盘运行的基准在 Windows Node 22 上冷/热各 30 次，另测 2/8 并发进程。单次冷进程 16 MiB、热分页 8 MiB；旧评估值为 2,736 MiB，读量倍率分别为 171×/342×。原始样本与边界见 [T06 报告](t06-asset-pages-2026-12-10.md)。
+- Windows [run #121](https://github.com/JasperSage/SagerNote/actions/runs/48705860978) 与 macOS [run #115](https://github.com/JasperSage/SagerNote/actions/runs/48705861001) 的 Node 24.23.0 基准、共享合同和桌面工作流全通过；同样的步骤在 Windows [run #122](https://github.com/JasperSage/SagerNote/actions/runs/48707756835)、macOS [run #116](https://github.com/JasperSage/SagerNote/actions/runs/48707757073) 再次通过。Windows/macOS JSON artifact 保存在 `D:\code\_sagernote_ci_artifacts\t06`，仓库报告记录公开合成样本，不含个人资料。
+- 验收范围是附件读取量、哈希、权限拒绝、取消边界和桌面构建；没有跨 Node 版本宣称墙钟改善，也不代表整体 UI 体验提升 100 倍。T06 的性能验收可标 `verified`，整体 MCP/平台覆盖仍按矩阵保持原状态。
+
+## 2026-12-10 · T05 排序与导航返回（Android CI 通过，跨端待补）
+
+- `canMoveCard` 与写入操作保持相同的依赖约束；Android/iOS 非法相邻移动不会改变 flow 顺序或 revision。Android 新增资料库名称搜索，并在从结果进入画板、关闭大纲时恢复查询和滚动锚点。
+- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 通过数据/JVM、APK 和 Android 35 Compose E2E；27 项连接测试 0 失败。Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 通过。
+- Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 全流程通过浏览器/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复与随包 MCP 检查。iOS #133 和 macOS #108 在首个步骤前取消、steps=0；没有构建证据，原因未知，不能作为代码失败或通过的证据。
+- T05 仍为 `in_progress`：当前新增搜索只在 Android，范围是画板/资料名称；卡片正文检索、iOS/macOS 运行、不同尺寸真机操作与完整五端返回语义仍待验收。Apple 与未测设备保持 partial。
+
+接续检查最新 PR head 的 Windows 与 Apple Actions，再更新覆盖矩阵和评审任务队列。runner queued/zero-step 一律不计为构建通过。
+
+## 2026-12-10 · T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
+
+- 五端共用 editor-draft.v1 的身份和版本冲突语义：按资料库/画板/卡片定位，保存正文、字段、引用与待提交附件；同 rev 草稿可恢复，旧 rev 必须核对后另存为新卡片。
+- Web 使用 IndexedDB，Android/iOS 使用设备密钥加密的应用私有存储；Windows/macOS 复用 Web 编辑器。Android 返回键和关闭操作都先保留未保存草稿，明确保存才更新正式卡片。
+- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 的 JVM/data tests、APK 与 Android 35 Compose E2E 全通过；Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的 Web/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复与 MCP 打包检查全通过；Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
+- iOS #122 与 macOS #97 的两次 attempt 都排队约 15 分钟后取消且没有步骤/日志，无 Apple 验证。T04 保持 in_progress，五端覆盖仍为 partial。
+- D 盘静态覆盖、隐私、JS/Python contract 与差异检查通过。本机无 JDK/Android SDK；真实设备低存储/强杀、Apple UI、跨设备恢复和系统备份仍未验收。
+
+接续监视 Apple attempt 2 并记录实际结果；如果 runner 仍不可用，则保留 partial，继续独立任务。更新移动端进度与评审任务队列，不要把 queued/zero-step 记作通过。
+## 2026-12-10 · Agent 传输边界复核（Android CI 通过，Apple 等待复验）
+
+本轮在 Android Agent 客户端加入可注入 HTTPS 连接工厂及可取消的阻塞调用；测试覆盖选区请求与 Bearer 凭证、重定向拒绝、有限响应读取、服务端错误正文不回显和取消断连。Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 已通过 JVM、APK 与 Android 35 Compose E2E，Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过。
+
+iOS 模拟器构建在 [run 48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 成功，但新增卡片的 UI 测试没有找到编辑器。已修复菜单关闭时的状态更新时序和 XCTest 点击位置；最新 iOS [run 48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 仍 queued、没有执行步骤，故不升级覆盖状态。Windows [run 48471429234](https://github.com/JasperSage/SagerNote/actions/runs/48471429234) 仍执行中，macOS [run 48471429404](https://github.com/JasperSage/SagerNote/actions/runs/48471429404) 仍排队。Agent API/MCP 的 iOS/macOS 和整体五端能力继续标 partial。
+
+接续优先核实 iOS 新建卡片/编辑器 UI 回归和 Windows 当前构建；Apple runner 未分配不等同于源码失败或构建通过。T03 的实现证据、Android 测试历史与重试原因见 [移动端进度](../mobile-migration/progress.md)；完成 T03 后再推进 T04 本地草稿恢复。
+
+
+## 2026-12-09 · T01 固定基线与五端证据
+
+- 11×5 共 55 个能力单元都补上源码提交、验证层级、运行环境和证据链接；[覆盖校验](../../scripts/verify_platform_coverage.py) 会拦截无环境/无 Actions 结果的 `verified`。
+- 固定合成语料 A 并通过 SQLite 打开、修改、保存、关闭重开及未知字段保留；校验命令见 [基线记录](t01-baseline-2026-12-09.md)。
+- Android #98、Windows #39、Repository Quality #203 对应的成功范围和环境已经记录。iOS #58、macOS #33 为取消且无 steps，原因未知；`local_asset_sidecars` 的 Apple 状态已从 `verified` 降为 `partial`。
+- 旧性能数据的单位已分开说明：卡片微基准为 40 批 `ms/op`；MCP 附件为字节、页和毫秒，旧 MCP 数据只有单样本，不作为稳定延迟结论。
+
+## 2026-12-09 · 自定义卡片 Markdown 正文：Web、Android、Windows 已验收
+
+- Android [#98](https://github.com/JasperSage/SagerNote/actions/runs/48167566580) 全通过：JVM/data、APK 与 Android 35 Compose E2E。用例编辑自定义正文和 Schema 字段、保存、重开卡片、在详情预览中渲染 Markdown。artifact [16221960539](https://github.com/JasperSage/SagerNote/actions/runs/48167566580/artifacts/16221960539)，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。
+- Windows [#39](https://github.com/JasperSage/SagerNote/actions/runs/48167566577) 全流程通过：浏览器/MCP E2E、布局、Tauri/Rust、NSIS、存储恢复和捆绑 Node/MCP。artifact [16222590413](https://github.com/JasperSage/SagerNote/actions/runs/48167566577/artifacts/16222590413)，SHA-256 0d11bf26ae2bf4416bf72d7ed37ffb5f3b076bc9b0214b4a52ae1da7d32b7d1f。Repository Quality [#203](https://github.com/JasperSage/SagerNote/actions/runs/48167566662) 通过隐私、契约、矩阵和独立 HTML 检查。
+- Android #97 的失败来自相同正文出现在画板摘要与详情预览；提交 ba7d06f 为阅读预览添加稳定 testTag，并在预览容器内检查正文后代。#98 已通过。
+- 工程维护提交 [3c87ee3](https://github.com/JasperSage/SagerNote/commit/3c87ee33814782f0050944eda1d7341af4781e60) 将两个 Android Kotlin 文件规范为 LF，与仓库 .gitattributes 的 eol=lf 一致；仅调整换行，没有运行逻辑变化。该提交入 PR 后会重跑 Android CI。
+- iOS [#58](https://github.com/JasperSage/SagerNote/actions/runs/48167566664) 与 macOS [#33](https://github.com/JasperSage/SagerNote/actions/runs/48167566576) 的重跑仍 queued、0 steps，无构建证据，维持 partial。custom_card_markdown_body：Web/Android/Windows verified，iOS/macOS partial；Android 整体仍 partial。
+## 2026-12-09 · 自定义卡片 Markdown 正文跨端对齐（Actions 待验）
+
+- 代码提交 [`8902a09`](https://github.com/JasperSage/SagerNote/commit/8902a095d59cf87d1ea01812bbc8de06d7e3025d) 为 Web/桌面自定义卡片新增 Markdown 正文编辑与阅读渲染；共享 `saveCustom` 在编辑、字段切换和导入升版时保留正文。独立 HTML 已重建。Android Compose E2E 扩展为同时修改正文和字段、保存、重新打开并检查 Markdown 渲染；Web Chromium/WebKit smoke 覆盖新建、编辑、展示及导出往返。
+- 本机检查通过：隐私扫描、五端覆盖矩阵（11 项）、standalone pack、Node 语法和 Node 24 + Python 共享契约。浏览器 smoke 未能在本机启动，仓库当前环境没有安装 Playwright；这属于测试依赖缺失，不是产品测试通过。新代码提交后的 GitHub Actions 尚待运行。
+- `custom_card_markdown_body` 已加入覆盖矩阵，五端均标 `partial`：Android 自动化回归在当前头等待 CI；Web/Windows 的浏览器 E2E 待新 CI；iOS 新增 XCTest 与编辑器待构建；macOS 共用桌面 UI 但本轮无构建证据。前一轮 iOS #55/macOS #30 因 runner 未启动而取消，不能作为通过。
+- 下一步：确认当前 PR head 的 Repository Quality、Android、Windows、iOS、macOS workflows。按失败日志修复并重跑；有构建但缺真机验收的平台继续 partial。成功后仅提升覆盖矩阵中有直接构建/测试证据的条目。
+
+## 2026-12-09 · Schema 自定义字段编辑（Android / Windows 通过，Apple 未构建）
+
+- 代码基线 [`fb6b2de`](https://github.com/JasperSage/SagerNote/commit/fb6b2dee4913467f5d9c8bcc27f9536e469b98d0) 将共享 Schema 自定义卡片编辑接入 Android 与 iOS：字段类型包含文本、数字、布尔、选项、列表和媒体引用；标题、Markdown 正文、字段值按单次 rev 校验提交；未知扩展字段原样保留。Android [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 的 JVM/data 测试、APK 与 Android 35 Compose E2E 全通过，artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)，SHA-256 `f8b6e544038093b1d9e6ed1d78a0d4987f3fc0d8b08f740be6a0382c0a86f0ad`。
+- Windows [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48153263493) 的浏览器/MCP、布局、存储、Rust 与安装包工作流通过；artifact [16212786303](https://github.com/JasperSage/SagerNote/actions/runs/48153263493/artifacts/16212786303)，SHA-256 `902e1928cbee9a38ce9a6fe4afffa2865777efd5d3eb790229d2af811aa20efc`。Repository Quality [run #200](https://github.com/JasperSage/SagerNote/actions/runs/48153263506) 通过隐私扫描、共享 Schema、standalone HTML 和五端覆盖矩阵。
+- iOS [run #55](https://github.com/JasperSage/SagerNote/actions/runs/48153263483) 与 macOS [run #30](https://github.com/JasperSage/SagerNote/actions/runs/48153263458) 已取消，两个 job 都没有步骤，runner 未启动。iOS 对应编辑器和 XCTest 已进代码，但本轮尚未构建；macOS 也没有本轮构建证据。两端继续保持 partial。
+- 下一步：检查 Apple runners 是否开始执行；启动后按 Xcode/XCTest 日志修复。随后完成 Android/iOS 类型管理与真实媒体采集，并为 Web/桌面共享 Schema 编辑体验加回归。继续覆盖真机文件提供方、恢复、无障碍和 MCP；不将一端通过外推到其他平台。
+
+## 前序 · Android 附件包 E2E 稳定性修复（#93 已通过）
+
+- 代码提交 [e3de1e9](https://github.com/JasperSage/SagerNote/commit/e3de1e9bd4447440e6e2a029a944b446b0973f42) 修复 Android UI 测试读取附件包的竞态：旧断言只等待输出文件非空，导出仍在 IO dispatcher 写入时就开始遍历 ZIP，偶发看不到附件 entry。现在测试用 `ZipFile` 打开中央目录，并在 `waitUntil` 中等待完整归档和 `manifest.json` 可读后才校验附件哈希 entry。应用导出流程未改。
+- Android [run #92](https://github.com/JasperSage/SagerNote/actions/runs/48144315568) 的 JVM/data tests 与 APK 构建通过，仅一项 Compose E2E 因上述读取时序失败。修复后的 Android [run #93](https://github.com/JasperSage/SagerNote/actions/runs/48146973602) 全流程通过：JVM/data tests、APK、Android 35 Compose E2E；artifact [16209951181](https://github.com/JasperSage/SagerNote/actions/runs/48146973602/artifacts/16209951181)，SHA-256 `52457bbcc6c49cedc853a5643e6fb72e7b81696f72ac2cb4825d2fe91de18be6`。
+- Repository Quality [run #198](https://github.com/JasperSage/SagerNote/actions/runs/48146973595) 全通过：隐私扫描、共享 Schema、standalone HTML 和五端矩阵。Node 16 的本机直接运行因缺少 `globalThis.crypto` 失败；使用 Codex 随附 Node 24.22.3 重跑 `python packages/contracts/verify.py` 通过。Windows [run #34](https://github.com/JasperSage/SagerNote/actions/runs/48146973630) 的浏览器/MCP、布局、存储和 Tauri 检查通过，当前正在运行 Rust 单元测试。
+- iOS [run #53](https://github.com/JasperSage/SagerNote/actions/runs/48146973501) queued，macOS [run #28](https://github.com/JasperSage/SagerNote/actions/runs/48146973565) pending，job 都没有步骤；之前 `macos-26` 的无 runner 取消与本轮 `macos-15` 等待都不是构建结果。Apple 状态维持 partial。
+- 该修复的进度已由上方 `fb6b2de` 条目接续；保留本段作为 ZIP 导出竞态的历史根因记录。
+
+## 2026-12-09 · iOS 自定义卡片安全展示与 Apple runner 回退（构建待验）
+
+- iOS 现在按画板 `types` 注册表展示自定义卡片：列表采用 `presentation.preview`，详情按类型字段顺序展示；媒体引用解析为来源标题，URL 只开放带主机名的 HTTP/HTTPS 地址。未知类型仍展示可读字段并保留原始 JSON；`dataUrl`、Base64、bytes、binary 和 payload 不作为文字展示。
+- 新增 `CustomCardPresentationTests` 覆盖字段/预览顺序、未知类型、附件载荷隐藏、媒体引用解析和不安全 URL。自定义字段目前只读；iOS 类型导入/管理、字段编辑与原生附件采集仍未完成，所以 `media_and_custom_elements.ios` 只从 planned 提升到 partial。
+- iOS [run #51](https://github.com/JasperSage/SagerNote/actions/runs/48137239895) 和 macOS [run #26](https://github.com/JasperSage/SagerNote/actions/runs/48137239970) 在 `macos-26` 队列 15 分钟后被取消：两个 job 都是 `runner_id=0`、`steps=[]`，没有运行源码或测试。这是 runner 未分配，不能归类为代码通过或代码失败。
+- 两个 Apple workflow 改为仍受 GitHub 支持的 `macos-15` 标签后随本次提交重跑；该标签变化只是改善调度机会，不代替构建证据。当前开发机无 Xcode，iOS/macOS 仍待 Actions 构建和测试；真机验收仍需单独记录。
+- 使用 Node 22.22.1 的本机回归：Chromium/WebKit `file://` 与 HTTP smoke 全部通过；review-smoke 两引擎通过；Windows/macOS 模拟窗口布局、Markdown、桌面资料包闭环通过；共享契约、覆盖矩阵、隐私扫描和 standalone pack check 通过。Node 16 原先缺少 `node:sqlite` 且无法加载 Playwright，已用本机 Node 22 与已安装依赖完成相同检查。
+- 下一步读取新提交的 iOS/macOS run。任何 Apple runner 再次无步骤取消时，继续保留 partial 并给出明确缺口；有 runner 才按编译/XCTest 日志修复。
+
+## 历史记录 · 2026-12-09 Markdown 编辑和弹层体验改造（Android/Windows 通过）
+
+- Web、Windows、macOS 共用编辑界面改为四个常用格式直接可用，其余格式收进「更多」菜单；手机保留单屏编辑/预览切换，桌面保留左右即时预览。工具栏不再用八格布局，正文保持无边框 Markdown 输入区。
+- Android 将 Agent 操作面板从底部抽屉改成视口居中的 Dialog；Markdown 工具栏改为常用项加菜单，标题输入改成文档标题样式。iOS 将编辑弹层改为居中，并使用相同的工具层级。
+- 本机 Chromium 与 WebKit 均通过 `file://` 和 HTTP 完整 smoke；review-smoke 双引擎通过。Windows 三种窗口尺寸和 macOS 三种窗口尺寸的桌面布局模拟通过，含 44px 工具目标、更多格式菜单、Markdown 即时预览和视口居中断言。
+- `python apps/web/pack.py --check`、共享数据契约、五端覆盖矩阵、敏感信息扫描和 `git diff --check` 通过。Android Compose E2E 验证 Agent Dialog 可见、Markdown 菜单格式与预览；iOS UI test 覆盖编辑弹层居中及更多格式菜单。Android 使用 Compose `Dialog` 的平台默认居中，不以相对 Dialog 根节点的 bounds 假装屏幕坐标。
+- 代码提交 [795d725](https://github.com/JasperSage/SagerNote/commit/795d72583789f88ba1c75c4db19dc12f59bf0ce1) 已推送 PR #1。Repository Quality [#195](https://github.com/JasperSage/SagerNote/actions/runs/48134055636)、Android [#90](https://github.com/JasperSage/SagerNote/actions/runs/48134055659) 和 Windows [#31](https://github.com/JasperSage/SagerNote/actions/runs/48134055662) 全通过；Android artifact [16200163400](https://github.com/JasperSage/SagerNote/actions/runs/48134055659/artifacts/16200163400)。Android #86 缺 `widthIn` import、#88 Compose 查询参数不匹配、#89 两个 UI 语义断言错误，均根据日志修复后由 #90 复验通过。iOS [#50](https://github.com/JasperSage/SagerNote/actions/runs/48134055805) 与 macOS [#25](https://github.com/JasperSage/SagerNote/actions/runs/48134055632) 尚在 `macos-26` 队列，未启动。
+- 当前环境没有本机 JDK/Android SDK 或 Xcode；Web/桌面本机回归不能代替 Android、iOS 或平台原生 WebView 构建。**覆盖矩阵状态保持不变，CI 成功也不会自动替代真机验收。**
+- 交互参考 EasyMDE 的常用格式按钮、快捷键和源码/预览切换；不引入额外编辑器运行依赖，以保持离线 HTML 和原生端共享标准 Markdown 数据。
+- 下一步：继续检查 iOS #50 和 macOS #25 是否分配到 runner；如启动则读取构建/XCTest 结果，失败后按平台日志修复并重跑。未启动或被取消不算通过；不能据此提升 iOS/macOS 覆盖状态。
+
+## 2026-12-09 · Android-09 无障碍导航与 Dialog 切换（Android #84 全通过；真机待验）
+
+- 资料库菜单和画板返回按钮补上 TalkBack 名称；Android [run #83](https://github.com/JasperSage/SagerNote/actions/runs/48112074110) 暴露大纲 Dialog 与来源卡片 Dialog 同帧切换时的 Compose 崩溃。PR head [66be9c3](https://github.com/JasperSage/SagerNote/commit/66be9c3ce1eff87d1cee56f5b0accb684b1db02d) 将两者切换错开一帧。
+- Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 全流程通过，19 tests、0 failures，含资料库菜单/返回可访问名称和大纲切换回归；artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。Repository Quality [#189](https://github.com/JasperSage/SagerNote/actions/runs/48115312565) 通过敏感扫描、共享契约和五端矩阵。
+- Android 的 `canvas_cards_and_gestures` 仍为 `partial`，真机 TalkBack、系统字号、方向/分屏、折叠屏和实体触控尚未验收；其他平台状态不外推。
+- Android 的 `canvas_cards_and_gestures` 继续为 `partial`，因为真实 TalkBack、系统字号、方向/分屏、折叠屏尚无设备记录；其余四端状态未外推。
+
+## 2026-12-09 · Android Agent 凭证回归（CI #80 全通过；真机验收待做）
+
+- 为 Android Keystore/API 设置补齐真实应用存储仪器测试：验证明文不会进入 SharedPreferences，API Key 不进入便携资料库备份，自动备份保持关闭；同地址复用、跨地址重输和清除路径纳入回归。清除偏好改为同步提交，ViewModel 对系统 Keystore/写入错误提供可重试反馈。
+- 请求传输 HTTPS、仅生成选中卡片上下文、补丁卡片范围和 rev 冲突仍分别由 endpoint 规则、数据层测试约束；Android 原生 stdio MCP 仍是平台限制，模型 API 不是 MCP 主机。
+- Repository Quality [#184](https://github.com/JasperSage/SagerNote/actions/runs/48103191534) 与 [#185](https://github.com/JasperSage/SagerNote/actions/runs/48105550907) 通过隐私扫描、共享契约和五端矩阵。Android run [#78](https://github.com/JasperSage/SagerNote/actions/runs/48101041250) 暴露安全仪器测试构造漏传 `seedJson`；已修复。run [#79](https://github.com/JasperSage/SagerNote/actions/runs/48103191596) 的 JVM、APK、AndroidTest 编译均通过，Android 35 报告为 17 tests、0 failures、exit code 0，包含三项 Agent 凭证测试。
+- run #79 整体失败于 Emulator Runner 的多行脚本解析：各行会在独立 shell 执行，导致 `result` 未传到退出命令。代码提交 [`755ed36`](https://github.com/JasperSage/SagerNote/commit/755ed3626ce59e660a9df55bff2ddafb2c3321c4) 将 Gradle、退出码捕获、日志输出和退出合并为一行；Android [run #80](https://github.com/JasperSage/SagerNote/actions/runs/48105550895) 已全流程通过，artifact [16189400578](https://github.com/JasperSage/SagerNote/actions/runs/48105550895/artifacts/16189400578) 的 AndroidTest XML 为 17 tests、0 failures，test exit code 0。PR 验证不会发布 main-only preview。
+- 本地敏感数据扫描、共享契约、完整 MCP stdio/权限回归、平台矩阵和 `git diff --check` 通过（仅为验证进程把 Node 22.22.1 放到 PATH 前部，默认 Node 16 未切换）。当前机器没有 JDK/Android SDK，Android 构建证据来自 Actions。`agent_api_and_mcp.android` 继续为 `partial`：凭证生命周期已由模拟器验收，但 Android 原生 MCP Host、真实设备和恢复路径仍未完成。iOS、macOS、Windows/Web 状态未因 Android 结果外推。
 
 ## 活动目标
 
@@ -158,3 +267,14 @@
 
 - iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
 - 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。
+
+
+## 2026-12-09 · T02 Agent 补丁范围跨端对齐（Android/Windows/质量通过；Apple runner 待启动）
+
+- 实现提交 [`f47bb86`](https://github.com/JasperSage/SagerNote/commit/f47bb868c83b72bcd37da4ad16cb1e9c3e16b156) 定义共享的 Agent 修改语义：缺字段表示保留；显式空值清除；空补丁返回 no-op；越权、只读引用、旧目标 rev、媒体修改、未知 patch key 或混合越权补丁均整组拒绝；未触碰的未知未来字段、自定义值与媒体来源需原样保留。修复提交 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9) 只更新 Android E2E 的旧文案断言。
+- Web、Android、iOS 对照同一份 `examples/selection-edit-roundtrip.v1.json`。共享 JS/Python 解析器验证 owner 局部修改、未知字段保留、清除、no-op、冲突与原子拒绝；Android 加载同一 fixture 做 JVM 数据断言，iOS XCTest 也从仓库根目录加载该 fixture。Web 侧预览仅改目标；桌面通过共享 Web 协议复用。注意这不代表每个平台 UI 都具备同等的 proposal/undo 能力，后续由 T12 验收。
+- Repository Quality [#211](https://github.com/JasperSage/SagerNote/actions/runs/48278040617) 与文档头复验 [run 48279822539](https://github.com/JasperSage/SagerNote/actions/runs/48279822539) 均通过。Android [#106](https://github.com/JasperSage/SagerNote/actions/runs/48278040806) 和文档头复验 [run 48279822356](https://github.com/JasperSage/SagerNote/actions/runs/48279822356) 均通过数据/JSON 单测、APK、Android 35 Compose E2E。Windows [#47](https://github.com/JasperSage/SagerNote/actions/runs/48278040663) 与文档头复验 [run 48279822451](https://github.com/JasperSage/SagerNote/actions/runs/48279822451) 均完成 Web/MCP E2E、桌面布局、Tauri/Rust、NSIS 安装包、存储关闭重开恢复和随包 Node/MCP；PR runs 的 preview release 步骤按预期跳过。iOS [run 48279822780](https://github.com/JasperSage/SagerNote/actions/runs/48279822780) 与 macOS [run 48279822548](https://github.com/JasperSage/SagerNote/actions/runs/48279822548) 仍 queued、无执行步骤；平台证据不能据此升级。Workflow 使用受支持的 `macos-15` 标签；[GitHub runner 文档](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)说明 macOS 高需求期间任务启动可能延迟，但当前没有证据确定具体排队原因。
+- 本机 Node 24 JS 检查、Python JSON Schema、敏感数据扫描、五端 coverage 检查与 diff whitespace 检查通过。此环境 C 盘剩余空间为 0，未能本地跑完 Android Gradle；未执行本机 Xcode 构建。远端 Android 文件已从有效分支基线恢复；受损的本地隔离工作树不得用于提交，主工作区没有改动。
+- 未完成边界：原生端仅校验参考卡 ID，没有校验读取时的参考 rev。若参考内容在 Agent 生成期间改变，目标补丁仍可能通过目标 rev 校验；应由 T12 增加引用 rev 新鲜度提示/冲突策略。暂不把此功能归入 T02 已完成能力。
+
+T02 的状态以评审任务 JSON 的当前记录为准（`implemented`）；本段原有 `in_progress` 为历史快照，已被 2026-12-10 进度覆盖。当前先完成 T03 的跨平台凭证与 Agent 传输验证，再进入 T04 草稿恢复。执行队列见[评审任务 JSON](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
