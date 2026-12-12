@@ -17,12 +17,12 @@
 ### 当前 head 的 CI 状态
 
 - Repository Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159) 已通过；Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 与 Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 已通过。
-- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已进入 XCTest，结果待定。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) attempt 2 全流程通过 App/DMG、MCP 与存储恢复；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 错误为 runner 环境问题.
+- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 的 simulator App build、37/37 单测与 4/4 UI 测试通过，文件夹导航往返用例已通过；工件 [16603401021](https://github.com/JasperSage/SagerNote/actions/runs/48940539995/artifacts/16603401021)，SHA-256 `8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5`。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) attempt 2 全流程通过 App/DMG、MCP 与存储恢复；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 错误为 runner 环境问题.
 - 当前覆盖矩阵仍是 12×5；iOS/macOS 保持 partial，T04/T05 保持 in_progress。PR #1/#2 保持开放、未合并。
 
 ### 下一步
 
-先收齐 iOS #197 结果；macOS #172 的 artifact ID/SHA-256 已记录，不扩大其验收范围。D 盘文档副本的隐私扫描、矩阵、共享契约、独立 Web 包与合成语料检查已通过；文档更新后再跑一遍并同步 PR #2.
+继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。文档更新后在 D 盘复跑隐私扫描、矩阵、契约、Web 包和合成语料并同步 PR #2.
 
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 

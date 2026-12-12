@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #196 on code head 035643d passed the simulator app build and 36/36 unit tests but failed the folder navigation UI flow at the first folder-row lookup. Head f571320 adds explicit row accessibility, a deterministic create-button flow, fail-fast UI assertions, and a folder/board backup round-trip unit test. iOS #197 is running XCTest; keep iOS partial until final evidence. macOS #172 attempt 2 passed the full App/DMG, MCP and storage-recovery workflow; its first attempt failed DNS during Rust setup. User-reported #48745167611 was cancelled before any job step.",
+    "apple_runner_result": "iOS #197 on head f571320 passed the simulator App build, 37/37 unit tests and 4/4 UI tests, including folder and nested canvas navigation; artifact 16603401021 has archive SHA-256 8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5. Keep iOS partial because real-device, VoiceOver, low-storage and process-kill recovery checks remain. macOS #172 attempt 2 passed the full App/DMG/MCP/storage workflow after attempt 1 DNS failure. User-reported #48745167611 was cancelled before any job step.",
     "latest_ci_snapshot": {
       "workflow_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
       "coverage_status_changes": [],
@@ -1224,7 +1224,7 @@
         {
           "name": "iOS #197",
           "run": 48940539995,
-          "result": "in_progress: simulator App build passed; XCTest is running. No final result yet; keep iOS partial.",
+          "result": "success: simulator App build, 37/37 unit tests and 4/4 UI tests, including folder/canvas navigation and return flow. Test-result artifact 16603401021; archive SHA-256 8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5. Keep iOS partial because real-device, VoiceOver, low-storage and process-kill recovery acceptance remains.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
         },
         {
@@ -1246,7 +1246,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Current code head f571320: Repository Quality, Android, Windows and macOS pass. macOS attempt 2 completed the full build/package/MCP/storage workflow after attempt 1 failed DNS during Rust setup. iOS simulator App build passed and XCTest is still running; keep iOS partial and T04/T05 in_progress. User-reported iOS run had zero steps."
+      "note": "Current code head f571320: Repository Quality, Android, Windows, macOS and iOS simulator workflows pass. iOS passed 37/37 unit tests and 4/4 UI tests; macOS attempt 2 passed full App/DMG/MCP/storage recovery after attempt 1 DNS failure. Keep iOS/macOS partial and T04/T05 in_progress because device and broader recovery acceptance remains. User-reported iOS run had zero steps."
     },
     "current_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
     "latest_validation_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
@@ -1277,7 +1277,7 @@
       {
         "name": "iOS #197",
         "run": 48940539995,
-        "result": "in_progress: simulator App build passed; XCTest is running. No final result yet; keep iOS partial.",
+        "result": "success: simulator App build, 37/37 unit tests and 4/4 UI tests, including folder/canvas navigation and return flow. Test-result artifact 16603401021; archive SHA-256 8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5. Keep iOS partial because real-device, VoiceOver, low-storage and process-kill recovery acceptance remains.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
       },
       {
@@ -1299,6 +1299,6 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
       }
     ],
-    "note": "Current code head f571320: Repository Quality, Android, Windows and macOS pass. macOS attempt 2 completed the full build/package/MCP/storage workflow after attempt 1 failed DNS during Rust setup. iOS simulator App build passed and XCTest is still running; keep iOS partial and T04/T05 in_progress. User-reported iOS run had zero steps."
+    "note": "Current code head f571320: Repository Quality, Android, Windows, macOS and iOS simulator workflows pass. iOS passed 37/37 unit tests and 4/4 UI tests; macOS attempt 2 passed full App/DMG/MCP/storage recovery after attempt 1 DNS failure. Keep iOS/macOS partial and T04/T05 in_progress because device and broader recovery acceptance remains. User-reported iOS run had zero steps."
   }
 }

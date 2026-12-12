@@ -1,12 +1,12 @@
 ## 当前接续（2026-12-12 · PR #1 head f571320）
 
 - PR #1 当前头 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441)。本轮修复 iOS 文件夹行可访问名称、文件夹创建 UI 测试和首错退出；新增目录/嵌套画板的备份往返单测。
-- iOS #196（旧头 035643d）App build、36/36 单测通过；文件夹导航 UI 首次失败。iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已到 XCTest，待最终结果。保持 iOS partial。
+- iOS #196（旧头 035643d）App build、36/36 单测通过；文件夹导航 UI 首次失败。当前头 iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) simulator App build、37/37 单测与 4/4 UI 测试通过，含文件夹/画板返回路径；artifact [16603401021](https://github.com/JasperSage/SagerNote/actions/runs/48940539995/artifacts/16603401021)，SHA-256 `8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5`。iOS 仍 partial，因为真机、VoiceOver 与故障恢复测试未做完。
 - Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159)、Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097)、Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 与 macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 当前头均通过。macOS attempt 2 的 App/DMG、MCP、存储恢复、checksum 全通过；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 问题是环境失败，重跑已通过.
 - 用户报告的 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，无源码结论。D 盘文档副本的隐私、矩阵、契约、Web 包和合成语料校验通过；敏感扫描没有发现密钥或私钥。
 - T04/T05 继续 in_progress，iOS/macOS 覆盖继续 partial。PR #1/#2 仍 open、未合并。
 
-接续先收齐 iOS #197 XCTest。若失败，读取对应 job log/xcresult，针对首个有效失败修复并重新运行；保留 macOS #172 artifact/SHA 作为当前头证据。更新 docs/platform-migration/coverage.json、docs/platform-migration/progress.md、本文件与 docs/product/assessment-2026-12/execution.md。不要把 simulator、排队或 runner 准备标成平台完成.
+接续从 T04/T05 的设备验收继续；保留 iOS #197 与 macOS #172 artifact/SHA 作为当前头证据。更新 docs/platform-migration/coverage.json、docs/platform-migration/progress.md、本文件与 docs/product/assessment-2026-12/execution.md。模拟器通过不等于 iOS 平台完整验收.
 
 ## 当前接续（2026-12-12 · PR #1 head 035643d）
 
