@@ -1,3 +1,29 @@
+## 最新接续（2026-12-12 · PR #1 head f571320）
+
+### 已定位的问题与修复
+
+- 用户报告的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 job 执行前取消，0 steps；这只能记为无 runner 证据。
+- 后续 iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 在代码头 035643d 完成 simulator App build 和 36/36 单测，但 testFolderAndCanvasNavigationReturnsToOriginalFolder 的首个有效断言未找到新建文件夹行，后续导航断言继续运行并造成级联错误。
+- 提交 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441) 让资料库行有稳定的 VoiceOver 标签；UI 测试改为点可见的“创建”按钮，并在首个失败后返回；新增文件夹包含嵌套画板、导出/恢复往返的 XCTest。
+
+### 验证循环
+
+1. 读取当前失败 job 的首个错误和其后 UI 状态；忽略因测试继续执行而产生的级联断言。
+2. 判断是产品交互、无障碍定位还是 XCTest 时序问题；保留一个稳定的用户可见操作路径。
+3. 为数据契约补单测，为真实交互保留 UI E2E；运行本地隐私、矩阵、共享契约和 Web 包检查。
+4. 仅将当前提交推到 PR 分支，等待平台 CI 完成 build 和测试；如果失败，按新日志从第 1 步重新诊断，不重复相同条件的盲目重跑。
+5. 写回当前 head、run URL、实际终态和覆盖矩阵；未完成的 iOS/macOS 与 T04/T05 继续 partial / in_progress。
+
+### 当前 head 的 CI 状态
+
+- Repository Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159) 已通过；Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 与 Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 已通过。
+- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已进入 XCTest，结果待定。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 的第一次 Rust setup 遇到 DNS 解析失败；attempt 2 已进入宿主测试，App/DMG 与恢复步骤待完成。
+- 当前覆盖矩阵仍是 12×5；iOS/macOS 保持 partial，T04/T05 保持 in_progress。PR #1/#2 保持开放、未合并。
+
+### 下一步
+
+先完成 iOS #197 与 macOS #172 attempt 2 的结果收集；通过后记录 artifact ID/SHA-256，但不扩大其验收范围。D 盘文档副本的隐私扫描、矩阵、共享契约、独立 Web 包与合成语料检查已通过；提交文档前再跑一遍并同步 PR #2。
+
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 
 - 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。

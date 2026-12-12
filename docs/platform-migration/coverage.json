@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "035643db8cab30eef1101f1d233eed9d445cb145",
+  "last_audited_commit": "f571320eefad83dec65bdf39b9b03a7b36520441",
   "audit_date": "2026-12-12",
   "platforms": [
     "web",
@@ -1196,60 +1196,48 @@
     "source_branch": "codex/android-agent-credential-clear",
     "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The later source commit differs from this test commit only in documentation and line-ending normalization; no application behavior changed.",
+    "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #188 on head 4f67c0b built the app but failed one SHA-256 filename fixture among 36 unit tests and three of four UI flows. The editor content restored, but the status was overwritten by autosave; the UI label query and immediate name assertion were also brittle. Head e01d12b fixes these findings; iOS #189 is running from XcodeGen setup. User-reported #48745167611 was cancelled with zero steps and unavailable logs. Keep iOS partial.",
+    "apple_runner_result": "iOS #196 on code head 035643d passed the simulator app build and 36/36 unit tests but failed the folder navigation UI flow at the first folder-row lookup. Head f571320 adds explicit row accessibility, a deterministic create-button flow, fail-fast UI assertions, and a folder/board backup round-trip unit test. iOS #197 is running XCTest; keep iOS partial until final evidence. User-reported #48745167611 was cancelled before any job step.",
     "latest_ci_snapshot": {
-      "workflow_head": "035643db8cab30eef1101f1d233eed9d445cb145",
+      "workflow_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #341",
-          "run": 48935287764,
-          "result": "success — repository-wide sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287764"
+          "name": "Repository Quality #342",
+          "run": 48940540159,
+          "result": "success: repository sensitive-data scan, UTF-8 guard, shared contracts and 12x5 platform matrix.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540159"
         },
         {
-          "name": "Android #236",
-          "run": 48935287830,
-          "result": "success — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16600131850, archive SHA-256 9dac968916dc0b7f312e6b64055f59232c04f3ac1113e653a0888246e19ab07c.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287830"
+          "name": "Android #237",
+          "run": 48940540097,
+          "result": "success: JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16602607571; archive SHA-256 a67293ff434785e65b34fe0383cba8e63e857439dceb6ee0b45b1f038a172bda.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540097"
         },
         {
-          "name": "Windows #177",
-          "run": 48935287762,
-          "result": "success — browser/MCP/storage, Tauri/Rust, NSIS, restart/restore and packaged MCP. Installer artifact 16600031352, archive SHA-256 4d42334909ed1fe1ab756926d1ab08445a424ef0873bb4b663eede63fa8f0590.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287762"
+          "name": "Windows #178",
+          "run": 48940540130,
+          "result": "success: browser/MCP/storage, Tauri/Rust, NSIS installer, restart/restore and packaged MCP. Installer artifact 16601924191; archive SHA-256 7d1607081a6f5539503f755c6355f25a2f5811ed3e712cabba3f831f8e0fdbbd.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540130"
         },
         {
-          "name": "macOS #171",
-          "run": 48935287765,
-          "result": "success — Rust setup/cache, WebKit, Tauri target, host tests, App/DMG, bundled MCP, storage recovery, checksum and artifact upload. Preview artifact 16601068718, archive SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+          "name": "iOS #197",
+          "run": 48940539995,
+          "result": "in_progress: simulator App build passed; XCTest is running. No final result yet; keep iOS partial.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
         },
         {
-          "name": "macOS attachment paging benchmark",
-          "run": 48935287765,
-          "result": "uploaded benchmark artifact 16599868959, archive SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+          "name": "macOS #172 attempt 2",
+          "run": 48940539971,
+          "result": "in_progress: attempt 1 failed during Rust setup because runner DNS could not resolve static.rust-lang.org; attempt 2 passed setup and reached host tests. App/DMG/MCP/storage steps are pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539971"
         },
         {
-          "name": "iOS #196",
+          "name": "iOS #196 (previous code head 035643d)",
           "run": 48935287770,
-          "result": "in_progress — XcodeGen, project generation and simulator App build passed; Run iOS unit tests has run for over 23 minutes without a reported failure or completion.",
+          "result": "failed: simulator App build and 36/36 unit tests passed; the folder navigation UI test failed at its first row lookup, followed by cascading navigation assertions. Head f571320 contains a targeted fix and new tests.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
-        },
-        {
-          "name": "macOS #170 (superseded)",
-          "run": 48931954376,
-          "result": "cancelled while Set up Rust was active after PR head advanced; no App/DMG or recovery evidence.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
-        },
-        {
-          "name": "iOS #195 (previous app head a547420)",
-          "run": 48931954411,
-          "result": "success — simulator App build, 36/36 unit tests and 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
           "name": "iOS #48745167611 (user-reported)",
@@ -1258,63 +1246,51 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Commit 035643d changes macOS CI setup only; application code is unchanged. Quality, Android, Windows and macOS pass on this head. iOS simulator App build passed but XCTest remains active. Keep iOS partial and T04/T05 in_progress; prior iOS #195 passed on app head a547420 but does not replace #196. The user-reported #48745167611 had zero steps."
+      "note": "Current code head f571320 fixes the iOS folder-row accessibility/test flow and adds a folder backup round-trip unit test. Quality, Android and Windows pass. iOS XCTest and macOS attempt 2 are still running. Keep iOS/macOS partial and T04/T05 in_progress; the user-reported iOS run had zero steps."
     },
-    "current_head": "035643db8cab30eef1101f1d233eed9d445cb145",
-    "latest_validation_head": "035643db8cab30eef1101f1d233eed9d445cb145",
-    "previous_documentation_commit": "d0d1ae4b010678b6a3fd86adff298d5fcc79f094"
+    "current_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
+    "latest_validation_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
+    "previous_documentation_commit": "9397976004b1eb080f84554b00bd529c741845e4"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "035643db8cab30eef1101f1d233eed9d445cb145",
+    "workflow_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #341",
-        "run": 48935287764,
-        "result": "success — repository-wide sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287764"
+        "name": "Repository Quality #342",
+        "run": 48940540159,
+        "result": "success: repository sensitive-data scan, UTF-8 guard, shared contracts and 12x5 platform matrix.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540159"
       },
       {
-        "name": "Android #236",
-        "run": 48935287830,
-        "result": "success — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16600131850, archive SHA-256 9dac968916dc0b7f312e6b64055f59232c04f3ac1113e653a0888246e19ab07c.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287830"
+        "name": "Android #237",
+        "run": 48940540097,
+        "result": "success: JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16602607571; archive SHA-256 a67293ff434785e65b34fe0383cba8e63e857439dceb6ee0b45b1f038a172bda.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540097"
       },
       {
-        "name": "Windows #177",
-        "run": 48935287762,
-        "result": "success — browser/MCP/storage, Tauri/Rust, NSIS, restart/restore and packaged MCP. Installer artifact 16600031352, archive SHA-256 4d42334909ed1fe1ab756926d1ab08445a424ef0873bb4b663eede63fa8f0590.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287762"
+        "name": "Windows #178",
+        "run": 48940540130,
+        "result": "success: browser/MCP/storage, Tauri/Rust, NSIS installer, restart/restore and packaged MCP. Installer artifact 16601924191; archive SHA-256 7d1607081a6f5539503f755c6355f25a2f5811ed3e712cabba3f831f8e0fdbbd.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940540130"
       },
       {
-        "name": "macOS #171",
-        "run": 48935287765,
-        "result": "success — Rust setup/cache, WebKit, Tauri target, host tests, App/DMG, bundled MCP, storage recovery, checksum and artifact upload. Preview artifact 16601068718, archive SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+        "name": "iOS #197",
+        "run": 48940539995,
+        "result": "in_progress: simulator App build passed; XCTest is running. No final result yet; keep iOS partial.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
       },
       {
-        "name": "macOS attachment paging benchmark",
-        "run": 48935287765,
-        "result": "uploaded benchmark artifact 16599868959, archive SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+        "name": "macOS #172 attempt 2",
+        "run": 48940539971,
+        "result": "in_progress: attempt 1 failed during Rust setup because runner DNS could not resolve static.rust-lang.org; attempt 2 passed setup and reached host tests. App/DMG/MCP/storage steps are pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539971"
       },
       {
-        "name": "iOS #196",
+        "name": "iOS #196 (previous code head 035643d)",
         "run": 48935287770,
-        "result": "in_progress — XcodeGen, project generation and simulator App build passed; Run iOS unit tests has run for over 23 minutes without a reported failure or completion.",
+        "result": "failed: simulator App build and 36/36 unit tests passed; the folder navigation UI test failed at its first row lookup, followed by cascading navigation assertions. Head f571320 contains a targeted fix and new tests.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
-      },
-      {
-        "name": "macOS #170 (superseded)",
-        "run": 48931954376,
-        "result": "cancelled while Set up Rust was active after PR head advanced; no App/DMG or recovery evidence.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
-      },
-      {
-        "name": "iOS #195 (previous app head a547420)",
-        "run": 48931954411,
-        "result": "success — simulator App build, 36/36 unit tests and 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
       },
       {
         "name": "iOS #48745167611 (user-reported)",
@@ -1323,6 +1299,6 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
       }
     ],
-    "note": "Commit 035643d changes macOS CI setup only; application code is unchanged. Quality, Android, Windows and macOS pass on this head. iOS simulator App build passed but XCTest remains active. Keep iOS partial and T04/T05 in_progress; prior iOS #195 passed on app head a547420 but does not replace #196. The user-reported #48745167611 had zero steps."
+    "note": "Current code head f571320 fixes the iOS folder-row accessibility/test flow and adds a folder backup round-trip unit test. Quality, Android and Windows pass. iOS XCTest and macOS attempt 2 are still running. Keep iOS/macOS partial and T04/T05 in_progress; the user-reported iOS run had zero steps."
   }
 }

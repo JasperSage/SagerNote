@@ -345,6 +345,7 @@ private struct LibraryItemRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(item.name), \(subtitle)")
         .accessibilityIdentifier("library-item-\(item.id)")
         .accessibilityHint(isFolder ? "打开文件夹" : "打开画板")
     }
