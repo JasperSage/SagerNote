@@ -54,4 +54,3 @@ for (const n of [1000,10000]) {
   db.close();
   console.log(JSON.stringify({n,bytes,refs:refs.length,lookup,lookupHotIndex,buildIndex,search,sqliteSaveMemory,sink}));
 }
-
