@@ -1451,37 +1451,37 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #336",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762351"
+          "name": "Repository Quality #337",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083369"
         },
         {
-          "name": "iOS #191",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — board-title assertion now waits for complete composed value; UI result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762330"
+          "name": "iOS #192",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — creation prompt auto-focus now receives direct typing; complete-value predicate retained; UI result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083360"
         },
         {
-          "name": "macOS #166",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762326"
+          "name": "macOS #167",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083439"
         },
         {
-          "name": "Android #231",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head JVM/data, APK and Android 35 Compose E2E pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762334"
+          "name": "Android #232",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083371"
         },
         {
-          "name": "Windows #172",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762352"
+          "name": "Windows #173",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — current-head browser/MCP, installer, recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083367"
         }
       ],
-      "latest_validation_head": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65"
+      "latest_validation_head": "1f094035252cdf97e929f15a34e0f7bc0b965efc"
     },
     {
       "id": "T05",
@@ -2168,37 +2168,37 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
+      "latest_validation_head": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #336",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762351"
+          "name": "Repository Quality #337",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083369"
         },
         {
-          "name": "iOS #191",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — board-title assertion now waits for complete composed value; UI result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762330"
+          "name": "iOS #192",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — creation prompt auto-focus now receives direct typing; complete-value predicate retained; UI result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083360"
         },
         {
-          "name": "macOS #166",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762326"
+          "name": "macOS #167",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083439"
         },
         {
-          "name": "Android #231",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head JVM/data, APK and Android 35 Compose E2E pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762334"
+          "name": "Android #232",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083371"
         },
         {
-          "name": "Windows #172",
-          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
-          "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762352"
+          "name": "Windows #173",
+          "commit": "1f094035252cdf97e929f15a34e0f7bc0b965efc",
+          "result": "in progress — current-head browser/MCP, installer, recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48924083367"
         }
       ]
     },
