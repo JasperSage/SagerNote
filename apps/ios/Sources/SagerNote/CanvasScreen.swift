@@ -739,6 +739,8 @@ private struct MarkdownCardEditor: View {
     @State private var draftReady = false
     @State private var draftTouched = false
     @State private var draftMessage = ""
+    @State private var lastPersistedDraftID: String?
+    @State private var lastPersistedDraftContent: EditorDraftContent?
     @State private var staleDraft: EditorDraft?
     @State private var restoredSourceDraft: EditorDraft?
     @State private var copyKind: String?
@@ -815,6 +817,9 @@ private struct MarkdownCardEditor: View {
                 title = draft.content.title
                 bodyText = draft.content.body
                 if draft.content.kind == "custom" { customValues = draft.content.fields }
+                lastPersistedDraftID = draft.draftID
+                lastPersistedDraftContent = draft.content
+                draftTouched = false
                 draftMessage = "已恢复未保存的草稿。"
             } else {
                 staleDraft = draft
@@ -827,15 +832,29 @@ private struct MarkdownCardEditor: View {
 
     private func scheduleDraftSave() {
         guard draftReady else { return }
+        let snapshot = makeDraft()
+        if let saved = lastPersistedDraftContent,
+           lastPersistedDraftID == snapshot.draftID,
+           saved.kind == snapshot.content.kind,
+           saved.type == snapshot.content.type,
+           saved.title == snapshot.content.title,
+           saved.body == snapshot.content.body,
+           saved.fields == snapshot.content.fields {
+            draftWriteTask?.cancel()
+            draftTouched = false
+            return
+        }
         draftTouched = true
         draftWriteTask?.cancel()
-        let snapshot = makeDraft()
         draftMessage = "草稿正在保存到本机。"
         draftWriteTask = Task { @MainActor in
             do {
                 try await Task.sleep(nanoseconds: 250_000_000)
                 guard !Task.isCancelled else { return }
                 try draftStore.write(snapshot)
+                lastPersistedDraftID = snapshot.draftID
+                lastPersistedDraftContent = snapshot.content
+                draftTouched = false
                 draftMessage = "草稿已保存到本机。"
             } catch is CancellationError {
                 return
@@ -851,7 +870,11 @@ private struct MarkdownCardEditor: View {
         draftWriteTask?.cancel()
         guard draftTouched else { return true }
         do {
-            try draftStore.write(makeDraft())
+            let snapshot = makeDraft()
+            try draftStore.write(snapshot)
+            lastPersistedDraftID = snapshot.draftID
+            lastPersistedDraftContent = snapshot.content
+            draftTouched = false
             draftMessage = "草稿已保存到本机。"
             return true
         } catch {
@@ -876,6 +899,8 @@ private struct MarkdownCardEditor: View {
         copyType = draft.content.type
         restoredSourceDraft = draft
         staleDraft = nil
+        lastPersistedDraftID = nil
+        lastPersistedDraftContent = nil
         draftTouched = true
         draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
     }

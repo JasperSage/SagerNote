@@ -113,7 +113,9 @@ struct LibraryScreen: View {
             .accessibilityIdentifier("library-search-toggle")
             Menu {
                 Button { beginCreation(kind: .canvas) } label: { Label("新建画板", systemImage: "rectangle.stack.badge.plus") }
+                    .accessibilityIdentifier("library-menu-create-canvas")
                 Button { beginCreation(kind: .folder) } label: { Label("新建文件夹", systemImage: "folder.badge.plus") }
+                    .accessibilityIdentifier("library-menu-create-folder")
                 Divider()
                 Button { showImporter = true } label: { Label("导入备份", systemImage: "square.and.arrow.down") }
                 Menu {
@@ -306,6 +308,7 @@ private struct LibraryEmptyState: View {
             if !isSearching {
                 Button("新建画板", action: onCreate)
                     .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("library-empty-create-canvas")
             }
         }
     }

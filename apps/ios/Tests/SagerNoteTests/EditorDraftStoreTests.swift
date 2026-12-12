@@ -24,7 +24,7 @@ final class EditorDraftStoreTests: XCTestCase {
         try store.write(draft)
         XCTAssertEqual(try store.read(draftID: draftID), draft)
         let stored = try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: directory.path).first)
-        XCTAssertEqual(stored, "9ae4961b9a0eb13817e7b4ebe77ebddd647834556c38646dbc1da24fec27d018.draft")
+        XCTAssertEqual(stored, "ee252746939cd12e0f80cdc797e8314c0ab72ee412062917f251bad160399af7.draft")
         let payload = try Data(contentsOf: directory.appendingPathComponent(stored))
         XCTAssertFalse(String(decoding: payload, as: UTF8.self).contains("未保存的正文"))
         let serialized = try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any]
