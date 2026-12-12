@@ -1,17 +1,16 @@
-## 最新接续（2026-12-12 · PR #1 head e01d12b）
+## 最新接续（2026-12-12 · PR #1 head 5e6833e）
 
-- 当前代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。Repository Quality [#334](https://github.com/JasperSage/SagerNote/actions/runs/48914245912) 已通过源码编码、全仓敏感数据扫描、共享契约和五端覆盖矩阵检查。
-- Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 当前头全流程通过：JVM/data、Debug APK、Android 35 Compose E2E。工件 [16590489721](https://github.com/JasperSage/SagerNote/actions/runs/48914245945/artifacts/16590489721)，归档 SHA-256 `a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1`。
-- Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 当前头全流程通过：浏览器/MCP、存储、Tauri/Rust、NSIS 安装包、重启恢复及打包 MCP。安装包工件 [16589399271](https://github.com/JasperSage/SagerNote/actions/runs/48914246018/artifacts/16589399271)，归档 SHA-256 `aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec`；预览发布按 PR 工作流设计跳过。
-- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 已通过工程生成和模拟器 App build；XCTest 仍在运行，尚无结论。前一头 #188 的 1/36 单测与 3/4 UI 流程失败已修复：修正草稿文件名向量、恢复状态覆盖、无障碍查询重名和过早断言。
-- macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 已通过 WebKit、共享浏览器/桌面检查和 Tauri 目标检查，正在跑共享宿主单测；App/DMG、随包 MCP 与存储恢复仍待验收。
-- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为 `cancelled` 且 job 没有步骤，不是源码失败或通过证据。覆盖矩阵不升级：iOS/macOS 保持 partial，T04/T05 保持 in_progress；Android 模拟器验收不替代真机验收。
+- 当前代码头 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61)。Repository Quality [#335](https://github.com/JasperSage/SagerNote/actions/runs/48918168749) 已通过源码编码、全仓敏感数据扫描、共享契约与 11×5 平台矩阵检查。
+- 前一代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4) 的 Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945)、Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018)、macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 全流程通过。Android 测试包 SHA-256 `a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1`；Windows 安装包 SHA-256 `aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec`；macOS 预览工件 [16592012825](https://github.com/JasperSage/SagerNote/actions/runs/48914245949/artifacts/16592012825)，SHA-256 `2477301d983f8158915a237a668ec5d90ef107a7382ea263fd798d2831b2448e`。
+- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 的 36 个领域单测全部通过，4 个 UI 流程中 2 个失败：选卡流程创建画板后 `name-prompt` 查询超时；文件夹导航流程因“新建画板”按钮同名而无法唯一定位。结果工件 [16591476604](https://github.com/JasperSage/SagerNote/actions/runs/48914245952/artifacts/16591476604)，归档 SHA-256 `cc2e71a00ee2b6cdb7aea77a94819c94770c92f44605fb0e5134ebb886077b88`。
+- 当前头提交 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61) 将所有创建菜单查询改为 `library-menu-create-canvas/folder` 唯一无障碍 ID，并把创建字段等待从 3 秒加到 8 秒。当前复验 iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704)、Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720) 仍在运行；不得预判最终结果。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是首步骤前取消、job 无步骤；它不代表代码失败或通过。覆盖矩阵不升级：iOS/macOS 保持 partial，T04/T05 保持 in_progress；模拟器通过不替代 Android 真机验收。
 
 ### 接续步骤
-1. 收齐当前头 iOS #189 与 macOS #164 的 build/test、桌面打包和恢复结果。
-2. 若 Apple 工作流失败，读取 job 步骤、日志和结果工件，针对失败修复并在新代码头复验。
-3. 保留 Android #221/#227 的 teardown 历史风险；Android #229 单次通过不等于风险已消除，补充重复运行与真机验收。
-4. 完成后再同步任务队列、平台覆盖、隐私扫描和 PR 交接；未验收端不标记完成。
+1. 收齐 5e6833e 当前头四个平台工作流；重点确认 iOS UI 创建流程和新的唯一标识查询。
+2. 若 iOS 仍失败，保留 36/36 单测通过证据，定位具体 UI 状态后再改代码并复验。
+3. 保留 Android #221/#227 teardown 历史风险；#229 单轮通过不能证明不再波动，安排重复运行与真机验收。
+4. 每次代码更新同步隐私扫描、任务队列和覆盖矩阵；平台未通过或未完成设备验收，不标记完成。
 
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
