@@ -5,7 +5,7 @@
 - - iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 当前头全流程通过：simulator build、36/36 领域单测、4/4 UI 测试；结果工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 \`da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76\`。#194 的失败是中间输入值快照超时，后续提交和标题为 \`Research\` 的导航成功；a547420 移除重复快照并保留最终标题验收。
 - macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在 Rust setup；前一头 #168 完整通过，但不替代当前头。
 - 用户旧 iOS #48745167611 是零步骤取消。覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不代替真机。
-- 上一个文档 head [40a0649](https://github.com/JasperSage/SagerNote/commit/40a06490ef81b8b9626c300a0c28bd157c16c4fb) 已在 D 盘隔离克隆通过敏感扫描、11×5 覆盖、独立 Web 打包和 JS/Python 契约检查；本次更新后在同一克隆复跑。
+- 文档 head [df86226](https://github.com/JasperSage/SagerNote/commit/df862269fa335c33b614cd2b1a8ebac3c5a8ac41) 已在 D 盘隔离克隆通过敏感扫描、11×5 覆盖、独立 Web 打包和 JS/Python 契约检查；本行更新后会再复跑。
 
 
 
