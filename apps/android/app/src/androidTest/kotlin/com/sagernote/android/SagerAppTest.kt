@@ -236,6 +236,15 @@ class SagerAppTest {
             compose.onAllNodesWithText("编辑卡片").fetchSemanticsNodes().isEmpty()
         }
         scrollListToText("board-card-list", "旧版本的研究卡")
+        compose.onNodeWithText("旧版本的研究卡").performClick()
+        compose.onNodeWithTag("markdown-body-preview")
+            .assert(hasAnyDescendant(hasText("待恢复的旧正文", substring = true)))
+        compose.onNodeWithText("完成").performClick()
+
+        scrollListToText("board-card-list", "表单提交访谈")
+        compose.onNodeWithText("表单提交访谈").performClick()
+        compose.onAllNodesWithText("我得回列表看有没有交上去。").assertCountEquals(2)
+        compose.onNodeWithText("完成").performClick()
         scrollListToText("board-card-list", "表单提交访谈")
     }
 
