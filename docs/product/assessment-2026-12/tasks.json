@@ -2610,54 +2610,50 @@
     "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
-    "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6",
-    "current_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+    "previous_documentation_commit": "62c8d61cc78073f6690f1a39ddd75efdf5e33d38",
+    "current_head": "0e8695522f8324300964ddf1190adf157f9d80dc",
     "latest_ci_snapshot": {
-      "workflow_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+      "workflow_head": "0e8695522f8324300964ddf1190adf157f9d80dc",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #355",
-          "run": 49017464317,
-          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
-          "result": "success — sensitive-data scan, encoding, shared contracts and 12×5 coverage passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464317"
+          "name": "Repository Quality #357",
+          "run": 49028524512,
+          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524512"
         },
         {
-          "name": "Android #250",
-          "run": 49017464328,
-          "job": 150770880344,
-          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
-          "result": "in_progress — Android data/JVM tests and APK build are running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464328"
+          "name": "Android #252",
+          "run": 49028524511,
+          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "result": "in_progress — current-head Android build and tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524511"
         },
         {
-          "name": "Windows #191",
-          "run": 49017464332,
-          "job": 150770880197,
-          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
-          "result": "in_progress — Rust toolchain setup is running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464332"
+          "name": "Windows #193",
+          "run": 49028524507,
+          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "result": "in_progress — current-head Windows build and tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524507"
         },
         {
-          "name": "macOS #185",
-          "run": 49017464342,
-          "job": 150770880559,
-          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
-          "result": "in_progress — Rust dependency cache/setup is running.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464342"
+          "name": "macOS #187",
+          "run": 49028524501,
+          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "result": "in_progress — current-head macOS build and tests pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524501"
         },
         {
-          "name": "iOS #210",
-          "run": 49017464325,
-          "job": 150770880535,
-          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
-          "result": "in_progress — macos-26-intel runner acquired; XcodeGen installation is running. No simulator build or XCTest result yet.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464325"
+          "name": "iOS #212",
+          "run": 49028524503,
+          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "result": "in_progress — current-head simulator build and XCTest pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524503"
         }
       ],
-      "note": "Quality #355 passed; Android #250, Windows #191, macOS #185 are in progress. iOS #210 on macos-26-intel has runner and XcodeGen setup active; build/tests pending. Previous macos-15-intel iOS attempts 1/2 each cancelled with runner_id=0/zero steps. Commit 0489eb0 changes only iOS runner/Xcode selection and retains x86_64. T04/T05 remain in_progress; iOS/macOS partial."
+      "note": "Current head 0e86955 changes only the iOS creation dialog, UI-test diagnostics/order and CI timeout/tool installation. Local D-drive privacy scan, UTF-8 source scan (217 files), 12×5 matrix, shared corpus verification and git diff --check passed. Quality #357 passed on this head. iOS #211 on bf4354c passed simulator build and 38/38 unit tests, but its 60-minute job timeout cancelled the UI suite; see execution.md. No coverage cells changed; T04/T05 remain in_progress and iOS/macOS remain partial."
     },
-    "latest_validation_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a"
+    "latest_validation_head": "0e8695522f8324300964ddf1190adf157f9d80dc"
   }
 }

@@ -1,3 +1,35 @@
+## 2026-12-13 · iOS creation dialog, UI failures and next verification
+
+### Evidence from iOS #211
+
+On code head bf4354c, the iOS simulator project generation and App build passed, followed by 38/38 unit tests with zero failures. The 60-minute job limit cancelled the UI test step. Before cancellation, the UI log showed:
+
+- `testCreateEditReadAndSelectCardForAgent`: the new-canvas name field was not hittable; after typing, creation still was not enabled/hittable.
+- `testFolderAndCanvasNavigationReturnsToOriginalFolder`: folder creation was not available above the keyboard.
+- `testLibraryScrollPositionReturnsToOpenedCanvas`: the simulator failed to terminate the prior app process after an earlier UI failure.
+- The search round trip passed, but took 1,093 seconds; most of that elapsed while XCTest set up its automation session after the previous UI case.
+- `testNestedFolderScrollPositionReturnsToOpenedCanvas`: create-folder was not enabled.
+- `testNewCardDraftReturnsAfterEditorCloseAndAppRestart` began, then the job timeout cancelled XCTest. It has no pass result.
+
+The result bundle is artifact 16638269890 (SHA-256 `94dde38b8da6e8e0903ea41a7272d8af5a574d85ac666888c557aaa09df304d6`). Do not interpret cancellation as a successful UI suite.
+
+### Fix on 0e86955
+
+- Let the creation prompt ignore the keyboard safe-area shrink so the full-screen overlay is not resized before applying its keyboard offset.
+- Remove automatic keyboard focus on prompt appearance; the user first sees a hittable centered dialog, then taps its field to edit.
+- Convert the keyboard end frame using the active screen coordinate space.
+- Make the search test wait for the keyboard and use the visible Create button; run it before long scroll tests.
+- Report field value, enabled state, control frames, keyboard frame and window frame separately when creation fails.
+- Raise the iOS workflow timeout to 90 minutes and prevent Homebrew update/cleanup from consuming XcodeGen setup time.
+
+No schema or persisted-data format changed. Local D-drive checks passed: privacy scan, 12×5 coverage, UTF-8 validation for 217 tracked source/config files, shared corpus verification and `git diff --check`. Windows has no Xcode, so simulator build/XCTest must be judged from Actions.
+
+### Current-head verification loop
+
+Quality #357 passed on 0e86955. Android #252, Windows #193, macOS #187 and iOS #212 are running on the same head. First review iOS #212's actual step and logs; if the dialog remains unreachable, use the separate enabled/hittable assertions and captured geometry to find the remaining layout error. Keep T04/T05 in_progress and iOS/macOS partial until current-head checks and physical-device/accessibility/recovery acceptance pass.
+
+The previous bf4354c head passed Android #251, Windows #192 and macOS #186, but those runs cannot replace checks on 0e86955.
+
 ## 2026-12-13 · 修复 iOS 名称输入 UI 回归并压缩测试时间
 
 ### 首次失败的可复现证据

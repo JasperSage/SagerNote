@@ -1,3 +1,14 @@
+## 最新接续（2026-12-13 · PR #1 head 0e86955）
+
+- iOS [#211](https://github.com/JasperSage/SagerNote/actions/runs/49021057855) on [bf4354c](https://github.com/JasperSage/SagerNote/commit/bf4354c41788c9181a1b768a52df0552db555fa6) generated the Xcode project and built the simulator app. All 38/38 XCTest unit tests passed.
+- The UI suite did not pass: creation-name inputs/buttons were not reachable around the keyboard; a later scroll test could not terminate the app after an earlier UI failure; the search round trip eventually passed after an unusually long automation-session setup; nested-folder creation failed; the final draft-recovery test was cancelled at the 60-minute job limit. This is a test failure, not an iOS pass. The result bundle is [artifact 16638269890](https://github.com/JasperSage/SagerNote/actions/runs/49021057855/artifacts/16638269890), SHA-256 `94dde38b8da6e8e0903ea41a7272d8af5a574d85ac666888c557aaa09df304d6`.
+- Commit [0e86955](https://github.com/JasperSage/SagerNote/commit/0e8695522f8324300964ddf1190adf157f9d80dc) keeps the creation overlay in the full viewport during keyboard presentation, waits for a deliberate field tap before showing the keyboard, converts the keyboard frame in screen coordinates, and improves UI-test diagnostics/order. The iOS CI window is now 90 minutes and Homebrew auto-update/cleanup are disabled during XcodeGen setup.
+- Current-head Quality [#357](https://github.com/JasperSage/SagerNote/actions/runs/49028524512) passed sensitive-data, encoding, shared-contract and 12×5 coverage checks. Android [#252](https://github.com/JasperSage/SagerNote/actions/runs/49028524511), Windows [#193](https://github.com/JasperSage/SagerNote/actions/runs/49028524507), macOS [#187](https://github.com/JasperSage/SagerNote/actions/runs/49028524501) and iOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) are still running.
+- The prior [bf4354c](https://github.com/JasperSage/SagerNote/commit/bf4354c41788c9181a1b768a52df0552db555fa6) passed Android #251, Windows #192 and macOS #186. Those results do not verify 0e86955.
+- Coverage is unchanged: T04/T05 remain `in_progress`; iOS/macOS remain `partial`. Physical-device, accessibility, interruption and recovery acceptance is still open.
+
+Next: inspect current-head iOS #212 logs first. If the dialog still fails, use the separate enabled/hittable diagnostics and frame measurements; don't expand coverage based on the unit-test pass alone.
+
 ## 最新验证（2026-12-13 · PR #1 head 0489eb0）
 
 ### iOS #207 失败、修复与 runner 调整
