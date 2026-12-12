@@ -1451,37 +1451,37 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #335",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "Repository Quality #336",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168749"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762351"
         },
         {
-          "name": "iOS #190",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
-          "result": "in progress — unique accessibility identifiers applied to all library create menu queries; UI regression result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168782"
+          "name": "iOS #191",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
+          "result": "in progress — board-title assertion now waits for complete composed value; UI result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762330"
         },
         {
-          "name": "macOS #165",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "macOS #166",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168704"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762326"
         },
         {
-          "name": "Android #230",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
-          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168796"
+          "name": "Android #231",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
+          "result": "in progress — current-head JVM/data, APK and Android 35 Compose E2E pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762334"
         },
         {
-          "name": "Windows #171",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "Windows #172",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168720"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762352"
         }
       ],
-      "latest_validation_head": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61"
+      "latest_validation_head": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65"
     },
     {
       "id": "T05",
@@ -2168,37 +2168,37 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+      "latest_validation_head": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #335",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "Repository Quality #336",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168749"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762351"
         },
         {
-          "name": "iOS #190",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
-          "result": "in progress — unique accessibility identifiers applied to all library create menu queries; UI regression result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168782"
+          "name": "iOS #191",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
+          "result": "in progress — board-title assertion now waits for complete composed value; UI result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762330"
         },
         {
-          "name": "macOS #165",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "macOS #166",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168704"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762326"
         },
         {
-          "name": "Android #230",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
-          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168796"
+          "name": "Android #231",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
+          "result": "in progress — current-head JVM/data, APK and Android 35 Compose E2E pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762334"
         },
         {
-          "name": "Windows #171",
-          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "name": "Windows #172",
+          "commit": "1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65",
           "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168720"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48920762352"
         }
       ]
     },
