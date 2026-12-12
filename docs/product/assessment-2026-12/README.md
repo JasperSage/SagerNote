@@ -1,10 +1,10 @@
-## 最新工程验收（2026-12-12 · PR #1 head 1f09403）
+## 最新工程验收（2026-12-12 · PR #1 head 5e1e619）
 
-- 当前代码头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc)。Repository Quality [#337](https://github.com/JasperSage/SagerNote/actions/runs/48924083369) 源码编码、全仓敏感扫描、共享契约和覆盖矩阵检查通过。
-- 前一头 1d13ae2 的 Android [#231](https://github.com/JasperSage/SagerNote/actions/runs/48920762334)、Windows [#172](https://github.com/JasperSage/SagerNote/actions/runs/48920762352)、macOS [#166](https://github.com/JasperSage/SagerNote/actions/runs/48920762326) 全流程通过；工件 SHA-256 见[平台进度](../../platform-migration/progress.md)。
-- iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330)：36/36 单测、3/4 UI 通过。唯一失败源于自动聚焦后的重复点击与键盘查询超时，测试未走到正文输入；工件 [16594698496](https://github.com/JasperSage/SagerNote/actions/runs/48920762330/artifacts/16594698496)。
-- 提交 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 移除重复点击和键盘对象等待，直接输入并等待完整标题值。当前头 iOS #192、macOS #167、Android #232、Windows #173 正在复验。
-- 用户提供的旧 iOS #48745167611 是零步骤取消，不作当前源码证据。覆盖矩阵保持 iOS/macOS partial，T04/T05 in_progress。
+- 当前代码头 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4)。Repository Quality [#338](https://github.com/JasperSage/SagerNote/actions/runs/48926363044) 源码编码、敏感数据、共享契约和覆盖检查通过。
+- 前一头 1f09403 的 Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371) 与 Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 全流程通过；macOS #167 仍在构建 DMG。
+- iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360)：36/36 单测通过、UI 3/4 通过。唯一失败是菜单项 3 秒快照等待过短；随后实际点击与输入流程继续成功。工件 [16595463358](https://github.com/JasperSage/SagerNote/actions/runs/48924083360/artifacts/16595463358)。
+- 提交 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4) 将菜单等待提升到 10 秒；当前 iOS #193、Android #233、Windows #174 正在执行，macOS #168 排队。
+- 用户旧 iOS 检查 #48745167611 是零步骤取消，不作源码证据。平台矩阵仍为 iOS/macOS partial，T04/T05 in_progress。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
