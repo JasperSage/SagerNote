@@ -22,7 +22,7 @@
 
 ### 下一步
 
-继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。文档更新后在 D 盘复跑隐私扫描、矩阵、契约、Web 包和合成语料并同步 PR #2.
+继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。本轮 D 盘文档副本的敏感扫描、矩阵、契约和 Web 包检查通过；浏览器 smoke 缺少 Playwright，依赖 Windows #178 与 macOS #172 的浏览器/MCP E2E 证据。后续文档更新时复跑本地可用检查并同步 PR #2.
 
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 
