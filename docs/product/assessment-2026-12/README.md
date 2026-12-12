@@ -1,15 +1,14 @@
-# 理绪 SagerThread · 产品定义与五端改造评审
-
 ## 最新工程验收（2026-12-12 · PR #1 head 4f67c0b）
 
-- Android [#227](https://github.com/JasperSage/SagerNote/actions/runs/48908754729) 的 data/JVM 与 APK 通过，Compose E2E 在 custom-card 阅读弹层测试结束时发生 SlotWriter ArrayIndexOutOfBounds 崩溃，测试进程中断。提交 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 为该测试关闭阅读弹层，并在 Markdown 编辑测试结尾关闭编辑器，避免 Activity teardown 时仍有弹层组合树。
-- 当前 head 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过敏感数据、源码编码、共享契约和平台覆盖检查。Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 正在重跑模拟器测试，尚无结果。
-- iOS [#187](https://github.com/JasperSage/SagerNote/actions/runs/48908754707) 在 f53f327 上已通过 app build，XCTest 仍在运行；当前 head [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) pending。Windows #168 在 f53f327 上全流程通过，当前 head [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) in_progress。macOS [#162](https://github.com/JasperSage/SagerNote/actions/runs/48908754681) 因 head 前进于 Rust setup 取消，当前 head [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) in_progress。
-- 覆盖状态不升级：iOS 仍 partial，T04/T05 in_progress；Android #221/#227 暴露的 teardown 崩溃仍未有通过当前修复后的证据。
+- 代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Repository Quality [#333](https://github.com/JasperSage/SagerNote/actions/runs/48910046009) 已通过 UTF-8 源码检查、全仓敏感数据扫描、共享契约和覆盖矩阵校验。
+- Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007) 在当前代码头全流程通过：JSON/data 与 JVM 单测、APK、Android 35 Compose E2E、工件上传。工件 SHA-256：`c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`。这次验证了测试关闭阅读/编辑弹层后不再触发 #227 teardown 崩溃；因此前出现过间歇性 SlotWriter 故障，稳定性风险仍保留，尚需重复运行确认。
+- Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014) 当前正在构建 NSIS 安装包；浏览器/MCP、附件分页、桌面布局、Tauri 和 Rust 单测已过，安装、重启恢复与随包 MCP 步骤尚未完成。
+- macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 仍在 Rust 环境安装阶段；App/DMG、打包 MCP 和本机恢复没有当前头证据。
+- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) 仍在安装 XcodeGen；工程生成、模拟器构建和 XCTest 尚未开始。iOS #187 在旧代码头 f53f327 上随 PR 头前进而取消，未完成 XCTest。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 结论是 `cancelled`，job 未记录任何步骤，日志已不可取；它不能证明源码构建失败，也不提供当前代码头的构建/测试证据。
+- 本次不提升平台覆盖状态：iOS/macOS 继续 partial，T04/T05 继续 in_progress；Android 的模拟器覆盖不等同于真机验收。PR #1 和 PR #2 保持打开、未合并.
 
-覆盖矩阵保持原状态；执行顺序和失败回退见[实施手册](execution.md)与[机器任务队列](tasks.json)。
-
----
+覆盖矩阵、逐步开发计划与失败回退见[实施手册](execution.md)、[平台迁移进度](../../platform-migration/progress.md)、[任务队列](tasks.json)和[接手摘要](../../HANDOFF.md)。---
 
 ## 最新工程验收（2026-12-12 · PR #1 head f53f327）
 

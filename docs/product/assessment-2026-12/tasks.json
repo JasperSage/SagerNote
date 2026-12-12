@@ -2529,53 +2529,47 @@
         {
           "name": "Android #227",
           "run": 48908754729,
-          "result": "failed — data/JVM and APK passed; Compose E2E process crashed during custom-card reader teardown with SlotWriter ArrayIndexOutOfBoundsException.",
+          "result": "failed — data/JVM and APK passed; Compose E2E crashed during custom-card reader teardown with SlotWriter ArrayIndexOutOfBoundsException.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754729"
         },
         {
           "name": "Android #228",
           "run": 48910046007,
-          "result": "in_progress — current head revalidates explicit reader/editor close before Compose Activity teardown.",
+          "result": "passed — current-head JSON/data/JVM tests, APK, Android 35 Compose E2E and artifact upload; teardown fix passed once, repeat stability still open. Artifact SHA-256 c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046007"
-        },
-        {
-          "name": "iOS #187",
-          "run": 48908754707,
-          "result": "in_progress — app build passed; XCTest is still running on head f53f327.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
-        },
-        {
-          "name": "iOS #188",
-          "run": 48910046032,
-          "result": "pending — current-head iOS build/test revalidation is queued.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046032"
-        },
-        {
-          "name": "Windows #168",
-          "run": 48908755012,
-          "result": "passed on head f53f327 — browser/MCP, paging, layout, Tauri/Rust, NSIS and restore checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908755012"
         },
         {
           "name": "Windows #169",
           "run": 48910046014,
-          "result": "in_progress — current-head revalidation.",
+          "result": "in_progress — browser/MCP, paging, layout, Tauri and Rust unit tests passed; NSIS installer is building, restore and bundled MCP pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046014"
-        },
-        {
-          "name": "macOS #162",
-          "run": 48908754681,
-          "result": "cancelled after code head advanced during Rust setup; no app/DMG result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754681"
         },
         {
           "name": "macOS #163",
           "run": 48910046013,
-          "result": "in_progress — current-head revalidation.",
+          "result": "in_progress — Rust setup; app/DMG and packaged recovery checks have not started.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046013"
+        },
+        {
+          "name": "iOS #188",
+          "run": 48910046032,
+          "result": "in_progress — XcodeGen install; project generation, simulator build and XCTest have not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046032"
+        },
+        {
+          "name": "iOS #187",
+          "run": 48908754707,
+          "result": "cancelled after PR head advanced from f53f327; XCTest did not produce a completed result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
+        },
+        {
+          "name": "iOS #48745167611 (user-reported)",
+          "run": 48745167611,
+          "result": "cancelled; job reported no steps and logs are unavailable. No source failure or current-head build/test evidence can be inferred.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Code head 4f67c0b closes the custom-card reader and Markdown editor in their Compose E2E tests before Activity teardown; this targets the SlotWriter crash seen in Android #227, but is not yet accepted as a fix. Repository Quality #333 passed. Android #228, Windows #169, macOS #163 and iOS #188 are current-head revalidations; iOS #187 built the app but its XCTest is still running on the preceding code head f53f327. Coverage remains unchanged: iOS partial, T04/T05 in_progress. The earlier Android #221 teardown flake remains unresolved until the current revalidation passes consistently."
+      "note": "Current automated evidence is limited to the tested paths. Android #228 passed once after explicit reader/editor dismissal, but prior #221/#227 teardown instability remains open pending repeat evidence. iOS/macOS remain partial; T04/T05 remain in_progress. Do not treat a cancelled zero-step job as a build failure or as a pass."
     },
     "latest_validation_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76"
   }
