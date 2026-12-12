@@ -1,42 +1,40 @@
+## 2026-12-13 · 五端当前头复验（iOS XCTest 运行中）
+
+- PR #1 head [f7b5cb7](https://github.com/JasperSage/SagerNote/commit/f7b5cb798681102d92b8a02a03d940e4fcca1111) 给新建画板/文件夹菜单项设置稳定可访问标签；XCUITest 用跨元素类型的 identifier/label 查询，不假设 SwiftUI 菜单项一定呈现为 `Button`。名称按钮等待异步启用，菜单查找失败会记录截图与无障碍树。
+- 上一头 #205 attempt 3 的 simulator build、38/38 单测通过，5/6 UI 通过；唯一失败是菜单项 type-specific 查询。attempt 2 的 UI runner AX 启动超时；attempt 1 有两项 UI 断言失败。当前 iOS [48993023213](https://github.com/JasperSage/SagerNote/actions/runs/48993023213) 尚在运行，未声称通过。
+- Repository Quality [48993023290](https://github.com/JasperSage/SagerNote/actions/runs/48993023290) 已通过；Android、Windows、macOS 各自当前头工作流仍在运行。D 盘本地敏感扫描、12×5、JS/Python 契约与差异检查通过；没有 Xcode，本机无法跑 iOS 模拟器。
+- T04/T05 仍 `in_progress`；iOS/macOS 仍 `partial`。真机/VoiceOver/低存储/进程终止/跨设备恢复缺口保持打开。## 2026-12-12 · Android AtomicFile 失败写入恢复通过
+
+- PR #1 当前代码头 `b62b529`；Android [#245](https://github.com/JasperSage/SagerNote/actions/runs/48979819266) 的 JVM/data、Debug APK 与 Android 35 Compose E2E 全通过。
+- 新增 `failedAtomicWriteKeepsLastCommittedDraftAndLeavesNewDraftAbsent()` 仪器回归：半量 payload 写入后注入 IOException，既有草稿读回成功，首次失败草稿未出现；写入 seam 的生产默认仍直接写入完整加密 payload。
+- APK 工件 [16618709975](https://github.com/JasperSage/SagerNote/actions/runs/48979819266/artifacts/16618709975)，SHA-256 `c98304cd34908a19ff59c953690b1dc5e59564f70b1a3aee042a1f4cf2df2c92`。
+- 同一代码头 Windows #186 和 macOS #180 通过；iOS #205 attempt 1 有两项 UI 断言失败；attempt 2 的模拟器构建与 38/38 单测通过，但 UI runner 因 AX 初始化超时未启动；attempt 3 重跑中，尚不能验收。Android 真机低存储/强杀、SAF 和 TalkBack 仍待做。
+
+## 2026-12-12 · PR #1 head 578d3d1：iOS 草稿写入失败回归通过
+
+- Repository Quality #349、Android #244、Windows #185、macOS #179 attempt 2、iOS #204 在代码头 [578d3d1](https://github.com/JasperSage/SagerNote/commit/578d3d1840f8437e59df16f0f15ea0dd17d115b6) 全部通过。
+- iOS simulator App build、38/38 XCTest 和 6/6 UI 测试通过；新增的失败原子写入测试确认已有草稿仍可读，首次失败的新草稿不会呈现为已保存。[测试工件 16618325056](https://github.com/JasperSage/SagerNote/actions/runs/48973359400/artifacts/16618325056) · SHA-256 `4aea1f5b9e0beca69dab5bab7704c3e9babdbfef30b625c406ce8d4fbcf3fc4d`。
+- Android #244 通过 JVM/data、Debug APK 和 Android 35 Compose E2E；Windows #185 通过浏览器/MCP、NSIS 与恢复；macOS #179 attempt 2 通过 WebKit、App/DMG、包内 MCP 和恢复。macOS attempt 1 是 runner DNS 不能解析 `index.crates.io`，重试成功。
+- 原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消；这不是源码失败或成功。当前 iOS #204 已实际完成构建和测试。
+- T04/T05 仍为 `in_progress`，iOS/macOS 和整体移动端仍为 `partial`。真机、VoiceOver、低存储、写入中强杀及跨设备恢复未覆盖。
+
 # 移动端迁移进度
-## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 
-- #180 的新卡草稿重开恢复测试超时；a0398c0 按新建弹窗会话隔离 Compose 状态，并固定恢复提示。#181 中该草稿测试不再失败，唯一失败项是备份确认弹窗被 Compose 在 `DefaultDispatcher` 线程创建。
-- e86e3ff 在文件恢复后台处理完成后，通过 `Dispatchers.Main.immediate` 发布 Compose 弹窗状态，避免 Dialog 运行在无 Looper 的 worker。Android #182 正在复验；在 CI 全绿前不标完成。
-- 当前本机无 Java/JDK 与 Android SDK，只完成共享契约、隐私、覆盖、Web 包和差异静态检查。Android 模拟器和真机结果以 #182 与后续真机验收为准；不要把备份恢复弹窗问题混记为草稿恢复问题。
+# 移动端迁移进度
 
-接续：检查 Android #182 的 JVM/data、APK 与 Android 35 Compose E2E 结果。若失败，先从 Gradle HTML/JUnit 和 emulator logcat 找首个产品栈帧；修复后复跑完整工单并同步 `docs/HANDOFF.md` 与评审任务队列。
+## 2026-12-10 · Android Agent transport 回归通过，Apple UI 等待 runner
 
-## 2026-12-10 · T05 排序与导航返回（Android CI 通过，Apple/真机待验）
+- Android #153 的 JVM/data、APK 和 Android 35 Compose E2E 通过；注入 HTTPS fake connection 覆盖请求头、重定向、响应超限、取消断开；Keystore 仪器覆盖 endpoint 隔离和凭证清除。Repository Quality #258 通过。
+- Windows #94 全流程通过，含共享合同、浏览器/MCP E2E、Tauri/Rust 测试、存储检查和 NSIS 安装包。
+- iOS #110 的 31 个 XCTest 通过；UI 测试因预览按钮 `isHittable` 误判失败。head 75b835d 已加入坐标触碰修正和随机 Keychain 账号删除后重读 XCTest。iOS #113、macOS #88 尚无 steps，不视作通过。
+- T03 仍 in_progress；iOS 新 UI 与 Keychain 测试等待真实 runner 验证。
 
-- Android 排序菜单和领域写入都使用依赖感知的相邻移动判定；不允许的移动被禁用，领域测试检查顺序与 revision 均不变。
-- Android 资料库新增名称搜索；搜索状态及命中位置在打开画板后返回时保留。文件夹导航与大纲关闭也恢复各自的滚动位置。
-- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 的数据/JVM、APK 和 Android 35 Compose E2E 全通过；27 项连接测试 0 失败，覆盖合法/非法排序、搜索往返、目录返回和大纲滚动。artifact 16425478621，已在 D 盘归档。
-- Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 与 Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 全流程通过。Windows artifact 16424524536 已归档在 D 盘；iOS #133 与 macOS #108 在第一步前取消，steps=0，没有 Apple 构建或测试证据，原因未知。
-- T05 保持 `in_progress`：iOS 搜索没有和 Android 同步，iOS/macOS runner 未运行，真机低存储/进后台/进程终止场景未测；Android 搜索只覆盖名称、不覆盖卡片正文。Android 整体与 Apple 覆盖保持 partial。
 
-下一步核对 Windows 与 Apple run 的结束状态；Apple 没启动时保留 partial，再同步覆盖矩阵与任务队列。Android 真机验收继续使用合成资料，不使用个人库或附件。
+## 2026-12-10 · Android Agent transport 回归通过，iOS UI 等待 runner
 
-## 2026-12-10 · T04 编辑草稿恢复（Android/Windows CI 通过；Apple runner 未分配）
-
-- 共用 editor-draft.v1 contract 记录资料库/画板/卡片 ID、稳定 draft ID、base_rev、正文、自定义字段、来源引用与待提交附件；见契约说明（../../packages/contracts/README.md）和 schema。
-- Android/iOS 使用设备密钥加密的应用私有草稿，Web 使用 IndexedDB。Android 系统返回和编辑器关闭先写草稿，保存失败时保留编辑界面；同版本可恢复，旧版本只能核对后另存为新卡片。
-- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 通过 JVM/data tests、debug APK 与 Android 35 Compose E2E，覆盖新卡系统返回恢复、旧版本冲突及自定义卡保存后重新查看。Artifact：16406749187。
-- Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的 Web/MCP、桌面布局、Tauri、Rust 单测、NSIS installer、重启恢复及打包 MCP 检查全部通过；installer artifact：16407233367。Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
-- iOS #122 与 macOS #97 的两次 attempt 都排队约 15 分钟后取消，且没有步骤/日志，因此没有 Apple 构建或测试证据。本机无 JDK/Android SDK，Android 构建来自 CI。
-- 真机低存储、强杀/后台恢复、系统备份、输入法中断与跨设备恢复仍待设备验收；保持未验证平台 partial。
-
-下一步核实 Apple attempt 2 是否启动；未启动不视作源码失败，也不能记为通过。
-## 2026-12-10 · T03 Agent API 传输安全（Android 通过；iOS 复验待 runner）
-
-- Android OpenAiCompatibleAgentClient 改为可注入 HTTPS 连接工厂，并用可取消阻塞调用处理网络读写。自动重定向关闭；响应读取最多消费上限外 1 字节后拒绝；失败只展示 HTTP 状态类错误，不回显服务响应正文。请求仍只接收当前选区生成的上下文，体积上限 250,000 字符。
-- 新增 JVM 传输测试：核对 Bearer Key 和选区请求体、重定向响应被拒绝且不跟随、响应内容不回显、取消请求可打断并断开连接。凭证存储原有 Android 模拟器测试覆盖同地址复用、跨域/跨端口换址要求新 Key、清除 KeyStore alias、密钥不进入备份。
-- Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 的数据/Agent JVM 单测、APK 构建、Android 35 Compose E2E 全通过；Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过隐私与共享 Schema 检查。此为 CI 模拟器证据，真实手机/服务商验收仍未完成。
-- CI 调试中曾发现新测试缺少凭证类型导入；首次取消夹具阻塞了 runBlocking 事件线程，导致超时。现以 Dispatchers.Default 启动夹具，并以 InterruptedException 对齐 runInterruptible 取消语义；通过的是上述最新 run，旧失败 run 不作为通过证据。
-- iOS run [48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 构建成功，但 UI 测试在从工具栏菜单新增卡片后未出现编辑器。CanvasScreen 已将编辑器开启延至菜单关闭后的主线程轮次，UI 测试也改为点菜单项中心；新 iOS run [48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 在本记录时仍 queued、0 steps，因此这项修复未验证，iOS 保持 partial。macOS run 48471429404 queued；Windows run 48471429234 执行中。
-- 代码提交 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7) 是本轮 Android 通过验证的代码基线；后续提交只有进度文档。所有源代码修改通过 GitHub PR 分支完成，未改动本地工作区或其他软件。
-
-下一步先等 iOS [run 48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 启动并核对新增卡片编辑器 UI 路径；失败时读 XCTest 诊断并修复产品交互/自动化定位，不绕过断言。保持 T03 `in_progress` 直到 iOS 结果可核验，然后同步评审任务 JSON、覆盖矩阵与交接文档；再按依赖进入 T04 Android/iOS 草稿保存与 revision 冲突恢复。
+- Android #151 的 JVM/data、APK 和 Android 35 Compose E2E 已通过；注入 HTTPS fake connection 覆盖请求头、重定向拒绝、响应超限、取消断开，Keystore 仪器覆盖换 endpoint 不复用旧 Key 与清除。Repository Quality #256 通过。
+- iOS #110 的 31 个 XCTest 单测通过，但 UI 测试被预览按钮的 `isHittable` 断言阻断；按钮坐标在键盘上方。head 5cb3b25 已将断言改为检查键盘边界并用坐标触碰。iOS #111、macOS #86 尚 queued 且无 steps，不视为通过。
+- T03 仍 in_progress；iOS 的编辑/预览/保存/读回 UI 流程要等真实模拟器 runner 验证。没有把 Android 成功外推到 Apple 平台。
 
 
 ## 2026-12-09 · Android 自定义卡片 Markdown 正文回归通过
