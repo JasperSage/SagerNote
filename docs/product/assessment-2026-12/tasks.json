@@ -524,7 +524,8 @@
           "Workflow-only commit a899bd1 switches iOS to macos-15-intel/Xcode 26.3 after macos-26 and macos-15 ARM jobs repeatedly ended zero-step/no-runner. iOS #181 has acquired a macos-15 Intel runner; XcodeGen install is active. This is the first execution of this configuration; project generation, simulator build and XCTest remain pending.",
           "2026-12-12 on a899bd1: iOS #181 acquired macos-15 Intel/Xcode 26.3, generated the project, then both simulator build attempts crashed the Xcode build service in ZIPFoundation while compiling arm64 and x86_64 with -j4; no Swift diagnostic and no XCTest. Workflow commit 2f947c7 limits simulator build/test to x86_64 with xcodebuild -jobs 1 and retains one service-crash retry. iOS #182 is pending at XcodeGen; do not mark T04/iOS accepted until simulator build and XCTest pass.",
           "2026-12-12: iOS #182 confirmed xcodebuild -jobs 1 and x86_64 still allowed Swift -j4, batch mode and explicit-module build; Xcode build service crashed twice in ZIPFoundation before XCTest. Commit 393411a also sets SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO for both simulator build and tests. iOS #183 is the first check of those compiler settings and remains pending.",
-          "2026-12-12 on 393411a: iOS #183 completed XcodeGen/project generation and is compiling with x86_64, xcodebuild -jobs 1, SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO; XCTest has not started. No iOS coverage change until build and XCTest pass."
+          "2026-12-12 on 393411a: iOS #183 completed XcodeGen/project generation and is compiling with x86_64, xcodebuild -jobs 1, SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO; XCTest has not started. No iOS coverage change until build and XCTest pass.",
+          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending."
         ],
         "ci_runs": [
           {
@@ -1451,37 +1452,37 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #338",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
+          "name": "Repository Quality #340",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
           "result": "passed — full sensitive-data scan, source encoding, shared contracts and 11×5 coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363044"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954433"
         },
         {
-          "name": "iOS #193",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — menu accessibility query waits increased to 10 seconds; iOS UI result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363064"
+          "name": "Android #235",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "passed — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16598871822, SHA-256 bd8349cf6c4a9b70dd8db997e250cf536232f17cc4e19f953d2c08956450af88.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954377"
         },
         {
-          "name": "macOS #168",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "queued — current-head desktop build and package checks pending runner.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363065"
+          "name": "Windows #176",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "passed — browser/MCP/storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP. Installer 16599265064, SHA-256 ac358b6acc47e5424acdf9316a2dd1003bb98cc65bcceaca2fea812c0e80715d.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954473"
         },
         {
-          "name": "Android #233",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — current-head JVM/data, Android 35 Compose E2E and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363056"
+          "name": "iOS #195",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "in progress — simulator app build passed; XCTest is still running after removing the stale text-field snapshot assertion.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
-          "name": "Windows #174",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — current-head browser/MCP, installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363117"
+          "name": "macOS #170",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks are pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
         }
       ],
-      "latest_validation_head": "5e1e619ad0a042ec024d7db146e9e4c007338de4"
+      "latest_validation_head": "a547420be89c696f047db42e89bfe61274523adf"
     },
     {
       "id": "T05",
@@ -1510,7 +1511,8 @@
           "iOS workflow scheduling was changed in 1b7a763 from macos-15 (arm64) to macos-15-intel after the cancelled job explicitly reported arm64 runner capacity and no runner acquisition. Xcode 16.4 is pinned and simulator builds use the native x86_64 architecture; run #160 is the first revalidation and is not yet complete.",
           "2026-12-12 on a899bd1: Android #221 attempt 1 and attempt 2 failed at Compose SlotWriter during Activity teardown in two different E2E tests; the targeted third rerun passed the complete Android 35 E2E. Keep the flake visible; no Android source fix is established. Windows #162 passed. macOS #156 was cancelled after head advance before App/DMG validation. Current head 2f947c7 has Android #222, Windows #163 and macOS #157 active; no coverage status was promoted.",
           "2026-12-12: Android #222 passed full emulator E2E and Windows #163 passed desktop/installer/recovery checks on head 2f947c7. Current head 393411a reruns Android #223 and Windows #164; macOS #157 was cancelled at Rust setup before app build, with no current-head evidence. Do not upgrade cells based on previous workflow-only head.",
-          "2026-12-12 on current head 393411a: Android #223, Windows #164 and macOS #158 passed their complete CI flows. Android artifact 16579790457; Windows installer 16578227001; macOS preview 16579877079. iOS #183 remains in simulator build, with XCTest pending. Matrix statuses remain unchanged."
+          "2026-12-12 on current head 393411a: Android #223, Windows #164 and macOS #158 passed their complete CI flows. Android artifact 16579790457; Windows installer 16578227001; macOS preview 16579877079. iOS #183 remains in simulator build, with XCTest pending. Matrix statuses remain unchanged.",
+          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending."
         ],
         "ci_runs": [
           {
@@ -2168,37 +2170,37 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
+      "latest_validation_head": "a547420be89c696f047db42e89bfe61274523adf",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #338",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
+          "name": "Repository Quality #340",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
           "result": "passed — full sensitive-data scan, source encoding, shared contracts and 11×5 coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363044"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954433"
         },
         {
-          "name": "iOS #193",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — menu accessibility query waits increased to 10 seconds; iOS UI result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363064"
+          "name": "Android #235",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "passed — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16598871822, SHA-256 bd8349cf6c4a9b70dd8db997e250cf536232f17cc4e19f953d2c08956450af88.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954377"
         },
         {
-          "name": "macOS #168",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "queued — current-head desktop build and package checks pending runner.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363065"
+          "name": "Windows #176",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "passed — browser/MCP/storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP. Installer 16599265064, SHA-256 ac358b6acc47e5424acdf9316a2dd1003bb98cc65bcceaca2fea812c0e80715d.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954473"
         },
         {
-          "name": "Android #233",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — current-head JVM/data, Android 35 Compose E2E and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363056"
+          "name": "iOS #195",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "in progress — simulator app build passed; XCTest is still running after removing the stale text-field snapshot assertion.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
-          "name": "Windows #174",
-          "commit": "5e1e619ad0a042ec024d7db146e9e4c007338de4",
-          "result": "in progress — current-head browser/MCP, installer, recovery and artifact pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48926363117"
+          "name": "macOS #170",
+          "commit": "a547420be89c696f047db42e89bfe61274523adf",
+          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks are pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
         }
       ]
     },
