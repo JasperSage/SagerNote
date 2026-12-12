@@ -171,8 +171,7 @@ final class CanvasFlowUITests: XCTestCase {
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 3))
-        name.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
+        XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
         name.typeText("Research")
         let researchEntered = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == %@", "Research"), object: name
