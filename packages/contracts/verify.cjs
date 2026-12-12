@@ -8,6 +8,7 @@ const I=require("../canvas/insight.js");
 const F=require("../canvas/flow.js");
 const S=require("../canvas/selection.js");
 const fixture=require("../../examples/decision-element.json");
+const selectionFixture=require("../../examples/selection-edit-roundtrip.v1.json");
 const prism=require("../design-tokens/prism.json");
 const themeConfig=require("../design-tokens/themes.json");
 
@@ -135,6 +136,82 @@ assert.equal(M.getCard(selectionBoard,"n_10").refs.length,2);
 assert.equal(selectedCard.values.status,"已决定");
 assert.deepEqual(selectedCard.values.criteria,values.criteria);
 assert.throws(()=>S.apply(selectionState,request,selectionEdit),/卡片已更新/);
+
+const roundtripState=M.fresh(), roundtripBoard=roundtripState.boards.A;
+const roundtripType=selectionFixture.types["local.conclusion@1"];
+C.installType(roundtripBoard,roundtripType);
+roundtripBoard.cards=selectionFixture.cards.map((item,index)=>({
+  ...item,x:12,y:index*110,width:240,
+  ...(item.kind==="custom"?{
+    values:{
+      ...C.customValues(roundtripBoard,item.type,{
+        owner:item.values.owner,tags:item.values.tags,source:item.values.source
+      },{allowStaleMedia:true}),
+      future_field:item.values.future_field
+    }
+  }:{})
+}));
+roundtripBoard.flow.order=selectionFixture.cards.map(item=>item.id);
+roundtripBoard.flow.links=[];
+const roundtripRequest=S.normalize(roundtripState,{
+  board_id:"A",flow_rev:roundtripBoard.flow.rev,refs:selectionFixture.refs,
+  targets:selectionFixture.targets,prompt:"只更新负责人"
+});
+const roundtripPatch={...selectionFixture.patches.change_owner,board_id:"A"};
+const roundtripResult=S.apply(roundtripState,roundtripRequest,roundtripPatch);
+const roundtripConclusion=M.getCard(roundtripBoard,"conclusion");
+assert.deepEqual(roundtripResult.changed,[{id:"conclusion",rev:4}]);
+assert.equal(roundtripConclusion.values.owner,"Agent 建议");
+assert.deepEqual(roundtripConclusion.values.tags,["引用","可核对"]);
+assert.deepEqual(roundtripConclusion.values.source,{id:"voice_source",rev:1});
+assert.deepEqual(roundtripConclusion.values.future_field,{confidence:0.91,label:"新版本字段"});
+assert.deepEqual(roundtripConclusion.future_card_field,{vendor:"local-plugin",version:7});
+assert.equal(M.getCard(roundtripBoard,"voice_source").body,selectionFixture.cards[0].body);
+
+const noopState=M.fresh(), noopBoard=noopState.boards.A;
+C.installType(noopBoard,roundtripType);
+noopBoard.cards=selectionFixture.cards.map((item,index)=>({...item,x:12,y:index*110,width:240}));
+noopBoard.flow.order=selectionFixture.cards.map(item=>item.id);
+noopBoard.flow.links=[];
+const noopRequest=S.normalize(noopState,{
+  board_id:"A",flow_rev:noopBoard.flow.rev,refs:selectionFixture.refs,
+  targets:selectionFixture.targets,prompt:"检查是否需要修改"
+});
+const noopBefore=JSON.stringify(noopBoard);
+const noopResult=S.apply(noopState,noopRequest,{...selectionFixture.patches.no_change,board_id:"A"});
+assert.deepEqual(noopResult.changed,[]);
+assert.equal(JSON.stringify(noopBoard),noopBefore);
+
+const clearState=M.fresh(), clearBoard=clearState.boards.A;
+C.installType(clearBoard,roundtripType);
+clearBoard.cards=selectionFixture.cards.map((item,index)=>({
+  ...item,x:12,y:index*110,width:240,
+  ...(item.kind==="custom"?{values:{...item.values}}:{})
+}));
+clearBoard.flow.order=selectionFixture.cards.map(item=>item.id);
+clearBoard.flow.links=[];
+const clearRequest=S.normalize(clearState,{
+  board_id:"A",flow_rev:clearBoard.flow.rev,refs:selectionFixture.refs,
+  targets:selectionFixture.targets,prompt:"清空负责人"
+});
+S.apply(clearState,clearRequest,{...selectionFixture.patches.clear_owner,board_id:"A"});
+assert.equal(Object.hasOwn(M.getCard(clearBoard,"conclusion").values,"owner"),false);
+
+const rejectionState=M.fresh(), rejectionBoard=rejectionState.boards.A;
+C.installType(rejectionBoard,roundtripType);
+rejectionBoard.cards=selectionFixture.cards.map((item,index)=>({...item,x:12,y:index*110,width:240}));
+rejectionBoard.flow.order=selectionFixture.cards.map(item=>item.id);
+rejectionBoard.flow.links=[];
+const rejectionRequest=S.normalize(rejectionState,{
+  board_id:"A",flow_rev:rejectionBoard.flow.rev,refs:selectionFixture.refs,
+  targets:selectionFixture.targets,prompt:"验证拒绝边界"
+});
+const t02Before=JSON.stringify(rejectionBoard);
+for(const name of ["stale","reference_write","unknown_field","media_write","partial_out_of_scope"]){
+  const patch={...selectionFixture.patches[name],board_id:"A"};
+  assert.throws(()=>S.apply(rejectionState,rejectionRequest,patch));
+  assert.equal(JSON.stringify(rejectionBoard),t02Before,name+" must reject the entire patch without writing");
+}
 
 function luminance(hex) {
   const channels=hex.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);

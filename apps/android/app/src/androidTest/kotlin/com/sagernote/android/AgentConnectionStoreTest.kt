@@ -88,8 +88,14 @@ class AgentConnectionStoreTest {
         val failure = runCatching { store.save(OTHER_ENDPOINT, MODEL, null) }.exceptionOrNull()
         assertNotNull("不同地址必须要求新的 API Key", failure)
         assertTrue(failure?.message.orEmpty().contains("新服务"))
+        val anotherPort = runCatching { store.save(OTHER_PORT_ENDPOINT, MODEL, null) }.exceptionOrNull()
+        assertNotNull("同主机的不同端口也必须要求新 API Key", anotherPort)
         assertEquals(ENDPOINT, store.settings().endpoint)
         assertEquals(API_KEY, store.credentials()?.apiKey)
+
+        store.save(OTHER_ENDPOINT, MODEL, OTHER_API_KEY)
+        assertEquals(OTHER_ENDPOINT, store.credentials()?.endpoint)
+        assertEquals(OTHER_API_KEY, store.credentials()?.apiKey)
     }
 
     @Test
@@ -112,8 +118,10 @@ class AgentConnectionStoreTest {
         const val KEY_ALIAS = "sagernote.agent.api-key.v1"
         const val ENDPOINT = "https://api.example.com/v1/chat/completions"
         const val OTHER_ENDPOINT = "https://other.example.com/v1/chat/completions"
+        const val OTHER_PORT_ENDPOINT = "https://api.example.com:8443/v1/chat/completions"
         const val MODEL = "test-model"
         const val API_KEY = "test-key-not-a-real-secret"
+        const val OTHER_API_KEY = "test-key-for-other-provider"
     }
 }
 

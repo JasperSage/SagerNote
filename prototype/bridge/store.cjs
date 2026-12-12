@@ -27,9 +27,13 @@ const schema = [
 const cardRef = item => item.id+"@"+item.rev;
 const historyLimit=3;
 const assetChunk=24576;
+const assetReadChunk=64*1024;
 const maxAssetBytes=8*1024*1024;
+const maxAssetHandles=8;
+const assetHandleTtlMs=2*60*1000;
 const assetHash=/^[a-f0-9]{64}$/;
 const assetMime=/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/;
+const assetIdentity=stat=>[stat.dev,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs,stat.mode].map(String).join(":");
 function lens(item) {
   const { id, rev, kind, title, refs, type, values, anchor, assetId, filename }=item;
   return { id, rev, kind, title, refs, type, values, anchor, assetId, filename };
@@ -39,26 +43,35 @@ class Store {
   constructor(dbPath, seed) {
     this.dbPath=dbPath;
     this.assetRoot=dbPath!==":memory:"?dbPath+".assets":null;
+    this.assetCacheEnabled=process.env.SAGER_ASSET_CACHE!=="0";
+    this.assetHandles=new Map();
+    this.assetExpiryTimer=null;
     this.db=new DatabaseSync(dbPath);
-    this.db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
-    this.db.exec(schema);
-    this.transaction(true,()=>{
-      const existing=this.sql("SELECT generation, document FROM snapshot WHERE id=1").get();
-      if(existing && seed)throw new Error("请为导入选择一个新数据库文件。");
-      if(existing){this.upgrade(existing);return;}
-      const backup=seed?L.unpack(seed):null;
-      const state=backup?.kind==="library"?backup.state:M.fresh();
-      if(backup?.kind==="canvas"){
-        state.boards.P=backup.board;state.library.entries.P.name=backup.board.title;state.current="P";
-      }
-      this.save(1,state);
-    });
-    this.cleanAssetStaging();
-    this.gcAssets();
+    try{
+      this.db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
+      this.db.exec(schema);
+      this.transaction(true,()=>{
+        const existing=this.sql("SELECT generation, document FROM snapshot WHERE id=1").get();
+        if(existing && seed)throw new Error("请为导入选择一个新数据库文件。");
+        if(existing){this.upgrade(existing);return;}
+        const backup=seed?L.unpack(seed):null;
+        const state=backup?.kind==="library"?backup.state:M.fresh();
+        if(backup?.kind==="canvas"){
+          state.boards.P=backup.board;state.library.entries.P.name=backup.board.title;state.current="P";
+        }
+        this.save(1,state);
+      });
+      this.cleanAssetStaging();
+      this.gcAssets();
+    }catch(error){
+      this.closeAssetHandles();
+      try{this.db.close();}catch{}
+      throw error;
+    }
   }
 
   sql(query) {return this.db.prepare(query);}
-  close(){this.db.close();}
+  close(){this.closeAssetHandles();this.db.close();}
 
   upgrade(existing){
     let source, state, recovered=false;
@@ -142,15 +155,122 @@ class Store {
     return path.join(this.assetRoot,sha);
   }
 
-  readSidecar(sha,byteSize,mimeType="application/octet-stream"){
-    const target=this.assetPath(sha);
-    let stat;
-    try{stat=fs.lstatSync(target);}catch(error){throw new Error("找不到附件侧车原件："+error.message);}
+  assertAssetStat(stat,byteSize){
     if(!stat.isFile()||stat.isSymbolicLink())throw new Error("附件侧车原件不是普通文件。");
-    if(!Number.isSafeInteger(byteSize)||byteSize<1||stat.size!==byteSize||byteSize>maxAssetBytes)
+    if(!Number.isSafeInteger(byteSize)||byteSize<1||stat.size!==BigInt(byteSize)||byteSize>maxAssetBytes)
       throw new Error("附件侧车字节数校验失败。");
-    const bytes=fs.readFileSync(target);
-    if(createHash("sha256").update(bytes).digest("hex")!==sha)throw new Error("附件侧车 SHA-256 校验失败。");
+  }
+
+  assetStat(target,byteSize){
+    let stat;
+    try{stat=fs.lstatSync(target,{bigint:true});}catch(error){throw new Error("找不到附件侧车原件："+error.message);}
+    this.assertAssetStat(stat,byteSize);
+    return stat;
+  }
+
+  closeAssetHandle(sha){
+    const entry=this.assetHandles.get(sha);
+    if(!entry)return;
+    this.assetHandles.delete(sha);
+    try{fs.closeSync(entry.fd);}catch{}
+    if(!this.assetHandles.size&&this.assetExpiryTimer){clearTimeout(this.assetExpiryTimer);this.assetExpiryTimer=null;}
+  }
+
+  closeAssetHandles(){
+    if(this.assetExpiryTimer){clearTimeout(this.assetExpiryTimer);this.assetExpiryTimer=null;}
+    for(const sha of this.assetHandles.keys())this.closeAssetHandle(sha);
+  }
+
+  evictExpiredAssetHandles(now=Date.now()){
+    for(const [sha,entry] of this.assetHandles){
+      if(now-entry.lastUsedAt>=assetHandleTtlMs)this.closeAssetHandle(sha);
+    }
+    this.scheduleAssetExpiry();
+  }
+
+  scheduleAssetExpiry(){
+    if(this.assetExpiryTimer||!this.assetHandles.size)return;
+    const expiresAt=Math.min(...[...this.assetHandles.values()].map(entry=>entry.lastUsedAt+assetHandleTtlMs));
+    this.assetExpiryTimer=setTimeout(()=>{this.assetExpiryTimer=null;this.evictExpiredAssetHandles();},Math.max(1,expiresAt-Date.now()));
+    this.assetExpiryTimer.unref?.();
+  }
+
+  verifySidecar(sha,byteSize){
+    const target=this.assetPath(sha);
+    const cacheEnabled=this.assetCacheEnabled;
+    const pathStat=this.assetStat(target,byteSize),identity=assetIdentity(pathStat);
+    const cached=this.assetHandles.get(sha);
+    if(!cacheEnabled)this.closeAssetHandle(sha);
+    if(cacheEnabled&&cached&&cached.byteSize===byteSize&&cached.identity===identity){
+      let fdStat;
+      try{fdStat=fs.fstatSync(cached.fd,{bigint:true});}catch{fdStat=null;}
+      if(fdStat&&fdStat.isFile()&&assetIdentity(fdStat)===identity){
+        cached.lastUsedAt=Date.now();
+        this.assetHandles.delete(sha);this.assetHandles.set(sha,cached);
+        return cached;
+      }
+    }
+    this.closeAssetHandle(sha);
+    let fd;
+    try{
+      fd=fs.openSync(target,"r");
+      const opened=fs.fstatSync(fd,{bigint:true}),afterOpen=this.assetStat(target,byteSize);
+      if(!opened.isFile()||assetIdentity(opened)!==assetIdentity(afterOpen))
+        throw new Error("附件原件在打开时发生变化，请重试。");
+      const digest=createHash("sha256"),scratch=Buffer.allocUnsafe(assetReadChunk);
+      let position=0;
+      while(position<byteSize){
+        const length=Math.min(scratch.length,byteSize-position);
+        const count=fs.readSync(fd,scratch,0,length,position);
+        if(count!==length)throw new Error("附件侧车原件读取不完整。");
+        digest.update(scratch.subarray(0,count));position+=count;
+      }
+      const afterRead=fs.fstatSync(fd,{bigint:true}),afterPath=this.assetStat(target,byteSize);
+      if(assetIdentity(afterRead)!==assetIdentity(opened)||assetIdentity(afterPath)!==assetIdentity(opened))
+        throw new Error("附件原件在校验时发生变化，请重试。");
+      if(digest.digest("hex")!==sha)throw new Error("附件侧车 SHA-256 校验失败。");
+      const entry={fd,byteSize,identity:assetIdentity(opened),lastUsedAt:Date.now(),temporary:!cacheEnabled};
+      fd=undefined;
+      if(cacheEnabled){
+        this.assetHandles.set(sha,entry);
+        while(this.assetHandles.size>maxAssetHandles)this.closeAssetHandle(this.assetHandles.keys().next().value);
+        this.scheduleAssetExpiry();
+      }
+      return entry;
+    }catch(error){
+      if(fd!==undefined)try{fs.closeSync(fd);}catch{}
+      throw error;
+    }
+  }
+
+  readSidecarRange(sha,byteSize,offset,length){
+    if(!Number.isSafeInteger(offset)||offset<0||offset>byteSize||!Number.isSafeInteger(length)||length<0||length>byteSize-offset)
+      throw new Error("原件位置超出范围。");
+    const entry=this.verifySidecar(sha,byteSize),bytes=Buffer.allocUnsafe(length);
+    try{
+      const before=fs.fstatSync(entry.fd,{bigint:true});
+      if(assetIdentity(before)!==entry.identity)throw new Error("附件原件在读取时发生变化，请重试。");
+      let position=0;
+      while(position<length){
+        const count=fs.readSync(entry.fd,bytes,position,length-position,offset+position);
+        if(count<=0)break;
+        position+=count;
+      }
+      const after=fs.fstatSync(entry.fd,{bigint:true});
+      if(position!==length||assetIdentity(after)!==entry.identity)
+        throw new Error("附件原件在读取时发生变化，请重试。");
+      if(!entry.temporary)entry.lastUsedAt=Date.now();
+      return bytes;
+    }catch(error){
+      if(!entry.temporary)this.closeAssetHandle(sha);
+      throw error;
+    }finally{
+      if(entry.temporary)try{fs.closeSync(entry.fd);}catch{}
+    }
+  }
+
+  readSidecar(sha,byteSize,mimeType="application/octet-stream"){
+    const bytes=this.readSidecarRange(sha,byteSize,0,byteSize);
     return bytes;
   }
 
@@ -159,7 +279,7 @@ class Store {
       if(asset.storage!=="sidecar")continue;
       if(!assetHash.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||
         !assetMime.test((asset.mimeType||"").toLowerCase()))throw new Error("资料库含无效的附件侧车索引。");
-      this.readSidecar(asset.sha256,asset.byteSize,asset.mimeType);
+      this.verifySidecar(asset.sha256,asset.byteSize);
     }
   }
 
@@ -206,7 +326,7 @@ class Store {
         if(asset.storage==="sidecar"){
           if(!assetHash.test(asset.sha256||"")||!Number.isSafeInteger(asset.byteSize)||
             !assetMime.test((asset.mimeType||"").toLowerCase()))throw new Error("资料库含无效的附件侧车索引。");
-          this.readSidecar(asset.sha256,asset.byteSize,asset.mimeType);
+          this.verifySidecar(asset.sha256,asset.byteSize);
         }else if(asset.storage!==undefined)throw new Error("不支持的附件存储格式。");
         continue;
       }
@@ -281,7 +401,10 @@ class Store {
       for(const entry of fs.readdirSync(this.assetRoot,{withFileTypes:true})){
         if(!assetHash.test(entry.name)||!entry.isFile()||entry.isSymbolicLink()||keep.has(entry.name))continue;
         const target=path.join(this.assetRoot,entry.name),stat=fs.lstatSync(target);
-        if(stat.isFile()&&!stat.isSymbolicLink())fs.unlinkSync(target);
+        if(stat.isFile()&&!stat.isSymbolicLink()){
+          this.closeAssetHandle(entry.name);
+          fs.unlinkSync(target);
+        }
       }
     }catch{ /* Unknown or damaged snapshots disable collection so recovery files remain safe. */ }
   }
@@ -505,7 +628,11 @@ class Store {
     let bytes,mimeType;
     if(media.storage==="sidecar"){
       mimeType=media.mimeType||"application/octet-stream";
-      bytes=this.readSidecar(media.sha256,media.byteSize,mimeType);
+      if(offset>media.byteSize)throw new Error("原件位置超出范围。");
+      const end=Math.min(offset+assetChunk,media.byteSize);
+      bytes=this.readSidecarRange(media.sha256,media.byteSize,offset,end-offset);
+      return {ref:cardRef(item),filename:media.filename||item.filename||"附件",media_type:mimeType,
+        total_bytes:media.byteSize,offset,data_base64:bytes.toString("base64"),next_offset:end<media.byteSize?end:null};
     }else{
       const match=/^data:([^,]*);base64,([A-Za-z0-9+/]*={0,2})$/i.exec(media.dataUrl||"");
       if(!match)throw new Error("此卡没有可读的原件。");

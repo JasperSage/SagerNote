@@ -23,6 +23,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.sagernote.ios
         PRODUCT_NAME: SagerNote
         SWIFT_VERSION: "5.9"
+        ENABLE_DEBUG_DYLIB: NO
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES

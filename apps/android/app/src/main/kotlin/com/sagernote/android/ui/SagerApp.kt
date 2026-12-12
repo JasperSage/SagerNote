@@ -34,8 +34,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,10 +68,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.mutableStateSetOf
@@ -98,14 +102,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.sagernote.android.data.LibraryBundle
+import com.sagernote.android.data.EditorDraft
+import com.sagernote.android.data.EditorDraftContent
+import com.sagernote.android.data.EditorDraftStore
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
 import com.sagernote.android.domain.OutlineHeading
+import com.sagernote.android.domain.LibraryDocument
 import com.sagernote.android.domain.OutlineProjection
 import com.sagernote.android.domain.OutlineSourceCard
 import com.sagernote.android.domain.CustomCardView
@@ -135,19 +144,46 @@ private val SageLight = lightColorScheme(
     outline = androidx.compose.ui.graphics.Color(0xFFCDD4CE)
 )
 
+private val FolderScrollPositionsSaver = listSaver<Map<String, Pair<Int, Int>>, String>(
+    save = { positions -> positions.flatMap { (key, value) -> listOf(key, value.first.toString(), value.second.toString()) } },
+    restore = { saved -> saved.chunked(3).associate { it[0] to (it[1].toInt() to it[2].toInt()) } }
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SagerApp(model: SagerViewModel) {
     val state by model.state.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var folderPath by rememberSaveable(
+        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() })
+    ) { mutableStateOf(emptyList<String>()) }
+    val folderId = folderPath.lastOrNull()
+    var folderScrollPositions by rememberSaveable(stateSaver = FolderScrollPositionsSaver) {
+        mutableStateOf(emptyMap<String, Pair<Int, Int>>())
+    }
+    val libraryListStates = remember { mutableMapOf<String, LazyListState>() }
+    var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
+    var librarySearchQuery by rememberSaveable { mutableStateOf("") }
+    val librarySearchListState = rememberLazyListState()
+    val folderKey = folderId ?: "root"
+    fun saveFolderScroll(key: String) {
+        libraryListStates.remove(key)?.let { listState ->
+            folderScrollPositions = folderScrollPositions + (key to (listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset))
+        }
+    }
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
+    var createDialogSession by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
     var openedCard by remember { mutableStateOf<JsonObject?>(null) }
     var pendingRestore by remember { mutableStateOf<PendingLibraryRestore?>(null) }
     var backupDescription by remember { mutableStateOf<String?>(null) }
     val selectedIds = remember(state.boardId) { mutableStateSetOf<String>() }
+
+    fun openCreateDialog(kind: String) {
+        createDialogSession = UUID.randomUUID().toString()
+        createKind = kind
+    }
 
     fun discardPendingRestore() {
         (pendingRestore as? PendingLibraryRestore.BundleBackup)?.let { model.discardPreparedImport(it.prepared) }
@@ -165,12 +201,19 @@ fun SagerApp(model: SagerViewModel) {
         }
     }
 
-    BackHandler(enabled = state.boardId != null || folderId != null || showAgent || openedCard != null) {
+    BackHandler(
+        enabled = showAgent ||
+            (createKind == null && pendingRestore == null && openedCard == null &&
+                (state.boardId != null || librarySearchOpen || folderPath.isNotEmpty()))
+    ) {
         when {
-            openedCard != null -> openedCard = null
             showAgent -> showAgent = false
             state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
-            folderId != null -> folderId = null
+            librarySearchOpen -> librarySearchOpen = false
+            folderPath.isNotEmpty() -> {
+                saveFolderScroll(folderKey)
+                folderPath = folderPath.dropLast(1)
+            }
         }
     }
 
@@ -224,8 +267,10 @@ fun SagerApp(model: SagerViewModel) {
                 if (imported is PendingLibraryRestore.BundleBackup) model.discardPreparedImport(imported.prepared)
                 return@launch
             }
-            pendingRestore = imported
-            backupDescription = description
+            withContext(Dispatchers.Main.immediate) {
+                pendingRestore = imported
+                backupDescription = description
+            }
         }
     }
     val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -247,24 +292,39 @@ fun SagerApp(model: SagerViewModel) {
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("正在打开本地资料库…") }
             state.library == null -> ErrorScreen(state.message ?: "资料库暂时无法打开。")
-            state.boardId == null -> LibraryHome(
-                state = state,
-                folderId = folderId,
-                onOpenFolder = { folderId = it },
-                onOpenCanvas = { id -> folderId = null; model.openBoard(id) },
-                onCreate = { createKind = it },
-                onAgent = { showAgent = true },
-                onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
-                onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
-                onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
-                onDismissMessage = model::clearMessage
-            )
+            state.boardId == null -> key("library:$folderKey") {
+                val savedPosition = folderScrollPositions[folderKey] ?: (0 to 0)
+                val libraryListState = rememberLazyListState(savedPosition.first, savedPosition.second)
+                libraryListStates[folderKey] = libraryListState
+                LibraryHome(
+                    state = state,
+                    folderId = folderId,
+                    listState = libraryListState,
+                    searchOpen = librarySearchOpen,
+                    searchQuery = librarySearchQuery,
+                    searchListState = librarySearchListState,
+                    onOpenFolder = { id ->
+                        saveFolderScroll(folderKey)
+                        folderPath = if (id == null) emptyList() else folderPath + id
+                    },
+                    onOpenCanvas = { id -> saveFolderScroll(folderKey); model.openBoard(id) },
+                    onOpenSearch = { librarySearchOpen = true },
+                    onSearchQueryChange = { librarySearchQuery = it },
+                    onCloseSearch = { librarySearchOpen = false },
+                    onCreate = ::openCreateDialog,
+                    onAgent = { showAgent = true },
+                    onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
+                    onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
+                    onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+                    onDismissMessage = model::clearMessage
+                )
+            }
             else -> BoardScreen(
                 state = state,
                 selected = selectedIds,
                 onBack = { selectedIds.clear(); model.backToLibrary() },
                 onAgent = { showAgent = true },
-                onAddCard = { createKind = "card" },
+                onAddCard = { openCreateDialog("card") },
                 onImportMedia = { mediaImportLauncher.launch(arrayOf("*/*")) },
                 onOpenCard = { card -> openedCard = card },
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
@@ -275,18 +335,23 @@ fun SagerApp(model: SagerViewModel) {
         }
 
         if (createKind != null) {
-            CreateDialog(
-                kind = createKind!!,
-                onDismiss = { createKind = null },
-                onCreate = { title, body ->
-                    when (createKind) {
-                        "folder" -> model.createFolder(title, folderId)
-                        "canvas" -> model.createBoard(title, folderId)
-                        "card" -> state.boardId?.let { model.addCard(it, title, body) }
+            key(createDialogSession) {
+                CreateDialog(
+                    kind = createKind!!,
+                    libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
+                    boardId = state.boardId,
+                    model = model,
+                    onDismiss = { createKind = null },
+                    onCreate = { title, body ->
+                        when (createKind) {
+                            "folder" -> { model.createFolder(title, folderId); true }
+                            "canvas" -> { model.createBoard(title, folderId); true }
+                            "card" -> state.boardId?.let { model.addCardAndWait(it, title, body) } ?: false
+                            else -> false
+                        }
                     }
-                    createKind = null
-                }
-            )
+                )
+            }
         }
         if (showAgent) {
             AgentDialog(
@@ -319,7 +384,8 @@ fun SagerApp(model: SagerViewModel) {
                         }
                         pendingRestore = null
                         backupDescription = null
-                        folderId = null
+                        saveFolderScroll(folderKey)
+                        folderPath = emptyList()
                     }) { Text("恢复") }
                 },
                 dismissButton = { TextButton(onClick = ::discardPendingRestore) { Text("取消") } }
@@ -330,14 +396,20 @@ fun SagerApp(model: SagerViewModel) {
             CardDialog(
                 card = card,
                 board = boardId?.let { state.library?.objectAtPath("boards", it) } ?: JsonObject(emptyMap()),
+                libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
+                boardId = boardId.orEmpty(),
+                model = model,
                 mediaAsset = state.mediaAssetFile?.takeIf { it.boardId == boardId && it.assetId == card.stringOrNull("assetId") },
                 mediaAssetError = state.mediaAssetError,
                 onClose = { openedCard = null },
-                onSave = { title, body, customValues ->
+                onSave = { title, body, customValues, copyKind, copyType, copyRefs ->
                     boardId?.let { id ->
-                        if (customValues != null) model.editCustomCard(id, card.string("id"), card.number("rev"), title, body, customValues)
-                        else model.editCard(id, card.string("id"), card.number("rev"), title, body)
-                    }
+                        if (copyKind != null) model.addCardFromDraftAndWait(
+                            id, copyKind, copyType, title, body, customValues ?: JsonObject(emptyMap()), copyRefs ?: JsonArray(emptyList())
+                        )
+                        else if (customValues != null) model.editCustomCardAndWait(id, card.string("id"), card.number("rev"), title, body, customValues)
+                        else model.editCardAndWait(id, card.string("id"), card.number("rev"), title, body)
+                    } ?: false
                 }
             )
         }
@@ -349,8 +421,15 @@ fun SagerApp(model: SagerViewModel) {
 private fun LibraryHome(
     state: SagerUiState,
     folderId: String?,
+    listState: LazyListState,
+    searchOpen: Boolean,
+    searchQuery: String,
+    searchListState: LazyListState,
     onOpenFolder: (String?) -> Unit,
     onOpenCanvas: (String) -> Unit,
+    onOpenSearch: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit,
     onCreate: (String) -> Unit,
     onAgent: () -> Unit,
     onExport: () -> Unit,
@@ -367,15 +446,21 @@ private fun LibraryHome(
             TopAppBar(
                 title = {
                     Column {
-                        Text(currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
-                        Text(if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (searchOpen) "搜索" else currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
+                        Text(if (searchOpen) "资料库" else if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = {
-                    if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
+                    if (searchOpen) TextButton(onClick = onCloseSearch) { Text("‹ 返回") }
+                    else if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
                 },
                 actions = {
                     FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
+                    if (!searchOpen) {
+                        TextButton(onClick = onOpenSearch, modifier = Modifier.semantics { contentDescription = "搜索资料库" }) {
+                            Text("搜索")
+                        }
+                    }
                     Box {
                         TextButton(
                             onClick = { menu = true },
@@ -392,9 +477,11 @@ private fun LibraryHome(
             )
         },
         floatingActionButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
-                Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+            if (!searchOpen) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
+                    Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -404,6 +491,39 @@ private fun LibraryHome(
                 NoticeBanner("主资料库不可读取，已从 ${state.recoveredFrom} 打开恢复副本。下次保存会保留有效恢复点。")
             }
             state.message?.let { NoticeBanner(it, onDismissMessage) }
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("library-search-input"),
+                    placeholder = { Text("搜索画板和资料") },
+                    singleLine = true
+                )
+                val matches = entries.values.mapNotNull { it as? JsonObject }
+                    .filter { it.string("kind") != "folder" }
+                    .filter { searchQuery.isBlank() || it.string("name").contains(searchQuery.trim(), ignoreCase = true) }
+                    .sortedBy { it.string("name").lowercase() }
+                if (matches.isEmpty()) {
+                    EmptyState(
+                        title = if (searchQuery.isBlank()) "搜索资料库" else "没有找到匹配项",
+                        detail = if (searchQuery.isBlank()) "输入名称，快速回到需要的画板或资料。" else "试试更短的名称或关键词。"
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().testTag("library-search-results"),
+                        state = searchListState,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(matches, key = { it.string("id") }) { entry ->
+                            LibraryRow(entry, testTag = "library-search-result-${entry.string("id")}") {
+                                onOpenCanvas(entry.string("id"))
+                            }
+                        }
+                    }
+                }
+                return@Column
+            }
             if (folderId != null) {
                 TextButton(onClick = { onOpenFolder(null) }, modifier = Modifier.padding(start = 16.dp)) { Text("‹ 返回资料库") }
             }
@@ -417,7 +537,8 @@ private fun LibraryHome(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("library-entry-list"),
+                    state = listState,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -433,7 +554,7 @@ private fun LibraryHome(
 }
 
 @Composable
-private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
+private fun LibraryRow(entry: JsonObject, testTag: String? = null, onClick: () -> Unit) {
     val kind = entry.string("kind")
     val board = if (kind != "folder") entry.string("id") else null
     val subtitle = when (kind) {
@@ -442,9 +563,10 @@ private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
         "document" -> "文档"
         else -> "文件"
     }
+    val rowModifier = if (testTag == null) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().testTag(testTag)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = rowModifier,
         shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface
     ) {
@@ -562,7 +684,7 @@ private fun BoardScreen(
                 EmptyState("画板已准备好", "添加第一张卡片，可以写 Markdown，也可以先放进一条线索。")
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("board-card-list"),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
@@ -584,8 +706,8 @@ private fun BoardScreen(
                                 onToggleSelection(id)
                             },
                             onMove = { delta -> onMove(id, delta) },
-                            canMoveUp = index > 0 && incoming.none { predecessor -> ordered.getOrNull(index - 1)?.string("id") != predecessor },
-                            canMoveDown = index < ordered.lastIndex && outgoing.none { successor -> ordered.getOrNull(index + 1)?.string("id") != successor }
+                            canMoveUp = LibraryDocument.canMoveCard(library, boardId, id, -1),
+                            canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1)
                         )
                     }
                 }
@@ -973,10 +1095,13 @@ private fun FlowCard(
 private fun CardDialog(
     card: JsonObject,
     board: JsonObject,
+    libraryId: String,
+    boardId: String,
+    model: SagerViewModel,
     mediaAsset: com.sagernote.android.data.LocalMediaAssetFile?,
     mediaAssetError: String?,
     onClose: () -> Unit,
-    onSave: (String, String, JsonObject?) -> Unit
+    onSave: suspend (String, String, JsonObject?, String?, String?, JsonArray?) -> Boolean
 ) {
     val customView = CustomCardPresentation.describe(board, card)
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
@@ -988,9 +1113,81 @@ private fun CardDialog(
     var customValues by remember(card.string("id")) {
         mutableStateOf(card["values"] as? JsonObject ?: JsonObject(emptyMap()))
     }
+    var draftTouched by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    var draftReady by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    var draftMessage by rememberSaveable(card.string("id")) { mutableStateOf("") }
+    var staleDraft by remember(card.string("id")) { mutableStateOf<EditorDraft?>(null) }
+    var restoredSourceDraft by remember(card.string("id")) { mutableStateOf<EditorDraft?>(null) }
+    var copyKind by rememberSaveable(card.string("id")) { mutableStateOf<String?>(null) }
+    var copyType by rememberSaveable(card.string("id")) { mutableStateOf<String?>(null) }
+    var saving by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val draftId = remember(libraryId, boardId, card.string("id"), copyKind, copyType) {
+        EditorDraftStore.stableId(libraryId, boardId, if (copyKind == null) card.string("id") else null, copyType ?: card.stringOrNull("type") ?: card.string("kind"))
+    }
+    LaunchedEffect(editing, draftId, card.number("rev")) {
+        if (!editing) { draftReady = false; return@LaunchedEffect }
+        draftReady = false
+        if (copyKind == null) {
+            runCatching { model.loadEditorDraft(draftId) }
+                .onSuccess { draft ->
+                    if (draft != null && draft.cardId == card.string("id")) {
+                        if (draft.baseRev == card.number("rev")) {
+                            title = draft.content.title
+                            body = TextFieldValue(draft.content.body)
+                            if (draft.content.kind == "custom") customValues = draft.content.fields
+                            draftMessage = "已恢复未保存的草稿。"
+                        } else {
+                            staleDraft = draft
+                            draftMessage = "发现基于第 ${draft.baseRev} 版的草稿。"
+                        }
+                    }
+                }
+                .onFailure { draftMessage = "草稿暂时无法读取；原文件仍保留。" }
+        }
+        draftReady = true
+    }
+    val draftKind = copyKind ?: card.string("kind")
+    val draftType = copyType ?: card.stringOrNull("type")
+    fun makeDraft() = EditorDraft(
+        libraryId = libraryId,
+        boardId = boardId,
+        cardId = if (copyKind == null) card.string("id") else null,
+        draftId = draftId,
+        baseRev = if (copyKind == null) card.number("rev") else 0,
+        savedAt = System.currentTimeMillis(),
+        content = EditorDraftContent(
+            kind = draftKind,
+            type = draftType,
+            title = title,
+            body = body.text,
+            fields = if (draftKind == "custom") customValues else JsonObject(emptyMap()),
+            refs = restoredSourceDraft?.content?.refs ?: card["refs"] as? JsonArray ?: JsonArray(emptyList()),
+            pending = JsonArray(emptyList())
+        )
+    )
+    LaunchedEffect(editing, draftReady, draftTouched, draftId, title, body.text, customValues, draftKind, draftType) {
+        if (!editing || !draftReady || !draftTouched) return@LaunchedEffect
+        kotlinx.coroutines.delay(250)
+        runCatching { model.saveEditorDraft(makeDraft()) }
+            .onSuccess { if (editing) draftMessage = "草稿已保存到本机。" }
+            .onFailure { draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。" }
+    }
+    fun closeWithRecovery() {
+        if (!editing) { onClose(); return }
+        scope.launch {
+            if (draftTouched) {
+                val saved = runCatching { model.saveEditorDraft(makeDraft()) }.isSuccess
+                if (!saved) { draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"; return@launch }
+            }
+            onClose()
+        }
+    }
+    // Keep the dialog's own back action on the same draft-safe close path as its close button.
+    BackHandler(enabled = true, onBack = ::closeWithRecovery)
     val customValuesValid = customView?.let { customDraftIsValid(it, customValues) } ?: true
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = ::closeWithRecovery,
         title = {
             Column {
                 Text(if (editing) "编辑卡片" else card.string("title"), fontWeight = FontWeight.SemiBold)
@@ -1000,9 +1197,27 @@ private fun CardDialog(
         text = {
             Column(Modifier.fillMaxWidth().height(460.dp).verticalScroll(rememberScrollState())) {
                 if (editing) {
+                    if (staleDraft != null && copyKind == null) {
+                        val oldDraft = staleDraft!!
+                        Text("发现基于第 ${oldDraft.baseRev} 版保存的草稿。恢复后会另存为新卡片。", color = MaterialTheme.colorScheme.secondary)
+                        Text("${oldDraft.content.title} · ${oldDraft.content.body.take(100)}", style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = {
+                            title = oldDraft.content.title
+                            body = TextFieldValue(oldDraft.content.body)
+                            if (oldDraft.content.kind == "custom") customValues = oldDraft.content.fields
+                            copyKind = oldDraft.content.kind
+                            copyType = oldDraft.content.type
+                            restoredSourceDraft = oldDraft
+                            draftTouched = true
+                            draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
+                        }) { Text("用旧草稿新建卡片") }
+                    }
+                    if (draftMessage.isNotBlank()) {
+                        Text(draftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     BasicTextField(
                         value = title,
-                        onValueChange = { title = it.take(90) },
+                        onValueChange = { title = it.take(90); draftTouched = true },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
                             .semantics { contentDescription = "标题" },
                         textStyle = MaterialTheme.typography.titleLarge.copy(
@@ -1021,11 +1236,11 @@ private fun CardDialog(
                         }
                     )
                     if (card.string("kind") == "custom" && customView?.typeAvailable == true) {
-                        CustomCardEditor(board, customView, customValues) { customValues = it }
+                        CustomCardEditor(board, customView, customValues) { customValues = it; draftTouched = true }
                     }
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 8.dp))
                     if (preview) MarkdownPreview(body.text)
-                    else MarkdownComposer(body, { body = it })
+                    else MarkdownComposer(body, { body = it; draftTouched = true })
                 } else {
                     InlineMediaPreview(card = card, mediaAsset = mediaAsset, mediaError = mediaAssetError)
                     customView?.let { CustomCardFields(it) }
@@ -1041,14 +1256,27 @@ private fun CardDialog(
         confirmButton = {
             if (editing) TextButton(
                 onClick = {
-                    onSave(title, body.text, customView?.takeIf { it.typeAvailable }?.let { customValues })
-                    onClose()
+                    scope.launch {
+                        saving = true
+                        try {
+                            if (draftTouched) model.saveEditorDraft(makeDraft())
+                            val fields = if (copyKind == "custom" || (copyKind == null && customView?.typeAvailable == true)) customValues else null
+                            val refs = if (copyKind != null) restoredSourceDraft?.content?.refs ?: JsonArray(emptyList()) else null
+                            if (onSave(title, body.text, fields, copyKind, copyType, refs)) {
+                                runCatching { model.clearEditorDraft(draftId) }
+                                restoredSourceDraft?.let { runCatching { model.clearEditorDraft(it.draftId) } }
+                                onClose()
+                            } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } catch (_: Exception) {
+                            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } finally { saving = false }
+                    }
                 },
-                enabled = title.isNotBlank() && body.text.length <= 18_000 && customValuesValid
-            ) { Text("保存") }
-            else TextButton(onClick = { editing = true; preview = false }) { Text("编辑") }
+                enabled = !saving && title.isNotBlank() && body.text.length <= 18_000 && customValuesValid
+            ) { Text(if (saving) "保存中" else "保存") }
+            else TextButton(onClick = { draftTouched = false; draftMessage = ""; editing = true; preview = false }) { Text("编辑") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
+        dismissButton = { TextButton(onClick = ::closeWithRecovery) { Text(if (editing) "关闭" else "完成") } }
     )
 }
 
@@ -1439,6 +1667,14 @@ private fun AgentDialog(
     var modelName by rememberSaveable(state.agentConnection.model) { mutableStateOf(state.agentConnection.model) }
     var apiKey by remember { mutableStateOf("") }
     var settingsError by remember { mutableStateOf<String?>(null) }
+    val writableIds = remember(selectedIds) { mutableStateSetOf<String>().apply { addAll(selectedIds) } }
+    val targetIds = writableIds.toSet()
+    val selectedCards = remember(state.library, boardId, selectedIds) {
+        val board = (state.library?.get("boards") as? JsonObject)?.get(boardId ?: "") as? JsonObject
+        val cards = board?.get("cards") as? JsonArray ?: JsonArray(emptyList())
+        cards.mapNotNull { it as? JsonObject }
+            .filter { (it["id"] as? JsonPrimitive)?.contentOrNull in selectedIds }
+    }
     val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(state.agentResponse, state.agentPreview) {
@@ -1469,11 +1705,32 @@ private fun AgentDialog(
                     else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (selectedCards.isNotEmpty()) {
+                    Text("参考材料与修改范围", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("关闭开关的卡片只提供上下文，Agent 不能修改。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    selectedCards.forEach { card ->
+                        val id = (card["id"] as? JsonPrimitive)?.contentOrNull ?: return@forEach
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text((card["title"] as? JsonPrimitive)?.contentOrNull ?: id, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (id in targetIds) "允许修改" else "仅供参考", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = id in targetIds,
+                                enabled = !state.agentBusy && !previewed,
+                                onCheckedChange = { checked -> if (checked) writableIds.add(id) else writableIds.remove(id) }
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
                 Button(
-                    enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
+                    enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
                     onClick = {
-                        model.requestAgentEdit(boardId!!, selectedIds, prompt)
+                        model.requestAgentEdit(boardId!!, selectedIds, targetIds, prompt)
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1498,7 +1755,7 @@ private fun AgentDialog(
                     Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
                 }
                 Text(
-                    "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
+                        "API 用量由你填写的服务商计费。当前请求发送参考卡片、可修改范围和任务，不会上传整份资料库。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1511,7 +1768,7 @@ private fun AgentDialog(
                     OutlinedButton(
                         enabled = boardId != null && selectedIds.isNotEmpty(),
                         onClick = {
-                            val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
+                            val context = model.buildAgentContext(boardId!!, selectedIds, targetIds, prompt)
                             if (context != null) onShare(context)
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1525,9 +1782,9 @@ private fun AgentDialog(
                         minLines = 5
                     )
                     Button(
-                        enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
+                        enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && response.isNotBlank(),
                         onClick = {
-                            previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
+                            previewed = model.previewAgentPatch(boardId!!, selectedIds, targetIds, response) != null
                             if (previewed) keyboard?.hide()
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -1616,8 +1873,8 @@ private fun AgentDialog(
             title = { Text("修改预览") },
             text = { Text(state.agentPreview) },
             confirmButton = {
-                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false }) {
-                    Text("应用到画板")
+                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, targetIds, response); previewed = false }) {
+                    Text(if (state.agentPreview?.startsWith("没有需要修改") == true) "完成" else "应用到画板")
                 }
             },
             dismissButton = { TextButton(onClick = { previewed = false }) { Text("返回修改") } }
@@ -1626,26 +1883,113 @@ private fun AgentDialog(
 }
 
 @Composable
-private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
+private fun CreateDialog(
+    kind: String,
+    libraryId: String,
+    boardId: String?,
+    model: SagerViewModel,
+    onDismiss: () -> Unit,
+    onCreate: suspend (String, String) -> Boolean
+) {
     val titleLabel = when (kind) { "folder" -> "文件夹名称"; "card" -> "卡片标题"; else -> "画板名称" }
     var title by rememberSaveable(kind) { mutableStateOf("") }
     var body by rememberSaveable(kind, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var preview by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftTouched by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftReady by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftRestored by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftMessage by rememberSaveable(kind) { mutableStateOf("") }
+    var saving by rememberSaveable(kind) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val isNewNote = kind == "card" && !boardId.isNullOrBlank()
+    val draftId = remember(libraryId, boardId) { EditorDraftStore.stableId(libraryId, boardId.orEmpty(), null, "note") }
+    LaunchedEffect(kind, draftId) {
+        draftReady = false
+        draftRestored = false
+        draftMessage = ""
+        if (isNewNote) {
+            runCatching { model.loadEditorDraft(draftId) }
+                .onSuccess { draft ->
+                    if (draft != null && draft.cardId == null && draft.baseRev == 0L && draft.content.kind == "note") {
+                        title = draft.content.title
+                        body = TextFieldValue(draft.content.body)
+                        draftRestored = true
+                        draftMessage = "已恢复未保存的草稿。"
+                    }
+                }
+                .onFailure { draftMessage = "草稿暂时无法读取；原文件仍保留。" }
+        }
+        draftReady = true
+    }
+    fun makeDraft() = EditorDraft(
+        libraryId = libraryId,
+        boardId = boardId.orEmpty(),
+        cardId = null,
+        draftId = draftId,
+        baseRev = 0,
+        savedAt = System.currentTimeMillis(),
+        content = EditorDraftContent(kind = "note", title = title, body = body.text)
+    )
+    LaunchedEffect(isNewNote, draftReady, draftTouched, draftId, title, body.text) {
+        if (!isNewNote || !draftReady || !draftTouched) return@LaunchedEffect
+        kotlinx.coroutines.delay(250)
+        runCatching { model.saveEditorDraft(makeDraft()) }
+            .onSuccess { draftMessage = "草稿已保存到本机。" }
+            .onFailure { draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。" }
+    }
+    fun dismissWithRecovery() {
+        scope.launch {
+            if (isNewNote && draftTouched) {
+                val saved = runCatching { model.saveEditorDraft(makeDraft()) }.isSuccess
+                if (!saved) { draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"; return@launch }
+            }
+            onDismiss()
+        }
+    }
+    // AlertDialog back handling varies with the IME and Android version; route it explicitly
+    // through the same save-before-close behavior used by the visible Cancel action.
+    BackHandler(enabled = true, onBack = ::dismissWithRecovery)
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::dismissWithRecovery,
         title = { Text(when (kind) { "folder" -> "新建文件夹"; "card" -> "添加卡片"; else -> "新建画板" }) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                OutlinedTextField(title, { title = it }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(title, { title = it; if (isNewNote) draftTouched = true }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (kind == "card") {
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 6.dp))
                     if (preview) MarkdownPreview(body.text)
-                    else MarkdownComposer(body, { body = it })
+                    else MarkdownComposer(body, { body = it; draftTouched = true })
+                    val visibleDraftMessage = if (draftRestored) "已恢复未保存的草稿。" else draftMessage
+                    if (visibleDraftMessage.isNotBlank()) Text(visibleDraftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (title.isNotBlank()) onCreate(title, body.text) }) { Text("创建") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+        confirmButton = {
+            TextButton(
+                enabled = !saving && title.isNotBlank(),
+                onClick = {
+                    scope.launch {
+                        saving = true
+                        try {
+                            if (isNewNote && draftTouched) model.saveEditorDraft(makeDraft())
+                            if (onCreate(title, body.text)) {
+                                if (isNewNote) runCatching { model.clearEditorDraft(draftId) }
+                                title = ""
+                                body = TextFieldValue()
+                                preview = false
+                                draftTouched = false
+                                draftRestored = false
+                                draftMessage = ""
+                                onDismiss()
+                            } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } catch (_: Exception) {
+                            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } finally { saving = false }
+                    }
+                }
+            ) { Text(if (saving) "保存中" else "创建") }
+        },
+        dismissButton = { TextButton(onClick = ::dismissWithRecovery) { Text("取消") } }
     )
 }
 

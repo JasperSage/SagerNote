@@ -9,6 +9,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -209,6 +211,40 @@ object LibraryDocument {
         return next to id
     }
 
+    fun addCardFromDraft(
+        state: JsonObject,
+        boardId: String,
+        kind: String,
+        type: String?,
+        titleInput: String,
+        body: String,
+        fields: JsonObject,
+        refs: JsonArray = JsonArray(emptyList())
+    ): Pair<JsonObject, String> {
+        val title = cleanTitle(titleInput)
+        require(body.length <= 18_000) { "正文不能超过 18,000 个字符。" }
+        require(kind in setOf("note", "custom")) { "这个草稿类型暂不支持恢复为新卡片。" }
+        val board = state.objectAt("boards").objectAt(boardId)
+        val id = "n_${UUID.randomUUID().toString().replace("-", "").take(20)}"
+        val cardValues = linkedMapOf<String, JsonElement>(
+            "id" to s(id), "rev" to n(1), "kind" to s(kind), "title" to s(title), "body" to s(body)
+        )
+        if (refs.isNotEmpty()) cardValues["refs"] = refs
+        if (kind == "custom") {
+            require(!type.isNullOrBlank() && board.objectAt("types").containsKey(type)) { "自定义卡片类型已不可用。" }
+            cardValues["type"] = s(type)
+            cardValues["values"] = fields
+        }
+        val cards = board.arrayAt("cards") + JsonObject(cardValues)
+        val flow = board.objectAt("flow")
+            .with("rev", n((board.objectAt("flow")["rev"]?.longOrNull() ?: 1L) + 1))
+            .with("order", JsonArray(board.objectAt("flow").arrayAt("order") + s(id)))
+        val nextBoard = board.with("cards", JsonArray(cards)).with("flow", flow)
+        val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
+        validate(next)
+        return next to id
+    }
+
     fun addMedia(
         state: JsonObject,
         boardId: String,
@@ -343,36 +379,82 @@ object LibraryDocument {
         return next
     }
 
+    fun canMoveCard(state: JsonObject, boardId: String, cardId: String, delta: Int): Boolean = runCatching {
+        require(delta == -1 || delta == 1)
+        val flow = state.objectAt("boards").objectAt(boardId).objectAt("flow")
+        val order = flow.arrayAt("order").map { it.stringOrNull() ?: return@runCatching false }
+        val from = order.indexOf(cardId)
+        val to = from + delta
+        from >= 0 && to in order.indices && canSwapAcross(flow, order, from, to)
+    }.getOrDefault(false)
+
     fun moveCard(state: JsonObject, boardId: String, cardId: String, delta: Int): JsonObject {
+        val candidate = moveCardCandidate(state, boardId, cardId, delta) ?: return state
+        validate(candidate) // Reject a manual move that would violate an AI-created dependency edge.
+        return candidate
+    }
+
+    private fun moveCardCandidate(state: JsonObject, boardId: String, cardId: String, delta: Int): JsonObject? {
         require(delta == -1 || delta == 1) { "只支持向前或向后移动一格。" }
         val board = state.objectAt("boards").objectAt(boardId)
         val flow = board.objectAt("flow")
         val order = flow.arrayAt("order").map { it.stringOrNull() ?: error("流程顺序无效。") }.toMutableList()
         val from = order.indexOf(cardId)
         require(from >= 0) { "找不到这张卡片。" }
-        val to = (from + delta).coerceIn(0, order.lastIndex)
-        if (to == from) return state
+        val to = from + delta
+        if (to !in order.indices) return null
+        require(canSwapAcross(flow, order, from, to)) { "这个顺序会打断画板中的关联关系。" }
         val moved = order.removeAt(from)
         order.add(to, moved)
-        val links = flow.arrayAt("links")
         val candidate = flow.with("rev", n((flow["rev"]?.longOrNull() ?: 1L) + 1)).with("order", JsonArray(order.map(::s)))
         val nextBoard = board.with("flow", candidate)
-        val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
-        validate(next) // Reject a manual move that would violate an AI-created dependency edge.
-        return next
+        return state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
     }
 
-    fun agentContext(state: JsonObject, boardId: String, selectedIds: Set<String>, prompt: String): String {
-        require(selectedIds.isNotEmpty()) { "先长按卡片选择要交给 Agent 的内容。" }
+    private fun canSwapAcross(flow: JsonObject, order: List<String>, from: Int, to: Int): Boolean {
+        val earlier = order[minOf(from, to)]
+        val later = order[maxOf(from, to)]
+        return flow.arrayAt("links").none { raw ->
+            val link = raw as? JsonObject ?: return@none true
+            link["from"]?.stringOrNull() == earlier && link["to"]?.stringOrNull() == later
+        }
+    }
+
+    fun agentContext(state: JsonObject, boardId: String, selectedIds: Set<String>, prompt: String): String =
+        agentContext(state, boardId, selectedIds, selectedIds, prompt)
+
+    fun agentContext(
+        state: JsonObject,
+        boardId: String,
+        referenceIds: Set<String>,
+        targetIds: Set<String>,
+        prompt: String
+    ): String {
+        require(referenceIds.isNotEmpty()) { "先选择要交给 Agent 参考的卡片。" }
+        require(targetIds.isNotEmpty() && referenceIds.containsAll(targetIds)) { "可修改卡片必须从参考材料中选择。" }
         val board = state.objectAt("boards").objectAt(boardId)
         val flow = board.objectAt("flow")
         val cardsById = board.arrayAt("cards").map { it as JsonObject }.associateBy { it.stringAt("id") }
-        val ids = flow.arrayAt("order").map { it.stringOrNull() ?: "" }.filter(selectedIds::contains)
-        require(ids.size == selectedIds.size) { "选中的卡片已变化，请重新选择。" }
-        val cards = JsonArray(ids.map { cardsById.getValue(it) })
+        val ids = flow.arrayAt("order").map { it.stringOrNull() ?: "" }.filter(referenceIds::contains)
+        require(ids.size == referenceIds.size) { "选中的卡片已变化，请重新选择。" }
+        val writableIds = ids.filter(targetIds::contains)
+        val cards = JsonArray(ids.map { id ->
+            val item = cardsById.getValue(id)
+            val portable = linkedMapOf<String, JsonElement>(
+                "id" to s(id),
+                "rev" to (item["rev"] ?: n(1)),
+                "kind" to (item["kind"] ?: s("note")),
+                "title" to (item["title"] ?: s("")),
+                "text" to (item["body"] ?: s(""))
+            )
+            for (key in listOf("type", "values")) {
+                item[key]?.let { portable[key] = it }
+            }
+            JsonObject(portable)
+        })
         val links = JsonArray(flow.arrayAt("links").filter { edge ->
             val link = edge as JsonObject
-            link["from"]?.stringOrNull() in selectedIds && link["to"]?.stringOrNull() in selectedIds
+            link["from"]?.stringOrNull() in referenceIds && link["to"]?.stringOrNull() in referenceIds
         })
         val typeKeys = ids.mapNotNull { cardsById[it]?.get("type")?.stringOrNull() }.toSet()
         val types = board.objectAt("types").filterKeys { it in typeKeys }
@@ -380,14 +462,23 @@ object LibraryDocument {
             "format" to s("sagernote.selection"), "version" to n(1), "board_id" to s(boardId),
             "board_title" to s(board.stringAt("title")), "prompt" to s(prompt.take(2400)),
             "flow_rev" to n(flow.longAt("rev")), "card_count" to n(cards.size),
-            "cards" to cards, "targets" to JsonArray(ids.map(::s)), "links" to links,
+            "cards" to cards, "targets" to JsonArray(writableIds.map(::s)), "links" to links,
             "types" to JsonObject(types),
-            "instruction" to s("请仅基于已选卡片修改。返回 sagernote.selection-edit v1 JSON，changes 中使用卡片 id、当前 rev，以及 title、text 或 values。不要改动未选卡片。")
+            "instruction" to s("refs 中的卡片都可作为参考，只有 targets 中的卡片允许修改。返回 sagernote.selection-edit v1 JSON，changes 中使用卡片 id、当前 rev，以及 title、text 或 values。省略字段表示保持原样，values 中 null 或空字符串表示清空字段；媒体原件引用只读。没有需要修改时返回空 changes。")
         )
         return codec.encodeToString(JsonObject.serializer(), context)
     }
 
-    fun previewAgentPatch(state: JsonObject, boardId: String, selectedIds: Set<String>, rawPatch: String): Pair<JsonObject, String> {
+    fun previewAgentPatch(state: JsonObject, boardId: String, selectedIds: Set<String>, rawPatch: String): Pair<JsonObject, String> =
+        previewAgentPatch(state, boardId, selectedIds, selectedIds, rawPatch)
+
+    fun previewAgentPatch(
+        state: JsonObject,
+        boardId: String,
+        referenceIds: Set<String>,
+        targetIds: Set<String>,
+        rawPatch: String
+    ): Pair<JsonObject, String> {
         val patch = parsePatch(rawPatch)
         require(patch.keys.all { it in setOf("format", "version", "board_id", "changes", "flow") }) { "修改文件包含未知欄位。" }
         require(patch["format"]?.stringOrNull() == "sagernote.selection-edit" && patch["version"]?.intOrNull() == 1) {
@@ -395,17 +486,20 @@ object LibraryDocument {
         }
         require(patch["board_id"]?.stringOrNull() == boardId) { "这份修改属于另一张画板。" }
         require(patch["changes"] != null || patch["flow"] != null) { "没有找到要应用的修改。" }
+        require(referenceIds.isNotEmpty() && targetIds.isNotEmpty() && referenceIds.containsAll(targetIds)) { "修改范围无效。" }
         val board = state.objectAt("boards").objectAt(boardId)
         val boardEntry = state.objectAt("library").objectAt("entries").objectAt(boardId)
         val cards = board.arrayAt("cards").map { it as JsonObject }.associateBy { it.stringAt("id") }.toMutableMap()
+        require(referenceIds.all(cards::containsKey)) { "参考卡片已变化，请重新选择。" }
         var edits = 0
+        val summaryLines = mutableListOf<String>()
         val seen = mutableSetOf<String>()
         val changes = patch["changes"] as? JsonArray ?: JsonArray(emptyList())
         for (element in changes) {
             val change = element as? JsonObject ?: error("卡片修改格式无效。")
             require(change.keys.all { it in setOf("id", "rev", "title", "text", "values") }) { "卡片修改包含未知欄位。" }
             val id = change["id"]?.stringOrNull() ?: error("修改缺少卡片 ID。")
-            require(id in selectedIds && seen.add(id)) { "Agent 修改了未选中的卡片，或重复修改同一卡片。" }
+            require(id in referenceIds && id in targetIds && seen.add(id)) { "Agent 修改了仅供参考的卡片、未选中的卡片，或重复修改同一卡片。" }
             val current = cards[id] ?: error("卡片 $id 已不存在。")
             require(change["rev"]?.longOrNull() == current["rev"]?.longOrNull()) { "卡片已被其他操作更新，请重新选择并发送。" }
             require(change.keys.any { it in setOf("title", "text", "values") }) { "修改中没有标题、正文或自定义字段。" }
@@ -417,16 +511,36 @@ object LibraryDocument {
                     boardEntry["primary"]?.stringOrNull() == id && clean != current.stringAt("title")) {
                     error("这张卡片是文档主标题，请从资料库重命名。")
                 }
+                if (clean != current.stringAt("title")) summaryLines += "「" + current.stringAt("title") + "」标题 → 「" + clean + "」"
                 next = next.with("title", s(clean))
             }
             change["text"]?.let {
                 val text = it.stringOrNull() ?: error("正文必须是 Markdown 文字。")
                 require(text.length <= 18_000) { "正文不能超过 18,000 个字符。" }
+                if (text != current["body"]?.stringOrNull().orEmpty()) {
+                    summaryLines += if (text.isEmpty()) "「" + current.stringAt("title") + "」正文将清空"
+                    else "「" + current.stringAt("title") + "」正文将更新：" + text.replace(Regex("\\s+"), " ").take(100)
+                }
                 next = next.with("body", s(text))
             }
             change["values"]?.let {
                 require(current["kind"]?.stringOrNull() == "custom" && it is JsonObject) { "只有自定义卡片可以更新 values。" }
-                next = next.with("values", it)
+                val before = current["values"] as? JsonObject ?: JsonObject(emptyMap())
+                val merged = mergeAgentValues(board, current, it)
+                val fields = board.objectAt("types").objectAt(current.stringAt("type")).arrayAt("fields")
+                    .mapNotNull { raw ->
+                        (raw as? JsonObject)?.let { field ->
+                            field["key"]?.stringOrNull()?.let { key -> key to field["label"]?.stringOrNull() }
+                        }
+                    }.toMap()
+                for (key in it.keys) {
+                    if (before[key] != merged[key]) {
+                        val label = fields[key]?.takeIf { value -> value.isNotBlank() } ?: key
+                        summaryLines += "「" + current.stringAt("title") + "」" + label + "：" +
+                            previewValue(before[key]) + " → " + previewValue(merged[key])
+                    }
+                }
+                next = next.with("values", merged)
             }
             if (next != current) {
                 cards[id] = next.with("rev", n((current["rev"]?.longOrNull() ?: 1L) + 1))
@@ -441,37 +555,113 @@ object LibraryDocument {
             requestFlow["order"]?.let { rawOrder ->
                 val selectedOrder = (rawOrder as? JsonArray)?.map { it.stringOrNull() ?: error("流程顺序无效。") }
                     ?: error("流程顺序无效。")
-                require(selectedOrder.size == selectedIds.size && selectedOrder.toSet() == selectedIds) { "新顺序须包含全部选中的卡片。" }
+                require(selectedOrder.size == targetIds.size && selectedOrder.toSet() == targetIds) { "新顺序须包含全部可修改的卡片。" }
                 var index = 0
                 val order = nextFlow.arrayAt("order").map { item ->
                     val id = item.stringOrNull() ?: error("流程顺序无效。")
-                    if (id in selectedIds) selectedOrder[index++] else id
+                    if (id in targetIds) selectedOrder[index++] else id
                 }
                 nextFlow = nextFlow.with("order", JsonArray(order.map(::s)))
-                edits++
             }
             requestFlow["links"]?.let { rawLinks ->
                 val selectedLinks = rawLinks as? JsonArray ?: error("关联格式无效。")
                 require(selectedLinks.all { link ->
                     val item = link as? JsonObject ?: return@all false
-                    item.keys == setOf("from", "to") && item["from"]?.stringOrNull() in selectedIds && item["to"]?.stringOrNull() in selectedIds
-                }) { "只能调整选中卡片之间的连线。" }
+                    item.keys == setOf("from", "to") && item["from"]?.stringOrNull() in targetIds && item["to"]?.stringOrNull() in targetIds
+                }) { "只能调整可修改卡片之间的连线。" }
                 val outside = nextFlow.arrayAt("links").filter { edge ->
                     val item = edge as JsonObject
-                    item["from"]?.stringOrNull() !in selectedIds || item["to"]?.stringOrNull() !in selectedIds
+                    item["from"]?.stringOrNull() !in targetIds || item["to"]?.stringOrNull() !in targetIds
                 }
                 nextFlow = nextFlow.with("links", JsonArray(outside + selectedLinks))
-                edits++
             }
             require(requestFlow["order"] != null || requestFlow["links"] != null) { "流程修改为空。" }
         }
-        if (edits == 0) error("修改内容与当前卡片相同。")
-        if (patch["flow"] != null) nextFlow = nextFlow.with("rev", n((nextFlow["rev"]?.longOrNull() ?: 1L) + 1))
+        val previousFlow = board.objectAt("flow")
+        val flowChanged = nextFlow["order"] != previousFlow["order"] || nextFlow["links"] != previousFlow["links"]
+        if (edits == 0 && !flowChanged) return state to "没有需要修改的内容，画板保持不变。"
+        if (flowChanged) {
+            nextFlow = nextFlow.with("rev", n((previousFlow["rev"]?.longOrNull() ?: 1L) + 1))
+            edits++
+            summaryLines += "流程顺序或关联将更新。"
+        }
         val nextBoard = board.with("cards", JsonArray(nextFlow.arrayAt("order").map { id -> cards[id.stringOrNull()]!! }))
             .with("flow", nextFlow)
         val nextState = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
         validate(nextState)
-        return nextState to "$edits 项修改已就绪，原内容仍可从恢复备份中找回。"
+        return nextState to "将修改 " + edits + " 项：\n• " + summaryLines.joinToString("\n• ") + "\n原内容仍可从恢复备份中找回。"
+    }
+
+    private fun previewValue(value: JsonElement?): String {
+        if (value == null || value == JsonNull) return "（空）"
+        value.stringOrNull()?.let { return if (it.isEmpty()) "（空）" else it.take(100) }
+        val encoded = value.toString()
+        return if (encoded.length > 100) encoded.take(97) + "…" else encoded
+    }
+
+    private fun mergeAgentValues(board: JsonObject, card: JsonObject, patch: JsonObject): JsonObject {
+        val typeKey = card.stringAt("type")
+        val type = board.objectAt("types")[typeKey] as? JsonObject ?: error("找不到这张卡片的字段定义。")
+        val fields = type.arrayAt("fields").map { it as? JsonObject ?: error("卡片字段定义无效。") }
+        val byKey = fields.associateBy { it.stringAt("key") }
+        require(patch.keys.all(byKey::containsKey)) { "修改包含卡片类型中不存在的字段。" }
+        val previous = card["values"] as? JsonObject ?: error("自定义卡片缺少字段值。")
+        val next = previous.toMutableMap()
+        for ((key, rawValue) in patch) {
+            val field = byKey.getValue(key)
+            val fieldType = field.stringAt("type")
+            val label = field.stringAt("label")
+            val oldValue = previous[key]
+            if (fieldType == "media") {
+                require(rawValue == oldValue) { "媒体原件引用为只读内容。" }
+                continue
+            }
+            if (rawValue == JsonNull || rawValue.stringOrNull()?.isEmpty() == true) {
+                next.remove(key)
+                continue
+            }
+            val value = when (fieldType) {
+                "text" -> {
+                    val text = rawValue.stringOrNull()?.trim() ?: error("字段“$label”必须是文字。")
+                    require(text.length <= 1000) { "字段“$label”不能超过 1,000 个字符。" }
+                    if (text.isEmpty()) null else s(text)
+                }
+                "number" -> {
+                    val number = (rawValue as? JsonPrimitive)?.doubleOrNull ?: error("字段“$label”必须是数字。")
+                    require(number.isFinite()) { "字段“$label”必须是有限数字。" }
+                    rawValue
+                }
+                "flag" -> {
+                    require((rawValue as? JsonPrimitive)?.let { !it.isString && it.booleanOrNull != null } == true) {
+                        "字段“$label”必须是开关值。"
+                    }
+                    rawValue
+                }
+                "url" -> {
+                    val url = rawValue.stringOrNull()?.trim() ?: error("字段“$label”必须是网址。")
+                    val uri = runCatching { java.net.URI(url) }.getOrNull()
+                    require(uri != null && uri.scheme in setOf("http", "https") && !uri.host.isNullOrBlank() && uri.userInfo == null) {
+                        "字段“$label”必须是普通 http 或 https 链接。"
+                    }
+                    s(uri.toASCIIString())
+                }
+                "choice" -> {
+                    val options = (field["options"] as? JsonArray).orEmpty()
+                    require(options.contains(rawValue)) { "字段“$label”必须从现有选项中选择。" }
+                    rawValue
+                }
+                "list" -> {
+                    val items = rawValue as? JsonArray ?: error("字段“$label”必须是列表。")
+                    require(items.size <= 12 && items.all { it.stringOrNull() != null && it.stringOrNull()!!.length <= 160 }) {
+                        "字段“$label”最多包含 12 项，每项不超过 160 个字符。"
+                    }
+                    JsonArray(items.map { s(it.stringOrNull()!!.trim()) }.filter { it.content.isNotEmpty() })
+                }
+                else -> error("字段“$label”的类型暂不支持 Agent 修改。")
+            }
+            if (value == null) next.remove(key) else next[key] = value
+        }
+        return JsonObject(next)
     }
 
     private fun normalizeBoard(input: JsonObject): JsonObject {

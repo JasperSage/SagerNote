@@ -129,11 +129,13 @@ enum SagerBundle {
 
         let archive = try Archive(accessMode: .create)
         try add(manifestData, at: "manifest.json", to: archive)
-        for path in payloads.keys.sorted() {
-            guard let bytes = payloads[path] else { continue }
-            try add(bytes, at: path, to: archive)
+        for sha in payloads.keys.sorted() {
+            guard let bytes = payloads[sha] else { continue }
+            try add(bytes, at: "assets/\(sha)", to: archive)
         }
-        let result = archive.data
+        guard let result = archive.data else {
+            throw DocumentError.invalid("无法生成附件包。")
+        }
         guard result.count <= maxArchiveBytes else {
             throw DocumentError.invalid("生成的附件包超过 38 MiB。")
         }

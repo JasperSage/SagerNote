@@ -12,20 +12,66 @@ struct CanvasScreen: View {
     @State private var linkSourceID: String?
     @State private var modal: CanvasModal?
     @State private var keyboardFrameInScreen: CGRect?
+    @State private var editorKeyboardActive = false
     @State private var markdownPreviewMode = false
 
     private var board: JSONValue { store.document.boards[boardID] ?? .object([:]) }
     private var title: String { board["title"]?.string ?? "画板" }
-    private var activeWindow: UIWindow? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first(where: \.isKeyWindow)
-    }
     private var cards: [CanvasCard] {
         let values = store.document.cards(on: boardID)
         guard !query.isEmpty else { return values }
         return values.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.body.localizedCaseInsensitiveContains(query) }
+    }
+
+    @ViewBuilder
+    private var modalOverlay: some View {
+        if let modal {
+            GeometryReader { proxy in
+                let keyboardVisible = modal.isEditor && editorKeyboardActive
+                let overlap = keyboardVisible
+                    ? modalKeyboardOverlap(viewportHeight: proxy.size.height, safeAreaBottom: proxy.safeAreaInsets.bottom)
+                    : 0
+                let modalHeight = keyboardVisible ? max(240, proxy.size.height - overlap - 12) : proxy.size.height * 0.86
+                ZStack {
+                    Color.black.opacity(0.3).ignoresSafeArea()
+                        .onTapGesture {
+                            guard !modal.isEditor else { return }
+                            withAnimation(.easeOut(duration: 0.18)) { self.modal = nil }
+                        }
+                    modalContent(modal, keyboardVisible: keyboardVisible)
+                        .frame(maxWidth: 620)
+                        .frame(height: modalHeight, alignment: modal.contentAlignment)
+                        .padding(.horizontal, 22)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
+                        .offset(y: keyboardVisible ? -(overlap + 12) / 2 : 0)
+                        .transition(.scale(scale: 0.97).combined(with: .opacity))
+                        .overlay {
+                            if modal.isEditor {
+                                AccessibilityPanelFrame(
+                                    identifier: "markdown-card-editor-panel",
+                                    label: "卡片编辑窗口"
+                                )
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .allowsHitTesting(false)
+                            }
+                        }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("canvas-modal-viewport")
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .zIndex(10)
+        }
+    }
+
+    private func modalKeyboardOverlap(viewportHeight: CGFloat, safeAreaBottom: CGFloat) -> CGFloat {
+        let reportedHeight = max(0, keyboardFrameInScreen?.height ?? 0)
+        let fallbackHeight = max(safeAreaBottom, 260)
+        return min(max(reportedHeight, fallbackHeight), viewportHeight * 0.55)
     }
 
     var body: some View {
@@ -58,7 +104,7 @@ struct CanvasScreen: View {
                 } description: {
                     Text(query.isEmpty ? "先放下一个想法，再用关联把线索串起来。" : "试试其他关键詞。")
                 } actions: {
-                    if query.isEmpty { Button("新增卡片") { modal = .editor(nil) }.buttonStyle(.borderedProminent).accessibilityIdentifier("empty-state-add-card") }
+                    if query.isEmpty { Button("新增卡片") { openNewEditor() }.buttonStyle(.borderedProminent).accessibilityIdentifier("empty-state-add-card") }
                 }
             } else {
                 ScrollView {
@@ -77,7 +123,9 @@ struct CanvasScreen: View {
                                             connect: { linkSourceID = card.id },
                                             edit: { modal = .editor(card) },
                                             moveUp: { move(card, by: -1) },
-                                            moveDown: { move(card, by: 1) })
+                                            moveDown: { move(card, by: 1) },
+                                            canMoveUp: store.document.canMoveCard(card.id, delta: -1),
+                                            canMoveDown: store.document.canMoveCard(card.id, delta: 1))
                                 }
                                 .padding(.leading, 16).padding(.trailing, 14)
                                 .padding(.top, 11)
@@ -98,63 +146,31 @@ struct CanvasScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { dismiss() } label: { Image(systemName: "books.vertical") }
-                    .accessibilityLabel("返回资料庫")
+                    .accessibilityLabel("返回资料库")
+                    .accessibilityIdentifier("canvas-back-to-library")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button { modal = .editor(nil) } label: { Label("新增卡片", systemImage: "plus") }
-                        .accessibilityIdentifier("menu-add-card")
-                    Button { modal = .agent(selectedIDs) } label: { Label("发给 AI", systemImage: "sparkles") }
-                        .disabled(selectedIDs.isEmpty)
-                } label: {
+                Button { openNewEditor() } label: {
                     Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
                 }
-                .accessibilityLabel("新增或发给 AI")
+                .accessibilityLabel("新增卡片")
+                .accessibilityIdentifier("toolbar-add-card")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { selectionBar }
-        .overlay {
-            if let modal {
-                GeometryReader { proxy in
-                    let viewport = proxy.frame(in: .global)
-                    let viewportInScreen = activeWindow.map { $0.convert(viewport, to: $0.screen.coordinateSpace) } ?? viewport
-                    let notificationOverlap = keyboardFrameInScreen.map { frame in
-                        max(0, min(viewportInScreen.maxY, frame.maxY) - max(viewportInScreen.minY, frame.minY))
-                    } ?? 0
-                    let safeAreaKeyboardOverlap = proxy.safeAreaInsets.bottom > 60 ? proxy.safeAreaInsets.bottom : 0
-                    let keyboardOverlap = max(notificationOverlap, safeAreaKeyboardOverlap)
-                    let keyboardVisible = modal.isEditor && keyboardOverlap > 0
-                    let modalHeight = keyboardVisible
-                        ? max(240, proxy.size.height - keyboardOverlap - 12)
-                        : proxy.size.height * 0.86
-                    ZStack {
-                        Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { withAnimation(.easeOut(duration: 0.18)) { self.modal = nil } }
-                        modalContent(modal, keyboardVisible: keyboardVisible)
-                            .frame(maxWidth: 620)
-                            .frame(height: modalHeight, alignment: modal.contentAlignment)
-                            .padding(.horizontal, 22)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.4), lineWidth: 1))
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .shadow(color: .black.opacity(0.2), radius: 32, y: 16)
-                            .offset(y: keyboardVisible ? -keyboardOverlap / 2 : 0)
-                            .transition(.scale(scale: 0.97).combined(with: .opacity))
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .zIndex(10)
-            }
-        }
+        .overlay { modalOverlay }
         .animation(.spring(response: 0.32, dampingFraction: 0.88), value: modal?.id)
-        .onChange(of: modal?.id) { _, _ in markdownPreviewMode = false }
+        .onChange(of: modal?.id) { _, _ in
+            markdownPreviewMode = false
+            editorKeyboardActive = false
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
-            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+            let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
             keyboardFrameInScreen = frame
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardFrameInScreen = nil
         }
-        .onAppear { store.update { try $0.selectBoard(boardID) } }
     }
 
     @ViewBuilder
@@ -168,19 +184,30 @@ struct CanvasScreen: View {
                             edit: { self.modal = .editor(currentCard) },
                             openRelated: { self.modal = .reader($0) }, close: { self.modal = nil })
         case .editor(let card):
-            let customPresentation = card.flatMap { CustomCardPresentation.describe(board: board, card: $0) }
+            let currentCard = card.flatMap { stored in store.document.cards(on: boardID).first(where: { $0.id == stored.id }) } ?? card
+            let customPresentation = currentCard.flatMap { CustomCardPresentation.describe(board: board, card: $0) }
                 .flatMap { $0.typeAvailable ? $0 : nil }
             let mediaCards = store.document.cards(on: boardID).filter { ["image", "audio", "video", "file"].contains($0.kind) }
-            MarkdownCardEditor(card: card, customPresentation: customPresentation, mediaCards: mediaCards,
+            MarkdownCardEditor(card: currentCard, libraryID: store.document.libraryID, boardID: boardID,
+                               draftStore: EncryptedEditorDraftStore.shared,
+                               customPresentation: customPresentation, mediaCards: mediaCards,
                                keyboardVisible: keyboardVisible, showingPreview: $markdownPreviewMode,
-                               onClose: { self.modal = nil }, onSave: { title, body, source, customValues in
+                               onKeyboardStateChange: { self.editorKeyboardActive = $0 },
+                            onClose: { self.editorKeyboardActive = false; self.modal = nil }, onSave: { title, body, source, customValues, copyKind, copyType, copyRefs in
                 store.update { document in
-                    if let source, let customValues {
+                    if let copyKind {
+                        if copyKind == "custom" {
+                            guard let copyType else { throw DocumentError.invalid("自定义卡片类型已不可用。") }
+                            _ = try document.addCustomCard(title: title, body: body, type: copyType, values: customValues ?? [:], refs: copyRefs ?? [])
+                        } else {
+                            _ = try document.addCard(title: title, body: body, refs: copyRefs ?? [])
+                        }
+                    } else if let source, let customValues {
                         try document.editCustomCard(source.id, expectedRev: source.rev, title: title, body: body, values: customValues)
                     } else if let source { try document.editCard(source.id, expectedRev: source.rev, title: title, body: body) }
                     else { _ = try document.addCard(title: title, body: body) }
                 }
-                if store.error == nil { self.modal = nil }
+                return store.error == nil
             })
         case .agent(let ids):
             AgentPanel(boardID: boardID, selectedIDs: ids, cards: store.document.cards(on: boardID),
@@ -249,6 +276,10 @@ struct CanvasScreen: View {
         }
     }
 
+    private func openNewEditor() {
+        modal = .editor(nil)
+    }
+
     private func open(_ card: CanvasCard) {
         if longPressHandledID == card.id { longPressHandledID = nil; return }
         if let linkSourceID {
@@ -266,6 +297,26 @@ struct CanvasScreen: View {
 
     private func move(_ card: CanvasCard, by delta: Int) {
         store.update { try $0.moveCard(card.id, delta: delta) }
+    }
+}
+
+private struct AccessibilityPanelFrame: UIViewRepresentable {
+    let identifier: String
+    let label: String
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = true
+        view.accessibilityIdentifier = identifier
+        view.accessibilityLabel = label
+        view.accessibilityTraits = .staticText
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        view.accessibilityIdentifier = identifier
+        view.accessibilityLabel = label
     }
 }
 
@@ -300,6 +351,8 @@ private struct CardRow: View {
     let edit: () -> Void
     let moveUp: () -> Void
     let moveDown: () -> Void
+    let canMoveUp: Bool
+    let canMoveDown: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 11) {
@@ -346,7 +399,7 @@ private struct CardRow: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
             .accessibilityHint("点按查看，长按选择给 AI 使用")
-            .simultaneousGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
+            .highPriorityGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
 
             VStack(spacing: 5) {
                 Button(action: connect) {
@@ -361,8 +414,8 @@ private struct CardRow: View {
                     } else if !card.body.isEmpty {
                         Button(action: edit) { Label("编辑正文", systemImage: "pencil") }
                     }
-                    Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }
-                    Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }
+                    Button(action: moveUp) { Label("上移", systemImage: "arrow.up") }.disabled(!canMoveUp)
+                    Button(action: moveDown) { Label("下移", systemImage: "arrow.down") }.disabled(!canMoveDown)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.body.weight(.medium)).foregroundStyle(.secondary)
@@ -667,106 +720,334 @@ private struct CustomCardEditorFields: View {
 
 private struct MarkdownCardEditor: View {
     let card: CanvasCard?
+    let libraryID: String
+    let boardID: String
+    let draftStore: EncryptedEditorDraftStore
     let customPresentation: CustomCardPresentation?
     let mediaCards: [CanvasCard]
     let keyboardVisible: Bool
     @Binding var showingPreview: Bool
+    let onKeyboardStateChange: (Bool) -> Void
     let onClose: () -> Void
-    let onSave: (String, String, CanvasCard?, [String: JSONValue]?) -> Void
+    let onSave: (String, String, CanvasCard?, [String: JSONValue]?, String?, String?, [JSONValue]?) -> Bool
+
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var title: String
     @State private var bodyText: String
     @State private var customValues: [String: JSONValue]
+    @State private var draftReady = false
+    @State private var draftTouched = false
+    @State private var draftMessage = ""
+    @State private var lastPersistedDraftID: String?
+    @State private var lastPersistedDraftContent: EditorDraftContent?
+    @State private var staleDraft: EditorDraft?
+    @State private var restoredSourceDraft: EditorDraft?
+    @State private var copyKind: String?
+    @State private var copyType: String?
+    @State private var draftWriteTask: Task<Void, Never>?
     @State private var selection = NSRange(location: 0, length: 0)
-    init(card: CanvasCard?, customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
-         showingPreview: Binding<Bool>, onClose: @escaping () -> Void,
-         onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?) -> Void) {
+    @State private var textViewHandle = MarkdownTextViewHandle()
+    @State private var showingMoreFormats = false
+    @FocusState private var titleFocused: Bool
+    @State private var bodyFocused = false
+    private let baseCardID: String?
+    private let baseRevision: Int64
+
+    init(card: CanvasCard?, libraryID: String, boardID: String, draftStore: EncryptedEditorDraftStore,
+         customPresentation: CustomCardPresentation?, mediaCards: [CanvasCard], keyboardVisible: Bool,
+         showingPreview: Binding<Bool>, onKeyboardStateChange: @escaping (Bool) -> Void,
+         onClose: @escaping () -> Void,
+         onSave: @escaping (String, String, CanvasCard?, [String: JSONValue]?, String?, String?, [JSONValue]?) -> Bool) {
         self.card = card
+        self.libraryID = libraryID
+        self.boardID = boardID
+        self.draftStore = draftStore
         self.customPresentation = customPresentation
         self.mediaCards = mediaCards
         self.keyboardVisible = keyboardVisible
         self._showingPreview = showingPreview
+        self.onKeyboardStateChange = onKeyboardStateChange
         self.onClose = onClose
         self.onSave = onSave
+        self.baseCardID = card?.id
+        self.baseRevision = card?.rev ?? 0
         _title = State(initialValue: card?.title ?? "")
         _bodyText = State(initialValue: card?.body ?? "")
         _customValues = State(initialValue: card?.raw["values"]?.object ?? [:])
     }
 
+    private var draftID: String {
+        let type = copyType ?? card?.raw["type"]?.string ?? card?.kind ?? "note"
+        return EncryptedEditorDraftStore.stableID(
+            libraryID: libraryID, boardID: boardID, cardID: copyKind == nil ? baseCardID : nil, type: type
+        )
+    }
+
+    private func makeDraft() -> EditorDraft {
+        let kind = copyKind ?? card?.kind ?? "note"
+        let type = copyType ?? card?.raw["type"]?.string
+        return EditorDraft(
+            libraryID: libraryID,
+            boardID: boardID,
+            cardID: copyKind == nil ? baseCardID : nil,
+            draftID: draftID,
+            baseRev: copyKind == nil ? baseRevision : 0,
+            content: EditorDraftContent(
+                kind: kind,
+                type: type,
+                title: title,
+                body: bodyText,
+                fields: kind == "custom" ? customValues : [:],
+                refs: restoredSourceDraft?.content.refs ?? card?.raw["refs"]?.array ?? [],
+                pending: []
+            )
+        )
+    }
+
+    private func loadDraft() {
+        draftReady = false
+        defer { draftReady = true }
+        do {
+            guard let draft = try draftStore.read(draftID: draftID) else { return }
+            let expectedCardID = copyKind == nil ? baseCardID : nil
+            let expectedRevision = copyKind == nil ? (card?.rev ?? 0) : 0
+            if draft.cardID == expectedCardID && draft.baseRev == expectedRevision {
+                guard !draftTouched else { return }
+                title = draft.content.title
+                bodyText = draft.content.body
+                if draft.content.kind == "custom" { customValues = draft.content.fields }
+                lastPersistedDraftID = draft.draftID
+                lastPersistedDraftContent = draft.content
+                draftTouched = false
+                draftMessage = "已恢复未保存的草稿。"
+            } else {
+                staleDraft = draft
+                draftMessage = "发现基于第 \(draft.baseRev) 版的草稿。"
+            }
+        } catch {
+            draftMessage = "草稿暂时无法读取；原文件仍保留。"
+        }
+    }
+
+    private func scheduleDraftSave() {
+        guard draftReady else { return }
+        let snapshot = makeDraft()
+        if let saved = lastPersistedDraftContent,
+           lastPersistedDraftID == snapshot.draftID,
+           saved.kind == snapshot.content.kind,
+           saved.type == snapshot.content.type,
+           saved.title == snapshot.content.title,
+           saved.body == snapshot.content.body,
+           saved.fields == snapshot.content.fields {
+            draftWriteTask?.cancel()
+            draftTouched = false
+            return
+        }
+        draftTouched = true
+        draftWriteTask?.cancel()
+        draftMessage = "草稿正在保存到本机。"
+        draftWriteTask = Task { @MainActor in
+            do {
+                try await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled else { return }
+                try draftStore.write(snapshot)
+                lastPersistedDraftID = snapshot.draftID
+                lastPersistedDraftContent = snapshot.content
+                draftTouched = false
+                draftMessage = "草稿已保存到本机。"
+            } catch is CancellationError {
+                return
+            } catch {
+                draftMessage = "草稿暂未安全保存。编辑器仍保持打开。"
+            }
+        }
+    }
+
+    @discardableResult
+    private func persistDraftImmediately() -> Bool {
+        guard draftReady else { return false }
+        draftWriteTask?.cancel()
+        guard draftTouched else { return true }
+        do {
+            let snapshot = makeDraft()
+            try draftStore.write(snapshot)
+            lastPersistedDraftID = snapshot.draftID
+            lastPersistedDraftContent = snapshot.content
+            draftTouched = false
+            draftMessage = "草稿已保存到本机。"
+            return true
+        } catch {
+            draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"
+            return false
+        }
+    }
+
+    private func closeWithRecovery() {
+        guard persistDraftImmediately() else { return }
+        draftWriteTask?.cancel()
+        onClose()
+    }
+
+    private func restoreStaleDraft(_ draft: EditorDraft) {
+        draftReady = false
+        defer { draftReady = true }
+        title = draft.content.title
+        bodyText = draft.content.body
+        if draft.content.kind == "custom" { customValues = draft.content.fields }
+        copyKind = draft.content.kind
+        copyType = draft.content.type
+        restoredSourceDraft = draft
+        staleDraft = nil
+        lastPersistedDraftID = nil
+        lastPersistedDraftContent = nil
+        draftTouched = true
+        draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
+    }
+
+    private func staleDraftBanner(for draft: EditorDraft) -> some View {
+        let revision = String(draft.baseRev)
+        let draftTitle = draft.content.title
+        let bodyPreview = String(draft.content.body.prefix(100))
+        return VStack(alignment: .leading, spacing: 7) {
+            Text("发现基于第 \(revision) 版保存的草稿。恢复后会另存为新卡片。")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("\(draftTitle) · \(bodyPreview)")
+                .font(.caption2).lineLimit(2).foregroundStyle(.secondary)
+            Button("用旧草稿新建卡片") { restoreStaleDraft(draft) }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("restore-stale-editor-draft")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var moreFormatsButton: some View {
+        Button { showingMoreFormats = true } label: {
+            Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("更多格式")
+        .accessibilityIdentifier("markdown-more-tools")
+    }
+
     var body: some View {
         GeometryReader { geometry in
-        VStack(spacing: keyboardVisible ? 4 : 10) {
+        VStack(spacing: keyboardVisible ? 2 : 10) {
             HStack(spacing: 10) {
                 Text(card == nil ? "新增卡片" : "编辑卡片").font(.headline)
                 Spacer(minLength: 8)
                 Button("保存", action: save)
                     .buttonStyle(.borderedProminent)
+                    .controlSize(keyboardVisible ? .small : .regular)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.count > 18_000 || !customValuesValid)
                     .accessibilityIdentifier("markdown-card-save")
-                Button(action: onClose) { Image(systemName: "xmark").foregroundStyle(.secondary) }
+                Button(action: closeWithRecovery) { Image(systemName: "xmark").foregroundStyle(.secondary).frame(width: 32, height: 32) }
                     .accessibilityLabel("关闭")
             }
+            if let staleDraft, copyKind == nil {
+                staleDraftBanner(for: staleDraft)
+            }
+            if !draftMessage.isEmpty {
+                Text(draftMessage).font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("editor-draft-status")
+            }
             TextField("卡片标题", text: $title)
-                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .font(.system(keyboardVisible ? .body : .title3, design: .rounded, weight: .semibold))
                 .textFieldStyle(.plain)
-                .padding(.vertical, 5)
+                .padding(.vertical, keyboardVisible ? 0 : 5)
                 .accessibilityIdentifier("markdown-card-title")
-            if !showingPreview, let customPresentation {
+                .focused($titleFocused)
+                .onChange(of: titleFocused) { _, _ in
+                    onKeyboardStateChange(titleFocused || bodyFocused)
+                }
+            if !keyboardVisible, !showingPreview, let customPresentation {
                 CustomCardEditorFields(presentation: customPresentation, mediaCards: mediaCards, values: $customValues)
                     .frame(maxHeight: min(150, max(100, geometry.size.height * 0.22)))
             }
-            HStack(spacing: 10) {
-                HStack(spacing: 2) {
-                    modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
-                    modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
+            if keyboardVisible && !showingPreview {
+                HStack(spacing: 5) {
+                    HStack(spacing: 2) {
+                        modeButton("编辑", selected: true) { setPreviewMode(false) }
+                        modeButton("预览", selected: false) { setPreviewMode(true) }
+                    }
+                    .padding(2)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                    .frame(width: 132)
+                    moreFormatsButton
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 5) {
+                            ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
+                                Button { apply(format) } label: {
+                                    Image(systemName: format.symbol).font(.subheadline.weight(.medium))
+                                        .frame(width: 44, height: 44)
+                                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(format.label)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(3)
-                .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
-                .frame(width: 150)
-                Spacer(minLength: 4)
-                if !showingPreview {
-                    Text("\(bodyText.count) / 18,000")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
-                        .accessibilityIdentifier("markdown-character-count")
+                .padding(.horizontal, 1)
+                .frame(height: 44)
+            } else {
+                HStack(spacing: 10) {
+                    HStack(spacing: 2) {
+                        modeButton("编辑", selected: !showingPreview) { setPreviewMode(false) }
+                        modeButton("预览", selected: showingPreview) { setPreviewMode(true) }
+                    }
+                    .padding(3)
+                    .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                    .frame(width: 150)
+                    Spacer(minLength: 4)
+                    if !showingPreview {
+                        Text("\(bodyText.count) / 18,000")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(bodyText.count > 17_500 ? Color.orange : Color.secondary)
+                            .accessibilityIdentifier("markdown-character-count")
+                    }
                 }
             }
             if !showingPreview {
-                HStack(spacing: 5) {
+                if !keyboardVisible {
+                    HStack(spacing: 5) {
                     ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                         Button { apply(format) } label: {
-                            Image(systemName: format.symbol).font(.subheadline.weight(.medium)).frame(width: 44, height: 44)
+                            Image(systemName: format.symbol).font(.subheadline.weight(.medium))
+                            .frame(width: 44, height: 44)
                                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(format.label)
                     }
-                    Menu {
-                        ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
-                            Button { apply(format) } label: {
-                                Label(format.label, systemImage: format.symbol)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
-                            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("更多格式")
-                    .accessibilityIdentifier("markdown-more-tools")
+                    moreFormatsButton
                 }
-                .frame(height: 44)
-                .help("选中文本后套用格式")
+                    .frame(height: 44)
+                    .help("选中文本后套用格式")
+                }
                 VStack(spacing: 0) {
-                    HStack {
-                        Text("Markdown").font(.subheadline.weight(.semibold))
-                        Spacer()
+                    if !keyboardVisible {
+                        HStack {
+                            Text("Markdown").font(.subheadline.weight(.semibold))
+                            Spacer()
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 11)
                     }
-                    .padding(.horizontal, 14).padding(.vertical, keyboardVisible ? 8 : 11)
                     Divider()
-                    MarkdownTextEditor(text: $bodyText, selection: $selection)
+                    MarkdownTextEditor(text: $bodyText, selection: $selection, isFocused: $bodyFocused, handle: textViewHandle)
+                        .onChange(of: bodyFocused) { _, _ in
+                            onKeyboardStateChange(titleFocused || bodyFocused)
+                        }
                         .frame(height: keyboardVisible
-                            ? min(190, max(80, geometry.size.height * 0.19))
+                            ? min(76, max(64, geometry.size.height * 0.13))
                             : min(220, max(140, geometry.size.height * 0.42)))
                         .padding(.horizontal, 2)
                 }
@@ -792,22 +1073,56 @@ private struct MarkdownCardEditor: View {
                 .accessibilityIdentifier("ios-markdown-preview")
             }
         }
-        .padding(keyboardVisible ? 10 : 16)
+        .padding(keyboardVisible ? 8 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .accessibilityIdentifier("markdown-card-editor-panel")
+        .task(id: "\(draftID):\(card?.rev ?? 0)") { loadDraft() }
+        .onChange(of: title) { _, _ in scheduleDraftSave() }
+        .onChange(of: bodyText) { _, _ in scheduleDraftSave() }
+        .onChange(of: customValues) { _, _ in scheduleDraftSave() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { _ = persistDraftImmediately() }
+        }
+        .confirmationDialog("更多格式", isPresented: $showingMoreFormats, titleVisibility: .visible) {
+            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
+                Button(format.label) { apply(format) }
+            }
+            Button("取消", role: .cancel) {}
+        }
         }
     }
 
     private func apply(_ format: MarkdownFormat) {
-        let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: selection)
+        let activeSelection = textViewHandle.textView?.selectedRange ?? selection
+        let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: activeSelection)
         bodyText = formatted.text
         selection = formatted.selection
+        if let textView = textViewHandle.textView {
+            if textView.text != formatted.text { textView.text = formatted.text }
+            textView.selectedRange = formatted.selection
+        }
     }
 
     private func save() {
         let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, bodyText.count <= 18_000, customValuesValid else { return }
-        onSave(clean, bodyText, card, customPresentation == nil ? nil : customValues)
+        guard copyKind != nil || card == nil || card?.rev == baseRevision else {
+            draftMessage = "卡片已在其他位置更新。旧草稿已保留，请恢复为新卡片后保存。"
+            return
+        }
+        guard persistDraftImmediately() else { return }
+        let fields = copyKind == "custom" || (copyKind == nil && customPresentation?.typeAvailable == true) ? customValues : nil
+        let source = copyKind == nil ? card : nil
+        let refs = copyKind != nil ? (restoredSourceDraft?.content.refs ?? []) : nil
+        if onSave(clean, bodyText, source, fields, copyKind, copyType, refs) {
+            draftWriteTask?.cancel()
+            draftStore.remove(draftID: draftID)
+            if let restoredSourceDraft, restoredSourceDraft.draftID != draftID {
+                draftStore.remove(draftID: restoredSourceDraft.draftID)
+            }
+            onClose()
+        } else {
+            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+        }
     }
 
     private var customValuesValid: Bool {
@@ -839,7 +1154,15 @@ private struct MarkdownCardEditor: View {
 
     private func setPreviewMode(_ isPreview: Bool) {
         if isPreview {
+            titleFocused = false
+            bodyFocused = false
+            onKeyboardStateChange(false)
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first(where: \.isKeyWindow)?
+                .endEditing(true)
         }
         showingPreview = isPreview
     }
