@@ -378,6 +378,7 @@ private struct NamePromptSheet: View {
     let onCancel: () -> Void
     let onCreate: (String) -> Void
     @State private var name = ""
+    @State private var keyboardOverlap: CGFloat = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -409,7 +410,27 @@ private struct NamePromptSheet: View {
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
+        .offset(y: -keyboardOverlap / 2)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            updateKeyboardOverlap(from: notification)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) { keyboardOverlap = 0 }
+        }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { focused = true } }
+    }
+
+    private func updateKeyboardOverlap(from notification: Notification) {
+        guard let keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first(where: \.isKeyWindow)
+        let overlap = window.map { window in
+            let frameInWindow = window.convert(keyboardFrame, from: nil)
+            return max(0, window.bounds.intersection(frameInWindow).height)
+        } ?? 0
+        withAnimation(.easeOut(duration: 0.2)) { keyboardOverlap = overlap }
     }
 
     private func submit() {
