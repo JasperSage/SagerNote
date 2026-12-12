@@ -1,13 +1,12 @@
-## 最新工程验收（2026-12-12 · PR #1 head e01d12b）
+## 最新工程验收（2026-12-12 · PR #1 head 5e6833e）
 
-- 当前代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。Repository Quality [#334](https://github.com/JasperSage/SagerNote/actions/runs/48914245912) 已通过源码编码、全仓敏感数据扫描、共享契约和五端覆盖矩阵检查。
-- Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 当前头完整通过 JVM/data、Debug APK 和 Android 35 Compose E2E；工件 [16590489721](https://github.com/JasperSage/SagerNote/actions/runs/48914245945/artifacts/16590489721)，SHA-256 `a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1`。
-- Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 当前头完整通过浏览器/MCP、存储、Tauri/Rust、NSIS、重启恢复和打包 MCP；安装包工件 [16589399271](https://github.com/JasperSage/SagerNote/actions/runs/48914246018/artifacts/16589399271)，SHA-256 `aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec`。
-- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 的工程生成和模拟器 App build 已通过，XCTest 仍在运行。iOS #188 中的草稿哈希期望、恢复提示、无障碍查询歧义和输入稳定性问题已有代码/测试修正，等待当前头确认。
-- macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 已通过 WebKit 和共享浏览器/桌面布局，Tauri 目标检查已通过，宿主单测进行中；DMG、随包 MCP 和存储恢复待完成。
-- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步骤前取消，job steps 为空；不作为源码验收证据。当前覆盖矩阵维持原状态，iOS/macOS 仍为 partial，T04/T05 仍 in_progress。
+- 当前代码头 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61)。Repository Quality [#335](https://github.com/JasperSage/SagerNote/actions/runs/48918168749) 源码编码、全仓敏感数据扫描、共享契约和覆盖矩阵检查通过。
+- e01d12b 的 Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945)、Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 和 macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 全流程通过。测试/安装工件摘要已写入[迁移进度](../../platform-migration/progress.md)。
+- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 的 36/36 领域单测通过，UI 流程 2/4 失败。两个问题分别是创建画板后名称字段查询超时、同名“新建画板”控件导致操作歧义；结果工件 [16591476604](https://github.com/JasperSage/SagerNote/actions/runs/48914245952/artifacts/16591476604)。
+- 提交 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61) 已改用唯一 accessibility ID 查询创建菜单项，并把名称字段等待提高到 8 秒。当前头 iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704)、Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720) 进行中。
+- 用户旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消、job 无步骤，不作当前头证据。平台矩阵保持 iOS/macOS partial，T04/T05 in_progress。
 
-详细步骤、失败处理和验证记录见[实施手册](execution.md)、[迁移进度](../../platform-migration/progress.md)、[机器任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[接手摘要](../../HANDOFF.md)。
+详细实施与回退见[实施手册](execution.md)、[平台迁移进度](../../platform-migration/progress.md)、[机器任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[接手摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
 
 - 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
