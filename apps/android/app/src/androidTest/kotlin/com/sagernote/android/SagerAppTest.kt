@@ -140,6 +140,7 @@ class SagerAppTest {
         compose.onNodeWithText("提交结果决策").performScrollTo().performClick()
         compose.onNodeWithText("产品小组").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("markdown-body-preview").performScrollTo().assertIsDisplayed().assert(hasAnyDescendant(hasText("标识需要调整", substring = true)))
+        compose.onNodeWithText("完成").assertIsDisplayed().performClick()
     }
 
     @Test
@@ -164,6 +165,7 @@ class SagerAppTest {
         compose.onNodeWithText("☐  确认内容").assertIsDisplayed()
         compose.onNodeWithText("编辑").performClick()
         editor.assertTextEquals("- [ ] **确认**内容")
+        compose.onNodeWithText("关闭").assertIsDisplayed().performClick()
     }
 
     @Test
