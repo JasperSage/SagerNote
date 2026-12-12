@@ -16,6 +16,10 @@ PR #1 新代码提交 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b
 | macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) | 通过 |
 | iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1/2 均取消且 0 steps；attempt 3 的 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 排队，尚无构建/测试步骤 |
 
+### iOS runner queue diagnosis
+
+GitHub's job API confirms that iOS #207 attempts 1 and 2 targeted `macos-15-intel`, but both have an empty `runner_name` and zero steps; attempt 3 is queued. The label is a supported Intel GitHub-hosted runner, and GitHub notes that macOS jobs can take longer to start during high demand ([runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). These canceled attempts never reached Xcode or XCTest, so this is runner allocation evidence, not a source failure. Keep iOS partial and do not change the workflow target based only on queue cancellations. The earlier #206 run on the same label did reach build/tests.
+
 f7b5cb7 头上的 Repository Quality、Android 重跑、Windows 和 macOS 曾通过，但这些结果不是 b1d18bc 当前提交上的 CI 结论。用户报告的原始 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消（0 steps），没有源码结论。
 
 ### 本机检查与覆盖状态

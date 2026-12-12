@@ -19,6 +19,7 @@ PR #1 代码头 f7b5cb7 的 iOS [#206](https://github.com/JasperSage/SagerNote/a
 
 - Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576)、macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 已通过。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1/2 均取消且 0 steps；重跑 attempt 3 的 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 仍排队，无代码测试结论。
 - f7b5cb7 上 Android #246 attempt 2、Windows #187、macOS #181 和 Quality #351 都通过；这些不能代替 b1d18bc 当前头检查。
+- GitHub job details show iOS #207 attempts 1/2 on supported label `macos-15-intel`, but both have `runner_name` empty and zero steps; attempt 3 is queued. [GitHub’s runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) lists this Intel label and notes macOS startup may be delayed under high demand. No source step ran, so do not change iOS source or claim a code failure until a runner executes. The earlier #206 job on this label reached simulator build and XCTest.
 - D 盘文档副本的敏感扫描（无凭证/私钥）、12×5 矩阵、JS/Python 契约、Web 包一致性、229 个 UTF-8 源码/配置文件和 git diff --check 全部通过。本机为 Windows，没有 Xcode；等待 GitHub Actions 的 iOS 模拟器结果。
 - coverage_status_changes=[]。T04/T05 in_progress，iOS/macOS partial；仍缺真机、VoiceOver、低存储、进程终止与跨设备恢复验收。
 
