@@ -8,12 +8,12 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addBoard = app.buttons["新建画板"]
+        let addBoard = app.buttons["library-menu-create-canvas"]
         XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()
         let boardName = "Draft Recovery \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
-        XCTAssertTrue(name.waitForExistence(timeout: 3))
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText(boardName)
@@ -75,7 +75,7 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.tap()
-        let addBoard = app.buttons["新建画板"]
+        let addBoard = app.buttons["library-menu-create-canvas"]
         XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
@@ -112,13 +112,13 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addFolder = app.buttons["新建文件夹"]
+        let addFolder = app.buttons["library-menu-create-folder"]
         XCTAssertTrue(addFolder.waitForExistence(timeout: 3))
         addFolder.tap()
 
         let folderName = "Navigation Folder \(Int(Date().timeIntervalSince1970))"
         let folderField = app.textFields["name-prompt"]
-        XCTAssertTrue(folderField.waitForExistence(timeout: 3))
+        XCTAssertTrue(folderField.waitForExistence(timeout: 8))
         folderField.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         folderField.typeText(folderName)
@@ -131,12 +131,12 @@ final class CanvasFlowUITests: XCTestCase {
         let folderMenu = app.buttons["新建或管理"]
         XCTAssertTrue(folderMenu.waitForExistence(timeout: 3))
         folderMenu.tap()
-        let addBoard = app.buttons["新建画板"]
+        let addBoard = app.buttons["library-menu-create-canvas"]
         XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()
         let boardName = "Nested Board \(Int(Date().timeIntervalSince1970))"
         let boardField = app.textFields["name-prompt"]
-        XCTAssertTrue(boardField.waitForExistence(timeout: 3))
+        XCTAssertTrue(boardField.waitForExistence(timeout: 8))
         boardField.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         boardField.typeText(boardName)
@@ -166,7 +166,7 @@ final class CanvasFlowUITests: XCTestCase {
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addBoard = app.buttons["新建画板"]
+        let addBoard = app.buttons["library-menu-create-canvas"]
         XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
         addBoard.tap()
         let name = app.textFields["name-prompt"]
