@@ -409,6 +409,10 @@ private struct NamePromptSheet: View {
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
+        // Keep the keyboard action clear of the keyboard's top edge. XCTest reported
+        // the button as unhittable when its frame touched that edge by less than 1 pt.
+        .padding(.bottom, focused ? 48 : 0)
+        .animation(.easeOut(duration: 0.2), value: focused)
     }
 
     private func submit() {

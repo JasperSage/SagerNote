@@ -109,6 +109,8 @@ final class CanvasFlowUITests: XCTestCase {
         name.typeText(boardName)
         let createButton = app.buttons["name-create"]
         XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        XCTAssertLessThanOrEqual(createButton.frame.maxY + 16, app.keyboards.firstMatch.frame.minY,
+                                 "The create target should keep a 16 pt gap above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame).")
         XCTAssertTrue(waitForHittable(createButton), "The create action should remain visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
         createButton.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
