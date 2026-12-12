@@ -2,26 +2,23 @@
 
 ### iOS #207 失败、修复与当前复验
 
-iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 与 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现名称框出现在辅助功能树中但 `isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。根因证据指向创建弹层层级，不能把这次运行标为通过。
-
-提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 将创建/恢复弹层设为全屏 ZStack，明确面板位于遮罩上层，并让 XCTest 等待输入框可交互。提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅把两个 Swift 文件恢复成仓库原有 LF 行尾，消除整文件差异。共享 Schema 与存储格式未改。
+iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 与 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现名称框在辅助功能树中但 `isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位到创建弹层层级，不能算 UI 全通过。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 把创建/恢复弹层设为全屏 ZStack 并明确面板层级，测试等待字段可点击后再输入。提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 只恢复 Swift 文件原有 LF 行尾，保持 PR 差异可审阅。
 
 ### 当前头 CI（c945645）
 
 | 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、编码、共享契约、12×5 矩阵 |
-| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 全流程通过：data/JVM、Debug APK、Android 35 Compose E2E；[APK 16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5` |
-| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 全流程通过：浏览器/MCP、Tauri/Rust、安装包、重启恢复、随包 MCP；[安装包 16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0` |
-| macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 进行中：宿主单测步骤持续运行；GitHub 尚未返回该步骤日志，未完成 |
-| iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) | 排队：0 steps，无 runner/build/test 结果 |
+| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、编码、契约、12×5 矩阵 |
+| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 全流程通过：data/JVM、APK、Android 35 E2E；[APK 16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5` |
+| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 全流程通过：浏览器/MCP、Tauri/Rust、安装包、恢复、随包 MCP；[安装包 16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0` |
+| macOS [#184 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 重跑中。attempt 1 的宿主单测、App/DMG、包内 MCP、恢复都通过；只有最终预览工件上传在 GitHub Artifact CreateArtifact 连续超时后失败。T06 基准已上传：[16633931152](https://github.com/JasperSage/SagerNote/actions/runs/49013753751/artifacts/16633931152) |
+| iOS [#209 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49013753666) | job [150765182089](https://github.com/JasperSage/SagerNote/actions/runs/49013753666) 重跑排队中；attempt 1 的 `runner_id=0`、0 steps、日志不存在，未构建或测试 |
 
-iOS #208 在代码头更新后取消，不代表当前头。用户最初提供的 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消，也没有源码结论。
+iOS #208 是更新代码头时取消，不作源码结论。用户最初提供的 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 同样在第一步前取消。
 
-### 覆盖状态与下一步
+### 隐私、覆盖与下一步
 
-Quality #354 已在当前头通过全仓敏感数据、编码、契约和 12×5 矩阵校验。本次状态未升级：T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)。Android 与 Windows 当前头完整自动化通过；macOS 与 iOS 仍未完成。先收齐 macOS #184 和 iOS #209；若测试失败先取首错日志/xcresult再修。iOS 真机、VoiceOver、低存储、进程中断和跨设备恢复仍待验收。
-
+Quality #354 在 c945645 通过敏感数据、编码、共享契约与 12×5 覆盖校验。没有覆盖状态改变：T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)。当前 Android/Windows 通过自动化；macOS 需要 attempt 2 完成并成功发布预览工件；iOS 需要有效 runner 后完整通过模拟器与 UI 测试。真机、VoiceOver、低存储、进程终止和跨设备恢复仍是独立验收项。
 
 ## 最新验证（2026-12-12 · PR #1 head b62b529）
 

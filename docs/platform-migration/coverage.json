@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "At PR #1 head b1d18bc, iOS #207 attempt 4 acquired macOS runner; simulator App build and 38/38 unit tests passed, UI was 5/6 because the canvas-name field was in the accessibility tree but name.isHittable was false and the tap timed out (artifact 16632850505). Commit 224d009 fixes full-screen prompt layering and test wait; c945645 restores LF line endings. Current iOS #209 remains queued with zero steps. Keep iOS partial.",
+    "apple_runner_result": "At PR #1 head b1d18bc, iOS #207 attempt 4 acquired macOS runner; simulator App build and 38/38 unit tests passed, but UI was 5/6 because the creation name field was not hittable (artifact 16632850505). Commit 224d009 fixes modal layering; c945645 restores LF endings. Current iOS #209 attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted attempt 2 job 150765182089 is queued. Keep iOS partial.",
     "latest_ci_snapshot": {
       "workflow_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
       "coverage_status_changes": [],
@@ -1269,34 +1269,34 @@
         "name": "Android #249",
         "run": 49013753654,
         "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "success — Android data/JVM tests, Debug APK and Android 35 Compose E2E passed. APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
+        "result": "success — JVM/data, Debug APK and Android 35 Compose E2E passed; APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753654"
       },
       {
         "name": "Windows #190",
         "run": 49013753657,
         "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "success — browser/MCP, desktop layout, Tauri/Rust tests, NSIS installer, storage restart/restore and packaged MCP passed. Installer artifact 16634495510 SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0; T06 benchmark 16633583594 SHA-256 3ff84808d90e5ca39aa761516f6501f36cd28fde84a46c5b7a63cb1d51ce79cd.",
+        "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP passed; installer artifact 16634495510, SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753657"
       },
       {
-        "name": "macOS #184",
+        "name": "macOS #184 attempt 2",
         "run": 49013753751,
-        "job": 150758999403,
+        "job": 150765434313,
         "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "in_progress — the shared desktop host unit-test step is still active; GitHub returned no step logs at the snapshot, so no build/test conclusion is claimed.",
+        "result": "in_progress — attempt 1 passed host tests, app/DMG build, packaged MCP and storage recovery; only preview artifact upload failed after repeated GitHub Artifact CreateArtifact timeouts. Attempt 2 restarted; current job 150765434313 is setting up.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753751"
       },
       {
-        "name": "iOS #209",
+        "name": "iOS #209 attempt 2",
         "run": 49013753666,
-        "job": 150758910650,
+        "job": 150765182089,
         "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "queued — zero executed steps and no runner assignment; no build/test conclusion.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650"
+        "result": "queued — attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted job rerun is queued, no build/test result.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666"
       }
     ],
-    "note": "Quality #354, Android #249, and Windows #190 passed on c945645; Android artifact 16633379823 and Windows installer artifact 16634495510 are recorded with SHA-256. macOS #184 remains in host unit tests with no log output; iOS #209 remains queued with zero steps. iOS #207 attempt 4 failed one of six UI tests after 38/38 unit tests; modal fix is 224d009 and c945645 restores LF endings. No coverage change: T04/T05 in_progress, iOS/macOS partial."
+    "note": "Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed host tests, app/DMG build, packaged MCP and recovery, but preview artifact upload failed after repeated CreateArtifact timeouts; attempt 2 job 150765434313 is running. iOS #209 attempt 1 ended after 15 minutes with runner_id 0 and zero steps; rerun attempt 2 job 150765182089 is queued. No coverage change: T04/T05 in_progress, iOS/macOS partial."
   },
   "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0"
 }

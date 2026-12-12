@@ -1274,7 +1274,7 @@
         "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "Current c945645: Quality #354, Android #249 and Windows #190 passed (Android artifact 16633379823 SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5; Windows installer 16634495510 SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0). macOS #184 is in host unit tests; iOS #209 is queued with zero steps. iOS #207 attempt 4 built and passed 38/38 units but UI 5/6; commit 224d009 fixed prompt layering. Keep T04 in_progress and iOS partial until current-head iOS tests and device/recovery acceptance pass.",
+        "Current c945645: Quality #354, Android #249 and Windows #190 passed. iOS #209 attempt 1 was cancelled after 15 minutes with runner_id 0/zero steps; retry attempt 2 job 150765182089 is queued. macOS #184 attempt 1 passed host tests, app/DMG, MCP and recovery but preview artifact upload timed out; attempt 2 job 150765434313 is running. Keep T04 in_progress and iOS partial pending current-head simulator/UI and device/recovery acceptance.",
         "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
@@ -2061,7 +2061,7 @@
         "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "follow_up": [
-        "Current c945645: Quality #354, Android #249 and Windows #190 passed; macOS #184 is in host unit tests and iOS #209 is queued with zero steps. iOS #207 attempt 4 showed the create prompt was present but not hittable; commit 224d009 fixed overlay ordering and c945645 restores LF endings. Keep T05 in_progress and iOS partial; require current-head UI navigation/scroll restoration plus real-device and accessibility evidence.",
+        "Current c945645: Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed build/tests but artifact upload timed out; attempt 2 is running. iOS #209 attempt 1 had runner_id 0 and zero steps; retry attempt 2 remains queued. Keep T05 in_progress and iOS/macOS partial until current-head flows plus real-device and accessibility evidence.",
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
         "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
@@ -2627,34 +2627,34 @@
           "name": "Android #249",
           "run": 49013753654,
           "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "success — Android data/JVM tests, Debug APK and Android 35 Compose E2E passed. APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
+          "result": "success — JVM/data, Debug APK and Android 35 Compose E2E passed; APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753654"
         },
         {
           "name": "Windows #190",
           "run": 49013753657,
           "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "success — browser/MCP, desktop layout, Tauri/Rust tests, NSIS installer, storage restart/restore and packaged MCP passed. Installer artifact 16634495510 SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0; T06 benchmark 16633583594 SHA-256 3ff84808d90e5ca39aa761516f6501f36cd28fde84a46c5b7a63cb1d51ce79cd.",
+          "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP passed; installer artifact 16634495510, SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753657"
         },
         {
-          "name": "macOS #184",
+          "name": "macOS #184 attempt 2",
           "run": 49013753751,
-          "job": 150758999403,
+          "job": 150765434313,
           "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "in_progress — the shared desktop host unit-test step is still active; GitHub returned no step logs at the snapshot, so no build/test conclusion is claimed.",
+          "result": "in_progress — attempt 1 passed host tests, app/DMG build, packaged MCP and storage recovery; only preview artifact upload failed after repeated GitHub Artifact CreateArtifact timeouts. Attempt 2 restarted; current job 150765434313 is setting up.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753751"
         },
         {
-          "name": "iOS #209",
+          "name": "iOS #209 attempt 2",
           "run": 49013753666,
-          "job": 150758910650,
+          "job": 150765182089,
           "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "queued — zero executed steps and no runner assignment; no build/test conclusion.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650"
+          "result": "queued — attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted job rerun is queued, no build/test result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666"
         }
       ],
-      "note": "Quality #354, Android #249 and Windows #190 passed. Android and Windows artifacts/hashes are recorded. macOS #184 is still in desktop host unit tests and iOS #209 is queued with no steps. iOS #207 attempt 4 passed build and 38/38 unit tests but failed one of six UI tests because the prompt field was not hittable; commit 224d009 fixes modal layering and c945645 restores LF endings. T04/T05 remain in_progress; iOS/macOS remain partial."
+      "note": "Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed build/host tests/MCP/recovery but failed uploading the preview artifact after GitHub service timeouts; attempt 2 is running. iOS #209 attempt 1 was cancelled with runner_id 0 and zero steps; targeted attempt 2 is queued. T04/T05 remain in_progress; iOS/macOS remain partial."
     },
     "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0"
   }
