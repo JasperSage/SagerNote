@@ -1,13 +1,25 @@
-## 最新接续（2026-12-12 · PR #1 head 67d71ce）
+## 最新执行记录（2026-12-12 · PR #1 head `67d71ce`）
 
-- [67d71ce](https://github.com/JasperSage/SagerNote/commit/67d71ce08f75d07b80110ce726e0244df85ebb5c) 在 iOS UI 测试中加入列表滚动锚点回归：创建多张画板、滚动到目标行、打开后返回，并验证目标行仍可见且垂直位置一致。原始 Swift 文件行尾已保留，PR 最终差异仅包含新增测试。
-- 当前头 CI：Repository Quality [#344](https://github.com/JasperSage/SagerNote/actions/runs/48946168170) 已通过敏感扫描、UTF-8、共享契约和 12×5 矩阵；Android [#239](https://github.com/JasperSage/SagerNote/actions/runs/48946168174)、Windows [#180](https://github.com/JasperSage/SagerNote/actions/runs/48946168159)、macOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48946168161) 与 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 仍在运行。前一代码头 f571320 的通过结果不等于本次新增测试已验收。
-- 当前仅更新证据头，不提升任何能力状态：12×5 单元保持原值；T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。D 盘本地敏感扫描、矩阵、JS/Python 契约和 Web 包检查通过；浏览器 smoke 因文档副本缺少 Playwright 未能本地运行，Windows/macOS CI 的浏览器/MCP E2E 仍是上一头证据。
+### 已完成的可验证切片
+提交 [67d71ce](https://github.com/JasperSage/SagerNote/commit/67d71ce08f75d07b80110ce726e0244df85ebb5c) 为 iOS 资料库新增滚动锚点 UI 回归：创建 8 张画板，滚到目标行，打开后返回，并验证目标行仍可见且纵向偏移不超过 12 px。当前头 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 通过模拟器 App build、37/37 单测、5/5 UI 测试。
 
-### 接续步骤
-1. 等待当前五端工作流终态，尤其检查 iOS #199 的新滚动锚点测试；失败时按首个有效错误修复。
-2. 只根据 67d71ce 的实际结果更新 coverage 与任务队列；不把排队、构建中或旧头结果写成当前通过。
-3. 保持 iOS/macOS partial 和 T04/T05 in_progress，继续设备级滚动、辅助功能、低存储与强杀恢复验收。
+### 当前头 CI 与隐私
+Repository Quality [#344](https://github.com/JasperSage/SagerNote/actions/runs/48946168170)、Android [#239](https://github.com/JasperSage/SagerNote/actions/runs/48946168174)、Windows [#180](https://github.com/JasperSage/SagerNote/actions/runs/48946168159)、macOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48946168161)、iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 均在同一代码头通过。质量检查包含敏感数据扫描、UTF-8、共享契约和 12×5 覆盖矩阵。Android APK、Windows 安装包、macOS 预览包、iOS 测试结果与 Windows/macOS T06 基准均保留在 Actions 工件中，SHA-256 已记录于 [HANDOFF](../../HANDOFF.md) 和 [coverage.json](../../platform-migration/coverage.json)。
+
+用户报告的 [iOS #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) job 在首个步骤前取消（0 steps）；因此没有源代码构建/测试结论。当前头 iOS #199 是有效的后续验收。
+
+D 盘文档副本已通过敏感扫描、12×5 覆盖、JS/Python 契约、Web 包、JSON 解析和 `git diff --check`。本地缺少 Playwright，浏览器 smoke 由当前头 Windows/Chromium 与 macOS/WebKit CI 覆盖。
+
+### 状态与下一步
+本轮没有覆盖单元状态变化。T04/T05 保持 `in_progress`，iOS/macOS 保持 `partial`：模拟器/桌面 CI 通过不等于真机、辅助功能或故障恢复已验收。接着补嵌套目录滚动锚点，再做 iOS/Android 真机、VoiceOver、低存储、键盘中断、进程强杀和草稿恢复验证。
+
+### 下游模型执行循环
+1. 从 `tasks.json` 选择状态未完成且依赖已满足的最小工单，先读取它的验收条件、故障路径、输入夹具和源码入口。
+2. 先复现任务中的首个有效失败，记录平台、步骤和预期/实际结果。
+3. 只改对应共享契约或平台实现；不通过改宽松断言掩盖失败。
+4. 运行相关单测/E2E，再运行隐私扫描、12×5 覆盖、JS/Python 契约、Web 包和 JSON 校验。
+5. 把改动推到 PR 分支，在同一代码头等待相关平台 CI 终态；失败则从步骤 2 重来。
+6. 记录 commit/run/artifact/SHA 和未测边界；只有每条验收都满足才更新状态。设备或辅助功能未测时明确保留 `partial` / `in_progress`。
 
 ## 最新接续（2026-12-12 · PR #1 head f571320）
 

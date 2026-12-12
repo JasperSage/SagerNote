@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Previous head f571320 passed iOS #197 with 37/37 unit and 4/4 UI tests. Current head 67d71ce adds a library scroll-anchor UI test; iOS #199 is running and must pass before this new path is recorded. Keep iOS partial pending real device, VoiceOver, low-storage and process-kill acceptance.",
+    "apple_runner_result": "On current code head 67d71ce, iOS #199 passed the simulator App build, 37/37 unit tests and 5/5 UI tests, including the library scroll-anchor regression (artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf). The user-reported #48745167611 job was cancelled before its first step with 0 steps and no source-level result; the later current-head iOS run passed. Keep iOS partial pending physical-device, VoiceOver, low-storage and process-kill checks; keep macOS partial pending its remaining product/device acceptance.",
     "latest_ci_snapshot": {
       "workflow_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
       "coverage_status_changes": [],
@@ -1206,35 +1206,40 @@
         {
           "name": "Repository Quality #344",
           "run": 48946168170,
-          "result": "success — sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
+          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and 12x5 platform matrix.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168170"
         },
         {
           "name": "Android #239",
           "run": 48946168174,
-          "result": "in_progress — current head 67d71ce; build/data and Android 35 E2E pending.",
+          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16605710755; archive SHA-256 acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168174"
         },
         {
           "name": "Windows #180",
           "run": 48946168159,
-          "result": "in_progress — current head 67d71ce; browser/MCP, installer and recovery checks pending.",
+          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16605292285; SHA-256 6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386. T06 paging artifact 16604732424; SHA-256 8641ca791ce4700ba0c1f80d302a5df3885460227427709183f62c8e2afb2ff9.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168159"
         },
         {
           "name": "macOS #174",
           "run": 48946168161,
-          "result": "in_progress — current head 67d71ce; WebKit, app/DMG, MCP and recovery checks pending.",
+          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16605057619; SHA-256 a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda. T06 paging artifact 16604657984; SHA-256 1114afc8861e4a0d39c40368cdfa41e8543e45fbb8b4d5f02ebbe19ba2174efc.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168161"
         },
         {
           "name": "iOS #199",
           "run": 48946168173,
-          "result": "in_progress — current head 67d71ce; simulator build and XCTest pending, including the new library scroll-anchor UI test.",
+          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "result": "success - simulator App build, 37/37 unit tests and 5/5 UI tests passed, including testLibraryScrollPositionReturnsToOpenedCanvas. Result artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
         }
       ],
-      "note": "Current code head 67d71ce adds an iOS UI regression asserting the library row remains visible at its prior vertical position after opening and closing a canvas. Repository Quality #344 passed; Android #239, Windows #180, macOS #174 and iOS #199 are still running. Prior head f571320 passed all five workflows, but does not validate this new test. Keep T04/T05 in_progress and iOS/macOS partial; no coverage cell changes."
+      "note": "All five platform workflows passed on 67d71ce. iOS #199 adds direct simulator UI evidence for restoring a library row's scroll position after opening and returning from a canvas. This does not cover physical-device, nested-folder, VoiceOver, low-storage or process-kill acceptance. Keep T04/T05 in_progress and iOS/macOS partial; no coverage cell changes."
     },
     "current_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
     "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
@@ -1247,35 +1252,40 @@
       {
         "name": "Repository Quality #344",
         "run": 48946168170,
-        "result": "success — sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
+        "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+        "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and 12x5 platform matrix.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168170"
       },
       {
         "name": "Android #239",
         "run": 48946168174,
-        "result": "in_progress — current head 67d71ce; build/data and Android 35 E2E pending.",
+        "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+        "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16605710755; archive SHA-256 acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168174"
       },
       {
         "name": "Windows #180",
         "run": 48946168159,
-        "result": "in_progress — current head 67d71ce; browser/MCP, installer and recovery checks pending.",
+        "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+        "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16605292285; SHA-256 6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386. T06 paging artifact 16604732424; SHA-256 8641ca791ce4700ba0c1f80d302a5df3885460227427709183f62c8e2afb2ff9.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168159"
       },
       {
         "name": "macOS #174",
         "run": 48946168161,
-        "result": "in_progress — current head 67d71ce; WebKit, app/DMG, MCP and recovery checks pending.",
+        "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+        "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16605057619; SHA-256 a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda. T06 paging artifact 16604657984; SHA-256 1114afc8861e4a0d39c40368cdfa41e8543e45fbb8b4d5f02ebbe19ba2174efc.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168161"
       },
       {
         "name": "iOS #199",
         "run": 48946168173,
-        "result": "in_progress — current head 67d71ce; simulator build and XCTest pending, including the new library scroll-anchor UI test.",
+        "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+        "result": "success - simulator App build, 37/37 unit tests and 5/5 UI tests passed, including testLibraryScrollPositionReturnsToOpenedCanvas. Result artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
       }
     ],
-    "note": "Current code head 67d71ce adds an iOS UI regression asserting the library row remains visible at its prior vertical position after opening and closing a canvas. Repository Quality #344 passed; Android #239, Windows #180, macOS #174 and iOS #199 are still running. Prior head f571320 passed all five workflows, but does not validate this new test. Keep T04/T05 in_progress and iOS/macOS partial; no coverage cell changes."
+    "note": "All five platform workflows passed on 67d71ce. iOS #199 adds direct simulator UI evidence for restoring a library row's scroll position after opening and returning from a canvas. This does not cover physical-device, nested-folder, VoiceOver, low-storage or process-kill acceptance. Keep T04/T05 in_progress and iOS/macOS partial; no coverage cell changes."
   },
   "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c"
 }

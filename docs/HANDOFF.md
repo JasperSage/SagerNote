@@ -1,14 +1,30 @@
-## 最新接续（2026-12-12 · PR #1 head 67d71ce）
+## 最新接续（2026-12-12 · PR #1 head `67d71ce`）
 
-- [67d71ce](https://github.com/JasperSage/SagerNote/commit/67d71ce08f75d07b80110ce726e0244df85ebb5c) 在 iOS UI 测试中加入列表滚动锚点回归：创建多张画板、滚动到目标行、打开后返回，并验证目标行仍可见且垂直位置一致。原始 Swift 文件行尾已保留，PR 最终差异仅包含新增测试。
-- 当前头 CI：Repository Quality [#344](https://github.com/JasperSage/SagerNote/actions/runs/48946168170) 已通过敏感扫描、UTF-8、共享契约和 12×5 矩阵；Android [#239](https://github.com/JasperSage/SagerNote/actions/runs/48946168174)、Windows [#180](https://github.com/JasperSage/SagerNote/actions/runs/48946168159)、macOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48946168161) 与 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 仍在运行。前一代码头 f571320 的通过结果不等于本次新增测试已验收。
-- 当前仅更新证据头，不提升任何能力状态：12×5 单元保持原值；T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。D 盘本地敏感扫描、矩阵、JS/Python 契约和 Web 包检查通过；浏览器 smoke 因文档副本缺少 Playwright 未能本地运行，Windows/macOS CI 的浏览器/MCP E2E 仍是上一头证据。
+### 本轮结果
+- 代码只增加一条 iOS UI 回归：创建多张画板、滚到目标行、打开再返回，确认原行仍可见且纵向位置保持。该测试已在当前 PR 代码头运行通过。
+- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 的 job 在首个步骤前取消（0 steps），没有构建或测试结论；当前代码头的 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 已完成替代验收。
+- 当前代码头五项工作流均通过：
 
-### 接续步骤
-1. 等待当前五端工作流终态，尤其检查 iOS #199 的新滚动锚点测试；失败时按首个有效错误修复。
-2. 只根据 67d71ce 的实际结果更新 coverage 与任务队列；不把排队、构建中或旧头结果写成当前通过。
-3. 保持 iOS/macOS partial 和 T04/T05 in_progress，继续设备级滚动、辅助功能、低存储与强杀恢复验收。
+| 检查 | 结果 | 工件与 SHA-256 |
+| --- | --- | --- |
+| Repository Quality #344 | 敏感数据扫描、UTF-8、共享契约、12×5 覆盖检查通过 | 无工件 |
+| Android #239 | JVM/data、APK、Android 35 Compose E2E 通过 | [APK 16605710755](https://github.com/JasperSage/SagerNote/actions/runs/48946168174/artifacts/16605710755) · `acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408` |
+| Windows #180 | 浏览器/MCP、NSIS 安装包、存储恢复通过 | [安装包 16605292285](https://github.com/JasperSage/SagerNote/actions/runs/48946168159/artifacts/16605292285) · `6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386` |
+| macOS #174 | WebKit、App/DMG、打包 MCP、存储恢复通过 | [预览 16605057619](https://github.com/JasperSage/SagerNote/actions/runs/48946168161/artifacts/16605057619) · `a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda` |
+| iOS #199 | Simulator App build、37/37 单测、5/5 UI 测试通过；包含新滚动锚点测试 | [测试结果 16604873200](https://github.com/JasperSage/SagerNote/actions/runs/48946168173/artifacts/16604873200) · `a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf` |
 
+Windows 与 macOS 的 T06 分页基准工件也已上传：Windows [16604732424](https://github.com/JasperSage/SagerNote/actions/runs/48946168159/artifacts/16604732424)，macOS [16604657984](https://github.com/JasperSage/SagerNote/actions/runs/48946168161/artifacts/16604657984)。附件页的原始报告与性能目标见下方 T06 任务记录。
+
+### 文档校验与边界
+- D 盘文档副本通过敏感数据扫描、12×5 覆盖校验、JS/Python 契约、Web 独立包一致性、JSON 解析和 `git diff --check`；未发现凭证或私钥。
+- 本地没有 Playwright，无法在该文档副本单独运行浏览器 smoke；当前头 Windows/Chromium 与 macOS/WebKit CI 已执行浏览器/MCP 流程。
+- 覆盖矩阵本轮不提升任何单元。T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`。iOS 真机、VoiceOver、低存储、进程强杀与跨设备恢复未验收；T05 的嵌套目录滚动锚点也未单独测试。
+- PR #1、PR #2 仍开放、未合并；产品实现没有因 CI 通过而标记完成。
+
+### 下一步
+1. T05：为嵌套目录返回补滚动锚点 UI 测试，再安排真机与 VoiceOver 检查。
+2. T04：继续做低存储、键盘中断、进程强杀和失败写入后的草稿恢复验证。
+3. 每次改动沿用“先复现首个失败 → 定点修复 → 契约/隐私/覆盖检查 → 当前代码头五端 CI → 更新工件和交接”的循环；任何一端未跑或未验收都保留未完成状态。
 ## 当前接续（2026-12-12 · PR #1 head f571320）
 
 - PR #1 当前头 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441)。本轮修复 iOS 文件夹行可访问名称、文件夹创建 UI 测试和首错退出；新增目录/嵌套画板的备份往返单测。
