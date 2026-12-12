@@ -1,78 +1,246 @@
+## 最新接续（2026-12-12 · PR #1 head b62b529）
 
-## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
+### 当前五端验证
 
-当前实现分支 `codex/android-agent-credential-clear` 的远端 head 为 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858)。PR #1 仍未合并。所有本轮代码和临时 CI 产物都在 D 盘；没有更改 C 盘或其他软件。
+PR #1 当前代码头 [b62b529](https://github.com/JasperSage/SagerNote/commit/b62b5292b39f5f17d2093fefb34b6966ee0a7fcf) 上，质量、Android、Windows、macOS 工作流已通过。iOS #205 attempt 1 的模拟器构建和 38/38 单测通过，但 UI 4/6，有两项交互断言失败。attempt 2 的构建和单测也通过，UI runner 未启动（XCTDaemonErrorDomain Code 18：AX loaded notification 超时）；attempt 3 正在重跑。iOS 暂不标记通过。原始 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首个步骤前取消（0 steps）；前一代码头 iOS #204 已完成有效构建与测试，但不能代替当前 #205 的最终结果。
 
-- T03 凭据隔离仍为 `in_progress`。本轮没有扩展凭据能力；保留此前 Android/iOS 按服务配置和只发选区的边界，后续需按任务单补齐跨端回归证据。
-- T04 草稿：Android #180 曾因重开弹窗复用状态、恢复提示被自动保存覆盖而失败；在 [`a0398c0`](https://github.com/JasperSage/SagerNote/commit/a0398c021ad27880f41a74c239fc99fd1cbecab2) 修复后，#181 的唯一失败转为备份确认弹窗在 `DefaultDispatcher` 创建 Compose Dialog，草稿恢复用例未再报错。当前 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858) 将确认状态显式切回 Main dispatcher，#182 复验中。
-- T04/T05 iOS：#140 的 Markdown 引用断言和重开画板均失败；#141 中引用格式流程通过，但重启后点击已有画板会令主线程长时间不空闲，仍无法进入画板。e86e3ff 改为只在内存更新活动画板，并将整库校验放到真实变更之后；另外让 Markdown 工具读取 UITextView 的实时选区。新增 caret 引用单测；iOS #142 复验中。
-- 上一轮 Windows #122、macOS #116 完整工作流通过，均执行 Node 24 附件分页基准；对应的 Windows #121、macOS #115 也全绿。8 MiB/342 页样本：冷进程完整读 16 MiB，热分页读 8 MiB，哈希及权限拒绝样本通过。单次读取量相对旧版 2,736 MiB 分别减少 171×/342×；不宣称整体体验或延迟提升 100 倍。性能细节见 [T06 报告](platform-migration/t06-asset-pages-2026-12-10.md)。
-- 本轮 `contracts/verify.cjs`、Python JSON Schema、敏感信息扫描、五端覆盖校验、Web standalone 检查和 `git diff --check` 均通过。Windows 主机没有 Java/JDK 或 Xcode，未本机运行 Gradle/XCTest；真实 Android 设备和 iOS 设备仍未验收。
-- e86e3ff 的 Android #182、iOS #142、macOS #117、Windows #123 正在执行；Repository Quality #287 已通过。等待完成后按日志修复并重跑；T03、T04、T05 暂不标 `verified`，不升级总体覆盖矩阵。
+| 检查 | 结果 | 工件 |
+| --- | --- | --- |
+| Repository Quality [#350](https://github.com/JasperSage/SagerNote/actions/runs/48979819273) | 敏感数据扫描、UTF-8、共享契约与 12×5 覆盖检查通过 | — |
+| Android [#245](https://github.com/JasperSage/SagerNote/actions/runs/48979819266) | JVM/data、Debug APK、Android 35 Compose E2E 通过；含原子写入中断恢复测试 | [APK 16618709975](https://github.com/JasperSage/SagerNote/actions/runs/48979819266/artifacts/16618709975) · SHA-256 `c98304cd34908a19ff59c953690b1dc5e59564f70b1a3aee042a1f4cf2df2c92` |
+| Windows [#186](https://github.com/JasperSage/SagerNote/actions/runs/48979819245) | Chromium/MCP、Tauri/Rust、NSIS 安装包和存储恢复通过 | [安装包 16618798575](https://github.com/JasperSage/SagerNote/actions/runs/48979819245/artifacts/16618798575) · SHA-256 `dc8e64a63d9f956047e810998a0cdb0ebc5a1a303a8e1c867bd06a116673b475` |
+| macOS [#180](https://github.com/JasperSage/SagerNote/actions/runs/48979819253) | WebKit、Tauri/宿主单测、App/DMG、包内 MCP 和恢复通过 | [预览 16618919928](https://github.com/JasperSage/SagerNote/actions/runs/48979819253/artifacts/16618919928) · SHA-256 `c9b2833d9a6a6afd622c09024ad5c9296f92c525844617ebe38dfb21b6896bde` |
+| iOS [#205 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/48979819302) | build 与 38/38 单测通过；UI runner 未初始化，报 AX loaded notification 超时；attempt 3 重跑中 | [工件 16622670816](https://github.com/JasperSage/SagerNote/actions/runs/48979819302/artifacts/16622670816) · SHA-256 `f7588629e2ec1f7e806dc913688e69b6cbb5ec00007dc0f228eaa391209c7f53` |
 
-接续：检查上述 4 个 workflow 的完整结果。若 Android 或 iOS 再失败，下载本次测试报告到 `D:\code\_sagernote_ci_artifacts\t04`，记录最小复现并修复；每次新 head 都重新查 GitHub Actions。平台通过后更新本文件、`docs/platform-migration/progress.md`、评审分支 `docs/product/assessment-2026-12/execution.md` 与 `tasks.json`，随后继续 T03–T05 未完成项。不要合并 PR，也不要把模拟器结论写成真机验收。
+### T04 原子写入恢复回归
 
-## 历史交接（2026-12-10）：T06 MCP 附件分页读取
+Android 的 `EditorDraftStore` 新增可注入写入边界，生产默认仍写入完整加密 payload。仪器测试模拟只写入半个密文后抛出 `IOException`，确认既有草稿仍可读，首次写入失败的新草稿不存在；Android #245 的整套模拟器测试通过。当前环境没有本机 JDK/Android SDK，此项以 GitHub Android 35 CI 为构建和执行证据。
 
-- `prototype/bridge/store.cjs` 已改为校验后复用只读文件句柄，并按 24 KiB 区间读取。每一页仍检查资料范围、原件权限与卡片 rev；路径或内容改变、截断、哈希错误都会拒绝返回。缓存最多 8 个句柄，空闲 2 分钟过期；关闭资料库和附件回收时释放。设置 `SAGER_ASSET_CACHE=0` 可回退到逐页全量哈希，不改磁盘格式或 MCP 协议。
-- 本机 Windows Node 22.22.1：生产桥接验证通过，含路径替换、损坏、旧 rev、权限、重启、LRU/过期和回退；benchmark 冷/热各 30 次，另跑 2/8 个并发进程。8 MiB/342 页冷启动完整读取每次 16 MiB（含独立的启动完整性校验），热分页每次 8 MiB；旧评估的 2,736 MiB 基线对应读量减少 171 倍。墙钟基线 Node 24.22.3，本机 Node 22，不能宣称时间倍率。报告见 [T06 性能记录](platform-migration/t06-asset-pages-2026-12-10.md) 和原始 JSON。
-- 本机仅用虚构附件运行；未读取个人资料库、未改动其他软件或个人文件。可复用性能样本已放入仓库文档。
-- T06 暂保持 `in_progress`，Windows/macOS Node 24 CI 已加入完整基准和报告 artifact，等待实际 run。macOS 不因代码共用就推定已通过；等 Apple runner 有实际步骤后再更新覆盖矩阵和任务队列。
+### 覆盖边界与下一步
 
-接续：查看 PR #1 的 Windows、macOS 和 Repository Quality Actions；保存 CI artifact 到 D 盘，对比 Node 24 报告。CI 通过后更新 `docs/platform-migration/progress.md`、覆盖矩阵和评审分支 T06 任务记录；失败先修原因并复跑，保留旧数据格式与回退开关。
+本次 `coverage_status_changes=[]`。T04/T05 继续保持 `in_progress`；iOS/macOS 继续保持 `partial`。模拟器 CI 通过不替代真机、VoiceOver、低存储、写入中强杀或跨设备恢复。先检查 iOS #205 attempt 2；若相同 UI 断言再次失败，读取 xcresult 诊断并按真实状态修复名称弹层或测试同步，再验证。随后优先做低存储/进程中断恢复和真机无障碍验收。
 
-## 历史交接（2026-12-10）：T05 排序与导航返回（Android CI 通过）
+文档更新后在 D 盘工作副本复跑隐私扫描、12×5 矩阵、共享契约、Web 包一致性、编码和 `git diff --check`；最终结果写入 PR #2 交接。开发计划、机器可读任务队列和覆盖矩阵见 [PR #2](https://github.com/JasperSage/SagerNote/pull/2)。
 
-代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；当前代码提交 [`6bd97ce`](https://github.com/JasperSage/SagerNote/commit/6bd97ce3582066d7136f1240e5f49403385dbac5)。产品名称为「理绪 SagerThread」，仓库仍为 SagerNote。
+## 本轮结果
+- 代码只增加一条 iOS UI 回归：创建多张画板、滚到目标行、打开再返回，确认原行仍可见且纵向位置保持。该测试已在当前 PR 代码头运行通过。
+- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 的 job 在首个步骤前取消（0 steps），没有构建或测试结论；当前代码头的 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 已完成替代验收。
+- 当前代码头五项工作流均通过：
 
-- Android/iOS 的相邻卡片移动启用与实际操作共用依赖判定；非法移动不会改顺序或 revision。Android 资料库支持按画板/资料名搜索，进入画板再返回时保留查询、结果列表位置；关闭大纲时保留卡片滚动位置。
-- Android [run #173](https://github.com/JasperSage/SagerNote/actions/runs/48589182497) 已通过数据/JVM 测试、APK 构建和 Android 35 Compose E2E（27 项，0 失败）。覆盖依赖排序、文件夹导航、搜索返回和大纲滚动恢复。artifact [16425478621](https://github.com/JasperSage/SagerNote/actions/runs/48589182497/artifacts/16425478621) 已保存在 `D:\code\_sagernote_ci_artifacts\run-173-attempt-1`，含 APK 与测试报告；SHA-256 `0af62a10c73b48c20113492ce388061748560b01f9252969b7b1c5a63e4145a5`。
-- Repository Quality [run #278](https://github.com/JasperSage/SagerNote/actions/runs/48589182643) 与 Windows [run #114](https://github.com/JasperSage/SagerNote/actions/runs/48589182512) 已通过。Windows 完成浏览器/MCP、布局、Tauri、Rust、NSIS 安装、重启恢复和捆绑 MCP 检查；installer artifact 16424524536 已保存在 `D:\code\_sagernote_ci_artifacts\run-48589182512-windows-attempt-1`，安装包 SHA-256 `e4b02c4573087f8e652af2f8acc59426f2be65148e86a40a274f21c1ea7d098a`。iOS #133、macOS #108 均在第一步前取消，steps=0；没有 Apple 构建或测试证据，取消原因未知。
-- Android #172 曾通过数据/JVM 与 APK，但 E2E 在等“卡片已添加”提示时超时。用例改为等待编辑器关闭、画板中出现已恢复卡片、草稿清除；当前 #173 已通过。之前失败 artifact 保存在 `D:\code\_sagernote_ci_artifacts\run-172-attempt-1`。
-- D 盘静态检查通过：覆盖矩阵、隐私扫描、JS/Python 共享契约、`git diff --check`。本机没有 JDK/Android SDK，未本地运行 Gradle。
-- T05 仍为 `in_progress`：iOS/macOS 没有本轮构建证据，Android 真机尚未验收；Android 搜索目前只搜资料/画板名称，不搜卡片正文。未验证平台继续标为 partial。
+| 检查 | 结果 | 工件与 SHA-256 |
+| --- | --- | --- |
+| Repository Quality #344 | 敏感数据扫描、UTF-8、共享契约、12×5 覆盖检查通过 | 无工件 |
+| Android #239 | JVM/data、APK、Android 35 Compose E2E 通过 | [APK 16605710755](https://github.com/JasperSage/SagerNote/actions/runs/48946168174/artifacts/16605710755) · `acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408` |
+| Windows #180 | 浏览器/MCP、NSIS 安装包、存储恢复通过 | [安装包 16605292285](https://github.com/JasperSage/SagerNote/actions/runs/48946168159/artifacts/16605292285) · `6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386` |
+| macOS #174 | WebKit、App/DMG、打包 MCP、存储恢复通过 | [预览 16605057619](https://github.com/JasperSage/SagerNote/actions/runs/48946168161/artifacts/16605057619) · `a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda` |
+| iOS #199 | Simulator App build、37/37 单测、5/5 UI 测试通过；包含新滚动锚点测试 | [测试结果 16604873200](https://github.com/JasperSage/SagerNote/actions/runs/48946168173/artifacts/16604873200) · `a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf` |
 
-接续等待可用 Apple runner 后重跑 iOS/macOS；当前零步骤取消不作为源码失败或通过证据。随后同步覆盖矩阵、移动端/跨端进度、评审分支 T05 任务记录和 PR #1 描述。继续前先确认 PR head，禁止把排队或零步骤写成通过。
+Windows 与 macOS 的 T06 分页基准工件也已上传：Windows [16604732424](https://github.com/JasperSage/SagerNote/actions/runs/48946168159/artifacts/16604732424)，macOS [16604657984](https://github.com/JasperSage/SagerNote/actions/runs/48946168161/artifacts/16604657984)。附件页的原始报告与性能目标见下方 T06 任务记录。
 
-## 最新交接（2026-12-10）：T04 编辑草稿恢复（Android、Windows CI 通过；Apple runner 未分配）
+### 文档校验与边界
+- D 盘文档副本通过敏感数据扫描、12×5 覆盖校验、JS/Python 契约、Web 独立包一致性、JSON 解析和 `git diff --check`；未发现凭证或私钥。
+- 本地没有 Playwright，无法在该文档副本单独运行浏览器 smoke；当前头 Windows/Chromium 与 macOS/WebKit CI 已执行浏览器/MCP 流程。
+- 覆盖矩阵本轮不提升任何单元。T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`。iOS 真机、VoiceOver、低存储、进程强杀与跨设备恢复未验收；T05 的嵌套目录滚动锚点也未单独测试。
+- PR #1、PR #2 仍开放、未合并；产品实现没有因 CI 通过而标记完成。
 
-代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线为 fc39fe8（https://github.com/JasperSage/SagerNote/commit/fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb）。产品方向为「理绪 SagerThread」，GitHub 仓库名仍为 SagerNote。
+### 下一步
+1. T05：为嵌套目录返回补滚动锚点 UI 测试，再安排真机与 VoiceOver 检查。
+2. T04：继续做低存储、键盘中断、进程强杀和失败写入后的草稿恢复验证。
+3. 每次改动沿用“先复现首个失败 → 定点修复 → 契约/隐私/覆盖检查 → 当前代码头五端 CI → 更新工件和交接”的循环；任何一端未跑或未验收都保留未完成状态。
+## 当前接续（2026-12-12 · PR #1 head f571320）
 
-- editor-draft.v1 将未保存内容与正式画板数据分离，记录资料库/画板/卡片身份、稳定 draft ID、base_rev、正文、自定义字段、来源与待提交附件。同版本可恢复；旧版本只能核对后另存新卡，不能覆盖当前内容。
-- Web 使用本机 IndexedDB；Android 使用 Android Keystore + AES-GCM 和原子文件；iOS 使用设备密钥加密的应用私有文件。编辑器关闭与 Android 系统返回先保存草稿，保存失败则保留编辑器。
-- Android [run #162](https://github.com/JasperSage/SagerNote/actions/runs/48550061354) 在 Android 35 模拟器通过数据/JVM 测试、APK 构建与 Compose E2E，覆盖新卡系统返回后恢复、旧版本冲突、自定义卡保存后读回；artifact 为 16406749187。
-- Windows [run #103](https://github.com/JasperSage/SagerNote/actions/runs/48550061423) 的浏览器/MCP E2E、桌面布局、Tauri、Rust、NSIS 安装、重启恢复和打包 MCP 检查全通过；installer artifact 为 16407233367。Repository Quality [run #267](https://github.com/JasperSage/SagerNote/actions/runs/48550061392) 通过。
-- iOS #122 与 macOS #97 的 attempt 1、attempt 2 都在约 15 分钟排队后被取消，job 均无步骤、无日志。没有 Apple 构建或测试证据；这不能证明源码失败。
-- D 盘本地检查通过：覆盖矩阵、敏感数据扫描、JS/Python 契约和 git diff --check。本机无 JDK/Android SDK，未运行本地 Gradle。工作区和构建缓存均位于 D 盘，本轮没有改动或清理 C 盘文件。
-- T04 保持 in_progress，Apple 与真机覆盖保持 partial。Android 真机低存储、强杀/后台、输入法中断、系统备份以及 Apple UI 仍待验收；Web IndexedDB 不跨设备同步且没有应用层加密。
+- PR #1 当前头 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441)。本轮修复 iOS 文件夹行可访问名称、文件夹创建 UI 测试和首错退出；新增目录/嵌套画板的备份往返单测。
+- iOS #196（旧头 035643d）App build、36/36 单测通过；文件夹导航 UI 首次失败。当前头 iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) simulator App build、37/37 单测与 4/4 UI 测试通过，含文件夹/画板返回路径；artifact [16603401021](https://github.com/JasperSage/SagerNote/actions/runs/48940539995/artifacts/16603401021)，SHA-256 `8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5`。iOS 仍 partial，因为真机、VoiceOver 与故障恢复测试未做完。
+- Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159)、Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097)、Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 与 macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 当前头均通过。macOS attempt 2 的 App/DMG、MCP、存储恢复、checksum 全通过；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 问题是环境失败，重跑已通过.
+- 用户报告的 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，无源码结论。D 盘文档副本的敏感扫描、矩阵、JS/Python 契约和 Web 包一致性检查通过；本次本地浏览器 smoke 因该副本未安装 Playwright 未能运行。当前头 Windows #178 与 macOS #172 已通过浏览器/MCP E2E；敏感扫描没有发现密钥或私钥。
+- T04/T05 继续 in_progress，iOS/macOS 覆盖继续 partial。PR #1/#2 仍 open、未合并。
 
-接续在可用的 Mac runner 上运行 iOS/macOS workflow 或收集等效构建日志；Apple 覆盖保持 partial，同时继续独立任务。更新移动端/跨端进度、覆盖矩阵与评审分支 T04 队列；PR 保持打开，不合并。
-## 历史交接（2026-12-10）：T03 Agent 传输安全（Android 通过；iOS UI 复验待跑）
+接续从 T04/T05 的设备验收继续；保留 iOS #197 与 macOS #172 artifact/SHA 作为当前头证据。更新 docs/platform-migration/coverage.json、docs/platform-migration/progress.md、本文件与 docs/product/assessment-2026-12/execution.md。模拟器通过不等于 iOS 平台完整验收.
 
-代码 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并；本轮代码基线 [`aa5c3d7`](https://github.com/JasperSage/SagerNote/commit/aa5c3d7f85e139b983140e3d190dc997fc4a81e7)。产品方向仍为「理绪 SagerThread」，GitHub 仓库名保持 SagerNote。
+## 当前接续（2026-12-12 · PR #1 head 035643d）
 
-- Android Agent 请求新增可注入 HTTPS 传输和取消中断：Bearer 请求体只用已生成的选区上下文；禁止重定向；流式响应超过 1 MB 时只多读一个字节再拒绝；服务错误不回显响应正文。新传输测试覆盖请求字段、302、不泄漏响应正文、超限读取和取消断连。Android [run 48471429341](https://github.com/JasperSage/SagerNote/actions/runs/48471429341) 已通过 JVM 单测、APK 和 Android 35 Compose E2E；Repository Quality [run 48471429285](https://github.com/JasperSage/SagerNote/actions/runs/48471429285) 通过。
-- iOS run [48468416533](https://github.com/JasperSage/SagerNote/actions/runs/48468416533) 成功构建但 UI 测试在工具栏“新增卡片”后没有出现编辑器。代码已在 [CanvasScreen.swift](apps/ios/Sources/SagerNote/CanvasScreen.swift) 将创建动作延后到菜单关闭后处理，UI 测试改用菜单项中心坐标。最新 iOS run [48471429309](https://github.com/JasperSage/SagerNote/actions/runs/48471429309) 仍 queued、0 steps，因此 iOS 仍 partial，T03 不标完成。
-- Windows run [48471429234](https://github.com/JasperSage/SagerNote/actions/runs/48471429234) 执行中；macOS run [48471429404](https://github.com/JasperSage/SagerNote/actions/runs/48471429404) queued。不要将 queued/cancelled 写成通过。Android 手工真机与 provider 演练仍待后续。
-- 本轮只通过 GitHub API 更新 PR 分支；未改动本地工作区或其他软件，也未删除本机数据。
+- [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 仅改 macOS Rust CI setup/cache。Repository Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764)、Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830)、Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 与 macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 当前头全通过。
+- macOS #171 的 .app/DMG、MCP、存储恢复、checksum 与上传通过；预览 artifact 16601068718（SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506），附件分页 artifact 16599868959（SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84）。
+- iOS #196 已完成 simulator App build，但 XCTest 运行超 23 分钟仍无终态；需要继续等，结果出来前保持 iOS partial。#195 36/36 + 4/4 的旧应用头结果保留作历史证据。用户给的 #48745167611 是零步骤取消。
+- 当前 coverage.json 需要保留 12 个能力，其中新增的 editor_draft_recovery 已从共享代码分支同步；T04/T05 继续 in_progress。D 盘本次矩阵行更新后须复验，并将新的 docs commit 与 CI 状态写入 PR #2。
+- PR #1/#2 均 open、未合并。接手第一步先检查 #196，再完成 D 盘文档验证；不要触碰 D:/code/SagerNote 里的用户未提交内容。
 
-接续：先查看 iOS #48471429309 和 Windows #48471429234 的实际步骤/日志。若 iOS UI 仍失败，先检查菜单动作与 overlay 是否进入树，再决定修应用交互或测试定位；不得只删验收断言。随后同步 T03 任务状态与 coverage；T03 收尾后按计划做 T04 编辑草稿自动恢复、稳定键和 revision 冲突提示。继续阅读 [移动端进度](mobile-migration/progress.md)、[平台覆盖矩阵](platform-migration/coverage.json) 和 [执行任务队列](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)。
+## 当前接续（2026-12-12 · PR #1 head f53f327）
 
-## 历史交接（2026-12-09）：T02 Agent 修改范围跨端对齐（Android 已通过；其余待收尾）
+- iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
+- iOS #186 的慢类型检查提示指出 CanvasScreen.swift 第 357 行的 body 约 1.958 秒，另外两个 body 分别约 532 ms 和 428 ms。当前优先让修复后代码通过编译和 XCTest；若后续仍需拆分，先针对这一段，不预先做大规模重构。
+- 当前 head 的 Repository Quality [#332](https://github.com/JasperSage/SagerNote/actions/runs/48908754700) 已通过源码编码、敏感数据、共享契约和覆盖矩阵检查。本机 217 个追踪源码/配置文件 UTF‑8 扫描也通过。
+- 当前 head CI 状态：iOS #187 in_progress，Android #227 in_progress，Windows #168 in_progress，macOS #162 in_progress。各端未完成项见对应 Actions；本次覆盖矩阵未升级，iOS partial，T04/T05 in_progress。
+- iOS #185/#186 的 Xcode 服务/源码错误均发生在未通过 build 的版本，XCTest 没有开始；只有 #187 build 与测试通过后才可改变 iOS 覆盖状态。Android #221 teardown flaky 风险仍未定位。
 
-产品命名方向为「理绪 SagerThread」，代码仓库仍为 SagerNote。功能代码提交为 [`2d65211`](https://github.com/JasperSage/SagerNote/commit/2d652112039975371b40f8784e67663ace8ddcf9)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) head 为文档提交 `95de70d`，尚未合并。
+### 下一步
+检查 #187 的慢类型检查与 build/XCTest 完整结果，并收齐 #227/#168/#162。若只剩 CanvasScreen 复杂表达式导致构建压力，再拆分行 357 对应的视图，保留交互与无障碍 ID，随后按当前 head 重跑 Apple 检查。
 
-- T02 在共享契约 `selection-edit.v1` 中明确：省略字段保持原样；`null`/空值清空；无变更是可读 no-op；只读参考、过期目标版本、未声明字段、媒体引用写入和混合越权补丁整组拒绝。未知既有卡字段、自定义值和媒体来源保留。
-- Web、Android、iOS 共用 `examples/selection-edit-roundtrip.v1.json`；Web/Windows 复用共享 JS 协议。Android [run #106](https://github.com/JasperSage/SagerNote/actions/runs/48278040806) 已通过数据单测、APK 和 Android 35 Compose E2E；Repository Quality [#211](https://github.com/JasperSage/SagerNote/actions/runs/48278040617) 通过共享合同、打包与隐私检查。Windows #47 已全流程通过：Web/MCP E2E、Tauri/Rust、NSIS 安装包、存储关闭重开恢复与随包 MCP 均成功；Android #106 也通过数据单测、APK、Android 35 Compose E2E；Repository Quality #211 通过。文档头复验 Android run 48279822356、Windows run 48279822451、Repository Quality run 48279822539 亦通过。iOS #66 / run 48279822780 与 macOS #41 / run 48279822548 仍 queued、零步骤，不能记作通过。
-- 实现提交 `f47bb86` 后，Android E2E 因旧文案断言失败；提交 `2d65211` 仅把断言改为当前界面文案。当前 Android 完整 E2E 已通过。T02 暂保持 in_progress，直到 iOS fixture 测试有真实 runner 结果；Android 与 Windows 的代码及文档头完整 workflow 均已通过。Apple workflow 使用受支持的 macos-15 标签；GitHub 说明 macOS 高需求时启动可能延迟，当前没有证据说明具体排队原因。保持 iOS/macOS partial，不把排队或取消视为编译成功。
-- 本机 Node 24 JS、Python Schema、隐私扫描、覆盖矩阵和 whitespace 检查通过；C 盘空间为 0，本机 Android 构建未能完成，清理缓存的请求被环境策略拒绝。隔离工作树 Android 单测文件曾被磁盘写入失败损坏；远端分支文件已修复，勿从该本地文件提交。主工作区 `D:\\code\\SagerNote` 未修改。磁盘腾出后应重新 clone/校验隔离工作树再继续。
-- 尚未覆盖的信任边界：原生端当前核对目标卡 ID/rev，但参考卡只核对 ID，没有把请求时的参考 rev 一并锁定；来源内容在模型读取后变更时应在 T12 提案中提示过期/要求重新确认，不能宣称引用新鲜度已解决。
+接续时先看 iOS #187 的 Swift 编译诊断与 XCTest，不再重复 whole-module 模式；再确认当前 head 上 Android #227、Windows #168、macOS #162。恢复源码与修复 SHA256 摘要长度后，只有通过完整 build/test 才能提高平台覆盖。
 
-接续顺序：读取 [执行任务 T02](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json)，先等 #47、#66、#41；检查真实步骤与日志。Apple 若继续 queued/无步骤，保持 iOS/macOS partial；不得把排队或取消视为编译成功。随后同步 T02 证据和 PR 描述，再从 T03 凭证/外发隔离开始。
+---
 
-Total output lines: 253
+## 当前接续（2026-12-12 · PR #1 head 620da7c）
+
+- 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
+- 增加 scripts/verify_source_encoding.mjs 并纳入 Repository Quality。D 盘本机检查覆盖 217 个追踪源码/配置文件、0 个编码错误；当前 head 的 [Quality #331](https://github.com/JasperSage/SagerNote/actions/runs/48907703444) 隐私、源码编码、共享契约和平台矩阵检查均通过。
+- 旧代码头 94a0b79 的 Android [#225](https://github.com/JasperSage/SagerNote/actions/runs/48904713318)、Windows [#166](https://github.com/JasperSage/SagerNote/actions/runs/48904713384)、macOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48904713331) 均全流程通过；Android、Windows、macOS 工件与 SHA‑256 保存在机器快照。这些是修复前代码头证据，不冒充当前头验收。
+- 修复后的当前 head：Android [#226](https://github.com/JasperSage/SagerNote/actions/runs/48907703361) 已过 JVM/data 与 APK，Compose E2E 进行中；Windows [#167](https://github.com/JasperSage/SagerNote/actions/runs/48907703362) 已过浏览器/MCP、附件分页和布局检查，Tauri 检查进行中；macOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48907703392) 正在配置 Rust；iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 正在安装 XcodeGen，尚未构建。
+- iOS [#185](https://github.com/JasperSage/SagerNote/actions/runs/48904713415) 使用损坏源码，在 EmitSwiftModule 阶段仍由 Xcode service 终止，XCTest 未开始；不能用于判断恢复是否有效。#186 是首个有效源码复验。本轮覆盖状态未升级：iOS partial，T04/T05 in_progress；Android #221 teardown 波动仍未定位。
+
+### 下一步
+收齐 #186 的模拟器 build 与 XCTest，再按当前 head 收齐 #226/#167/#161。若恢复源码后模块发射仍失败，依照慢类型检查诊断拆分热点并继续留存失败步骤、日志与回退点。
+
+接续时按当前 head 区分历史通过与新头待验收。先读本节，再读 [平台进度](../docs/platform-migration/progress.md)、[覆盖矩阵](../docs/platform-migration/coverage.json)、[机器任务队列](product/assessment-2026-12/tasks.json)。目前 #186/#226/#167/#161 仍待结果；不能把旧 head 成功或 runner setup 写成当前平台完成。
+
+---
+
+## 当前接续（2026-12-12 · PR #1 head 94a0b79）
+
+- Repository Quality [#330](https://github.com/JasperSage/SagerNote/actions/runs/48904713380) 已通过当前代码头的全仓敏感数据扫描、共享契约与平台覆盖检查。
+- Android [#225](https://github.com/JasperSage/SagerNote/actions/runs/48904713318) 的 JVM/data 与 APK 阶段已通过，Android 35 Compose E2E 进行中；Windows [#166](https://github.com/JasperSage/SagerNote/actions/runs/48904713384) 的浏览器/MCP 与附件分页已通过，桌面布局检查进行中。二者还没有当前 head 的最终验收结论。
+- macOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48898378459) 在 PR 更新时于宿主单测阶段取消，未完成 App/DMG 与恢复验收；当前 head 的 [#160](https://github.com/JasperSage/SagerNote/actions/runs/48904713331) 正在安装 Rust。
+- iOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/48898378447) 两次在编译全部 12 个 SagerNote Swift 源文件约 22 分钟后被 Xcode build service 终止，没有 Swift 源码诊断，XCTest 未开始。代码提交 [94a0b79](https://github.com/JasperSage/SagerNote/commit/94a0b79540f2890a5ddbb918dd857e00eeb8ae8c) 让 [#185](https://github.com/JasperSage/SagerNote/actions/runs/48904713415) 恢复 Swift batch 模式并输出慢速表达式/函数类型检查提示；当前仍在安装 XcodeGen，构建尚未启动。
+- 本次未升级平台覆盖：iOS 继续 partial，T04/T05 继续 in_progress；Android #221 的 Activity teardown SlotWriter 偶发失败仍是未定位风险。CI 结果与下一步入口已同步到任务队列、覆盖矩阵和交接文档。
+
+### 下一步
+先检查 #185 是否输出具体慢类型检查点，再决定是否拆分对应视图或模型；继续收齐 #225/#166/#160。若 build service 再次终止，记录当前编译分区与日志后再调整，不做同参数重跑。
+
+接续入口：先读本文件本节，再读 [平台进度](../docs/platform-migration/progress.md)、[覆盖矩阵](../docs/platform-migration/coverage.json)、[机器任务队列](product/assessment-2026-12/tasks.json)。当前 iOS 构建未通过，其他平台必须按本 head CI 最终结果更新；不要把 runner 准备或前置步骤写成平台完成。
+## 最新接续（2026-12-12 · PR #1 head de351a5）
+
+- Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查；新增 iOS workflow 文件敏感模式扫描 0 命中。
+- Android [#224](https://github.com/JasperSage/SagerNote/actions/runs/48898378499) 当前 head 全流程通过：JVM/data、Debug APK、Android 35 Compose E2E 和工件上传；工件 [16580973363](https://github.com/JasperSage/SagerNote/actions/runs/48898378499/artifacts/16580973363)，SHA-256 为 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89。
+- iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 两次构建尝试都在 SagerNote 的 EmitSwiftModule 阶段遇到 Xcode build service 终止；ZIPFoundation 已编译成功、没有 Swift 源码诊断，XCTest 未开始。
+- 代码提交 [de351a5](https://github.com/JasperSage/SagerNote/commit/de351a566752d8db09ff989fe61404d36ace7958) 为 iOS build/test 加入 SWIFT_COMPILATION_MODE=wholemodule。iOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/48898378447) 已进入模拟器 App 构建，XCTest 待 build 完成后运行；whole-module 仍是待验证的 CI 试验。
+- 当前 head 的 macOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48898378459) 正在准备 Rust，Windows [#165](https://github.com/JasperSage/SagerNote/actions/runs/48898378408) 正在构建 NSIS 安装包。覆盖状态无变化：iOS partial，T04/T05 继续 in_progress；Android #221 的 Activity teardown SlotWriter 两次失败、第三次通过仍是未定位风险。PR #1/#2 保持 open、未合并。
+- 接续：检查 #184 的完整 build/XCTest，再记录 #159/#165 最终步骤。若 iOS 再于模块发射阶段退出，基于日志进行 SwiftUI 视图/目标隔离，不再仅靠重复重跑推断修复。
+
+## 最新接续（2026-12-12 · PR #1 head de351a5）
+
+- Repository Quality [#329](https://github.com/JasperSage/SagerNote/actions/runs/48898378754) 已通过当前 head 的全仓敏感数据扫描、共享契约与平台覆盖检查。新增 iOS workflow 规则的本轮敏感模式扫描为 0 命中。
+- iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 已完成 XcodeGen 与工程生成；模拟器构建自动重试两次都在 SagerNote 的 EmitSwiftModule normal x86_64 阶段失败。日志确认 ZIPFoundation 编译成功、没有 Swift 源码诊断，Xcode build service 随后终止；XCTest 未开始，也没有测试结果工件。
+- 新代码提交 [de351a5](https://github.com/JasperSage/SagerNote/commit/de351a566752d8db09ff989fe61404d36ace7958) 为 iOS build/test 加入 SWIFT_COMPILATION_MODE=wholemodule，作为下一次受控构建模式试验。iOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/48898378447) 已取得 runner、XcodeGen 运行中，build 与 XCTest 待结果；该设置尚未验证有效。
+- 当前 head 的 Android [#224](https://github.com/JasperSage/SagerNote/actions/runs/48898378499)、macOS [#159](https://github.com/JasperSage/SagerNote/actions/runs/48898378459)、Windows [#165](https://github.com/JasperSage/SagerNote/actions/runs/48898378408) 均在执行中。前一 app-code head 393411a 的 Android #223、macOS #158、Windows #164 成功记录保留为历史证据，不能代替新 head 结果。
+- 覆盖状态无变化：iOS 仍 partial，T04/T05 继续 in_progress；Android #221 的 Activity teardown SlotWriter 两次失败、第三次通过仍是未定位风险。PR #1/#2 保持 open、未合并。
+- 接续：逐项检查 #184 的 swiftc 命令、simulator build 和 XCTest；再记录 #224/#159/#165 的最终步骤。若 #184 仍在模块发射阶段失败，基于新日志拆分高复杂 SwiftUI 视图/模块并保留真实编译证据，不再仅靠重跑推断修复。
+
+## 最新验证（2026-12-12 · PR #1 head 393411a）
+
+- Repository Quality [#328](https://github.com/JasperSage/SagerNote/actions/runs/48891034523) 已通过全仓敏感数据扫描、共享契约与平台覆盖检查；workflow 改动文件本地敏感模式扫描 0 命中。
+- Android [#223](https://github.com/JasperSage/SagerNote/actions/runs/48891034524) 全流程通过：JVM/data、APK、Android 35 Compose E2E；工件 [16579790457](https://github.com/JasperSage/SagerNote/actions/runs/48891034524)。Windows [#164](https://github.com/JasperSage/SagerNote/actions/runs/48891034588) 全流程通过：Web/MCP/存储、浏览器 E2E、Tauri/Rust、NSIS 安装包与恢复验证；安装包工件 16578227001。
+- macOS [#158](https://github.com/JasperSage/SagerNote/actions/runs/48891034541) 当前 head 全流程通过：WebKit/桌面布局、Tauri、宿主单测、App/DMG、随包 MCP、存储恢复及校验和；预览工件 16579877079，附件分页基准 16579791433。
+- iOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/48891034561) 已完成 XcodeGen 和工程生成，simulator app build 仍进行中，XCTest 尚未开始。新设置为 x86_64、xcodebuild -jobs 1、关闭 Swift batch mode 和 explicit modules。前一轮 iOS #182 两次在 ZIPFoundation 触发 Xcode build-service crash，未开始 XCTest；只有 #183 的 build 与 XCTest 都通过才更新 iOS 覆盖状态。
+- Android #221 曾在两次不同 E2E 的 Activity 销毁时出现 Compose SlotWriter 崩溃，第三次完整重跑通过；仍记录为未定位的稳定性风险。覆盖矩阵状态无变更，iOS 保持 partial，T04/T05 仍 in_progress。用户提供的 [iOS #159 旧检查](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤/未取得 runner 取消，不是当前代码失败，也不提供构建证据。PR #1/#2 仍 open、未合并。
+
+## 上一轮最新验证（2026-12-12 · PR #1 head a899bd1）
+
+- Repository Quality [#326](https://github.com/JasperSage/SagerNote/actions/runs/48881981936) 全仓扫描与契约校验通过；Windows [#162](https://github.com/JasperSage/SagerNote/actions/runs/48881981829) 全工作流通过。
+- Android #221 在当前代码首轮和第二轮有 Activity 销毁异常；第三次失败 job 重跑通过。iOS #181 的首次工作流和一次手动重跑都在 Xcode 服务崩溃处失败；Apple 工作流结果不作为平台验收。
+
+## 最新验证（2026-12-12 · PR #1 head a899bd1）
+
+- Repository Quality [#326](https://github.com/JasperSage/SagerNote/actions/runs/48881981936) 已通过全仓敏感数据扫描、共享数据契约与平台覆盖矩阵检查。
+- 工作流提交 [a899bd1](https://github.com/JasperSage/SagerNote/commit/a899bd1642324323fb07bd8ab9bb4aab45164af8) 将 iOS runner 改为 `macos-15-intel`、Xcode 26.3。前一轮 macos-26 ARM 和 macos-15 ARM 均因零步骤、未取得 runner 取消；#178 Intel/Xcode26.6 则在 Swift 模块编译时发生 Xcode 服务终止。
+- iOS [#181](https://github.com/JasperSage/SagerNote/actions/runs/48881981959) 已取得 macos-15 Intel runner，正在安装 XcodeGen；工程生成、模拟器 build 与 XCTest 尚未完成。这是该 runner/Xcode 组合首次实际执行，不能先行认定通过。
+- Android [#221](https://github.com/JasperSage/SagerNote/actions/runs/48881981888)、Windows [#162](https://github.com/JasperSage/SagerNote/actions/runs/48881981829) 与 macOS [#156](https://github.com/JasperSage/SagerNote/actions/runs/48881981916) 正在当前 head 上重跑。
+- 上一 workflow head 的 Android #220、Windows #161、macOS #155 均通过；本次只改 iOS CI runner/toolchain，但当前 head 的其他平台结果仍以本轮工作流为准。
+- [GitHub macOS 15 镜像](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)包含 Xcode 26.3；本轮敏感模式扫描无命中。覆盖矩阵未升级，iOS 保持 partial，T04/T05 继续 in_progress。PR #1/#2 保持 open、未合并。
+
+## 上一轮接续（2026-12-12 · PR #1 head c8f3385）
+
+- iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 `SagerNote / EmitSwiftModule` 因 Xcode build-service termination 失败，没有 Swift 源码诊断，XCTest 未开始。#174 的 LibraryScreen 拆分仍未验证。
+- iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 均在第一步前取消；Code Review 注释说明 hosted runner 多次未接手。
+- 工作流提交 [c8f3385](https://github.com/JasperSage/SagerNote/commit/c8f3385f790235f5f4e5ad71e0b141d4f79bd1b5) 将 iOS CI 调到此前实际接手过 runner 的 `macos-15-intel`，锁定已安装的 Xcode 26.3，继续用 x86_64 模拟器。iOS [#175](https://github.com/JasperSage/SagerNote/actions/runs/48826063070) 已排队。
+- Repository Quality [#320](https://github.com/JasperSage/SagerNote/actions/runs/48826062997)、Android [#215](https://github.com/JasperSage/SagerNote/actions/runs/48826063348)、Windows [#156](https://github.com/JasperSage/SagerNote/actions/runs/48826063064) 运行中；macOS [#150](https://github.com/JasperSage/SagerNote/actions/runs/48826063272) 排队。
+- workflow 文件敏感数据模式扫描无命中；#320 仓库级扫描待验。覆盖矩阵状态未变化，T04/T05 为 `in_progress`，iOS remains partial。
+
+## 上一轮接续（2026-12-12 · PR #1 head b042fc5）
+
+- [iOS #173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 在 macos-26-intel/Xcode 26.6 的 x86_64 `SagerNote / EmitSwiftModule` 阶段遇到 Xcode build-service termination；约 24 分钟后失败，没有 Swift 源码诊断，XCTest 未运行。
+- [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 LibraryScreen 的列表、工具栏、弹层、导入和导出回调拆开，以降低单个 SwiftUI View 的编译负担。此改动是待验证的缓解尝试。
+- Repository Quality [#319](https://github.com/JasperSage/SagerNote/actions/runs/48822733350)、Android [#214](https://github.com/JasperSage/SagerNote/actions/runs/48822733274)、Windows [#155](https://github.com/JasperSage/SagerNote/actions/runs/48822733117) 均通过。iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 排队，尚无步骤。
+- 本次 Swift 源码六类敏感数据模式扫描无命中；Quality #319 仓库扫描、共享契约和平台矩阵校验通过。矩阵能力状态没有变化，T04/T05 仍 `in_progress`，iOS 仍 partial。
+- 接续检查 #174、#149 的实际结果；iOS 只有 simulator build 和 XCTest 都通过才能更新验收证据。
+
+## 上一轮接续（2026-12-12 · PR #1 head b042fc5）
+
+- iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 macos-26-intel/Xcode 26.6 runner，XcodeGen 和工程生成通过；模拟器 App 在 `SagerNote` 主模块 `EmitSwiftModule normal x86_64` 阶段约 24 分钟后因 Xcode build service terminated 失败。没有 Swift 源码诊断，XCTest 被跳过。
+- [b042fc5](https://github.com/JasperSage/SagerNote/commit/b042fc511f376650f632afce787efb2a094d9a5f) 将 iOS LibraryScreen 拆为列表、工具栏、弹层和导入/导出回调，目标是降低 SwiftUI 单体视图的编译压力；这是待验证的缓解假设，不能当作已修复。
+- Repository Quality [#319](https://github.com/JasperSage/SagerNote/actions/runs/48822733350)、Android [#214](https://github.com/JasperSage/SagerNote/actions/runs/48822733274)、Windows [#155](https://github.com/JasperSage/SagerNote/actions/runs/48822733117) 正在验证；iOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48822733149) 与 macOS [#149](https://github.com/JasperSage/SagerNote/actions/runs/48822733158) 排队。
+- #173 之前的 Quality #318 全仓敏感数据扫描、共享契约和覆盖矩阵通过；本次 Swift 文件六类凭证/私钥模式扫描无命中。文档 JSON 结构有效，矩阵能力状态无变化。
+- T04/T05 继续 `in_progress`；iOS 保持 partial。只有 #174 的模拟器 build 和 XCTest 都通过，才登记新的自动化验收证据。
+
+## 上一轮接续（2026-12-12 · PR #1 head 9f9587e）
+
+- iOS #172 的 GitHub 诊断明确指出 arm64 hosted runner 容量不足；它没有运行任何构建步骤。代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 将 iOS workflow 改为 macos-26-intel / Xcode 26.6 / x86_64 simulator。
+- 当前 iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 已获得 runner；XcodeGen、工程生成通过，App 编译仍在执行，XCTest 未开始。
+- 同一 head 的 [Repository Quality #318](https://github.com/JasperSage/SagerNote/actions/runs/48813106249)、[Android #213](https://github.com/JasperSage/SagerNote/actions/runs/48813106327)、[Windows #154](https://github.com/JasperSage/SagerNote/actions/runs/48813106809)、[macOS #148](https://github.com/JasperSage/SagerNote/actions/runs/48813106459) 均通过；macOS 验证包含 WebKit、MCP/存储、App/DMG、恢复及校验和。
+- 六类敏感数据模式扫描与 Quality #318 仓库扫描通过；任务和矩阵 JSON 已解析验证。五端覆盖矩阵状态没有变化；T04/T05 继续 `in_progress`，iOS 仍 partial。
+- 接续先等 #173 编译和 XCTest 给出结果。若失败，读取 job log 针对性修复；不得把 runner 接手、工程生成或编译中视作完成。PR #1/#2 保持 open、未合并。
+
+## 上一轮接续（2026-12-11 · PR #1 head 9f9587e）
+
+- GitHub 对 iOS #172 的诊断注释确认：托管 macOS arm64 runner 多次未能接手，受容量限制；任务在第一步前取消，未运行 XcodeGen、编译或 XCTest。用户提供的检查 #48745167611 属于旧 head，也不能作为当前 iOS 验收证据。
+- 代码提交 [9f9587e](https://github.com/JasperSage/SagerNote/commit/9f9587e7e3658ab83034a19a14424b0f6487dc1e) 只改 iOS CI：切到 macos-26-intel / Xcode 26.6，模拟器构建和测试指定 x86_64。没有改应用运行逻辑。
+- Repository Quality [#318](https://github.com/JasperSage/SagerNote/actions/runs/48813106249) 已通过敏感数据扫描、共享契约和平台矩阵检查。Android [#213](https://github.com/JasperSage/SagerNote/actions/runs/48813106327) 与 Windows [#154](https://github.com/JasperSage/SagerNote/actions/runs/48813106809) 运行中；iOS [#173](https://github.com/JasperSage/SagerNote/actions/runs/48813106854) 和 macOS [#148](https://github.com/JasperSage/SagerNote/actions/runs/48813106459) 在本次记录时排队。
+- 敏感信息扫描：修改后的 workflow 针对 token、私钥、访问凭证模式无命中；仓库级扫描由 Quality #318 通过。文档 JSON 结构与覆盖矩阵字段在提交前解析校验；矩阵能力状态没有变化。
+- T04/T05 仍为 `in_progress`；iOS 继续标为 partial。队列中的任务不算构建结果；只有 #173 完成 XcodeGen、x86_64 simulator build 和 XCTest 后才能更新证据，真机验收仍单列。
+- 接续：先检查 #173 的 runner 是否接手，再按实际失败步骤处理。不要重复提交相同 arm64 零步骤重跑；不合并 PR #1/#2。
+
+## 上一轮审计（2026-12-11 · PR #1 head 5dcc39f）
+
+- 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
+- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605)、macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 均通过。macOS 完成 WebKit/布局、MCP/存储契约、host 单测、app/DMG、打包 MCP、恢复、校验和与 artifact 上传。
+- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。改用 macos-26 / Xcode 26.6 / arm64 后，iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) attempt 1 与 attempt 2 都等待约 15 分钟后取消，均为 0 steps、runner 名为空，原因未知；两次都没有进入 XcodeGen或编译。
+- Android #212 首次失败于 Gradle 插件仓库解析；attempt 2 在同一 head 通过数据/JVM、APK 和 Android 35 Compose E2E。PR 预览发布步骤按 workflow 设计跳过。
+- 六类敏感凭证规则扫描对 workflow 与文档无命中；Quality #317 仓库隐私扫描通过。平台矩阵无状态变化，T04/T05 保持 `in_progress`；iOS 仍 partial，不能标记完成。
+- 下一步先解决 macOS runner 可用性或改选确认可用的 runner；不能重复相同 arm64 零步骤任务。iOS 的 XcodeGen、模拟器 build、XCTest 都需要新证据后再改矩阵。PR #2 文档分支独立开放。
+
+## 最新接续（2026-12-11 · PR #1 head eed03de）
+
+- PR #1 当前代码 head 为 [eed03de](https://github.com/JasperSage/SagerNote/commit/eed03dea3031ee332dc804ebc47c7fac7a1977d0)，PR #2 文档分支仍保持独立。不要合并任何 PR。
+- 本轮修复：Android API Key 配置 Compose E2E 主动按返回关闭 Agent 面板，避免测试 teardown 时 Compose SlotTable 崩溃；WebKit 严格错误检查只过滤 macOS 原生媒体 placard 且支持 file/null 与 localhost blob 来源；MCP 浏览器验收按 `SAGER_ENGINE` 选择 WebKit 或默认 Chromium；iOS workflow 改为 macos-26 Apple Silicon + arm64 simulator。
+- 已通过当前 head 的 Repository Quality [#312](https://github.com/JasperSage/SagerNote/actions/runs/48782171609) 和 Android [#207](https://github.com/JasperSage/SagerNote/actions/runs/48782171754)。Windows [#148](https://github.com/JasperSage/SagerNote/actions/runs/48782171593) 正在执行安装包与安装后检查；macOS [#142](https://github.com/JasperSage/SagerNote/actions/runs/48782171634) 正在执行，尚停在 Rust toolchain setup；iOS [#167](https://github.com/JasperSage/SagerNote/actions/runs/48782171835) queued、0 steps。
+- iOS #166 在 macos-26 arm64 runner 多次未接手后被取消；重跑 #167 仍排队，尚无 XcodeGen、simulator build 或 XCTest。用户最初附带的取消检查 #48745167611 也没有任何 steps。Apple 取消不是 build pass；iOS remains unverified。
+- macOS #141 在本 head 之前的提交完成所有 11 组 WebKit 产品流程和 review smoke，但 bridge MCP browser flow 失败，因为 `verify.cjs` 硬编码 Chromium，而 CI 仅安装 WebKit。#142 将验证依据切到 `SAGER_ENGINE=WebKit`，结果仍待查。上一轮 Windows #147/#Android #206 的通过记录不能替代当前 head。
+- 当前 feature 覆盖矩阵无状态变化，T04/T05 仍为 `in_progress`；Android 整端仍 partial。不要把 CI 自动化外推到真实设备、WebView2/WKWebView 手工验收。
+- 源代码改动已用六类 token/private-key pattern 扫描，Quality #312 隐私扫描通过。五份文档提交前也执行相同规则与 JSON/矩阵结构校验；不含用户库、真实附件、API Key、签名材料或本机路径。
+
+接续先查 #148/#142/#167 的当前结果。平台只在完整 workflow 通过后记录自动构建通过；真机/宿主检查继续单列。之后沿 T04、T05 工单验收草稿恢复、精准排序和目录返回，状态不要提前升级。
+
+**新设备恢复上下文**：clone 后先读本节、[实施模型手册](product/assessment-2026-12/execution.md)、[任务队列](product/assessment-2026-12/tasks.json)、[五端覆盖矩阵](platform-migration/coverage.json)和[迁移进度](platform-migration/progress.md)。当前 docs 分支的 `latest_ci_snapshot.workflow_head` 是可复核的代码 head。
+
+---
 
 # SagerNote 开发接手摘要
+
+## 最新接续（2026-12-11 · PR #1 head 500b37a）
+
+- iOS #164 在 x86_64-only 下仍因 Xcode build service 于 ZIPFoundation 编译中崩溃两次，未出现 Swift 源码错误，XCTest 跳过。新 head [500b37a](https://github.com/JasperSage/SagerNote/commit/500b37a5887fff7818c79964f0d1e111e36e403f) 再加入 `-jobs 1` 和 `SWIFT_ENABLE_BATCH_MODE=NO`，iOS #165 待验。
+- macOS #139 的 WebKit 用例成功运行 11 组产品流程；strict console assertion 只因 WebKit 原生媒体控件的 placard 资源日志失败。新 head 在 [smoke.cjs](https://github.com/JasperSage/SagerNote/blob/500b37a5887fff7818c79964f0d1e111e36e403f/apps/web/smoke.cjs) 仅忽略 WebKit 下三种确切媒体 placard 消息，保留其他所有 console/page 错误；macOS #140 待验。
+- Repository Quality #310、Android #205、Windows #146、iOS #165、macOS #140 目前均已触发；#310/平台最终结果待定。前一 head 06c282e 的 Android #204 和 Windows #145 全通过；Android 包与 Windows 安装包当前不发布，因为是 PR 验证。
+- 覆盖矩阵不提升任何格，T04/T05 保持 `in_progress`。源文件与 workflow 的六类敏感规则扫描无命中；更新后五份文档另行扫描。
+- 文档 PR #2 保持打开；文档分支没有跑完整 repo CI（PR 路径过滤），本次执行 coverage 结构校验与敏感规则扫描，不把它标为完整 CI。
+
+接续先核对 [iOS #165](https://github.com/JasperSage/SagerNote/actions/runs/48776839411)、[macOS #140](https://github.com/JasperSage/SagerNote/actions/runs/48776839279) 和其余当前 head 工作流，确认构建与测试实际通过后再更新覆盖状态。
+
+## 最新接续（2026-12-11 · PR #1 head 7611b128）
+
+- 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
+- Repository Quality [#306](https://github.com/JasperSage/SagerNote/actions/runs/48760639407) 已通过敏感数据扫描、共享契约与覆盖矩阵校验。Android [#201](https://github.com/JasperSage/SagerNote/actions/runs/48760639548) 全通过，包含数据单测、APK 与 Android 35 Compose E2E。Windows [#142](https://github.com/JasperSage/SagerNote/actions/runs/48760639416) 全通过，包含 Web/MCP、Tauri/Rust、NSIS 安装、重启恢复及随包 MCP。
+- iOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48760639421) 已取得 macos-15-intel runner；XcodeGen 和工程生成通过，模拟器 App 编译仍在执行，XCTest 尚未开始。macOS [#136](https://github.com/JasperSage/SagerNote/actions/runs/48760639444) 已取消，0 个步骤；当前诊断无 runner 日志或注释，不能推断代码结果。
+- T04/T05 均保持 `in_progress`；覆盖矩阵的各能力格不升级。现有历史 macOS 成功记录只覆盖此前未改变的应用代码，不能替代当前 head 的构建证据。真实设备、强杀/低存储和辅助功能仍是单独验收项。
+
+接续先查 #161、#136。只有运行完整步骤后才记平台验证；若 iOS 编译再次到 45 分钟，读取该 head 的诊断与日志，再决定 Swift 源拆分或 runner/Xcode 方案。完成后更新本节、任务队列、矩阵快照和 GitHub 交接；不要合并 PR。
+
+## 最新交接（2026-12-11）：T04/T05 跨端复验进行中
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27)，只改 CI runner；应用代码基线为 e21d184。PR #1 与产品方案 PR #2 未合并。
+- iOS #159 因 hosted runner 多次未接手而取消；注释指出 macOS arm64 runner 容量受限。workflow 已切换到 macos-15-intel + Xcode 16.4，见提交 1b7a763。
+- Repository Quality #305、Android #200 已通过。iOS #160 已获得 runner并在编译；Windows #141 全流程通过。macOS #135 在 runner 启动前取消、0 steps，诊断指出 arm64 runner 未被接手；相同应用代码的前一轮 #134 已通过，本轮未产生新的 macOS 构建结果；针对 #135 的 retry job 149884459118 也在 runner 启动前取消、0 steps；两次诊断均指出 arm64 hosted runner 容量受限。
+- T04/T05 未完成。iOS 新代码 UI、草稿恢复 XCTest、Windows/macOS 当前 head 复验，以及真机恢复/低存储/辅助功能都未全部验收；平台矩阵不提升。
+- 后续：检查 #160/#141/#135，按失败步骤修复并记录；仅在实际证据到齐后更新 tasks.json 与覆盖矩阵。不要提交 artifact、真实资料库、密钥或签名材料。
 
 ## 2026-12-09 · SagerThread T01 固定基线已完成
 
@@ -202,5 +370,3 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
-
-

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-  "audit_date": "2026-12-10",
+  "last_audited_commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+  "audit_date": "2026-12-12",
   "platforms": [
     "web",
     "android",
@@ -236,15 +236,15 @@
           "docs/mobile-migration/android-implementation.md"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-          "tested_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "automated_partial",
           "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
           ],
-          "note": "Android run #173 passed data/JVM tests, APK build and 27 Android 35 Compose connected tests. This feature remains partial pending physical-device validation; library search currently covers names, not card body text."
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       },
       "ios": {
@@ -254,15 +254,15 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "GitHub Actions iOS run #133 cancelled before the first step with zero steps; cause unknown",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/ios/Sources/SagerNote/CanvasDocument.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182438"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
           ],
-          "note": "The workflow was cancelled before its first step; no iOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "macos": {
@@ -272,15 +272,15 @@
           "apps/web/gestures.js"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "GitHub Actions macOS run #108 cancelled before the first step with zero steps; cause unknown",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/macos/desktop.css",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
           ],
-          "note": "The workflow was cancelled before its first step; no macOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "windows": {
@@ -427,40 +427,36 @@
         "evidence": [
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt",
-          "docs/mobile-migration/progress.md",
-          "apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt"
+          "docs/mobile-migration/progress.md"
         ],
         "audit": {
-          "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "tested_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "verification_level": "automated_e2e",
-          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · JVM unit, APK, Compose E2E",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48471429341"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
           ],
-          "note": "The recorded Android unit, APK, and emulator checks passed. The feature remains partial pending real-device/provider acceptance and complete platform parity."
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       },
       "ios": {
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/AgentClient.swift",
-          "apps/ios/Sources/SagerNote/AgentPanel.swift",
-          "apps/ios/Tests/SagerNoteTests/AgentClientTests.swift",
-          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+          "apps/ios/Sources/SagerNote/AgentPanel.swift"
         ],
         "audit": {
-          "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
-          "attempted_commit": "eb1016dd3bc0542040c66ee64136bc2b42b1e7f9",
-          "verification_level": "automated_partial",
-          "platform_environment": "macos-15-arm64 · Xcode simulator; latest iOS run 48471429309 queued with zero steps",
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48468416533",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48471429309"
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/AgentClient.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
           ],
-          "note": "The earlier simulator build succeeded but the card-create UI test failed before the latest menu-timing fix. The latest workflow has not started; do not treat it as validation."
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
         }
       },
       "macos": {
@@ -1198,10 +1194,122 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
+    "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed."
-  }
+    "apple_runner_result": "At PR #1 code head b62b529, macOS #180 passed App/DMG, packaged MCP and storage recovery. iOS #205 attempt 1 passed simulator build and 38/38 XCTest with 4/6 UI tests; attempt 2 passed build and unit tests but the XCUITest runner failed initialization on XCTDaemonErrorDomain Code 18 (AX loaded notification timeout); attempt 3 is in progress. Keep iOS/macOS partial pending successful UI test, device, accessibility and recovery acceptance.",
+    "latest_ci_snapshot": {
+      "workflow_head": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+      "coverage_status_changes": [],
+      "runs": [
+        {
+          "name": "Repository Quality #349",
+          "run": 48973359413,
+          "commit": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+          "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and the 12x5 platform matrix passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48973359413"
+        },
+        {
+          "name": "Android #244",
+          "run": 48973359459,
+          "commit": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. APK artifact 16615469827 (SHA-256 cd5a2925e73e5e3d4510e521c9e6feb502b9733fbac8fc02362c60338abafc02).",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48973359459"
+        },
+        {
+          "name": "Windows #185",
+          "run": 48973359415,
+          "commit": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+          "result": "success - Chromium/WebKit browser and MCP, desktop layout, Tauri/Rust tests, NSIS installer and storage recovery passed. Installer artifact 16617295383 (SHA-256 1a3f094b7c3ba18300c42b57f32b7005e980bb40c0f93b65dab867dbf891aa8d). T06 artifact 16615838357.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48973359415"
+        },
+        {
+          "name": "macOS #179 (attempt 2)",
+          "run": 48973359443,
+          "commit": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+          "result": "success - WebKit/layout, Tauri target, host tests, App/DMG, packaged MCP, storage recovery, checksums and artifact upload passed. Attempt 1 could not resolve index.crates.io (runner DNS); retry passed. Preview artifact 16617566129 (SHA-256 5e6aecdde7006a03da2acbfc7b0962b89502db62529717232722b440b8d031d8); T06 artifact 16616721285 (SHA-256 1b03f50c0f8073b285bf79ce3b518758d0847a8d30172b2564db6caa39ac4164).",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48973359443"
+        },
+        {
+          "name": "iOS #204",
+          "run": 48973359400,
+          "commit": "578d3d1840f8437e59df16f0f15ea0dd17d115b6",
+          "result": "success - simulator App build, 38/38 XCTest and 6/6 UI tests passed. Includes the deterministic failed atomic-write draft-retention test. Results artifact 16618325056 (SHA-256 4aea1f5b9e0beca69dab5bab7704c3e9babdbfef30b625c406ce8d4fbcf3fc4d).",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48973359400"
+        }
+      ],
+      "note": "All five PR workflows passed on 578d3d1. iOS simulator App build, 38/38 XCTest and 6/6 UI tests passed; the new failed-atomic-write regression passed. The user-reported iOS job #48745167611 was cancelled before its first step (0 steps) and is not a source result. macOS #179 attempt 1 failed because the runner could not resolve index.crates.io; attempt 2 passed the App/DMG, MCP and recovery checks. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending physical-device, accessibility, low-storage, process-kill and cross-device recovery acceptance."
+    },
+    "current_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+    "latest_validation_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+    "previous_documentation_commit": "9397976004b1eb080f84554b00bd529c741845e4"
+  },
+  "latest_ci_snapshot": {
+    "workflow_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+    "coverage_status_changes": [],
+    "runs": [
+      {
+        "name": "Repository Quality #350",
+        "run": 48979819273,
+        "commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+        "result": "success — sensitive-data scan, UTF-8, shared contracts and the 12×5 matrix passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48979819273"
+      },
+      {
+        "name": "Android #245",
+        "run": 48979819266,
+        "commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+        "result": "success — JVM/data tests, Debug APK and Android 35 Compose E2E passed, including failed AtomicFile write recovery.",
+        "artifact": {
+          "id": 16618709975,
+          "name": "sagernote-android-245-1",
+          "sha256": "c98304cd34908a19ff59c953690b1dc5e59564f70b1a3aee042a1f4cf2df2c92"
+        },
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48979819266"
+      },
+      {
+        "name": "Windows #186",
+        "run": 48979819245,
+        "commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+        "result": "success — browser/MCP, desktop, Rust tests, NSIS installer and storage recovery passed.",
+        "artifact": {
+          "id": 16618798575,
+          "name": "sagernote-windows-installer",
+          "sha256": "dc8e64a63d9f956047e810998a0cdb0ebc5a1a303a8e1c867bd06a116673b475"
+        },
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48979819245"
+      },
+      {
+        "name": "macOS #180",
+        "run": 48979819253,
+        "commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+        "result": "success — WebKit/layout, Tauri target, host tests, App/DMG, packaged MCP and storage recovery passed.",
+        "artifact": {
+          "id": 16618919928,
+          "name": "sagernote-macos-preview",
+          "sha256": "c9b2833d9a6a6afd622c09024ad5c9296f92c525844617ebe38dfb21b6896bde"
+        },
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48979819253"
+      },
+      {
+        "name": "iOS #205 attempt 3 (rerun)",
+        "run": 48979819302,
+        "attempt": 3,
+        "job": 150675080986,
+        "commit": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+        "result": "attempt 1: simulator build and 38/38 XCTest passed; 4/6 UI tests passed, with name-prompt lookup timeout and create-button disabled after typing (test artifact 16620549645, SHA-256 c92c867c48388c9cf1c5fb8f4abf6aa8fee039b9b78726da056087dc9dd91290). Attempt 2: simulator build and 38/38 XCTest passed, but UI tests did not initialize; XCTDaemonErrorDomain Code 18 timed out waiting for AX loaded notification (artifact 16622670816, SHA-256 f7588629e2ec1f7e806dc913688e69b6cbb5ec00007dc0f228eaa391209c7f53). Attempt 3 is rerunning the same head.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48979819302",
+        "artifact": {
+          "id": 16622670816,
+          "name": "sagernote-ios-test-results-205-attempt-2",
+          "sha256": "f7588629e2ec1f7e806dc913688e69b6cbb5ec00007dc0f228eaa391209c7f53"
+        }
+      }
+    ],
+    "note": "On current PR #1 code head b62b529, Repository Quality, Android, Windows and macOS workflows passed. Android #245 includes the deterministic failed atomic-write draft-retention instrumentation test. iOS #205 attempt 1 passed simulator build and 38/38 XCTest but had 2/6 UI assertion failures; attempt 2 passed build and unit tests but the UI runner failed to initialize because XCTest timed out waiting for the AX loaded notification. Attempt 3 is rerunning to distinguish runner startup flakiness from reproducible UI-test/product issues. Keep iOS unverified on this head while retry runs. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending physical-device, accessibility, low-storage, process-kill and cross-device recovery acceptance.",
+    "current_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf",
+    "latest_validation_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf"
+  },
+  "latest_validation_head": "b62b5292b39f5f17d2093fefb34b6966ee0a7fcf"
 }

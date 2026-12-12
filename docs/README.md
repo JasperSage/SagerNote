@@ -1,5 +1,7 @@
 # SagerNote 文档索引
 
+五端改造从这里开始。[理绪 SagerThread 产品评审](product/assessment-2026-12/README.md) · [实施工单](product/assessment-2026-12/execution.md) · [任务队列](product/assessment-2026-12/tasks.json)
+
 如果你要试用产品，从 [项目首页](../README.md) 和 [画板教程](../prototype/iphone/README.md) 开始。想继续开发时，先读 [AGENTS.md](../AGENTS.md) 和 [接手摘要](HANDOFF.md)，再按任务打开下面的文件。
 
 ## 找到下一项任务
