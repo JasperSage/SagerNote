@@ -21,7 +21,7 @@
 
 ### 隐私检查、矩阵和未完成边界
 
-Repository Quality #348 通过全仓敏感数据扫描、源码 UTF-8、共享契约与 12×5 平台矩阵。当前 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。CI 未发现敏感数据扫描问题，但仍须在文档更新后对最终文档提交再跑扫描。
+Repository Quality #348 通过全仓敏感数据扫描、源码 UTF-8、共享契约与 12×5 平台矩阵。最终文档内容随后在干净 D 盘克隆复跑敏感扫描、矩阵、JS/Python 契约、Web 包校验、JSON 和 `git diff --check`，全部通过；扫描未发现凭证或私钥。当前 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。
 
 ### 下一轮闭环
 

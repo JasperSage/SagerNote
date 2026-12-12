@@ -23,7 +23,7 @@ PR #1 当前代码头 [e9610f8](https://github.com/JasperSage/SagerNote/commit/e
 
 本轮 `coverage_status_changes=[]`。T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`。模拟器和 CI 通过不替代真机、VoiceOver、低存储、写入中强杀和跨设备恢复验收。下一步优先给 T04 加入写入中断/低空间恢复用例，再完成 T05 的真机滚动与无障碍走查。
 
-开发计划、机器可读任务队列和覆盖矩阵已同步在 [PR #2](https://github.com/JasperSage/SagerNote/pull/2)；本次文档变更落地后，要在干净 D 盘克隆复跑敏感数据扫描、12×5 矩阵、JS/Python 契约、Web 包、JSON 和差异检查。
+开发计划、机器可读任务队列和覆盖矩阵已同步在 [PR #2](https://github.com/JasperSage/SagerNote/pull/2)；文档已在干净 D 盘克隆复跑敏感数据扫描、12×5 矩阵、JS/Python 契约、Web 包一致性、JSON 解析和 `git diff --check`，全部通过；工作区干净，未发现凭证或私钥。
 ## 本轮结果
 - 代码只增加一条 iOS UI 回归：创建多张画板、滚到目标行、打开再返回，确认原行仍可见且纵向位置保持。该测试已在当前 PR 代码头运行通过。
 - 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 的 job 在首个步骤前取消（0 steps），没有构建或测试结论；当前代码头的 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 已完成替代验收。
