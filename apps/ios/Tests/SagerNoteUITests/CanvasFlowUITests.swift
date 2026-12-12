@@ -208,6 +208,142 @@ final class CanvasFlowUITests: XCTestCase {
                        "Returning from a canvas should restore the row to its previous screen position.")
     }
 
+
+    func testNestedFolderScrollPositionReturnsToOpenedCanvas() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        func createFolder(named folderName: String) -> XCUIElement? {
+            let libraryMenu = app.buttons["新建或管理"]
+            guard libraryMenu.waitForExistence(timeout: 5) else {
+                XCTFail("The library menu should be available before creating a folder.")
+                return nil
+            }
+            libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let addFolder = app.buttons["library-menu-create-folder"]
+            guard addFolder.waitForExistence(timeout: 5) else {
+                XCTFail("The library menu should offer folder creation.")
+                return nil
+            }
+            addFolder.tap()
+
+            let folderField = app.textFields["name-prompt"]
+            guard folderField.waitForExistence(timeout: 5) else {
+                XCTFail("The folder name field should appear.")
+                return nil
+            }
+            folderField.tap()
+            guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
+                XCTFail("The folder name field should own the keyboard.")
+                return nil
+            }
+            folderField.typeText(folderName)
+            let createButton = app.buttons["name-create"]
+            guard createButton.waitForExistence(timeout: 5), createButton.isEnabled else {
+                XCTFail("The create-folder action should be enabled.")
+                return nil
+            }
+            createButton.tap()
+
+            let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
+            guard folderRow.waitForExistence(timeout: 10) else {
+                XCTFail("The created folder should appear in the current directory.")
+                return nil
+            }
+            for _ in 0..<10 {
+                if folderRow.isHittable { break }
+                app.swipeUp()
+            }
+            guard folderRow.isHittable else {
+                XCTFail("The created folder should be reachable in the current directory.")
+                return nil
+            }
+            return folderRow
+        }
+
+        func createCanvas(named boardName: String) -> Bool {
+            let libraryMenu = app.buttons["新建或管理"]
+            guard libraryMenu.waitForExistence(timeout: 5) else {
+                XCTFail("The folder menu should be available before creating a canvas.")
+                return false
+            }
+            libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let addBoard = app.buttons["library-menu-create-canvas"]
+            guard addBoard.waitForExistence(timeout: 5) else {
+                XCTFail("The folder menu should offer canvas creation.")
+                return false
+            }
+            addBoard.tap()
+
+            let nameField = app.textFields["name-prompt"]
+            guard nameField.waitForExistence(timeout: 5) else {
+                XCTFail("The canvas name field should appear.")
+                return false
+            }
+            nameField.tap()
+            guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
+                XCTFail("The canvas name field should own the keyboard.")
+                return false
+            }
+            nameField.typeText(boardName)
+            nameField.typeText("\n")
+            guard app.navigationBars[boardName].waitForExistence(timeout: 5) else {
+                XCTFail("The new canvas should open after its name is submitted.")
+                return false
+            }
+            return true
+        }
+
+        let group = Int(Date().timeIntervalSince1970)
+        let parentName = "Scroll Parent \(group)"
+        guard let parentRow = createFolder(named: parentName) else { return }
+        parentRow.tap()
+        XCTAssertTrue(app.navigationBars[parentName].waitForExistence(timeout: 5))
+
+        let childName = "Scroll Child \(group)"
+        guard let childRow = createFolder(named: childName) else { return }
+        childRow.tap()
+        XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
+
+        let boardNames = (1...12).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
+        for boardName in boardNames {
+            guard createCanvas(named: boardName) else { return }
+            app.buttons["canvas-back-to-library"].tap()
+            guard app.navigationBars[childName].waitForExistence(timeout: 5) else {
+                XCTFail("Returning from a canvas should keep the nested folder open.")
+                return
+            }
+        }
+
+        let targetName = try XCTUnwrap(boardNames.last)
+        let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        var scrollCount = 0
+        for _ in 0..<10 {
+            if target.isHittable { break }
+            app.swipeUp()
+            scrollCount += 1
+        }
+        XCTAssertGreaterThan(scrollCount, 0, "The target row should require scrolling inside the nested folder.")
+        XCTAssertTrue(target.waitForExistence(timeout: 5))
+        XCTAssertTrue(target.isHittable, "The target canvas should be reachable inside the nested folder.")
+        let originalRowY = target.frame.minY
+        target.tap()
+        XCTAssertTrue(app.navigationBars[targetName].waitForExistence(timeout: 5))
+
+        app.buttons["canvas-back-to-library"].tap()
+        XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
+        let restoredTarget = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        XCTAssertTrue(restoredTarget.waitForExistence(timeout: 5))
+        XCTAssertTrue(restoredTarget.isHittable, "Returning should restore the nested-folder scroll anchor.")
+        XCTAssertEqual(restoredTarget.frame.minY, originalRowY, accuracy: 12,
+                       "The nested-folder row should return to its prior screen position.")
+
+        app.navigationBars[childName].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars[parentName].waitForExistence(timeout: 5))
+        app.navigationBars[parentName].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
+    }
+
     func testCreateEditReadAndSelectCardForAgent() throws {
         let app = XCUIApplication()
         app.launch()

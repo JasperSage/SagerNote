@@ -1263,7 +1263,7 @@
         ],
         "documentation_commit": "942ac168a3cff72914943c593a238041e74e8003",
         "workflow_commit": "de351a566752d8db09ff989fe61404d36ace7958",
-        "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c"
+        "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "limitations": [
         "Web drafts remain local to IndexedDB, do not sync between devices and have no application-layer encryption.",
@@ -1514,42 +1514,42 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #344",
-          "run": 48946168170,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "name": "Repository Quality #345",
+          "run": 48950882407,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
           "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and 12x5 platform matrix.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168170"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882407"
         },
         {
-          "name": "Android #239",
-          "run": 48946168174,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16605710755; archive SHA-256 acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168174"
+          "name": "Android #240",
+          "run": 48950882410,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16607525428; archive SHA-256 e9ae5ac8214b89518537da0d421d5df940baacc246754fd74be4b856e61e4f86.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882410"
         },
         {
-          "name": "Windows #180",
-          "run": 48946168159,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16605292285; SHA-256 6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386. T06 paging artifact 16604732424; SHA-256 8641ca791ce4700ba0c1f80d302a5df3885460227427709183f62c8e2afb2ff9.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168159"
+          "name": "Windows #181",
+          "run": 48950882444,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16607083837; SHA-256 8b9ddc32d1157763113d9b6a6040e64d90b7cf5102deb3b77982edb5ebcd5521. T06 paging artifact 16606459090; SHA-256 8ec38d686951c6ad74b6707267b1c0ddffe2ddf5dfd84b257253b0c26342e80e.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882444"
         },
         {
-          "name": "macOS #174",
-          "run": 48946168161,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16605057619; SHA-256 a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda. T06 paging artifact 16604657984; SHA-256 1114afc8861e4a0d39c40368cdfa41e8543e45fbb8b4d5f02ebbe19ba2174efc.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168161"
+          "name": "macOS #175",
+          "run": 48950882510,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16608065438; SHA-256 d30478761fadae6ec716b2147da6ab51778a2725ca57c07b52cf6999a48401f5. T06 paging artifact 16606836927; SHA-256 c7588b54a589297e864dafa951da1992c88e868d897647ec92d6c228c718578c.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882510"
         },
         {
-          "name": "iOS #199",
-          "run": 48946168173,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - simulator App build, 37/37 unit tests and 5/5 UI tests passed, including testLibraryScrollPositionReturnsToOpenedCanvas. Result artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
+          "name": "iOS #200",
+          "run": 48950882425,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - simulator App build, 37/37 unit tests and 6/6 UI tests passed. The new two-level nested-folder scroll-anchor test passed in 442.010 seconds. Result artifact 16607893712; SHA-256 699486c4477079bc4edd58e9d51c61969baf668537fbdac4eafa691d28e4f49b.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882425"
         }
       ],
-      "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c"
+      "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
     },
     {
       "id": "T05",
@@ -1581,7 +1581,8 @@
           "2026-12-12 on current head 393411a: Android #223, Windows #164 and macOS #158 passed their complete CI flows. Android artifact 16579790457; Windows installer 16578227001; macOS preview 16579877079. iOS #183 remains in simulator build, with XCTest pending. Matrix statuses remain unchanged.",
           "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending.",
           "iOS #195 passed on a547420: simulator app build, 36/36 unit tests, and 4/4 UI tests. The flaky intermediate text-field snapshot assertion was removed; submission is verified by the resulting Research canvas navigation title. Result artifact 16599870483 (SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76). Coverage remains partial pending physical-device and broader acceptance.",
-          "2026-12-12 on 67d71ce: added an iOS UI regression that creates multiple boards, scrolls to a target row, opens the canvas and returns, then checks that the row remains hittable at its prior vertical position. iOS #199 is running; keep T05 in_progress until the focused XCTest and remaining device/scroll-anchor acceptance pass."
+          "2026-12-12 on 67d71ce: added an iOS UI regression that creates multiple boards, scrolls to a target row, opens the canvas and returns, then checks that the row remains hittable at its prior vertical position. iOS #199 is running; keep T05 in_progress until the focused XCTest and remaining device/scroll-anchor acceptance pass.",
+          "iOS #200 on 39f04a9 passes both root-library scroll restoration and two-level nested-folder scroll restoration. The focused nested test creates 12 canvases, requires scrolling, and verifies the row returns within 12 pt; it passed in 442.010 seconds."
         ],
         "ci_runs": [
           {
@@ -2040,7 +2041,7 @@
           "Do not repeat identical macOS arm64 zero-step retries. The prior #134 macOS build covers unchanged app code; retry macOS when runner capacity is available or when macOS application/workflow code changes.",
           "Current code head 67d71ce adds direct iOS scroll-anchor coverage. Wait for iOS #199 and the other current-head workflows; keep T05 in_progress and all unverified platform cells unchanged."
         ],
-        "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c"
+        "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "follow_up": [
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
@@ -2227,42 +2228,42 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
         }
       ],
-      "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+      "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #344",
-          "run": 48946168170,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "name": "Repository Quality #345",
+          "run": 48950882407,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
           "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and 12x5 platform matrix.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168170"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882407"
         },
         {
-          "name": "Android #239",
-          "run": 48946168174,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16605710755; archive SHA-256 acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168174"
+          "name": "Android #240",
+          "run": 48950882410,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16607525428; archive SHA-256 e9ae5ac8214b89518537da0d421d5df940baacc246754fd74be4b856e61e4f86.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882410"
         },
         {
-          "name": "Windows #180",
-          "run": 48946168159,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16605292285; SHA-256 6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386. T06 paging artifact 16604732424; SHA-256 8641ca791ce4700ba0c1f80d302a5df3885460227427709183f62c8e2afb2ff9.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168159"
+          "name": "Windows #181",
+          "run": 48950882444,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16607083837; SHA-256 8b9ddc32d1157763113d9b6a6040e64d90b7cf5102deb3b77982edb5ebcd5521. T06 paging artifact 16606459090; SHA-256 8ec38d686951c6ad74b6707267b1c0ddffe2ddf5dfd84b257253b0c26342e80e.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882444"
         },
         {
-          "name": "macOS #174",
-          "run": 48946168161,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16605057619; SHA-256 a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda. T06 paging artifact 16604657984; SHA-256 1114afc8861e4a0d39c40368cdfa41e8543e45fbb8b4d5f02ebbe19ba2174efc.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168161"
+          "name": "macOS #175",
+          "run": 48950882510,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16608065438; SHA-256 d30478761fadae6ec716b2147da6ab51778a2725ca57c07b52cf6999a48401f5. T06 paging artifact 16606836927; SHA-256 c7588b54a589297e864dafa951da1992c88e868d897647ec92d6c228c718578c.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882510"
         },
         {
-          "name": "iOS #199",
-          "run": 48946168173,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - simulator App build, 37/37 unit tests and 5/5 UI tests passed, including testLibraryScrollPositionReturnsToOpenedCanvas. Result artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
+          "name": "iOS #200",
+          "run": 48950882425,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - simulator App build, 37/37 unit tests and 6/6 UI tests passed. The new two-level nested-folder scroll-anchor test passed in 442.010 seconds. Result artifact 16607893712; SHA-256 699486c4477079bc4edd58e9d51c61969baf668537fbdac4eafa691d28e4f49b.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882425"
         }
       ]
     },
@@ -2580,49 +2581,49 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "d0d1ae4b010678b6a3fd86adff298d5fcc79f094",
-    "current_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+    "current_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
     "latest_ci_snapshot": {
-      "workflow_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+      "workflow_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #344",
-          "run": 48946168170,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
+          "name": "Repository Quality #345",
+          "run": 48950882407,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
           "result": "success - sensitive-data scan, UTF-8 source guard, shared contracts and 12x5 platform matrix.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168170"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882407"
         },
         {
-          "name": "Android #239",
-          "run": 48946168174,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16605710755; archive SHA-256 acda29f77e0d32aa1a0f90244ee58480f4ae9b16b8c100af4f9262786ed9b408.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168174"
+          "name": "Android #240",
+          "run": 48950882410,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - JVM/data tests, Debug APK and Android 35 Compose E2E passed. Artifact 16607525428; archive SHA-256 e9ae5ac8214b89518537da0d421d5df940baacc246754fd74be4b856e61e4f86.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882410"
         },
         {
-          "name": "Windows #180",
-          "run": 48946168159,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16605292285; SHA-256 6641b5f7350f24aa85a395ebfef2ad2309ddaffebce4571e4b409d5c5e6dc386. T06 paging artifact 16604732424; SHA-256 8641ca791ce4700ba0c1f80d302a5df3885460227427709183f62c8e2afb2ff9.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168159"
+          "name": "Windows #181",
+          "run": 48950882444,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - browser/MCP, desktop, NSIS installer and recovery checks passed. Installer artifact 16607083837; SHA-256 8b9ddc32d1157763113d9b6a6040e64d90b7cf5102deb3b77982edb5ebcd5521. T06 paging artifact 16606459090; SHA-256 8ec38d686951c6ad74b6707267b1c0ddffe2ddf5dfd84b257253b0c26342e80e.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882444"
         },
         {
-          "name": "macOS #174",
-          "run": 48946168161,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16605057619; SHA-256 a97630dd3caf761578eeb250bf815adee309a6970779ad9bd0e2f23d42046cda. T06 paging artifact 16604657984; SHA-256 1114afc8861e4a0d39c40368cdfa41e8543e45fbb8b4d5f02ebbe19ba2174efc.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168161"
+          "name": "macOS #175",
+          "run": 48950882510,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - WebKit, App/DMG, packaged MCP and recovery checks passed. Preview artifact 16608065438; SHA-256 d30478761fadae6ec716b2147da6ab51778a2725ca57c07b52cf6999a48401f5. T06 paging artifact 16606836927; SHA-256 c7588b54a589297e864dafa951da1992c88e868d897647ec92d6c228c718578c.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882510"
         },
         {
-          "name": "iOS #199",
-          "run": 48946168173,
-          "commit": "67d71ce08f75d07b80110ce726e0244df85ebb5c",
-          "result": "success - simulator App build, 37/37 unit tests and 5/5 UI tests passed, including testLibraryScrollPositionReturnsToOpenedCanvas. Result artifact 16604873200; SHA-256 a9a279dae6c232ebd69a25b7429e182eb882057c94cc721237478263b12b06bf.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
+          "name": "iOS #200",
+          "run": 48950882425,
+          "commit": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59",
+          "result": "success - simulator App build, 37/37 unit tests and 6/6 UI tests passed. The new two-level nested-folder scroll-anchor test passed in 442.010 seconds. Result artifact 16607893712; SHA-256 699486c4477079bc4edd58e9d51c61969baf668537fbdac4eafa691d28e4f49b.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48950882425"
         }
       ],
-      "note": "All five platform workflows passed on 67d71ce. iOS #199 adds direct simulator UI evidence for restoring a library row's scroll position after opening and returning from a canvas. This does not cover physical-device, nested-folder, VoiceOver, low-storage or process-kill acceptance. Keep T04/T05 in_progress and iOS/macOS partial; no coverage cell changes."
+      "note": "All five platform workflows passed on 39f04a9. iOS #200 passed 37 unit and 6 UI tests, including nested-folder scroll restoration through two levels and 12 canvases. The focused UI test took 442 seconds; keep T04/T05 in_progress and iOS/macOS partial pending physical-device and accessibility acceptance. No coverage cell changes."
     },
-    "latest_validation_head": "67d71ce08f75d07b80110ce726e0244df85ebb5c"
+    "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
   }
 }

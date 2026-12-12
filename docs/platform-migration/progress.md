@@ -1,20 +1,19 @@
-## 最新接续（2026-12-12 · PR #1 head `67d71ce`）
+## 最新接续（2026-12-12 · PR #1 head 39f04a9）
 
-同一代码头的 Repository Quality、Android、Windows、macOS、iOS 工作流均通过。iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 完成模拟器构建、37/37 单测和 5/5 UI 测试；新增的资料库滚动锚点回归通过。Android [#239](https://github.com/JasperSage/SagerNote/actions/runs/48946168174)、Windows [#180](https://github.com/JasperSage/SagerNote/actions/runs/48946168159)、macOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48946168161) 与仓库质量 [#344](https://github.com/JasperSage/SagerNote/actions/runs/48946168170) 全部通过。
+代码头 39f04a9 上的 Repository Quality、Android、iOS、macOS、Windows 五项 CI 均通过。iOS 模拟器完成 App build、37/37 单测和 6/6 UI 测试；新增的两层目录、12 张画板滚动锚点往返测试通过（442.010 秒）。用户提供的旧 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是 0 steps 取消，不能作为代码结果。
 
 | 平台 / 能力 | 当前证据 | 尚未覆盖 |
 | --- | --- | --- |
-| Web | 共享 Web 包校验；Windows Chromium、macOS WebKit 浏览器/MCP 流程通过 | 本地文档副本未安装 Playwright，不能单独复跑浏览器 smoke |
-| Android | JVM/data、APK、Android 35 Compose E2E 通过；工件 [16605710755](https://github.com/JasperSage/SagerNote/actions/runs/48946168174/artifacts/16605710755) | 真机压力、低存储和系统进程回收 |
-| iOS | 模拟器 App build、37/37 单测、5/5 UI；工件 [16604873200](https://github.com/JasperSage/SagerNote/actions/runs/48946168173/artifacts/16604873200) | 真机、VoiceOver、嵌套目录滚动锚点、低存储、强杀恢复 |
-| macOS | App/DMG、WebKit、MCP、恢复流程通过；工件 [16605057619](https://github.com/JasperSage/SagerNote/actions/runs/48946168161/artifacts/16605057619) | 实机与更广泛的桌面交互验收 |
-| Windows | 浏览器/MCP、NSIS、恢复流程通过；工件 [16605292285](https://github.com/JasperSage/SagerNote/actions/runs/48946168159/artifacts/16605292285) | 更广泛的桌面交互与升级路径验收 |
+| Web | 共享 Web 包校验；Windows Chromium、macOS WebKit 浏览器/MCP 流程通过 | 本地文档副本没有 Playwright，不能单独复跑浏览器 smoke |
+| Android | JVM/data、APK、Android 35 Compose E2E 通过；[工件 16607525428](https://github.com/JasperSage/SagerNote/actions/runs/48950882410/artifacts/16607525428) | 真机压力、低存储和系统进程回收 |
+| iOS | 模拟器 App build、37/37 单测、6/6 UI；[工件 16607893712](https://github.com/JasperSage/SagerNote/actions/runs/48950882425/artifacts/16607893712) | 真机、VoiceOver、低存储、强杀恢复 |
+| macOS | App/DMG、WebKit、MCP、恢复流程通过；[工件 16608065438](https://github.com/JasperSage/SagerNote/actions/runs/48950882510/artifacts/16608065438) | 实机与更广泛的桌面交互验收 |
+| Windows | 浏览器/MCP、NSIS、恢复流程通过；[工件 16607083837](https://github.com/JasperSage/SagerNote/actions/runs/48950882444/artifacts/16607083837) | 更广泛的桌面交互与升级路径验收 |
 
-质量工作流再次通过敏感数据扫描、UTF-8、共享契约和 12×5 覆盖检查。用户报告的旧 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在第一步前取消、0 steps；它不是代码失败证据，也不代替当前头的 iOS #199。
+仓库质量检查通过敏感数据扫描、UTF-8、共享契约和 12×5 覆盖检查。本轮 coverage_status_changes=[]：T04/T05 保持 in_progress，iOS/macOS 保持 partial。CI 通过不等于真机、无障碍及数据故障恢复验收完成。
 
-矩阵数据只记录已证明的能力：本轮 `coverage_status_changes=[]`，T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。下一轮先补 T05 嵌套目录滚动锚点，再做 T04 的低存储、键盘中断、强杀与恢复测试。
+接续从 T04 的低存储、键盘中断、进程强杀和失败写入恢复开始；每次提交后同步敏感扫描、覆盖矩阵、计划与 PR 交接。详见 [HANDOFF](../HANDOFF.md)、[覆盖矩阵](coverage.json) 和 [17 项执行计划](../product/assessment-2026-12/execution.md)。
 
-详细工件 ID/SHA、隐私扫描和续接步骤见 [HANDOFF](../HANDOFF.md)、[覆盖矩阵](coverage.json) 与 [17 项执行计划](../product/assessment-2026-12/execution.md)。
 ## 最新接续（2026-12-12 · PR #1 head f571320）
 
 - [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441) 针对 iOS 资料库文件夹往返失败补了明确的列表无障碍名称、UI 测试改用“创建”按钮并在首个失败后停止级联，同时增加文件夹/嵌套画板备份往返单测。
@@ -419,4 +418,3 @@
 
 - iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
 - 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。
-

@@ -1,6 +1,32 @@
-## 最新接续（2026-12-12 · PR #1 head `67d71ce`）
+## 最新接续（2026-12-12 · PR #1 head 39f04a9）
 
-### 本轮结果
+### 当前结果
+
+用户报告的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首个步骤前取消（0 steps），没有编译或测试证据。代码头 39f04a9 上的完整 iOS 工作流已替代验收；旧取消记录保留为历史，不代表源码失败或通过。
+
+同一代码头的五项 CI 均通过：
+
+| 检查 | 验收结果 | 工件与 SHA-256 |
+| --- | --- | --- |
+| Repository Quality [#345](https://github.com/JasperSage/SagerNote/actions/runs/48950882407) | 敏感数据扫描、UTF-8 源码检查、共享契约、12×5 平台矩阵通过 | 无工件 |
+| Android [#240](https://github.com/JasperSage/SagerNote/actions/runs/48950882410) | JVM/data、Debug APK、Android 35 Compose E2E 通过 | [APK 16607525428](https://github.com/JasperSage/SagerNote/actions/runs/48950882410/artifacts/16607525428) · e9ae5ac8214b89518537da0d421d5df940baacc246754fd74be4b856e61e4f86 |
+| iOS [#200](https://github.com/JasperSage/SagerNote/actions/runs/48950882425) | Simulator App build、37/37 单测、6/6 UI 测试通过；新增的两层目录、12 张画板滚动锚点测试通过（442.010 秒） | [测试结果 16607893712](https://github.com/JasperSage/SagerNote/actions/runs/48950882425/artifacts/16607893712) · 699486c4477079bc4edd58e9d51c61969baf668537fbdac4eafa691d28e4f49b |
+| macOS [#175](https://github.com/JasperSage/SagerNote/actions/runs/48950882510) | WebKit、App/DMG、打包 MCP、恢复检查通过 | [预览 16608065438](https://github.com/JasperSage/SagerNote/actions/runs/48950882510/artifacts/16608065438) · d30478761fadae6ec716b2147da6ab51778a2725ca57c07b52cf6999a48401f5；[T06 16606836927](https://github.com/JasperSage/SagerNote/actions/runs/48950882510/artifacts/16606836927) · c7588b54a589297e864dafa951da1992c88e868d897647ec92d6c228c718578c |
+| Windows [#181](https://github.com/JasperSage/SagerNote/actions/runs/48950882444) | 浏览器/MCP、桌面、NSIS 安装包与恢复检查通过 | [安装包 16607083837](https://github.com/JasperSage/SagerNote/actions/runs/48950882444/artifacts/16607083837) · 8b9ddc32d1157763113d9b6a6040e64d90b7cf5102deb3b77982edb5ebcd5521；[T06 16606459090](https://github.com/JasperSage/SagerNote/actions/runs/48950882444/artifacts/16606459090) · 8ec38c686951c6ad74b6707267b1c0ddffe2ddf5dfd84b257253b0c26342e80e |
+
+### 本轮变更与复验
+
+iOS UI 新增 testNestedFolderScrollPositionReturnsToOpenedCanvas：建立两层目录和 12 张画板，滚到目标画板、打开并返回，检查仍可见且纵向位置误差不超过 12 pt。该 XCTest 在模拟器通过，不代表真机验收已完成。
+
+D 盘独立文档副本已复跑仓库敏感数据扫描、12×5 覆盖矩阵、JS/Python 共享契约、Web 独立包校验和 git diff --check。本地没有 Xcode，iOS 编译与 XCTest 以 GitHub 运行日志为证。
+
+### 状态边界与接续
+
+本轮 coverage_status_changes=[]。T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。真机、VoiceOver、低存储、进程强杀与跨设备恢复仍未完成；CI 通过范围只覆盖表中列出的构建和自动化流程。
+
+下一步从 docs/product/assessment-2026-12/execution.md 与 tasks.json 接续：先补 T04 草稿在中断、失败写入及进程强杀后的恢复证据，再做设备与辅助功能验收。每次按“复现首错 → 定点改动 → 隐私/契约/矩阵检查 → 当前代码头 CI → 更新工件和交接”循环，未验项目保持未完成。
+
+## 本轮结果
 - 代码只增加一条 iOS UI 回归：创建多张画板、滚到目标行、打开再返回，确认原行仍可见且纵向位置保持。该测试已在当前 PR 代码头运行通过。
 - 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 的 job 在首个步骤前取消（0 steps），没有构建或测试结论；当前代码头的 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 已完成替代验收。
 - 当前代码头五项工作流均通过：
@@ -348,5 +374,3 @@ node prototype/bridge/verify.cjs --browser
 改动 Web 或共用 JS 后先运行 `python apps/web/pack.py`。浏览器测试需要 Playwright。安装 `packages/contracts/requirements.txt` 后可运行 `python packages/contracts/verify.py` 检查标准 Schema。
 
 [产品和主题](product/prism.md) · [截图与样例 PDF](product/mobile-web.md) · [数据设计](product/data-design.md) · [MCP 命令](product/agent-protocol.md)
-
-

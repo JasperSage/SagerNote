@@ -1,6 +1,32 @@
-## 最新执行记录（2026-12-12 · PR #1 head `67d71ce`）
+## 最新执行记录（2026-12-12 · PR #1 head 39f04a9）
 
-### 已完成的可验证切片
+### 当前代码与自动化验收
+
+本轮只增加 iOS UI 回归 testNestedFolderScrollPositionReturnsToOpenedCanvas：在两层目录建立 12 张画板，滚动到目标项后打开并返回，确认其仍可见，纵向位置误差不超过 12 pt。测试在 iOS #200 通过，耗时 442.010 秒。
+
+| 工作流 | 结果 |
+| --- | --- |
+| Repository Quality [#345](https://github.com/JasperSage/SagerNote/actions/runs/48950882407) | 敏感数据、UTF-8、共享契约、12×5 矩阵通过 |
+| Android [#240](https://github.com/JasperSage/SagerNote/actions/runs/48950882410) | JVM/data、Debug APK、Android 35 Compose E2E 通过；工件 16607525428，SHA-256 e9ae5ac8214b89518537da0d421d5df940baacc246754fd74be4b856e61e4f86 |
+| iOS [#200](https://github.com/JasperSage/SagerNote/actions/runs/48950882425) | Simulator App build、37/37 单测、6/6 UI 通过；结果工件 16607893712，SHA-256 699486c4477079bc4edd58e9d51c61969baf668537fbdac4eafa691d28e4f49b |
+| macOS [#175](https://github.com/JasperSage/SagerNote/actions/runs/48950882510) | WebKit、App/DMG、打包 MCP、恢复通过；预览 16608065438，SHA-256 d30478761fadae6ec716b2147da6ab51778a2725ca57c07b52cf6999a48401f5 |
+| Windows [#181](https://github.com/JasperSage/SagerNote/actions/runs/48950882444) | 浏览器/MCP、桌面、NSIS、恢复通过；安装包 16607083837，SHA-256 8b9ddc32d1157763113d9b6a6040e64d90b7cf5102deb3b77982edb5ebcd5521 |
+
+macOS/Windows 的 T06 分页工件、全部 artifact 链接与哈希见 HANDOFF 和 coverage.json。用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在第一步前取消、0 steps；当前头 #200 是实际构建和测试证据。
+
+### 隐私检查、矩阵和未完成边界
+
+D 盘文档副本的敏感数据扫描、共享契约、12×5 覆盖、Web 包校验和 JSON/差异检查复跑通过，未发现凭证或私钥。本轮 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。真机、VoiceOver、低存储、进程强杀和跨设备恢复仍需单独验收；本地没有 Xcode，因此 iOS 构建证据来自 GitHub Actions。
+
+### 继续执行的闭环
+
+1. 从 tasks.json 选择有明确 fixture 和验收标准的最小未完成任务，记录当前代码头和首个失败。
+2. 只改对应契约或平台实现，并为数据行为补单测、为用户路径补 UI/E2E。
+3. 运行敏感数据扫描、UTF-8、12×5 覆盖、JS/Python 契约、Web 包、JSON 与 git diff --check。
+4. 推到对应 PR 分支，在相同代码头等目标平台 CI 终态；失败时依据首个有效日志修复，再完整复跑。
+5. 更新 coverage.json、progress.md、本执行记录、tasks.json 和 PR 交接。没有证据的功能或平台继续标记未完成。
+
+## 已完成的可验证切片
 提交 [67d71ce](https://github.com/JasperSage/SagerNote/commit/67d71ce08f75d07b80110ce726e0244df85ebb5c) 为 iOS 资料库新增滚动锚点 UI 回归：创建 8 张画板，滚到目标行，打开后返回，并验证目标行仍可见且纵向偏移不超过 12 px。当前头 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 通过模拟器 App build、37/37 单测、5/5 UI 测试。
 
 ### 当前头 CI 与隐私
