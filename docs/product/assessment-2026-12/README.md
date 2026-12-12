@@ -2,11 +2,9 @@
 
 - Repository Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 已通过隐私扫描、源码编码、共享契约和 11×5 覆盖检查。
 - Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 与 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 在当前代码头全流程通过；APK/安装包均已生成并记录摘要。
-- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 已通过模拟器编译，XCTest 待结果；macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 正在配置 Rust runner。上一个完整通过的 macOS 头是 5e1e619，不能代替当前头结果。
+- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 当前头全流程通过：36/36 单测、4/4 UI 测试；工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 `da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76`。macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在配置 Rust runner；前一头 #168 不代替当前头结果。
 - iOS 前次 UI 失败是测试对文本框中间值的读取超时；提交 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf) 改为检查提交后导航标题，保留对完整名称写入的验收。
 - 旧 iOS #48745167611 在首步骤前取消；覆盖矩阵不升级，iOS/macOS partial，T04/T05 in_progress。
-
-详见[实施手册]
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
