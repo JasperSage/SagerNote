@@ -1,11 +1,11 @@
-## 当前接续（2026-12-12 · PR #1 head 5e6833e）
+## 当前接续（2026-12-12 · PR #1 head 1d13ae2）
 
-- 当前代码头 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61)。Repository Quality [#335](https://github.com/JasperSage/SagerNote/actions/runs/48918168749) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖矩阵。
-- 前一头 e01d12b 的 Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945)、Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018)、macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 全流程成功；macOS DMG/预览工件 [16592012825](https://github.com/JasperSage/SagerNote/actions/runs/48914245949/artifacts/16592012825)，SHA-256 `2477301d983f8158915a237a668ec5d90ef107a7382ea263fd798d2831b2448e`。
-- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 36/36 领域单测通过，UI 4 项中 2 项失败，结果工件 [16591476604](https://github.com/JasperSage/SagerNote/actions/runs/48914245952/artifacts/16591476604)。问题是新建控件显示名重复，导致名字弹层查询超时与点击歧义。
-- 当前头修复提交 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61) 已将 4 处“新建画板”和 1 处“新建文件夹”查询改为唯一无障碍 ID，并将名称字段等待增至 8 秒。当前质量 #335 通过；iOS #190、macOS #165、Android #230、Windows #171 正在运行。
-- 用户旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，不提供当前代码证据。覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
-- D 盘隔离验证克隆在文档提交 [9470046](https://github.com/JasperSage/SagerNote/commit/947004668d6b48d69e1d6ee047aaa5578320b6fc) 上通过敏感数据扫描、11×5 覆盖检查、独立 Web 打包、JS/Python Schema 和文档 JSON 解析；源码编码由代码头 Repository Quality #335 覆盖。docs-only 分支没有触发 GitHub Actions。
+- 当前代码头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65)。Repository Quality [#336](https://github.com/JasperSage/SagerNote/actions/runs/48920762351) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
+- 前一头 5e6833e 的 Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704) 全流程通过。当前工件摘要已记在平台进度文档。
+- iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782) 36/36 单测通过、UI 3/4 通过；唯一失败为输入字段刚键入 `Research` 时立即断言，只读到 `R`。提交 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 增加等待完整值的 predicate。
+- 当前头 Quality #336 通过；iOS #191、macOS #166、Android #231、Windows #172 正在执行。旧用户报告 #48745167611 零步骤取消，不作代码验收证据。
+- 覆盖不升级：iOS/macOS 仍 partial；T04/T05 仍 in_progress。Android 35 模拟器不等于真机验收。
+- D 盘隔离验证克隆在 docs-only head `22dd854` 上通过敏感扫描、11×5 覆盖、Web 打包、JS/Python Schema 和 JSON 检查；本次文档更新后将再次在 D 盘复跑。
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 
 - iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
