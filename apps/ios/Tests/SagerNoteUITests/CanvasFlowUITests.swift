@@ -20,8 +20,16 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
         name.typeText(boardName)
         let createButton = app.buttons["name-create"]
-        guard createButton.waitForExistence(timeout: 5), waitForEnabledAndHittable(createButton) else {
-            XCTFail("A non-empty canvas name should enable creation.")
+        guard createButton.waitForExistence(timeout: 5) else {
+            XCTFail("The canvas creation action should exist after entering a name.")
+            return
+        }
+        guard waitForEnabled(createButton) else {
+            XCTFail("A non-empty canvas name should enable creation; value=\(String(describing: name.value)).")
+            return
+        }
+        guard waitForHittable(createButton) else {
+            XCTFail("The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             return
         }
         createButton.tap()
@@ -200,7 +208,8 @@ final class CanvasFlowUITests: XCTestCase {
             name.typeText(boardName)
             let createButton = app.buttons["name-create"]
             XCTAssertTrue(createButton.waitForExistence(timeout: 5))
-            XCTAssertTrue(waitForEnabledAndHittable(createButton), "The canvas name should make creation available above the keyboard.")
+            XCTAssertTrue(waitForEnabled(createButton), "A non-empty canvas name should enable creation.")
+            XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             createButton.tap()
             XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
@@ -488,13 +497,6 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
     }
 
-    private func waitForEnabledAndHittable(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
-        let available = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "isEnabled == true AND isHittable == true"), object: element
-        )
-        return XCTWaiter.wait(for: [available], timeout: timeout) == .completed
-    }
-
     private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
         return XCTWaiter.wait(for: [enabled], timeout: timeout) == .completed
@@ -531,6 +533,7 @@ final class CanvasFlowUITests: XCTestCase {
         return action
     }
 }
+
 
 
 
