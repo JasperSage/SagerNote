@@ -3,14 +3,14 @@
 - 当前代码头 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf)。Repository Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 已通过全仓敏感数据、源码编码、共享契约和 11×5 覆盖检查。
 - 当前头 Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 全流程通过：JVM/data、Debug APK、Android 35 Compose E2E 与工件上传；工件 [16598871822](https://github.com/JasperSage/SagerNote/actions/runs/48931954377/artifacts/16598871822)，SHA-256 `bd8349cf6c4a9b70dd8db997e250cf536232f17cc4e19f953d2c08956450af88`。
 - 当前头 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 全流程通过：Web/MCP、浏览器 E2E、布局、Tauri/Rust、NSIS、重启恢复与随包 MCP；安装包 [16599265064](https://github.com/JasperSage/SagerNote/actions/runs/48931954473/artifacts/16599265064)，SHA-256 `ac358b6acc47e5424acdf9316a2dd1003bb98cc65bcceaca2fea812c0e80715d`。
-- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 已通过模拟器 App 编译，XCTest 仍在运行。前一头 #194 36/36 单测通过、3/4 UI 通过；唯一失败为等待文本框快照 8 秒后未获完整值。日志随后显示提交后画板标题为 `Research`，因此 [a547420] 移除了重复的中间值快照断言，保留了完整流程创建后验证导航栏标题。
+- - iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 当前头全流程通过：simulator build、36/36 领域单测、4/4 UI 测试；结果工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 `da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76`。#194 的失败是中间输入值快照超时，后续提交和标题为 `Research` 的导航成功；a547420 移除重复快照并保留最终标题验收。
 - macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 正在运行，当前停留在 Rust 工具链准备阶段；前一完整通过头 [#168](https://github.com/JasperSage/SagerNote/actions/runs/48926363065) 已覆盖 WebKit/布局、Tauri、宿主单测、App/DMG、包内 MCP 和存储恢复，预览包 [16596409606](https://github.com/JasperSage/SagerNote/actions/runs/48926363065/artifacts/16596409606)，SHA-256 `7ca11e0ffd3bef5ea7deb0ca813d034ecabc1a3762d33539577aea861b4e6190`。该工件来自前一头 5e1e619，不能替代 #170。
 - iOS 前次 [#193](https://github.com/JasperSage/SagerNote/actions/runs/48926363064) 的失败在 `name-prompt` 3 秒等待；提交 [921485f](https://github.com/JasperSage/SagerNote/commit/921485ff4e07dfb605765100e5aeec794bb52b4d) 将两个创建名称框等待改为 10 秒。#194 证实名称录入与提交成功，但 XCTest 的中间值读取仍超时，故以提交后的标题验收。
 - 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是未执行任何步骤的取消，不代表源码失败或通过。当前不升级覆盖矩阵：iOS/macOS 仍为 partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
 
 ### 接续步骤
-1. 收齐当前头 iOS #195 与 macOS #170 的最终构建、测试和工件步骤。
-2. 若 iOS 再失败，按当前 xcresult 和 XCTest 具体断言分析；不以单纯重跑规避失败。
+1. 收齐当前头 macOS #170 的最终构建、测试和工件步骤。
+2. 若 macOS setup 或后续构建失败，读取准确步骤与日志；不把 runner 未启动误记为源码失败。
 3. 保留 Android Compose teardown 历史风险，后续补充重复运行、真机与跨进程恢复证据。
 4. 每次代码更新同步敏感扫描、覆盖矩阵、任务队列与交接；未验收端不标记完成。
 
