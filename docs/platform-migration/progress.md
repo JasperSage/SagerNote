@@ -1,16 +1,16 @@
-## 最新接续（2026-12-12 · PR #1 head 1d13ae2）
+## 最新接续（2026-12-12 · PR #1 head 1f09403）
 
-- 当前代码头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65)。Repository Quality [#336](https://github.com/JasperSage/SagerNote/actions/runs/48920762351) 的源码编码、全仓敏感数据、共享契约和 11×5 覆盖检查通过。
-- 前一头 [5e6833e](https://github.com/JasperSage/SagerNote/commit/5e6833ea7fd931a348f3ab7a385e82ae0bb57d61) 的 Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704) 全流程通过。Android 工件 SHA-256 `8a7c13dad84487663c7f973bf81220e070dae6721d40bbc725d71ea22772a62a`；Windows 安装包 `e64bc94b8a1c94a065dd153b7e9b118b2d7c6e6779a2e7e6df75a9dd6b78e1f5`；macOS 预览/DMG `e2fe952b33d1adb80eb026201a3b820878b0791158a729af421890bf235ba3f4`。
-- iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782) 的 36/36 领域单测通过，UI 4 项有 1 项失败：创建画板后立即断言输入值，只读到首字母 `R`，不是完整的 `Research`。另外 3 个 UI 流程通过，先前的重名按钮和名称弹层查询失败已消失。测试结果工件 [16592649349](https://github.com/JasperSage/SagerNote/actions/runs/48918168782/artifacts/16592649349)，SHA-256 `8e13024d4fc2692768c76f2482b937d38405fc232c4e89fd5d958d85109e811c`。
-- 修复提交 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 让测试等待文本字段完整输入后再提交。当前头 iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330)、macOS [#166](https://github.com/JasperSage/SagerNote/actions/runs/48920762326)、Android [#231](https://github.com/JasperSage/SagerNote/actions/runs/48920762334)、Windows [#172](https://github.com/JasperSage/SagerNote/actions/runs/48920762352) 正在执行，结果待定。
-- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消、job 无步骤；不代表源码失败或通过。覆盖状态不升级：iOS/macOS 保持 partial，T04/T05 保持 in_progress；Android 模拟器不替代真机验收。
+- 当前代码头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc)。Repository Quality [#337](https://github.com/JasperSage/SagerNote/actions/runs/48924083369) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
+- 前一头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 的 Android [#231](https://github.com/JasperSage/SagerNote/actions/runs/48920762334)、Windows [#172](https://github.com/JasperSage/SagerNote/actions/runs/48920762352)、macOS [#166](https://github.com/JasperSage/SagerNote/actions/runs/48920762326) 全流程通过。Android 工件 SHA-256 `8ba79a0e70ea317d0faf89c1709200b9e4d0f41c4b3408d74954eee03c4b629a`；Windows 安装包 `13a5b27262d24b0ee23df43ad207cffe5118c421d908bd3fad52af7fa5c1316c`；macOS 预览/DMG `90434386767ca8aa6faa7ab0d13c9a22781e5d6e26d0ce187815dcf02dc24700`。
+- iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330) 的 36/36 领域单测通过，UI 4 项有 1 项失败：弹层自动聚焦后，测试再次点击名称框并等待系统键盘，查询超时；其余 3 个 UI 流程通过。结果工件 [16594698496](https://github.com/JasperSage/SagerNote/actions/runs/48920762330/artifacts/16594698496)，SHA-256 `66c31e745c2f7f0d58493849e93edb6f548eec9098b81e8368277d0933e8700e`。
+- 修复提交 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 去掉重复点击和脆弱的键盘元素等待；利用弹层的自动聚焦直接输入，并等待名称完整值。当前头 iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360)、macOS [#167](https://github.com/JasperSage/SagerNote/actions/runs/48924083439)、Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371)、Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 正在执行。
+- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消、job 无步骤；不代表源码失败或通过。覆盖状态不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
 
 ### 接续步骤
-1. 收齐 1d13ae2 当前头五个工作流；优先确认 iOS 输入等待回归。
-2. 若 UI suite 仍失败，按测试日志中的具体状态修复，再以新头复验。
-3. 保留 Android teardown 历史波动；连续 Android 35 通过仍需补真机和跨进程恢复验收。
-4. 每次更新同步敏感扫描、任务队列、覆盖矩阵和 GitHub 交接；未验收平台不标记完成。
+1. 收齐当前头 iOS #192 与其余三个平台工作流；重点检查自动聚焦输入和完整值断言。
+2. 若 UI 仍失败，读取新的结果工件和日志，修复具体交互或测试状态后再复验。
+3. 保留 Android teardown 历史风险；当前多轮通过不能替代真机与跨进程恢复验收。
+4. 每次变更同步敏感扫描、任务队列、覆盖矩阵和 PR 交接；未验收平台不标记完成。
 
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
