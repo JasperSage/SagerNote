@@ -14,11 +14,11 @@ PR #1 新代码提交 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b
 | Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611) | 通过 |
 | Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) | 通过 |
 | macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) | 通过 |
-| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1/2 均取消且 0 steps；attempt 3 的 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 排队，尚无构建/测试步骤 |
+| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1–3 均取消且 0 steps；最后 job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 未分配 runner，尚无构建/测试步骤 |
 
 ### iOS runner queue diagnosis
 
-GitHub's job API confirms that iOS #207 attempts 1 and 2 targeted `macos-15-intel`, but both have an empty `runner_name` and zero steps; attempt 3 is queued. The label is a supported Intel GitHub-hosted runner, and GitHub notes that macOS jobs can take longer to start during high demand ([runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). These canceled attempts never reached Xcode or XCTest, so this is runner allocation evidence, not a source failure. Keep iOS partial and do not change the workflow target based only on queue cancellations. The earlier #206 run on the same label did reach build/tests.
+GitHub's job API confirms that iOS #207 attempts 1–3 targeted `macos-15-intel`, but each has an empty `runner_name` and zero steps. The label is a supported Intel GitHub-hosted runner, and GitHub notes that macOS jobs can take longer to start during high demand ([runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). These canceled attempts never reached Xcode or XCTest, so this is runner allocation evidence, not a source failure. Keep iOS partial and do not change the workflow target based only on queue cancellations. The earlier #206 run on the same label did reach build/tests. Avoid another immediate identical retry; continue independent work and retry after runner availability changes.
 
 f7b5cb7 头上的 Repository Quality、Android 重跑、Windows 和 macOS 曾通过，但这些结果不是 b1d18bc 当前提交上的 CI 结论。用户报告的原始 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消（0 steps），没有源码结论。
 
@@ -28,7 +28,7 @@ D 盘更新后的文档副本通过敏感数据扫描（未发现凭证/私钥�
 
 ### 下一步
 
-等待 iOS #207 attempt 3 获得 runner → 检查 App build、单元测试、UI 测试和 xcresult → 若失败按首个有效诊断修复 → 重跑隐私扫描、契约、覆盖检查 → 同步 PR #1、PR #2 和本交接。iOS 只有当前头 App build、全部单元测试和全部 UI 测试通过，才记录模拟器路径通过。
+继续处理 Android/桌面端可独立验收的任务；待 GitHub macOS runner 调度恢复后再重跑 iOS #207。有效尝试必须包含 simulator App build、全部单元测试、全部 UI 测试及 xcresult，零步骤取消不算通过。任何代码更新后重跑隐私、契约、覆盖检查，并同步 PR #1、PR #2 和本交接。
 
 ## 最新接续（2026-12-12 · PR #1 head b62b529）
 
