@@ -1,16 +1,18 @@
-## 最新接续（2026-12-12 · PR #1 head 5e1e619）
+## 最新接续（2026-12-12 · PR #1 head a547420）
 
-- 当前代码头 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4)。Repository Quality [#338](https://github.com/JasperSage/SagerNote/actions/runs/48926363044) 已通过源码编码、全仓敏感数据扫描、共享契约和 11×5 覆盖检查。
-- 前一头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 的 Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371) 和 Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 全流程通过。Android 工件 SHA-256 `8ba79a0e70ea317d0faf89c1709200b9e4d0f41c4b3408d74954eee03c4b629a`；Windows 安装包 `13a5b27262d24b0ee23df43ad207cffe5118c421d908bd3fad52af7fa5c1316c`。macOS #167 仍在 DMG 构建，结论待定。
-- iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360) 的 36/36 单测通过，UI 4 项有 1 项失败：唯一无障碍菜单项在 3 秒窗口内未从模拟器快照出现，但随后可点击、创建流程继续。测试工件 [16595463358](https://github.com/JasperSage/SagerNote/actions/runs/48924083360/artifacts/16595463358)，SHA-256 `a9ecf28a274bb5da55820de3bc73f4ac25c788b9b245aacc921cce8fd217d630`。
-- 修复提交 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4) 将四处新建画板、一处新建文件夹的无障碍菜单查询等待由 3 秒增至 10 秒。当前头 iOS [#193](https://github.com/JasperSage/SagerNote/actions/runs/48926363064)、Android [#233](https://github.com/JasperSage/SagerNote/actions/runs/48926363056)、Windows [#174](https://github.com/JasperSage/SagerNote/actions/runs/48926363117) 正在运行；macOS [#168](https://github.com/JasperSage/SagerNote/actions/runs/48926363065) 排队中。
-- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为首步前取消、job 无步骤，不代表源码失败或通过。平台覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
+- 当前代码头 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf)。Repository Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 已通过全仓敏感数据、源码编码、共享契约和 11×5 覆盖检查。
+- 当前头 Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 全流程通过：JVM/data、Debug APK、Android 35 Compose E2E 与工件上传；工件 [16598871822](https://github.com/JasperSage/SagerNote/actions/runs/48931954377/artifacts/16598871822)，SHA-256 `bd8349cf6c4a9b70dd8db997e250cf536232f17cc4e19f953d2c08956450af88`。
+- 当前头 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 全流程通过：Web/MCP、浏览器 E2E、布局、Tauri/Rust、NSIS、重启恢复与随包 MCP；安装包 [16599265064](https://github.com/JasperSage/SagerNote/actions/runs/48931954473/artifacts/16599265064)，SHA-256 `ac358b6acc47e5424acdf9316a2dd1003bb98cc65bcceaca2fea812c0e80715d`。
+- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 已通过模拟器 App 编译，XCTest 仍在运行。前一头 #194 36/36 单测通过、3/4 UI 通过；唯一失败为等待文本框快照 8 秒后未获完整值。日志随后显示提交后画板标题为 `Research`，因此 [a547420] 移除了重复的中间值快照断言，保留了完整流程创建后验证导航栏标题。
+- macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 正在运行，当前停留在 Rust 工具链准备阶段；前一完整通过头 [#168](https://github.com/JasperSage/SagerNote/actions/runs/48926363065) 已覆盖 WebKit/布局、Tauri、宿主单测、App/DMG、包内 MCP 和存储恢复，预览包 [16596409606](https://github.com/JasperSage/SagerNote/actions/runs/48926363065/artifacts/16596409606)，SHA-256 `7ca11e0ffd3bef5ea7deb0ca813d034ecabc1a3762d33539577aea861b4e6190`。该工件来自前一头 5e1e619，不能替代 #170。
+- iOS 前次 [#193](https://github.com/JasperSage/SagerNote/actions/runs/48926363064) 的失败在 `name-prompt` 3 秒等待；提交 [921485f](https://github.com/JasperSage/SagerNote/commit/921485ff4e07dfb605765100e5aeec794bb52b4d) 将两个创建名称框等待改为 10 秒。#194 证实名称录入与提交成功，但 XCTest 的中间值读取仍超时，故以提交后的标题验收。
+- 用户报告的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是未执行任何步骤的取消，不代表源码失败或通过。当前不升级覆盖矩阵：iOS/macOS 仍为 partial，T04/T05 in_progress；Android 模拟器不替代真机验收。
 
 ### 接续步骤
-1. 收齐当前头的 iOS #193、Android #233、Windows #174 与 macOS #168。
-2. 若 iOS 仍失败，读取准确失败行和结果工件；继续修复快照等待或实际交互，不用重复运行旧提交规避失败。
-3. 保留 Android teardown 历史风险；继续补充重复运行、真机和跨进程恢复证据。
-4. 每次更新同步敏感数据扫描、任务队列、覆盖矩阵与 GitHub 交接；未验收端不标记完成。
+1. 收齐当前头 iOS #195 与 macOS #170 的最终构建、测试和工件步骤。
+2. 若 iOS 再失败，按当前 xcresult 和 XCTest 具体断言分析；不以单纯重跑规避失败。
+3. 保留 Android Compose teardown 历史风险，后续补充重复运行、真机与跨进程恢复证据。
+4. 每次代码更新同步敏感扫描、覆盖矩阵、任务队列与交接；未验收端不标记完成。
 
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
