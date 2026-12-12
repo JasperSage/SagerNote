@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "At PR #1 head f7b5cb7, iOS #206 simulator app build and 38/38 unit tests passed, but UI was 5/6. testCreateEditReadAndSelectCardForAgent failed because the test did not tap the custom name field or wait for the keyboard before typing; its create action remained disabled. The root and nested scroll UI tests took 569s and 832s while creating 8 and 12 boards. Commit b1d18bc adds explicit field tap/keyboard wait and reduces those fixtures to 6 and 8 boards while retaining off-screen/scroll-anchor assertions. iOS #207 is queued on b1d18bc; no current-head pass is claimed.",
+    "apple_runner_result": "At PR #1 head f7b5cb7, iOS #206 simulator app build and 38/38 unit tests passed, but UI was 5/6. testCreateEditReadAndSelectCardForAgent failed because the test did not tap the custom name field or wait for the keyboard before typing; its create action remained disabled. The root and nested scroll UI tests took 569s and 832s while creating 8 and 12 boards. Commit b1d18bc adds explicit field tap/keyboard wait and reduces those fixtures to 6 and 8 boards while retaining off-screen/scroll-anchor assertions. iOS #207 attempt 1 was canceled before steps; attempt 2 job 150718440531 remains queued with no runner steps. No current-head pass is claimed.",
     "latest_ci_snapshot": {
       "workflow_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
       "coverage_status_changes": [],
@@ -1214,39 +1214,39 @@
           "name": "Repository Quality #352",
           "run": 48998482577,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "in_progress - current-head sensitive-data, UTF-8, shared-contract and 12x5 coverage checks pending.",
+          "result": "passed - current-head sensitive-data, UTF-8, shared-contract and 12x5 coverage checks.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482577"
         },
         {
           "name": "Android #247",
           "run": 48998482611,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "in_progress - current-head JVM/data tests, Android 35 Compose E2E and APK job pending.",
+          "result": "passed - current-head JVM/data tests, Android 35 Compose E2E and APK job.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482611"
         },
         {
           "name": "Windows #188",
           "run": 48998482576,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "in_progress - current-head browser/MCP, Tauri, installer and recovery job pending.",
+          "result": "passed - current-head browser/MCP, Tauri, installer and recovery job.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482576"
         },
         {
           "name": "macOS #182",
           "run": 48998482589,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "in_progress - current-head WebKit, Tauri, package and recovery job pending.",
+          "result": "passed - current-head WebKit, Tauri, package and recovery job.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482589"
         },
         {
           "name": "iOS #207",
           "run": 48998482572,
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "queued - simulator app build, 38 unit tests and UI suite pending; no pass claimed.",
+          "result": "attempt 1 canceled before steps; attempt 2 job 150718440531 queued with no build/test steps; no pass claimed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
         }
       ],
-      "note": "The previous f7b5cb7 head passed Repository Quality, Android attempt 2, Windows and macOS; those results do not verify b1d18bc. On f7b5cb7, iOS #206 passed the simulator app build and 38/38 unit tests but failed one of six UI tests because the test omitted a tap/keyboard wait before typing a canvas name. The current b1d18bc commit changes only iOS UI-test synchronization and fixture size. Its Repository Quality, Android, Windows, macOS and iOS workflows are running or queued. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending current-head CI plus physical-device, accessibility and recovery acceptance.",
+      "note": "The previous f7b5cb7 head passed Repository Quality, Android attempt 2, Windows and macOS; those results do not verify b1d18bc. On f7b5cb7, iOS #206 passed the simulator app build and 38/38 unit tests but failed one of six UI tests because the test omitted a tap/keyboard wait before typing a canvas name. The current b1d18bc commit changes only iOS UI-test synchronization and fixture size. Repository Quality, Android, Windows and macOS passed on b1d18bc; iOS attempt 1 canceled before steps and attempt 2 remains queued with no build/test result. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending current-head CI plus physical-device, accessibility and recovery acceptance.",
       "current_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
       "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070"
     },
@@ -1269,39 +1269,39 @@
         "name": "Repository Quality #352",
         "run": 48998482577,
         "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-        "result": "in_progress - current-head sensitive-data, UTF-8, shared-contract and 12x5 coverage checks pending.",
+        "result": "passed - current-head sensitive-data, UTF-8, shared-contract and 12x5 coverage checks.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482577"
       },
       {
         "name": "Android #247",
         "run": 48998482611,
         "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-        "result": "in_progress - current-head JVM/data tests, Android 35 Compose E2E and APK job pending.",
+        "result": "passed - current-head JVM/data tests, Android 35 Compose E2E and APK job.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482611"
       },
       {
         "name": "Windows #188",
         "run": 48998482576,
         "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-        "result": "in_progress - current-head browser/MCP, Tauri, installer and recovery job pending.",
+        "result": "passed - current-head browser/MCP, Tauri, installer and recovery job.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482576"
       },
       {
         "name": "macOS #182",
         "run": 48998482589,
         "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-        "result": "in_progress - current-head WebKit, Tauri, package and recovery job pending.",
+        "result": "passed - current-head WebKit, Tauri, package and recovery job.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482589"
       },
       {
         "name": "iOS #207",
         "run": 48998482572,
         "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-        "result": "queued - simulator app build, 38 unit tests and UI suite pending; no pass claimed.",
+        "result": "attempt 1 canceled before steps; attempt 2 job 150718440531 queued with no build/test steps; no pass claimed.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
       }
     ],
-    "note": "The previous f7b5cb7 head passed Repository Quality, Android attempt 2, Windows and macOS; those results do not verify b1d18bc. On f7b5cb7, iOS #206 passed the simulator app build and 38/38 unit tests but failed one of six UI tests because the test omitted a tap/keyboard wait before typing a canvas name. The current b1d18bc commit changes only iOS UI-test synchronization and fixture size. Its Repository Quality, Android, Windows, macOS and iOS workflows are running or queued. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending current-head CI plus physical-device, accessibility and recovery acceptance.",
+    "note": "The previous f7b5cb7 head passed Repository Quality, Android attempt 2, Windows and macOS; those results do not verify b1d18bc. On f7b5cb7, iOS #206 passed the simulator app build and 38/38 unit tests but failed one of six UI tests because the test omitted a tap/keyboard wait before typing a canvas name. The current b1d18bc commit changes only iOS UI-test synchronization and fixture size. Repository Quality, Android, Windows and macOS passed on b1d18bc; iOS attempt 1 canceled before steps and attempt 2 remains queued with no build/test result. No coverage cells changed: T04/T05 remain in_progress and iOS/macOS remain partial pending current-head CI plus physical-device, accessibility and recovery acceptance.",
     "current_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
     "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070"
   },
