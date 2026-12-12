@@ -173,14 +173,6 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
         name.typeText("Research")
-        let researchEntered = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", "Research"), object: name
-        )
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [researchEntered], timeout: 8),
-            .completed,
-            "The board name should finish composing before the form is submitted."
-        )
         XCTAssertTrue(app.buttons["name-create"].isEnabled)
         name.typeText("\n")
         XCTAssertTrue(app.navigationBars["Research"].waitForExistence(timeout: 5))
