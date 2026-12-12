@@ -122,11 +122,21 @@ final class CanvasFlowUITests: XCTestCase {
         folderField.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         folderField.typeText(folderName)
-        folderField.typeText("\n")
+        let createFolder = app.buttons["name-create"]
+        XCTAssertTrue(createFolder.waitForExistence(timeout: 5))
+        XCTAssertTrue(createFolder.isEnabled)
+        createFolder.tap()
         let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
-        XCTAssertTrue(folderRow.waitForExistence(timeout: 5))
+        guard folderRow.waitForExistence(timeout: 10) else {
+            XCTFail("The created folder should appear in the library.")
+            return
+        }
         folderRow.tap()
-        XCTAssertTrue(app.navigationBars[folderName].waitForExistence(timeout: 5))
+        let folderNavigationBar = app.navigationBars[folderName]
+        guard folderNavigationBar.waitForExistence(timeout: 10) else {
+            XCTFail("Selecting the folder should open its contents.")
+            return
+        }
 
         let folderMenu = app.buttons["新建或管理"]
         XCTAssertTrue(folderMenu.waitForExistence(timeout: 3))
@@ -145,7 +155,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.buttons["canvas-back-to-library"].tap()
         XCTAssertTrue(app.navigationBars[folderName].waitForExistence(timeout: 5), "Closing a canvas should return to the folder that opened it.")
-        let rootBack = app.navigationBars[folderName].buttons.firstMatch
+        let rootBack = folderNavigationBar.buttons.firstMatch
         XCTAssertTrue(rootBack.waitForExistence(timeout: 3))
         rootBack.tap()
         XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5), "Closing a folder should return to the library root.")

@@ -15,6 +15,24 @@ final class CanvasDocumentTests: XCTestCase {
         XCTAssertEqual(restored.currentBoard["futureBoardField"]?.string, "also-preserve")
     }
 
+    func testFolderCanContainBoardsAndRoundTrips() throws {
+        var document = try CanvasDocument(data: fixture())
+        try document.createFolder(title: "研究资料")
+        let folder = try XCTUnwrap(document.libraryItems.first(where: { $0.name == "研究资料" }))
+        XCTAssertEqual(folder.kind, "folder")
+        XCTAssertNil(folder.parent)
+
+        let boardID = try document.createBoard(title: "访谈分析", parent: folder.id)
+        let nestedBoard = try XCTUnwrap(document.libraryItems.first(where: { $0.id == boardID }))
+        XCTAssertEqual(nestedBoard.kind, "canvas")
+        XCTAssertEqual(nestedBoard.parent, folder.id)
+
+        let restored = try CanvasDocument(backupData: document.backupData())
+        XCTAssertEqual(restored.libraryItems.first(where: { $0.id == folder.id })?.name, "研究资料")
+        XCTAssertEqual(restored.libraryItems.first(where: { $0.id == boardID })?.parent, folder.id)
+        try restored.validate()
+    }
+
     func testRecoveredCardCopiesDraftReferencesWithoutReplacingSource() throws {
         var document = try CanvasDocument(data: fixture())
         let source = try XCTUnwrap(document.cards.first(where: { $0.id == "n_one" }))
