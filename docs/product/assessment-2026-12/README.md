@@ -1,10 +1,10 @@
-## 最新工程验收（2026-12-12 · PR #1 head 1d13ae2）
+## 最新工程验收（2026-12-12 · PR #1 head 1f09403）
 
-- 当前代码头 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65)。Repository Quality [#336](https://github.com/JasperSage/SagerNote/actions/runs/48920762351) 的全仓敏感数据、源码编码、共享契约和覆盖矩阵检查通过。
-- 前一头 5e6833e 的 Android [#230](https://github.com/JasperSage/SagerNote/actions/runs/48918168796)、Windows [#171](https://github.com/JasperSage/SagerNote/actions/runs/48918168720)、macOS [#165](https://github.com/JasperSage/SagerNote/actions/runs/48918168704) 全流程通过，构建工件 SHA-256 见[迁移进度](../../platform-migration/progress.md)。
-- iOS [#190](https://github.com/JasperSage/SagerNote/actions/runs/48918168782)：36/36 单测和 3/4 UI 流程通过；剩余失败是输入 `Research` 后立即断言，只读到 `R`。三个先前 UI 查询问题在该头已消失。
-- 提交 [1d13ae2](https://github.com/JasperSage/SagerNote/commit/1d13ae260cbd93dd1b4b27f4b162f70bf5d5ba65) 已增加等待完整文本值的 XCTest predicate。当前头 iOS #191、macOS #166、Android #231、Windows #172 正在复验。
-- 用户旧检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 零步骤取消，不作代码证据。平台矩阵保持 iOS/macOS partial、T04/T05 in_progress。
+- 当前代码头 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc)。Repository Quality [#337](https://github.com/JasperSage/SagerNote/actions/runs/48924083369) 源码编码、全仓敏感扫描、共享契约和覆盖矩阵检查通过。
+- 前一头 1d13ae2 的 Android [#231](https://github.com/JasperSage/SagerNote/actions/runs/48920762334)、Windows [#172](https://github.com/JasperSage/SagerNote/actions/runs/48920762352)、macOS [#166](https://github.com/JasperSage/SagerNote/actions/runs/48920762326) 全流程通过；工件 SHA-256 见[平台进度](../../platform-migration/progress.md)。
+- iOS [#191](https://github.com/JasperSage/SagerNote/actions/runs/48920762330)：36/36 单测、3/4 UI 通过。唯一失败源于自动聚焦后的重复点击与键盘查询超时，测试未走到正文输入；工件 [16594698496](https://github.com/JasperSage/SagerNote/actions/runs/48920762330/artifacts/16594698496)。
+- 提交 [1f09403](https://github.com/JasperSage/SagerNote/commit/1f094035252cdf97e929f15a34e0f7bc0b965efc) 移除重复点击和键盘对象等待，直接输入并等待完整标题值。当前头 iOS #192、macOS #167、Android #232、Windows #173 正在复验。
+- 用户提供的旧 iOS #48745167611 是零步骤取消，不作当前源码证据。覆盖矩阵保持 iOS/macOS partial，T04/T05 in_progress。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
