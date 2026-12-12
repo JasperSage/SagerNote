@@ -162,6 +162,52 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(folderRow.exists, "The created folder remains visible after returning to the library root.")
     }
 
+    func testLibraryScrollPositionReturnsToOpenedCanvas() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let group = Int(Date().timeIntervalSince1970)
+        let boardNames = (1...8).map { "ZZ Scroll Anchor \(group) \(String(format: "%02d", $0))" }
+        for boardName in boardNames {
+            let libraryMenu = app.buttons["新建或管理"]
+            XCTAssertTrue(libraryMenu.waitForExistence(timeout: 5))
+            libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let addBoard = app.buttons["library-menu-create-canvas"]
+            XCTAssertTrue(addBoard.waitForExistence(timeout: 5))
+            addBoard.tap()
+
+            let name = app.textFields["name-prompt"]
+            XCTAssertTrue(name.waitForExistence(timeout: 5))
+            name.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            name.typeText(boardName)
+            name.typeText("\n")
+            XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+            app.buttons["canvas-back-to-library"].tap()
+            XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
+        }
+
+        let targetName = try XCTUnwrap(boardNames.last)
+        let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        for _ in 0..<10 {
+            if target.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "The target canvas should remain in the library after creation.")
+        XCTAssertTrue(target.isHittable, "The target canvas should be reachable by scrolling the library list.")
+        let originalRowY = target.frame.minY
+        target.tap()
+        XCTAssertTrue(app.navigationBars[targetName].waitForExistence(timeout: 5))
+
+        app.buttons["canvas-back-to-library"].tap()
+        XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
+        let restoredTarget = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        XCTAssertTrue(restoredTarget.waitForExistence(timeout: 5))
+        XCTAssertTrue(restoredTarget.isHittable, "Returning from a canvas should keep the library's scroll anchor visible.")
+        XCTAssertEqual(restoredTarget.frame.minY, originalRowY, accuracy: 12,
+                       "Returning from a canvas should restore the row to its previous screen position.")
+    }
+
     func testCreateEditReadAndSelectCardForAgent() throws {
         let app = XCUIApplication()
         app.launch()
