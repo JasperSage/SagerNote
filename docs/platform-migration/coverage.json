@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #196 on code head 035643d passed the simulator app build and 36/36 unit tests but failed the folder navigation UI flow at the first folder-row lookup. Head f571320 adds explicit row accessibility, a deterministic create-button flow, fail-fast UI assertions, and a folder/board backup round-trip unit test. iOS #197 is running XCTest; keep iOS partial until final evidence. User-reported #48745167611 was cancelled before any job step.",
+    "apple_runner_result": "iOS #196 on code head 035643d passed the simulator app build and 36/36 unit tests but failed the folder navigation UI flow at the first folder-row lookup. Head f571320 adds explicit row accessibility, a deterministic create-button flow, fail-fast UI assertions, and a folder/board backup round-trip unit test. iOS #197 is running XCTest; keep iOS partial until final evidence. macOS #172 attempt 2 passed the full App/DMG, MCP and storage-recovery workflow; its first attempt failed DNS during Rust setup. User-reported #48745167611 was cancelled before any job step.",
     "latest_ci_snapshot": {
       "workflow_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
       "coverage_status_changes": [],
@@ -1228,9 +1228,9 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
         },
         {
-          "name": "macOS #172 attempt 2",
+          "name": "macOS #172",
           "run": 48940539971,
-          "result": "in_progress: attempt 1 failed during Rust setup because runner DNS could not resolve static.rust-lang.org; attempt 2 passed setup and reached host tests. App/DMG/MCP/storage steps are pending.",
+          "result": "success: attempt 2 passed Rust setup/cache, WebKit, shared contracts, MCP/storage checks, T06 paging benchmark, desktop layout, Tauri, host tests, App/DMG, packaged MCP/storage recovery, checksums and artifact upload. Preview artifact 16603228013; archive SHA-256 9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415. T06 artifact 16602955644; archive SHA-256 f42d2dc5cc624c8f81fcd2f734cec834520a46e180bfa9984ea2e3a64a15f067. Attempt 1 had a runner DNS failure during Rust setup.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539971"
         },
         {
@@ -1246,7 +1246,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Current code head f571320 fixes the iOS folder-row accessibility/test flow and adds a folder backup round-trip unit test. Quality, Android and Windows pass. iOS XCTest and macOS attempt 2 are still running. Keep iOS/macOS partial and T04/T05 in_progress; the user-reported iOS run had zero steps."
+      "note": "Current code head f571320: Repository Quality, Android, Windows and macOS pass. macOS attempt 2 completed the full build/package/MCP/storage workflow after attempt 1 failed DNS during Rust setup. iOS simulator App build passed and XCTest is still running; keep iOS partial and T04/T05 in_progress. User-reported iOS run had zero steps."
     },
     "current_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
     "latest_validation_head": "f571320eefad83dec65bdf39b9b03a7b36520441",
@@ -1281,9 +1281,9 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539995"
       },
       {
-        "name": "macOS #172 attempt 2",
+        "name": "macOS #172",
         "run": 48940539971,
-        "result": "in_progress: attempt 1 failed during Rust setup because runner DNS could not resolve static.rust-lang.org; attempt 2 passed setup and reached host tests. App/DMG/MCP/storage steps are pending.",
+        "result": "success: attempt 2 passed Rust setup/cache, WebKit, shared contracts, MCP/storage checks, T06 paging benchmark, desktop layout, Tauri, host tests, App/DMG, packaged MCP/storage recovery, checksums and artifact upload. Preview artifact 16603228013; archive SHA-256 9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415. T06 artifact 16602955644; archive SHA-256 f42d2dc5cc624c8f81fcd2f734cec834520a46e180bfa9984ea2e3a64a15f067. Attempt 1 had a runner DNS failure during Rust setup.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48940539971"
       },
       {
@@ -1299,6 +1299,6 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
       }
     ],
-    "note": "Current code head f571320 fixes the iOS folder-row accessibility/test flow and adds a folder backup round-trip unit test. Quality, Android and Windows pass. iOS XCTest and macOS attempt 2 are still running. Keep iOS/macOS partial and T04/T05 in_progress; the user-reported iOS run had zero steps."
+    "note": "Current code head f571320: Repository Quality, Android, Windows and macOS pass. macOS attempt 2 completed the full build/package/MCP/storage workflow after attempt 1 failed DNS during Rust setup. iOS simulator App build passed and XCTest is still running; keep iOS partial and T04/T05 in_progress. User-reported iOS run had zero steps."
   }
 }

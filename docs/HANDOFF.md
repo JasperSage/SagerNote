@@ -2,11 +2,11 @@
 
 - PR #1 当前头 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441)。本轮修复 iOS 文件夹行可访问名称、文件夹创建 UI 测试和首错退出；新增目录/嵌套画板的备份往返单测。
 - iOS #196（旧头 035643d）App build、36/36 单测通过；文件夹导航 UI 首次失败。iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已到 XCTest，待最终结果。保持 iOS partial。
-- Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159)、Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 和 Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 当前头通过；iOS 和 macOS 尚未完成当前头验收。macOS #172 首次 Rust setup 是 DNS 失败，第二次仍在运行。
+- Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159)、Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097)、Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 与 macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 当前头均通过。macOS attempt 2 的 App/DMG、MCP、存储恢复、checksum 全通过；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 问题是环境失败，重跑已通过.
 - 用户报告的 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，无源码结论。D 盘文档副本的隐私、矩阵、契约、Web 包和合成语料校验通过；敏感扫描没有发现密钥或私钥。
 - T04/T05 继续 in_progress，iOS/macOS 覆盖继续 partial。PR #1/#2 仍 open、未合并。
 
-接续先检查 iOS #197 XCTest 与 macOS #172 attempt 2。若失败，读取对应 job log/xcresult，针对首个有效失败修复并重新运行；更新 docs/platform-migration/coverage.json、docs/platform-migration/progress.md、本文件与 docs/product/assessment-2026-12/execution.md。不要把 simulator、排队或 runner 准备标成平台完成。
+接续先收齐 iOS #197 XCTest。若失败，读取对应 job log/xcresult，针对首个有效失败修复并重新运行；保留 macOS #172 artifact/SHA 作为当前头证据。更新 docs/platform-migration/coverage.json、docs/platform-migration/progress.md、本文件与 docs/product/assessment-2026-12/execution.md。不要把 simulator、排队或 runner 准备标成平台完成.
 
 ## 当前接续（2026-12-12 · PR #1 head 035643d）
 

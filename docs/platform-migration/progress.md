@@ -3,13 +3,13 @@
 - [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441) 针对 iOS 资料库文件夹往返失败补了明确的列表无障碍名称、UI 测试改用“创建”按钮并在首个失败后停止级联，同时增加文件夹/嵌套画板备份往返单测。
 - 上一头 iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 的 simulator App build 与 36/36 单测通过；文件夹往返 UI 用例失败，首个有效失败是新建后未找到文件夹行，随后导航断言属于级联失败。当前头 iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已进入 XCTest，尚无最终结果；不能记作通过。
 - Repository Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159) 通过隐私扫描、UTF-8 检查、共享契约和 12×5 矩阵。Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 全流程通过，APK 工件 [16602607571](https://github.com/JasperSage/SagerNote/actions/runs/48940540097/artifacts/16602607571)，SHA-256 a67293ff434785e65b34fe0383cba8e63e857439dceb6ee0b45b1f038a172bda。Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 全流程通过，安装包工件 [16601924191](https://github.com/JasperSage/SagerNote/actions/runs/48940540130/artifacts/16601924191)，SHA-256 7d1607081a6f5539503f755c6355f25a2f5811ed3e712cabba3f831f8e0fdbbd。
-- macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 第一次在 Rust setup 遇到 runner DNS 无法解析 static.rust-lang.org，不是源码诊断；第二次重跑已越过 Rust setup，目前正在宿主测试。当前头构建仍待完成。
+- macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) attempt 2 全流程通过：Rust setup/cache、WebKit、共享契约、MCP/存储检查、T06 分页基准、桌面布局、Tauri、宿主测试、App/DMG、包内 MCP/恢复、checksum 与工件上传。预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`；T06 工件 [16602955644](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16602955644)，SHA-256 `f42d2dc5cc624c8f81fcd2f734cec834520a46e180bfa9984ea2e3a64a15f067`。attempt 1 的 DNS 失败属于 runner 网络问题.
 - 用户提供的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在任何 job step 之前取消，没有构建/测试证据，不代表代码失败或通过。D 盘独立文档副本的敏感数据扫描、12×5 矩阵、JS/Python 契约、Web 打包和合成语料检查均通过。
 - 覆盖矩阵本轮不升级：iOS/macOS 仍 partial；T04/T05 继续 in_progress。模拟器通过也不替代真机、辅助功能与恢复故障验收。
 
 ### 接续步骤
 1. 收齐 iOS #197 的 build/XCTest 终态；失败时读 job log 和 xcresult，修复最早的有效断言，再触发新 head 验证。
-2. 收齐 macOS #172 attempt 2 的 App/DMG、MCP、存储恢复和 checksum 结果；DNS/runner 失败与源码失败分开记录。
+2. 将 macOS #172 attempt 2 的 App/DMG、MCP、存储恢复和 checksum 结果保留为当前头证据；attempt 1 的 DNS 失败单独记为环境问题.
 3. 更新覆盖矩阵、实施手册与 GitHub 交接，只依据当前 head 的实际结果写结论；T04/T05 状态保持未完成。
 
 ## 最新接续（2026-12-12 · PR #1 head 035643d）

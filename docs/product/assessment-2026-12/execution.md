@@ -17,12 +17,12 @@
 ### 当前 head 的 CI 状态
 
 - Repository Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159) 已通过；Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 与 Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 已通过。
-- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已进入 XCTest，结果待定。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) 的第一次 Rust setup 遇到 DNS 解析失败；attempt 2 已进入宿主测试，App/DMG 与恢复步骤待完成。
+- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 已进入 XCTest，结果待定。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) attempt 2 全流程通过 App/DMG、MCP 与存储恢复；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 错误为 runner 环境问题.
 - 当前覆盖矩阵仍是 12×5；iOS/macOS 保持 partial，T04/T05 保持 in_progress。PR #1/#2 保持开放、未合并。
 
 ### 下一步
 
-先完成 iOS #197 与 macOS #172 attempt 2 的结果收集；通过后记录 artifact ID/SHA-256，但不扩大其验收范围。D 盘文档副本的隐私扫描、矩阵、共享契约、独立 Web 包与合成语料检查已通过；提交文档前再跑一遍并同步 PR #2。
+先收齐 iOS #197 结果；macOS #172 的 artifact ID/SHA-256 已记录，不扩大其验收范围。D 盘文档副本的隐私扫描、矩阵、共享契约、独立 Web 包与合成语料检查已通过；文档更新后再跑一遍并同步 PR #2.
 
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 
