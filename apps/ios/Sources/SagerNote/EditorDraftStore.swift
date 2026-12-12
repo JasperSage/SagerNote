@@ -144,7 +144,8 @@ final class EncryptedEditorDraftStore {
     private static let hexDigits = Array("0123456789abcdef")
 
     private static func hexadecimal(_ digest: SHA256.Digest, prefixCount: Int? = nil) -> String {
-        let byteCount = min(prefixCount ?? digest.count, digest.count)
+        // SHA-256 is fixed at 32 bytes. Avoid Sequence.count overload ambiguity on newer Swift toolchains.
+        let byteCount = Swift.max(0, Swift.min(prefixCount ?? 32, 32))
         var output = ""
         output.reserveCapacity(byteCount * 2)
         var index = 0
