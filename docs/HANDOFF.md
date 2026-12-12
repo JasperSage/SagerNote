@@ -7,6 +7,7 @@
 - 当前头复验：iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 在 XcodeGen 安装；macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 在 Rust setup；Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 正跑数据/JVM 与 APK；Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 正跑浏览器/MCP E2E。未有最终结论。
 - 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是 cancelled、job 无步骤且日志不可用，不证明源码失败或通过。iOS/macOS 继续 partial，T04/T05 继续 in_progress；Android 模拟器测试不替代真机验收。
 
+- 文档分支当前提交 8c4d5d7 在 D 盘隔离目录 `D:\\code\\_sagernote_validation_e01d` 通过仓库质量核心脚本：敏感数据扫描、11×5 平台矩阵、独立 Web 打包、JavaScript/Python 共享 Schema 全通过；文档 JSON 可解析、局部敏感模式扫描为 0。GitHub 未为 docs-only 提交创建 Actions run，因此这份本地结果单独记录；源码编码检查由代码头 Repository Quality #334 覆盖，docs 分支基线中尚无该脚本。
 ### 接续步骤
 1. 收齐 e01d12b 当前头的 Android #229、Windows #170、macOS #164、iOS #189 结果；重点确认 iOS 单测与 4 个 UI 流程。
 2. 若 iOS 仍失败，按 #189 的行号和结果工件定位，再修产品行为或测试条件；不以重复相同代码掩盖失败。
