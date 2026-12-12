@@ -1,13 +1,11 @@
-## 最新接续（2026-12-13 · PR #1 head 0e86955）
+## 最新接续（2026-12-13 · PR #1 head eda4b74）
 
-- iOS [#211](https://github.com/JasperSage/SagerNote/actions/runs/49021057855) on [bf4354c](https://github.com/JasperSage/SagerNote/commit/bf4354c41788c9181a1b768a52df0552db555fa6) generated the Xcode project and built the simulator app. All 38/38 XCTest unit tests passed.
-- The UI suite did not pass: creation-name inputs/buttons were not reachable around the keyboard; a later scroll test could not terminate the app after an earlier UI failure; the search round trip eventually passed after an unusually long automation-session setup; nested-folder creation failed; the final draft-recovery test was cancelled at the 60-minute job limit. This is a test failure, not an iOS pass. The result bundle is [artifact 16638269890](https://github.com/JasperSage/SagerNote/actions/runs/49021057855/artifacts/16638269890), SHA-256 `94dde38b8da6e8e0903ea41a7272d8af5a574d85ac666888c557aaa09df304d6`.
-- Commit [0e86955](https://github.com/JasperSage/SagerNote/commit/0e8695522f8324300964ddf1190adf157f9d80dc) keeps the creation overlay in the full viewport during keyboard presentation, waits for a deliberate field tap before showing the keyboard, converts the keyboard frame in screen coordinates, and improves UI-test diagnostics/order. The iOS CI window is now 90 minutes and Homebrew auto-update/cleanup are disabled during XcodeGen setup.
-- Current-head Quality [#357](https://github.com/JasperSage/SagerNote/actions/runs/49028524512) passed sensitive-data, encoding, shared-contract and 12×5 coverage checks. Android [#252](https://github.com/JasperSage/SagerNote/actions/runs/49028524511), Windows [#193](https://github.com/JasperSage/SagerNote/actions/runs/49028524507), macOS [#187](https://github.com/JasperSage/SagerNote/actions/runs/49028524501) and iOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) are still running.
-- The prior [bf4354c](https://github.com/JasperSage/SagerNote/commit/bf4354c41788c9181a1b768a52df0552db555fa6) passed Android #251, Windows #192 and macOS #186. Those results do not verify 0e86955.
-- Coverage is unchanged: T04/T05 remain `in_progress`; iOS/macOS remain `partial`. Physical-device, accessibility, interruption and recovery acceptance is still open.
+- iOS [#212 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) built the app and passed 38/38 unit tests, but XCTest stopped before UI tests with an AX loaded notification timeout. Attempt 2 ran six UI tests and had 11 failures: the Create button was enabled and geometrically above the keyboard, yet it was not hittable. Artifact [16642462002](https://github.com/JasperSage/SagerNote/actions/runs/49028524503/artifacts/16642462002), SHA-256 `3f30bf63f7f6354222138f40636822280f33d3c890e13bea661614399b981732`.
+- Commit [eda4b74](https://github.com/JasperSage/SagerNote/commit/eda4b748b1b7a729c01156a65219663b47bd9249) removes the keyboard-safe-area override plus the manual keyboard height offset; SwiftUI now owns keyboard avoidance. UI tests distinguish enabled and hittable states and report element geometry.
+- Current-head Quality [#358](https://github.com/JasperSage/SagerNote/actions/runs/49036026508) passed. Android [#253](https://github.com/JasperSage/SagerNote/actions/runs/49036026472), Windows [#194](https://github.com/JasperSage/SagerNote/actions/runs/49036026484), macOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/49036026489), and iOS [#213](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) were in progress when recorded.
+- Local checks passed: privacy scan, 12×5 coverage, 217-file UTF-8 scan, corpus A hash/recovery check, and `git diff --check`. T04/T05 remain `in_progress`; iOS/macOS remain `partial` until current-head evidence and separate device/accessibility/recovery checks.
 
-Next: inspect current-head iOS #212 logs first. If the dialog still fails, use the separate enabled/hittable diagnostics and frame measurements; don't expand coverage based on the unit-test pass alone.
+See [implementation handoff](../../HANDOFF.md), [platform progress](../../platform-migration/progress.md), [execution log](execution.md), [task queue](tasks.json), and [coverage matrix](../../platform-migration/coverage.json).
 
 ## 最新工程验收（2026-12-13 · PR #1 head 0489eb0）
 
@@ -144,3 +142,4 @@ flowchart LR
 - [给实施模型的逐项工单](execution.md) · [机器可读队列](tasks.json)
 
 首轮交付以“草稿能找回、补丁只改获准字段、切服务不带旧密钥”为先。第二轮交付附件百倍候选和大板互动的真实测试。第三轮再扩大视图、迁移入口与开放生态。每轮完成的定义包括源码、回归、平台证据、使用者实际能够到达的入口，以及失败时能回到哪一步。
+
