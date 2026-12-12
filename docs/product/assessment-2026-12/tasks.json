@@ -2515,50 +2515,68 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "2ab715028d67ff0d0d019a9057bca84341076929",
-    "current_head": "f53f3276bac66501ff6a3c9944e968645118bcc9",
+    "current_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76",
     "latest_ci_snapshot": {
-      "workflow_head": "f53f3276bac66501ff6a3c9944e968645118bcc9",
+      "workflow_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #332",
-          "run": 48908754700,
-          "result": "passed — source UTF-8 integrity, sensitive-data scan, shared contracts and platform coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754700"
-        },
-        {
-          "name": "iOS #186",
-          "run": 48907703422,
-          "result": "failed with real Swift diagnostics in EditorDraftStore.swift line 147; Swift interpreted SHA256.Digest.count as the Sequence count(where:) function; XCTest did not start.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703422"
-        },
-        {
-          "name": "iOS #187",
-          "run": 48908754707,
-          "result": "in_progress — fixes the fixed-length SHA-256 digest byte count; build and tests are not yet accepted.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
+          "name": "Repository Quality #333",
+          "run": 48910046009,
+          "result": "passed — UTF-8 source guard, repository-wide sensitive-data scan, shared contracts and platform coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046009"
         },
         {
           "name": "Android #227",
           "run": 48908754729,
-          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "result": "failed — data/JVM and APK passed; Compose E2E process crashed during custom-card reader teardown with SlotWriter ArrayIndexOutOfBoundsException.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754729"
+        },
+        {
+          "name": "Android #228",
+          "run": 48910046007,
+          "result": "in_progress — current head revalidates explicit reader/editor close before Compose Activity teardown.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046007"
+        },
+        {
+          "name": "iOS #187",
+          "run": 48908754707,
+          "result": "in_progress — app build passed; XCTest is still running on head f53f327.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754707"
+        },
+        {
+          "name": "iOS #188",
+          "run": 48910046032,
+          "result": "pending — current-head iOS build/test revalidation is queued.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046032"
         },
         {
           "name": "Windows #168",
           "run": 48908755012,
-          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "result": "passed on head f53f327 — browser/MCP, paging, layout, Tauri/Rust, NSIS and restore checks.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908755012"
+        },
+        {
+          "name": "Windows #169",
+          "run": 48910046014,
+          "result": "in_progress — current-head revalidation.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046014"
         },
         {
           "name": "macOS #162",
           "run": 48908754681,
-          "result": "in_progress — current-head revalidation after iOS source/compiler fix.",
+          "result": "cancelled after code head advanced during Rust setup; no app/DMG result.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48908754681"
+        },
+        {
+          "name": "macOS #163",
+          "run": 48910046013,
+          "result": "in_progress — current-head revalidation.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48910046013"
         }
       ],
-      "note": "Code head f53f327 includes the CanvasScreen UTF-8 recovery and source-encoding quality guard from 620da7c, then fixes the actual Swift compile error exposed by iOS #186: SHA256.Digest.count resolved as a Sequence method rather than an integer. The digest length is now the SHA-256 fixed 32 bytes; existing stable-ID tests assert the exact 16-byte prefix and 32-byte filename hash. Repository Quality #332 passed on current head. iOS #187 and other platform revalidations are not yet complete. Coverage remains unchanged: iOS partial; T04/T05 in_progress. The compiler also reported CanvasScreen body at line 357 taking 1.958 seconds to type-check; follow up only after the build/test result."
+      "note": "Code head 4f67c0b closes the custom-card reader and Markdown editor in their Compose E2E tests before Activity teardown; this targets the SlotWriter crash seen in Android #227, but is not yet accepted as a fix. Repository Quality #333 passed. Android #228, Windows #169, macOS #163 and iOS #188 are current-head revalidations; iOS #187 built the app but its XCTest is still running on the preceding code head f53f327. Coverage remains unchanged: iOS partial, T04/T05 in_progress. The earlier Android #221 teardown flake remains unresolved until the current revalidation passes consistently."
     },
-    "latest_validation_head": "f53f3276bac66501ff6a3c9944e968645118bcc9"
+    "latest_validation_head": "4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76"
   }
 }
