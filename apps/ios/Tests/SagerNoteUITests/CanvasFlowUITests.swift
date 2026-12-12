@@ -181,8 +181,11 @@ final class CanvasFlowUITests: XCTestCase {
             name.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
             name.typeText(boardName)
-            name.typeText("\n")
-            XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+            let createButton = app.buttons["name-create"]
+            XCTAssertTrue(createButton.waitForExistence(timeout: 5))
+            XCTAssertTrue(createButton.isEnabled, "The canvas name should enable creation.")
+            createButton.tap()
+            XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
             XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
         }
@@ -446,4 +449,5 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
     }
 }
+
 
