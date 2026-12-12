@@ -3,6 +3,10 @@ import XCTest
 @testable import SagerNote
 
 final class EditorDraftStoreTests: XCTestCase {
+    private enum InjectedWriteError: Error {
+        case diskFull
+    }
+
     func testEncryptedDraftRoundTripsWithStableNewCardIdentityAndExplicitNullCardID() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("sagernote-editor-draft-\(UUID().uuidString)", isDirectory: true)
@@ -36,6 +40,43 @@ final class EditorDraftStoreTests: XCTestCase {
         XCTAssertNotEqual(draftID, EncryptedEditorDraftStore.stableID(libraryID: "library-b", boardID: "board-a", cardID: nil, type: "note"))
         store.remove(draftID: draftID)
         XCTAssertNil(try store.read(draftID: draftID))
+    }
+
+    func testFailedAtomicWriteKeepsLastCommittedDraftAndLeavesNewDraftAbsent() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sagernote-editor-draft-write-failure-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let key = SymmetricKey(data: Data(repeating: 0x37, count: 32))
+        var failWrites = false
+        let store = EncryptedEditorDraftStore(directory: directory, keyProvider: { key }, atomicWrite: { data, url in
+            if failWrites { throw InjectedWriteError.diskFull }
+            try data.write(to: url, options: .atomic)
+        })
+        let draftID = "draft_existing"
+        let savedDraft = EditorDraft(
+            libraryID: "library-a", boardID: "board-a", cardID: "card-a", draftID: draftID, baseRev: 3,
+            savedAt: 100,
+            content: EditorDraftContent(kind: "note", title: "已保存", body: "最后一次成功保存的内容")
+        )
+        let replacement = EditorDraft(
+            libraryID: "library-a", boardID: "board-a", cardID: "card-a", draftID: draftID, baseRev: 3,
+            savedAt: 200,
+            content: EditorDraftContent(kind: "note", title: "尚未保存", body: "模拟磁盘空间不足")
+        )
+
+        try store.write(savedDraft)
+        failWrites = true
+        XCTAssertThrowsError(try store.write(replacement))
+        XCTAssertEqual(try store.read(draftID: draftID), savedDraft)
+
+        let newDraftID = "draft_new_card"
+        let newDraft = EditorDraft(
+            libraryID: "library-a", boardID: "board-a", cardID: nil, draftID: newDraftID, baseRev: 0,
+            savedAt: 300,
+            content: EditorDraftContent(kind: "note", title: "新卡", body: "首次保存失败")
+        )
+        XCTAssertThrowsError(try store.write(newDraft))
+        XCTAssertNil(try store.read(draftID: newDraftID))
     }
 
     func testDraftIdentitySeparatesCardsWithTheSameTitle() {

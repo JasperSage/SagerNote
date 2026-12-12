@@ -77,12 +77,17 @@ final class EncryptedEditorDraftStore {
     private let directory: URL
     private let fileManager: FileManager
     private let keyProvider: () throws -> SymmetricKey
+    private let atomicWrite: (Data, URL) throws -> Void
     private let prefix = Data([0x53, 0x4e, 0x44, 0x31]) // SND1
 
     init(directory: URL? = nil, fileManager: FileManager = .default,
-         keyProvider: @escaping () throws -> SymmetricKey = { try SecureVault.libraryKey() }) {
+         keyProvider: @escaping () throws -> SymmetricKey = { try SecureVault.libraryKey() },
+         atomicWrite: @escaping (Data, URL) throws -> Void = { data, url in
+             try data.write(to: url, options: .atomic)
+         }) {
         self.fileManager = fileManager
         self.keyProvider = keyProvider
+        self.atomicWrite = atomicWrite
         if let directory {
             self.directory = directory
         } else {
@@ -123,7 +128,7 @@ final class EncryptedEditorDraftStore {
         let sealed = try AES.GCM.seal(plain, using: keyProvider())
         guard let combined = sealed.combined else { throw DocumentError.invalid("无法加密本机草稿。") }
         var url = fileURL(draft.draftID)
-        try (prefix + combined).write(to: url, options: .atomic)
+        try atomicWrite(prefix + combined, url)
         var fileValues = URLResourceValues()
         fileValues.isExcludedFromBackup = true
         try? url.setResourceValues(fileValues)
