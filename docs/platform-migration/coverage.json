@@ -1113,104 +1113,128 @@
     "assessment_branch": "docs/product-strategy-2026-12",
     "apple_runner_result": "iOS #183 completed XcodeGen/project generation but both simulator app build attempts failed at EmitSwiftModule for the SagerNote target after ZIPFoundation compiled; no Swift source diagnostic and XCTest did not start. iOS #184 tests SWIFT_COMPILATION_MODE=wholemodule; simulator build remains active and XCTest is pending. Keep iOS partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "94a0b79540f2890a5ddbb918dd857e00eeb8ae8c",
+      "workflow_head": "620da7cfeef7afc83072a6c481223c24e089aa76",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #330",
-          "run": 48904713380,
-          "result": "passed — full-repository sensitive-data scan, shared contracts and platform coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713380"
+          "name": "Repository Quality #331",
+          "run": 48907703444,
+          "result": "passed — source UTF-8 integrity, repository-wide sensitive-data scan, shared contracts and platform coverage checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703444"
         },
         {
           "name": "Android #225",
           "run": 48904713318,
-          "result": "in progress — JVM/data tests and APK passed; Android 35 Compose E2E active.",
+          "result": "passed on prior code head 94a0b79 — JVM/data tests, APK and Android 35 Compose E2E; artifact 16586865145, SHA-256 0444229a3eb3fabe483ee3f1c2d6b5a14261250a3c95f6a637c0feb0de9a5941.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713318"
+        },
+        {
+          "name": "Android #226",
+          "run": 48907703361,
+          "result": "in progress on current head — JVM/data and APK passed; Android 35 Compose E2E active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703361"
         },
         {
           "name": "Windows #166",
           "run": 48904713384,
-          "result": "in progress — browser/MCP and attachment paging passed; desktop layout checks active.",
+          "result": "passed on prior code head 94a0b79 — browser/MCP, attachment paging, desktop layout, Tauri/Rust, NSIS and restore checks; installer artifact 16586177322, SHA-256 07b1dc1c20b73ee7fbef0a542308d3abbe1820665196dd20856e1fab4055e97a.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713384"
         },
         {
-          "name": "macOS #159",
-          "run": 48898378459,
-          "result": "cancelled after PR head advanced while shared desktop host unit tests were active; no final app/DMG or recovery result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+          "name": "Windows #167",
+          "run": 48907703362,
+          "result": "in progress on current head — browser/MCP, attachment paging, layout passed; Tauri check active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703362"
         },
         {
           "name": "macOS #160",
           "run": 48904713331,
-          "result": "in progress — current head; Rust toolchain setup active.",
+          "result": "passed on prior code head 94a0b79 — WebKit/layout, Tauri, host tests, App/DMG, packaged MCP and recovery; preview artifact 16585139743 SHA-256 0302e429b7507438967162b029813b5d8bb20cf59883e69b52c3d790c5c09db2; paging artifact 16585444614 SHA-256 db6f3cc00af7b5ddaee255b43b8d31f1ab5b0b59e264e1c7f2382b4513930846.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713331"
         },
         {
-          "name": "iOS #184",
-          "run": 48898378447,
-          "result": "failed — whole-module compile of all 12 SagerNote Swift source files ran about 22 minutes, then the Xcode build service terminated; automatic second attempt repeated the failure; XCTest did not start.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+          "name": "macOS #161",
+          "run": 48907703392,
+          "result": "in progress on current head — Rust toolchain setup active.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703392"
         },
         {
           "name": "iOS #185",
           "run": 48904713415,
-          "result": "in progress — normal Swift batch mode plus slow expression/function type-check diagnostics; runner is installing XcodeGen, so build and XCTest have not started.",
+          "result": "failed on old head 94a0b79 at EmitSwiftModule after Xcode build-service termination; source was later confirmed non-UTF-8, XCTest did not start.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713415"
+        },
+        {
+          "name": "iOS #186",
+          "run": 48907703422,
+          "result": "in progress on current head — restored UTF-8 CanvasScreen and source-encoding guard; XcodeGen install is active, build/XCTest not started.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703422"
         }
       ],
-      "note": "On code head 94a0b79, Repository Quality #330 passed. Current Android #225 and Windows #166 have passed their early data/browser/MCP stages but are not complete. macOS #159 was cancelled after the code branch advanced during host tests; current-head #160 is installing Rust. iOS #184 failed twice with Xcode build-service termination while compiling the SagerNote target; no Swift source error was reported and XCTest did not start. The new iOS #185 experiment restores normal batch mode and enables slow type-check warnings; it is still at XcodeGen setup. Coverage status is unchanged: iOS partial; T04/T05 in_progress. Android #221's teardown flake remains unresolved."
+      "note": "Code head 620da7c restores apps/ios/Sources/SagerNote/CanvasScreen.swift from valid UTF-8 history, keeps the navigation accessibility id, removes deferred board selection because SagerRootView now selects synchronously before navigation, and adds a tracked-text UTF-8 verifier to Repository Quality. Local verifier scanned 217 tracked source/configuration files successfully; current-head Repository Quality #331 passed. CI runs #225/#166/#160 passed on prior code head 94a0b79; the iOS-source recovery commit triggers current-head #226/#167/#161/#186. Do not treat the prior successful platform runs as current-head evidence. iOS remains partial; T04/T05 in_progress; Android #221 teardown flake remains unresolved."
     },
-    "current_head": "94a0b79540f2890a5ddbb918dd857e00eeb8ae8c",
-    "latest_validation_head": "94a0b79540f2890a5ddbb918dd857e00eeb8ae8c"
+    "current_head": "620da7cfeef7afc83072a6c481223c24e089aa76",
+    "latest_validation_head": "620da7cfeef7afc83072a6c481223c24e089aa76"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "94a0b79540f2890a5ddbb918dd857e00eeb8ae8c",
+    "workflow_head": "620da7cfeef7afc83072a6c481223c24e089aa76",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #330",
-        "run": 48904713380,
-        "result": "passed — full-repository sensitive-data scan, shared contracts and platform coverage validation.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713380"
+        "name": "Repository Quality #331",
+        "run": 48907703444,
+        "result": "passed — source UTF-8 integrity, repository-wide sensitive-data scan, shared contracts and platform coverage checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703444"
       },
       {
         "name": "Android #225",
         "run": 48904713318,
-        "result": "in progress — JVM/data tests and APK passed; Android 35 Compose E2E active.",
+        "result": "passed on prior code head 94a0b79 — JVM/data tests, APK and Android 35 Compose E2E; artifact 16586865145, SHA-256 0444229a3eb3fabe483ee3f1c2d6b5a14261250a3c95f6a637c0feb0de9a5941.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713318"
+      },
+      {
+        "name": "Android #226",
+        "run": 48907703361,
+        "result": "in progress on current head — JVM/data and APK passed; Android 35 Compose E2E active.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703361"
       },
       {
         "name": "Windows #166",
         "run": 48904713384,
-        "result": "in progress — browser/MCP and attachment paging passed; desktop layout checks active.",
+        "result": "passed on prior code head 94a0b79 — browser/MCP, attachment paging, desktop layout, Tauri/Rust, NSIS and restore checks; installer artifact 16586177322, SHA-256 07b1dc1c20b73ee7fbef0a542308d3abbe1820665196dd20856e1fab4055e97a.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713384"
       },
       {
-        "name": "macOS #159",
-        "run": 48898378459,
-        "result": "cancelled after PR head advanced while shared desktop host unit tests were active; no final app/DMG or recovery result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+        "name": "Windows #167",
+        "run": 48907703362,
+        "result": "in progress on current head — browser/MCP, attachment paging, layout passed; Tauri check active.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703362"
       },
       {
         "name": "macOS #160",
         "run": 48904713331,
-        "result": "in progress — current head; Rust toolchain setup active.",
+        "result": "passed on prior code head 94a0b79 — WebKit/layout, Tauri, host tests, App/DMG, packaged MCP and recovery; preview artifact 16585139743 SHA-256 0302e429b7507438967162b029813b5d8bb20cf59883e69b52c3d790c5c09db2; paging artifact 16585444614 SHA-256 db6f3cc00af7b5ddaee255b43b8d31f1ab5b0b59e264e1c7f2382b4513930846.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713331"
       },
       {
-        "name": "iOS #184",
-        "run": 48898378447,
-        "result": "failed — whole-module compile of all 12 SagerNote Swift source files ran about 22 minutes, then the Xcode build service terminated; automatic second attempt repeated the failure; XCTest did not start.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+        "name": "macOS #161",
+        "run": 48907703392,
+        "result": "in progress on current head — Rust toolchain setup active.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703392"
       },
       {
         "name": "iOS #185",
         "run": 48904713415,
-        "result": "in progress — normal Swift batch mode plus slow expression/function type-check diagnostics; runner is installing XcodeGen, so build and XCTest have not started.",
+        "result": "failed on old head 94a0b79 at EmitSwiftModule after Xcode build-service termination; source was later confirmed non-UTF-8, XCTest did not start.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48904713415"
+      },
+      {
+        "name": "iOS #186",
+        "run": 48907703422,
+        "result": "in progress on current head — restored UTF-8 CanvasScreen and source-encoding guard; XcodeGen install is active, build/XCTest not started.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48907703422"
       }
     ],
-    "note": "On code head 94a0b79, Repository Quality #330 passed. Current Android #225 and Windows #166 have passed their early data/browser/MCP stages but are not complete. macOS #159 was cancelled after the code branch advanced during host tests; current-head #160 is installing Rust. iOS #184 failed twice with Xcode build-service termination while compiling the SagerNote target; no Swift source error was reported and XCTest did not start. The new iOS #185 experiment restores normal batch mode and enables slow type-check warnings; it is still at XcodeGen setup. Coverage status is unchanged: iOS partial; T04/T05 in_progress. Android #221's teardown flake remains unresolved."
+    "note": "Code head 620da7c restores apps/ios/Sources/SagerNote/CanvasScreen.swift from valid UTF-8 history, keeps the navigation accessibility id, removes deferred board selection because SagerRootView now selects synchronously before navigation, and adds a tracked-text UTF-8 verifier to Repository Quality. Local verifier scanned 217 tracked source/configuration files successfully; current-head Repository Quality #331 passed. CI runs #225/#166/#160 passed on prior code head 94a0b79; the iOS-source recovery commit triggers current-head #226/#167/#161/#186. Do not treat the prior successful platform runs as current-head evidence. iOS remains partial; T04/T05 in_progress; Android #221 teardown flake remains unresolved."
   }
 }
