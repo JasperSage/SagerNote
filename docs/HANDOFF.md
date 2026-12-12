@@ -1,34 +1,31 @@
-## 最新接续（2026-12-13 · PR #1 head b1d18bc）
+## 最新接续（2026-12-13 · PR #1 head 224d009）
 
-### iOS #206 失败诊断与修复
+### iOS #207 实际失败与针对性修复
 
-PR #1 新代码提交 [b1d18bc](https://github.com/JasperSage/SagerNote/commit/b1d18bc06d3bf15c50db48815146d5194dae0070) 修复 iOS UI 自动化输入步骤，并缩小滚动测试临时数据量。上一头 f7b5cb7 的 iOS [#206](https://github.com/JasperSage/SagerNote/actions/runs/48993023213) 已终止失败：模拟器 App build 和 38/38 XCTest 单元测试通过，UI 5/6。唯一失败在 testCreateEditReadAndSelectCardForAgent：测试对自定义名称输入框直接输入 Research，未先触碰输入框并等待键盘，因此创建按钮保持禁用。该失败属于测试交互时序，不能算作产品流程通过。
+PR #1 当前代码提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复创建画板弹层中名称输入框不可点的问题。iOS [#207 重跑第 4 次](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 已取得 macOS runner：模拟器 App build 通过、38/38 单元测试通过，6 个 UI 测试通过 5 个。唯一失败在 `testCreateEditReadAndSelectCardForAgent`：名称框出现在辅助功能树中，但 `name.isHittable == false`，点击 `name-prompt` 超时。结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这次失败说明弹层视图层级确实挡住了首个创建流程，不能仅归因于测试时序。
 
-#206 的根目录滚动测试创建 8 张画板，耗时 569 秒；嵌套目录测试创建 12 张画板，耗时 832 秒。新提交将样本量改为 6 和 8，仍保留“目标行需滚出视口、打开后返回、纵向位置一致”的用户路径断言。名称输入先点击文本框并等待键盘。测试结果工件 [16625983394](https://github.com/JasperSage/SagerNote/actions/runs/48993023213/artifacts/16625983394) · archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f。
+提交 224d009 将创建和恢复弹层改为全屏 ZStack，明确让面板位于遮罩之上，并为弹层添加辅助功能容器；遮罩仍能点击关闭，但不再抢占辅助功能焦点。UI 测试改为等待输入框达到 `isHittable == true`（最多 10 秒）后再点击。改动只涉及 iOS 弹层与 UI 测试，不改共享 Schema、本地存储格式或其他平台运行时代码。
 
-### 当前头 CI（b1d18bc）
+### 当前头 CI（224d009）
 
 | 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577) | 通过 |
-| Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611) | 通过 |
-| Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) | 通过 |
-| macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) | 通过 |
-| iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) | attempt 1–3 取消且 0 steps；重跑 job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) 已取得 runner，XcodeGen/项目生成/模拟器 App build 通过，XCTest 运行中 |
+| Repository Quality [#353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) | 通过：敏感数据、源码编码、共享契约及 12×5 覆盖检查 |
+| Android [#248](https://github.com/JasperSage/SagerNote/actions/runs/49012610200) | 进行中：JVM/data 与 Debug APK 已通过，Android 35 Compose E2E 运行中 |
+| Windows [#189](https://github.com/JasperSage/SagerNote/actions/runs/49012610201) | 进行中：浏览器/MCP、桌面布局与 Tauri 检查已通过，Rust 单测运行中 |
+| macOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/49012610221) | 进行中：WebKit 浏览器/MCP 与布局检查已通过，Tauri 目标检查运行中 |
+| iOS [#208](https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853) | 排队中，尚未取得 runner；无本次代码头的构建或测试结果 |
 
-### iOS runner queue diagnosis
+用户最初提供的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首个 job step 前取消（0 steps），没有源码结论。#207 的前三次尝试也在 runner 分配前取消；第 4 次才运行并暴露上述 UI 失败。新提交 #208 仍需实际构建和全套 UI 用例，不把排队当作验证。
 
-GitHub's job API confirms that iOS #207 attempts 1–3 targeted `macos-15-intel`, but each has an empty `runner_name` and zero steps. The label is a supported Intel GitHub-hosted runner, and GitHub notes that macOS jobs can take longer to start during high demand ([runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). These canceled attempts never reached Xcode or XCTest, so this is runner allocation evidence, not a source failure. Keep iOS partial and do not change the workflow target based only on queue cancellations. The earlier #206 run on the same label did reach build/tests. After independent Web/MCP validation, rerun job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) acquired a hosted runner; XcodeGen, project generation, and simulator App build passed, while XCTest remains active. This confirms the label can acquire a runner when capacity is available; keep the current job open and do not change the runner target based on the earlier queue cancellations.
+### 隐私检查、平台矩阵与本机验证
 
-f7b5cb7 头上的 Repository Quality、Android 重跑、Windows 和 macOS 曾通过，但这些结果不是 b1d18bc 当前提交上的 CI 结论。用户报告的原始 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消（0 steps），没有源码结论。
-
-### 本机检查与覆盖状态
-
-D 盘复核通过敏感数据扫描、12×5 覆盖、JS/Python 数据契约、Web 独立包一致性和 `git diff --check`；Windows Playwright Chromium 主流程、审阅回归、MCP stdio/浏览器闭环均通过。临时 npm 10.9.4、缓存和浏览器运行时均放在 D 盘，本机未修改系统 Node/npm，未安装 Xcode。本机无 Xcode/xcodebuild；iOS simulator build 已在 GitHub 通过，XCTest 仍运行。代码只改 iOS UI 测试，没有触碰运行时或共享文档格式。覆盖不提升：T04/T05 仍 in_progress，iOS/macOS 仍 partial；真机、VoiceOver、低存储、进程终止与跨设备恢复尚未验收。
+当前头的 [Repository Quality #353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) 已通过全仓敏感数据扫描、UTF-8、JS/Python 共享数据契约和 12×5 平台覆盖校验。D 盘隔离工作副本在提交前通过同一敏感扫描、覆盖检查、契约验证、Web 独立包一致性与 `git diff --check`；此前 Chromium Web 主流程、审阅回归及 MCP stdio/浏览器闭环通过。本机没有 Xcode，iOS 证据来自 GitHub runner。此次 iOS 修复不改变平台覆盖单元：T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。
 
 ### 下一步
 
-等待 iOS #207 rerun 的 XCTest 完成并读取 xcresult；通过时记录实际单测/UI 数量与工件，但仍保留真机和辅助功能的 partial 限制；失败时依据 xcresult 定位具体断言再修。下一代码任务继续按任务队列依赖执行。任何代码更新后重跑隐私、契约、覆盖检查，并同步 PR #1、PR #2 和本交接。
+先等 iOS #208 获取 runner，核对弹层输入框可点击、38 项单测及所有 UI 测试的完整结果；若失败，先读取 xcresult 与首个断言再修。并行收齐 Android #248、Windows #189、macOS #183 的终态。物理设备、VoiceOver、低存储、进程中断和跨设备恢复仍是独立验收项。每次代码更新后重跑隐私/契约/矩阵门禁，并同步 PR #1、PR #2、[平台进度](docs/platform-migration/progress.md)、[机器任务队列](docs/product/assessment-2026-12/tasks.json)和本交接。
+
 
 ## 最新接续（2026-12-12 · PR #1 head b62b529）
 

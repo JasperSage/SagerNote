@@ -1274,6 +1274,7 @@
         "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
+        "2026-12-13, code head 224d009: iOS #207 rerun attempt 4 reached a macOS runner; simulator App build and 38/38 unit tests passed, UI 5/6. The create/edit/select case failed because the visible name field was not hittable and tap timed out (artifact 16632850505). Commit 224d009 adds full-screen modal ZStack ordering and an XCTest hittability wait. iOS #208 job 150755229853 is queued. Keep T04 in_progress and iOS partial until current-head build/UI suite and device/recovery acceptance pass.",
         "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
@@ -2060,6 +2061,7 @@
         "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "follow_up": [
+        "2026-12-13, code head 224d009: iOS #207 attempt 4's board-creation prompt was present but not tappable; artifact 16632850505. Commit 224d009 fixes overlay ordering and tests wait for a hittable field. Current iOS #208 job 150755229853 is queued. Keep T05 in_progress and iOS partial; continue to require current-head UI navigation/scroll restoration plus real-device, gesture and accessibility evidence.",
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
         "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
@@ -2609,50 +2611,50 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6",
-    "current_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
+    "current_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
     "latest_ci_snapshot": {
-      "workflow_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
+      "workflow_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #352",
-          "run": 48998482577,
-          "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "passed - sensitive-data scan, UTF-8, shared contracts and 12x5 platform matrix.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482577"
+          "name": "Repository Quality #353",
+          "run": 49012610211,
+          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "result": "success — sensitive data, source encoding, shared contracts, and 12×5 platform matrix passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610211"
         },
         {
-          "name": "Android #247",
-          "run": 48998482611,
-          "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "passed - Android JVM/data tests, Debug APK and Android 35 Compose E2E.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482611"
+          "name": "Android #248",
+          "run": 49012610200,
+          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "result": "in_progress — Android JVM/data tests and Debug APK passed; Android 35 Compose E2E is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610200"
         },
         {
-          "name": "Windows #188",
-          "run": 48998482576,
-          "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "passed - Web/MCP, Tauri, installer and recovery checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482576"
+          "name": "Windows #189",
+          "run": 49012610201,
+          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "result": "in_progress — browser/MCP, desktop layout and Tauri check passed; Rust unit tests are running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610201"
         },
         {
-          "name": "macOS #182",
-          "run": 48998482589,
-          "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "passed - WebKit, Tauri, package, MCP and storage recovery checks.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482589"
+          "name": "macOS #183",
+          "run": 49012610221,
+          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "result": "in_progress — WebKit/browser/MCP and desktop layout checks passed; Tauri target check is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610221"
         },
         {
-          "name": "iOS #207 rerun attempt 4",
-          "run": 48998482572,
-          "job": 150734835720,
-          "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
-          "result": "attempts 1–3 cancelled before runner acquisition. Rerun acquired macos-15-intel; XcodeGen, project generation and simulator App build passed; XCTest in progress. No test pass claimed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720"
+          "name": "iOS #208",
+          "run": 49012610219,
+          "job": 150755229853,
+          "commit": "224d0091e34d133fb3a046480c23a1c84cc3a7af",
+          "result": "queued — simulator job has not started; no build or test result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853"
         }
       ],
-      "note": "Current source head b1d18bc. Quality, Android, Windows and macOS passed. D-drive local Windows Chromium browser/MCP E2E passed. iOS runner was acquired on rerun; simulator build passed and XCTest is pending. No coverage status changes; T04/T05 remain in_progress and iOS/macOS remain partial."
+      "note": "Quality #353 passed; Android #248, Windows #189 and macOS #183 were in progress at the snapshot; iOS #208 queued with no steps. iOS #207 attempt 4 built and passed 38/38 unit tests but failed 1/6 UI cases because the creation name field was not hittable. Commit 224d009 applies the modal layering fix and waits for hittability. T04/T05 remain in_progress; iOS/macOS remain partial."
     },
-    "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070"
+    "latest_validation_head": "224d0091e34d133fb3a046480c23a1c84cc3a7af"
   }
 }

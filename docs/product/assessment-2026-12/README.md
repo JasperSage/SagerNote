@@ -1,11 +1,13 @@
-## 最新工程验收（2026-12-13 · PR #1 head b1d18bc）
+## 最新工程验收（2026-12-13 · PR #1 head 224d009）
 
-- Repository Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576) 与 macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 在当前代码头通过。
-- iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 的前三次尝试未取得 runner；重跑 job [150734835720](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150734835720) 已取得 macos-15-intel，XcodeGen、项目生成与模拟器 App 编译通过，XCTest 仍在运行。当前不记录 iOS 测试通过。
-- D 盘本机复核通过敏感数据扫描、12×5 覆盖、JS/Python 共享契约、Web 独立包检查，以及 Windows Chromium 下的 Web 主流程、审阅回归和 MCP 浏览器/stdio 闭环。临时 npm 与 Playwright 工具保存在 D 盘，不改动系统 Node/npm。
-- T04/T05 保持 in_progress；iOS/macOS 保持 partial。覆盖矩阵未因 runner 或单独编译成功而升级；真机、VoiceOver、低存储及进程终止恢复仍待验收。
+- Repository Quality [#353](https://github.com/JasperSage/SagerNote/actions/runs/49012610211) 已通过敏感数据扫描、源码编码、共享契约与 12×5 覆盖校验。
+- iOS #207 第 4 次重跑完成模拟器 App build 与 38/38 单测，UI 5/6。创建画板的名称框不可点击（`isHittable == false`），测试点击超时；工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复弹层层级并让 UI 测试等待输入框可交互。
+- 当前 iOS [#208](https://github.com/JasperSage/SagerNote/actions/runs/49012610219/job/150755229853) 尚在 runner 队列，不能记为构建通过。Android [#248](https://github.com/JasperSage/SagerNote/actions/runs/49012610200)、Windows [#189](https://github.com/JasperSage/SagerNote/actions/runs/49012610201)、macOS [#183](https://github.com/JasperSage/SagerNote/actions/runs/49012610221) 仍在运行；阶段结果与证据见[平台进度](../../platform-migration/progress.md)。
+- D 盘提交前检查通过敏感扫描、12×5 矩阵、JS/Python 契约、Web 包一致性和 `git diff --check`。没有本机 Xcode。T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)；没有能力单元升级。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
+
+
 
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
 
