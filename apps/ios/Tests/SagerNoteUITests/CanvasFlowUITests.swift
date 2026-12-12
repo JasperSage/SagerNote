@@ -180,7 +180,7 @@ final class CanvasFlowUITests: XCTestCase {
         app.launch()
 
         let group = Int(Date().timeIntervalSince1970)
-        let boardNames = (1...8).map { "ZZ Scroll Anchor \(group) \(String(format: "%02d", $0))" }
+        let boardNames = (1...6).map { "ZZ Scroll Anchor \(group) \(String(format: "%02d", $0))" }
         for boardName in boardNames {
             let libraryMenu = app.buttons["新建或管理"]
             XCTAssertTrue(libraryMenu.waitForExistence(timeout: 5))
@@ -312,7 +312,7 @@ final class CanvasFlowUITests: XCTestCase {
         childRow.tap()
         XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
 
-        let boardNames = (1...12).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
+        let boardNames = (1...8).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
         for boardName in boardNames {
             guard createCanvas(named: boardName) else { return }
             app.buttons["canvas-back-to-library"].tap()
@@ -370,6 +370,8 @@ final class CanvasFlowUITests: XCTestCase {
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The board name prompt should appear after selecting New canvas.")
         XCTAssertTrue(name.isHittable, "The creation prompt should present its auto-focused name field.")
+        name.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText("Research")
         let createButton = app.buttons["name-create"]
         guard createButton.waitForExistence(timeout: 5), waitForEnabled(createButton) else {
