@@ -1,11 +1,14 @@
-## 当前接续（2026-12-12 · PR #1 head 5e1e619）
+## 当前接续（2026-12-12 · PR #1 head a547420）
 
-- 当前代码头 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4)。Repository Quality [#338](https://github.com/JasperSage/SagerNote/actions/runs/48926363044) 已通过源码编码、敏感数据、共享契约和 11×5 覆盖扫描。
-- 前一头 1f09403 的 Android #232、Windows #173 全流程通过；macOS #167 的 DMG 构建仍在运行。对应工件摘要在平台进度文档中。
-- iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360) 36/36 单测通过，UI 3/4 通过。唯一失败为“新建画板”菜单快照超出 3 秒等待窗口，动作随后成功。结果工件 [16595463358](https://github.com/JasperSage/SagerNote/actions/runs/48924083360/artifacts/16595463358)。
-- 修复提交 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4) 将五处菜单项等待改为 10 秒。Quality #338 通过；iOS #193、Android #233、Windows #174 执行中，macOS #168 排队中。
-- 用户旧 iOS #48745167611 是零步骤取消，不作当前代码验收。iOS/macOS 保持 partial，T04/T05 保持 in_progress。
-- D 盘隔离验证克隆在 docs-only head 6fb219d 上通过敏感扫描、11×5 覆盖、Web 打包、JS/Python Schema 和 JSON 检查；本次更新后会再复跑。源码编码由 Quality #338 覆盖。
+- 当前代码提交 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf)。Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 隐私、源码编码、共享契约与覆盖检查通过。
+- Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 与 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 当前头全流程通过；产物摘要见平台进度文档。
+- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 模拟器 App build 通过、XCTest 仍运行。#194 的 36/36 单测与 3/4 UI 通过；最后失败是 8 秒内读取文本框值未更新，但后续成功创建标题为 Research 的画板。a547420 移除这条重复中间断言，保留创建后标题核验。
+- macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 仍在 Rust setup；前一头 #168 完整通过，但不替代当前头。
+- 用户旧 iOS #48745167611 是零步骤取消。覆盖不升级：iOS/macOS partial，T04/T05 in_progress；Android 模拟器不代替真机。
+- 文档分支当前新快照需在 D 盘隔离克隆重新复跑敏感扫描、11×5 覆盖、Web 打包与 JS/Python 契约检查，再更新本行验证头。
+
+
+
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 
 - iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
