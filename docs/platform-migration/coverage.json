@@ -1101,6 +1101,93 @@
           "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
         }
       }
+    },
+    {
+      "id": "editor_draft_recovery",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Windows CI · Node 24 · Chromium/WebKit browser, MCP and desktop workflows.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+          ],
+          "note": "Browser and MCP end-to-end checks passed on source commit fc39fe8; IndexedDB draft persistence remains device-local and is not application-layer encrypted."
+        }
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/EditorDraftStore.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/EditorDraftStoreTest.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Ubuntu CI · Temurin JDK 17 · Android 35 x86_64 emulator.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061354",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061392"
+          ],
+          "note": "Data/JVM tests, debug APK and Compose E2E passed, including new-card system-back recovery, stale-revision protection and custom-card save/readback. Physical-device low-storage and force-stop cases remain unverified."
+        }
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/EditorDraftStore.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "runner_not_started",
+          "platform_environment": "Two attempts were cancelled after about 15 minutes queued with zero steps and no logs; no runner was assigned.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061369"
+          ],
+          "note": "iOS runs #122/#97 attempt 1 and attempt 2 ended before runner setup with no steps or logs. No build or test is claimed; this does not establish a source-code failure."
+        }
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          ".github/workflows/macos.yml"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "runner_not_started",
+          "platform_environment": "Two attempts were cancelled after about 15 minutes queued with zero steps and no logs; no runner was assigned.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
+          ],
+          "note": "macOS runs #122/#97 attempt 1 and attempt 2 ended before runner setup with no steps or logs. No build or test is claimed; this does not establish a source-code failure."
+        }
+      },
+      "windows": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Windows CI · Node 24 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+          ],
+          "note": "Browser/MCP, desktop layout, Tauri, Rust tests, NSIS packaging, restart/restore and bundled MCP checks passed on source commit fc39fe8."
+        }
+      }
     }
   ],
   "audit_schema_version": 1,
@@ -1119,43 +1206,49 @@
         {
           "name": "Repository Quality #341",
           "run": 48935287764,
-          "result": "success — full sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 coverage validation.",
+          "result": "success — repository-wide sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287764"
         },
         {
           "name": "Android #236",
           "run": 48935287830,
-          "result": "in_progress — JVM/data tests and APK passed; Android 35 Compose E2E is running.",
+          "result": "success — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16600131850, archive SHA-256 9dac968916dc0b7f312e6b64055f59232c04f3ac1113e653a0888246e19ab07c.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287830"
         },
         {
           "name": "Windows #177",
           "run": 48935287762,
-          "result": "in_progress — browser/MCP, layout, Tauri check and host tests are running; installer/recovery pending.",
+          "result": "success — browser/MCP/storage, Tauri/Rust, NSIS, restart/restore and packaged MCP. Installer artifact 16600031352, archive SHA-256 4d42334909ed1fe1ab756926d1ab08445a424ef0873bb4b663eede63fa8f0590.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287762"
-        },
-        {
-          "name": "iOS #196",
-          "run": 48935287770,
-          "result": "in_progress — runner acquired; XcodeGen setup active; simulator build/XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
         },
         {
           "name": "macOS #171",
           "run": 48935287765,
-          "result": "pending — uses dtolnay/rust-toolchain plus Swatinem/rust-cache to avoid compiling Homebrew bash; no build evidence yet.",
+          "result": "success — Rust setup/cache, WebKit, Tauri target, host tests, App/DMG, bundled MCP, storage recovery, checksum and artifact upload. Preview artifact 16601068718, archive SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
         },
         {
-          "name": "macOS #170",
+          "name": "macOS attachment paging benchmark",
+          "run": 48935287765,
+          "result": "uploaded benchmark artifact 16599868959, archive SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+        },
+        {
+          "name": "iOS #196",
+          "run": 48935287770,
+          "result": "in_progress — XcodeGen, project generation and simulator App build passed; Run iOS unit tests has run for over 23 minutes without a reported failure or completion.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
+        },
+        {
+          "name": "macOS #170 (superseded)",
           "run": 48931954376,
-          "result": "in_progress at the prior Set up Rust step when head 035643d was recorded; no macOS app/DMG, MCP or recovery evidence.",
+          "result": "cancelled while Set up Rust was active after PR head advanced; no App/DMG or recovery evidence.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
         },
         {
           "name": "iOS #195 (previous app head a547420)",
           "run": 48931954411,
-          "result": "passed — simulator build, 36/36 unit tests, 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
+          "result": "success — simulator App build, 36/36 unit tests and 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
@@ -1165,11 +1258,11 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
         }
       ],
-      "note": "Commit 035643d changes macOS CI setup only; it does not change application code. Local D-drive validation passed for the current code head. Keep iOS/macOS partial and T04/T05 in_progress until current-head platform tests and broader acceptance are complete. The previous iOS #195 pass is from app head a547420 and does not replace current-head reruns."
+      "note": "Commit 035643d changes macOS CI setup only; application code is unchanged. Quality, Android, Windows and macOS pass on this head. iOS simulator App build passed but XCTest remains active. Keep iOS partial and T04/T05 in_progress; prior iOS #195 passed on app head a547420 but does not replace #196. The user-reported #48745167611 had zero steps."
     },
     "current_head": "035643db8cab30eef1101f1d233eed9d445cb145",
     "latest_validation_head": "035643db8cab30eef1101f1d233eed9d445cb145",
-    "previous_documentation_commit": "555fe3042fc719c635bee908c32ea86f1ac7fe38"
+    "previous_documentation_commit": "d0d1ae4b010678b6a3fd86adff298d5fcc79f094"
   },
   "latest_ci_snapshot": {
     "workflow_head": "035643db8cab30eef1101f1d233eed9d445cb145",
@@ -1178,43 +1271,49 @@
       {
         "name": "Repository Quality #341",
         "run": 48935287764,
-        "result": "success — full sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 coverage validation.",
+        "result": "success — repository-wide sensitive-data scan, UTF-8 source guard, shared contracts and 12×5 platform matrix.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287764"
       },
       {
         "name": "Android #236",
         "run": 48935287830,
-        "result": "in_progress — JVM/data tests and APK passed; Android 35 Compose E2E is running.",
+        "result": "success — JVM/data tests, Debug APK, Android 35 Compose E2E and artifact upload. Artifact 16600131850, archive SHA-256 9dac968916dc0b7f312e6b64055f59232c04f3ac1113e653a0888246e19ab07c.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287830"
       },
       {
         "name": "Windows #177",
         "run": 48935287762,
-        "result": "in_progress — browser/MCP, layout, Tauri check and host tests are running; installer/recovery pending.",
+        "result": "success — browser/MCP/storage, Tauri/Rust, NSIS, restart/restore and packaged MCP. Installer artifact 16600031352, archive SHA-256 4d42334909ed1fe1ab756926d1ab08445a424ef0873bb4b663eede63fa8f0590.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287762"
-      },
-      {
-        "name": "iOS #196",
-        "run": 48935287770,
-        "result": "in_progress — runner acquired; XcodeGen setup active; simulator build/XCTest pending.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
       },
       {
         "name": "macOS #171",
         "run": 48935287765,
-        "result": "pending — uses dtolnay/rust-toolchain plus Swatinem/rust-cache to avoid compiling Homebrew bash; no build evidence yet.",
+        "result": "success — Rust setup/cache, WebKit, Tauri target, host tests, App/DMG, bundled MCP, storage recovery, checksum and artifact upload. Preview artifact 16601068718, archive SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
       },
       {
-        "name": "macOS #170",
+        "name": "macOS attachment paging benchmark",
+        "run": 48935287765,
+        "result": "uploaded benchmark artifact 16599868959, archive SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287765"
+      },
+      {
+        "name": "iOS #196",
+        "run": 48935287770,
+        "result": "in_progress — XcodeGen, project generation and simulator App build passed; Run iOS unit tests has run for over 23 minutes without a reported failure or completion.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/48935287770"
+      },
+      {
+        "name": "macOS #170 (superseded)",
         "run": 48931954376,
-        "result": "in_progress at the prior Set up Rust step when head 035643d was recorded; no macOS app/DMG, MCP or recovery evidence.",
+        "result": "cancelled while Set up Rust was active after PR head advanced; no App/DMG or recovery evidence.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
       },
       {
         "name": "iOS #195 (previous app head a547420)",
         "run": 48931954411,
-        "result": "passed — simulator build, 36/36 unit tests, 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
+        "result": "success — simulator App build, 36/36 unit tests and 4/4 UI tests; artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
       },
       {
@@ -1224,6 +1323,6 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611"
       }
     ],
-    "note": "Commit 035643d changes macOS CI setup only; it does not change application code. Local D-drive validation passed for the current code head. Keep iOS/macOS partial and T04/T05 in_progress until current-head platform tests and broader acceptance are complete. The previous iOS #195 pass is from app head a547420 and does not replace current-head reruns."
+    "note": "Commit 035643d changes macOS CI setup only; application code is unchanged. Quality, Android, Windows and macOS pass on this head. iOS simulator App build passed but XCTest remains active. Keep iOS partial and T04/T05 in_progress; prior iOS #195 passed on app head a547420 but does not replace #196. The user-reported #48745167611 had zero steps."
   }
 }

@@ -1,12 +1,10 @@
 ## 当前接续（2026-12-12 · PR #1 head 035643d）
 
-- 代码头 [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 仅改 macOS workflow 的 Rust setup/cache；应用源码和行为未变。
-- Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764) 已通过仓库隐私、编码、共享契约和 12×5 矩阵检查。D 盘隔离副本的隐私扫描、覆盖、JS/Python Schema、Web 打包和 YAML 检查也通过。
-- 当前头 Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830) 的 JVM/APK 通过、Compose E2E 运行中；Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 在 Tauri check；iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 在 XcodeGen；macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 尚在队列。
-- macOS #170 当时仍卡在 Set up Rust，无 App/DMG 或恢复测试结果；新 #171 用 dtolnay/rust-toolchain@stable + Swatinem/rust-cache@v2 绕开 Homebrew bash 源码编译，必须等待完整结果再判断。
-- iOS #195 在前一应用代码头 a547420 完整通过：simulator、36/36 单测、4/4 UI；当前 #196 仍需完成复验。用户旧检查 #48745167611 为零步骤取消，无源码失败/通过结论。
-- 覆盖不升级：iOS/macOS partial；T04/T05 in_progress；Android 模拟器仍不代替设备测试。PR #1/#2 open、未合并。下一次接手先收齐 #171/#236/#177/#196，然后只按失败证据修复。
-- 文档最新上一头 [555fe30](https://github.com/JasperSage/SagerNote/commit/555fe3042fc719c635bee908c32ea86f1ac7fe38) 的 D 盘校验已通过；本次交接更新提交后再对新 docs head 复跑扫描与契约检查。
+- [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 仅改 macOS Rust CI setup/cache。Repository Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764)、Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830)、Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 与 macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 当前头全通过。
+- macOS #171 的 .app/DMG、MCP、存储恢复、checksum 与上传通过；预览 artifact 16601068718（SHA-256 9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506），附件分页 artifact 16599868959（SHA-256 c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84）。
+- iOS #196 已完成 simulator App build，但 XCTest 运行超 23 分钟仍无终态；需要继续等，结果出来前保持 iOS partial。#195 36/36 + 4/4 的旧应用头结果保留作历史证据。用户给的 #48745167611 是零步骤取消。
+- 当前 coverage.json 需要保留 12 个能力，其中新增的 editor_draft_recovery 已从共享代码分支同步；T04/T05 继续 in_progress。D 盘本次矩阵行更新后须复验，并将新的 docs commit 与 CI 状态写入 PR #2。
+- PR #1/#2 均 open、未合并。接手第一步先检查 #196，再完成 D 盘文档验证；不要触碰 D:/code/SagerNote 里的用户未提交内容。
 
 ## 当前接续（2026-12-12 · PR #1 head f53f327）
 

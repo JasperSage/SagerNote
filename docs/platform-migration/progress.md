@@ -1,17 +1,17 @@
 ## 最新接续（2026-12-12 · PR #1 head 035643d）
 
-- 代码头 [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 只调整 macOS CI 的 Rust 安装与缓存，没有改应用代码。改用官方 dtolnay/rust-toolchain 和 Swatinem/rust-cache，跳过当前 Action 在 Intel runner 上通过 Homebrew 编译 Bash 的慢步骤。
-- 当前头 Repository Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764) 已通过：仓库敏感数据扫描、UTF-8 源码检查、共享契约和 12×5 覆盖矩阵。D 盘隔离副本也通过隐私扫描、矩阵、JS/Python 契约、独立 Web 打包及 YAML 语法检查。
-- Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830) 当前 JVM/data 与 APK 已通过，Android 35 Compose E2E 仍在跑；Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 已通过浏览器/MCP 与布局，Tauri/安装包及恢复流程待结果；iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 已取到 runner，当前在 XcodeGen，simulator build/XCTest 待执行。
-- macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 使用新 Rust setup，当前排队，尚无编译或应用验收。旧 [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 上次检查仍停在 Set up Rust；不能据此记为成功或源码失败。
-- iOS 上一个应用代码头 [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 已通过 simulator build、36/36 单测和 4/4 UI 测试；结果工件 [16599870483](https://github.com/JasperSage/SagerNote/actions/runs/48931954411/artifacts/16599870483)，SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76。它验证的是前一应用代码头 a547420，当前头 #196 仍要完成复验。
-- 用户提供的旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在第一步前取消：没有编译/测试，也不是源码失败。覆盖矩阵不因本次 CI 调整升级；iOS/macOS 维持 partial，T04/T05 继续 in_progress，Android 模拟器也不等于真机验收。
+- 代码头 [035643d](https://github.com/JasperSage/SagerNote/commit/035643db8cab30eef1101f1d233eed9d445cb145) 只修改 macOS CI 的 Rust setup/cache；应用源码未变。移除 Homebrew bash 源码构建后，macOS [#171](https://github.com/JasperSage/SagerNote/actions/runs/48935287765) 已完整通过 Rust setup/cache、WebKit、Tauri、宿主测试、App/DMG、包内 MCP、存储恢复、checksum 和工件上传。预览工件 [16601068718](https://github.com/JasperSage/SagerNote/actions/runs/48935287765/artifacts/16601068718)，SHA-256 `9d1d9d69b6b37637b7a50528d35ee9cbf2c9ec2f656d68d7dda6d8a0cb4bc506`；分页基准工件 [16599868959](https://github.com/JasperSage/SagerNote/actions/runs/48935287765/artifacts/16599868959)，SHA-256 `c6f99418301c3f351a1ca69d1931dcae414b331fe87c804d92713d32abdcdd84`。
+- Repository Quality [#341](https://github.com/JasperSage/SagerNote/actions/runs/48935287764) 通过仓库敏感数据扫描、UTF-8 源码检查、共享契约和 12×5 覆盖检查。
+- Android [#236](https://github.com/JasperSage/SagerNote/actions/runs/48935287830) 与 Windows [#177](https://github.com/JasperSage/SagerNote/actions/runs/48935287762) 当前头全流程通过。Android APK 工件 [16600131850](https://github.com/JasperSage/SagerNote/actions/runs/48935287830/artifacts/16600131850)，SHA-256 `9dac968916dc0b7f312e6b64055f59232c04f3ac1113e653a0888246e19ab07c`；Windows 安装包工件 [16600031352](https://github.com/JasperSage/SagerNote/actions/runs/48935287762/artifacts/16600031352)，SHA-256 `4d42334909ed1fe1ab756926d1ab08445a424ef0873bb4b663eede63fa8f0590`。
+- iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 已通过 XcodeGen、工程生成和 simulator App 构建。XCTest 单测步骤仍进行中（记录时已超过 23 分钟），没有失败或完成结果；当前不能登记 iOS 通过。上一个应用代码头 [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 的 36/36 单测、4/4 UI 测试已通过，但它属于 a547420。
+- macOS 旧 [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 在分支更新后于 Rust setup 取消，没有 App/DMG 或恢复证据。用户旧 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，不代表源码失败或通过。
+- 覆盖矩阵同步了共享代码分支的第 12 项 `editor_draft_recovery`，所有未验项目状态保持不变；iOS/macOS 仍 partial，T04/T05 仍 in_progress。Android 模拟器验收不替代真机。D 盘独立文档克隆 d0d1ae4 的敏感扫描、11×5 矩阵、共享契约、归档、独立 Web、合成语料和审计字段检查通过；本次新增矩阵行后需重新校验。
 
 ### 接续步骤
-1. 等待 macOS #171 实际取得 runner，核对 Rust setup、WebKit、Tauri、App/DMG、MCP 与存储恢复全链路。
-2. 收齐 Android #236、Windows #177、iOS #196 当前头结果；读取失败步骤日志后针对性修复。
-3. 重新记录各平台工件摘要、敏感扫描、矩阵和任务状态；没有本轮证据的平台保持 partial。
-4. 后续实现仍从 docs/product/assessment-2026-12/execution.md 与 tasks.json 逐项推进；本次验证目录在 D 盘 D:/code/_sagernote_validation_e01d，不触碰 C 盘软件目录。
+1. 继续检查 iOS #196 的 XCTest 终态；若失败，读取 job logs 和 xcresult，按具体断言修复，不把慢步骤推断为失败。
+2. 完成本次 12×5 文档矩阵的 D 盘复验，然后更新 PR #2 描述。
+3. 若 iOS 测试通过，记录测试数和工件摘要；仅更新可由该流程直接覆盖的证据，不因模拟器通过而关闭设备验收缺口。
+4. 持续从 docs/product/assessment-2026-12/execution.md 与 tasks.json 接续，保留 T04/T05 的 in_progress 状态直到完整验收。
 
 ## 最新接续（2026-12-12 · PR #1 head de351a5）
 
