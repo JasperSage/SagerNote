@@ -1,3 +1,18 @@
+## 当前接续（2026-12-12 · PR #1 head 620da7c）
+
+- 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
+- 增加 scripts/verify_source_encoding.mjs 并纳入 Repository Quality。D 盘本机检查覆盖 217 个追踪源码/配置文件、0 个编码错误；当前 head 的 [Quality #331](https://github.com/JasperSage/SagerNote/actions/runs/48907703444) 隐私、源码编码、共享契约和平台矩阵检查均通过。
+- 旧代码头 94a0b79 的 Android [#225](https://github.com/JasperSage/SagerNote/actions/runs/48904713318)、Windows [#166](https://github.com/JasperSage/SagerNote/actions/runs/48904713384)、macOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48904713331) 均全流程通过；Android、Windows、macOS 工件与 SHA‑256 保存在机器快照。这些是修复前代码头证据，不冒充当前头验收。
+- 修复后的当前 head：Android [#226](https://github.com/JasperSage/SagerNote/actions/runs/48907703361) 已过 JVM/data 与 APK，Compose E2E 进行中；Windows [#167](https://github.com/JasperSage/SagerNote/actions/runs/48907703362) 已过浏览器/MCP、附件分页和布局检查，Tauri 检查进行中；macOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48907703392) 正在配置 Rust；iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 正在安装 XcodeGen，尚未构建。
+- iOS [#185](https://github.com/JasperSage/SagerNote/actions/runs/48904713415) 使用损坏源码，在 EmitSwiftModule 阶段仍由 Xcode service 终止，XCTest 未开始；不能用于判断恢复是否有效。#186 是首个有效源码复验。本轮覆盖状态未升级：iOS partial，T04/T05 in_progress；Android #221 teardown 波动仍未定位。
+
+### 下一步
+收齐 #186 的模拟器 build 与 XCTest，再按当前 head 收齐 #226/#167/#161。若恢复源码后模块发射仍失败，依照慢类型检查诊断拆分热点并继续留存失败步骤、日志与回退点。
+
+接续时按当前 head 区分历史通过与新头待验收。先读本节，再读 [平台进度](../docs/platform-migration/progress.md)、[覆盖矩阵](../docs/platform-migration/coverage.json)、[机器任务队列](product/assessment-2026-12/tasks.json)。目前 #186/#226/#167/#161 仍待结果；不能把旧 head 成功或 runner setup 写成当前平台完成。
+
+---
+
 ## 当前接续（2026-12-12 · PR #1 head 94a0b79）
 
 - Repository Quality [#330](https://github.com/JasperSage/SagerNote/actions/runs/48904713380) 已通过当前代码头的全仓敏感数据扫描、共享契约与平台覆盖检查。
