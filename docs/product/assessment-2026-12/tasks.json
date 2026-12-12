@@ -1451,37 +1451,37 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #334",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — full sensitive-data scan, source encoding, shared contracts and five-platform coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
+          "name": "Repository Quality #335",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168749"
         },
         {
-          "name": "Android #229",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16590489721, SHA-256 a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245945"
+          "name": "iOS #190",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — unique accessibility identifiers applied to all library create menu queries; UI regression result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168782"
         },
         {
-          "name": "Windows #170",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16589399271, SHA-256 aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914246018"
+          "name": "macOS #165",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168704"
         },
         {
-          "name": "iOS #189",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "in progress — simulator app build passed; XCTest still running; no final result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245952"
+          "name": "Android #230",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168796"
         },
         {
-          "name": "macOS #164",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "in progress — WebKit/browser/layout and Tauri target checks passed; shared host unit tests active; App/DMG and packaged MCP/storage recovery pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245949"
+          "name": "Windows #171",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168720"
         }
       ],
-      "latest_validation_head": "e01d12b92beaa3873a37d8155e661621b535bba4"
+      "latest_validation_head": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61"
     },
     {
       "id": "T05",
@@ -2168,37 +2168,37 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "e01d12b92beaa3873a37d8155e661621b535bba4",
+      "latest_validation_head": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #334",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — full sensitive-data scan, source encoding, shared contracts and five-platform coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
+          "name": "Repository Quality #335",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "passed — repository-wide sensitive-data scan, source encoding, shared contracts and 11×5 platform coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168749"
         },
         {
-          "name": "Android #229",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16590489721, SHA-256 a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245945"
+          "name": "iOS #190",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — unique accessibility identifiers applied to all library create menu queries; UI regression result pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168782"
         },
         {
-          "name": "Windows #170",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16589399271, SHA-256 aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914246018"
+          "name": "macOS #165",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head desktop build, host tests, packaged MCP/storage recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168704"
         },
         {
-          "name": "iOS #189",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "in progress — simulator app build passed; XCTest still running; no final result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245952"
+          "name": "Android #230",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head JVM/data, APK, Android 35 Compose E2E and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168796"
         },
         {
-          "name": "macOS #164",
-          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
-          "result": "in progress — WebKit/browser/layout and Tauri target checks passed; shared host unit tests active; App/DMG and packaged MCP/storage recovery pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245949"
+          "name": "Windows #171",
+          "commit": "5e6833ea7fd931a348f3ab7a385e82ae0bb57d61",
+          "result": "in progress — current-head browser/MCP, desktop installer, recovery and artifact pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48918168720"
         }
       ]
     },
