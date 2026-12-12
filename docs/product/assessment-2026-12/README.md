@@ -1,14 +1,13 @@
 ## 最新工程验收（2026-12-12 · PR #1 head e01d12b）
 
 - 当前代码头 [e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。Repository Quality [#334](https://github.com/JasperSage/SagerNote/actions/runs/48914245912) 已通过源码编码、全仓敏感数据扫描、共享契约和五端覆盖矩阵检查。
-- 前一代码头 [4f67c0b](https://github.com/JasperSage/SagerNote/commit/4f67c0b1525ba617bb349a0a9bdeddfb0ca2eb76) 的 Android [#228](https://github.com/JasperSage/SagerNote/actions/runs/48910046007)、Windows [#169](https://github.com/JasperSage/SagerNote/actions/runs/48910046014)、macOS [#163](https://github.com/JasperSage/SagerNote/actions/runs/48910046013) 全流程通过。Android 测试包 SHA-256 `c2bb5aa85a34e36c926349d30b0b5526f3795dd641d05df34e030df41ca3c38b`；Windows 安装包工件 SHA-256 `49c41153b42f325c18d89c0ee7a9ab3f25153f8751e34bb451bcc8a21fd1f08c`；macOS 预览工件 SHA-256 `6279b52628660f7acd061760ebffd01f3916a27d5debab605e4e523ffd898b7f`。
-- iOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/48910046032) App 构建通过，但 XCTest 有 1/36 失败，UI 流程 3/4 失败。失败分析：草稿文件名测试期待了 identity 摘要而非 draftID 摘要；恢复后的正文和标题实际存在，但自动保存覆盖了“已恢复”状态；资料库菜单与空状态操作同名导致 UI 查询歧义；输入值断言早于系统输入稳定。
-- 修复已提交到当前头：草稿载入后记录最后持久化内容，未变化时不触发自动保存；菜单项/空状态项使用不同无障碍标识；测试期望修正为 draftID 的 SHA-256；UI 测试等待完整字段值再断言。[变更提交 d7e34a5](https://github.com/JasperSage/SagerNote/commit/d7e34a5748b0758850af84572d280aa2a7bb6355) · [最终测试提交 e01d12b](https://github.com/JasperSage/SagerNote/commit/e01d12b92beaa3873a37d8155e661621b535bba4)。
-- 当前头复验正在运行：iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 在 XcodeGen 安装；macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 在 Rust setup；Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 正跑数据/JVM与 APK；Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 已过公共契约/浏览器打包准备，正在跑浏览器/MCP E2E。未有这些运行的最终结论。
-- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为 `cancelled` 且 job 没有步骤，日志已不可取；这不证明源码失败或通过。覆盖状态不升级：iOS/macOS 仍 partial，T04/T05 仍 in_progress。Android 模拟器测试也不替代真机验收。
+- Android [#229](https://github.com/JasperSage/SagerNote/actions/runs/48914245945) 当前头完整通过 JVM/data、Debug APK 和 Android 35 Compose E2E；工件 [16590489721](https://github.com/JasperSage/SagerNote/actions/runs/48914245945/artifacts/16590489721)，SHA-256 `a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1`。
+- Windows [#170](https://github.com/JasperSage/SagerNote/actions/runs/48914246018) 当前头完整通过浏览器/MCP、存储、Tauri/Rust、NSIS、重启恢复和打包 MCP；安装包工件 [16589399271](https://github.com/JasperSage/SagerNote/actions/runs/48914246018/artifacts/16589399271)，SHA-256 `aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec`。
+- iOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/48914245952) 的工程生成和模拟器 App build 已通过，XCTest 仍在运行。iOS #188 中的草稿哈希期望、恢复提示、无障碍查询歧义和输入稳定性问题已有代码/测试修正，等待当前头确认。
+- macOS [#164](https://github.com/JasperSage/SagerNote/actions/runs/48914245949) 已通过 WebKit 和共享浏览器/桌面布局，Tauri 目标检查已通过，宿主单测进行中；DMG、随包 MCP 和存储恢复待完成。
+- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步骤前取消，job steps 为空；不作为源码验收证据。当前覆盖矩阵维持原状态，iOS/macOS 仍为 partial，T04/T05 仍 in_progress。
 
-完整评审、分步实施与失败回退见[产品评审](README.md)、[实施手册](execution.md)、[迁移进度](../../platform-migration/progress.md)、[机器任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[接手摘要](../../HANDOFF.md)。---
-
+详细步骤、失败处理和验证记录见[实施手册](execution.md)、[迁移进度](../../platform-migration/progress.md)、[机器任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[接手摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
 
 - 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
