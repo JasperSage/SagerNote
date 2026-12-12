@@ -1,13 +1,12 @@
-## 最新验证（2026-12-13 · PR #1 head eda4b74）
+## 最新验证（2026-12-13 · PR #1 head 657d88e）
 
-- iOS [#212 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) on `0e86955` built the simulator and passed 38/38 unit tests, but XCTest stopped before UI tests with AX loaded notification timeout. Attempt 2 executed all six UI tests and reported 11 UI failures: the Create button remained enabled and above the keyboard by frame geometry, but was not hittable; tapping computed `{-1,-1}`. Result artifact [16642462002](https://github.com/JasperSage/SagerNote/actions/runs/49028524503/artifacts/16642462002), SHA-256 `3f30bf63f7f6354222138f40636822280f33d3c890e13bea661614399b981732`.
-- Commit [eda4b74](https://github.com/JasperSage/SagerNote/commit/eda4b748b1b7a729c01156a65219663b47bd9249) removes the overlay's keyboard-safe-area override and the manual keyboard frame offset; SwiftUI now owns keyboard avoidance. Tests separately report enabled/hittable state and geometry. No shared data contract or stored format changed.
-- Local checks on the new source: privacy scan passed with no credentials/private keys; 12×5 matrix passed; UTF-8 scan covered 217 source/config files; corpus A recovery/hash check passed (342 pages); `git diff --check` passed. No Xcode is installed on this Windows machine.
-- Current-head Quality [#358](https://github.com/JasperSage/SagerNote/actions/runs/49036026508) passed. Android [#253](https://github.com/JasperSage/SagerNote/actions/runs/49036026472), Windows [#194](https://github.com/JasperSage/SagerNote/actions/runs/49036026484), macOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/49036026489) and iOS [#213](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) were in progress at the last check.
-- Coverage statuses did not change: T04/T05 `in_progress`, iOS/macOS `partial`. Physical-device, accessibility, interruption, restart recovery, and cross-device acceptance remain open.
+- iOS [#213 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) built the simulator and passed 38/38 unit tests, but all six UI flows ended with 10 failures at the same Create action. First failure: `testCanvasSearchKeepsQueryWhenReturningFromLibrary`; button maxY=472.594 and keyboard minY=472.175. Artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
+- Commit [657d88e](https://github.com/JasperSage/SagerNote/commit/657d88e0d36b672b67617c77ef1079392a7d0982) moves the focused name prompt up 24 pt and adds a 16 pt keyboard-clearance assertion. No shared contract or storage format changed.
+- Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731) passed. Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) are running.
+- D-drive privacy, 12×5 coverage, 217-file UTF-8, corpus A (342 pages) recovery/hash, and `git diff --check` validations passed. No Xcode is installed locally.
+- Coverage is unchanged: T04/T05 remain `in_progress`; iOS/macOS remain `partial`. Device, accessibility, interruption, recovery, and cross-device acceptance remain open.
 
-Next: inspect iOS #213's full UI suite, then collect all current-head workflow terminals and update the evidence table. A unit-test pass or queued/running job does not complete a platform.
-
+Next: inspect iOS #214's complete test result before further source changes. Do not promote any coverage cell from a passing build/unit test alone.
 ## 最新验证（2026-12-13 · PR #1 head 0489eb0）
 
 ### iOS #207 失败、修复与 runner 调整
@@ -451,4 +450,3 @@ Android #245 新增原子写入中断恢复测试通过：既有草稿保留可�
 
 - iOS bundle 解压现在显式比较 ZIPFoundation 返回的 CRC32 与 central directory；XCTest 分别验证原始 ZIP 字节损坏时 CRC 被拒绝，以及重新打包但 SHA-256 与 manifest 不符时附件被拒绝。实现提交 [82e9cfa](https://github.com/JasperSage/SagerNote/commit/82e9cfa74b1d6b0851154c08bc3e248e1a15f451)。
 - 隐私扫描与共享 Schema 检查 [Repository Quality #163](https://github.com/JasperSage/SagerNote/actions/runs/48070170157) 和 docs-only 检查 [#164](https://github.com/JasperSage/SagerNote/actions/runs/48070609669) 均通过。iOS simulator [run #45](https://github.com/JasperSage/SagerNote/actions/runs/48070170128) 仍 queued、0 steps，当前平台覆盖保持 partial。iOS 构建、单测和 UI 测试尚未由本轮 runner 验收。
-

@@ -4,11 +4,11 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "eda4b748b1b7a729c01156a65219663b47bd9249",
+    "code_head": "657d88e0d36b672b67617c77ef1079392a7d0982",
     "coverage_status_changes": [],
-    "current_issue": "On 0e86955, XCTest found the enabled iOS Create button above the keyboard but not hittable across canvas and folder creation. SwiftUI safe-area avoidance and a manual keyboard offset conflicted.",
-    "fix_commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
-    "fix": "Remove the keyboard safe-area override and manual keyboard frame offset; let SwiftUI position the dialog. Keep keyboard focus user initiated.",
+    "current_issue": "On eda4b74, removing keyboard avoidance overrides did not fix iOS creation hit testing. XCTest ran all six UI flows: all failed at the Create action; the first frame ended 0.419 pt into the keyboard top boundary.",
+    "fix_commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+    "fix": "When the name field is focused, add a 48 pt transparent bottom spacer so the prompt shifts upward 24 pt. Assert a 16 pt minimum Create-button gap above the keyboard in the search round-trip UI test.",
     "previous_attempt": {
       "ios_run": "https://github.com/JasperSage/SagerNote/actions/runs/49028524503",
       "result": "attempt 1: simulator build and 38/38 unit tests passed, XCTest AX startup timeout before UI tests; attempt 2: simulator build and unit tests passed, six UI tests executed with 11 hitability-related failures.",
@@ -16,11 +16,36 @@
       "artifact_sha256": "3f30bf63f7f6354222138f40636822280f33d3c890e13bea661614399b981732"
     },
     "current_head_runs": [
-      {"name": "Repository Quality #358", "run": 49036026508, "result": "success", "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026508"},
-      {"name": "Android #253", "run": 49036026472, "result": "in_progress", "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026472"},
-      {"name": "iOS #213", "run": 49036026473, "result": "in_progress", "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026473"},
-      {"name": "Windows #194", "run": 49036026484, "result": "in_progress", "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026484"},
-      {"name": "macOS #188", "run": 49036026489, "result": "in_progress", "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026489"}
+      {
+        "name": "Repository Quality #359",
+        "run": 49041461731,
+        "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461731"
+      },
+      {
+        "name": "Android #254",
+        "run": 49041461703,
+        "result": "in_progress — current-head Android build and tests running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461703"
+      },
+      {
+        "name": "iOS #214",
+        "run": 49041461787,
+        "result": "in_progress — current-head simulator build and XCTest running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
+      },
+      {
+        "name": "macOS #189",
+        "run": 49041461702,
+        "result": "in_progress — current-head WebKit, host, packaging and recovery checks running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461702"
+      },
+      {
+        "name": "Windows #195",
+        "run": 49041461720,
+        "result": "in_progress — current-head browser, desktop, installer and recovery checks running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461720"
+      }
     ],
     "local_checks": [
       "python scripts/check_sensitive_data.py",
@@ -30,9 +55,9 @@
       "git diff --check"
     ],
     "next_steps": [
-      "Inspect iOS #213 complete UI suite and xcresult before any further source change.",
-      "Fetch all five current-head workflow terminal results.",
-      "Update execution.md, progress.md, HANDOFF.md, coverage metadata, PR #1 and PR #2 with final evidence; keep iOS/macOS partial and T04/T05 in_progress unless their acceptance conditions are met."
+      "Inspect iOS #214's complete build, 38-unit suite, six UI flows, failure geometry and xcresult artifact.",
+      "Keep iOS/macOS partial and T04/T05 in_progress; do not promote coverage while current-head jobs are running or until device/accessibility/recovery gates pass.",
+      "After all current-head runs finish, update execution.md, progress.md, HANDOFF.md, coverage metadata, PR #1 and PR #2 with terminal results."
     ]
   },
   "tasks": [

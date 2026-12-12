@@ -1,12 +1,12 @@
-## 最新接续（2026-12-13 · PR #1 head eda4b74）
+## 最新验证（2026-12-13 · PR #1 head 657d88e）
 
-- iOS [#212 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) built the app and passed 38/38 unit tests, but XCTest stopped before UI tests with an AX loaded notification timeout. Attempt 2 ran six UI tests and had 11 failures: the Create button was enabled and geometrically above the keyboard, yet it was not hittable. Artifact [16642462002](https://github.com/JasperSage/SagerNote/actions/runs/49028524503/artifacts/16642462002), SHA-256 `3f30bf63f7f6354222138f40636822280f33d3c890e13bea661614399b981732`.
-- Commit [eda4b74](https://github.com/JasperSage/SagerNote/commit/eda4b748b1b7a729c01156a65219663b47bd9249) removes the keyboard-safe-area override plus the manual keyboard height offset; SwiftUI now owns keyboard avoidance. UI tests distinguish enabled and hittable states and report element geometry.
-- Current-head Quality [#358](https://github.com/JasperSage/SagerNote/actions/runs/49036026508) passed. Android [#253](https://github.com/JasperSage/SagerNote/actions/runs/49036026472), Windows [#194](https://github.com/JasperSage/SagerNote/actions/runs/49036026484), macOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/49036026489), and iOS [#213](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) were in progress when recorded.
-- Local checks passed: privacy scan, 12×5 coverage, 217-file UTF-8 scan, corpus A hash/recovery check, and `git diff --check`. T04/T05 remain `in_progress`; iOS/macOS remain `partial` until current-head evidence and separate device/accessibility/recovery checks.
+- iOS [#213 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) passed simulator build and 38/38 unit tests, then ran all six UI tests with 10 failures at the Create action. The first failure was `testCanvasSearchKeepsQueryWhenReturningFromLibrary`: button maxY=472.594 versus keyboard minY=472.175. Artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
+- Commit [657d88e](https://github.com/JasperSage/SagerNote/commit/657d88e0d36b672b67617c77ef1079392a7d0982) moves the focused dialog up 24 pt and adds a 16 pt keyboard-clearance regression assertion. No shared schema or stored format changed.
+- Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731) passed. Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) are in progress.
+- D-drive source checks passed: sensitive-data scan, 12×5 platform matrix, UTF-8 scan of 217 source/config files, shared corpus A restore/hash verification (342 pages), and `git diff --check`. No Xcode is installed on this Windows machine.
+- Coverage remains T04/T05 `in_progress` and iOS/macOS `partial`; device, accessibility, interruption, recovery, and cross-device acceptance remain open.
 
-See [implementation handoff](../../HANDOFF.md), [platform progress](../../platform-migration/progress.md), [execution log](execution.md), [task queue](tasks.json), and [coverage matrix](../../platform-migration/coverage.json).
-
+Next: review current-head iOS #214 UI and artifact results, then update [HANDOFF](../../HANDOFF.md), the [execution log](execution.md), the [coverage matrix](../../platform-migration/coverage.json), and PR notes. Keep unaccepted platforms partial.
 ## 最新工程验收（2026-12-13 · PR #1 head 0489eb0）
 
 - Repository Quality [#355](https://github.com/JasperSage/SagerNote/actions/runs/49017464317) 已通过敏感数据、编码、共享契约与 12×5 覆盖检查；Android #250、Windows #191、macOS #185 正在运行。
@@ -142,4 +142,3 @@ flowchart LR
 - [给实施模型的逐项工单](execution.md) · [机器可读队列](tasks.json)
 
 首轮交付以“草稿能找回、补丁只改获准字段、切服务不带旧密钥”为先。第二轮交付附件百倍候选和大板互动的真实测试。第三轮再扩大视图、迁移入口与开放生态。每轮完成的定义包括源码、回归、平台证据、使用者实际能够到达的入口，以及失败时能回到哪一步。
-

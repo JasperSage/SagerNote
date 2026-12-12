@@ -1,22 +1,24 @@
-## 2026-12-13 · PR #1 head eda4b74 · iOS creation dialog hit testing
+## 2026-12-13 · PR #1 head 657d88e · iOS keyboard hit area
 
-### Reproducible failure on 0e86955
+### Reproducible failure on eda4b74
 
-iOS [#212 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49028524503) built the simulator app and passed 38/38 unit tests, but the UI runner stopped before tests with `XCTDaemonErrorDomain Code 18` (AX loaded notification timeout). Attempt 2 completed the build and unit suite, then ran all six UI tests and reported 11 failures. Across canvas/folder creation, XCTest saw an enabled Create button whose frame was above the keyboard, but `isHittable` stayed false and the synthesized event reported hit point `{-1,-1}`. The same failure affected the search, card, folder, and nested-folder flows. Artifact [16642462002](https://github.com/JasperSage/SagerNote/actions/runs/49028524503), SHA-256 `3f30bf63f7f6354222138f40636822280f33d3c890e13bea661614399b981732`.
+iOS [#213 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) built the simulator and passed 38/38 unit tests, but XCTest stopped before UI tests with `XCTDaemonErrorDomain Code 18` (AX loaded notification timeout). Attempt 2 completed simulator build and 38/38 unit tests, then ran all six UI tests with 10 failures. The first product failure was `testCanvasSearchKeepsQueryWhenReturningFromLibrary`: Create ended at y=472.594 while the keyboard began at y=472.175. Every creation flow then reported the Create button as not hittable; later canvas navigation assertions failed because creation never occurred. Result artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
 
-### Fix on eda4b74
+### Fix on 657d88e
 
-- Remove `.ignoresSafeArea(.keyboard)` from the modal overlay and remove the manual keyboard-frame measurement/offset. The dialog remains centered in the available safe-area viewport, and SwiftUI alone animates it above the keyboard; this avoids applying keyboard avoidance twice.
-- Keep focus user initiated. Opening the prompt shows the centered dialog; tapping the name field opens the keyboard.
-- Split test assertions into existence, enabled, and hittable checks. Keep frame diagnostics so future failures distinguish an off-screen view from a blocked hit target.
-- Shared schema, persisted format, and other platforms' runtime code did not change.
+- When the name field gains focus, reserve a 48 pt transparent bottom spacer around the prompt so its visible content shifts up 24 pt and the Create target clears the keyboard boundary.
+- Add a 16 pt minimum gap assertion in the search round-trip UI flow, followed by the existing XCTest hittability assertion.
+- Keep keyboard focus user initiated. No shared schema or stored format changed.
 
-Local Windows/D-drive checks passed after the source update: sensitive-data scan (no recognized credentials/private keys), 12×5 platform matrix, UTF-8 validation for 217 tracked source/config files, corpus A restore/hash check (342 pages), and `git diff --check`. No local Xcode is available.
+### Current-head verification
 
-### Current-head verification loop
+Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731) passed. Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) are running.
 
-Repository Quality [#358](https://github.com/JasperSage/SagerNote/actions/runs/49036026508) passed. Android [#253](https://github.com/JasperSage/SagerNote/actions/runs/49036026472), Windows [#194](https://github.com/JasperSage/SagerNote/actions/runs/49036026484), macOS [#188](https://github.com/JasperSage/SagerNote/actions/runs/49036026489), and iOS [#213](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) were in progress at the time of writing. Re-fetch terminal job steps before treating this attempt as complete. If iOS still fails, inspect the latest xcresult screenshot/accessibility hierarchy before another source change. Keep T04/T05 `in_progress` and iOS/macOS `partial` until all relevant current-head checks and separate device/accessibility/recovery acceptance are met.
+D-drive checks on 657d88e passed: sensitive-data scan (no recognized credentials/private keys), 12×5 platform matrix, UTF-8 validation of 217 tracked source/config files, shared corpus A restore/hash verification (342 pages), and `git diff --check`. Local Xcode is unavailable.
 
+No coverage cells changed. T04/T05 remain `in_progress`; iOS/macOS remain `partial` pending current-head verification plus physical-device, accessibility, interruption, restart/recovery, and cross-device acceptance.
+
+Next: inspect iOS #214's UI suite and artifact. If the Create target still fails, capture and inspect its accessibility hierarchy before another layout change. Keep iOS/macOS partial and T04/T05 in progress until their full acceptance gates pass.
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 
 ### Evidence from iOS #211
@@ -457,4 +459,3 @@ flowchart TD
 3. 使用这组合成输入。为 100 条混合证据生成可追溯简报，受试者核对 5 个时间锚、追查一处矛盾并撤销一次。
 4. 验收时逐项记录。报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。
 5. 失败或回退。达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。
-

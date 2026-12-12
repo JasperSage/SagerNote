@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
+  "last_audited_commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1246,47 +1246,46 @@
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "eda4b748b1b7a729c01156a65219663b47bd9249",
+    "workflow_head": "657d88e0d36b672b67617c77ef1079392a7d0982",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #358",
-        "run": 49036026508,
-        "commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
+        "name": "Repository Quality #359",
+        "run": 49041461731,
+        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
         "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026508"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461731"
       },
       {
-        "name": "Android #253",
-        "run": 49036026472,
-        "commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
-        "result": "in_progress — Android unit/data tests and APK build running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026472"
+        "name": "Android #254",
+        "run": 49041461703,
+        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+        "result": "in_progress — current-head Android build and tests running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461703"
       },
       {
-        "name": "Windows #194",
-        "run": 49036026484,
-        "commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
-        "result": "in_progress — browser/MCP end-to-end checks running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026484"
+        "name": "iOS #214",
+        "run": 49041461787,
+        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+        "result": "in_progress — current-head simulator build and XCTest running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
       },
       {
-        "name": "macOS #188",
-        "run": 49036026489,
-        "commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
-        "result": "in_progress — local MCP and storage contract checks running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026489"
+        "name": "macOS #189",
+        "run": 49041461702,
+        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+        "result": "in_progress — current-head WebKit, host, package and recovery checks running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461702"
       },
       {
-        "name": "iOS #213",
-        "run": 49036026473,
-        "commit": "eda4b748b1b7a729c01156a65219663b47bd9249",
-        "result": "in_progress — XcodeGen setup running; simulator build and XCTest pending.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49036026473"
+        "name": "Windows #195",
+        "run": 49041461720,
+        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+        "result": "in_progress — current-head browser, desktop, installer and recovery checks running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461720"
       }
     ],
-    "note": "Current source head removes the iOS prompt's manual keyboard-height offset and keyboard safe-area override. Local D-drive privacy scan, UTF-8 source scan (217 files), 12×5 matrix, shared corpus restore/hash check (342 pages) and git diff --check passed. Current-head Quality #358 passed. iOS #212 on 0e86955 passed simulator build and 38/38 unit tests in both attempts; attempt 1 did not start UI tests due to an AX startup timeout, while attempt 2 ran six UI tests with 11 failures because the enabled Create action remained unhittable. No feature coverage cells changed; T04/T05 remain in_progress and iOS/macOS remain partial."
+    "note": "On eeda4b74, the iOS simulator build and 38/38 unit tests passed, but all six UI flows ran and recorded 10 failures at Create hittability. The first failure measured button maxY=472.594 and keyboard minY=472.175. Result artifact 16644776851; SHA-256 ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29. Commit 657d88e shifts the focused dialog up 24 pt and asserts 16 pt keyboard clearance. Local D-drive privacy, 12×5, 217-file UTF-8, 342-page corpus recovery/hash, and diff checks passed. Quality #359 passed; other current-head workflows are still running. Coverage remains unchanged: T04/T05 in_progress and iOS/macOS partial."
   },
-  "latest_validation_head": "eda4b748b1b7a729c01156a65219663b47bd9249"
+  "latest_validation_head": "657d88e0d36b672b67617c77ef1079392a7d0982"
 }
-
