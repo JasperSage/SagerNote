@@ -27,11 +27,11 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Retry on macos-15 Intel/Xcode 26.3 after ARM jobs repeatedly received no runner; macOS 26 Intel/Xcode 26.6 failed at Swift module emission. Current-source build and XCTest remain required.
-    runs-on: macos-15-intel
+    # Two current-head retries on macos-15-intel ended after 15 minutes with runner_id=0 and zero steps. Use the active macos-26 Intel runner with Xcode 26.6; prior source revisions hit Swift module emission, so the current-source simulator build and XCTest are still mandatory.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
