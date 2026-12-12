@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
 class EditorDraftStoreTest {
@@ -80,5 +81,45 @@ class EditorDraftStoreTest {
         assertTrue(serialized.contains("\"card_id\":null"))
         assertTrue(serialized.contains("\"refs\":[]"))
         assertTrue(serialized.contains("\"pending\":[]"))
+    }
+
+    @Test
+    fun failedAtomicWriteKeepsLastCommittedDraftAndLeavesNewDraftAbsent() {
+        var failWrites = false
+        val store = EditorDraftStore(context) { output, bytes ->
+            if (failWrites) {
+                output.write(bytes, 0, maxOf(1, bytes.size / 2))
+                throw IOException("injected storage failure")
+            }
+            output.write(bytes)
+        }
+        val draftId = EditorDraftStore.stableId("fixture-library", "board-a", "card-a", "note")
+        val committed = EditorDraft(
+            libraryId = "fixture-library", boardId = "board-a", cardId = "card-a", draftId = draftId,
+            baseRev = 3, savedAt = 100,
+            content = EditorDraftContent(kind = "note", title = "已保存", body = "最后一次成功保存的内容")
+        )
+        val replacement = committed.copy(
+            savedAt = 200,
+            content = committed.content.copy(title = "尚未保存", body = "模拟写盘失败")
+        )
+        val newDraftId = EditorDraftStore.stableId("fixture-library", "board-a", null, "note")
+        val newDraft = committed.copy(
+            cardId = null, draftId = newDraftId, baseRev = 0, savedAt = 300,
+            content = committed.content.copy(title = "新卡", body = "首次保存失败")
+        )
+
+        try {
+            store.write(committed)
+            failWrites = true
+            assertTrue(runCatching { store.write(replacement) }.exceptionOrNull() is IOException)
+            assertEquals(committed, store.read(draftId))
+
+            assertTrue(runCatching { store.write(newDraft) }.exceptionOrNull() is IOException)
+            assertNull(store.read(newDraftId))
+        } finally {
+            store.remove(draftId)
+            store.remove(newDraftId)
+        }
     }
 }

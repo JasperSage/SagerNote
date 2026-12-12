@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import java.io.File
+import java.io.FileOutputStream
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher
@@ -44,7 +45,10 @@ data class EditorDraftContent(
 )
 
 /** Device-only AES-GCM drafts. The draft ID is stable before a new card has a card ID. */
-class EditorDraftStore(context: Context) {
+class EditorDraftStore(
+    context: Context,
+    private val writePayload: (FileOutputStream, ByteArray) -> Unit = { output, bytes -> output.write(bytes) }
+) {
     private val directory = File(context.noBackupFilesDir, "sagernote/editor-drafts")
     private val codec = Json { encodeDefaults = true; explicitNulls = true; ignoreUnknownKeys = true }
 
@@ -71,7 +75,7 @@ class EditorDraftStore(context: Context) {
         var output: java.io.FileOutputStream? = null
         try {
             output = target.startWrite()
-            output.write(encrypt(codec.encodeToString(draft).encodeToByteArray()))
+            writePayload(output, encrypt(codec.encodeToString(draft).encodeToByteArray()))
             target.finishWrite(output)
         } catch (error: Exception) {
             if (output != null) target.failWrite(output)
