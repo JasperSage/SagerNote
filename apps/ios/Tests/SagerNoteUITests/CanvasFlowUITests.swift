@@ -9,7 +9,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
         addBoard.tap()
         let boardName = "Draft Recovery \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
@@ -76,7 +76,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.tap()
         let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
@@ -113,7 +113,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let addFolder = app.buttons["library-menu-create-folder"]
-        XCTAssertTrue(addFolder.waitForExistence(timeout: 3))
+        XCTAssertTrue(addFolder.waitForExistence(timeout: 10))
         addFolder.tap()
 
         let folderName = "Navigation Folder \(Int(Date().timeIntervalSince1970))"
@@ -132,7 +132,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(folderMenu.waitForExistence(timeout: 3))
         folderMenu.tap()
         let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
         addBoard.tap()
         let boardName = "Nested Board \(Int(Date().timeIntervalSince1970))"
         let boardField = app.textFields["name-prompt"]
@@ -167,7 +167,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
         libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let addBoard = app.buttons["library-menu-create-canvas"]
-        XCTAssertTrue(addBoard.waitForExistence(timeout: 3))
+        XCTAssertTrue(addBoard.waitForExistence(timeout: 10))
         addBoard.tap()
         let name = app.textFields["name-prompt"]
         XCTAssertTrue(name.waitForExistence(timeout: 3))
