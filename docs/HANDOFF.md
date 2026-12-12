@@ -1,3 +1,18 @@
+## 当前接续（2026-12-12 · PR #1 head f53f327）
+
+- iOS [#186](https://github.com/JasperSage/SagerNote/actions/runs/48907703422) 在恢复 UTF‑8 源码后进入 Swift 编译，终于给出实际源码错误：EditorDraftStore.swift 第 147 行把 SHA256.Digest.count 当作整数，但当前工具链解析为 Sequence.count(where:) 函数。提交 [f53f327](https://github.com/JasperSage/SagerNote/commit/f53f3276bac66501ff6a3c9944e968645118bcc9) 改用 SHA‑256 固定长度 32 字节，保留原有稳定 ID 输出；已有单测覆盖 16 字节前缀与 32 字节完整摘要。
+- iOS #186 的慢类型检查提示指出 CanvasScreen.swift 第 357 行的 body 约 1.958 秒，另外两个 body 分别约 532 ms 和 428 ms。当前优先让修复后代码通过编译和 XCTest；若后续仍需拆分，先针对这一段，不预先做大规模重构。
+- 当前 head 的 Repository Quality [#332](https://github.com/JasperSage/SagerNote/actions/runs/48908754700) 已通过源码编码、敏感数据、共享契约和覆盖矩阵检查。本机 217 个追踪源码/配置文件 UTF‑8 扫描也通过。
+- 当前 head CI 状态：iOS #187 in_progress，Android #227 in_progress，Windows #168 in_progress，macOS #162 in_progress。各端未完成项见对应 Actions；本次覆盖矩阵未升级，iOS partial，T04/T05 in_progress。
+- iOS #185/#186 的 Xcode 服务/源码错误均发生在未通过 build 的版本，XCTest 没有开始；只有 #187 build 与测试通过后才可改变 iOS 覆盖状态。Android #221 teardown flaky 风险仍未定位。
+
+### 下一步
+检查 #187 的慢类型检查与 build/XCTest 完整结果，并收齐 #227/#168/#162。若只剩 CanvasScreen 复杂表达式导致构建压力，再拆分行 357 对应的视图，保留交互与无障碍 ID，随后按当前 head 重跑 Apple 检查。
+
+接续时先看 iOS #187 的 Swift 编译诊断与 XCTest，不再重复 whole-module 模式；再确认当前 head 上 Android #227、Windows #168、macOS #162。恢复源码与修复 SHA256 摘要长度后，只有通过完整 build/test 才能提高平台覆盖。
+
+---
+
 ## 当前接续（2026-12-12 · PR #1 head 620da7c）
 
 - 提交 [620da7c](https://github.com/JasperSage/SagerNote/commit/620da7cfeef7afc83072a6c481223c24e089aa76) 修复 iOS 编译输入：apps/ios/Sources/SagerNote/CanvasScreen.swift 在 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 变成非 UTF‑8 二进制 blob；已从有效历史版本恢复，保留返回资料库标识，并移除已由 SagerRootView 同步完成的延迟选板逻辑。
