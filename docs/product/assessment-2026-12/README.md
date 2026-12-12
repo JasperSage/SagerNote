@@ -1,9 +1,9 @@
 ## 最新工程验收（2026-12-13 · PR #1 head c945645）
 
-- Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) 已通过敏感数据扫描、源码编码、共享契约与 12×5 矩阵校验。
-- iOS #207 的实际结果是模拟器 build、38/38 单测通过，UI 5/6；创建画板名称框不可点击，工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复弹层层级；[c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 只恢复原有 LF 行尾，避免整文件差异。
-- 当前 Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654)、Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657)、macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) 仍在运行；iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) 排队，尚无构建/测试结果。
-- 覆盖状态不变：T04/T05 `in_progress)，iOS/macOS `partial)。完整结果与后续步骤见[平台进度](../../platform-migration/progress.md)和[交接摘要](../../HANDOFF.md)。
+- Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098)、Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) 与 Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) 已通过当前头。Android APK [16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5`；Windows 安装包 [16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0`。
+- iOS #207 实际通过模拟器 build 和 38/38 单测，UI 5/6；创建名称框不可点击。修复提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af)，当前头 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅额外恢复 LF 行尾。
+- macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) 宿主单测步骤仍运行；iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) 仍排队，均无最终验收。
+- 覆盖不变：T04/T05 `in_progress)，iOS/macOS `partial)。完整手工设备、辅助功能和恢复验收仍待进行。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 

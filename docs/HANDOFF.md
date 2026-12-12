@@ -1,28 +1,31 @@
 ## 最新接续（2026-12-13 · PR #1 head c945645）
+
 ### iOS #207 失败、修复与当前复验
 
-iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 和 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现创建画板的名称框虽然出现在辅助功能树中，但 `name.isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位到弹层层级阻挡，不能记为 UI 全通过。
+iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 与 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现名称框出现在辅助功能树中但 `isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。根因证据指向创建弹层层级，不能把这次运行标为通过。
 
-代码提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 把创建和恢复弹层放进全屏 ZStack，明确面板在遮罩之上，并等待输入框可点击后再输入。随后发现该提交把两个 Swift 文件的行尾从 LF 改为 CRLF，产生整文件噪声；提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅恢复原有 LF 行尾，保留原功能变更。自 b1d18bc 起，净差异为 iOS 弹层和 UI 测试的小范围改动。
+提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 将创建/恢复弹层设为全屏 ZStack，明确面板位于遮罩上层，并让 XCTest 等待输入框可交互。提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 仅把两个 Swift 文件恢复成仓库原有 LF 行尾，消除整文件差异。共享 Schema 与存储格式未改。
 
 ### 当前头 CI（c945645）
 
 | 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、UTF-8、共享契约、12×5 覆盖 |
-| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 进行中：工具链准备阶段，测试未完成 |
-| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 进行中：Rust 环境准备，测试未完成 |
-| macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 进行中：runner 环境准备，测试未完成 |
-| iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) | 排队中，无已执行步骤和构建/测试结果 |
+| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、编码、共享契约、12×5 矩阵 |
+| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 全流程通过：data/JVM、Debug APK、Android 35 Compose E2E；[APK 16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5` |
+| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 全流程通过：浏览器/MCP、Tauri/Rust、安装包、重启恢复、随包 MCP；[安装包 16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0` |
+| macOS [#184](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 进行中：宿主单测步骤持续运行；GitHub 尚未返回该步骤日志，未完成 |
+| iOS [#209](https://github.com/JasperSage/SagerNote/actions/runs/49013753666/job/150758910650) | 排队：0 steps，无 runner/build/test 结果 |
 
-此前 #208 在 c945645 更新后被取消，不能代表新头。用户最初提供的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 也是首步前取消（0 steps），没有源码结论。
+iOS #208 在代码头更新后取消，不代表当前头。用户最初提供的 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首步前取消，也没有源码结论。
 
-### 隐私、平台矩阵与下一步
+### 覆盖状态与下一步
 
-当前头的 [Quality #354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) 已通过敏感数据、UTF-8、共享契约及 12×5 矩阵检查；矩阵状态没有升级：T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。本机没有 Xcode，iOS 需以 GitHub runner 的完整模拟器与 UI 结果为准。当前的代码更新没有改共享 Schema 或本地存储格式。
+Quality #354 已在当前头通过全仓敏感数据、编码、契约和 12×5 矩阵校验。本次状态未升级：T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)。Android 与 Windows 当前头完整自动化通过；macOS 与 iOS 仍未完成。先收齐 macOS #184 和 iOS #209；若测试失败先取首错日志/xcresult再修。iOS 真机、VoiceOver、低存储、进程中断和跨设备恢复仍待验收。
 
-继续等待 #209 的 runner，并收齐 Android #249、Windows #190、macOS #184。若 iOS 再失败，先读取 xcresult、首个断言和截图再定点修复；真机、VoiceOver、低存储、进程终止与跨设备恢复仍是独立验收项。后续代码改动继续同步敏感数据扫描、平台矩阵、开发计划和 GitHub 交接。
 
+### 进一步接手
+
+等待 macOS #184 与 iOS #209 的最终结果；失败先查看日志或 xcresult，修复后重跑完整五端门禁。每次代码变更同步隐私扫描、共享契约、12×5 矩阵、任务队列和 PR 交接。
 
 ## 最新接续（2026-12-12 · PR #1 head b62b529）
 
