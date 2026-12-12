@@ -1274,7 +1274,7 @@
         "Physical-device restore, system backup recovery and cross-device recovery are unverified."
       ],
       "follow_up": [
-        "Current c945645: Quality #354, Android #249 and Windows #190 passed. iOS #209 attempt 1 was cancelled after 15 minutes with runner_id 0/zero steps; retry attempt 2 job 150765182089 is queued. macOS #184 attempt 1 passed host tests, app/DMG, MCP and recovery but preview artifact upload timed out; attempt 2 job 150765434313 is running. Keep T04 in_progress and iOS partial pending current-head simulator/UI and device/recovery acceptance.",
+        "Current head 0489eb0: Quality #355 passed; Android #250, Windows #191, macOS #185 are running. iOS #210 acquired macos-26-intel and is installing XcodeGen; no build/tests yet. On c945645, iOS #209 attempts 1/2 both ended after 15 minutes with runner_id=0/zero steps on macos-15-intel. The workflow now uses macos-26-intel/Xcode 26.6, preserving x86_64. Keep T04 in_progress and iOS partial until current-head build/UI and device/recovery acceptance pass.",
         "Complete iOS #146. Confirm the centered name prompt accepts text, then let the draft-reopen test reach terminate/relaunch/open/recover/save/read-back.",
         "If the name field still does not receive focus, diagnose the custom overlay/TextField focus path directly; do not treat it as a draft persistence failure.",
         "Retain Android #183/#185 emulator evidence, and keep physical-device restore and keyboard interruption as separate gaps.",
@@ -2061,7 +2061,7 @@
         "latest_validation_head": "39f04a9ce2e35c2b5923c94618a36fe9d15f8f59"
       },
       "follow_up": [
-        "Current c945645: Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed build/tests but artifact upload timed out; attempt 2 is running. iOS #209 attempt 1 had runner_id 0 and zero steps; retry attempt 2 remains queued. Keep T05 in_progress and iOS/macOS partial until current-head flows plus real-device and accessibility evidence.",
+        "Current head 0489eb0: Quality #355 passed; Android #250, Windows #191, macOS #185 are running; iOS #210 has runner and is installing XcodeGen. Commit 0489eb0 switches iOS CI from two-times-unassigned macos-15-intel to macos-26-intel/Xcode26.6; current source build/test pending. Keep T05 in_progress and iOS/macOS partial pending current-head navigation and device/accessibility evidence.",
         "Do not reimplement Android search or nested-folder route/scroll restoration; Android #183/#185 passed.",
         "Verify iOS #146 for name-prompt focus, search input, open-result and back-preserves-query behavior. If the focus issue remains, change the modal input/focus implementation before claiming search parity.",
         "Run all five platform workflows on one source head, retain physical-device accessibility/gesture/process-death gaps.",
@@ -2611,51 +2611,53 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6",
-    "current_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+    "current_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
     "latest_ci_snapshot": {
-      "workflow_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+      "workflow_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #354",
-          "run": 49013754098,
-          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "success — sensitive-data scan, source encoding, shared contracts and 12×5 coverage passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013754098"
+          "name": "Repository Quality #355",
+          "run": 49017464317,
+          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+          "result": "success — sensitive-data scan, encoding, shared contracts and 12×5 coverage passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464317"
         },
         {
-          "name": "Android #249",
-          "run": 49013753654,
-          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "success — JVM/data, Debug APK and Android 35 Compose E2E passed; APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753654"
+          "name": "Android #250",
+          "run": 49017464328,
+          "job": 150770880344,
+          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+          "result": "in_progress — Android data/JVM tests and APK build are running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464328"
         },
         {
-          "name": "Windows #190",
-          "run": 49013753657,
-          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP passed; installer artifact 16634495510, SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753657"
+          "name": "Windows #191",
+          "run": 49017464332,
+          "job": 150770880197,
+          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+          "result": "in_progress — Rust toolchain setup is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464332"
         },
         {
-          "name": "macOS #184 attempt 2",
-          "run": 49013753751,
-          "job": 150765434313,
-          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "in_progress — attempt 1 passed host tests, app/DMG build, packaged MCP and storage recovery; only preview artifact upload failed after repeated GitHub Artifact CreateArtifact timeouts. Attempt 2 restarted; current job 150765434313 is setting up.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753751"
+          "name": "macOS #185",
+          "run": 49017464342,
+          "job": 150770880559,
+          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+          "result": "in_progress — Rust dependency cache/setup is running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464342"
         },
         {
-          "name": "iOS #209 attempt 2",
-          "run": 49013753666,
-          "job": 150765182089,
-          "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-          "result": "queued — attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted job rerun is queued, no build/test result.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666"
+          "name": "iOS #210",
+          "run": 49017464325,
+          "job": 150770880535,
+          "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+          "result": "in_progress — macos-26-intel runner acquired; XcodeGen installation is running. No simulator build or XCTest result yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464325"
         }
       ],
-      "note": "Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed build/host tests/MCP/recovery but failed uploading the preview artifact after GitHub service timeouts; attempt 2 is running. iOS #209 attempt 1 was cancelled with runner_id 0 and zero steps; targeted attempt 2 is queued. T04/T05 remain in_progress; iOS/macOS remain partial."
+      "note": "Quality #355 passed; Android #250, Windows #191, macOS #185 are in progress. iOS #210 on macos-26-intel has runner and XcodeGen setup active; build/tests pending. Previous macos-15-intel iOS attempts 1/2 each cancelled with runner_id=0/zero steps. Commit 0489eb0 changes only iOS runner/Xcode selection and retains x86_64. T04/T05 remain in_progress; iOS/macOS partial."
     },
-    "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0"
+    "latest_validation_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a"
   }
 }

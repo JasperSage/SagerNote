@@ -1,24 +1,27 @@
-## 最新验证（2026-12-13 · PR #1 head c945645）
+## 最新验证（2026-12-13 · PR #1 head 0489eb0）
 
-### iOS #207 失败、修复与当前复验
+### iOS #207 失败、修复与 runner 调整
 
-iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 取得 macOS runner 后，模拟器 App build 与 38/38 单元测试通过，UI 5/6。失败用例 `testCreateEditReadAndSelectCardForAgent` 发现名称框在辅助功能树中但 `isHittable == false`，点击 `name-prompt` 超时；结果工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。这定位到创建弹层层级，不能算 UI 全通过。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 把创建/恢复弹层设为全屏 ZStack 并明确面板层级，测试等待字段可点击后再输入。提交 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 只恢复 Swift 文件原有 LF 行尾，保持 PR 差异可审阅。
+iOS [#207 第 4 次重跑](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) 在旧代码头 b1d18bc 上取得 macOS runner：模拟器 App build 和 38/38 单测通过，但 UI 为 5/6。创建画板名称框出现在辅助功能树中却 `isHittable == false`，点击超时；工件 [16632850505](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/artifacts/16632850505)。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 调整全屏弹层层级并让 XCTest 等待输入框可点；[c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 恢复 Swift 文件原有 LF 行尾，缩小差异。
 
-### 当前头 CI（c945645）
+在 c945645 上，iOS #209 的两次尝试都使用 `macos-15-intel`，每次排队 15 分钟后以 `runner_id=0`、0 steps 取消；无构建、单测或 UI 结果。Android #249、Windows #190、macOS #184 与 Quality #354 已通过。macOS #184 attempt 2 全流程通过，预览工件 [16635430056](https://github.com/JasperSage/SagerNote/actions/runs/49013753751/artifacts/16635430056)，SHA-256 `b889c3bd08e57ee23b976bbbe87984e0178fdaf1ebbbf8255924ab801749a4b8`。
+
+提交 [0489eb0](https://github.com/JasperSage/SagerNote/commit/0489eb0cbd597acb95dff5f4dbc6be3dac6c021a) 将 iOS runner 切到已实际运行桌面 CI 的 `macos-26-intel` / Xcode 26.6，并保留 x86_64 simulator 架构。这个 runner 过去在旧源码版本上曾于 Swift 模块发射失败，因此这次必须以当前头 build 和 XCTest 结果为准。新 iOS [#210](https://github.com/JasperSage/SagerNote/actions/runs/49017464325) 已分配 runner，正在安装 XcodeGen；尚无 simulator build 或 XCTest 结论。
+
+### 当前头 CI（0489eb0）
 
 | 工作流 | 当前结果 |
 | --- | --- |
-| Repository Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098) | 通过：敏感数据、编码、契约、12×5 矩阵 |
-| Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) | 全流程通过：data/JVM、APK、Android 35 E2E；[APK 16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5` |
-| Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) | 全流程通过：浏览器/MCP、Tauri/Rust、安装包、恢复、随包 MCP；[安装包 16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0` |
-| macOS [#184 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49013753751) | 重跑中。attempt 1 的宿主单测、App/DMG、包内 MCP、恢复都通过；只有最终预览工件上传在 GitHub Artifact CreateArtifact 连续超时后失败。T06 基准已上传：[16633931152](https://github.com/JasperSage/SagerNote/actions/runs/49013753751/artifacts/16633931152) |
-| iOS [#209 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49013753666) | job [150765182089](https://github.com/JasperSage/SagerNote/actions/runs/49013753666) 重跑排队中；attempt 1 的 `runner_id=0`、0 steps、日志不存在，未构建或测试 |
+| Repository Quality [#355](https://github.com/JasperSage/SagerNote/actions/runs/49017464317) | 通过：敏感数据、编码、共享契约与 12×5 覆盖 |
+| Android [#250](https://github.com/JasperSage/SagerNote/actions/runs/49017464328) | 进行中：data/JVM 测试及 APK 构建 |
+| Windows [#191](https://github.com/JasperSage/SagerNote/actions/runs/49017464332) | 进行中：Rust 环境准备 |
+| macOS [#185](https://github.com/JasperSage/SagerNote/actions/runs/49017464342) | 进行中：Rust 依赖准备 |
+| iOS [#210](https://github.com/JasperSage/SagerNote/actions/runs/49017464325) | 已取 runner，XcodeGen 安装中；尚未 build/test |
 
-iOS #208 是更新代码头时取消，不作源码结论。用户最初提供的 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 同样在第一步前取消。
+### 覆盖状态和下一步
 
-### 隐私、覆盖与下一步
+本轮没有覆盖单元升级。T04/T05 继续 `in_progress)，iOS/macOS 继续 `partial)。先跑完 #210 的 Xcode project generation、simulator build、单测和 UI 测试；若模块发射失败，保存 Swift compiler 日志并按真实诊断修复。Android、Windows、macOS 和 Quality 在当前新头都要收齐最终结果。iOS 真机、VoiceOver、低存储、进程终止和跨设备恢复仍待验收。
 
-Quality #354 在 c945645 通过敏感数据、编码、共享契约与 12×5 覆盖校验。没有覆盖状态改变：T04/T05 仍 `in_progress)，iOS/macOS 仍 `partial)。当前 Android/Windows 通过自动化；macOS 需要 attempt 2 完成并成功发布预览工件；iOS 需要有效 runner 后完整通过模拟器与 UI 测试。真机、VoiceOver、低存储、进程终止和跨设备恢复仍是独立验收项。
 
 ## 最新验证（2026-12-12 · PR #1 head b62b529）
 

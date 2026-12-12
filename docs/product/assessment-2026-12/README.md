@@ -1,9 +1,10 @@
-## 最新工程验收（2026-12-13 · PR #1 head c945645）
+## 最新工程验收（2026-12-13 · PR #1 head 0489eb0）
 
-- Quality [#354](https://github.com/JasperSage/SagerNote/actions/runs/49013754098)、Android [#249](https://github.com/JasperSage/SagerNote/actions/runs/49013753654) 和 Windows [#190](https://github.com/JasperSage/SagerNote/actions/runs/49013753657) 当前头全流程通过。Android APK [16633379823](https://github.com/JasperSage/SagerNote/actions/runs/49013753654/artifacts/16633379823)，SHA-256 `80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5`；Windows 安装包 [16634495510](https://github.com/JasperSage/SagerNote/actions/runs/49013753657/artifacts/16634495510)，SHA-256 `9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0`。
-- iOS #207 实际通过模拟器 build 与 38/38 单测，UI 5/6；名称输入框不可点击。提交 [224d009](https://github.com/JasperSage/SagerNote/commit/224d0091e34d133fb3a046480c23a1c84cc3a7af) 修复弹层层级，当前头 [c945645](https://github.com/JasperSage/SagerNote/commit/c945645ee75686d759c13b33b8c5207e7273cfe0) 保留了小范围 LF 差异。
-- macOS #184 attempt 1 的应用、宿主单测、MCP 与恢复通过，但 Artifact 服务上传预览包超时；attempt 2 已启动。iOS #209 attempt 1 在 15 分钟后无 runner、0 steps 取消，attempt 2 已排队。
-- 覆盖仍无升级：T04/T05 `in_progress)，iOS/macOS `partial)。iOS 真机、辅助功能、低存储和恢复验收未完成。
+- Repository Quality [#355](https://github.com/JasperSage/SagerNote/actions/runs/49017464317) 已通过敏感数据、编码、共享契约与 12×5 覆盖检查；Android #250、Windows #191、macOS #185 正在运行。
+- iOS #209 在 `macos-15-intel` 上两次排队 15 分钟后都以 `runner_id=0`、0 steps 取消，未运行源码。
+- 提交 [0489eb0](https://github.com/JasperSage/SagerNote/commit/0489eb0cbd597acb95dff5f4dbc6be3dac6c021a) 将 iOS runner 改为 `macos-26-intel` / Xcode 26.6；新 iOS [#210](https://github.com/JasperSage/SagerNote/actions/runs/49017464325) 已拿到 runner，正在安装 XcodeGen。未有构建/测试结论。
+- 上一头 macOS #184 attempt 2 通过 App/DMG、MCP、恢复和工件上传，预览包 [16635430056](https://github.com/JasperSage/SagerNote/actions/runs/49013753751/artifacts/16635430056)，SHA-256 `b889c3bd08e57ee23b976bbbe87984e0178fdaf1ebbbf8255924ab801749a4b8`。
+- 覆盖状态不变：T04/T05 `in_progress)，iOS/macOS `partial)。本轮未将旧头通过结果当成新头验收。
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 

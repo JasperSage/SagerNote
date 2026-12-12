@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+  "last_audited_commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "At PR #1 head b1d18bc, iOS #207 attempt 4 acquired macOS runner; simulator App build and 38/38 unit tests passed, but UI was 5/6 because the creation name field was not hittable (artifact 16632850505). Commit 224d009 fixes modal layering; c945645 restores LF endings. Current iOS #209 attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted attempt 2 job 150765182089 is queued. Keep iOS partial.",
+    "apple_runner_result": "At b1d18bc, iOS #207 attempt 4 passed simulator App build and 38/38 unit tests but UI was 5/6 because the create-name field was not hittable. Commit 224d009 fixes overlay layering; c945645 restores LF endings. At c945645, iOS #209 attempts 1 and 2 each ended after 15 minutes on macos-15-intel with runner_id=0 and zero steps; no source ran. Commit 0489eb0 switches to macos-26-intel/Xcode 26.6 while retaining x86_64. Current iOS #210 acquired a runner and is installing XcodeGen; no build/tests yet. Keep iOS partial.",
     "latest_ci_snapshot": {
       "workflow_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
       "coverage_status_changes": [],
@@ -1250,53 +1250,55 @@
       "current_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
       "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070"
     },
-    "current_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-    "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+    "current_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+    "latest_validation_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "c945645ee75686d759c13b33b8c5207e7273cfe0",
+    "workflow_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
     "coverage_status_changes": [],
     "runs": [
       {
-        "name": "Repository Quality #354",
-        "run": 49013754098,
-        "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "success — sensitive-data scan, source encoding, shared contracts and 12×5 coverage passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013754098"
+        "name": "Repository Quality #355",
+        "run": 49017464317,
+        "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+        "result": "success — sensitive-data scan, encoding, shared contracts and 12×5 coverage passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464317"
       },
       {
-        "name": "Android #249",
-        "run": 49013753654,
-        "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "success — JVM/data, Debug APK and Android 35 Compose E2E passed; APK artifact 16633379823, SHA-256 80419fb7ce64dd960942587d8b2b91f3400e9e89032c349fee322e9f005496a5.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753654"
+        "name": "Android #250",
+        "run": 49017464328,
+        "job": 150770880344,
+        "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+        "result": "in_progress — Android data/JVM tests and APK build are running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464328"
       },
       {
-        "name": "Windows #190",
-        "run": 49013753657,
-        "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "success — browser/MCP, desktop layout, Tauri/Rust, NSIS, restart/restore and packaged MCP passed; installer artifact 16634495510, SHA-256 9e3bf2dc83caf1c0150a58fab824d370234f31192a6b59f22a37414b7259d2e0.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753657"
+        "name": "Windows #191",
+        "run": 49017464332,
+        "job": 150770880197,
+        "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+        "result": "in_progress — Rust toolchain setup is running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464332"
       },
       {
-        "name": "macOS #184 attempt 2",
-        "run": 49013753751,
-        "job": 150765434313,
-        "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "in_progress — attempt 1 passed host tests, app/DMG build, packaged MCP and storage recovery; only preview artifact upload failed after repeated GitHub Artifact CreateArtifact timeouts. Attempt 2 restarted; current job 150765434313 is setting up.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753751"
+        "name": "macOS #185",
+        "run": 49017464342,
+        "job": 150770880559,
+        "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+        "result": "in_progress — Rust dependency cache/setup is running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464342"
       },
       {
-        "name": "iOS #209 attempt 2",
-        "run": 49013753666,
-        "job": 150765182089,
-        "commit": "c945645ee75686d759c13b33b8c5207e7273cfe0",
-        "result": "queued — attempt 1 was cancelled after 15 minutes with runner_id 0 and zero steps; targeted job rerun is queued, no build/test result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49013753666"
+        "name": "iOS #210",
+        "run": 49017464325,
+        "job": 150770880535,
+        "commit": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a",
+        "result": "in_progress — macos-26-intel runner acquired; XcodeGen installation is running. No simulator build or XCTest result yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49017464325"
       }
     ],
-    "note": "Quality #354, Android #249 and Windows #190 passed. macOS #184 attempt 1 passed host tests, app/DMG build, packaged MCP and recovery, but preview artifact upload failed after repeated CreateArtifact timeouts; attempt 2 job 150765434313 is running. iOS #209 attempt 1 ended after 15 minutes with runner_id 0 and zero steps; rerun attempt 2 job 150765182089 is queued. No coverage change: T04/T05 in_progress, iOS/macOS partial."
+    "note": "Quality #355 passed. Android #250, Windows #191 and macOS #185 are in progress. iOS #210 acquired a macos-26-intel runner and is installing XcodeGen; build/tests pending. Previous c945645 head passed Quality, Android, Windows and macOS; iOS #209's two macos-15-intel attempts each ended with runner_id=0 and zero steps. No cell changes; T04/T05 in_progress, iOS/macOS partial."
   },
-  "latest_validation_head": "c945645ee75686d759c13b33b8c5207e7273cfe0"
+  "latest_validation_head": "0489eb0cbd597acb95dff5f4dbc6be3dac6c021a"
 }
