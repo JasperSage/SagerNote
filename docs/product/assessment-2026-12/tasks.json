@@ -1451,36 +1451,37 @@
       ],
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #329",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — repository-wide sensitive-data scan, shared contracts and coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378754"
+          "name": "Repository Quality #334",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — full sensitive-data scan, source encoding, shared contracts and five-platform coverage validation.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
         },
         {
-          "name": "Android #224",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16580973363, SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
+          "name": "Android #229",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16590489721, SHA-256 a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245945"
         },
         {
-          "name": "Windows #165",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16582991179, SHA-256 23e4bd09054f4c8400dbe39b441128768a51df298f7a1b519146df936cba1eb4.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
+          "name": "Windows #170",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16589399271, SHA-256 aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914246018"
         },
         {
-          "name": "macOS #159",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Rust toolchain setup active; final result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+          "name": "iOS #189",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "in progress — simulator app build passed; XCTest still running; no final result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245952"
         },
         {
-          "name": "iOS #184",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — whole-module Swift compilation experiment; simulator app build active; XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+          "name": "macOS #164",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "in progress — WebKit/browser/layout and Tauri target checks passed; shared host unit tests active; App/DMG and packaged MCP/storage recovery pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245949"
         }
-      ]
+      ],
+      "latest_validation_head": "e01d12b92beaa3873a37d8155e661621b535bba4"
     },
     {
       "id": "T05",
@@ -2167,37 +2168,37 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48891034561"
         }
       ],
-      "latest_validation_head": "393411ab9b4af4447abb4d30117be7ededbbd7e7",
+      "latest_validation_head": "e01d12b92beaa3873a37d8155e661621b535bba4",
       "latest_ci_runs": [
         {
-          "name": "Repository Quality #329",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — repository-wide sensitive-data scan, shared contracts and coverage validation.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378754"
+          "name": "Repository Quality #334",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — full sensitive-data scan, source encoding, shared contracts and five-platform coverage validation.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245912"
         },
         {
-          "name": "Android #224",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16580973363, SHA-256 f5621b713eae60cf4aa95f3e045fd74c13d5493df9f03d4edb14bc967e133f89.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378499"
+          "name": "Android #229",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — JVM/data tests, Debug APK and Android 35 Compose E2E; artifact 16590489721, SHA-256 a5a1df6ae3036820ba4c4f9454c6ca59d0d7db2cf79aa85c3b61ffd9173183c1.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245945"
         },
         {
-          "name": "Windows #165",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16582991179, SHA-256 23e4bd09054f4c8400dbe39b441128768a51df298f7a1b519146df936cba1eb4.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378408"
+          "name": "Windows #170",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "passed — browser/MCP, storage, Tauri/Rust, NSIS installer, restart/restore and bundled MCP; installer artifact 16589399271, SHA-256 aa5cfd36095fb11605a216c4f38fcdc9e8c831b830d59f3faf822e3b07b930ec.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914246018"
         },
         {
-          "name": "macOS #159",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — current head; Rust toolchain setup active; final result pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378459"
+          "name": "iOS #189",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "in progress — simulator app build passed; XCTest still running; no final result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245952"
         },
         {
-          "name": "iOS #184",
-          "commit": "de351a566752d8db09ff989fe61404d36ace7958",
-          "result": "in progress — whole-module Swift compilation experiment; simulator app build active; XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48898378447"
+          "name": "macOS #164",
+          "commit": "e01d12b92beaa3873a37d8155e661621b535bba4",
+          "result": "in progress — WebKit/browser/layout and Tauri target checks passed; shared host unit tests active; App/DMG and packaged MCP/storage recovery pending.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/48914245949"
         }
       ]
     },
