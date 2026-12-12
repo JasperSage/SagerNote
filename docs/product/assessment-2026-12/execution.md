@@ -1,0 +1,404 @@
+## 2026-12-12 · PR #1 head f7b5cb7：iOS SwiftUI 菜单查询修正（CI 运行中）
+
+### 失败证据与改动
+
+上一头 b62b529 的 iOS #205 attempt 3 中，simulator App build 和 38/38 XCTest 通过，UI 5/6；唯一失败在“新建或管理”菜单已点开后，`app.buttons["library-menu-create-canvas"]` 等待 30 秒仍找不到菜单项。attempt 1 的字段定位/按钮启用断言失败，attempt 2 是 XCTest AX 服务启动超时。先前结果均没有被覆盖为成功。
+
+提交 [f7b5cb7](https://github.com/JasperSage/SagerNote/commit/f7b5cb798681102d92b8a02a03d940e4fcca1111)：
+
+1. 给“新建画板”和“新建文件夹”菜单项显式可访问标签，保留原 identifier。
+2. XCUITest 用 `.any` 后代查询，按 identifier 或标签查找，避免假设 SwiftUI 菜单项固定映射为 Button。
+3. 创建操作以 `isEnabled` 谓词等待异步状态，不在键入后立即采样。
+4. 菜单动作缺失时将屏幕截图与当前无障碍树附加至测试结果。
+5. 没有改动共享数据 Schema、写入协议或已保存文档格式。
+
+### 当前头工作流
+
+- Repository Quality [48993023290](https://github.com/JasperSage/SagerNote/actions/runs/48993023290)：通过敏感扫描、UTF-8、契约和 12×5 检查。
+- Android [48993023183](https://github.com/JasperSage/SagerNote/actions/runs/48993023183)、Windows [48993023219](https://github.com/JasperSage/SagerNote/actions/runs/48993023219)、macOS [48993023211](https://github.com/JasperSage/SagerNote/actions/runs/48993023211)、iOS [48993023213](https://github.com/JasperSage/SagerNote/actions/runs/48993023213)：记录时均尚未终结。不得写为通过。
+- D 盘隔离副本的敏感数据扫描、12×5 矩阵、JS/Python 数据契约和 `git diff --check` 通过。Windows 环境没有 Xcode，因此 iOS build/XCTest 必须等待 GitHub Actions。
+- `coverage_status_changes=[]`；T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`。真机、VoiceOver、低存储、进程强杀和跨设备恢复仍是独立验收项。
+
+### 执行循环
+
+等待当前头 iOS workflow 终态 → 若失败，先读首个失败和本次 xcresult 中的诊断附件 → 定点修改 → 重跑隐私、契约与覆盖检查 → 等当前头 CI → 更新 HANDOFF、coverage.json、tasks.json、PR 描述。原始用户报告 job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为 0 steps 取消；它没有源码测试结论。## 2026-12-12 · T04 Android 原子写入失败恢复续验
+
+### 变更
+
+当前 PR #1 代码头 `b62b529` 在 Android `EditorDraftStore` 增加注入式 payload 写入边界，并新增 `failedAtomicWriteKeepsLastCommittedDraftAndLeavesNewDraftAbsent()` 仪器测试。测试在原子文件只写入部分密文后故意失败，验证上次提交的草稿仍能解密读回，首次写入失败的草稿不会出现。生产构造器默认行为仍是完整写入；没有改变格式或覆盖状态。
+
+### 验收记录
+
+- Quality #350：隐私、UTF-8、共享契约和 12×5 覆盖检查通过。
+- Android #245：JVM/data、APK、Android 35 Compose E2E 通过，包含新增失败写入恢复回归。工件 SHA-256：`c98304cd34908a19ff59c953690b1dc5e59564f70b1a3aee042a1f4cf2df2c92`。
+- Windows #186：浏览器/MCP、Tauri/Rust、NSIS 和恢复通过；macOS #180：WebKit、App/DMG、包内 MCP 和恢复通过。
+- iOS #205 attempt 1：Simulator App build、38/38 XCTest 通过；UI 4/6，有两项失败（`name-prompt` 查询超时；输入后 `name-create` 仍 disabled）。工件 16620549645，SHA-256 `c92c867c48388c9cf1c5fb8f4abf6aa8fee039b9b78726da056087dc9dd91290`。attempt 2：App build 和 38/38 XCTest 通过，但 UI runner 未初始化，`XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification`；工件 16622670816，SHA-256 `f7588629e2ec1f7e806dc913688e69b6cbb5ec00007dc0f228eaa391209c7f53`。attempt 3 正在同代码头重跑；不得将 iOS 标为通过。
+- 本次没有提升覆盖矩阵状态：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。真机、低存储、写入中进程终止、跨设备恢复与无障碍继续未验收。
+
+### 下一步
+
+先检查 iOS #205 attempt 3。如果 UI 用例启动并重现首轮断言，修正 enable 等待与名称框定位；如果 UI runner 再次 AX 启动失败，修复模拟器初始化/重试策略。继续做 Android/iOS 设备故障恢复与 accessibility 验收，并维持五端共享 Schema，不建立平台私有格式。
+
+## 最新执行记录（2026-12-12 · PR #1 head e9610f8）
+
+### 当前代码与自动化验收
+
+当前头 e9610f8 的 Repository Quality、Android、Windows、macOS、iOS 五项工作流均通过。用户提供的 iOS job #48745167611 在第一个步骤前取消（0 steps），不能当作源码失败或通过。
+
+| 工作流 | 结果 |
+| --- | --- |
+| Repository Quality [#348](https://github.com/JasperSage/SagerNote/actions/runs/48966863048) | 敏感数据、UTF-8、共享契约、12×5 矩阵通过 |
+| Android [#243](https://github.com/JasperSage/SagerNote/actions/runs/48966863122) | JVM/data、APK、Android 35 Compose E2E 通过；工件 16613886483 |
+| Windows [#184](https://github.com/JasperSage/SagerNote/actions/runs/48966863120) | 浏览器/MCP、Tauri、NSIS、存储恢复通过；安装包 16613848153 |
+| macOS [#178](https://github.com/JasperSage/SagerNote/actions/runs/48966863050) | attempt 1 的 DMG eject 出现 `hdiutil Resource busy`；attempt 2 的 App/DMG、包内 MCP、恢复、校验和和上传全部通过；预览 16614504867，SHA-256 `d3d67f4c8d75a598d9f42d232911f64cb74e6b6a82ab329b1380e468495f3d15` |
+| iOS [#203](https://github.com/JasperSage/SagerNote/actions/runs/48966863117) | Simulator App build、37/37 单测、6/6 UI 通过；结果工件 16614532837 |
+
+### 本轮修正与稳定性说明
+
+- iOS #201 的根目录滚动测试因 Return 未提交命名失败；9edc3c4 改为点击明确的创建按钮。
+- iOS #202 中 4/6 UI 测试通过，2 条因菜单项等待和导航截图时序失败。e9610f8 添加有说明的等待失败保护，使用显式创建动作，并将截图放在路由完成之后；功能断言仍保留。#203 6/6 通过。
+- 本轮代码更新只涉及 Android Compose E2E 和 iOS UI 自动化；没有修改应用运行时行为。
+- 五端工作流覆盖的是 CI 指定的模拟器、浏览器、构建与恢复路径，不代替真机、读屏、低存储与进程强杀验收。
+
+### 隐私检查、矩阵和未完成边界
+
+Repository Quality #348 通过全仓敏感数据扫描、源码 UTF-8、共享契约与 12×5 平台矩阵。最终文档内容随后在干净 D 盘克隆复跑敏感扫描、矩阵、JS/Python 契约、Web 包校验、JSON 和 `git diff --check`，全部通过；扫描未发现凭证或私钥。当前 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。
+
+### 下一轮闭环
+
+1. 从 tasks.json 选择最小未完成项并记录输入、代码头、首个失败。
+2. 只改对应契约/平台逻辑，为数据补单测、为用户路径补 UI/E2E。
+3. 运行敏感数据扫描、UTF-8、12×5 覆盖、JS/Python 契约、Web 包、JSON 与差异检查。
+4. 推到对应 PR，等同一代码头的目标平台 CI 终态；按首个有效失败修复后再复跑。
+5. 更新 coverage.json、progress.md、execution.md、tasks.json、HANDOFF 和 PR 说明；没有证据的功能或平台保持未完成。
+
+## 已完成的可验证切片
+提交 [67d71ce](https://github.com/JasperSage/SagerNote/commit/67d71ce08f75d07b80110ce726e0244df85ebb5c) 为 iOS 资料库新增滚动锚点 UI 回归：创建 8 张画板，滚到目标行，打开后返回，并验证目标行仍可见且纵向偏移不超过 12 px。当前头 iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 通过模拟器 App build、37/37 单测、5/5 UI 测试。
+
+### 当前头 CI 与隐私
+Repository Quality [#344](https://github.com/JasperSage/SagerNote/actions/runs/48946168170)、Android [#239](https://github.com/JasperSage/SagerNote/actions/runs/48946168174)、Windows [#180](https://github.com/JasperSage/SagerNote/actions/runs/48946168159)、macOS [#174](https://github.com/JasperSage/SagerNote/actions/runs/48946168161)、iOS [#199](https://github.com/JasperSage/SagerNote/actions/runs/48946168173) 均在同一代码头通过。质量检查包含敏感数据扫描、UTF-8、共享契约和 12×5 覆盖矩阵。Android APK、Windows 安装包、macOS 预览包、iOS 测试结果与 Windows/macOS T06 基准均保留在 Actions 工件中，SHA-256 已记录于 [HANDOFF](../../HANDOFF.md) 和 [coverage.json](../../platform-migration/coverage.json)。
+
+用户报告的 [iOS #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) job 在首个步骤前取消（0 steps）；因此没有源代码构建/测试结论。当前头 iOS #199 是有效的后续验收。
+
+D 盘文档副本已通过敏感扫描、12×5 覆盖、JS/Python 契约、Web 包、JSON 解析和 `git diff --check`。本地缺少 Playwright，浏览器 smoke 由当前头 Windows/Chromium 与 macOS/WebKit CI 覆盖。
+
+### 状态与下一步
+本轮没有覆盖单元状态变化。T04/T05 保持 `in_progress`，iOS/macOS 保持 `partial`：模拟器/桌面 CI 通过不等于真机、辅助功能或故障恢复已验收。接着补嵌套目录滚动锚点，再做 iOS/Android 真机、VoiceOver、低存储、键盘中断、进程强杀和草稿恢复验证。
+
+### 下游模型执行循环
+1. 从 `tasks.json` 选择状态未完成且依赖已满足的最小工单，先读取它的验收条件、故障路径、输入夹具和源码入口。
+2. 先复现任务中的首个有效失败，记录平台、步骤和预期/实际结果。
+3. 只改对应共享契约或平台实现；不通过改宽松断言掩盖失败。
+4. 运行相关单测/E2E，再运行隐私扫描、12×5 覆盖、JS/Python 契约、Web 包和 JSON 校验。
+5. 把改动推到 PR 分支，在同一代码头等待相关平台 CI 终态；失败则从步骤 2 重来。
+6. 记录 commit/run/artifact/SHA 和未测边界；只有每条验收都满足才更新状态。设备或辅助功能未测时明确保留 `partial` / `in_progress`。
+
+## 最新接续（2026-12-12 · PR #1 head f571320）
+
+### 已定位的问题与修复
+
+- 用户报告的 iOS job [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 job 执行前取消，0 steps；这只能记为无 runner 证据。
+- 后续 iOS [#196](https://github.com/JasperSage/SagerNote/actions/runs/48935287770) 在代码头 035643d 完成 simulator App build 和 36/36 单测，但 testFolderAndCanvasNavigationReturnsToOriginalFolder 的首个有效断言未找到新建文件夹行，后续导航断言继续运行并造成级联错误。
+- 提交 [f571320](https://github.com/JasperSage/SagerNote/commit/f571320eefad83dec65bdf39b9b03a7b36520441) 让资料库行有稳定的 VoiceOver 标签；UI 测试改为点可见的“创建”按钮，并在首个失败后返回；新增文件夹包含嵌套画板、导出/恢复往返的 XCTest。
+
+### 验证循环
+
+1. 读取当前失败 job 的首个错误和其后 UI 状态；忽略因测试继续执行而产生的级联断言。
+2. 判断是产品交互、无障碍定位还是 XCTest 时序问题；保留一个稳定的用户可见操作路径。
+3. 为数据契约补单测，为真实交互保留 UI E2E；运行本地隐私、矩阵、共享契约和 Web 包检查。
+4. 仅将当前提交推到 PR 分支，等待平台 CI 完成 build 和测试；如果失败，按新日志从第 1 步重新诊断，不重复相同条件的盲目重跑。
+5. 写回当前 head、run URL、实际终态和覆盖矩阵；未完成的 iOS/macOS 与 T04/T05 继续 partial / in_progress。
+
+### 当前 head 的 CI 状态
+
+- Repository Quality [#342](https://github.com/JasperSage/SagerNote/actions/runs/48940540159) 已通过；Android [#237](https://github.com/JasperSage/SagerNote/actions/runs/48940540097) 与 Windows [#178](https://github.com/JasperSage/SagerNote/actions/runs/48940540130) 已通过。
+- iOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/48940539995) 的 simulator App build、37/37 单测与 4/4 UI 测试通过，文件夹导航往返用例已通过；工件 [16603401021](https://github.com/JasperSage/SagerNote/actions/runs/48940539995/artifacts/16603401021)，SHA-256 `8c71f4751b5b89a962cb19ae79d54b1c0e86e0b962af08e2640f306d8e4943e5`。macOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48940539971) attempt 2 全流程通过 App/DMG、MCP 与存储恢复；预览工件 [16603228013](https://github.com/JasperSage/SagerNote/actions/runs/48940539971/artifacts/16603228013)，SHA-256 `9d9aceeba7d72a50aab8193f8fdea70e1cc267a92a72a68c8cb15fdfd7fba415`。第一次 Rust setup 的 DNS 错误为 runner 环境问题.
+- 当前覆盖矩阵仍是 12×5；iOS/macOS 保持 partial，T04/T05 保持 in_progress。PR #1/#2 保持开放、未合并。
+
+### 下一步
+
+继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。本轮 D 盘文档副本的敏感扫描、矩阵、契约和 Web 包检查通过；浏览器 smoke 缺少 Playwright，依赖 Windows #178 与 macOS #172 的浏览器/MCP E2E 证据。后续文档更新时复跑本地可用检查并同步 PR #2.
+
+## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
+
+- 用户附的 iOS 检查属于旧 head `dec5b77`；重新加载确认当前 head 为 [5dcc39f](https://github.com/JasperSage/SagerNote/commit/5dcc39f852f0a49fd001c997b353d048ee9b7c2d)，PR #1 仍开放、未合并。
+- Repository Quality [#317](https://github.com/JasperSage/SagerNote/actions/runs/48802292713)、Android [#212](https://github.com/JasperSage/SagerNote/actions/runs/48802292799) attempt 2、Windows [#153](https://github.com/JasperSage/SagerNote/actions/runs/48802292605)、macOS [#147](https://github.com/JasperSage/SagerNote/actions/runs/48802292569) 均通过。macOS 完成 WebKit/布局、MCP/存储契约、host 单测、app/DMG、打包 MCP、恢复、校验和与 artifact 上传。
+- iOS #171 在 Xcode 26.5 Intel 上两次停在主目标 `EmitSwiftModule` 并终止，没有 Swift 源码错误诊断，XCTest 未开始。改用 macos-26 / Xcode 26.6 / arm64 后，iOS [#172](https://github.com/JasperSage/SagerNote/actions/runs/48802292616) attempt 1 与 attempt 2 都等待约 15 分钟后取消，均为 0 steps、runner 名为空，原因未知；两次都没有进入 XcodeGen或编译。
+- Android #212 首次失败于 Gradle 插件仓库解析；attempt 2 在同一 head 通过数据/JVM、APK 和 Android 35 Compose E2E。PR 预览发布步骤按 workflow 设计跳过。
+- 六类敏感凭证规则扫描对 workflow 与文档无命中；Quality #317 仓库隐私扫描通过。平台矩阵无状态变化，T04/T05 保持 `in_progress`；iOS 仍 partial，不能标记完成。
+- 下一步先解决 macOS runner 可用性或改选确认可用的 runner；不能重复相同 arm64 零步骤任务。iOS 的 XcodeGen、模拟器 build、XCTest 都需要新证据后再改矩阵。PR #2 文档分支独立开放。
+
+## 最新接续（2026-12-11 · PR #1 head eed03de）
+
+## 2026-12-11 · 最新接续（PR #1 head eed03de）
+
+- 已修正三项当前回归：WebKit 媒体控件的精确系统日志匹配、Android API 配置 E2E 结束前关闭 Agent 面板、iOS simulator CI 改用 macos-26 Apple Silicon 原生架构。Android #207 已通过，Repository Quality #312 已通过。
+- macOS #141 在 WebKit 的 file 与 HTTP 入口均完成 11 组用户流程及 review smoke；随后 MCP browser verification 因 verifier 写死 Chromium 而失败。新提交 [eed03de](https://github.com/JasperSage/SagerNote/commit/eed03dea3031ee332dc804ebc47c7fac7a1977d0) 让它按 `SAGER_ENGINE` 在 WebKit/Chromium 间选择；#142 尚未运行到该步骤，当前在 Rust 工具链初始化。
+- Windows #148 已通过浏览器/MCP、桌面布局、Tauri 检查，NSIS 及安装包恢复/MCP 步骤待结束。Android #207 已全通过（JVM/data、APK、Android 35 Compose E2E）。两者均为 PR 预检，不发布 preview。
+- iOS #166 被 GitHub 取消，Code Review 指出 macOS arm64 hosted runner 多次未接手、零步骤；对该 job 的重跑生成 #167，目前仍 queued、零步骤。因此 iOS 没有本 head 的 build/XCTest 证据，保持未验收。
+- 覆盖矩阵没有提升任何 feature cell；Android 整端仍 partial，Web/iOS/macOS 的宿主及设备验收仍未完成。T04/T05 保持 `in_progress`。源码与工作流六类敏感规则扫描无命中；Quality #312 的仓库隐私检查通过。
+
+下一步：继续检查 [Windows #148](https://github.com/JasperSage/SagerNote/actions/runs/48782171593)、[macOS #142](https://github.com/JasperSage/SagerNote/actions/runs/48782171634) 和 [iOS #167](https://github.com/JasperSage/SagerNote/actions/runs/48782171835)。Mac 先验证 WebKit MCP browser flow，再要求 app build、DMG、bundle MCP/storage 检查完成；Windows 要求 NSIS 安装包和恢复/随包 MCP 都通过。iOS runner 如再次无步骤取消，记录容量限制并保留未验收，不把取消改记为成功。
+
+---
+
+# 实施模型工作手册
+
+## 最新接续（2026-12-11 · PR #1 head 500b37a）
+
+- iOS #164 在 x86_64-only 下仍因 Xcode build service 于 ZIPFoundation 编译中崩溃两次，未出现 Swift 源码错误，XCTest 跳过。新 head [500b37a](https://github.com/JasperSage/SagerNote/commit/500b37a5887fff7818c79964f0d1e111e36e403f) 再加入 `-jobs 1` 和 `SWIFT_ENABLE_BATCH_MODE=NO`，iOS #165 待验。
+- macOS #139 的 WebKit 用例成功运行 11 组产品流程；strict console assertion 只因 WebKit 原生媒体控件的 placard 资源日志失败。新 head 在 [smoke.cjs](https://github.com/JasperSage/SagerNote/blob/500b37a5887fff7818c79964f0d1e111e36e403f/apps/web/smoke.cjs) 仅忽略 WebKit 下三种确切媒体 placard 消息，保留其他所有 console/page 错误；macOS #140 待验。
+- Repository Quality #310、Android #205、Windows #146、iOS #165、macOS #140 目前均已触发；#310/平台最终结果待定。前一 head 06c282e 的 Android #204 和 Windows #145 全通过；Android 包与 Windows 安装包当前不发布，因为是 PR 验证。
+- 覆盖矩阵不提升任何格，T04/T05 保持 `in_progress`。源文件与 workflow 的六类敏感规则扫描无命中；更新后五份文档另行扫描。
+- 文档 PR #2 保持打开；文档分支没有跑完整 repo CI（PR 路径过滤），本次执行 coverage 结构校验与敏感规则扫描，不把它标为完整 CI。
+
+接续先核对 [iOS #165](https://github.com/JasperSage/SagerNote/actions/runs/48776839411)、[macOS #140](https://github.com/JasperSage/SagerNote/actions/runs/48776839279) 和其余当前 head 工作流，确认构建与测试实际通过后再更新覆盖状态。
+
+## 最新接续（2026-12-11 · PR #1 head 7611b128）
+
+- 代码 head 为 [7611b128](https://github.com/JasperSage/SagerNote/commit/7611b12852547e7efe0d306761cc3c39acaed592)。修改 iOS 草稿 ID/文件名的 SHA-256 十六进制转换，改为显式字节循环，并新增稳定值回归断言；结果必须与旧格式完全一致。
+- Repository Quality [#306](https://github.com/JasperSage/SagerNote/actions/runs/48760639407) 已通过敏感数据扫描、共享契约与覆盖矩阵校验。Android [#201](https://github.com/JasperSage/SagerNote/actions/runs/48760639548) 全通过，包含数据单测、APK 与 Android 35 Compose E2E。Windows [#142](https://github.com/JasperSage/SagerNote/actions/runs/48760639416) 全通过，包含 Web/MCP、Tauri/Rust、NSIS 安装、重启恢复及随包 MCP。
+- iOS [#161](https://github.com/JasperSage/SagerNote/actions/runs/48760639421) 已取得 macos-15-intel runner；XcodeGen 和工程生成通过，模拟器 App 编译仍在执行，XCTest 尚未开始。macOS [#136](https://github.com/JasperSage/SagerNote/actions/runs/48760639444) 已取消，0 个步骤；当前诊断无 runner 日志或注释，不能推断代码结果。
+- T04/T05 均保持 `in_progress`；覆盖矩阵的各能力格不升级。现有历史 macOS 成功记录只覆盖此前未改变的应用代码，不能替代当前 head 的构建证据。真实设备、强杀/低存储和辅助功能仍是单独验收项。
+
+接续先查 #161、#136。只有运行完整步骤后才记平台验证；若 iOS 编译再次到 45 分钟，读取该 head 的诊断与日志，再决定 Swift 源拆分或 runner/Xcode 方案。完成后更新本节、任务队列、矩阵快照和 GitHub 交接；不要合并 PR。
+
+本计划已经开工。新设备或新模型先读本文件的最近接续记录、docs/HANDOFF.md 和 tasks.json，从最新未完成工单继续；T01 已完成，T06 已验证。不要重做已通过任务，也不要把模拟器结果说成真机验收。
+
+## 最近接续记录（2026-12-11）
+
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 当前 head 为 [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27)，这是 CI runner 配置修正；应用代码仍以 [e21d184](https://github.com/JasperSage/SagerNote/commit/e21d1840d47fbbc937c2926b2d0a2b6f68ec354c) 为准。PR #1、产品方案 PR #2 均未合并。
+
+- **T04/T05 保持 in_progress。** e21d184 的 Android、Windows、macOS 与仓库质量检查通过。iOS #152 在 Xcode/ZIPFoundation 链接阶段发生 build service crash；Code Review 对 iOS #159 的诊断明确为 runner 多次尝试仍未接手，并提示 macOS arm64 容量受限。
+- **iOS workflow 已换到 Intel runner。** [1b7a763](https://github.com/JasperSage/SagerNote/commit/1b7a76394bcfc03d90724c7328d900a7fe08ac27) 将 runs-on 从 macos-15 改为 macos-15-intel，仍 pin Xcode 16.4、按 runner 原生架构单架构构建。GitHub 当前文档列出 macos-15-intel 为 macOS 15 Intel runner，runner 镜像含 Xcode 16.4：[runner labels](https://github.com/actions/runner-images/blob/main/README.md) · [macOS 15 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)。
+- 当前 head 的 Repository Quality [#305](https://github.com/JasperSage/SagerNote/actions/runs/48752847155) 通过敏感扫描、平台矩阵和共享契约；Android [#200](https://github.com/JasperSage/SagerNote/actions/runs/48752847108) 的单测、APK、Android 35 E2E 全通过。
+- iOS [#160](https://github.com/JasperSage/SagerNote/actions/runs/48752847177) 已获得 Intel runner，XcodeGen 与工程生成通过，simulator app build 正在运行；XCTest 尚未开始。Windows [#141](https://github.com/JasperSage/SagerNote/actions/runs/48752847195) 全流程通过。macOS [#135](https://github.com/JasperSage/SagerNote/actions/runs/48752847162) 首次在 runner 启动前取消（0 steps）；诊断指出 arm64 runner 多次未接手且容量受限。已针对该 job 重试，但 job 149884459118 也在 runner 启动前取消、0 steps；诊断重复报告 arm64 runner 容量受限。相同应用代码的上一轮 macOS #134 通过。应用代码未变化，上一轮 macOS #134 已通过。
+- e21d184 已修复 iOS 画板导航时序、稳定返回 accessibility ID、搜索返回测试及引用格式测试的异步等待；这些 iOS UI 用例尚未由当前 head 的 XCTest 执行。
+- Android 搜索/嵌套目录导航在 #183/#185 已通过模拟器测试。强杀恢复、低存储、输入法、TalkBack/VoiceOver 等设备验收仍未完成；Web 草稿仅保存本机 IndexedDB，不跨设备同步且没有应用层加密。
+
+**接下来按顺序做：**
+
+1. 完成 iOS #160；如 simulator build 成功，检查 XCTest 的引用格式、搜索往返和草稿重启恢复用例。
+2. Windows #141 已通过；等待 iOS #160 完成。macOS #135 两次均因 arm64 runner 分配失败而零步骤取消；相同应用代码的 #134 通过，等容量恢复或 macOS 代码变更时再重验。
+3. 仅在该 head 相关验收完成后更新任务状态；未覆盖的真机能力继续标 partial。
+4. T04/T05 完成后再按 tasks.json 接 T07。
+
+## 新设备怎么恢复上下文
+
+新设备可运行 `git clone --branch docs/product-strategy-2026-12 https://github.com/JasperSage/SagerNote.git`，然后打开本目录 README.md。合并后也可从主干的 docs/README.md 进入。
+
+1. 打开包含本文件的评审分支。第一轮开发对照固定源码 5ed754b，日后以当时主干为实施基线；先比较目标符号和已有测试，记录差异。如果旧复现已通过，补证据并跳过改代码。
+2. 只读 docs/HANDOFF.md 的最新段、本目录 README、对应专题，以及 tasks.json 当前工单。用 git rev-parse HEAD 记录测试提交，rg 查真实入口。工作树已有用户改动时另开分支，保留用户文件。
+3. 一次拿一张工单里的一个可合并切片。例如 T02a 先落金标，T02b 接 JS，T02c 接 Android，T02d 接 iOS，T02e 运行跨端同语料。读写契约的首个切片可以只有 fixture、兼容说明和失败测试。公用渲染器要分别验证 Web、WKWebView、WebView2。单个模型不必一次处理整张跨端大单。
+4. 在真实入口接线后验证 happy path、失败、重试和重启，至少保留一份可由另一个人复查的证据。将结果写到已有平台 progress.md，并给当前工单附切片/平台/状态/源码 SHA/证据链接。状态建议 planned → in_progress → implemented → verified；确需设备时记 needs_device，其他可完成的切片继续。
+5. 新协议默认向后兼容。每次部署写清关闭开关、读回旧格式和恢复最近一次好快照的方法。涉及删除数据或不可逆迁移，先做预演与恢复演习，再由维护者决定上线。
+
+## 可复制给实施模型的任务说明
+
+> 读取 tasks.json 中指定 ID 的 depends_on、entrypoints、fixture、acceptance 和 failure。描述现有正常入口与最小复现，只选本次要做的一个平台切片。先记录基线失败或实测数，再实现并运行该端已有命令。输出修改文件、验证脚本、实际结果、未验证环境和下一片 ID。不得为通过测试跳过权限、版本、哈希、耐久性或无障碍检查。失败时保留最小无隐私样例与错误类别，区分产品错误、测试定位和环境故障。两次修复同一症状后，重新检查入口与假设；一个任务需要新增账户、不可逆操作或变更公开协议时，把取舍写入决策记录。
+
+## 验证入口与失败循环
+
+| 场景 | 从哪运行 | 要看哪一层结果 |
+| --- | --- | --- |
+| 共享数据和隐私 | 仓库根，Node 24，Python 安装 packages/contracts/requirements.txt。执行 python scripts/check_sensitive_data.py、python scripts/verify_platform_coverage.py、node packages/contracts/verify.cjs、python packages/contracts/verify.py | 每个 fixture 的 rev、原件哈希、未知字段、授权范围、失败状态；单靠文件存在不能证明行为通过 |
+| Web 和桌面 | 根目录 python apps/web/pack.py --check、node prototype/bridge/verify.cjs；按 windows.yml 在 apps/windows 安装依赖及浏览器后 npm run test:e2e、npm run test:desktop-layout | 独立 file 与 HTTP、受限 stdio、中文 IME、原生 WebView；分别记自动化和真实宿主 |
+| Android | 按 android.yml 安装对应 SDK 后，apps/android/gradlew -p apps/android testDebugUnitTest assembleDebug；连接模拟器后运行 connectedDebugAndroidTest；Windows 使用 gradlew.bat | JVM、APK、Compose UI 分列。真实 SAF/读屏/低空间/强杀另建记录 |
+| iOS / macOS | 依 ios.yml 用 XcodeGen 准备工程，用现有 simulator destination 运行 xcodebuild test；macos.yml 构建 app、运行 bundle MCP 与存储校验 | runner 未启动、编译失败、签名缺失、应用行为错误是四种不同结论。源码审阅可先行，设备验证分别登记 |
+| 性能和人因 | performance.md 的两个脚本，experience.md 的使用者脚本 | 对同输入和同设备记录原始数与正确性；逐平台给用户耗时和救回草稿的结果 |
+
+```mermaid
+flowchart TD
+  A[读工单及依赖] --> B[固定合成输入与旧版结果]
+  B --> C[实现一个平台切片并接正常入口]
+  C --> D{通过契约与该端验收}
+  D -->|行为错误| E[缩小到最小复现]
+  E --> C
+  D -->|环境不足| F[记录缺失环境与证据]
+  F --> G[执行无依赖切片]
+  D -->|通过| H[记录 SHA、指标和恢复证据]
+  H --> I{到达阶段发布条件}
+  I -->|否| G
+  I -->|是| J[构建产物并复核体验]
+```
+
+## 按优先级开发
+
+- 里程碑 A 完成 T01–T05。门槛是原始资料可恢复、模型只改目标字段、服务切换不串密钥、移动与返回符合领域约束。
+- 里程碑 B 完成 T06–T10。门槛是附件百倍目标与万卡交互各自有实测，旧资料往返完整，大字和读屏可操作。
+- 里程碑 C 完成 T11–T15。从三条材料到一份可查证简报，用户可以让 Agent 操作、核对、撤销、迁入和带走。
+- 里程碑 D 完成 T16–T17。发布依平台证据。保留未通过样本，使用新的等价任务复测迭代效果。
+
+下列工单以实施依赖为准。UX-01 等编号是 experience.md 的体验验收脚本，T 编号是开发队列。以 T 为派单单位，到相关 UX 段执行测试。
+
+## T01 固定基线与五端证据
+
+依赖 无。适用范围为全端。
+
+1. 定位 docs/platform-migration/coverage.json；.github/workflows；本目录 bench。
+2. 导出当前矩阵，给每个格加提交、验证层级、平台环境和证据链接；用不可变 SHA 建立 A 版合成语料；记录 Apple 排队和取消的真实原因或未知。
+3. 使用这组合成输入。在同一份示例上完成打开、编辑、保存、重启。运行现有数据契约与构建，记录未运行的设备项。
+4. 验收时逐项记录。11×5 格均有来源；每个 verified 能追到对应环境；重复采样输出的单位一致。
+5. 失败或回退。若 runner 不可用，保留该格待验并继续本地无关任务；禁止把空 steps 记为通过。
+
+## T02 统一 Agent 字段修改和只读参考
+
+依赖 T01。适用范围为共享 / Web / Android / iOS / 桌面。
+
+1. 定位 packages/canvas/selection.js、packages/contracts/selection-edit.v1.schema.json；Android LibraryDocument；iOS CanvasDocument。
+2. 先以 Web 现行行为为对照写 fixture；规定缺键/显式清除/未知字段/媒体引用和 noop；按能力发布；将相同 fixture 送入三种原生/JS 解析器；分别接预览和写回。
+3. 使用这组合成输入。两个参考一张目标；目标含 owner、tag、未知未来字段和只读媒体；提交 owner、过期 rev、越界、空修改四组。
+4. 验收时逐项记录。合法补丁仅改变 owner；未知字段保留；越界或冲突整组零写入；noop 可读；拒绝后重开摘要不变。
+5. 失败或回退。某端不支持时返回 unsupported 并保留完整原对象；先关新字段能力，不退数据版本。
+
+## T03 凭证与发送内容按服务隔离
+
+依赖 T01。适用范围为iOS / Android；桌面与 Web 检查能力提示。
+
+1. 定位 iOS AgentClient.swift、AgentPanel.swift；Android AgentConnectionStore、LibraryDocument.agentContext。
+2. 绑定 profile 和 HTTPS origin；封装清除、换址、读密钥与出站白名单；按流限制请求结果；设置页用假服务演练并接入口。
+3. 使用这组合成输入。切 A→B、A→同 host 不同 port、删除后重开、响应过大、取消和跨域跳转。
+4. 验收时逐项记录。B 永不携带 A 的密钥；清除持久化；未知卡字段/原件默认不出站；请求失败可回到草稿。
+5. 失败或回退。回退为要求重新输入凭据；保存旧笔记；日志仅状态码。
+
+## T04 保存失败和关窗后找回文字
+
+依赖 T01。适用范围为五端编辑入口。
+
+1. 定位 apps/web/prototype.js、writing.js、elements.js；Android CardDialog；iOS CanvasScreen/MarkdownEditor。
+2. 先把普通笔记草稿键复用于自定义卡（library/board/card/baseRev）；让返回键、遮罩、系统销毁共用保存/保留/放弃状态机；保存回执后再退出编辑。
+3. 使用这组合成输入。在 A/B 两板写同名卡，中文输入法中断→切后台→杀进程；同时由 Agent 更新 A，再回到旧草稿。
+4. 验收时逐项记录。B 完全未变；A 可查看并恢复两份；保存失败不丢选区和正文；新建无 ID 草稿也有本地稳定键。
+5. 失败或回退。保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。
+
+当前 CI 证据（2026-12-12，代码头 578d3d1）：iOS #204 的模拟器 App build、38/38 XCTest、6/6 UI 全部通过；其中新增的失败原子写入测试验证已提交草稿继续可读，首次写入失败的新草稿不会显示为已保存。[结果工件 16618325056](https://github.com/JasperSage/SagerNote/actions/runs/48973359400/artifacts/16618325056)。这只覆盖注入的写盘失败，不等价于真机低空间、系统强杀或跨设备恢复；T04 保持 in_progress。
+
+## T05 修复排序与导航返回
+
+依赖 T01。适用范围为Android 首修，五端契约。
+
+1. 定位 Android SagerApp.kt / LibraryDocument.moveCard；packages/canvas/flow.js；iOS CanvasDocument。
+2. 先实现 canMove 对相邻交换的共同判定；按钮和执行用同一判定；维护来源路由和滚动锚；回到文件夹、搜索、概览各测试一次。
+3. 使用这组合成输入。A,B,C 仅 A→C；允许 C 跨 B，禁止 C 跨 A；root/客户/访谈/板进入卡并返回。
+4. 验收时逐项记录。合法移动一次成功、非法禁用且 rev 不变；返回原目录、焦点、位置；新增环失败可解释。
+5. 失败或回退。领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。
+
+## T06 MCP 分页原件读取减少百倍
+
+依赖 T01。适用范围为Windows / macOS 桌面 / 本机 Web 桥。
+
+1. 定位 prototype/bridge/store.cjs：asset、readSidecar；prototype/bridge/verify.cjs；bench/asset-pages.cjs。
+2. 冻结基准→设计有限缓存→逐页授权/版本核对→新增读计数与峰值→复测冷/热及并发。
+3. 使用这组合成输入。8 MiB / 342 页、不同授权交错、取消、替换、逐出、损坏、进程重启。
+4. 验收时逐项记录。返回哈希一致；整次读取≤16 MiB；按全部读取路径计数；内存预算与过期有效；单报墙钟、首字节及吞吐。
+5. 失败或回退。开关切回逐页校验；无磁盘格式变更。
+
+## T07 统一选区手势与编辑器
+
+依赖 T04、T05。适用范围为Web / Android / iOS；桌面鼠标键盘。
+
+1. 定位 apps/web/gestures.js、writing.js、elements.js；SagerApp.kt；CanvasScreen.swift。
+2. 照 experience.md 实现浏览/选中/连线/拖动四态；明确长按进度和取消；多选态点按只切选；把相同 Markdown 编辑组件接到自定义卡。
+3. 使用这组合成输入。长滚、边缘向四方向画圈、跨屏续选、空圈、连线取消、选中文字、外接键盘和屏幕阅读器。
+4. 验收时逐项记录。四态无歧义；强制大字模式下可读写；长按时长先取现有值再测，选区增减保留滚动与光标。
+5. 失败或回退。偏好里提供简单点选/移动；按平台关掉未通过的高级手势。
+
+## T08 附件按需读取与回收
+
+依赖 T01、T04。适用范围为Web / iOS 优先；其余做契约回归。
+
+1. 定位 apps/web/storage.js：hydrateAssets；iOS LocalLibraryStore；Android JsonLibraryStore；共享 bundle 契约。
+2. 把元数据列表与取原件分开；按打开的卡加载与释放；启动/导出/恢复使用不同读取路径；图像缩略图可淘汰。
+3. 使用这组合成输入。含 3 份可复用附件的板，只有一张在视口；取消播放、卡被删除、备份仍引用原件。
+4. 验收时逐项记录。未请求原件时读取原件字节为 0（独立记录启动完整性校验）；重开/导出前逐件校验；最后一个有效快照仍能恢复原件。
+5. 失败或回退。旧 inline 和 sidecar 双读；校验出错提示从备份恢复；暂停 GC。
+
+## T09 增量事务与恢复
+
+依赖 T01、T02、T08。适用范围为桌面 SQLite 先行，Web IndexedDB / Kotlin / Swift 逐端切片。
+
+1. 定位 prototype/bridge/store.cjs；apps/web/prototype.js bridgeStorage；JsonLibraryStore；LocalLibraryStore。
+2. 在旧实现上写故障注入；新命令包含 baseRev/generation/request_id；同事务落卡、关系、回执、索引失效；检查点后台重建；预演对照后切读。
+3. 使用这组合成输入。两客户端改同卡/异卡、重复请求、提交前后强杀、提交后 GC 失败、低空间、断电恢复。
+4. 验收时逐项记录。零丢已确认写、零重复应用、冲突可查；逐字段与旧快照一致；报告每次编辑磁盘字节和恢复时间。
+5. 失败或回退。切回最近验证过的旧快照+日志重放；新旧读者兼容测试成功前不清理上一份。
+
+## T10 万卡板渲染与检索
+
+依赖 T01、T05。适用范围为Web/桌面、Android、iOS。
+
+1. 定位 apps/web/prototype.js：renderBoard；packages/canvas/model.js；BoardScreen、OutlineProjection；CanvasScreen.swift。
+2. 先计数已挂载节点和读布局；按 ID 增量更新；列表虚拟化并保持锚；缓存邻接与 ID 查询；仅打开时建概览；在后台维护带代际的检索索引。
+3. 使用这组合成输入。1k/10k/跨板100k，中英、同名、过期索引和高扇出；跳转未挂载行；辅助技术逐项浏览。
+4. 验收时逐项记录。10k 板 ≤100 挂载行、定位回正确卡；p95 选中反馈≤100 ms，搜索反馈≤150 ms；读屏范围和结果完整。
+5. 失败或回退。开关回退原列表和扫描；索引可丢弃重建；跟踪小库启动回归。
+
+## T11 局部关系、思维导图和 PDF 共用来源
+
+依赖 T05、T10。适用范围为五端；iOS 优先补现有缺口。
+
+1. 定位 apps/web/outline.js、export-pdf.js；Android OutlineProjection / OutlinePdfWriter；apps/ios/Sources/SagerNote。
+2. 同一投影定义来源 id/rev、生成版本和是否过期；先做当前卡前后关系，再做主题树与打印；AI 布局只生成待确认配置。
+3. 使用这组合成输入。六卡分支汇合，含无边节点、两条过期引用、页断中文、固定主题和离线导出。
+4. 验收时逐项记录。大纲、图、PDF 结论数和来源一致；从图核对两处后能返回同一分支；证据变更可见；主图不会因导出改变。
+5. 失败或回退。投影损坏仅重建视图；源卡维持原样；保留列表作为可访问展示。
+
+## T12 可核对和撤销的 Agent 提案
+
+依赖 T02、T03、T09。适用范围为五端；桌面外部 stdio 与移动 BYOK 各验。
+
+1. 定位 prototype/bridge/bridge.cjs / store.cjs；apps/web/agent-selection.js；原生 Agent 客户端；.agents/skills/sagernote/SKILL.md。
+2. 先加能力发现与兼容分支；提案带来源、baseRev、字段级差异与修改组；UI 显示改动对象；确认与撤销产生回执；更新 Skill 提供可运行例子。
+3. 使用这组合成输入。同一请求假模型、真实外部 MCP 客户端、取消、跨板越权、部分接受、网络掉线、申请顺序权限、撤销前又有人编辑。
+4. 验收时逐项记录。批准组原子提交且重放同 receipt；只读参考始终不改；断开凭证后请求被拒；真服务另用合成内容做一次端到端。
+5. 失败或回退。只读发现随时可用；关闭新 proposal 能力，旧 grant 和旧版协议保持兼容。
+
+## T13 收件箱和第一份可分享成果
+
+依赖 T04、T07、T11、T12。适用范围为Android/iOS 系统分享；桌面拖入；Web 文件入口。
+
+1. 定位 资料库和分享入口；apps/web/library.js；Android Manifest / 接收入口；iOS 文件接收/扩展；examples。
+2. 做虚构访谈示例、导入预览、去重收件箱和最近板；选择三条材料→得出带出处的结论→导出预览；次日打开最近任务。
+3. 使用这组合成输入。冷启动从分享进入、系统重复回调、离线、用户没设置模型、低空间、用户拒绝附原件。
+4. 验收时逐项记录。首次无需账户即可完成本地收集和阅读；可分辨模型是否会外发资料；简报能在另一设备独立阅读，公开样例无个人材料。
+5. 失败或回退。分享失败保留收件箱记录；回退为原有文件选择；相同来源可查看去重理由。
+
+## T14 旧工具迁入、带走和恢复
+
+依赖 T08、T09。适用范围为全端共用格式、各端系统文件。
+
+1. 定位 packages/contracts；examples；apps/web/bundle.js；各端文件导入导出。
+2. 依次实现 Markdown 文件夹、Obsidian JSON Canvas 子集、Notion 导出 Markdown/CSV 基本子集；先 dry-run 对象映射，再 staged import；已有资料同名要人工选择。
+3. 使用这组合成输入。同名笔记、相对资源、双链/未知节点、断链、长路径、表格及未知属性；往返到第二个空库。
+4. 验收时逐项记录。报告支持/保留/未转换的数量和位置；原始输入可回取；重试不重复；取消不改变旧库。
+5. 失败或回退。保留原件或附 sidecar 说明；导入未通过就回原库。
+
+## T15 声明式自定义元素与安全视图
+
+依赖 T02、T11。适用范围为全端渲染器与 Agent 能力发现。
+
+1. 定位 packages/contracts/element.v1.schema.json；apps/web/elements.js；Android/iOS CustomCardPresentation。
+2. 选一个真实类型“访谈结论”定义文本/选项/来源字段；解析版本与约束；实现只读 fallback；Agent 可提出新布局或类型映射，用户确认再升级。
+3. 使用这组合成输入。旧客户端开新字段、自引用/深层 Schema、大列表、换枚举、媒体缺失及空卡。
+4. 验收时逐项记录。字段内容往返不变；无未知脚本执行；不支持的视图能读基本内容、原样导出；现存卡不被静默升版。
+5. 失败或回退。关闭新 renderer 仍可读键值；类型配置版本独立回退。
+
+## T16 设备、无障碍与发布
+
+依赖 T06、T07、T12。适用范围为实机/宿主五端。
+
+1. 定位 各端 .github/workflows；docs/platform-migration；docs/product/assessment-2026-12/experience.md。
+2. 分别跑签名/未签名构建、安装覆盖上一版、真实文件提供方、读屏、大字、软键盘和低内存；记录 OS/宿主/产物摘要。维护者选项目许可、归集第三方声明、补最短贡献说明。
+3. 使用这组合成输入。中低端 Android、iPhone、Windows 125/150% 和 WebView2、Mac WKWebView、手机浏览器及独立 HTML。
+4. 验收时逐项记录。发布页只列有可下载安装证据的平台；升级保留资料且能恢复上一版本快照；实名信息、私钥和本机路径不入工件。
+5. 失败或回退。失败平台保留上一预览；公开未验项与证据，私钥留在系统或 CI secret。
+
+## T17 验证百倍任务与产品使用闭环
+
+依赖 T11、T12、T13、T14、T15、T16。适用范围为五端产品体验及人因评测。
+
+1. 定位 本目录 README、experience、performance、bench；合成 fixture；docs/platform-migration。
+2. 先 6 人走查，修最大失败点；冻结测试题与盲评规则，再做平衡顺序的对照；分别记录人工处理时间、端到端耗时、漏证、误改和返工。
+3. 使用这组合成输入。为 100 条混合证据生成可追溯简报，受试者核对 5 个时间锚、追查一处矛盾并撤销一次。
+4. 验收时逐项记录。报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。
+5. 失败或回退。达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。
