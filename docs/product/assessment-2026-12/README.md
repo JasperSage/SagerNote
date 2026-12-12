@@ -1,10 +1,12 @@
-## 最新工程验收（2026-12-12 · PR #1 head 5e1e619）
+## 最新工程验收（2026-12-12 · PR #1 head a547420）
 
-- 当前代码头 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4)。Repository Quality [#338](https://github.com/JasperSage/SagerNote/actions/runs/48926363044) 源码编码、敏感数据、共享契约和覆盖检查通过。
-- 前一头 1f09403 的 Android [#232](https://github.com/JasperSage/SagerNote/actions/runs/48924083371) 与 Windows [#173](https://github.com/JasperSage/SagerNote/actions/runs/48924083367) 全流程通过；macOS #167 仍在构建 DMG。
-- iOS [#192](https://github.com/JasperSage/SagerNote/actions/runs/48924083360)：36/36 单测通过、UI 3/4 通过。唯一失败是菜单项 3 秒快照等待过短；随后实际点击与输入流程继续成功。工件 [16595463358](https://github.com/JasperSage/SagerNote/actions/runs/48924083360/artifacts/16595463358)。
-- 提交 [5e1e619](https://github.com/JasperSage/SagerNote/commit/5e1e619ad0a042ec024d7db146e9e4c007338de4) 将菜单等待提升到 10 秒；当前 iOS #193、Android #233、Windows #174 正在执行，macOS #168 排队。
-- 用户旧 iOS 检查 #48745167611 是零步骤取消，不作源码证据。平台矩阵仍为 iOS/macOS partial，T04/T05 in_progress。
+- Repository Quality [#340](https://github.com/JasperSage/SagerNote/actions/runs/48931954433) 已通过隐私扫描、源码编码、共享契约和 11×5 覆盖检查。
+- Android [#235](https://github.com/JasperSage/SagerNote/actions/runs/48931954377) 与 Windows [#176](https://github.com/JasperSage/SagerNote/actions/runs/48931954473) 在当前代码头全流程通过；APK/安装包均已生成并记录摘要。
+- iOS [#195](https://github.com/JasperSage/SagerNote/actions/runs/48931954411) 已通过模拟器编译，XCTest 待结果；macOS [#170](https://github.com/JasperSage/SagerNote/actions/runs/48931954376) 正在配置 Rust runner。上一个完整通过的 macOS 头是 5e1e619，不能代替当前头结果。
+- iOS 前次 UI 失败是测试对文本框中间值的读取超时；提交 [a547420](https://github.com/JasperSage/SagerNote/commit/a547420be89c696f047db42e89bfe61274523adf) 改为检查提交后导航标题，保留对完整名称写入的验收。
+- 旧 iOS #48745167611 在首步骤前取消；覆盖矩阵不升级，iOS/macOS partial，T04/T05 in_progress。
+
+详见[实施手册]
 
 详见[实施手册](execution.md)、[平台进度](../../platform-migration/progress.md)、[任务队列](tasks.json)、[覆盖矩阵](../../platform-migration/coverage.json)和[交接摘要](../../HANDOFF.md)。
 ## 工程验收快照（2026-12-12 · PR #1 head 620da7c）
