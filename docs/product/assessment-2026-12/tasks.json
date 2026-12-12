@@ -525,7 +525,8 @@
           "2026-12-12 on a899bd1: iOS #181 acquired macos-15 Intel/Xcode 26.3, generated the project, then both simulator build attempts crashed the Xcode build service in ZIPFoundation while compiling arm64 and x86_64 with -j4; no Swift diagnostic and no XCTest. Workflow commit 2f947c7 limits simulator build/test to x86_64 with xcodebuild -jobs 1 and retains one service-crash retry. iOS #182 is pending at XcodeGen; do not mark T04/iOS accepted until simulator build and XCTest pass.",
           "2026-12-12: iOS #182 confirmed xcodebuild -jobs 1 and x86_64 still allowed Swift -j4, batch mode and explicit-module build; Xcode build service crashed twice in ZIPFoundation before XCTest. Commit 393411a also sets SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO for both simulator build and tests. iOS #183 is the first check of those compiler settings and remains pending.",
           "2026-12-12 on 393411a: iOS #183 completed XcodeGen/project generation and is compiling with x86_64, xcodebuild -jobs 1, SWIFT_ENABLE_BATCH_MODE=NO and SWIFT_ENABLE_EXPLICIT_MODULES=NO; XCTest has not started. No iOS coverage change until build and XCTest pass.",
-          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending."
+          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending.",
+          "iOS #195 passed on a547420: simulator app build, 36/36 unit tests, and 4/4 UI tests. The flaky intermediate text-field snapshot assertion was removed; submission is verified by the resulting Research canvas navigation title. Result artifact 16599870483 (SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76). Coverage remains partial pending physical-device and broader acceptance."
         ],
         "ci_runs": [
           {
@@ -1472,13 +1473,13 @@
         {
           "name": "iOS #195",
           "commit": "a547420be89c696f047db42e89bfe61274523adf",
-          "result": "in progress — simulator app build passed; XCTest is still running after removing the stale text-field snapshot assertion.",
+          "result": "passed — simulator app build, 36/36 unit tests and 4/4 UI tests. Artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
           "name": "macOS #170",
           "commit": "a547420be89c696f047db42e89bfe61274523adf",
-          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks are pending.",
+          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
         }
       ],
@@ -1512,7 +1513,8 @@
           "2026-12-12 on a899bd1: Android #221 attempt 1 and attempt 2 failed at Compose SlotWriter during Activity teardown in two different E2E tests; the targeted third rerun passed the complete Android 35 E2E. Keep the flake visible; no Android source fix is established. Windows #162 passed. macOS #156 was cancelled after head advance before App/DMG validation. Current head 2f947c7 has Android #222, Windows #163 and macOS #157 active; no coverage status was promoted.",
           "2026-12-12: Android #222 passed full emulator E2E and Windows #163 passed desktop/installer/recovery checks on head 2f947c7. Current head 393411a reruns Android #223 and Windows #164; macOS #157 was cancelled at Rust setup before app build, with no current-head evidence. Do not upgrade cells based on previous workflow-only head.",
           "2026-12-12 on current head 393411a: Android #223, Windows #164 and macOS #158 passed their complete CI flows. Android artifact 16579790457; Windows installer 16578227001; macOS preview 16579877079. iOS #183 remains in simulator build, with XCTest pending. Matrix statuses remain unchanged.",
-          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending."
+          "iOS #193 (5e1e619): 36/36 unit tests passed; 3/4 UI tests passed, with the initial new-canvas name prompt missing the 3-second accessibility wait. Commit 921485f raised both such waits to 10 seconds. iOS #194 then passed all 36 unit tests and 3/4 UI tests; the last failure was an 8-second XCUI text-field value snapshot, although subsequent submit and the Research navigation title succeeded. Commit a547420 removes that redundant intermediate snapshot and keeps the committed title assertion; iOS #195 is pending.",
+          "iOS #195 passed on a547420: simulator app build, 36/36 unit tests, and 4/4 UI tests. The flaky intermediate text-field snapshot assertion was removed; submission is verified by the resulting Research canvas navigation title. Result artifact 16599870483 (SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76). Coverage remains partial pending physical-device and broader acceptance."
         ],
         "ci_runs": [
           {
@@ -2193,13 +2195,13 @@
         {
           "name": "iOS #195",
           "commit": "a547420be89c696f047db42e89bfe61274523adf",
-          "result": "in progress — simulator app build passed; XCTest is still running after removing the stale text-field snapshot assertion.",
+          "result": "passed — simulator app build, 36/36 unit tests and 4/4 UI tests. Artifact 16599870483, SHA-256 da7708817f338ddc98e9fe3f3113c1a8a76e4eabeae52b6db9eef0be45faff76.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954411"
         },
         {
           "name": "macOS #170",
           "commit": "a547420be89c696f047db42e89bfe61274523adf",
-          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks are pending.",
+          "result": "in progress — runner is still preparing Rust; current-head app/DMG and recovery checks pending.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48931954376"
         }
       ]
