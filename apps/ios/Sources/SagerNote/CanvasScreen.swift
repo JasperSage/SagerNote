@@ -748,7 +748,6 @@ private struct MarkdownCardEditor: View {
     @State private var draftWriteTask: Task<Void, Never>?
     @State private var selection = NSRange(location: 0, length: 0)
     @State private var textViewHandle = MarkdownTextViewHandle()
-    @State private var showingMoreFormats = false
     @FocusState private var titleFocused: Bool
     @State private var bodyFocused = false
     private let baseCardID: String?
@@ -924,7 +923,12 @@ private struct MarkdownCardEditor: View {
     }
 
     private var moreFormatsButton: some View {
-        Button { showingMoreFormats = true } label: {
+        Menu {
+            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
+                Button(format.label) { apply(format) }
+                    .accessibilityIdentifier("markdown-format-\(format.rawValue)")
+            }
+        } label: {
             Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
                 .frame(width: 44, height: 44)
                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
@@ -1081,12 +1085,6 @@ private struct MarkdownCardEditor: View {
         .onChange(of: customValues) { _, _ in scheduleDraftSave() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { _ = persistDraftImmediately() }
-        }
-        .confirmationDialog("更多格式", isPresented: $showingMoreFormats, titleVisibility: .visible) {
-            ForEach([MarkdownFormat.task, .quote, .link, .code]) { format in
-                Button(format.label) { apply(format) }
-            }
-            Button("取消", role: .cancel) {}
         }
         }
     }
