@@ -1,3 +1,13 @@
+## 最新接续（2026-12-13 · PR #1 head 8d7b9e2）
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。代码提交 [8d7b9e2](https://github.com/JasperSage/SagerNote/commit/8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce) 修复 iOS #221 暴露的问题：请求取消测试启动信号时序、创建按钮辅助功能标识重复、Markdown 格式菜单应用后键盘失焦，并在关闭/保存编辑器时结束输入焦点。未改共享 Schema、存储格式、凭证或 Agent 权限。
+- iOS [#221](https://github.com/JasperSage/SagerNote/actions/runs/49068482951) 在旧代码头构建通过，但 38 项 XCTest 有 1 项失败，6 项 UI 有 3 项失败。当前 iOS [#222](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) 已构建模拟器 App，XCTest/UI 仍运行，尚无结果包。
+- 当前头 Repository Quality [#367](https://github.com/JasperSage/SagerNote/actions/runs/49074474264)、Android [#262](https://github.com/JasperSage/SagerNote/actions/runs/49074474402)、macOS [#197](https://github.com/JasperSage/SagerNote/actions/runs/49074474282)、Windows [#203](https://github.com/JasperSage/SagerNote/actions/runs/49074474313) 均成功。工件：Android [16659374670](https://github.com/JasperSage/SagerNote/actions/runs/49074474402) sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9；macOS [16660306303](https://github.com/JasperSage/SagerNote/actions/runs/49074474282) sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1；Windows [16660400375](https://github.com/JasperSage/SagerNote/actions/runs/49074474313) sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b。
+- 原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消，不是源码失败或通过。D 盘敏感数据、217 个源/配置 UTF-8、12×5 覆盖、JS/Python Schema、Web standalone、8 MiB 合成恢复和 diff 检查均通过；没有识别到凭证或私钥。本机无 Xcode。
+- 覆盖未升级：T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`；真机、辅助功能、低存储、强杀恢复、升级和跨设备验收仍待做。
+
+接续：收集 iOS #222 的 XCTest、六项 UI 结果和 xcresult；若失败，检查截图/层级并修复首个可复现问题。之后再次跑五端 CI 并更新矩阵与交接；不要合并或发布。
+
 ## 最新接续（2026-12-13 · PR #1 head 1adecdd）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。iOS 修复提交 [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0) 与 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd) 未改共享 Schema、存储格式、凭证或 Agent 权限。

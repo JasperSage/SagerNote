@@ -1,3 +1,13 @@
+## 2026-12-13 · 8d7b9e2 current-head CI
+
+- Repository Quality #367 passed privacy, encoding, shared-contract and 12×5 coverage checks. Android #262, macOS #197 and Windows #203 passed their workflows; artifact IDs and GitHub SHA-256 digests are recorded in [execution.md](../product/assessment-2026-12/execution.md).
+- iOS #222 acquired a runner and simulator App build passed. XCTest/UI remains active; no iOS test result or result artifact exists yet. The previous 1adecdd #221 had 37/38 unit tests and 3/6 UI tests pass; 8d7b9e2 addresses those failures and is under regression test.
+- Original iOS #48745167611 was cancelled at zero steps; it is not build/test evidence. D: local privacy, UTF-8, contracts, Web package and synthetic recovery checks passed. No Xcode is installed locally.
+- No feature-coverage state changed: T04/T05 remain `in_progress`; iOS/macOS remain `partial`. Device, accessibility, upgrade, low-storage, process-kill and cross-device restore acceptance remain open.
+
+Next: collect iOS #222 result bundle; if a product test fails, inspect and fix it. Update the matrix only after current-head evidence is complete. Simulator CI does not replace physical-device acceptance.
+
+
 # 五端平台进度
 
 ## 2026-12-13 · 1adecdd 同头构建实况

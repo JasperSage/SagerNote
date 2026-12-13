@@ -1,3 +1,26 @@
+## 2026-12-13 · PR #1 head 8d7b9e2 · four workflows passed; iOS XCTest running
+
+### iOS regression diagnosis and changes
+
+On prior head 1adecdd, iOS #221 built the simulator app but failed 1 of 38 unit tests and 3 of 6 UI tests. The cancellation fixture did not observe its request-start expectation; UI failures included duplicate/disabled create accessibility actions, Markdown formatting dropping keyboard focus, and the draft-reopen flow timing out while XCTest awaited app idle. Commit [8d7b9e2](https://github.com/JasperSage/SagerNote/commit/8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce) updates request callback ordering, keeps one stable create target, restores editor focus after formatting and dismisses the responder on close/save. It adds a keyboard-dismissal UI assertion. Shared schema, storage, credentials and Agent permissions are unchanged.
+
+### Current-head CI
+
+| Workflow | Run | Current result |
+| --- | --- | --- |
+| Repository Quality | [#367](https://github.com/JasperSage/SagerNote/actions/runs/49074474264) | Passed: privacy, encoding, shared contracts and 12×5 matrix. |
+| Android | [#262](https://github.com/JasperSage/SagerNote/actions/runs/49074474402) | Passed: data/JVM, APK and Android 35 Compose end-to-end workflow. |
+| iOS | [#222](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) | Simulator App build passed; XCTest/UI still running. No result artifact yet. |
+| macOS | [#197](https://github.com/JasperSage/SagerNote/actions/runs/49074474282) | Passed: App/DMG, bundled MCP and storage recovery workflow. |
+| Windows | [#203](https://github.com/JasperSage/SagerNote/actions/runs/49074474313) | Passed: installer, bundled MCP and storage recovery workflow. |
+
+Artifacts: Android [16659374670](https://github.com/JasperSage/SagerNote/actions/runs/49074474402), sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9; macOS [16660306303](https://github.com/JasperSage/SagerNote/actions/runs/49074474282), sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1; Windows [16660400375](https://github.com/JasperSage/SagerNote/actions/runs/49074474313), sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b. D: local privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone package, 8 MiB recovery corpus and diff checks passed. No local Xcode.
+
+### Coverage and next action
+
+`coverage_status_changes=[]`. T04/T05 remain `in_progress`; iOS/macOS remain `partial`. The original user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled before its first step (0 steps), so it provides no source evidence. Collect iOS #222 results and xcresult. If a test fails, inspect screenshots/accessibility hierarchy, fix the first reproducible issue, then rerun all five workflows. Physical-device, VoiceOver, large-text, low-storage, process-kill, upgrade and cross-device acceptance remain open. Do not merge/release from this CI snapshot.
+
+
 ## 2026-12-13 · PR #1 head 1adecdd · Android/macOS/Windows passed; iOS UI run pending
 
 ### iOS failure evidence and fix

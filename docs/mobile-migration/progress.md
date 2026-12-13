@@ -1,3 +1,13 @@
+## 2026-12-13 · PR #1 head 8d7b9e2 · iOS regression fix under test
+
+- iOS #221 on the prior head built the simulator App, then failed 1/38 unit tests and 3/6 UI tests. Commit 8d7b9e2 repairs the cancellation fixture, removes duplicate create accessibility actions, keeps keyboard focus after Markdown formatting, and dismisses input focus on close/save. It does not change the shared data format or storage.
+- On 8d7b9e2, Repository Quality #367, Android #262, macOS #197 and Windows #203 passed. iOS #222 compiled the simulator App and remains in XCTest/UI; no final result is available yet. Artifacts are linked in [the execution log](../product/assessment-2026-12/execution.md).
+- D: privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone packaging and 8 MiB synthetic recovery passed. The original iOS #48745167611 had zero steps and was cancelled before runner allocation.
+- Keep T04/T05 `in_progress` and iOS/macOS `partial`. Physical devices, VoiceOver/large text, low storage, interrupted writes, app upgrade and cross-device restore still need evidence.
+
+Next: finish iOS #222 and archive its xcresult. If it fails, inspect the failing test screenshot/accessibility tree, patch, then rerun all five workflows on the new code head. Do not promote coverage from a simulator build alone.
+
+
 ## 2026-12-13 · 同头四项通过，iOS #221 测试运行中（1adecdd）
 
 - Repository Quality #366、Android #261、macOS #196、Windows #202 成功；Android 数据/JVM 与 APK 通过，Compose E2E 28/28。安装包及归档 SHA-256 在 `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/manifest.json`。
