@@ -1,8 +1,8 @@
-## 最新续接（2026-12-13 · PR #1 head c4cc1c1 · Android 通过，iOS 复测进行中）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · iOS UI 命中复测）
 
-Android #268 在本代码头通过数据测试、APK 构建与 Android 35 Compose E2E（28/28）。Windows #209 和 macOS #203 的共享 Web 浏览器/MCP 检查也通过。iOS #228 重跑已完成模拟器构建，xcodebuild 全套测试仍在运行；首轮因 runner 缓存缺少 ZIPFoundation 而未进入测试。
+c4cc1c1 的 iOS #228 已通过模拟器构建和 38/38 单测，但 UI 6/6 失败：键盘出现时，创建按钮虽然显示在键盘上方，XCTest 仍找不到有效触摸点。提交 04fbb71 在弹层显示时禁用底层 List 的触摸并隐藏其无障碍元素。
 
-当前没有覆盖格升级：T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`。下一步依据 iOS 结果包检查新建命中、草稿恢复和导航；再补真机、读屏、大字、低存储、强杀及跨设备恢复证据。
+新头 iOS #49110422274 尚在安装 XcodeGen；Android E2E、macOS 浏览器检查和 Windows Tauri 检查也仍进行中。T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`，等同头证据及设备、读屏、低存储、强杀和恢复检查。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

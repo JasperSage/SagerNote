@@ -1,11 +1,11 @@
-## 最新续接（2026-12-13 · PR #1 head c4cc1c1 · Web/Android/macOS/Windows 通过，iOS 复测进行中）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · 五端复测进行中）
 
-- Web 独立包与 Chromium/WebKit 浏览器及 MCP 检查，通过 Windows #209 和 macOS #203 同头工作流核对。
-- Android #268 通过 APK 与 Compose E2E 28/28；macOS #203 通过 app/DMG、随包 MCP 与存储恢复；Windows #209 通过 NSIS 安装器、MCP 与重启恢复。构建包、校验值和 T06 基准已放入 D 盘证据归档。
-- iOS #228 的第一次尝试在 SwiftPM 缓存解析失败，未运行测试。重跑通过 XcodeGen、工程生成及模拟器构建，xcodebuild 测试仍在执行。此前 iOS #227 的 6 条 UI 流程、9 个按钮命中断言失败由当前代码头尝试修复，仍须以 #228 结果包验收。
-- 覆盖格保持不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。CI 模拟器结果不代表真机和辅助功能完成。
+- Repository Quality #49110422293 通过敏感数据、源码编码、共享契约和 12×5 矩阵。
+- 新代码头 Android #49110422414 正跑 Compose E2E，iOS #49110422274 正安装 XcodeGen，macOS #49110422264 正跑浏览器/桌面布局检查，Windows #49110422280 正跑 Tauri 检查。当前头 Web 与原生构建/测试仍待收齐。
+- 上一代码头 c4cc1c1 的 iOS #228 模拟器构建、38/38 单测通过，但 6 条 UI 流程全部在创建按钮触摸命中处失败。Artifact 16674580725 已归档；其复现推动 04fbb71 在模态弹层显示时关闭底层 List 交互。
+- 覆盖格没有变化：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。模拟器仍不替代真机、读屏、低存储、进程中断与升级恢复验收。
 
-接续先收齐 iOS #228 测试与 xcresult，再依据失败证据决定下一处代码改动。
+接续按当前头工作流收集结果；若同一按钮仍不可点，先检查失败截图与辅助功能树，再决定下一处实现。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。
