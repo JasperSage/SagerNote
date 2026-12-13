@@ -1,18 +1,22 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 579fbef · iOS 修复后五端复测中
+#### 2026-12-14 · PR #1 head 579fbef · Android 与 iOS 仍待收尾
 
-PR #1 仍开放、未合并。当前代码头 [579fbef](https://github.com/JasperSage/SagerNote/commit/579fbef2081f65fb259464a8430e0e7b3d06c0f5) 只删除一个已失效的 iOS 键盘焦点观察器；此前 [66dd397](https://github.com/JasperSage/SagerNote/commit/66dd39785e289877925216a8724fa2acaaf78423) 调整新建画板/文件夹的命名弹层，并更新 UI 测试。两次修改都不涉及共享 JSON Schema、本地存储格式、MCP 权限或 Android/Web/macOS 功能。
+PR #1 仍开放、未合并。代码头 [579fbef](https://github.com/JasperSage/SagerNote/commit/579fbef2081f65fb259464a8430e0e7b3d06c0f5) 只删除一个已失效的 iOS 键盘焦点观察器；此前 [66dd397](https://github.com/JasperSage/SagerNote/commit/66dd39785e289877925216a8724fa2acaaf78423) 调整 iOS 命名弹层与 UI 测试。共享 Schema、存储格式和 MCP 权限未变。
 
-- 根因：66dd397 iOS [#241](https://github.com/JasperSage/SagerNote/actions/runs/49177402793) 在模拟器 app build 阶段报 LibraryScreen.swift:440 找不到 nameEntryActive。XCTest 未开始、没有 xcresult。原因是移除状态变量时漏掉 onChange 中唯一一条赋值；579fbef 删除整段失效 observer。
-- 已通过：Repository Quality [#386](https://github.com/JasperSage/SagerNote/actions/runs/49178153582) 在 579fbef 通过敏感数据、UTF-8、共享契约与 12×5 覆盖检查。
-- 当前进行中：Android [#282](https://github.com/JasperSage/SagerNote/actions/runs/49178153565)、iOS [#242](https://github.com/JasperSage/SagerNote/actions/runs/49178153583)、Windows [#223](https://github.com/JasperSage/SagerNote/actions/runs/49178153569)、macOS [#217](https://github.com/JasperSage/SagerNote/actions/runs/49178153572)。最后检查时 Android 在 Compose E2E、Windows/macOS 在桌面测试、iOS 仍在安装 XcodeGen，尚未进入 build/XCTest。
-- e73659f 上的 iOS 测试曾出现 39/39 单测通过、4/6 UI 通过；失败分别是返回资料库后菜单动作未找到，以及键盘出现时创建按钮不可命中。66dd397 针对这些证据保留弹层内创建动作、删除重复键盘栏动作，并改为按按钮标识符查找菜单项。该修复目前尚未获得通过测试证据。
-- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 仍是旧代码头上在 0 steps 时被取消；它不能说明当前代码构建失败或通过。
-- 当前头尚无平台 artifact。上一头 e736 的 Windows、macOS、Android 包和失败诊断已在 D: 归档；不把它们当作 579fbef 的构建产物。无 Xcode 的 Windows 主机不报告本地 iOS 构建。
-- 覆盖状态未变：latest_validation_head 仍是 e4dd021；T04/T05 保持 in_progress，iOS/macOS 保持 partial。本轮不升级任何覆盖格。
+- Repository Quality [#386](https://github.com/JasperSage/SagerNote/actions/runs/49178153582)、Windows [#223](https://github.com/JasperSage/SagerNote/actions/runs/49178153569) 与 macOS [#217](https://github.com/JasperSage/SagerNote/actions/runs/49178153572) 在当前头通过。Windows/macOS 包 SHA-256 与 GitHub 一致，包内 EXE/App ZIP/DMG SHA-256 与清单一致；文本成员凭证模式命中为 0。
+- iOS [#242](https://github.com/JasperSage/SagerNote/actions/runs/49178153583) 已通过模拟器 App build 和 LaunchScreen preflight，XCTest 仍在运行，无结果工件。上一 iOS 代码头曾有 39/39 unit、4/6 UI 通过；66dd397 对应修复还未通过当前头 XCTest。
+- Android [#282](https://github.com/JasperSage/SagerNote/actions/runs/49178153565) 的数据单测与 APK 构建通过，但 Compose E2E 未通过，三个尝试分别是：
+  1. scrollingCardListDoesNotAccidentallySelectCards 在 Activity 销毁时 Compose SlotWriter 越界（length 640, index -76）。
+  2. runner 在 13 秒内无法解析 Kotlin Serialization Gradle plugin 2.4.10，测试未开始。
+  3. reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks 两次成功移动后，第三次打开菜单等不到“上移”，超时于 SagerAppTest.kt:316。
+- 三份 Android artifact 均归档在 D:。Attempt 1 SHA-256 849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa；attempt 2 6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d；attempt 3 fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494。三份 ZIP 的路径检查通过、凭证模式命中 0。
+- Windows 包 artifact [16703072289](https://github.com/JasperSage/SagerNote/actions/runs/49178153569/artifacts/16703072289) ZIP SHA-256 f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63，EXE 内部 SHA-256 536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a。macOS artifact [16702753648](https://github.com/JasperSage/SagerNote/actions/runs/49178153572/artifacts/16702753648) ZIP SHA-256 00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1，App ZIP 7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d，DMG 03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3。
+- T06 当前头使用 8 MiB、342×24 KiB、30 个冷启动样本、16 MiB/进程预算；未授权读取 0，取消返回 24 KiB 后剩余 341 页未请求，完整性验证 0 次全文件读取 / 128 次区间读取。Windows p95 为 106.36 ms / 首字节 14.24 ms；macOS 为 204.60 ms / 35.87 ms；这是 CI runner 数据。
+- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是旧头零步骤取消，不是当前头代码失败或通过证据。
+- 矩阵未升级：latest_validation_head 仍为 e4dd021，T04/T05 继续 in_progress，iOS/macOS 仍 partial。当前 Windows/macOS CI 成功不代表实机、读屏、低存储、强杀和升级恢复通过。
 
-下一步收齐 579fbef 五端 workflow；如果 iOS 进入 XCTest，记录单测数、六条 UI 用例、嵌套目录耗时和 artifact digest。若再失败，从当前头日志/xcresult 精确定位并修一处；通过后仍需真机、VoiceOver、大字、低空间、进程终止、升级与恢复验收。
+下一步：收齐 iOS XCTest；修正 Android 重排测试，使每次移动后重新查询目标卡操作节点并等菜单关闭，再打开菜单。然后对新代码头重跑五端；如果 Android 仍出现 SlotWriter crash，应单独调查 Compose 运行时/列表销毁路径。绝不以重试次数替代通过证据。
 
 #### 2026-12-14 · PR #1 head e73659f · 五端复测中
 
