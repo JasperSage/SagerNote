@@ -1,11 +1,12 @@
-## 2026-12-13 · iOS 资料库显式路由（head c280624）
+## 2026-12-13 · iOS #220 失败诊断与 #221 修复验证中（head 1adecdd）
 
-- iOS #218（ad33315）：App build 与 38/38 单测通过；六项 UI 中只有 testCreateEditReadAndSelectCardForAgent 通过。五项失败涉及搜索后打开画板、打开文件夹、返回列表位置及重启后重新打开草稿画板，共 9 个失败断言。artifact [16654076720](https://github.com/JasperSage/SagerNote/actions/runs/49058729814/artifacts/16654076720)，SHA-256 8bb368c91ce0d528a072df5353813c2218bfe6e67895d81b81c63c2b4d57e61e，保存于 D:/code/_sagernote_ci_artifacts_20261213/ios218。
-- c280624 将 LibraryScreen 行点击改为显式向根 NavigationStack 写入 folder/canvas route，移除与 NavigationLink 并发的焦点手势；没有数据格式改动。iOS #220 正在运行 XCTest，待 UI 结果。
-- Android #258 attempt 3 与 c280624 头 Android #260 均通过数据/JVM、APK 和 28/28 Compose E2E。#258 artifact 16654181322 SHA-256 a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5；#260 artifact 16654730615 SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0，均已保存在 D 盘。
-- c280624 上 Repository Quality #365 通过；Windows #201 与 macOS #195 全流程通过；iOS #220 正在运行 XCTest。T04/T05 不升级；真机、VoiceOver、大字、低存储、强杀恢复仍待验收。
+- iOS #220 在 c280624 上 Simulator App build、38/38 单测通过；六项 UI 中 2 项通过、4 项失败。搜索与文件夹导航通过；剩余断言包含 Markdown 更多格式查询超时、键盘中的新建操作禁用/不可点、创建后未进入画板。artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687)，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios220。
+- #221 的两个 iOS 改动：新建名称绑定提升到 LibraryScreen，并将“创建”放入系统键盘工具栏；编辑器“更多格式”改用锚定 Menu 和可访问项 ID。新头代码 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd)。
+- 当前 #221 正在运行，尚无构建/单测/UI 终态。Repository Quality #366 已通过；Android #261、macOS #196、Windows #202 也仍在运行。
+- 数据契约、密文草稿、自动恢复点及权限范围无改动；覆盖矩阵不升格。iOS/macOS 继续 partial，T04/T05 继续 in_progress；尚缺真机、VoiceOver、大字、低存储和进程中断恢复验收。
 
-接续：检查 iOS #220 的六项 UI、macOS #195、Windows #201。出现失败则保留完整 Actions 工件与首个错误；不得仅凭模拟器成功把 iOS 标成全端完成。
+接续：读取 #221 的 App build、38 项 XCTest、六项 UI 和完整 xcresult；若失败按首个可复现问题修复，不通过模拟器替代设备验收。
+
 
 ## 2026-12-13 · iOS #206 失败诊断与回归修复（b1d18bc：四端 CI 通过，iOS 排队）
 
