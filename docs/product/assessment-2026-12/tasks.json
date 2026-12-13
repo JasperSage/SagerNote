@@ -6,7 +6,7 @@
     "updated_at": "2026-12-13",
     "code_head": "1adecdd99ba456999fe8d468c3804315577d8bfd",
     "coverage_status_changes": [],
-    "current_issue": "iOS #220 on c280624 passed simulator build and 38/38 unit tests but UI was 2/6: the editor's more-format option query timed out, new-board creation was disabled/unhittable with the keyboard, and a created board did not open. Commits 8b1587d and 1adecdd move creation state to LibraryScreen, put Create in the keyboard toolbar, and replace confirmationDialog with an anchored Menu. iOS #221 is validating; Quality #366 passed while Android #261, macOS #196, and Windows #202 remain in progress.",
+    "current_issue": "Current-head Repository Quality #366, Android #261, macOS #196, and Windows #202 all passed. iOS #221 simulator app build passed, but XCTest/UI step remains in_progress with no result artifact. Previous iOS #220 on c280624 had 38/38 unit tests but UI 2/6; hierarchy showed the keyboard assistant covered the new-board action by about 20 pt, and the displayed field value could diverge from button state. Commits 8b1587d and 1adecdd move creation state/action and replace the Markdown confirmation dialog; #221 is the regression check.",
     "fix_commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
     "fix": "Lift new-board name state to the stable LibraryScreen and place the primary create action in the system keyboard toolbar; replace the Markdown confirmationDialog with an anchored Menu and stable accessibility identifiers. No shared schema, storage, credential, or Agent permission changed.",
     "previous_attempt": {
@@ -20,36 +20,46 @@
         "name": "Repository Quality #366",
         "run": 49068483008,
         "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
-        "result": "success — privacy, encoding, shared contracts, and 12×5 coverage passed.",
+        "result": "success — sensitive data, UTF-8, shared contracts, and 12×5 coverage passed.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483008"
       },
       {
         "name": "Android #261",
         "run": 49068482975,
         "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
-        "result": "in_progress — awaiting data/JVM, APK, and Compose E2E result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482975"
+        "result": "success — data/JVM tests, APK, and Android 35 Compose E2E 28/28.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482975",
+        "artifact_id": 16657127999,
+        "artifact_sha256": "f78ce9802cfb14f3678442ac62475a4e55568b0da113e395d419d8bb2e8c6714",
+        "apk_sha256": "46951d4c9ce2e949a3b9cc93fbd1d83f4cc958093d5612213ccd4433fb0c42f8"
       },
       {
         "name": "iOS #221",
         "run": 49068482951,
         "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
-        "result": "in_progress — awaiting simulator build, XCTest, six UI cases, and xcresult.",
+        "result": "in_progress — simulator app build passed; XCTest/UI step remains active; no result artifact.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482951"
       },
       {
         "name": "macOS #196",
         "run": 49068482986,
         "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
-        "result": "in_progress — awaiting full desktop workflow result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482986"
+        "result": "success — desktop build and packaging workflow passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482986",
+        "artifact_id": 16657434255,
+        "artifact_sha256": "c83b8f05ba66a6520091e651568b4abfc18cfaa96e289e0ec2cbcfb92cb9ec7a",
+        "dmg_sha256": "185488e103235416ac1365bf6a2f023eb3ae02576a04f7a0f0502fef92b6788e",
+        "app_zip_sha256": "eff83bda85b8e78d274d48a476fc0667b3439d55c51fa61fb7f6dac0224657e5"
       },
       {
         "name": "Windows #202",
         "run": 49068483075,
         "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
-        "result": "in_progress — awaiting full desktop workflow result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483075"
+        "result": "success — desktop build and packaging workflow passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483075",
+        "artifact_id": 16657535466,
+        "artifact_sha256": "d91ca73ae8a65fd4fb1d480e43bd6740bca4cceec749cfe4880c93aced7feb33",
+        "installer_sha256": "efad53ddcaf67eb53068045cecb9a64e4e6fa74b76fdf1099859b4580a3fe9da"
       }
     ],
     "local_checks": [
@@ -60,13 +70,14 @@
       "python packages/contracts/verify.py",
       "python apps/web/pack.py --check",
       "node scripts/verify_corpus_a.cjs",
-      "git -c core.whitespace=cr-at-eol diff --check"
+      "git -c core.whitespace=cr-at-eol diff --check",
+      "SHA-256 verification of Android, macOS and Windows workflow archives and packages"
     ],
     "next_steps": [
-      "Collect iOS #221 simulator build, 38 unit tests, six UI cases, and xcresult; do not mark iOS successful while any UI case fails.",
-      "Collect Android #261, macOS #196, Windows #202 terminal results on the same head before updating the matrix.",
-      "If iOS UI fails, inspect screenshots/accessibility report on D and fix the first reproducible product issue; rerun current-head Actions.",
-      "Keep T04/T05 in_progress and iOS/macOS partial until device, accessibility, low-storage, process-kill, and recovery acceptance is documented."
+      "Collect iOS #221 simulator XCTest, all six UI case results, and the xcresult artifact; do not label the run successful while active or if a UI case fails.",
+      "If iOS UI fails, inspect screenshots/accessibility hierarchy on D:, fix the first reproducible product issue, and rerun all current-head workflows.",
+      "Keep T04/T05 in_progress and iOS/macOS partial until real-device, accessibility, low-storage, process-kill, upgrade, and recovery acceptance is documented.",
+      "Refresh PR #1 handoff and docs/platform-migration/coverage.json after iOS #221 reaches a terminal state; do not merge or claim release readiness from these CI builds."
     ],
     "android_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879",
@@ -107,6 +118,14 @@
       "artifact_id": 16656157687,
       "artifact_sha256": "ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330",
       "artifact_path": "D:/code/_sagernote_ci_artifacts_20261213/ios220"
+    },
+    "artifact_directory": "D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd",
+    "ios_221_status": {
+      "job_id": 150936292861,
+      "simulator_app_build": "passed",
+      "tests": "in_progress",
+      "artifact_id": null,
+      "last_checked": "2026-12-13T05:19:21Z"
     }
   },
   "tasks": [
