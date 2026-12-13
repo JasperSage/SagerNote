@@ -1,5 +1,19 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 579fbef · iOS 修复后五端复测中
+
+PR #1 仍开放、未合并。当前代码头 [579fbef](https://github.com/JasperSage/SagerNote/commit/579fbef2081f65fb259464a8430e0e7b3d06c0f5) 只删除一个已失效的 iOS 键盘焦点观察器；此前 [66dd397](https://github.com/JasperSage/SagerNote/commit/66dd39785e289877925216a8724fa2acaaf78423) 调整新建画板/文件夹的命名弹层，并更新 UI 测试。两次修改都不涉及共享 JSON Schema、本地存储格式、MCP 权限或 Android/Web/macOS 功能。
+
+- 根因：66dd397 iOS [#241](https://github.com/JasperSage/SagerNote/actions/runs/49177402793) 在模拟器 app build 阶段报 LibraryScreen.swift:440 找不到 nameEntryActive。XCTest 未开始、没有 xcresult。原因是移除状态变量时漏掉 onChange 中唯一一条赋值；579fbef 删除整段失效 observer。
+- 已通过：Repository Quality [#386](https://github.com/JasperSage/SagerNote/actions/runs/49178153582) 在 579fbef 通过敏感数据、UTF-8、共享契约与 12×5 覆盖检查。
+- 当前进行中：Android [#282](https://github.com/JasperSage/SagerNote/actions/runs/49178153565)、iOS [#242](https://github.com/JasperSage/SagerNote/actions/runs/49178153583)、Windows [#223](https://github.com/JasperSage/SagerNote/actions/runs/49178153569)、macOS [#217](https://github.com/JasperSage/SagerNote/actions/runs/49178153572)。最后检查时 Android 在 Compose E2E、Windows/macOS 在桌面测试、iOS 仍在安装 XcodeGen，尚未进入 build/XCTest。
+- e73659f 上的 iOS 测试曾出现 39/39 单测通过、4/6 UI 通过；失败分别是返回资料库后菜单动作未找到，以及键盘出现时创建按钮不可命中。66dd397 针对这些证据保留弹层内创建动作、删除重复键盘栏动作，并改为按按钮标识符查找菜单项。该修复目前尚未获得通过测试证据。
+- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 仍是旧代码头上在 0 steps 时被取消；它不能说明当前代码构建失败或通过。
+- 当前头尚无平台 artifact。上一头 e736 的 Windows、macOS、Android 包和失败诊断已在 D: 归档；不把它们当作 579fbef 的构建产物。无 Xcode 的 Windows 主机不报告本地 iOS 构建。
+- 覆盖状态未变：latest_validation_head 仍是 e4dd021；T04/T05 保持 in_progress，iOS/macOS 保持 partial。本轮不升级任何覆盖格。
+
+下一步收齐 579fbef 五端 workflow；如果 iOS 进入 XCTest，记录单测数、六条 UI 用例、嵌套目录耗时和 artifact digest。若再失败，从当前头日志/xcresult 精确定位并修一处；通过后仍需真机、VoiceOver、大字、低空间、进程终止、升级与恢复验收。
+
 #### 2026-12-14 · PR #1 head e73659f · 五端复测中
 
 PR #1 仍开放、未合并。提交 [e73659f](https://github.com/JasperSage/SagerNote/commit/e73659fb644c0e0fa0ac0761b64080b17e4ec436) 将 Debug 夹具初始化的条件编译分支完整拆开，并统一到编译指令之后的资料库加载流程。当前头五端工作流状态如下。
