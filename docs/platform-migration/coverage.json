@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "On previous head 10bba997, iOS #225 built the simulator and passed 38/38 XCTest but failed 3/6 UI tests: keyboard create action hit testing, duplicate accessible controls, and reopening a board after restart. Commit b8fc0e4 replaces callback routing with NavigationLink and keeps one keyboard-aware create action. iOS #226 is running; no iOS status promotion.",
+    "apple_runner_result": "iOS #225 on 10bba997 built the simulator and passed 38/38 XCTest but failed 3/6 UI tests: create action hit testing, duplicate accessible controls, and reopening a saved board after restart. b8fc0e4 repairs the route and keyboard-aware prompt. At the latest check iOS #226 remained at Install XcodeGen; no simulator project generation/build or XCTest result exists.",
     "latest_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
       "coverage_status_changes": [],
@@ -1243,7 +1243,7 @@
     },
     "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
     "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-    "previous_documentation_commit": "5d98177e10f91291c0bff3ed1da7f163cdbf96f1"
+    "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8"
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
@@ -1253,48 +1253,81 @@
         "platform": "repository_quality",
         "run_id": 49094435705,
         "status": "passed",
-        "scope": "sensitive-data scan, UTF-8, shared contracts and 12×5 coverage",
+        "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
       },
       {
         "platform": "android",
         "run_id": 49094435733,
-        "status": "in_progress",
-        "scope": "build, tests and preview package",
+        "status": "passed",
+        "scope": "APK and Android 35 Compose E2E 28/28",
+        "artifact_id": 16667664613,
+        "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
+        "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
       },
       {
         "platform": "ios",
         "run_id": 49094435694,
         "status": "in_progress",
-        "scope": "simulator build, XCTest and UI flows",
+        "scope": "Install XcodeGen; project generation/build/tests not started",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
       },
       {
         "platform": "macos",
         "run_id": 49094435711,
-        "status": "in_progress",
-        "scope": "WebKit, native build, tests, recovery and package",
+        "status": "passed",
+        "scope": "WebKit, host tests, DMG/app ZIP, storage recovery and MCP",
+        "artifact_id": 16668134928,
+        "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
+        "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
+        "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
+        "benchmark_artifact_id": 16667588012,
+        "benchmark_archive_sha256": "85924de1d0daaf735d636d932de9721bbbbb8f824d6bac06f00398495682696c",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
       },
       {
         "platform": "windows",
         "run_id": 49094435710,
-        "status": "in_progress",
-        "scope": "browser/MCP, native build, tests, recovery and installer",
+        "status": "passed",
+        "scope": "browser/MCP, Tauri/Rust, NSIS installer, storage recovery and MCP",
+        "artifact_id": 16668536121,
+        "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
+        "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
+        "benchmark_artifact_id": 16668256199,
+        "benchmark_archive_sha256": "3a413eff3e2094ffe0ceac09a4f70ba67643efcf6841fafddc4264d9ef4d8494",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
       }
     ],
     "feature_status_changes": [],
+    "benchmarks": {
+      "fixture_bytes": 8388608,
+      "pages": 342,
+      "page_bytes": 24576,
+      "repetitions": 30,
+      "macos": {
+        "cold_p95_ms": 332.63,
+        "warm_p95_ms": 298.95,
+        "bytes_per_cold_process": 16777216,
+        "unauthorized_bytes": 0
+      },
+      "windows": {
+        "cold_p95_ms": 133.53,
+        "warm_p95_ms": 121.06,
+        "bytes_per_cold_process": 16777216,
+        "unauthorized_bytes": 0
+      }
+    },
     "local_checks": [
-      "D-drive sensitive scan passed",
-      "217 tracked text/config files passed UTF-8",
-      "12×5 coverage validator passed",
-      "shared JavaScript and Python contracts passed",
-      "standalone Web package check passed",
-      "diff check passed; Xcode unavailable locally"
+      "D-drive sensitive-data scan passed",
+      "229 tracked text/config files passed UTF-8",
+      "12×5 coverage validation passed",
+      "shared JavaScript and Python contract checks passed",
+      "standalone Web packaging check passed",
+      "342-page synthetic restore corpus passed with hash checks",
+      "local Xcode/Swift unavailable"
     ],
-    "note": "Quality workflow passed; Android, iOS, macOS and Windows workflows remain active. No platform or feature status is promoted."
+    "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
   "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
   "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba"
