@@ -5,8 +5,6 @@ import UniformTypeIdentifiers
 struct LibraryScreen: View {
     @EnvironmentObject private var store: LibraryStore
     let folderID: String?
-    let openFolder: (String) -> Void
-    let openCanvas: (String) -> Void
 
     @State private var creation: CreationPrompt?
     @State private var exportDocument: SagerBackupFile?
@@ -80,15 +78,19 @@ struct LibraryScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayedItems) { item in
-                    LibraryItemRow(
-                        item: item,
-                        subtitle: subtitle(for: item),
-                        iconName: icon(for: item.kind)
-                    ) {
-                        searchFocused = false
-                        if item.kind == "folder" { openFolder(item.id) }
-                        else { openCanvas(item.id) }
+                    let route: LibraryRoute = item.kind == "folder" ? .folder(item.id) : .canvas(item.id)
+                    NavigationLink(value: route) {
+                        LibraryItemRow(
+                            item: item,
+                            subtitle: subtitle(for: item),
+                            iconName: icon(for: item.kind)
+                        )
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(item.name), \(subtitle(for: item))")
+                    .accessibilityIdentifier("library-item-\(item.id)")
+                    .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
+                    .simultaneousGesture(TapGesture().onEnded { searchFocused = false })
                 }
             }
 
@@ -101,6 +103,7 @@ struct LibraryScreen: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(isSearching ? "搜索结果" : title)
+        .navigationBarTitleDisplayMode(folderID == nil ? .large : .inline)
     }
 
     @ToolbarContentBuilder
@@ -332,13 +335,11 @@ private struct LibraryItemRow: View {
     let item: LibraryItem
     let subtitle: String
     let iconName: String
-    let onOpen: () -> Void
 
     private var isFolder: Bool { item.kind == "folder" }
 
     var body: some View {
-        Button(action: onOpen) {
-            HStack(spacing: 14) {
+        HStack(spacing: 14) {
                 Image(systemName: iconName)
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(isFolder ? Color.orange : Color.indigo)
@@ -357,11 +358,6 @@ private struct LibraryItemRow: View {
                     .foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(item.name), \(subtitle)")
-        .accessibilityIdentifier("library-item-\(item.id)")
-        .accessibilityHint(isFolder ? "打开文件夹" : "打开画板")
     }
 }
 
