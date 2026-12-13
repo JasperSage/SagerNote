@@ -27,35 +27,40 @@
         "name": "Repository Quality",
         "run": 49106069115,
         "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-        "result": "passed: privacy, UTF-8, contracts and 12×5 matrix",
+        "result": "passed: privacy, UTF-8, shared contracts and 12×5 matrix",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
       },
       {
         "name": "Android",
         "run": 49106069096,
         "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-        "result": "in_progress: Android 35 Compose E2E",
+        "result": "passed: unit/data, APK, Android 35 Compose E2E 28/28",
+        "artifact": 16672897162,
+        "artifact_digest": "sha256:9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed",
+        "apk_sha256": "ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
       },
       {
         "name": "iOS",
         "run": 49106069086,
         "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-        "result": "in_progress: Install XcodeGen; project generation/build/tests not started",
+        "result": "attempt 1 simulator build failed during SwiftPM resolution (missing cached ZIPFoundation repo); tests skipped; failed build job rerun queued",
+        "failed_job": 151054846475,
+        "retry_job": 151057611372,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
       },
       {
         "name": "macOS",
         "run": 49106069106,
         "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-        "result": "in_progress: shared browser and desktop layout checks",
+        "result": "in_progress: shared desktop host unit tests",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
       },
       {
         "name": "Windows",
         "run": 49106069082,
         "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-        "result": "in_progress: Tauri application check",
+        "result": "in_progress: Windows NSIS installer build",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
       }
     ],
@@ -65,10 +70,10 @@
       "Windows host has no Xcode/Swift; iOS acceptance relies on GitHub Actions simulator build/tests."
     ],
     "next_steps": [
-      "Monitor iOS #228 through project generation, simulator build, 38 unit tests and six UI flows; verify keyboard-time hit testing against #227 artifact.",
-      "Collect Android #268, macOS #203 and Windows #209 terminal outcomes and artifacts.",
-      "If any current-head workflow fails, inspect the first reproducible log/artifact failure before changing code; rerun quality and affected platform workflows after a fix.",
-      "Keep feature statuses unchanged; iOS/macOS remain partial and T04/T05 remain in_progress until device, accessibility, interruption and recovery checks pass."
+      "Monitor the failed iOS #228 build-job retry (job 151057611372); first attempt passed XcodeGen and project generation but failed resolving a missing SwiftPM ZIPFoundation cache directory before simulator build/tests.",
+      "Collect terminal results and artifacts for Android #268, macOS #203 and Windows #209. Android #268 and Repository Quality #373 passed on c4cc1c1.",
+      "If the retry reproduces the package cache error, harden SwiftPM resolution/cache handling based on logs before judging the source change. If simulator tests begin and fail, inspect xcresult for the first hit-testing assertion.",
+      "Keep feature statuses unchanged; iOS/macOS remain partial and T04/T05 remain in_progress until physical-device, accessibility, interruption and recovery checks pass."
     ],
     "ios_222_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262",
@@ -80,7 +85,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Monitor iOS #227 unit/UI completion and artifact. Repository Quality #372, Android #267, macOS #202 and Windows #208 passed on d438c60; preserve partial platform statuses.",
+    "next_action": "Monitor iOS #228 retry job 151057611372; first attempt failed in SwiftPM package resolution before app compilation/tests. Repository Quality #373 and Android #268 (28/28) passed; macOS #203 and Windows #209 are still building. Keep iOS/macOS partial.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -117,40 +122,45 @@
             "name": "Repository Quality",
             "run": 49106069115,
             "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-            "result": "passed: privacy, UTF-8, contracts and 12×5 matrix",
+            "result": "passed: privacy, UTF-8, shared contracts and 12×5 matrix",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
           },
           {
             "name": "Android",
             "run": 49106069096,
             "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-            "result": "in_progress: Android 35 Compose E2E",
+            "result": "passed: unit/data, APK, Android 35 Compose E2E 28/28",
+            "artifact": 16672897162,
+            "artifact_digest": "sha256:9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed",
+            "apk_sha256": "ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
           },
           {
             "name": "iOS",
             "run": 49106069086,
             "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-            "result": "in_progress: Install XcodeGen; project generation/build/tests not started",
+            "result": "attempt 1 simulator build failed during SwiftPM resolution (missing cached ZIPFoundation repo); tests skipped; failed build job rerun queued",
+            "failed_job": 151054846475,
+            "retry_job": 151057611372,
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
           },
           {
             "name": "macOS",
             "run": 49106069106,
             "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-            "result": "in_progress: shared browser and desktop layout checks",
+            "result": "in_progress: shared desktop host unit tests",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
           },
           {
             "name": "Windows",
             "run": 49106069082,
             "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-            "result": "in_progress: Tauri application check",
+            "result": "in_progress: Windows NSIS installer build",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
           }
         ],
         "feature_status_changes": [],
-        "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed.",
+        "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed.",
         "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
         "coverage_status_changes": []
       }
@@ -237,9 +247,21 @@
       "local_archive": "ios-run-227.zip",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
     },
-    "ios_228_status": "in_progress: Install XcodeGen; project generation, simulator build and tests not started at last check.",
+    "ios_228_status": "queued_retry: attempt 1 failed at simulator build with missing cached SwiftPM ZIPFoundation repository; unit/UI tests did not run.",
     "ios_228_fix_commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-    "ios_228_fix_commit_note": "c4cc1c1 moves the centered modal to a screen-root ZStack sibling outside List hit-testing."
+    "ios_228_fix_commit_note": "c4cc1c1 moves the centered modal to a screen-root ZStack sibling outside List hit-testing.",
+    "ios_228_attempt_1": {
+      "run": 49106069086,
+      "job_id": 151054846475,
+      "status": "failed before tests",
+      "xcodegen": "passed",
+      "project_generation": "passed",
+      "simulator_build": "failed during SwiftPM dependency resolution",
+      "error": "Git could not change to missing /Users/runner/Library/Caches/org.swift.swiftpm/repositories/ZIPFoundation-789121e4; no source tests ran.",
+      "artifact": "none",
+      "retry_job_id": 151057611372,
+      "retry_status": "queued"
+    }
   },
   "tasks": [
     {
@@ -2888,40 +2910,45 @@
           "name": "Repository Quality",
           "run": 49106069115,
           "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-          "result": "passed: privacy, UTF-8, contracts and 12×5 matrix",
+          "result": "passed: privacy, UTF-8, shared contracts and 12×5 matrix",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
         },
         {
           "name": "Android",
           "run": 49106069096,
           "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-          "result": "in_progress: Android 35 Compose E2E",
+          "result": "passed: unit/data, APK, Android 35 Compose E2E 28/28",
+          "artifact": 16672897162,
+          "artifact_digest": "sha256:9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed",
+          "apk_sha256": "ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
         },
         {
           "name": "iOS",
           "run": 49106069086,
           "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-          "result": "in_progress: Install XcodeGen; project generation/build/tests not started",
+          "result": "attempt 1 simulator build failed during SwiftPM resolution (missing cached ZIPFoundation repo); tests skipped; failed build job rerun queued",
+          "failed_job": 151054846475,
+          "retry_job": 151057611372,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
         },
         {
           "name": "macOS",
           "run": 49106069106,
           "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-          "result": "in_progress: shared browser and desktop layout checks",
+          "result": "in_progress: shared desktop host unit tests",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
         },
         {
           "name": "Windows",
           "run": 49106069082,
           "commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-          "result": "in_progress: Tauri application check",
+          "result": "in_progress: Windows NSIS installer build",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed.",
       "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
       "coverage_status_changes": []
     },

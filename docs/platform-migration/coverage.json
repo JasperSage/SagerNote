@@ -1213,34 +1213,39 @@
         {
           "platform": "android",
           "run_id": 49106069096,
-          "status": "in_progress",
-          "scope": "Android 35 Compose end-to-end tests",
+          "status": "passed",
+          "scope": "unit/data, Android 35 Compose E2E 28/28 and APK",
+          "artifact_id": 16672897162,
+          "artifact_digest": "sha256:9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed",
+          "apk_sha256": "ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
         },
         {
           "platform": "ios",
           "run_id": 49106069086,
-          "status": "in_progress",
-          "scope": "Install XcodeGen; project generation/build/tests not started",
+          "status": "queued_retry",
+          "scope": "attempt 1 simulator build failed resolving missing cached ZIPFoundation repository; tests skipped",
+          "failed_job_id": 151054846475,
+          "retry_job_id": 151057611372,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
         },
         {
           "platform": "macos",
           "run_id": 49106069106,
           "status": "in_progress",
-          "scope": "shared browser and desktop layout checks",
+          "scope": "shared desktop host unit tests",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
         },
         {
           "platform": "windows",
           "run_id": 49106069082,
           "status": "in_progress",
-          "scope": "Tauri application check",
+          "scope": "Windows NSIS installer build",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed.",
       "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
       "coverage_status_changes": []
     },
@@ -1304,34 +1309,39 @@
       {
         "platform": "android",
         "run_id": 49106069096,
-        "status": "in_progress",
-        "scope": "Android 35 Compose end-to-end tests",
+        "status": "passed",
+        "scope": "unit/data, Android 35 Compose E2E 28/28 and APK",
+        "artifact_id": 16672897162,
+        "artifact_digest": "sha256:9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed",
+        "apk_sha256": "ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
       },
       {
         "platform": "ios",
         "run_id": 49106069086,
-        "status": "in_progress",
-        "scope": "Install XcodeGen; project generation/build/tests not started",
+        "status": "queued_retry",
+        "scope": "attempt 1 simulator build failed resolving missing cached ZIPFoundation repository; tests skipped",
+        "failed_job_id": 151054846475,
+        "retry_job_id": 151057611372,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
       },
       {
         "platform": "macos",
         "run_id": 49106069106,
         "status": "in_progress",
-        "scope": "shared browser and desktop layout checks",
+        "scope": "shared desktop host unit tests",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
       },
       {
         "platform": "windows",
         "run_id": 49106069082,
         "status": "in_progress",
-        "scope": "Tauri application check",
+        "scope": "Windows NSIS installer build",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
       }
     ],
     "feature_status_changes": [],
-    "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed."
+    "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed."
   },
   "latest_validation_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
   "current_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
