@@ -24,17 +24,14 @@ struct SagerRootView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            LibraryScreen(folderID: nil,
-                          openFolder: { path.append(.folder($0)) },
-                          openCanvas: { openCanvas($0) })
+            LibraryScreen(folderID: nil)
                 .navigationDestination(for: LibraryRoute.self) { route in
                     switch route {
                     case .folder(let id):
-                        LibraryScreen(folderID: id,
-                                      openFolder: { path.append(.folder($0)) },
-                                      openCanvas: { openCanvas($0) })
+                        LibraryScreen(folderID: id)
                     case .canvas(let id):
                         CanvasScreen(boardID: id)
+                            .onAppear { store.selectBoardForSession(id) }
                     }
                 }
         }
@@ -48,8 +45,4 @@ struct SagerRootView: View {
         }
     }
 
-    private func openCanvas(_ id: String) {
-        store.selectBoardForSession(id)
-        path.append(.canvas(id))
-    }
 }
