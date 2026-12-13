@@ -386,6 +386,7 @@ private struct NamePromptSheet: View {
     let onCancel: () -> Void
     let onCreate: (String) -> Void
     @State private var keyboardHeight: CGFloat = 0
+    @FocusState private var nameFieldFocused: Bool
     private var keyboardIsPresented: Bool { keyboardHeight > 0 }
 
     var body: some View {
@@ -401,6 +402,7 @@ private struct NamePromptSheet: View {
                 .font(.body)
                 .padding(14)
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                .focused($nameFieldFocused)
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
@@ -412,16 +414,28 @@ private struct NamePromptSheet: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("name-create-inline")
             }
+            .opacity(keyboardIsPresented ? 0 : 1)
+            .accessibilityHidden(keyboardIsPresented)
+            .allowsHitTesting(!keyboardIsPresented)
         }
         .padding(22)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
-        // Keep one create action in the sheet and lift the whole sheet above the
-        // keyboard. A separate keyboard toolbar overlaps this centered prompt and
-        // creates a second accessibility target for the same action.
-        .padding(.bottom, keyboardIsPresented ? keyboardHeight : 0)
+        // Use the native keyboard toolbar for the primary action while typing.
+        // The duplicate inline row is hidden from both hit testing and VoiceOver.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Button("取消", action: onCancel)
+                    .accessibilityIdentifier("name-cancel-keyboard")
+                Spacer()
+                Button("创建", action: submit)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("name-create-inline")
+            }
+        }
+        .offset(y: keyboardIsPresented ? -(keyboardHeight / 2) : 0)
         .animation(.easeOut(duration: 0.22), value: keyboardIsPresented)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
@@ -435,6 +449,7 @@ private struct NamePromptSheet: View {
     private func submit() {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
+        nameFieldFocused = false
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         onCreate(clean)
     }
