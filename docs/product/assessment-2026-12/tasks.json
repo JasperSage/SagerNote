@@ -4,113 +4,54 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+    "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "coverage_status_changes": [],
-    "current_issue": "On current head 579fbef, Repository Quality, Windows and macOS passed. iOS simulator build/LaunchScreen passed and XCTest is still running. Android unit tests and APK build passed, but Compose E2E is not green after three attempts: attempt 1 crashed during Activity teardown in Compose SlotWriter while scrolling; attempt 2 failed before tests because the Kotlin serialization Gradle plugin could not resolve; attempt 3 timed out reopening the reorder menu after two successful moves. Android artifacts were archived and scanned. No platform coverage cell is upgraded; latest_validation_head remains e4dd021 until Android and iOS are green.",
-    "fix_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
-    "fix": "Commit 66dd397 keeps the prompt's create/cancel row available while typing, removes duplicate keyboard toolbar actions, and switches menu UI tests to identifier-based button lookup. Its first build exposed one leftover nameEntryActive assignment in an onChange observer. Commit 579fbef removes that now-obsolete observer. These changes touch only the iOS naming prompt and its UI tests; they do not change the shared JSON contract, local storage format, MCP permissions, or cross-platform data.",
+    "current_issue": "Current code head 9efe763 changes only an Android UI test: the reorder-menu test reacquires the card action after each move and waits for the prior popup to close before reopening. The previous head 579fbef had passing Repository Quality, Windows and macOS, passing iOS XCTest, and Android unit/APK build passing; Android Compose E2E had three failed attempts (SlotWriter disposal crash, plugin resolution failure before tests, then reorder-menu timeout). New five-head workflows are all in progress; no new-head evidence is terminal yet.",
+    "fix_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+    "fix": "The current test-only patch replaces a cached SemanticsNodeInteraction with a fresh content-description lookup after each card move, scrolls it into view, waits for idle, and waits until the prior menu item disappears before reopening. It changes no application behavior, shared contract, storage, or MCP permissions.",
     "current_head_runs": [
       {
-        "name": "repository_quality",
-        "run_id": 49178153582,
-        "status": "passed",
-        "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153582"
-      },
-      {
-        "name": "android",
-        "run_id": 49178153565,
-        "status": "failed_after_retries",
-        "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
-        "artifacts": [
-          {
-            "id": 16703267168,
-            "attempt": 1,
-            "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
-            "scan": {
-              "zip_entries": 58,
-              "text_members": 50,
-              "text_bytes": 3357405,
-              "unsafe_paths": 0,
-              "credential_hits": 0
-            }
-          },
-          {
-            "id": 16703915563,
-            "attempt": 2,
-            "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
-            "scan": {
-              "zip_entries": 2,
-              "text_members": 2,
-              "text_bytes": 152,
-              "unsafe_paths": 0,
-              "credential_hits": 0
-            }
-          },
-          {
-            "id": 16703827671,
-            "attempt": 3,
-            "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
-            "scan": {
-              "zip_entries": 59,
-              "text_members": 51,
-              "text_bytes": 3839103,
-              "unsafe_paths": 0,
-              "credential_hits": 0
-            }
-          }
-        ]
-      },
-      {
-        "name": "ios",
-        "run_id": 49178153583,
-        "status": "in_progress",
-        "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
-        "job_id": 151284401395
-      },
-      {
         "name": "windows",
-        "run_id": 49178153569,
-        "status": "passed",
-        "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
-        "artifact_id": 16703072289,
-        "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
-        "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
-        "t06_artifact_id": 16702882705,
-        "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
-        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
+        "run_id": 49181700430,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700430"
       },
       {
         "name": "macos",
-        "run_id": 49178153572,
-        "status": "passed",
-        "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
-        "artifact_id": 16702753648,
-        "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
-        "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
-        "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
-        "t06_artifact_id": 16702882763,
-        "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
-        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
+        "run_id": 49181700394,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
+      },
+      {
+        "name": "ios",
+        "run_id": 49181700403,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700403"
+      },
+      {
+        "name": "repository_quality",
+        "run_id": 49181700420,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700420"
+      },
+      {
+        "name": "android",
+        "run_id": 49181700409,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700409"
       }
     ],
     "local_checks": [
-      "Repository Quality #386 passed sensitive data, UTF-8, shared contracts and 12×5 coverage on 579fbef.",
-      "Windows #223 and macOS #217 passed; package and T06 artifact digests match GitHub, package-internal hashes match manifests, and credential-pattern scans found zero hits.",
-      "Android #282 attempt 1 APK/data unit build passed; UI failure was a Compose SlotWriter disposal crash. Attempt 2 was a Gradle plugin repository resolution error. Attempt 3 APK/data unit build passed; UI timed out reopening the reorder menu after moving the same card twice.",
-      "Android attempt artifacts 1 and 3 had 0 unsafe ZIP paths and 0 credential-pattern hits; attempt 2 contained only two small text files and also had 0 hits.",
-      "Current iOS #242 simulator build and LaunchScreen preflight passed; XCTest is still running. No Xcode is available on this Windows host."
+      "On predecessor head 579fbef, Repository Quality, Windows and macOS passed; iOS simulator build, LaunchScreen and XCTest passed.",
+      "Android predecessor build/data unit tests passed but Compose E2E failed on attempt 1 with SlotWriter disposal crash, attempt 2 with plugin resolution outage before tests, and attempt 3 with reorder-menu timeout.",
+      "Commit 9efe763 has triggered the full five-workflow matrix; results are pending."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Wait for iOS #49178153583 terminal XCTest result and archive/scan its artifact if uploaded.",
-      "Stabilize the Android reorder UI test by reacquiring the card action node after each reorder and waiting for the menu to close before reopening; then run the full current-head matrix again.",
-      "Inspect the next Android result: distinguish product behavior failure from Compose teardown/runtime failure and dependency-repository outage; do not waive E2E failures.",
-      "Update coverage and the PR handoff only from terminal evidence; keep T04/T05 in progress and iOS/macOS partial until device/accessibility/recovery acceptance."
+      "Wait for the exact 9efe763 five-workflow results. Do not reuse predecessor results as current-head passes.",
+      "If Android reorder E2E passes, archive and scan the new-head Android artifact; if it fails, inspect report and interaction evidence before changing app behavior.",
+      "Archive and verify the previous-head iOS result bundle on D: and record XCTest counts.",
+      "Update coverage and PR handoff from terminal evidence; keep latest_validation_head at e4dd021 until exact-head workflows are complete."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -278,18 +219,18 @@
       }
     ],
     "pending_change": {
-      "code_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
-      "summary": "Keep the iOS create/cancel action row visible and hittable while typing; remove the obsolete focus observer; use stable Button identifiers for menu UI tests. No shared contract, storage, or MCP policy changes.",
+      "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+      "summary": "Android test stability: reacquire the reorder action after movement and wait for popup dismissal before reopening.",
       "expected_workflows": [
-        49178153582,
-        49178153565,
-        49178153583,
-        49178153569,
-        49178153572
+        49181700430,
+        49181700394,
+        49181700403,
+        49181700420,
+        49181700409
       ],
       "local_checks": [
-        "Current-head Repository Quality passed sensitive data, UTF-8, shared contracts and 12×5 coverage.",
-        "Xcode unavailable locally; iOS is validated only by its GitHub simulator workflow."
+        "No application code or shared contract changed.",
+        "Exact-head Repository Quality and four platform workflows are running."
       ],
       "coverage_status_changes": []
     },
@@ -352,7 +293,11 @@
         }
       }
     ],
-    "previous_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a"
+    "previous_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "previous_android_snapshot": {
+      "code_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+      "result": "Windows/macOS and iOS passed; Android E2E failed after three separate attempt outcomes; artifact digests and privacy scans are recorded in the preceding execution snapshot."
+    }
   },
   "tasks": [
     {
@@ -2988,111 +2933,54 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+    "source_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
-      "code_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
-      "workflow_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+      "code_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+      "workflow_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
       "runs": [
         {
-          "name": "repository_quality",
-          "run_id": 49178153582,
-          "status": "passed",
-          "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153582"
-        },
-        {
-          "name": "android",
-          "run_id": 49178153565,
-          "status": "failed_after_retries",
-          "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
-          "artifacts": [
-            {
-              "id": 16703267168,
-              "attempt": 1,
-              "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
-              "scan": {
-                "zip_entries": 58,
-                "text_members": 50,
-                "text_bytes": 3357405,
-                "unsafe_paths": 0,
-                "credential_hits": 0
-              }
-            },
-            {
-              "id": 16703915563,
-              "attempt": 2,
-              "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
-              "scan": {
-                "zip_entries": 2,
-                "text_members": 2,
-                "text_bytes": 152,
-                "unsafe_paths": 0,
-                "credential_hits": 0
-              }
-            },
-            {
-              "id": 16703827671,
-              "attempt": 3,
-              "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
-              "scan": {
-                "zip_entries": 59,
-                "text_members": 51,
-                "text_bytes": 3839103,
-                "unsafe_paths": 0,
-                "credential_hits": 0
-              }
-            }
-          ]
-        },
-        {
-          "name": "ios",
-          "run_id": 49178153583,
-          "status": "in_progress",
-          "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
-          "job_id": 151284401395
-        },
-        {
           "name": "windows",
-          "run_id": 49178153569,
-          "status": "passed",
-          "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
-          "artifact_id": 16703072289,
-          "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
-          "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
-          "t06_artifact_id": 16702882705,
-          "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
-          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
+          "run_id": 49181700430,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700430"
         },
         {
           "name": "macos",
-          "run_id": 49178153572,
-          "status": "passed",
-          "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
-          "artifact_id": 16702753648,
-          "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
-          "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
-          "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
-          "t06_artifact_id": 16702882763,
-          "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
-          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
+          "run_id": 49181700394,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
+        },
+        {
+          "name": "ios",
+          "run_id": 49181700403,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700403"
+        },
+        {
+          "name": "repository_quality",
+          "run_id": 49181700420,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700420"
+        },
+        {
+          "name": "android",
+          "run_id": 49181700409,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700409"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Repository Quality, Windows and macOS passed. iOS XCTest remains active. Android build/data tests passed, but Compose E2E has an app-side Compose disposal crash on attempt 1, a plugin resolution outage on attempt 2, and a reorder-menu wait timeout on attempt 3. Keep latest_validation_head at e4dd021."
+      "note": "All 9efe763 workflows are in progress. On 579fbef, Repository Quality, Windows, macOS and iOS passed; Android Compose E2E did not. Keep latest_validation_head at e4dd021."
     },
     "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated platform matrix remains e4dd021. On 579fbef, Repository Quality, Windows and macOS passed; Android E2E failed after three different results, and iOS XCTest remains in progress. No platform coverage status is upgraded.",
+    "test_commit_note": "The last fully validated platform matrix remains e4dd021. 9efe763 modifies only an Android test helper and has exact-head five-platform workflows in progress; no coverage status is upgraded.",
     "apple_runner_result": "Current iOS #49178153583 built the simulator app and passed LaunchScreen preflight; XCTest is still running with no result artifact. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open."
   },
   "previous_execution_snapshot": {
