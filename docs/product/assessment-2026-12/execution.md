@@ -1,5 +1,18 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 9efe763 · 五端复测中
+
+当前代码头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 只修改 Android 重排 UI 测试的同步方式。Android 测试在两次卡片移动后重新查询菜单按钮，先滚动并等待布局稳定，再点击；菜单关闭后确认“上移”项已从语义树消失，再打开下一次。没有修改产品行为、共享契约、存储格式或 MCP 权限。
+
+- 新头部 Windows [#224](https://github.com/JasperSage/SagerNote/actions/runs/49181700430)、macOS [#218](https://github.com/JasperSage/SagerNote/actions/runs/49181700394)、iOS [#243](https://github.com/JasperSage/SagerNote/actions/runs/49181700403)、Repository Quality [#387](https://github.com/JasperSage/SagerNote/actions/runs/49181700420)、Android [#283](https://github.com/JasperSage/SagerNote/actions/runs/49181700409) 全部在运行；暂无 9efe763 终态证据。
+- 前一头 579fbef 的 Repository Quality、Windows、macOS 与 iOS XCTest 通过。Android build/data unit tests 通过但 Compose E2E 未通过：第一次是 Activity 销毁时 SlotWriter 越界；第二次在依赖解析阶段无法获取 Kotlin serialization plugin；第三次是重排后打开菜单超时。对应 artifacts 已归档 D 盘、校验 digest 并扫描无凭证命中。
+- 前一头 iOS 结果包 [16704880281](https://github.com/JasperSage/SagerNote/actions/runs/49178153583/artifacts/16704880281) 已上传；正在归档核对其 SHA-256 与 XCTest 计数。
+- 覆盖格没有变化；latest_validation_head 仍为 e4dd021。T04/T05 保持 in_progress，iOS/macOS 保持 partial。
+
+下一步收齐 9efe763 五端结果。若 Android 仍失败，依据当前头的 XML/视频定位；不以增加重试次数代替通过。随后将终态、工件 digest、隐私扫描和当前验证头写回本目录。
+
+## 前一轮执行记录（579fbef）
+
 #### 2026-12-14 · PR #1 head 579fbef · Android 与 iOS 仍待收尾
 
 PR #1 仍开放、未合并。代码头 [579fbef](https://github.com/JasperSage/SagerNote/commit/579fbef2081f65fb259464a8430e0e7b3d06c0f5) 只删除一个已失效的 iOS 键盘焦点观察器；此前 [66dd397](https://github.com/JasperSage/SagerNote/commit/66dd39785e289877925216a8724fa2acaaf78423) 调整 iOS 命名弹层与 UI 测试。共享 Schema、存储格式和 MCP 权限未变。
