@@ -1,3 +1,14 @@
+## 最新接续（2026-12-13 · PR #1 head b8fc0e4 · 四端构建运行中）
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。修复提交 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 来自 run #225 的实际 UI 失败；共享 Schema、存储格式、Agent 权限没有改变。
+- iOS [run #225](https://github.com/JasperSage/SagerNote/actions/runs/49088616637) 的模拟器构建与 38/38 XCTest 通过，6 项 UI 用例中 3 项失败。失败证据包括：键盘工具栏的新建动作不可点；名称弹层和键盘栏重复暴露动作；强杀重启后资料库画板行没有完成导航。结果包 artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，ZIP SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19`，已在本机归档。
+- b8fc0e4 把文件夹/画板行导航改为 NavigationLink 路由；命名弹层保留唯一的行内创建动作，键盘出现时上移弹层，并同步修订 UI 断言。未把 iOS 标记为通过。
+- 同头 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 已通过敏感数据、UTF-8、共享契约与 12×5 矩阵检查。Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733)、iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694)、macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711)、Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 记录时仍在运行。
+- D 盘副本的敏感扫描、217 个文本/配置文件 UTF-8、12×5 覆盖、JS/Python 契约、Web 打包和差异空白检查通过；本机没有 Xcode。原始 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是零步骤取消，不是源码构建结论。
+- 覆盖没有升级：T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`；真机、无障碍、低存储、强杀、升级兼容和跨设备恢复仍待验收。
+
+接续：收齐四个在跑的同头 workflow。若 iOS 再失败，先检查 #226 的 xcresult 与首个可复现 UI 失败；保存新产物并重跑修复后的全端 CI。不要合并 PR，也不要把模拟器验收写成真机完成。
+
 ## 最新补充（2026-12-13 · 四端 CI 通过；iOS XCTest 待完成）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。当前代码头 [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 修复 iOS 新建名称弹层的重复创建动作。
