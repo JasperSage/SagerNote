@@ -170,6 +170,11 @@ private final class URLSessionFixtureState: @unchecked Sendable {
     func record(_ request: URLRequest) {
         lock.lock()
         requests.append(request)
+        lock.unlock()
+    }
+
+    func markRequestStarted() {
+        lock.lock()
         let callback = onRequestStarted
         lock.unlock()
         callback?()
@@ -206,6 +211,7 @@ private final class URLSessionFixtureProtocol: URLProtocol {
 
     override func startLoading() {
         let (body, delay) = URLSessionFixture.state.snapshot()
+        URLSessionFixture.state.markRequestStarted()
         var captured = request
         captured.httpBody = Self.readBody(from: request)
         URLSessionFixture.state.record(captured)

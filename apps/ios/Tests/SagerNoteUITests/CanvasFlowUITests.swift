@@ -55,6 +55,11 @@ final class CanvasFlowUITests: XCTestCase {
         )
         XCTAssertEqual(XCTWaiter.wait(for: [autosaved], timeout: 5), .completed)
         app.buttons["关闭"].tap()
+        let editorKeyboardDismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [editorKeyboardDismissed], timeout: 5), .completed,
+                       "Closing the editor should dismiss its keyboard before the app exits.")
 
         app.terminate()
         app.launch()
@@ -513,7 +518,7 @@ final class CanvasFlowUITests: XCTestCase {
 
     private func libraryItem(named name: String, in app: XCUIApplication) -> XCUIElement {
         let predicate = NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "library-item-", name)
-        return app.descendants(matching: .any).matching(predicate).firstMatch
+        return app.buttons.matching(predicate).firstMatch
     }
 
     private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {

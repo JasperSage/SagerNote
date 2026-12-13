@@ -885,6 +885,7 @@ private struct MarkdownCardEditor: View {
     private func closeWithRecovery() {
         guard persistDraftImmediately() else { return }
         draftWriteTask?.cancel()
+        dismissEditorKeyboard()
         onClose()
     }
 
@@ -1094,10 +1095,29 @@ private struct MarkdownCardEditor: View {
         let formatted = MarkdownFormatter.apply(format, to: bodyText, selection: activeSelection)
         bodyText = formatted.text
         selection = formatted.selection
+        bodyFocused = true
+        onKeyboardStateChange(true)
         if let textView = textViewHandle.textView {
             if textView.text != formatted.text { textView.text = formatted.text }
             textView.selectedRange = formatted.selection
         }
+        // SwiftUI's Menu temporarily takes focus while it dismisses. Restore the
+        // Markdown responder after that transition so formatting stays in flow.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard let textView = textViewHandle.textView else { return }
+            bodyFocused = true
+            textView.selectedRange = formatted.selection
+            if !textView.isFirstResponder { textView.becomeFirstResponder() }
+            onKeyboardStateChange(true)
+        }
+    }
+
+    private func dismissEditorKeyboard() {
+        titleFocused = false
+        bodyFocused = false
+        textViewHandle.textView?.resignFirstResponder()
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        onKeyboardStateChange(false)
     }
 
     private func save() {
@@ -1117,6 +1137,7 @@ private struct MarkdownCardEditor: View {
             if let restoredSourceDraft, restoredSourceDraft.draftID != draftID {
                 draftStore.remove(draftID: restoredSourceDraft.draftID)
             }
+            dismissEditorKeyboard()
             onClose()
         } else {
             draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
