@@ -1,24 +1,24 @@
-## 2026-12-13 · PR #1 head 657d88e · iOS keyboard hit area
+## 2026-12-13 · PR #1 head 657d88e · iOS keyboard hit area and UI runner
 
-### Reproducible failure on eda4b74
+### Current-head evidence
 
-iOS [#213 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) built the simulator and passed 38/38 unit tests, but XCTest stopped before UI tests with `XCTDaemonErrorDomain Code 18` (AX loaded notification timeout). Attempt 2 completed simulator build and 38/38 unit tests, then ran all six UI tests with 10 failures. The first product failure was `testCanvasSearchKeepsQueryWhenReturningFromLibrary`: Create ended at y=472.594 while the keyboard began at y=472.175. Every creation flow then reported the Create button as not hittable; later canvas navigation assertions failed because creation never occurred. Result artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
+Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731), Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702) and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) passed on 657d88e. The user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) had zero steps and no build or test evidence.
 
-### Fix on 657d88e
+On iOS [#214 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), XcodeGen, simulator build, 38/38 unit tests and five UI tests passed. `testNewCardDraftReturnsAfterEditorCloseAndAppRestart` found and tapped the board after relaunch, then XCTest got no app-idle notification and timed out while querying the board navigation bar. The storage initialization error did not appear. This leaves the full restart/recovery path unverified.
 
-- When the name field gains focus, reserve a 48 pt transparent bottom spacer around the prompt so its visible content shifts up 24 pt and the Create target clears the keyboard boundary.
-- Add a 16 pt minimum gap assertion in the search round-trip UI flow, followed by the existing XCTest hittability assertion.
-- Keep keyboard focus user initiated. No shared schema or stored format changed.
+On iOS [#214 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), simulator build and all 38 unit tests passed. The UI runner failed before any UI case started with `XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification`; `xcodebuild` returned 65. The result artifact [16649585768](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16649585768) has SHA-256 `f7830e0369e8a77e54aafa7973cb5d4eb336f09632e091ae6bab8c136d182000` and is archived on D at `D:\code\_sagernote_ci_artifacts_20261213\ios-run-214-attempt2.zip` with its extracted result bundle.
 
-### Current-head verification
+iOS [#214 attempt 3 job](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/job/150880625939) is running. It is the next required evidence. The earlier Create-button overlap on the prior head was addressed by commit 657d88e's 24 pt focused-dialog lift and 16 pt keyboard gap assertion.
 
-The user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611), job 149855383243, was cancelled after 15 minutes with zero steps and provides no build/test evidence. On current head 657d88e, Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731), Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) passed. iOS [#214 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49041461787) generated and built the simulator app, passed 38/38 unit tests and 5/6 UI tests. Only `testNewCardDraftReturnsAfterEditorCloseAndAppRestart` failed after relaunch: the library row was found/tapped, then XCTest got no app-idle notification and timed out while querying the board navigation bar. No storage-initialization alert appeared. Artifact [16647267494](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16647267494), SHA-256 `484fa85b977ecda2224518aae8f624f07ed0302b4ba8a11a287a66a91d5edc04`. Attempt 2 is queued for the failed job to determine whether this is reproducible before a source change.
+### Decision and loop
 
-D-drive checks on 657d88e passed: sensitive-data scan (no recognized credentials/private keys), 12×5 platform matrix, UTF-8 validation of 217 tracked source/config files, shared corpus A restore/hash verification (342 pages), and `git diff --check`. Local Xcode is unavailable.
+- Do not change app navigation or draft storage based on attempt 2: no UI test executed, and its AX runner-initialization failure is not a product assertion.
+- Check attempt 3's XcodeGen, simulator build, unit tests, UI runner initialization, and UI test results separately.
+- If the UI runner initializes, inspect all case outcomes and whether the post-relaunch navigation hang repeats. Use the result bundle before changing behavior.
+- If the AX loaded notification timeout repeats, capture the runner/simulator failure from the XCResult and job logs, then adjust CI simulator/test initialization only where the logs support it.
+- The D-drive privacy scan, 12×5 coverage, UTF-8 check (229 tracked source/config files), 342-page synthetic restore/hash check, shared contracts, and diff validation passed for 657d88e. No code or storage schema changed in this verification update.
+- Coverage remains unchanged: T04/T05 are `in_progress`; iOS/macOS are `partial`. Physical-device, accessibility, low-storage, process-termination and cross-device recovery gates are open.
 
-No coverage cells changed. T04/T05 remain `in_progress`; iOS/macOS remain `partial` pending current-head verification plus physical-device, accessibility, interruption, restart/recovery, and cross-device acceptance.
-
-Next: inspect iOS #214 attempt 2's full UI suite and artifact. If the same post-relaunch navigation hang recurs, capture app/simulator diagnostics before changing navigation; if it passes, isolate suite-order/resource effects. Keep iOS/macOS partial and T04/T05 in progress until their full acceptance gates pass.
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 
 ### Evidence from iOS #211
