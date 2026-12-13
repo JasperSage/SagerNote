@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+  "last_audited_commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,92 +1198,54 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #226 attempt 2 on b8fc0e4 passed simulator build and 38/38 unit tests but failed all six UI scenarios with 11 assertions: the create button was reported isHittable=false while the keyboard was visible. Artifact 16670860647 (SHA-256 0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25). Commit d438c60 changes the keyboard adjustment from visual offset to layout padding; iOS #227 is currently building this fix.",
+    "apple_runner_result": "iOS #227 on d438c60 passed simulator build and 38/38 unit tests, but 6 UI tests failed with 9 assertions; the create button reported isHittable=false while its visual frame was above the keyboard, with activation point invalid. Artifact 16672655690, SHA-256 b82ee760ede667a591d407fbf2ed20ec0dad887fa7a084c2b1e2ce515d44e1d5, archived locally. Commit c4cc1c1 moves the centered prompt out of the UIKit-backed List and into a screen-root ZStack to repair keyboard-time hit testing while retaining the centered design. iOS #228 is installing XcodeGen.",
     "latest_ci_snapshot": {
       "date": "2026-12-13",
-      "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "code_commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
       "runs": [
         {
           "platform": "repository_quality",
-          "run_id": 49102433891,
+          "run_id": 49106069115,
           "status": "passed",
           "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
         },
         {
           "platform": "android",
-          "run_id": 49102433890,
-          "status": "passed",
-          "scope": "unit/data tests, Android 35 Compose E2E 28/28, APK",
-          "artifact_id": 16671577888,
-          "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
-          "apk_sha256": "765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
+          "run_id": 49106069096,
+          "status": "in_progress",
+          "scope": "Android 35 Compose end-to-end tests",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
         },
         {
           "platform": "ios",
-          "run_id": 49102433955,
+          "run_id": 49106069086,
           "status": "in_progress",
-          "scope": "simulator build succeeded; unit/UI test step running",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
+          "scope": "Install XcodeGen; project generation/build/tests not started",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
         },
         {
           "platform": "macos",
-          "run_id": 49102433905,
-          "status": "passed",
-          "scope": "shared host tests, app/DMG, recovery and packaged MCP",
-          "artifact_id": 16672260456,
-          "artifact_digest": "sha256:2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe",
-          "dmg_sha256": "ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d",
-          "app_zip_sha256": "2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d",
-          "benchmark_artifact_id": 16671341665,
-          "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
+          "run_id": 49106069106,
+          "status": "in_progress",
+          "scope": "shared browser and desktop layout checks",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
         },
         {
           "platform": "windows",
-          "run_id": 49102433971,
-          "status": "passed",
-          "scope": "desktop tests, storage/MCP and NSIS installer",
-          "artifact_id": 16671328498,
-          "artifact_digest": "sha256:f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c",
-          "installer_sha256": "5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf",
-          "benchmark_artifact_id": 16671501217,
-          "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
+          "run_id": 49106069082,
+          "status": "in_progress",
+          "scope": "Tauri application check",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
         }
       ],
       "feature_status_changes": [],
-      "benchmarks": {
-        "fixture_bytes": 8388608,
-        "pages": 342,
-        "page_bytes": 24576,
-        "repetitions": 30,
-        "macos": {
-          "cold_p95_ms": 603.09,
-          "cold_process_p95_ms": 660.32,
-          "warm_p95_ms": 337.71,
-          "bytes_per_cold_process": 16777216,
-          "unauthorized_bytes": 0,
-          "benchmark_artifact_id": 16671341665,
-          "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f"
-        },
-        "windows": {
-          "cold_p95_ms": 127.12,
-          "cold_process_p95_ms": 142.22,
-          "warm_p95_ms": 114.31,
-          "bytes_per_cold_process": 16777216,
-          "unauthorized_bytes": 0,
-          "benchmark_artifact_id": 16671501217,
-          "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee"
-        }
-      },
-      "note": "Repository Quality, Android and Windows passed on d438c60. Android E2E was 28/28. macOS app/DMG, storage recovery and packaged MCP passed. iOS is still running. No feature coverage status has changed.",
-      "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
       "coverage_status_changes": []
     },
-    "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
-    "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "current_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
+    "latest_validation_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "previous_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
@@ -1330,87 +1292,49 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
-    "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "code_commit": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
     "runs": [
       {
         "platform": "repository_quality",
-        "run_id": 49102433891,
+        "run_id": 49106069115,
         "status": "passed",
         "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
       },
       {
         "platform": "android",
-        "run_id": 49102433890,
-        "status": "passed",
-        "scope": "unit/data tests, Android 35 Compose E2E 28/28, APK",
-        "artifact_id": 16671577888,
-        "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
-        "apk_sha256": "765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
+        "run_id": 49106069096,
+        "status": "in_progress",
+        "scope": "Android 35 Compose end-to-end tests",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069096"
       },
       {
         "platform": "ios",
-        "run_id": 49102433955,
+        "run_id": 49106069086,
         "status": "in_progress",
-        "scope": "simulator build succeeded; unit/UI test step running",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
+        "scope": "Install XcodeGen; project generation/build/tests not started",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
       },
       {
         "platform": "macos",
-        "run_id": 49102433905,
-        "status": "passed",
-        "scope": "shared host tests, app/DMG, recovery and packaged MCP",
-        "artifact_id": 16672260456,
-        "artifact_digest": "sha256:2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe",
-        "dmg_sha256": "ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d",
-        "app_zip_sha256": "2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d",
-        "benchmark_artifact_id": 16671341665,
-        "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
+        "run_id": 49106069106,
+        "status": "in_progress",
+        "scope": "shared browser and desktop layout checks",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
       },
       {
         "platform": "windows",
-        "run_id": 49102433971,
-        "status": "passed",
-        "scope": "desktop tests, storage/MCP and NSIS installer",
-        "artifact_id": 16671328498,
-        "artifact_digest": "sha256:f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c",
-        "installer_sha256": "5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf",
-        "benchmark_artifact_id": 16671501217,
-        "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
+        "run_id": 49106069082,
+        "status": "in_progress",
+        "scope": "Tauri application check",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
       }
     ],
     "feature_status_changes": [],
-    "benchmarks": {
-      "fixture_bytes": 8388608,
-      "pages": 342,
-      "page_bytes": 24576,
-      "repetitions": 30,
-      "macos": {
-        "cold_p95_ms": 603.09,
-        "cold_process_p95_ms": 660.32,
-        "warm_p95_ms": 337.71,
-        "bytes_per_cold_process": 16777216,
-        "unauthorized_bytes": 0,
-        "benchmark_artifact_id": 16671341665,
-        "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f"
-      },
-      "windows": {
-        "cold_p95_ms": 127.12,
-        "cold_process_p95_ms": 142.22,
-        "warm_p95_ms": 114.31,
-        "bytes_per_cold_process": 16777216,
-        "unauthorized_bytes": 0,
-        "benchmark_artifact_id": 16671501217,
-        "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee"
-      }
-    },
-    "note": "Repository Quality, Android and Windows passed on d438c60. Android E2E was 28/28. macOS app/DMG, storage recovery and packaged MCP passed. iOS is still running. No feature coverage status has changed."
+    "note": "Repository Quality passed on c4cc1c1. Android, iOS, macOS and Windows are still running. No feature coverage status has changed."
   },
-  "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313",
-  "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+  "latest_validation_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
+  "current_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",

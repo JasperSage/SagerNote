@@ -1,14 +1,11 @@
-## 最新续接（2026-12-13 · PR #1 head d438c60 · 质量检查与三端通过；iOS 复验中）
+## 最新续接（2026-12-13 · PR #1 head c4cc1c1 · 质量通过，其余四端复验中）
 
-- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。代码头 [d438c60](https://github.com/JasperSage/SagerNote/commit/d438c6062dab1e887b869a90ba8c30a258650313) 将命名弹层键盘位移从纯视觉 offset 改为布局底部留白，使显示位置与点击命中区域一起调整；未改共享 Schema、存储格式或 Agent 权限。
-- Repository Quality [#372](https://github.com/JasperSage/SagerNote/actions/runs/49102433891) 通过隐私、UTF-8、共享契约与 12×5 矩阵。Android [#267](https://github.com/JasperSage/SagerNote/actions/runs/49102433890) 通过单测、APK 与 Android 35 Compose E2E 28/28；工件 [16671577888](https://github.com/JasperSage/SagerNote/actions/runs/49102433890/artifacts/16671577888)，ZIP SHA-256 `b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200`，APK SHA-256 `765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0`。
-- Windows [#208](https://github.com/JasperSage/SagerNote/actions/runs/49102433971) 的桌面测试、存储/MCP 和 NSIS 安装包通过；工件 [16671328498](https://github.com/JasperSage/SagerNote/actions/runs/49102433971/artifacts/16671328498)，ZIP SHA-256 `f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c`，安装包 SHA-256 `5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf`。
-- macOS [#202](https://github.com/JasperSage/SagerNote/actions/runs/49102433905) 通过共享 host tests、App/DMG、恢复及打包 MCP。工件 [16672260456](https://github.com/JasperSage/SagerNote/actions/runs/49102433905/artifacts/16672260456)，ZIP SHA-256 `2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe`；DMG SHA-256 `ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d`，app ZIP SHA-256 `2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d`。
-- 同头分页基准使用 8 MiB 合成附件、342 页和 30 轮冷/热样本；冷启动总读取 16 MiB（含 8 MiB 完整性读取），未授权读取为 0，取消返回 24 KiB。macOS 冷/热 p95 为 603.09/337.71 ms，Windows 为 127.12/114.31 ms；基准工件分别为 [16671341665](https://github.com/JasperSage/SagerNote/actions/runs/49102433905/artifacts/16671341665) 与 [16671501217](https://github.com/JasperSage/SagerNote/actions/runs/49102433971/artifacts/16671501217)。
-- iOS 前一头 [#226 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) 模拟器构建和 38/38 单测通过，但 6/6 UI 场景失败，共 11 个断言；键盘出现时创建按钮被 XCTest 判为不可点击。artifact [16670860647](https://github.com/JasperSage/SagerNote/actions/runs/49094435694/artifacts/16670860647)，SHA-256 `0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25`。当前头 iOS [#227](https://github.com/JasperSage/SagerNote/actions/runs/49102433955) 已通过模拟器构建并正在跑单测/UI。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [c4cc1c1](https://github.com/JasperSage/SagerNote/commit/c4cc1c13d73527d91b9cefbdf29916b791a4a340) 将居中的新建弹层放在屏幕根 ZStack，而非 UIKit `List` 的内部 overlay；保留现有键盘避让和唯一的“创建”按钮，未修改共享 Schema、存储格式或 Agent 权限。
+- 前一头 iOS [#227](https://github.com/JasperSage/SagerNote/actions/runs/49102433955) 模拟器构建通过，38/38 单测通过；6 条 UI 流程均失败，共 9 个断言。创建按钮虽在键盘上方，XCTest 仍报无有效激活点。工件 [16672655690](https://github.com/JasperSage/SagerNote/actions/runs/49102433955/artifacts/16672655690)，ZIP SHA-256 `b82ee760ede667a591d407fbf2ed20ec0dad887fa7a084c2b1e2ce515d44e1d5`，已归档到本地证据目录。
+- 同头 Repository Quality [#373](https://github.com/JasperSage/SagerNote/actions/runs/49106069115) 已通过隐私、编码、共享契约和 12×5 矩阵。Android [#268](https://github.com/JasperSage/SagerNote/actions/runs/49106069096) 正跑 Compose E2E；iOS [#228](https://github.com/JasperSage/SagerNote/actions/runs/49106069086) 仍在安装 XcodeGen，尚未生成工程；macOS [#203](https://github.com/JasperSage/SagerNote/actions/runs/49106069106) 正跑浏览器/桌面布局检查；Windows [#209](https://github.com/JasperSage/SagerNote/actions/runs/49106069082) 正检查 Tauri 应用。其余均未出终态。
 - 覆盖状态不变：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、辅助功能、低存储、强杀、升级兼容和跨设备恢复仍待验收。
 
-接续：等待 iOS #227 完整终态与产物。若 UI 失败，依 xcresult 最早可复现断言继续修复，并重跑仓库质量及受影响平台；不要把未验收平台标记完成。
+接续：等待 Android #268、iOS #228、macOS #203、Windows #209 终态和产物。iOS 若复现失败，先读 #228 的结果包和首条可复现断言；不要把未验收平台标记完成。
 
 ## 历史快照（之前的代码头）
 
