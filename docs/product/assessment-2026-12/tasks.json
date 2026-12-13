@@ -4,11 +4,11 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "c280624c65f6ee91d22a6fa7d9044732197df118",
+    "code_head": "1adecdd99ba456999fe8d468c3804315577d8bfd",
     "coverage_status_changes": [],
-    "current_issue": "iOS #218 on ad33315 passed the simulator build and 38/38 unit tests but had five navigation UI test failures (9 assertions). c280624 appends folder/canvas routes explicitly from library-row taps. Android #258 attempt 3 passed 28/28 Compose E2E; c280624 head Android #260 also passed 28/28. Windows #201 and macOS #195 passed full workflows; iOS #220 is running XCTest.",
-    "fix_commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-    "fix": "Route library-row taps through an explicit root NavigationStack path append for folder and canvas items; remove the competing simultaneous search-focus gesture. No shared schema, stored format, or Agent permission changed. Final remote Swift blob ce531f340f82032f05403290b47cf183f2ab1e7b matches the local Git blob.",
+    "current_issue": "iOS #220 on c280624 passed simulator build and 38/38 unit tests but UI was 2/6: the editor's more-format option query timed out, new-board creation was disabled/unhittable with the keyboard, and a created board did not open. Commits 8b1587d and 1adecdd move creation state to LibraryScreen, put Create in the keyboard toolbar, and replace confirmationDialog with an anchored Menu. iOS #221 is validating; Quality #366 passed while Android #261, macOS #196, and Windows #202 remain in progress.",
+    "fix_commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+    "fix": "Lift new-board name state to the stable LibraryScreen and place the primary create action in the system keyboard toolbar; replace the Markdown confirmationDialog with an anchored Menu and stable accessibility identifiers. No shared schema, storage, credential, or Agent permission changed.",
     "previous_attempt": {
       "ios_run": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787",
       "result": "Attempt 3: simulator build and 38/38 unit tests passed; UI 4/6. The restart row was visible but tap did not navigate; nested-folder row returned 43.96875 pt. On 4946fc7, iOS #216 failed App compile because of missing openCanvas; tests were skipped.",
@@ -17,39 +17,39 @@
     },
     "current_head_runs": [
       {
-        "name": "Repository Quality #365",
-        "run": 49061696832,
-        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-        "result": "success — sensitive-data scan, UTF-8, contracts, and 12×5 platform matrix passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696832"
+        "name": "Repository Quality #366",
+        "run": 49068483008,
+        "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+        "result": "success — privacy, encoding, shared contracts, and 12×5 coverage passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483008"
       },
       {
-        "name": "Android #260",
-        "run": 49061696815,
-        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-        "result": "success — data/JVM tests, APK, and 28/28 Compose E2E; artifact 16654730615 SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696815"
+        "name": "Android #261",
+        "run": 49068482975,
+        "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+        "result": "in_progress — awaiting data/JVM, APK, and Compose E2E result.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482975"
       },
       {
-        "name": "iOS #220",
-        "run": 49061696802,
-        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-        "result": "in_progress — simulator build passed; XCTest is running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696802"
+        "name": "iOS #221",
+        "run": 49068482951,
+        "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+        "result": "in_progress — awaiting simulator build, XCTest, six UI cases, and xcresult.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482951"
       },
       {
-        "name": "macOS #195",
-        "run": 49061696866,
-        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-        "result": "success — WebKit/layout, shared host tests, packaged macOS app/DMG, MCP, storage/recovery, and benchmark checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696866"
+        "name": "macOS #196",
+        "run": 49068482986,
+        "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+        "result": "in_progress — awaiting full desktop workflow result.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482986"
       },
       {
-        "name": "Windows #201",
-        "run": 49061696809,
-        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
-        "result": "success — browser/MCP, Tauri/Rust, NSIS installer, and restore checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696809"
+        "name": "Windows #202",
+        "run": 49068483075,
+        "commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
+        "result": "in_progress — awaiting full desktop workflow result.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483075"
       }
     ],
     "local_checks": [
@@ -58,12 +58,15 @@
       "python scripts/verify_platform_coverage.py",
       "node packages/contracts/verify.cjs",
       "python packages/contracts/verify.py",
-      "git diff --check"
+      "python apps/web/pack.py --check",
+      "node scripts/verify_corpus_a.cjs",
+      "git -c core.whitespace=cr-at-eol diff --check"
     ],
     "next_steps": [
-      "Inspect iOS #220 simulator build, 38 unit tests, six UI cases and xcresult; focus on library-row route pushes, nested folders, search return, scroll restoration, and draft reopening.",
-      "Keep T04/T05 in_progress and iOS/macOS partial; do not infer complete iOS acceptance from a simulator-only result.",
-      "If iOS UI fails, save xcresult, screenshots, accessibility tree, and the first actionable failure to D drive before the next fix."
+      "Collect iOS #221 simulator build, 38 unit tests, six UI cases, and xcresult; do not mark iOS successful while any UI case fails.",
+      "Collect Android #261, macOS #196, Windows #202 terminal results on the same head before updating the matrix.",
+      "If iOS UI fails, inspect screenshots/accessibility report on D and fix the first reproducible product issue; rerun current-head Actions.",
+      "Keep T04/T05 in_progress and iOS/macOS partial until device, accessibility, low-storage, process-kill, and recovery acceptance is documented."
     ],
     "android_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879",
@@ -97,6 +100,13 @@
         "artifact_sha256": "aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0",
         "artifact_path": "D:/code/_sagernote_ci_artifacts_20261213/android260"
       }
+    },
+    "ios_220_attempt": {
+      "run": "https://github.com/JasperSage/SagerNote/actions/runs/49061696802",
+      "result": "Simulator App build and 38/38 unit tests passed; UI 2/6 passed, four failed. Artifact 16656157687 SHA-256 ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330.",
+      "artifact_id": 16656157687,
+      "artifact_sha256": "ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330",
+      "artifact_path": "D:/code/_sagernote_ci_artifacts_20261213/ios220"
     }
   },
   "tasks": [
@@ -2860,6 +2870,6 @@
       ],
       "note": "The 657d88e iOS attempt 3 build and unit suite passed but UI was 4/6 with two navigation/scroll failures. iOS #216 on 4946fc7 failed compile from missing openCanvas before tests; ad33315 fixes the callback. Quality #363, macOS #193 and Windows #199 passed. iOS #218 build passed and unit tests are running. Android #258 attempts 1 and 2 each had a different single Compose E2E failure: off-main dialog disposal, then reorder Up still enabled after two moves. Emulator offline at teardown; both artifacts are archived on D, and retry job 150911256323 is running. No matrix status changed; T04/T05 remain in_progress."
     },
-    "latest_validation_head": "ad33315d4d53b163df2aa753057f59e02f930907"
+    "latest_validation_head": "1adecdd99ba456999fe8d468c3804315577d8bfd"
   }
 }
