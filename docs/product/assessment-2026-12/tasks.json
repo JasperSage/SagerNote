@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
     "coverage_status_changes": [],
-    "current_issue": "8eabf0c exposed an iOS Swift conditional-compilation error before XCTest. 0ef4740 still split a conditional branch and was superseded by e73659f, which defines all state inside each branch and shares only the post-#endif flow. Current-head Repository Quality passed; Android/Windows are running and iOS/macOS are queued. Keep T04/T05 in_progress and iOS/macOS partial pending CI and device acceptance.",
+    "current_issue": "On current head e73659f, Repository Quality, Android, Windows and macOS workflows passed. iOS run #49170918683 built the simulator app and verified LaunchScreen, but XCTest remained in progress at 2026-12-13 22:48 UTC; no iOS artifact was available. The user-reported iOS run #48745167611 was cancelled before any steps and is not a source-code result.",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557. Commit e4dd021 only adds a non-failing xcresult diagnostic step to .github/workflows/ios.yml; it prints structured XCTest failures while retaining the uploaded result bundle. No app logic or contract changed.",
     "current_head_runs": [
@@ -14,36 +14,46 @@
         "name": "repository_quality",
         "run": 49170918770,
         "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-        "result": "passed — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
+        "result": "passed — sensitive-data, UTF-8, shared contract, 12×5 coverage",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918770"
       },
       {
         "name": "android",
         "run": 49170918711,
         "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-        "result": "in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918711"
+        "result": "passed — Android build and Compose E2E",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918711",
+        "artifact": 16699184518,
+        "artifact_sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294"
       },
       {
         "name": "ios",
         "run": 49170918683,
         "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-        "result": "queued — simulator build and tests not started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918683"
+        "result": "simulator build and LaunchScreen passed; XCTest still running; artifact not yet uploaded",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918683",
+        "job": 151261407502
       },
       {
         "name": "windows",
         "run": 49170918687,
         "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-        "result": "in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918687"
+        "result": "passed — Windows desktop build, tests and installer",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918687",
+        "artifact": 16700203989,
+        "artifact_sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
+        "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d"
       },
       {
         "name": "macos",
         "run": 49170918748,
         "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-        "result": "queued — desktop build and tests not started.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918748"
+        "result": "passed — WebKit, desktop host tests, App/DMG, MCP and storage recovery",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918748",
+        "artifact": 16700671806,
+        "artifact_sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
+        "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
+        "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd"
       }
     ],
     "local_checks": [
@@ -61,11 +71,9 @@
     ],
     "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
-      "Resume T04 validation for interrupted writes, close/process death, low storage and cross-library/card recovery; preserve the existing no-data-loss assertions.",
-      "Resume T05 platform navigation and reorder checks; simulator scroll passed on e4dd021, but verify device/accessibility behavior before changing coverage status.",
-      "Validate e73659f on all current-head workflows. Record the new nested-folder scroll runtime while retaining scrollCount > 0 and exact anchor restoration within 12 points; do not count superseded 8eabf0c/0ef4740 runs.",
-      "If the immediate Markdown value assertion fails again, synchronize on the second-line value while preserving the full-content expectation.",
-      "Keep PR #1 open and do not merge/release until review plus required device acceptance is complete."
+      "Wait for iOS #49170918683 terminal result and upload; record unit/UI counts and nested-scroll duration from the xcresult. Do not count prior-head runs.",
+      "Archive the iOS result ZIP on D:, match its digest to GitHub, path-check the archive, and scan text members for credential patterns.",
+      "Update coverage and current-head handoff after iOS completes; keep coverage cells unchanged and T04/T05 in progress until device/accessibility/recovery acceptance."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -79,13 +87,13 @@
       "attempt2": "simulator build, LaunchScreen and 38/38 unit tests passed; 5/6 UI passed; immediate assertion at CanvasFlowUITests.swift:471 saw only '## Finding'.",
       "attempt2_artifact": 16695432396,
       "attempt2_sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903",
-      "latest_run": 49161246595,
-      "latest_job": 151230409887,
-      "status": "passed",
+      "latest_run": 49170918683,
+      "latest_job": 151261407502,
+      "status": "in_progress",
       "result": "simulator build, LaunchScreen, 38/38 unit tests, 6/6 UI tests; prior Markdown assertion passed unchanged.",
       "ui_suite_seconds": 1253.83,
       "nested_folder_scroll_seconds": 615.767,
-      "artifact": 16697242680,
+      "artifact": null,
       "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41",
       "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\ios-237-e4dd021\\sagernote-ios-test-results-237.zip",
       "privacy_scan": {
@@ -93,7 +101,16 @@
         "utf8_text_members": 120,
         "utf8_text_bytes": 6843,
         "credential_pattern_hits": 0
-      }
+      },
+      "attempt": 1,
+      "completed_steps": [
+        "Install XcodeGen: success",
+        "Generate Xcode project: success",
+        "Build iOS simulator app: success",
+        "Verify packaged launch screen: success"
+      ],
+      "started_test_at": "2026-12-13T22:18:22Z",
+      "elapsed_at_last_check_minutes": 30
     },
     "android_rerun": {
       "run": 49153151534,
@@ -103,7 +120,7 @@
       "artifact_sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
     },
     "artifact_archive": {
-      "root": "D-drive append-only CI artifact archive",
+      "root": "D:\\\\code\\\\_sagernote_ci_artifacts_20261213\\\\e73659f-current-head",
       "items": [
         {
           "name": "android-attempt-1",
@@ -185,7 +202,28 @@
           "utf8_text_bytes": 3676993,
           "credential_pattern_hits": 0
         }
-      ]
+      ],
+      "current_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+      "current_head_artifacts": {
+        "android": {
+          "id": 16699184518,
+          "sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294"
+        },
+        "windows": {
+          "id": 16700203989,
+          "sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
+          "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d"
+        },
+        "macos": {
+          "id": 16700671806,
+          "sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
+          "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
+          "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd"
+        },
+        "ios": {
+          "pending": true
+        }
+      }
     },
     "previous_validated_code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "previous_validated_head_runs": [
@@ -3397,6 +3435,79 @@
         "attempt": 1,
         "status": "in_progress"
       }
+    },
+    {
+      "updated_at": "2026-12-14",
+      "code_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+      "fix_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+      "current_issue": "On current head e73659f, Repository Quality, Android, Windows and macOS workflows passed. iOS run #49170918683 built the simulator app and verified LaunchScreen, but XCTest remained in progress at 2026-12-13 22:48 UTC; no iOS artifact was available. The user-reported iOS run #48745167611 was cancelled before any steps and is not a source-code result.",
+      "fix": "Adds a DEBUG-only encrypted nested-folder fixture to make the iOS scroll test deterministic while retaining real navigation/scroll/anchor checks; fixes Swift conditional compilation by declaring branch-local initialization fully before shared setup. No release data schema or app behavior changes.",
+      "current_head_runs": [
+        {
+          "name": "repository_quality",
+          "run": 49170918770,
+          "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+          "result": "passed — sensitive-data, UTF-8, shared contract, 12×5 coverage",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918770"
+        },
+        {
+          "name": "android",
+          "run": 49170918711,
+          "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+          "result": "passed — Android build and Compose E2E",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918711",
+          "artifact": 16699184518,
+          "artifact_sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294"
+        },
+        {
+          "name": "ios",
+          "run": 49170918683,
+          "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+          "result": "simulator build and LaunchScreen passed; XCTest still running; artifact not yet uploaded",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918683",
+          "job": 151261407502
+        },
+        {
+          "name": "windows",
+          "run": 49170918687,
+          "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+          "result": "passed — Windows desktop build, tests and installer",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918687",
+          "artifact": 16700203989,
+          "artifact_sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
+          "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d"
+        },
+        {
+          "name": "macos",
+          "run": 49170918748,
+          "commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+          "result": "passed — WebKit, desktop host tests, App/DMG, MCP and storage recovery",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918748",
+          "artifact": 16700671806,
+          "artifact_sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
+          "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
+          "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd"
+        }
+      ],
+      "local_checks": [
+        "GitHub Repository Quality #381 passed sensitive-data scan, UTF-8, shared-contract, and 12×5 coverage checks on c1da557.",
+        "Android #276 attempt 2 passed all 28 Compose E2E tests; downloaded attempt-2 artifact digest matched GitHub.",
+        "Windows installer and macOS App/DMG SHA-256 values matched their packaged manifests; ZIP artifact digests matched GitHub.",
+        "A credential-pattern scan over 118 extracted iOS xcresult text files found no recognized credentials or private keys.",
+        "No Xcode exists on this Windows host; iOS simulator evidence comes only from GitHub Actions.",
+        "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files.",
+        "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches.",
+        "iOS #237 artifact 16697242680 matched GitHub SHA-256; 1,352 ZIP entries were path-checked, 120 UTF-8 text members scanned (6,843 bytes), and no credential patterns matched.",
+        "Android #277 artifact 16696606107 was archived to D:; its ZIP SHA-256 matched GitHub, 53 UTF-8 text members (3,676,993 bytes) had zero credential-pattern hits, and all 57 archive paths were safe.",
+        "At 8eabf0c, iOS compilation failed in Swift conditional-compilation structure; the failure was not an XCTest result and was fixed at 0ef4740.",
+        "At 8eabf0c, iOS compilation failed before tests; 0ef4740 was superseded after source review, and e73659f is the current validation target."
+      ],
+      "next_steps": [
+        "Wait for iOS #49170918683 terminal result and upload; record unit/UI counts and nested-scroll duration from the xcresult. Do not count prior-head runs.",
+        "Archive the iOS result ZIP on D:, match its digest to GitHub, path-check the archive, and scan text members for credential patterns.",
+        "Update coverage and current-head handoff after iOS completes; keep coverage cells unchanged and T04/T05 in progress until device/accessibility/recovery acceptance."
+      ],
+      "coverage_status_changes": []
     }
   ]
 }
