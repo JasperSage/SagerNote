@@ -1217,39 +1217,42 @@
             49110422264
           ],
           "status": "in_progress",
-          "scope": "packed Web browser/MCP/layout checks on Windows and macOS runners"
+          "scope": "packed Web browser/MCP/layout checks on Windows and macOS"
         },
         {
           "platform": "android",
           "run_id": 49110422414,
-          "status": "in_progress",
-          "scope": "Android 35 Compose E2E",
+          "status": "passed",
+          "scope": "data tests, APK and Android 35 Compose E2E 28/28",
+          "artifact_id": 16675320193,
+          "artifact_digest": "sha256:cbfb1bccd1d9b4fa82b547c51eaccc9e94d2683dcc50c1eff966930630c0faf3",
+          "apk_sha256": "882079fa59a3a9f57f5aff7d4a3e66946da64f38151bd89ca310a99fb364487f",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422414"
         },
         {
           "platform": "ios",
           "run_id": 49110422274,
           "status": "in_progress",
-          "scope": "XcodeGen setup; c4cc1c1 prior run built and passed 38/38 unit tests but UI 0/6 failed; 04fbb71 tests pending",
+          "scope": "simulator app build and full xcodebuild test suite",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
         },
         {
           "platform": "macos",
           "run_id": 49110422264,
           "status": "in_progress",
-          "scope": "shared browser and desktop layout checks",
+          "scope": "Tauri target check",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
         },
         {
           "platform": "windows",
           "run_id": 49110422280,
           "status": "in_progress",
-          "scope": "Tauri application checks",
+          "scope": "NSIS installer build",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality passed on 04fbb71. Android, iOS, macOS, Windows and packed Web checks have not reached terminal results. The previous c4cc1c1 iOS run built and passed 38/38 unit tests but failed 6/6 UI flows at create-action hit testing; 04fbb71 disables and hides the underlying List while prompts are shown. No feature coverage status changed.",
+      "note": "Repository Quality passed; Android build/data tests and Compose E2E 28/28 passed on 04fbb71. iOS, macOS and Windows checks are still active; packed Web checks have not all completed. The previous c4cc1c1 iOS run failed 6/6 UI flows despite 38/38 unit tests passing; the current change disables and hides the underlying List while a prompt is visible. No feature coverage changed.",
       "workflow_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
       "coverage_status_changes": []
     },
@@ -1317,39 +1320,42 @@
           49110422264
         ],
         "status": "in_progress",
-        "scope": "packed Web browser/MCP/layout checks on Windows and macOS runners"
+        "scope": "packed Web browser/MCP/layout checks on Windows and macOS"
       },
       {
         "platform": "android",
         "run_id": 49110422414,
-        "status": "in_progress",
-        "scope": "Android 35 Compose E2E",
+        "status": "passed",
+        "scope": "data tests, APK and Android 35 Compose E2E 28/28",
+        "artifact_id": 16675320193,
+        "artifact_digest": "sha256:cbfb1bccd1d9b4fa82b547c51eaccc9e94d2683dcc50c1eff966930630c0faf3",
+        "apk_sha256": "882079fa59a3a9f57f5aff7d4a3e66946da64f38151bd89ca310a99fb364487f",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422414"
       },
       {
         "platform": "ios",
         "run_id": 49110422274,
         "status": "in_progress",
-        "scope": "XcodeGen setup; c4cc1c1 prior run built and passed 38/38 unit tests but UI 0/6 failed; 04fbb71 tests pending",
+        "scope": "simulator app build and full xcodebuild test suite",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
       },
       {
         "platform": "macos",
         "run_id": 49110422264,
         "status": "in_progress",
-        "scope": "shared browser and desktop layout checks",
+        "scope": "Tauri target check",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
       },
       {
         "platform": "windows",
         "run_id": 49110422280,
         "status": "in_progress",
-        "scope": "Tauri application checks",
+        "scope": "NSIS installer build",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
       }
     ],
     "feature_status_changes": [],
-    "note": "Repository Quality passed on 04fbb71. Android, iOS, macOS, Windows and packed Web checks have not reached terminal results. The previous c4cc1c1 iOS run built and passed 38/38 unit tests but failed 6/6 UI flows at create-action hit testing; 04fbb71 disables and hides the underlying List while prompts are shown. No feature coverage status changed.",
+    "note": "Repository Quality passed; Android build/data tests and Compose E2E 28/28 passed on 04fbb71. iOS, macOS and Windows checks are still active; packed Web checks have not all completed. The previous c4cc1c1 iOS run failed 6/6 UI flows despite 38/38 unit tests passing; the current change disables and hides the underlying List while a prompt is visible. No feature coverage changed.",
     "workflow_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
     "coverage_status_changes": []
   },
@@ -1439,5 +1445,5 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "On c4cc1c1, iOS #228 simulator build and 38/38 unit tests passed but all 6 UI flows failed because the name-create action had no valid hit point while the keyboard was visible. Artifact 16674580725, SHA-256 aca30571c8b937dabb1c77bafd31b581e052937f9fb1b392e4542593982676c2. Commit 04fbb71 disables hit testing and hides the UIKit-backed library List from accessibility while creation/restore prompts are visible; the new five-platform CI is pending. Keep iOS partial."
+  "apple_runner_result": "iOS #228 on c4cc1c1 passed simulator build and 38/38 unit tests but UI 0/6; XCTest found no valid hit point for the create action despite its visible frame above the keyboard. Artifact 16674580725, SHA-256 aca30571c8b937dabb1c77bafd31b581e052937f9fb1b392e4542593982676c2. Commit 04fbb71 disables List hit testing and hides it from accessibility while creation/restore prompts are open; iOS #49110422274 is validating the fix."
 }

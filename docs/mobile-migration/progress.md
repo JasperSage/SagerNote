@@ -1,8 +1,8 @@
-## 最新续接（2026-12-13 · PR #1 head 04fbb71 · iOS UI 命中复测）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android 通过，iOS 复测中）
 
-c4cc1c1 的 iOS #228 已通过模拟器构建和 38/38 单测，但 UI 6/6 失败：键盘出现时，创建按钮虽然显示在键盘上方，XCTest 仍找不到有效触摸点。提交 04fbb71 在弹层显示时禁用底层 List 的触摸并隐藏其无障碍元素。
+Android #49110422414 已通过 APK/data 检查及 Android 35 Compose E2E 28/28。iOS 仍在运行模拟器测试，验证新建和恢复弹层打开时禁用底层 List 交互的修复。macOS、Windows 同头检查尚未结束。
 
-新头 iOS #49110422274 尚在安装 XcodeGen；Android E2E、macOS 浏览器检查和 Windows Tauri 检查也仍进行中。T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`，等同头证据及设备、读屏、低存储、强杀和恢复检查。
+上一头 iOS #228 的 38/38 单测通过、6/6 UI 失败；失败集中于键盘弹出时创建按钮缺少命中点。T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`，等真机、读屏、恢复等剩余验收。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

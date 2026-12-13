@@ -1,11 +1,10 @@
-## 最新续接（2026-12-13 · PR #1 head 04fbb71 · 五端复测进行中）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android 通过，iOS 与桌面 CI 进行中）
 
-- Repository Quality #49110422293 通过敏感数据、源码编码、共享契约和 12×5 矩阵。
-- 新代码头 Android #49110422414 正跑 Compose E2E，iOS #49110422274 正安装 XcodeGen，macOS #49110422264 正跑浏览器/桌面布局检查，Windows #49110422280 正跑 Tauri 检查。当前头 Web 与原生构建/测试仍待收齐。
-- 上一代码头 c4cc1c1 的 iOS #228 模拟器构建、38/38 单测通过，但 6 条 UI 流程全部在创建按钮触摸命中处失败。Artifact 16674580725 已归档；其复现推动 04fbb71 在模态弹层显示时关闭底层 List 交互。
-- 覆盖格没有变化：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。模拟器仍不替代真机、读屏、低存储、进程中断与升级恢复验收。
-
-接续按当前头工作流收集结果；若同一按钮仍不可点，先检查失败截图与辅助功能树，再决定下一处实现。
+- Repository Quality #49110422293 通过敏感数据、源码编码、共享契约和 12×5 覆盖。
+- Android #49110422414 通过构建、数据测试与 Android 35 Compose E2E 28/28，artifact 16675320193 已归档。
+- iOS #49110422274 正跑模拟器测试；macOS #49110422264 正检查 Tauri target；Windows #49110422280 正构建 NSIS 安装器。当前头 Web 与桌面结果仍待收齐。
+- 上一头 iOS #228 构建和 38/38 单测通过、UI 0/6。04fbb71 在提示弹层显示时停用底层列表触摸与无障碍入口，正在同头复测。
+- 覆盖状态不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。
