@@ -4,11 +4,11 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+    "code_head": "10bba997eba5ab3431b824e737852aea76dda9fa",
     "coverage_status_changes": [],
-    "current_issue": "On ad472d7, iOS simulator build and 38/38 XCTest passed, but UI was 2/6. Four failures show focus loss when submitting nested names, invalid keyboard-toolbar hit target, stale disabled Create state with a non-empty name, and restart navigation event-loop stall. Android c27273d attempt 1 had 27/28 Compose E2E with one reorder-menu timeout; attempt 2 failed before tests because Kotlin serialization plugin 2.4.10 could not be resolved.",
-    "fix_commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-    "fix": "Keep the name-prompt inline action row mounted while focused and hide it from accessibility/hit testing so the keyboard toolbar is the only accessible action. This tests whether focus-triggered view removal caused the iOS field loss; the current-head iOS run remains in progress.",
+    "current_issue": "iOS c27273d run 49082017361 built successfully and passed 38/38 XCTest unit tests, but six UI scenarios had seven failures. The accessibility tree exposed duplicate name-create actions in the prompt and keyboard toolbar, making create-action lookup and enabled-state assertions ambiguous. One app-launch background-assertion timeout is recorded separately as runner/runtime evidence.",
+    "fix_commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+    "fix": "Give inline and keyboard prompt actions distinct accessibility IDs; observe UIKit keyboard show/hide notifications and hide the inline action from accessibility and hit testing while the keyboard is presented. Update UI tests to target the keyboard action and assert that the inline duplicate is absent.",
     "previous_attempt": {
       "ios_run": 49078047643,
       "ios_artifact": 16662805387,
@@ -25,38 +25,38 @@
     "current_head_runs": [
       {
         "name": "Repository Quality",
-        "run": 49082017363,
-        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017363"
+        "run": 49088616679,
+        "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616679"
       },
       {
         "name": "Android",
-        "run": 49082017385,
-        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "passed on retry attempt 3; unit/data + APK + Android 35 Compose E2E 28/28",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385"
+        "run": 49088616638,
+        "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616638"
       },
       {
         "name": "iOS",
-        "run": 49082017361,
-        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "simulator app build passed; XCTest/UI in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017361"
+        "run": 49088616637,
+        "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+        "result": "queued",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616637"
       },
       {
         "name": "macOS",
-        "run": 49082017383,
-        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017383"
+        "run": 49088616625,
+        "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+        "result": "queued",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616625"
       },
       {
         "name": "Windows",
-        "run": 49082017404,
-        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017404"
+        "run": 49088616629,
+        "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616629"
       }
     ],
     "local_checks": [
@@ -84,7 +84,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Collect iOS run 224 XCTest/UI results and xcresult; fix reproducible iOS failures and rerun all five workflows on the final code head.",
+    "next_action": "Collect the 10bba99 results from all five current-head workflows. If iOS run 225 UI checks fail, inspect its result bundle and repair the first reproducible interaction; keep T04/T05 in_progress and iOS/macOS partial.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -93,6 +93,13 @@
       "artifact_id": 16663775996,
       "archive_sha256": "0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb",
       "apk_sha256": "3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819"
+    },
+    "ios_224_result": {
+      "run": 49082017361,
+      "artifact": 16663989306,
+      "result": "simulator build passed; 38/38 unit tests passed; 6 UI tests executed with 7 failures",
+      "archive_sha256": "78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398",
+      "local_directory": "ios-run-224"
     }
   },
   "tasks": [
