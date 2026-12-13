@@ -1,20 +1,11 @@
-## 2026-12-13 · iOS run 224 failure analyzed; new five-platform CI active
+## 2026-12-13 · Four platform workflows passed; iOS XCTest remains active
 
-- iOS [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) built the simulator app and passed 38/38 unit tests, but 6 UI tests recorded 7 failures. Four navigation/creation flows found duplicate name-create controls: one in the prompt and one in the keyboard toolbar. Two flows then observed a non-empty name with the Create action still disabled. A separate search test failed at app launch because the runner could not acquire a background assertion; it did not reach the app interaction.
-- Full xcresult artifact [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306), SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398, is archived at D:/code/_sagernote_ci_artifacts_20261213/ios-run-224.
-- Code head [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) assigns unique inline/keyboard accessibility IDs and follows UIKit keyboard show/hide notifications to hide the inline duplicate while typing. UI tests query the keyboard action and assert that the inline action is absent from the accessibility tree.
+- Current head 10bba997eba5ab3431b824e737852aea76dda9fa passed Repository Quality, Android, macOS and Windows workflows. Android E2E is 28/28; macOS DMG/app ZIP and Windows installer were hash-checked and saved in the D archive. See docs/HANDOFF.md for artifact IDs, hashes and paths.
+- iOS run 49088616637 built the simulator app successfully; XCTest/UI remains active with no result artifact. The prior run 49082017361 passed 38/38 unit tests but had 7 UI failures from duplicate creation actions and one runner launch timeout. Artifact 16663989306 is retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-224.
+- Commit 10bba99 separates accessibility IDs for the inline and keyboard actions and tracks UIKit keyboard visibility. The current iOS run validates the updated UI queries and hidden state.
+- T04/T05 remain in_progress; iOS/macOS remain partial. No feature coverage was promoted. Real-device, accessibility, low-storage, process-kill, upgrade and cross-device acceptance remain open.
 
-- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): in progress.
-- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): in progress.
-- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): queued.
-- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): queued.
-- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): in progress.
-
-- Local checks passed: sensitive-data scan, UTF-8 scan (217 files), 12×5 coverage, JS/Python schema, standalone Web package, and diff check. Windows host has no Xcode/Swift compiler.
-- T04/T05 remain in_progress; iOS/macOS remain partial. No coverage promotion is justified until current CI completes; real-device and accessibility acceptance remain open.
-
-Next: collect the five current-head results. On an iOS rerun failure, inspect run #225 xcresult and repair its first reproducible UI assertion. Do not treat the prior cancelled zero-step iOS run as source evidence.
-
+Next: collect iOS run 225 and its result bundle. Repair only reproducible product failures, then update the matrix and handoff; do not infer device acceptance from CI.
 ## 2026-12-13 · PR #1 head c27273d · iOS/Android regression work in progress
 
 - iOS #49082017361 on c27273d has a successful simulator app build; XCTest and UI tests are still running. The preceding ad472d7 run passed 38/38 unit tests but only 2/6 UI scenarios. Its four failures involve the focused name field losing keyboard focus, an invalid keyboard-toolbar hit target, a disabled Create action despite a visible non-empty value, and a restart flow that stalled while opening the saved canvas. The result bundle and hash are retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223.
