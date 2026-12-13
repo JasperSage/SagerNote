@@ -1,4 +1,14 @@
-## 2026-12-13 · PR #1 head b8fc0e4 · Android/macOS/Windows passed; iOS XCTest/UI running
+## 最新续接（2026-12-13 · PR #1 head d438c60 · Android/质量检查通过，苹果与桌面复验运行中）
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [d438c60](https://github.com/JasperSage/SagerNote/commit/d438c6062dab1e887b869a90ba8c30a258650313) 将命名弹层键盘位移从纯视觉 offset 改为布局底部留白，使显示位置与点击命中区域一起调整；没有修改共享 Schema、存储格式或 Agent 权限。
+- Repository Quality [#372](https://github.com/JasperSage/SagerNote/actions/runs/49102433891) 已通过隐私、UTF-8、共享契约和 12×5 矩阵。Android [#267](https://github.com/JasperSage/SagerNote/actions/runs/49102433890) 已通过单测、APK 构建和 Android 35 Compose E2E job；工件 [16671577888](https://github.com/JasperSage/SagerNote/actions/runs/49102433890/artifacts/16671577888)，SHA-256 `b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200`。
+- iOS 前一头 [#226 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) 模拟器构建及 38/38 单测通过，但 6/6 UI 场景失败，共 11 个断言；失败集中在键盘出现时创建按钮被 XCTest 判为不可点击。结果包 artifact [16670860647](https://github.com/JasperSage/SagerNote/actions/runs/49094435694/artifacts/16670860647)，SHA-256 `0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25`。当前头 iOS [#227](https://github.com/JasperSage/SagerNote/actions/runs/49102433955) 模拟器构建已通过，单测/UI 步骤正在运行。
+- macOS [#202](https://github.com/JasperSage/SagerNote/actions/runs/49102433905) 正跑共享桌面 host tests；Windows [#208](https://github.com/JasperSage/SagerNote/actions/runs/49102433971) 正构建 NSIS 安装包；均未出终态。
+- 覆盖状态不变：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、辅助功能、低存储、强杀、升级兼容和跨设备恢复仍待验收。
+
+接续：收齐 iOS #227、macOS #202、Windows #208 结果与工件；任何失败都按当前头最早可复现断言修复并重跑相关平台。不要把未验收平台标记完成。
+
+## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。
 - 同头 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 通过；Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733) 通过，Compose E2E 28/28，artifact 16667664613，APK SHA-256 7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39；macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711) 通过，artifact 16668134928，DMG SHA-256 a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61、app ZIP SHA-256 2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c；Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 通过，artifact 16668536121，安装包 SHA-256 81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866。

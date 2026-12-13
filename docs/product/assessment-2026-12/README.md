@@ -1,4 +1,14 @@
-## 最新验证（2026-12-13 · PR #1 head 657d88e）
+## 最新续接（2026-12-13 · PR #1 head d438c60 · Android/质量检查通过，苹果与桌面复验运行中）
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [d438c60](https://github.com/JasperSage/SagerNote/commit/d438c6062dab1e887b869a90ba8c30a258650313) 将命名弹层键盘位移从纯视觉 offset 改为布局底部留白，使显示位置与点击命中区域一起调整；没有修改共享 Schema、存储格式或 Agent 权限。
+- Repository Quality [#372](https://github.com/JasperSage/SagerNote/actions/runs/49102433891) 已通过隐私、UTF-8、共享契约和 12×5 矩阵。Android [#267](https://github.com/JasperSage/SagerNote/actions/runs/49102433890) 已通过单测、APK 构建和 Android 35 Compose E2E job；工件 [16671577888](https://github.com/JasperSage/SagerNote/actions/runs/49102433890/artifacts/16671577888)，SHA-256 `b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200`。
+- iOS 前一头 [#226 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) 模拟器构建及 38/38 单测通过，但 6/6 UI 场景失败，共 11 个断言；失败集中在键盘出现时创建按钮被 XCTest 判为不可点击。结果包 artifact [16670860647](https://github.com/JasperSage/SagerNote/actions/runs/49094435694/artifacts/16670860647)，SHA-256 `0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25`。当前头 iOS [#227](https://github.com/JasperSage/SagerNote/actions/runs/49102433955) 模拟器构建已通过，单测/UI 步骤正在运行。
+- macOS [#202](https://github.com/JasperSage/SagerNote/actions/runs/49102433905) 正跑共享桌面 host tests；Windows [#208](https://github.com/JasperSage/SagerNote/actions/runs/49102433971) 正构建 NSIS 安装包；均未出终态。
+- 覆盖状态不变：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、辅助功能、低存储、强杀、升级兼容和跨设备恢复仍待验收。
+
+接续：收齐 iOS #227、macOS #202、Windows #208 结果与工件；任何失败都按当前头最早可复现断言修复并重跑相关平台。不要把未验收平台标记完成。
+
+## 历史验证快照（之前的代码头）
 
 - iOS [#213 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) passed simulator build and 38/38 unit tests, then ran all six UI tests with 10 failures at the Create action. The first failure was `testCanvasSearchKeepsQueryWhenReturningFromLibrary`: button maxY=472.594 versus keyboard minY=472.175. Artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
 - Commit [657d88e](https://github.com/JasperSage/SagerNote/commit/657d88e0d36b672b67617c77ef1079392a7d0982) moves the focused dialog up 24 pt and adds a 16 pt keyboard-clearance regression assertion. No shared schema or stored format changed.

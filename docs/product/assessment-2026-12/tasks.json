@@ -4,11 +4,11 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "code_head": "d438c6062dab1e887b869a90ba8c30a258650313",
     "coverage_status_changes": [],
-    "current_issue": "iOS #225 built the simulator and passed 38/38 XCTest but failed three of six UI cases. Commit b8fc0e4 fixes the create layout and library route. Repository Quality, Android 28/28 E2E, macOS and Windows passed on this head. iOS #226 attempt 1 failed before project generation/build/tests with Install XcodeGen stalled and no readable logs/artifact. Attempt 2 passed XcodeGen installation, project generation and simulator build; XCTest/UI is running and no result artifact is uploaded yet.",
-    "fix_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-    "fix": "Use NavigationLink(value:) for library routes; retain one inline create action and move the prompt above the keyboard; assert the single create target in UI tests. Shared schema, storage and Agent authorization remain unchanged.",
+    "current_issue": "On b8fc0e4, iOS #226 attempt 2 built the simulator and passed 38/38 unit tests, but all 6 UI scenarios failed with 11 assertions because the create button was not hittable while the keyboard was visible. Artifact 16670860647, SHA-256 0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25. Commit d438c60 replaces a visual offset with bottom layout padding so the prompt and hit area move together. On d438c60 Repository Quality passed; Android, iOS, macOS and Windows are still running.",
+    "fix_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "fix": "Move the keyboard-aware name prompt through layout using bottom padding, so the visible position and hit-test region move together. No shared schema, storage format or Agent authorization changed.",
     "previous_attempt": {
       "ios_run": 49078047643,
       "ios_artifact": 16662805387,
@@ -25,63 +25,52 @@
     "current_head_runs": [
       {
         "name": "Repository Quality",
-        "run": 49094435705,
-        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "run": 49102433891,
+        "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
         "result": "passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
       },
       {
         "name": "Android",
-        "run": 49094435733,
-        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "result": "passed: 28/28 Compose E2E; APK built",
-        "artifact": 16667664613,
-        "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
-        "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
+        "run": 49102433890,
+        "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+        "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+        "artifact": 16671577888,
+        "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
       },
       {
         "name": "iOS",
-        "run": 49094435694,
-        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "result": "attempt 1 failed at XcodeGen installation before project generation/build/tests; attempt 2 passed project generation and simulator build, XCTest/UI running",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+        "run": 49102433955,
+        "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+        "result": "in_progress: simulator build succeeded; unit/UI test step running",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
       },
       {
         "name": "macOS",
-        "run": 49094435711,
-        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "result": "passed: WebKit, host tests, DMG/app ZIP, recovery and MCP",
-        "artifact": 16668134928,
-        "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
-        "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
-        "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
+        "run": 49102433905,
+        "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+        "result": "in_progress: shared desktop host unit tests",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
       },
       {
         "name": "Windows",
-        "run": 49094435710,
-        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "result": "passed: browser/MCP, Tauri/Rust, NSIS, restore and packaged MCP",
-        "artifact": 16668536121,
-        "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
-        "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
+        "run": 49102433971,
+        "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+        "result": "in_progress: Windows NSIS installer build",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
       }
     ],
     "local_checks": [
-      "Local sensitive-data scan passed",
-      "229 tracked text/config files passed UTF-8",
-      "12×5 coverage validation passed",
-      "shared JavaScript and Python contract checks passed",
-      "standalone Web packaging check passed",
-      "342-page synthetic restore corpus passed with hash checks",
-      "local Xcode/Swift unavailable"
+      "Repository Quality workflow passed on current head: sensitive-data scan, UTF-8, shared contracts and 12×5 matrix.",
+      "Current source clone includes unrelated local changes; they were not included or used as validation evidence.",
+      "Windows host has no Xcode/Swift; iOS acceptance relies on GitHub Actions simulator build/tests."
     ],
     "next_steps": [
-      "Monitor iOS #226 attempt 2 through XCTest/UI completion and the result artifact; verify 38 unit tests and six UI flows.",
-      "If any iOS test fails, inspect the first reproducible assertion in the uploaded result bundle and fix it before rerunning iOS and all five platform workflows.",
-      "Keep T04/T05 in_progress and iOS/macOS partial until physical-device, accessibility, low-storage, process-kill, upgrade and cross-device recovery checks are documented."
+      "Monitor iOS #227 through unit/UI completion; simulator app build has succeeded.",
+      "Collect terminal results and artifacts for iOS #227, macOS #202 and Windows #208. Android #267 and Repository Quality #372 passed on d438c60.",
+      "If any current-head test fails, inspect the first reproducible artifact assertion, fix it, then rerun repository quality and all affected platform workflows.",
+      "Keep feature statuses unchanged; iOS/macOS remain partial and T04/T05 remain in_progress until physical-device, accessibility, interruption and recovery checks pass."
     ],
     "ios_222_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262",
@@ -93,7 +82,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Wait for iOS #226 attempt 2 XCTest/UI and result artifact. Simulator build is successful; tests are not yet verified. Keep coverage unchanged and update all reports after the terminal result.",
+    "next_action": "Monitor iOS #227 unit/UI completion and collect macOS #202 and Windows #208 terminal results/artifacts. Repository Quality #372 and Android #267 passed on d438c60.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -117,71 +106,57 @@
       "artifact_sha256": "dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19",
       "finding": "The keyboard toolbar create target was not hittable; the sheet and toolbar exposed duplicate create actions; after relaunch the saved board remained visible but tapping did not navigate."
     },
-    "ios_226_status": "in_progress at Install XcodeGen; project generation, simulator build and tests not started at the last check.",
+    "ios_226_status": "completed: attempt 2 simulator build and unit tests passed; 0/6 UI scenarios passed with 11 hit-testing assertions; see ios_226_result.",
     "audit_context": {
-      "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-      "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+      "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313",
       "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
       "latest_ci_snapshot": {
-        "workflow_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "coverage_status_changes": [],
+        "date": "2026-12-13",
+        "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
         "runs": [
           {
             "name": "Repository Quality",
-            "run": 49094435705,
-            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "run": 49102433891,
+            "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
             "result": "passed",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
           },
           {
             "name": "Android",
-            "run": 49094435733,
-            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-            "result": "passed: 28/28 Compose E2E; APK built",
-            "artifact": 16667664613,
-            "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
-            "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
+            "run": 49102433890,
+            "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+            "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+            "artifact": 16671577888,
+            "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
           },
           {
             "name": "iOS",
-            "run": 49094435694,
-            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-            "result": "in_progress: Install XcodeGen; project generation and simulator build not started",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+            "run": 49102433955,
+            "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+            "result": "in_progress: simulator build succeeded; unit/UI test step running",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
           },
           {
             "name": "macOS",
-            "run": 49094435711,
-            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-            "result": "passed: WebKit, host tests, DMG/app ZIP, recovery and MCP",
-            "artifact": 16668134928,
-            "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
-            "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
-            "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
+            "run": 49102433905,
+            "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+            "result": "in_progress: shared desktop host unit tests",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
           },
           {
             "name": "Windows",
-            "run": 49094435710,
-            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-            "result": "passed: browser/MCP, Tauri/Rust, NSIS, restore and packaged MCP",
-            "artifact": 16668536121,
-            "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
-            "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
-            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
+            "run": 49102433971,
+            "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+            "result": "in_progress: Windows NSIS installer build",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
           }
         ],
-        "local_checks": [
-          "local sensitive-data scan passed",
-          "229 tracked text/config files passed UTF-8",
-          "12×5 coverage validation passed",
-          "shared JavaScript and Python contract checks passed",
-          "standalone Web packaging check passed",
-          "342-page synthetic restore corpus passed with hash checks",
-          "local Xcode/Swift unavailable"
-        ],
-        "note": "Repository Quality, Android, macOS and Windows passed on the exact head. iOS remains at XcodeGen installation; no iOS simulator build or test evidence exists yet."
+        "feature_status_changes": [],
+        "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed.",
+        "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+        "coverage_status_changes": []
       }
     },
     "android_266_result": {
@@ -239,7 +214,21 @@
         "Build iOS simulator app: success"
       ],
       "prior_attempt": "failed before project generation/build/tests; no logs or artifact available"
-    }
+    },
+    "ios_226_result": {
+      "run": 49094435694,
+      "attempt": 2,
+      "status": "failed",
+      "simulator_build": "passed",
+      "unit_tests": "38/38 passed",
+      "ui_tests": "0/6 scenarios passed; 11 failing assertions",
+      "finding": "All failures concentrated on the name creation control being reported isHittable=false while keyboard was visible. The previous visual offset moved pixels without updating hit testing.",
+      "artifact_id": 16670860647,
+      "artifact_sha256": "0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+    },
+    "ios_227_status": "in_progress: simulator build succeeded; unit/UI test step running.",
+    "fix_commit_note": "d438c60 replaces .offset(y:) keyboard movement with .padding(.bottom:) to keep geometry and hit testing aligned."
   },
   "tasks": [
     {
@@ -2879,68 +2868,293 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
-    "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
     "latest_ci_snapshot": {
-      "workflow_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-      "coverage_status_changes": [],
+      "date": "2026-12-13",
+      "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
       "runs": [
         {
           "name": "Repository Quality",
-          "run": 49094435705,
-          "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+          "run": 49102433891,
+          "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
           "result": "passed",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
         },
         {
           "name": "Android",
-          "run": 49094435733,
-          "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-          "result": "passed: 28/28 Compose E2E; APK built",
-          "artifact": 16667664613,
-          "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
-          "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
+          "run": 49102433890,
+          "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+          "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+          "artifact": 16671577888,
+          "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
         },
         {
           "name": "iOS",
-          "run": 49094435694,
-          "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-          "result": "in_progress: Install XcodeGen; project generation and simulator build not started",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+          "run": 49102433955,
+          "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+          "result": "in_progress: simulator build succeeded; unit/UI test step running",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
         },
         {
           "name": "macOS",
-          "run": 49094435711,
-          "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-          "result": "passed: WebKit, host tests, DMG/app ZIP, recovery and MCP",
-          "artifact": 16668134928,
-          "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
-          "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
-          "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
+          "run": 49102433905,
+          "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+          "result": "in_progress: shared desktop host unit tests",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
         },
         {
           "name": "Windows",
-          "run": 49094435710,
-          "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-          "result": "passed: browser/MCP, Tauri/Rust, NSIS, restore and packaged MCP",
-          "artifact": 16668536121,
-          "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
-          "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
+          "run": 49102433971,
+          "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+          "result": "in_progress: Windows NSIS installer build",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
         }
       ],
-      "local_checks": [
-        "local sensitive-data scan passed",
-        "229 tracked text/config files passed UTF-8",
-        "12×5 coverage validation passed",
-        "shared JavaScript and Python contract checks passed",
-        "standalone Web packaging check passed",
-        "342-page synthetic restore corpus passed with hash checks",
-        "local Xcode/Swift unavailable"
-      ],
-      "note": "Repository Quality, Android, macOS and Windows passed on the exact head. iOS remains at XcodeGen installation; no iOS simulator build or test evidence exists yet."
+      "feature_status_changes": [],
+      "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "coverage_status_changes": []
     },
-    "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba"
+    "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313"
+  },
+  "previous_execution_snapshot": {
+    "updated_at": "2026-12-13",
+    "code_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "coverage_status_changes": [],
+    "current_issue": "iOS #225 built the simulator and passed 38/38 XCTest but failed three of six UI cases. Commit b8fc0e4 fixes the create layout and library route. Repository Quality, Android 28/28 E2E, macOS and Windows passed on this head. iOS #226 attempt 1 failed before project generation/build/tests with Install XcodeGen stalled and no readable logs/artifact. Attempt 2 passed XcodeGen installation, project generation and simulator build; XCTest/UI is running and no result artifact is uploaded yet.",
+    "fix_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "fix": "Use NavigationLink(value:) for library routes; retain one inline create action and move the prompt above the keyboard; assert the single create target in UI tests. Shared schema, storage and Agent authorization remain unchanged.",
+    "previous_attempt": {
+      "ios_run": 49078047643,
+      "ios_artifact": 16662805387,
+      "ios_result": "Simulator build and 38/38 XCTest passed; UI 2/6 passed, 4 failed.",
+      "ios_archive_sha256": "4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6",
+      "android_run": 49082017385,
+      "android_artifacts": [
+        16663175787,
+        16662689869
+      ],
+      "android_attempt_1": "27/28 Compose E2E, one reorder-menu timeout.",
+      "android_attempt_2": "Gradle plugin resolution failure before tests."
+    },
+    "current_head_runs": [
+      {
+        "name": "Repository Quality",
+        "run": 49094435705,
+        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "result": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
+      },
+      {
+        "name": "Android",
+        "run": 49094435733,
+        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "result": "passed: 28/28 Compose E2E; APK built",
+        "artifact": 16667664613,
+        "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
+        "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
+      },
+      {
+        "name": "iOS",
+        "run": 49094435694,
+        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "result": "attempt 1 failed at XcodeGen installation before project generation/build/tests; attempt 2 passed project generation and simulator build, XCTest/UI running",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+      },
+      {
+        "name": "macOS",
+        "run": 49094435711,
+        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "result": "passed: WebKit, host tests, DMG/app ZIP, recovery and MCP",
+        "artifact": 16668134928,
+        "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
+        "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
+        "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
+      },
+      {
+        "name": "Windows",
+        "run": 49094435710,
+        "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "result": "passed: browser/MCP, Tauri/Rust, NSIS, restore and packaged MCP",
+        "artifact": 16668536121,
+        "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
+        "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
+      }
+    ],
+    "local_checks": [
+      "Local sensitive-data scan passed",
+      "229 tracked text/config files passed UTF-8",
+      "12×5 coverage validation passed",
+      "shared JavaScript and Python contract checks passed",
+      "standalone Web packaging check passed",
+      "342-page synthetic restore corpus passed with hash checks",
+      "local Xcode/Swift unavailable"
+    ],
+    "next_steps": [
+      "Monitor iOS #226 attempt 2 through XCTest/UI completion and the result artifact; verify 38 unit tests and six UI flows.",
+      "If any iOS test fails, inspect the first reproducible assertion in the uploaded result bundle and fix it before rerunning iOS and all five platform workflows.",
+      "Keep T04/T05 in_progress and iOS/macOS partial until physical-device, accessibility, low-storage, process-kill, upgrade and cross-device recovery checks are documented."
+    ],
+    "ios_222_failure": {
+      "run": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262",
+      "unit_tests": "38 passed / 0 failed",
+      "ui_tests": "0 of 6 passed; 10 failed assertions",
+      "artifact_id": 16660342945,
+      "artifact_digest": "sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24",
+      "artifact_path": "GitHub Actions artifact 16660342945",
+      "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
+    },
+    "ios_ad472_status": "in_progress",
+    "next_action": "Wait for iOS #226 attempt 2 XCTest/UI and result artifact. Simulator build is successful; tests are not yet verified. Keep coverage unchanged and update all reports after the terminal result.",
+    "android_retry_result": {
+      "run": 49082017385,
+      "attempt_1": "27/28 E2E; one reorder-menu timeout",
+      "attempt_2": "Gradle Kotlin serialization plugin 2.4.10 unresolved before tests",
+      "attempt_3": "passed unit/data + APK + 28/28 Compose E2E",
+      "artifact_id": 16663775996,
+      "archive_sha256": "0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb",
+      "apk_sha256": "3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819"
+    },
+    "ios_224_result": {
+      "run": 49082017361,
+      "artifact": 16663989306,
+      "result": "simulator build passed; 38/38 unit tests passed; 6 UI tests executed with 7 failures",
+      "archive_sha256": "78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398",
+      "local_directory": "ios-run-224"
+    },
+    "ios_225_result": {
+      "run": 49088616637,
+      "status": "simulator build passed; 38/38 XCTest passed; 3/6 UI scenarios failed",
+      "artifact_id": 16667340441,
+      "artifact_sha256": "dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19",
+      "finding": "The keyboard toolbar create target was not hittable; the sheet and toolbar exposed duplicate create actions; after relaunch the saved board remained visible but tapping did not navigate."
+    },
+    "ios_226_status": "in_progress at Install XcodeGen; project generation, simulator build and tests not started at the last check.",
+    "audit_context": {
+      "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+      "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+      "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
+      "latest_ci_snapshot": {
+        "workflow_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+        "coverage_status_changes": [],
+        "runs": [
+          {
+            "name": "Repository Quality",
+            "run": 49094435705,
+            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "result": "passed",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
+          },
+          {
+            "name": "Android",
+            "run": 49094435733,
+            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "result": "passed: 28/28 Compose E2E; APK built",
+            "artifact": 16667664613,
+            "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
+            "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
+          },
+          {
+            "name": "iOS",
+            "run": 49094435694,
+            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "result": "in_progress: Install XcodeGen; project generation and simulator build not started",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
+          },
+          {
+            "name": "macOS",
+            "run": 49094435711,
+            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "result": "passed: WebKit, host tests, DMG/app ZIP, recovery and MCP",
+            "artifact": 16668134928,
+            "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
+            "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
+            "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
+          },
+          {
+            "name": "Windows",
+            "run": 49094435710,
+            "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+            "result": "passed: browser/MCP, Tauri/Rust, NSIS, restore and packaged MCP",
+            "artifact": 16668536121,
+            "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
+            "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
+          }
+        ],
+        "local_checks": [
+          "local sensitive-data scan passed",
+          "229 tracked text/config files passed UTF-8",
+          "12×5 coverage validation passed",
+          "shared JavaScript and Python contract checks passed",
+          "standalone Web packaging check passed",
+          "342-page synthetic restore corpus passed with hash checks",
+          "local Xcode/Swift unavailable"
+        ],
+        "note": "Repository Quality, Android, macOS and Windows passed on the exact head. iOS remains at XcodeGen installation; no iOS simulator build or test evidence exists yet."
+      }
+    },
+    "android_266_result": {
+      "run": 49094435733,
+      "status": "passed",
+      "artifact_id": 16667664613,
+      "archive_sha256": "54423517c7336bb9b436990ad236a07983a8572ccb65533f5503671e97b6eb38",
+      "apk_sha256": "7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39",
+      "compose_e2e": "28/28"
+    },
+    "macos_201_result": {
+      "run": 49094435711,
+      "status": "passed",
+      "artifact_id": 16668134928,
+      "archive_sha256": "ab83b9a9e6795d9e9bfb7572b17dab4abc2c836345dfcb6708e3d7275aad9252",
+      "dmg_sha256": "a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61",
+      "app_zip_sha256": "2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c",
+      "benchmark": {
+        "artifact_id": 16667588012,
+        "archive_sha256": "85924de1d0daaf735d636d932de9721bbbbb8f824d6bac06f00398495682696c",
+        "asset_bytes": 8388608,
+        "pages": 342,
+        "cold_p95_ms": 332.63,
+        "warm_p95_ms": 298.95,
+        "bytes_per_cold_process": 16777216,
+        "unauthorized_bytes": 0
+      }
+    },
+    "windows_207_result": {
+      "run": 49094435710,
+      "status": "passed",
+      "artifact_id": 16668536121,
+      "archive_sha256": "90177c4d0d80ca19d56af9158516c6c0cceafa29282bbbfd6e8862d6fc06fe1c",
+      "installer_sha256": "81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866",
+      "benchmark": {
+        "artifact_id": 16668256199,
+        "archive_sha256": "3a413eff3e2094ffe0ceac09a4f70ba67643efcf6841fafddc4264d9ef4d8494",
+        "asset_bytes": 8388608,
+        "pages": 342,
+        "cold_p95_ms": 133.53,
+        "warm_p95_ms": 121.06,
+        "bytes_per_cold_process": 16777216,
+        "unauthorized_bytes": 0
+      }
+    },
+    "ios_rerun": {
+      "run": 49094435694,
+      "attempt": 2,
+      "job": 151033259905,
+      "status": "in_progress",
+      "step": "Run iOS unit tests",
+      "completed_steps": [
+        "Install XcodeGen: success",
+        "Generate Xcode project: success",
+        "Build iOS simulator app: success"
+      ],
+      "prior_attempt": "failed before project generation/build/tests; no logs or artifact available"
+    }
   }
 }

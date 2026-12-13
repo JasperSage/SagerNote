@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+  "last_audited_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,8 +1198,58 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #225 on 10bba997 built the simulator and passed 38/38 XCTest but failed 3/6 UI tests: create action hit testing, duplicate accessible controls, and reopening a saved board after restart. b8fc0e4 repairs the route and keyboard-aware prompt. At the latest check iOS #226 remained at Install XcodeGen; no simulator project generation/build or XCTest result exists.",
+    "apple_runner_result": "iOS #226 attempt 2 on b8fc0e4 passed simulator build and 38/38 unit tests but failed all six UI scenarios with 11 assertions: the create button was reported isHittable=false while the keyboard was visible. Artifact 16670860647 (SHA-256 0cad8c359be79eb49e552517e92a30a0521e2c88d0df13be94763d9f10668a25). Commit d438c60 changes the keyboard adjustment from visual offset to layout padding; iOS #227 is currently building this fix.",
     "latest_ci_snapshot": {
+      "date": "2026-12-13",
+      "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "runs": [
+        {
+          "platform": "repository_quality",
+          "run_id": 49102433891,
+          "status": "passed",
+          "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
+        },
+        {
+          "platform": "android",
+          "run_id": 49102433890,
+          "status": "passed",
+          "scope": "Android 35 Compose E2E job and APK/test reports",
+          "artifact_id": 16671577888,
+          "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
+        },
+        {
+          "platform": "ios",
+          "run_id": 49102433955,
+          "status": "in_progress",
+          "scope": "simulator build succeeded; unit/UI test step running",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
+        },
+        {
+          "platform": "macos",
+          "run_id": 49102433905,
+          "status": "in_progress",
+          "scope": "shared desktop host unit tests",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
+        },
+        {
+          "platform": "windows",
+          "run_id": 49102433971,
+          "status": "in_progress",
+          "scope": "Windows NSIS installer build",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
+        }
+      ],
+      "feature_status_changes": [],
+      "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+      "coverage_status_changes": []
+    },
+    "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
+    "previous_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
       "coverage_status_changes": [],
       "runs": [
@@ -1240,12 +1290,56 @@
         }
       ],
       "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
-    },
-    "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-    "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-    "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8"
+    }
   },
   "latest_ci_snapshot": {
+    "date": "2026-12-13",
+    "code_commit": "d438c6062dab1e887b869a90ba8c30a258650313",
+    "runs": [
+      {
+        "platform": "repository_quality",
+        "run_id": 49102433891,
+        "status": "passed",
+        "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433891"
+      },
+      {
+        "platform": "android",
+        "run_id": 49102433890,
+        "status": "passed",
+        "scope": "Android 35 Compose E2E job and APK/test reports",
+        "artifact_id": 16671577888,
+        "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
+      },
+      {
+        "platform": "ios",
+        "run_id": 49102433955,
+        "status": "in_progress",
+        "scope": "simulator build succeeded; unit/UI test step running",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433955"
+      },
+      {
+        "platform": "macos",
+        "run_id": 49102433905,
+        "status": "in_progress",
+        "scope": "shared desktop host unit tests",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
+      },
+      {
+        "platform": "windows",
+        "run_id": 49102433971,
+        "status": "in_progress",
+        "scope": "Windows NSIS installer build",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
+      }
+    ],
+    "feature_status_changes": [],
+    "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed."
+  },
+  "latest_validation_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+  "current_head": "d438c6062dab1e887b869a90ba8c30a258650313",
+  "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
     "runs": [
@@ -1328,7 +1422,5 @@
       "local Xcode/Swift unavailable"
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
-  },
-  "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-  "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba"
+  }
 }
