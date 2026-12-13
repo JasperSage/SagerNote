@@ -1,3 +1,12 @@
+## 最新续接（2026-12-13 · PR #1 head b8fc0e4）
+
+- iOS #225 模拟器 build 与 38/38 XCTest 通过，UI 3/6 失败。报告指出键盘创建动作不可点、存在重复动作标识、重启后的画板路由停滞；artifact 16667340441，SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19`。
+- 修复提交 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 统一为唯一行内创建动作、键盘避让及 NavigationLink 路由。质量 #371 已通过；Android #266、iOS #226、macOS #201 和 Windows #207 同头构建仍在运行。
+- D 盘本地敏感扫描、217 个文本/配置文件编码、12×5 覆盖、共享 JS/Python 契约及 Web 包检查通过。本机无 Xcode。
+- 本轮无覆盖格状态变化。T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`；真机、辅助功能、低存储、强杀、升级及跨设备恢复仍待验收。
+
+接续：等待四项同头 workflow 终态。iOS 只在模拟器 UI 回归通过后记录模拟器证据；T04 与 iOS/macOS 整体状态仍需其余验收门槛。
+
 ## 最新补充（2026-12-13 · 四端 CI 通过；iOS XCTest 待完成）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。当前代码头 [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 修复 iOS 新建名称弹层的重复创建动作。
