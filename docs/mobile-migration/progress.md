@@ -1,3 +1,13 @@
+## 2026-12-13 · PR #1 head c27273d · iOS/Android regression work in progress
+
+- iOS #49082017361 on c27273d has a successful simulator app build; XCTest and UI tests are still running. The preceding ad472d7 run passed 38/38 unit tests but only 2/6 UI scenarios. Its four failures involve the focused name field losing keyboard focus, an invalid keyboard-toolbar hit target, a disabled Create action despite a visible non-empty value, and a restart flow that stalled while opening the saved canvas. The result bundle and hash are retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223.
+- Commit c27273d keeps the inline action row in the view tree while the keyboard is shown, hiding it from accessibility/hit testing while the keyboard toolbar action is active. This targets focus churn; the new iOS UI run is the acceptance evidence.
+- Android #49082017385 attempt 1 passed data/JVM and APK build but Compose E2E was 27/28. The reorder-menu test timed out waiting for “上移”. Attempt 2 could not resolve Kotlin serialization Gradle plugin 2.4.10 before tests; attempt 3 is running. Reports and hashes are retained under D:/code/_sagernote_ci_artifacts_20261213/android-run-264 and android-run-264-attempt2.
+- On c27273d, Repository Quality #49082017363, macOS #49082017383 and Windows #49082017404 passed. Sensitive scan, 217-file UTF-8, 12×5 coverage, shared contracts, standalone Web package and 8 MiB restore checks passed locally.
+- No feature coverage changed. T04/T05 remain in_progress; iOS/macOS remain partial. The original iOS run #48745167611 had zero steps and was cancelled, so it is not source evidence.
+
+Next: finish the current iOS and Android retries, repair reproducible failures, and rerun all five workflows on the final code head. Device, accessibility, low-storage, upgrade and cross-device acceptance remain open.
+
 ## 2026-12-13 · PR #1 head ad472d7 · creation UI regression under recheck
 
 - iOS #222 on 8d7b9e2 passed simulator build and 38/38 unit tests, but failed 6/6 UI scenarios (10 assertions). The typed name and enabled/hittable create target were present; pressing it did not commit folder/board creation, so later navigation and restore checks could not proceed. Artifact 16660342945, SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is retained under `D:\code\_sagernote_ci_artifacts_20261213\ios-run-222`.

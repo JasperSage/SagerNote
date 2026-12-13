@@ -1,3 +1,14 @@
+## 最新接续（2026-12-13 · PR #1 head c27273d）
+
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。代码提交 [c27273d](https://github.com/JasperSage/SagerNote/commit/c27273d2c3a797764ecd67c9840dc40e529a5263) 让名称弹层的动作行在键盘显示期间仍留在视图树中，避免焦点变化时删除/重建输入框；共享 Schema、存储格式、凭证和 Agent 权限未变。
+- 上一代码头 ad472d7 的 iOS [run #49078047643](https://github.com/JasperSage/SagerNote/actions/runs/49078047643) 已完成：模拟器构建和 38/38 XCTest 通过，UI 2/6 通过、4 项失败。失败包括嵌套命名时焦点丢失、键盘创建按钮命中区域无效、非空名称对应的创建按钮仍禁用，以及强杀重启后打开画板时 UI 事件循环停滞。完整 xcresult artifact [16662805387](https://github.com/JasperSage/SagerNote/actions/runs/49078047643/artifacts/16662805387)，SHA-256 4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios-run-223。
+- c27273d 同头 Repository Quality [#49082017363](https://github.com/JasperSage/SagerNote/actions/runs/49082017363)、macOS [#49082017383](https://github.com/JasperSage/SagerNote/actions/runs/49082017383)、Windows [#49082017404](https://github.com/JasperSage/SagerNote/actions/runs/49082017404) 已通过。iOS [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 模拟器构建通过，XCTest/UI 正在运行。
+- Android [#49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) 首次尝试为 27/28 Compose E2E 通过；reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks 等待“上移”菜单项超时。失败报告 [16663175787](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663175787)，SHA-256 29cbed472a08d5a3acfec851975d32969b1c7f84928b9a73dacdac3813385dfc，保存在 D:/code/_sagernote_ci_artifacts_20261213/android-run-264。第二次重跑在测试前无法解析 Kotlin serialization Gradle 插件 2.4.10；诊断 artifact [16662689869](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16662689869)，SHA-256 f8648ecd67cf32a09c6a8e40e575b474693130dbf4c6e53525b46269a6702c73。第三次失败 job 重跑仍在运行。
+- D 盘验证：敏感数据扫描、217 个源/配置文件 UTF-8、12×5 覆盖、共享 JS/Python Schema、Web standalone、8 MiB 合成恢复及 diff 检查通过；本机没有 Xcode/Swift。原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 时取消，不代表源码失败或通过。
+- 覆盖未升级：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。真机、辅助功能、大字、低存储、强杀恢复、升级兼容和跨设备验收仍待完成。
+
+接续：等待 c27273d 同头 iOS 与 Android 重跑结果；按首个可复现问题继续修复，随后再做完整五端复跑并更新本交接。不要合并/发布，也不要把模拟器测试写成真机完成。
+
 ## 最新接续（2026-12-13 · PR #1 head ad472d7）
 
 - 上一头 [8d7b9e2](https://github.com/JasperSage/SagerNote/commit/8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce) 的质量、Android、macOS、Windows workflow 全部通过；iOS #222 模拟器 App 构建与 38/38 XCTest 单测通过，但 UI 0/6、10 条断言失败。共同点是键盘打开时命名弹层的“创建”动作点击后未完成创建/路由，导致新画板没打开、文件夹未出现在列表。[iOS #222](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) · 结果包 [16660342945](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) · SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`，已在 D 盘存档 `D:\code\_sagernote_ci_artifacts_20261213\ios-run-222`。

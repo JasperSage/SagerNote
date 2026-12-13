@@ -4,61 +4,69 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+    "code_head": "c27273d2c3a797764ecd67c9840dc40e529a5263",
     "coverage_status_changes": [],
-    "current_issue": "iOS #222 on 8d7b9e2 passed simulator App build and 38/38 unit tests but failed all six UI scenarios (10 assertions). Tests reached the name prompt, typed a name and found enabled/hittable name-create, but tapping it did not complete folder/board creation; subsequent navigation failed. Artifact 16660342945, SHA-256 sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24, is archived on D at D:\\code\\_sagernote_ci_artifacts_20261213\\ios-run-222.",
-    "fix_commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-    "fix": "During name-field focus, expose one create action in the keyboard toolbar; when unfocused, show the inline action. The accessibility identifier name-create exists once at a time, avoiding keyboard-area hit ambiguity. No shared schema, storage, credentials or Agent permissions changed.",
+    "current_issue": "On ad472d7, iOS simulator build and 38/38 XCTest passed, but UI was 2/6. Four failures show focus loss when submitting nested names, invalid keyboard-toolbar hit target, stale disabled Create state with a non-empty name, and restart navigation event-loop stall. Android c27273d attempt 1 had 27/28 Compose E2E with one reorder-menu timeout; attempt 2 failed before tests because Kotlin serialization plugin 2.4.10 could not be resolved.",
+    "fix_commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+    "fix": "Keep the name-prompt inline action row mounted while focused and hide it from accessibility/hit testing so the keyboard toolbar is the only accessible action. This tests whether focus-triggered view removal caused the iOS field loss; the current-head iOS run remains in progress.",
     "previous_attempt": {
-      "run": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262",
-      "result": "Simulator build passed; 38/38 unit tests passed; 6/6 UI cases failed with 10 assertions at create-board/folder completion and navigation. The typed value and enabled/hittable action were present, but creation did not complete. Artifact 16660342945, archive SHA-256 sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24."
+      "ios_run": 49078047643,
+      "ios_artifact": 16662805387,
+      "ios_result": "Simulator build and 38/38 XCTest passed; UI 2/6 passed, 4 failed.",
+      "ios_archive_sha256": "4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6",
+      "android_run": 49082017385,
+      "android_artifacts": [
+        16663175787,
+        16662689869
+      ],
+      "android_attempt_1": "27/28 Compose E2E, one reorder-menu timeout.",
+      "android_attempt_2": "Gradle plugin resolution failure before tests."
     },
     "current_head_runs": [
       {
         "name": "Repository Quality",
-        "run": 49078047563,
-        "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
+        "run": 49082017363,
+        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+        "result": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017363"
       },
       {
         "name": "Android",
-        "run": 49078047581,
-        "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
+        "run": 49082017385,
+        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+        "result": "attempt 3 in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385"
       },
       {
         "name": "iOS",
-        "run": 49078047643,
-        "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
+        "run": 49082017361,
+        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+        "result": "simulator app build passed; XCTest/UI in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017361"
       },
       {
         "name": "macOS",
-        "run": 49078047614,
-        "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
+        "run": 49082017383,
+        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+        "result": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017383"
       },
       {
         "name": "Windows",
-        "run": 49078047579,
-        "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
+        "run": 49082017404,
+        "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+        "result": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017404"
       }
     ],
     "local_checks": [
-      "python scripts/check_sensitive_data.py",
-      "node scripts/verify_source_encoding.mjs",
-      "python scripts/verify_platform_coverage.py",
-      "node packages/contracts/verify.cjs",
-      "python packages/contracts/verify.py",
-      "python apps/web/pack.py --check",
-      "node scripts/verify_corpus_a.cjs",
-      "git -c core.whitespace=cr-at-eol diff HEAD --check"
+      "sensitive-data scan passed",
+      "217 source/config files UTF-8 passed",
+      "12×5 coverage passed",
+      "shared JS/Python schema passed",
+      "standalone Web package passed",
+      "8 MiB synthetic recovery corpus passed",
+      "diff whitespace check passed; local Xcode/Swift unavailable"
     ],
     "next_steps": [
       "Collect all five workflow results on ad472d7; iOS simulator compile and UI outcomes must be read separately.",
@@ -75,7 +83,8 @@
       "artifact_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\ios-run-222\\sagernote-ios-test-results-222.zip",
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
-    "ios_ad472_status": "in_progress"
+    "ios_ad472_status": "in_progress",
+    "next_action": "Collect current iOS and Android retry results. Fix reproducible UI or dependency failures, run all five workflows on the final code head, archive artifacts and update this record without promoting unverified coverage."
   },
   "tasks": [
     {

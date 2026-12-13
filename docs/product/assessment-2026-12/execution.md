@@ -1,3 +1,31 @@
+## 2026-12-13 · PR #1 head c27273d · Android retry and iOS UI validation active
+
+### iOS failure evidence and follow-up
+
+iOS run [#49078047643](https://github.com/JasperSage/SagerNote/actions/runs/49078047643) on ad472d7 built the simulator app and passed 38/38 XCTest, but only 2/6 UI scenarios passed. The remaining failures were:
+1. A nested canvas-name TextField displayed the typed value but no longer owned keyboard focus when the test submitted.
+2. The keyboard-toolbar Create button had an invalid activation point.
+3. A non-empty name was visible while the toolbar action still reported disabled.
+4. After relaunch, tapping the saved canvas row stalled the app event loop before its navigation bar appeared.
+
+Artifact [16662805387](https://github.com/JasperSage/SagerNote/actions/runs/49078047643/artifacts/16662805387), SHA-256 4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6, is archived at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223. Commit [c27273d](https://github.com/JasperSage/SagerNote/commit/c27273d2c3a797764ecd67c9840dc40e529a5263) keeps the inline action row mounted while focused and hides it from accessibility and hit testing. This avoids one focus-triggered structural change; current-head iOS run [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) built the simulator app and is running XCTest/UI. The other restart/navigation failure remains unverified.
+
+### Current-head CI
+
+| Check | Run | Result |
+| --- | --- | --- |
+| Repository Quality | [49082017363](https://github.com/JasperSage/SagerNote/actions/runs/49082017363) | Passed: privacy scan, encoding, shared contracts and 12×5 coverage. |
+| Android | [49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) | Attempt 1: 27/28 Compose E2E, reorder-menu test timed out. Attempt 2: Kotlin serialization plugin 2.4.10 could not be resolved before tests. Attempt 3 is running. |
+| iOS | [49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) | Simulator app build passed; XCTest/UI are running. |
+| macOS | [49082017383](https://github.com/JasperSage/SagerNote/actions/runs/49082017383) | Passed: desktop build and packaging workflow. |
+| Windows | [49082017404](https://github.com/JasperSage/SagerNote/actions/runs/49082017404) | Passed: desktop build and packaging workflow. |
+
+Android attempt 1 artifact [16663175787](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663175787), SHA-256 29cbed472a08d5a3acfec851975d32969b1c7f84928b9a73dacdac3813385dfc, and attempt 2 diagnostics artifact [16662689869](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16662689869), SHA-256 f8648ecd67cf32a09c6a8e40e575b474693130dbf4c6e53525b46269a6702c73, are saved on D:. Local validations on c27273d: sensitive-data scan, 217 source/config files UTF-8, platform coverage 12×5, shared JS/Python schema, standalone Web package, 8 MiB recovery corpus and whitespace check passed. No local Swift/Xcode.
+
+### Coverage and next action
+
+coverage_status_changes=[]. T04/T05 stay in_progress; iOS/macOS stay partial. Original iOS run #48745167611 was cancelled at zero steps. Collect current iOS and Android retry artifacts/results, fix reproducible failures, then rerun the full five-workflow set on the final code head. Physical-device, VoiceOver/large-text, low-storage, process-kill, upgrade and cross-device restoration acceptance remain open. Do not merge/release from this snapshot.
+
 ## 2026-12-13 · PR #1 head ad472d7 · five-platform CI running
 
 ### iOS failure evidence and follow-up

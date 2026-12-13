@@ -1247,43 +1247,53 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
-    "code_commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+    "code_commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
     "runs": [
       {
         "platform": "repository_quality",
-        "run_id": 49078047563,
-        "status": "in_progress",
+        "run_id": 49082017363,
+        "status": "passed",
         "scope": "privacy, encoding, shared contracts and 12×5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017363"
       },
       {
         "platform": "android",
-        "run_id": 49078047581,
+        "run_id": 49082017385,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
+        "attempt_1": "27/28 Compose E2E; reorder-menu test timed out",
+        "attempt_2": "Gradle Kotlin serialization plugin 2.4.10 resolution failed before tests",
+        "attempt_3": "in_progress",
+        "artifacts": [
+          16663175787,
+          16662689869
+        ],
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385"
       },
       {
         "platform": "ios",
-        "run_id": 49078047643,
+        "run_id": 49082017361,
         "status": "in_progress",
-        "scope": "simulator build and XCTest/UI pending",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
+        "scope": "simulator build passed; XCTest/UI running",
+        "previous_artifact": 16662805387,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017361"
       },
       {
         "platform": "macos",
-        "run_id": 49078047614,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
+        "run_id": 49082017383,
+        "status": "passed",
+        "scope": "desktop build and packaging",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017383"
       },
       {
         "platform": "windows",
-        "run_id": 49078047579,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
+        "run_id": 49082017404,
+        "status": "passed",
+        "scope": "desktop build and packaging",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017404"
       }
     ],
     "feature_status_changes": [],
-    "note": "All five workflows for ad472d7 are in progress. Do not change feature status until the current-head jobs complete and remaining device/accessibility/recovery acceptance is recorded."
+    "note": "This snapshot records an active iOS run and Android rerun. Do not infer platform completion from prior runs or promote feature coverage. T04/T05 remain in_progress; iOS/macOS remain partial."
   },
-  "latest_validation_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1"
+  "latest_validation_head": "c27273d2c3a797764ecd67c9840dc40e529a5263"
 }

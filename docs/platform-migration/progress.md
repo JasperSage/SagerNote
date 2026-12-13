@@ -1,3 +1,15 @@
+# 五端平台进度
+
+## 2026-12-13 · c27273d 同头 CI 实况
+
+- Repository Quality #49082017363、macOS #49082017383、Windows #49082017404：通过。
+- iOS #49082017361：模拟器构建通过；XCTest/UI 运行中。上一头 ad472d7 的 38/38 XCTest 通过，但 UI 只有 2/6 通过；失败结果和 SHA-256 在 D:/code/_sagernote_ci_artifacts_20261213/ios-run-223。
+- Android #49082017385：首次 E2E 为 27/28，卡片排序菜单测试超时；第二次重跑在测试开始前遇到 Kotlin serialization Gradle 插件 2.4.10 解析失败；第三次重跑中。两份报告和哈希保存在 D:/code/_sagernote_ci_artifacts_20261213/android-run-264 与 android-run-264-attempt2。
+- 本地敏感扫描、UTF-8、12×5 覆盖、共享 Schema、Web 包与 8 MiB 恢复检查通过。本机无 Xcode/Swift。
+- 覆盖状态无变化：T04/T05 仍 in_progress；iOS/macOS 仍 partial。真机、辅助功能、升级、低存储、强杀和跨设备恢复仍待验收。
+
+接续：收齐当前 iOS 和 Android 重跑终态。若 UI 失败则按实际报告修复并重新验证五端；依赖解析失败不算平台构建通过。不得提前提升覆盖状态。
+
 ## 2026-12-13 · ad472d7 five-platform recheck in progress
 
 - iOS #222 on prior head 8d7b9e2 passed simulator App build and 38/38 unit tests but failed all six UI flows at name-prompt creation (10 failed assertions). Artifact 16660342945 SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24` is saved on D:.
