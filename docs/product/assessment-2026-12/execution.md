@@ -12,13 +12,13 @@ iOS [#213 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/490360
 
 ### Current-head verification
 
-Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731) passed. Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) are running.
+The user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611), job 149855383243, was cancelled after 15 minutes with zero steps and provides no build/test evidence. On current head 657d88e, Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731), Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) passed. iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787) generated the project and built the simulator app successfully; its `Run iOS unit tests` step started at 2026-12-12 23:51:33 UTC and is still running, without a final result or artifact.
 
 D-drive checks on 657d88e passed: sensitive-data scan (no recognized credentials/private keys), 12×5 platform matrix, UTF-8 validation of 217 tracked source/config files, shared corpus A restore/hash verification (342 pages), and `git diff --check`. Local Xcode is unavailable.
 
 No coverage cells changed. T04/T05 remain `in_progress`; iOS/macOS remain `partial` pending current-head verification plus physical-device, accessibility, interruption, restart/recovery, and cross-device acceptance.
 
-Next: inspect iOS #214's UI suite and artifact. If the Create target still fails, capture and inspect its accessibility hierarchy before another layout change. Keep iOS/macOS partial and T04/T05 in progress until their full acceptance gates pass.
+Next: inspect iOS #214's complete UI suite and artifact. If the Create target still fails, capture and inspect its accessibility hierarchy before another layout change. Keep iOS/macOS partial and T04/T05 in progress until their full acceptance gates pass.
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 
 ### Evidence from iOS #211

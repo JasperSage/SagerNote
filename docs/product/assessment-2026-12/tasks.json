@@ -1621,9 +1621,44 @@
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
           "result": "attempts 1–3 canceled before steps; final job 150724758910 had no runner and no build/test steps; no pass claimed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
+        },
+        {
+          "name": "Repository Quality #359",
+          "run": 49041461731,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head sensitive-data scan, source encoding, shared contracts and 12x5 coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461731"
+        },
+        {
+          "name": "Android #254",
+          "run": 49041461703,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head Android data/JVM tests, Android 35 Compose E2E and APK build.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461703"
+        },
+        {
+          "name": "iOS #214",
+          "run": 49041461787,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "simulator project generation and app build passed; unit/UI test step started 2026-12-12T23:51:33Z and remains in progress; no final result or artifact yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
+        },
+        {
+          "name": "macOS #189",
+          "run": 49041461702,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - WebKit, shared contracts, MCP/storage, host tests, macOS app/DMG, bundle and recovery checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461702"
+        },
+        {
+          "name": "Windows #195",
+          "run": 49041461720,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head browser/MCP, Tauri, installer and recovery checks. Installer artifact 16645577307; SHA-256 08b59591c1f2c4a172bce1787b7ccd12f8c7b12c344334cc49addd2f0e4ce6da.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461720"
         }
       ],
-      "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070"
+      "latest_validation_head": "657d88e0d36b672b67617c77ef1079392a7d0982"
     },
     {
       "id": "T05",
@@ -2309,7 +2344,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48946168173"
         }
       ],
-      "latest_validation_head": "b1d18bc06d3bf15c50db48815146d5194dae0070",
+      "latest_validation_head": "657d88e0d36b672b67617c77ef1079392a7d0982",
       "latest_ci_runs": [
         {
           "name": "iOS #206 diagnostic",
@@ -2352,6 +2387,41 @@
           "commit": "b1d18bc06d3bf15c50db48815146d5194dae0070",
           "result": "attempts 1–3 canceled before steps; final job 150724758910 had no runner and no build/test steps; no pass claimed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/48998482572"
+        },
+        {
+          "name": "Repository Quality #359",
+          "run": 49041461731,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head sensitive-data scan, source encoding, shared contracts and 12x5 coverage.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461731"
+        },
+        {
+          "name": "Android #254",
+          "run": 49041461703,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head Android data/JVM tests, Android 35 Compose E2E and APK build.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461703"
+        },
+        {
+          "name": "iOS #214",
+          "run": 49041461787,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "simulator project generation and app build passed; unit/UI test step started 2026-12-12T23:51:33Z and remains in progress; no final result or artifact yet.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
+        },
+        {
+          "name": "macOS #189",
+          "run": 49041461702,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - WebKit, shared contracts, MCP/storage, host tests, macOS app/DMG, bundle and recovery checks.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461702"
+        },
+        {
+          "name": "Windows #195",
+          "run": 49041461720,
+          "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+          "result": "passed - current-head browser/MCP, Tauri, installer and recovery checks. Installer artifact 16645577307; SHA-256 08b59591c1f2c4a172bce1787b7ccd12f8c7b12c344334cc49addd2f0e4ce6da.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461720"
         }
       ]
     },

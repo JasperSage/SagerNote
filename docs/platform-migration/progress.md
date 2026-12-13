@@ -2,11 +2,12 @@
 
 - iOS [#213 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) built the simulator and passed 38/38 unit tests, but all six UI flows ended with 10 failures at the same Create action. First failure: `testCanvasSearchKeepsQueryWhenReturningFromLibrary`; button maxY=472.594 and keyboard minY=472.175. Artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
 - Commit [657d88e](https://github.com/JasperSage/SagerNote/commit/657d88e0d36b672b67617c77ef1079392a7d0982) moves the focused name prompt up 24 pt and adds a 16 pt keyboard-clearance assertion. No shared contract or storage format changed.
-- Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731) passed. Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) are running.
+- The user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611), job 149855383243, was cancelled after 15 minutes with zero steps; it is runner evidence only, not a source failure or pass. On current head 657d88e, Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731), Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702), and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) passed.
+- Current iOS [#214](https://github.com/JasperSage/SagerNote/actions/runs/49041461787) acquired a runner, generated the project, and built the simulator app. `Run iOS unit tests` started at 2026-12-12 23:51:33 UTC and remains in progress; no final test result or artifact is available yet.
 - D-drive privacy, 12×5 coverage, 217-file UTF-8, corpus A (342 pages) recovery/hash, and `git diff --check` validations passed. No Xcode is installed locally.
 - Coverage is unchanged: T04/T05 remain `in_progress`; iOS/macOS remain `partial`. Device, accessibility, interruption, recovery, and cross-device acceptance remain open.
 
-Next: inspect iOS #214's complete test result before further source changes. Do not promote any coverage cell from a passing build/unit test alone.
+Next: inspect iOS #214's complete test result and artifact before further source changes. The 657d88e keyboard-clearance fix has passed Android, Windows, macOS, contracts, privacy, and local corpus checks; iOS remains pending, while T04/T05 and iOS/macOS coverage remain open.
 ## 最新验证（2026-12-13 · PR #1 head 0489eb0）
 
 ### iOS #207 失败、修复与 runner 调整
