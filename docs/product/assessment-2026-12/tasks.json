@@ -22,7 +22,9 @@
         "run": 49161246585,
         "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
         "result": "passed — Android 35 Compose E2E 28/28.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
+        "artifact": 16696606107,
+        "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
       },
       {
         "name": "ios",
@@ -67,7 +69,8 @@
       "No Xcode exists on this Windows host; iOS simulator evidence comes only from GitHub Actions.",
       "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files.",
       "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches.",
-      "iOS #237 artifact 16697242680 matched GitHub SHA-256; 1,352 ZIP entries were path-checked, 120 UTF-8 text members scanned (6,843 bytes), and no credential patterns matched."
+      "iOS #237 artifact 16697242680 matched GitHub SHA-256; 1,352 ZIP entries were path-checked, 120 UTF-8 text members scanned (6,843 bytes), and no credential patterns matched.",
+      "Android #277 artifact 16696606107 was archived to D:; its ZIP SHA-256 matched GitHub, 53 UTF-8 text members (3,676,993 bytes) had zero credential-pattern hits, and all 57 archive paths were safe."
     ],
     "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
@@ -184,6 +187,15 @@
           "sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41",
           "zip_entries": 1352,
           "utf8_text_members_scanned": 120,
+          "credential_pattern_hits": 0
+        },
+        {
+          "name": "android-run-277-e4dd021",
+          "artifact": 16696606107,
+          "sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2",
+          "zip_entries": 57,
+          "utf8_text_members": 53,
+          "utf8_text_bytes": 3676993,
           "credential_pattern_hits": 0
         }
       ]

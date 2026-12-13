@@ -1216,7 +1216,9 @@
           "run_id": 49161246585,
           "status": "passed",
           "scope": "Android 35 Compose E2E 28/28",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
+          "artifact_id": 16696606107,
+          "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
         },
         {
           "name": "ios",
@@ -1309,7 +1311,9 @@
         "run_id": 49161246585,
         "status": "passed",
         "scope": "Android 35 Compose E2E 28/28",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
+        "artifact_id": 16696606107,
+        "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
       },
       {
         "name": "ios",
