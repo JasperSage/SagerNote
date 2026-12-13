@@ -43,6 +43,8 @@ struct LibraryScreen: View {
     var body: some View {
         ZStack {
             libraryList
+                .allowsHitTesting(creation == nil && pendingBackup == nil)
+                .accessibilityHidden(creation != nil || pendingBackup != nil)
             // Keep the modal outside the UIKit-backed List so keyboard-time taps
             // hit the prompt instead of the scrolling container.
             promptOverlay
