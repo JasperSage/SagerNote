@@ -1,13 +1,11 @@
-## 最新续接（2026-12-13 · PR #1 head c4cc1c1 · 质量和 Android 通过，iOS 重跑排队）
+## 最新续接（2026-12-13 · PR #1 head c4cc1c1 · Web/Android/macOS/Windows 通过，iOS 复测进行中）
 
-- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。代码头 [c4cc1c1](https://github.com/JasperSage/SagerNote/commit/c4cc1c13d73527d91b9cefbdf29916b791a4a340) 将居中新建弹层放到屏幕根 ZStack，脱离 UIKit `List` 的内部命中区域；保留键盘避让和唯一创建按钮，未改共享 Schema、存储格式或 Agent 权限。
-- Repository Quality [#373](https://github.com/JasperSage/SagerNote/actions/runs/49106069115) 通过隐私、编码、共享契约与 12×5 矩阵。Android [#268](https://github.com/JasperSage/SagerNote/actions/runs/49106069096) 通过单测、APK 与 Android 35 Compose E2E 28/28；工件 [16672897162](https://github.com/JasperSage/SagerNote/actions/runs/49106069096/artifacts/16672897162)，ZIP SHA-256 `9689099d9d20e031539419debd71321c2015f0dd7ef8513cb49650b4c9261aed`，APK SHA-256 `ac1613231e39055d736c10ccb77e5d81eba3da88e2e722c3500aa7c61200c93d`。
-- iOS [#228](https://github.com/JasperSage/SagerNote/actions/runs/49106069086) 第一次尝试通过 XcodeGen 与工程生成，但模拟器构建阶段 SwiftPM 找不到缓存中的 ZIPFoundation 仓库，未进入单测/UI。失败 job [151054846475](https://github.com/JasperSage/SagerNote/actions/runs/49106069086) 已重跑，重跑 job [151057611372](https://github.com/JasperSage/SagerNote/actions/runs/49106069086) 排队中；没有把环境依赖错误记作产品代码失败。
-- macOS [#203](https://github.com/JasperSage/SagerNote/actions/runs/49106069106) 正跑共享桌面单测；Windows [#209](https://github.com/JasperSage/SagerNote/actions/runs/49106069082) 正构建 NSIS 安装包。
-- 覆盖状态不变：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、辅助功能、低存储、强杀、升级和跨设备恢复仍待验收。
+- Web 独立包与 Chromium/WebKit 浏览器及 MCP 检查，通过 Windows #209 和 macOS #203 同头工作流核对。
+- Android #268 通过 APK 与 Compose E2E 28/28；macOS #203 通过 app/DMG、随包 MCP 与存储恢复；Windows #209 通过 NSIS 安装器、MCP 与重启恢复。构建包、校验值和 T06 基准已放入 D 盘证据归档。
+- iOS #228 的第一次尝试在 SwiftPM 缓存解析失败，未运行测试。重跑通过 XcodeGen、工程生成及模拟器构建，xcodebuild 测试仍在执行。此前 iOS #227 的 6 条 UI 流程、9 个按钮命中断言失败由当前代码头尝试修复，仍须以 #228 结果包验收。
+- 覆盖格保持不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。CI 模拟器结果不代表真机和辅助功能完成。
 
-接续：先确认 iOS 重跑进入构建，并收齐 Android、macOS、Windows 结果。若 SwiftPM 缓存错误重现，再按日志修复工作流；若 UI 测试运行后失败，按 xcresult 的首条可复现断言修代码。不要标记未验收平台完成。
-
+接续先收齐 iOS #228 测试与 xcresult，再依据失败证据决定下一处代码改动。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

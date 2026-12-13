@@ -1211,6 +1211,16 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
         },
         {
+          "platform": "web",
+          "run_ids": [
+            49106069082,
+            49106069106
+          ],
+          "status": "passed",
+          "scope": "packed standalone Web, Chromium/WebKit browser and MCP checks",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
+        },
+        {
           "platform": "android",
           "run_id": 49106069096,
           "status": "passed",
@@ -1223,8 +1233,8 @@
         {
           "platform": "ios",
           "run_id": 49106069086,
-          "status": "queued_retry",
-          "scope": "attempt 1 simulator build failed resolving missing cached ZIPFoundation repository; tests skipped",
+          "status": "in_progress",
+          "scope": "retry passed simulator build; xcodebuild test suite running; first attempt failed SwiftPM cached ZIPFoundation resolution",
           "failed_job_id": 151054846475,
           "retry_job_id": 151057611372,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
@@ -1232,20 +1242,37 @@
         {
           "platform": "macos",
           "run_id": 49106069106,
-          "status": "in_progress",
-          "scope": "shared desktop host unit tests",
+          "status": "passed",
+          "scope": "shared host tests, app/DMG, packaged MCP and storage restart/restore passed",
+          "artifact_id": 16673681789,
+          "artifact_digest": "sha256:038a8bedee824ae9aec23374482d78f7552cdd4d12f8483e8c233a262302860c",
+          "dmg_sha256": "f16c4ef1bdcff18ebf48136e98100bcd314c3608d61841f691764ad32622546c",
+          "app_zip_sha256": "73bb0d34ec6647adfd68564f23c084ef966183d3db637f5c08c1d713ea3d9bf6",
+          "benchmark_artifact_id": 16672339947,
+          "benchmark_archive_sha256": "45c16e619e6fdeca3bea84a8da9fb31be52132b6391d39c32d82d792d3d462e2",
+          "cold_p95_ms": 405.45,
+          "warm_p95_ms": 241.7,
+          "process_cold_p95_ms": 534.1,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
         },
         {
           "platform": "windows",
           "run_id": 49106069082,
-          "status": "in_progress",
-          "scope": "Windows NSIS installer build",
+          "status": "passed",
+          "scope": "browser/MCP E2E, desktop layout, Rust tests, NSIS installer and storage restart/restore passed",
+          "artifact_id": 16672968049,
+          "artifact_digest": "sha256:de79758f9d610d2f15e582a74e936fbc7935eea471caa8442115f55713a761a0",
+          "installer_sha256": "ca2d75ebd28a4ef013baad8ef1fdf2a1487c22c6c39a43e494f9b13aeecf63dc",
+          "benchmark_artifact_id": 16673195789,
+          "benchmark_archive_sha256": "4c83d55b58c55c0d6c06a47720573091fc38777d380c60d0f40905a33a225c45",
+          "cold_p95_ms": 127.61,
+          "warm_p95_ms": 116.13,
+          "process_cold_p95_ms": 144.96,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed.",
+      "note": "Repository Quality and Web, Android, macOS and Windows checks passed on c4cc1c1. Android Compose E2E was 28/28. iOS retry passed simulator build and is running the xcodebuild test suite after attempt 1 failed before tests at SwiftPM cache resolution. No feature coverage status changed.",
       "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
       "coverage_status_changes": []
     },
@@ -1307,6 +1334,16 @@
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069115"
       },
       {
+        "platform": "web",
+        "run_ids": [
+          49106069082,
+          49106069106
+        ],
+        "status": "passed",
+        "scope": "packed standalone Web, Chromium/WebKit browser and MCP checks",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
+      },
+      {
         "platform": "android",
         "run_id": 49106069096,
         "status": "passed",
@@ -1319,8 +1356,8 @@
       {
         "platform": "ios",
         "run_id": 49106069086,
-        "status": "queued_retry",
-        "scope": "attempt 1 simulator build failed resolving missing cached ZIPFoundation repository; tests skipped",
+        "status": "in_progress",
+        "scope": "retry passed simulator build; xcodebuild test suite running; first attempt failed SwiftPM cached ZIPFoundation resolution",
         "failed_job_id": 151054846475,
         "retry_job_id": 151057611372,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069086"
@@ -1328,20 +1365,39 @@
       {
         "platform": "macos",
         "run_id": 49106069106,
-        "status": "in_progress",
-        "scope": "shared desktop host unit tests",
+        "status": "passed",
+        "scope": "shared host tests, app/DMG, packaged MCP and storage restart/restore passed",
+        "artifact_id": 16673681789,
+        "artifact_digest": "sha256:038a8bedee824ae9aec23374482d78f7552cdd4d12f8483e8c233a262302860c",
+        "dmg_sha256": "f16c4ef1bdcff18ebf48136e98100bcd314c3608d61841f691764ad32622546c",
+        "app_zip_sha256": "73bb0d34ec6647adfd68564f23c084ef966183d3db637f5c08c1d713ea3d9bf6",
+        "benchmark_artifact_id": 16672339947,
+        "benchmark_archive_sha256": "45c16e619e6fdeca3bea84a8da9fb31be52132b6391d39c32d82d792d3d462e2",
+        "cold_p95_ms": 405.45,
+        "warm_p95_ms": 241.7,
+        "process_cold_p95_ms": 534.1,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069106"
       },
       {
         "platform": "windows",
         "run_id": 49106069082,
-        "status": "in_progress",
-        "scope": "Windows NSIS installer build",
+        "status": "passed",
+        "scope": "browser/MCP E2E, desktop layout, Rust tests, NSIS installer and storage restart/restore passed",
+        "artifact_id": 16672968049,
+        "artifact_digest": "sha256:de79758f9d610d2f15e582a74e936fbc7935eea471caa8442115f55713a761a0",
+        "installer_sha256": "ca2d75ebd28a4ef013baad8ef1fdf2a1487c22c6c39a43e494f9b13aeecf63dc",
+        "benchmark_artifact_id": 16673195789,
+        "benchmark_archive_sha256": "4c83d55b58c55c0d6c06a47720573091fc38777d380c60d0f40905a33a225c45",
+        "cold_p95_ms": 127.61,
+        "warm_p95_ms": 116.13,
+        "process_cold_p95_ms": 144.96,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49106069082"
       }
     ],
     "feature_status_changes": [],
-    "note": "Repository Quality and Android passed on c4cc1c1; Android E2E was 28/28. macOS and Windows are still running. iOS attempt 1 failed before source tests due to a missing SwiftPM cache path; the failed build job retry is queued. No feature coverage status has changed."
+    "note": "Repository Quality and Web, Android, macOS and Windows checks passed on c4cc1c1. Android Compose E2E was 28/28. iOS retry passed simulator build and is running the xcodebuild test suite after attempt 1 failed before tests at SwiftPM cache resolution. No feature coverage status changed.",
+    "workflow_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
+    "coverage_status_changes": []
   },
   "latest_validation_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
   "current_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
@@ -1428,5 +1484,6 @@
       "local Xcode/Swift unavailable"
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
-  }
+  },
+  "apple_runner_result": "iOS #228 attempt 1 passed XcodeGen and project generation but failed simulator build during SwiftPM resolution because the cached ZIPFoundation repository path was missing; tests were skipped. Retry job 151057611372 passed XcodeGen, project generation and simulator app build; the full xcodebuild test scheme is running. c4cc1c1 rehosts the prompt at the screen-root ZStack after iOS #227 had 6/6 UI flows and 9 hit-testing assertions fail. Keep iOS partial pending test results and device acceptance."
 }
