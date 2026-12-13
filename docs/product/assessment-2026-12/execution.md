@@ -1,16 +1,16 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 8eabf0c · iOS 滚动用例优化待验收
+#### 2026-12-14 · PR #1 head 0ef4740 · iOS 编译修正，五端重验中
 
-PR #1 仍开放、未合并。提交 [8eabf0c](https://github.com/JasperSage/SagerNote/commit/8eabf0ce9c714b25a778684b37030e07467e0cc8) 仅改 iOS 测试夹具和断言，不改变 Release 版功能、资料格式或 Agent/MCP 权限。
+PR #1 仍开放、未合并。提交 [0ef4740](https://github.com/JasperSage/SagerNote/commit/0ef47408018c522da5c598e29d22521b93d9503d) 修复了前一提交暴露的 Swift 条件编译错误。新 head 的五端工作流正在执行。
 
-- 旧的嵌套目录滚动 E2E 在 e4dd021 上通过，但用时 615.767 秒，原因是逐项通过 UI 创建两个文件夹和 14 张画板。本次改用 Debug 专属预置数据和临时加密资料库，保留真实进入两层目录、滚动到目标、打开画板、返回、检查原行位置 ±12 pt 的用户路径。
-- 新增单测校验夹具层级、14 项列表、当前画板与文档格式。只有带专用启动参数的 Debug 测试使用隔离目录；Release 构建不包含该夹具。
-- Repository Quality [#49169100279](https://github.com/JasperSage/SagerNote/actions/runs/49169100279) 已通过敏感数据、共享合同、编码和 12×5 矩阵检查。Android [#49169100277](https://github.com/JasperSage/SagerNote/actions/runs/49169100277)、iOS [#49169100339](https://github.com/JasperSage/SagerNote/actions/runs/49169100339)、Windows [#49169100291](https://github.com/JasperSage/SagerNote/actions/runs/49169100291) 与 macOS [#49169100292](https://github.com/JasperSage/SagerNote/actions/runs/49169100292) 尚在运行。
-- D 盘本地敏感数据扫描、覆盖矩阵、共享契约、Web 单文件打包均通过。Windows 主机没有 Xcode；没有宣称本地 iOS 构建通过。
-- 覆盖格无状态变化，iOS/macOS 仍 partial，T04/T05 仍 in_progress。当前 CI 通过也不替代 iPhone 真机、VoiceOver、低存储、强杀和升级恢复验收。
+- iOS [run #49169100339](https://github.com/JasperSage/SagerNote/actions/runs/49169100339) 在编译阶段失败，XCTest 未开始。错误来自 LocalLibraryStore.swift 中 #if DEBUG 拆分了 else if 声明；这是本次新代码错误，不是取消或 runner 未启动。
+- 修复将 Optional 的资料库加载结果完整地绑定在每个编译分支中，再统一处理测试夹具/已保存资料库。Release 仍使用默认应用资料目录；Debug 专用夹具仍只进入临时加密目录。
+- 新 head 当前运行：Repository Quality [#49170048613](https://github.com/JasperSage/SagerNote/actions/runs/49170048613)、Android [#49170048666](https://github.com/JasperSage/SagerNote/actions/runs/49170048666)、iOS [#49170048656](https://github.com/JasperSage/SagerNote/actions/runs/49170048656)、Windows [#49170048509](https://github.com/JasperSage/SagerNote/actions/runs/49170048509)、macOS [#49170048531](https://github.com/JasperSage/SagerNote/actions/runs/49170048531)。旧 head 的工作流结果不算新 head 证据。
+- D 盘本地敏感数据扫描、12×5 覆盖校验、共享 JS/Python 合同、Web 打包和变更文件 whitespace 检查均通过。Windows 主机无 Xcode，因此 iOS 编译仍以新 CI 为准。
+- 覆盖格无状态变化，iOS/macOS 仍 partial，T04/T05 仍 in_progress。新 iOS 测试必须保留真实滚动和 ±12 pt 回位断言。
 
-CI 完成后记录新的 iOS 用例耗时；若夹具构建/滚动断言失败，先修复 fixture 或等待逻辑，不减少滚动和锚点验收。更新覆盖矩阵与 CI 证据后再继续 T04/T05。
+若新 iOS 编译通过，再检查单测、UI 用例、滚动用例耗时及结果包；若再失败，按新日志继续修复。完成后同步 CI 哈希和覆盖证据。
 
 #### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 

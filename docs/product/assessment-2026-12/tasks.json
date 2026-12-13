@@ -4,46 +4,46 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+    "code_head": "0ef47408018c522da5c598e29d22521b93d9503d",
     "coverage_status_changes": [],
-    "current_issue": "8eabf0c adds a DEBUG-only, isolated encrypted fixture for the iOS nested-folder scroll E2E. Repository Quality passed; Android, iOS, Windows and macOS runs are still in progress. Keep iOS/macOS partial and T04/T05 in_progress until platform and device acceptance is complete.",
+    "current_issue": "8eabf0c's first iOS build exposed a Swift conditional-compilation syntax error before tests. 0ef4740 restructures the conditional store load; the new five current-head workflows are running. Keep T04/T05 in_progress and iOS/macOS partial pending CI and device acceptance.",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557. Commit e4dd021 only adds a non-failing xcresult diagnostic step to .github/workflows/ios.yml; it prints structured XCTest failures while retaining the uploaded result bundle. No app logic or contract changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run": 49169100279,
-        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
-        "result": "passed — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100279"
+        "run": 49170048613,
+        "commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+        "result": "in progress.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170048613"
       },
       {
         "name": "android",
-        "run": 49169100277,
-        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "run": 49170048666,
+        "commit": "0ef47408018c522da5c598e29d22521b93d9503d",
         "result": "in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100277"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170048666"
       },
       {
         "name": "ios",
-        "run": 49169100339,
-        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
-        "result": "in progress — simulator build, unit and UI tests pending.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100339"
+        "run": 49170048656,
+        "commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+        "result": "in progress — simulator build and tests pending after compile fix.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170048656"
       },
       {
         "name": "windows",
-        "run": 49169100291,
-        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "run": 49170048509,
+        "commit": "0ef47408018c522da5c598e29d22521b93d9503d",
         "result": "in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100291"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170048509"
       },
       {
         "name": "macos",
-        "run": 49169100292,
-        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
-        "result": "in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100292"
+        "run": 49170048531,
+        "commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+        "result": "pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170048531"
       }
     ],
     "local_checks": [
@@ -55,13 +55,14 @@
       "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files.",
       "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches.",
       "iOS #237 artifact 16697242680 matched GitHub SHA-256; 1,352 ZIP entries were path-checked, 120 UTF-8 text members scanned (6,843 bytes), and no credential patterns matched.",
-      "Android #277 artifact 16696606107 was archived to D:; its ZIP SHA-256 matched GitHub, 53 UTF-8 text members (3,676,993 bytes) had zero credential-pattern hits, and all 57 archive paths were safe."
+      "Android #277 artifact 16696606107 was archived to D:; its ZIP SHA-256 matched GitHub, 53 UTF-8 text members (3,676,993 bytes) had zero credential-pattern hits, and all 57 archive paths were safe.",
+      "At 8eabf0c, iOS compilation failed in Swift conditional-compilation structure; the failure was not an XCTest result and was fixed at 0ef4740."
     ],
     "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
       "Resume T04 validation for interrupted writes, close/process death, low storage and cross-library/card recovery; preserve the existing no-data-loss assertions.",
       "Resume T05 platform navigation and reorder checks; simulator scroll passed on e4dd021, but verify device/accessibility behavior before changing coverage status.",
-      "Validate 8eabf0c against the iOS runner. The previous nested-folder scroll test took 615.767 seconds; compare the new runtime while keeping scrollCount > 0 and exact anchor restoration within 12 points.",
+      "Validate 0ef4740 on all current-head workflows. Record the new nested-folder scroll runtime while retaining scrollCount > 0 and exact anchor restoration within 12 points.",
       "If the immediate Markdown value assertion fails again, synchronize on the second-line value while preserving the full-content expectation.",
       "Keep PR #1 open and do not merge/release until review plus required device acceptance is complete."
     ],
@@ -239,24 +240,32 @@
       }
     ],
     "pending_change": {
-      "code_head": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
-      "summary": "Debug-only nested-folder scroll fixture in an isolated temporary encrypted library. The UI test still opens two folder levels, performs a real scroll, opens the last canvas, returns, and checks the row y-position within 12 points.",
+      "code_head": "0ef47408018c522da5c598e29d22521b93d9503d",
+      "summary": "A DEBUG-only nested-folder scroll fixture uses a separate temporary encrypted library. The iOS UI still opens two folder levels, performs a real scroll, opens the last canvas, returns, and checks the row y-position within 12 points. The first compile attempt found invalid #if placement; 0ef4740 binds the optional load wholly inside each compilation branch.",
       "expected_workflows": [
-        49169100279,
-        49169100277,
-        49169100339,
-        49169100291,
-        49169100292
+        49170048613,
+        49170048666,
+        49170048656,
+        49170048509,
+        49170048531
       ],
       "local_checks": [
         "Sensitive-data scan passed on D:",
         "12×5 platform coverage validator passed",
         "Shared JS/Python contract checks passed",
         "Web standalone packaging check passed",
+        "Changed-file whitespace check passed",
         "Xcode is unavailable on the Windows host; no local iOS build is claimed."
       ],
       "coverage_status_changes": []
-    }
+    },
+    "superseded_attempts": [
+      {
+        "code_head": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "run": 49169100339,
+        "result": "iOS simulator app build failed before XCTest with Swift conditional-compilation syntax errors in LocalLibraryStore.swift:440/507. Fixed by 0ef4740; the previous commit's other platform runs are not evidence for the new head."
+      }
+    ]
   },
   "tasks": [
     {
