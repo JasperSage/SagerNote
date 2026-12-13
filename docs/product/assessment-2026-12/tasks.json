@@ -34,7 +34,7 @@
         "name": "Android",
         "run": 49082017385,
         "commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
-        "result": "attempt 3 in_progress",
+        "result": "passed on retry attempt 3; unit/data + APK + Android 35 Compose E2E 28/28",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385"
       },
       {
@@ -84,7 +84,16 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Collect current iOS and Android retry results. Fix reproducible UI or dependency failures, run all five workflows on the final code head, archive artifacts and update this record without promoting unverified coverage."
+    "next_action": "Collect iOS run 224 XCTest/UI results and xcresult; fix reproducible iOS failures and rerun all five workflows on the final code head.",
+    "android_retry_result": {
+      "run": 49082017385,
+      "attempt_1": "27/28 E2E; one reorder-menu timeout",
+      "attempt_2": "Gradle Kotlin serialization plugin 2.4.10 unresolved before tests",
+      "attempt_3": "passed unit/data + APK + 28/28 Compose E2E",
+      "artifact_id": 16663775996,
+      "archive_sha256": "0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb",
+      "apk_sha256": "3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819"
+    }
   },
   "tasks": [
     {

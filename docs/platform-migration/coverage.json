@@ -1259,15 +1259,18 @@
       {
         "platform": "android",
         "run_id": 49082017385,
-        "status": "in_progress",
-        "attempt_1": "27/28 Compose E2E; reorder-menu test timed out",
-        "attempt_2": "Gradle Kotlin serialization plugin 2.4.10 resolution failed before tests",
-        "attempt_3": "in_progress",
+        "status": "passed",
+        "attempt_1": "27/28 Compose E2E; one reorder-menu timeout",
+        "attempt_2": "dependency resolution failure before tests",
+        "attempt_3": "passed unit/data + APK + 28/28 Compose E2E",
         "artifacts": [
           16663175787,
           16662689869
         ],
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385",
+        "artifact_id": 16663775996,
+        "artifact_sha256": "0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb",
+        "package_sha256": "3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819"
       },
       {
         "platform": "ios",
@@ -1293,7 +1296,7 @@
       }
     ],
     "feature_status_changes": [],
-    "note": "This snapshot records an active iOS run and Android rerun. Do not infer platform completion from prior runs or promote feature coverage. T04/T05 remain in_progress; iOS/macOS remain partial."
+    "note": "Android retry attempt 3 passed with 28/28 Compose E2E after earlier UI timeout and dependency-resolution failure. iOS simulator build passed but run 224 XCTest/UI is still active. No feature coverage changes: T04/T05 in_progress, iOS/macOS partial."
   },
   "latest_validation_head": "c27273d2c3a797764ecd67c9840dc40e529a5263"
 }

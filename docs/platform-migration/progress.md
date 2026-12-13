@@ -1,3 +1,12 @@
+## 最新补充（2026-12-13 · Android retry passed; iOS run 224 active）
+
+- Android [#49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) 的第三次失败 job 重跑通过：JSON/data 与 APK 步骤成功，Android 35 Compose E2E 28/28。artifact [16663775996](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663775996)，SHA-256 0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb；APK SHA-256 3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819，保存在 D:/code/_sagernote_ci_artifacts_20261213/android-run-264-attempt3。
+- 同一 Android run 的 attempt 1 有 1 项排序菜单 UI 超时，attempt 2 在测试前遇到 Gradle Kotlin serialization 插件 2.4.10 依赖解析失败；attempt 3 全通过。失败报告和诊断工件仍保留在 D 盘。
+- c27273d 同头 Repository Quality #49082017363、Android、macOS #49082017383、Windows #49082017404 已通过。iOS [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 模拟器构建通过，XCTest/UI 仍运行，尚无结果 artifact。
+- 覆盖状态不变：T04/T05 仍 in_progress，iOS/macOS 仍 partial。原始 iOS #48745167611 是 0 steps 取消。
+
+接续：收齐 iOS run 224 的单测、UI 和结果包；若仍失败，按实际失败路径继续修复。
+
 # 五端平台进度
 
 ## 2026-12-13 · c27273d 同头 CI 实况

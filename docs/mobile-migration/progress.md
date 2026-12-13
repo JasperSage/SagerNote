@@ -1,3 +1,12 @@
+## 2026-12-13 · Android retry passed; iOS run 224 remains active
+
+- Android #49082017385 passed on retry attempt 3: unit/data, APK build, and Android 35 Compose E2E 28/28. Artifact 16663775996, ZIP SHA-256 0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb; APK SHA-256 3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819. Saved at D:/code/_sagernote_ci_artifacts_20261213/android-run-264-attempt3.
+- Attempt 1 had one reorder-menu timeout; attempt 2 could not resolve Kotlin serialization Gradle plugin 2.4.10 before tests. Both artifacts remain archived.
+- On c27273d, Repository Quality, Android, macOS and Windows workflows passed. iOS #49082017361 simulator build passed; XCTest/UI are still running and no result artifact exists.
+- No coverage status changed; T04/T05 remain in_progress and iOS/macOS remain partial.
+
+Next: collect iOS run 224 unit/UI results and xcresult. Repair reproducible failures before updating coverage.
+
 ## 2026-12-13 · PR #1 head c27273d · iOS/Android regression work in progress
 
 - iOS #49082017361 on c27273d has a successful simulator app build; XCTest and UI tests are still running. The preceding ad472d7 run passed 38/38 unit tests but only 2/6 UI scenarios. Its four failures involve the focused name field losing keyboard focus, an invalid keyboard-toolbar hit target, a disabled Create action despite a visible non-empty value, and a restart flow that stalled while opening the saved canvas. The result bundle and hash are retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223.

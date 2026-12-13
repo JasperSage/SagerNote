@@ -1,3 +1,13 @@
+## 2026-12-13 · Android retry passed; iOS run 224 active
+
+Android workflow [#49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) succeeded on retry attempt 3. The JSON/data and APK step passed, and Android 35 Compose E2E completed 28/28. Artifact [16663775996](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663775996), SHA-256 0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb; APK SHA-256 3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819. Both are retained in D:/code/_sagernote_ci_artifacts_20261213/android-run-264-attempt3.
+
+Attempt 1 failed one reorder-menu UI assertion after 27/28 tests. Attempt 2 failed before tests because Gradle could not resolve Kotlin serialization plugin 2.4.10. The third attempt passed on the same code head without source changes, so no Android code change was made. Both earlier artifacts are preserved.
+
+On c27273d, Repository Quality #49082017363, Android #49082017385, macOS #49082017383 and Windows #49082017404 are passed. iOS #49082017361 has a passed simulator app build; XCTest/UI remain active with no result bundle yet. The iOS validation branch has not been promoted to complete.
+
+coverage_status_changes=[]. T04/T05 remain in_progress; iOS/macOS remain partial. Collect iOS run 224 results, then fix reproducible failures and rerun the five checks. No device, VoiceOver, low-storage, process-kill, upgrade or cross-device acceptance is inferred from this CI.
+
 ## 2026-12-13 · PR #1 head c27273d · Android retry and iOS UI validation active
 
 ### iOS failure evidence and follow-up
