@@ -1,23 +1,23 @@
-## 2026-12-13 · PR #1 head 657d88e · iOS keyboard hit area and UI runner
+## 2026-12-13 · PR #1 head ad33315 · iOS 路由编译回归
 
-### Current-head evidence
+### 证据与故障定位
 
-Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731), Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703), macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702) and Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) passed on 657d88e. The user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) had zero steps and no build or test evidence.
+iOS #214 attempt 3 在 657d88e 上完成模拟器构建和 38/38 单测，6 条 UI 用例中 4 条通过。两项失败各自保留：嵌套目录返回的目标行相对先前位置偏移 43.96875 pt；重启草稿恢复用例中，画板行可见且无存储告警，但点按后仍停在资料库。工件 16650758708、SHA-256 7da67905958f85ce577fe1fc389a5dd8908b48b6a8a83a46ce3a87ea7e59c5ad 已保存在 D:\code\_sagernote_ci_artifacts_20261213。
 
-On iOS [#214 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), XcodeGen, simulator build, 38/38 unit tests and five UI tests passed. `testNewCardDraftReturnsAfterEditorCloseAndAppRestart` found and tapped the board after relaunch, then XCTest got no app-idle notification and timed out while querying the board navigation bar. The storage initialization error did not appear. This leaves the full restart/recovery path unverified.
+在 4946fc7 上，Repository Quality #361 通过，Android #256 通过；macOS #191、Windows #197 仍在运行。iOS #216 在 runner 上完成 XcodeGen 和项目生成，却在模拟器 App 编译时报 LibraryScreen.swift:156: cannot find openCanvas in scope。38 项单测和 UI 均跳过；这是源代码遗漏，不是 AX runner 问题。
 
-On iOS [#214 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49041461787), simulator build and all 38 unit tests passed. The UI runner failed before any UI case started with `XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification`; `xcodebuild` returned 65. The result artifact [16649585768](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16649585768) has SHA-256 `f7830e0369e8a77e54aafa7973cb5d4eb336f09632e091ae6bab8c136d182000` and is archived on D at `D:\code\_sagernote_ci_artifacts_20261213\ios-run-214-attempt2.zip` with its extracted result bundle.
+### 修复和当前验证
 
-iOS [#214 attempt 3 job](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/job/150880625939) is running. It is the next required evidence. The earlier Create-button overlap on the prior head was addressed by commit 657d88e's 24 pt focused-dialog lift and 16 pt keyboard gap assertion.
+提交 ad33315 将 openCanvas 闭包传给根库与子文件夹的 LibraryScreen，恢复新建画板后继续导航的调用链；此次没有改共享 Schema、存储格式或权限范围。最终提交树与 D 盘本地验证的 Git 源树一致，避免把 CRLF 检出差异带入代码。
 
-### Decision and loop
+Repository Quality #363 已在 ad33315 通过隐私、UTF-8、共享契约和 12×5 覆盖检查。Windows #199 全流程通过；macOS #193 正在构建 App/DMG；iOS #218 的 simulator build 通过、38 项单测正在运行。Android #258 attempt 1 的 data/JVM 与 APK 通过，28 项 Compose E2E 中 1 项草稿旧版本恢复测试因 Compose Dialog 非主线程销毁异常失败；同一 job 已重跑。工件 16653171355（SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940）及 JUnit/logcat 已留在 D 盘。D 盘本机验证还通过 A 版合成语料恢复、Web standalone 和 Python/Node 契约检查。当前平台结果以这些 run 终态为准。
 
-- Do not change app navigation or draft storage based on attempt 2: no UI test executed, and its AX runner-initialization failure is not a product assertion.
-- Check attempt 3's XcodeGen, simulator build, unit tests, UI runner initialization, and UI test results separately.
-- If the UI runner initializes, inspect all case outcomes and whether the post-relaunch navigation hang repeats. Use the result bundle before changing behavior.
-- If the AX loaded notification timeout repeats, capture the runner/simulator failure from the XCResult and job logs, then adjust CI simulator/test initialization only where the logs support it.
-- The D-drive privacy scan, 12×5 coverage, UTF-8 check (229 tracked source/config files), 342-page synthetic restore/hash check, shared contracts, and diff validation passed for 657d88e. No code or storage schema changed in this verification update.
-- Coverage remains unchanged: T04/T05 are `in_progress`; iOS/macOS are `partial`. Physical-device, accessibility, low-storage, process-termination and cross-device recovery gates are open.
+### 闭环要求
+
+- 读取 iOS #218 的完整日志和 xcresult，确认编译成功、38/38 单测和所有 UI 用例逐项通过；重点复核新建画板导航、重启后打开草稿画板、嵌套目录返回锚点。
+- 若编译失败，按第一条编译错误修复；若测试失败，保留 xcresult、录屏和层级树，区分产品行为、断言定位和 runner 初始化，再做最小修补。
+- 收齐 Android #258、macOS #193、Windows #199 后，按实际能力更新矩阵；T04/T05 继续 in_progress，直到设备、恢复和辅助功能门槛完成。
+- 不提交构建工件、密钥或个人资料；本轮的临时 CI 工件放在 D 盘。
 
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 

@@ -1,3 +1,12 @@
+## 2026-12-13 · iOS 资料库导航回归（head ad33315）
+
+- iOS #214 attempt 3：模拟器 build、38/38 单测通过，6 项 UI 中 4 项通过。草稿重启后画板行存在且可点，但点按没有进入画板；嵌套文件夹返回的目标行偏移 43.96875 pt。
+- iOS #216 在 LibraryScreen 编译时发现创建画板回调 openCanvas 未注入，单测/UI 均未运行。ad33315 把导航闭包从 SagerRootView 传入根目录和子文件夹列表，修复编译错误。
+- iOS #218 已在修复后的代码头运行；build、38 项单测和完整 UI 结果待定。不要将 #216 的编译失败误记为测试失败，也不要把 #214 的 4/6 记为通过。
+- Repository Quality #363 与 Windows #199 通过。Android #258 首轮有 1/28 UI 失败后重跑中；iOS #218 simulator build 通过、单测运行中；macOS #193 正在构建 App/DMG。T04/T05 保持 in_progress；手机真机、VoiceOver、大字、低存储、强杀恢复未验收。
+
+接续读取 #218 的 Swift build 和 xcresult；单独核对新建/恢复画板导航与文件夹返回滚动。如果出现新失败，以日志的第一个错误和录屏/辅助功能树为准，保留证据并修复后完整复跑。
+
 ## 2026-12-13 · iOS #206 失败诊断与回归修复（b1d18bc：四端 CI 通过，iOS 排队）
 
 - f7b5cb7 头 iOS [#206](https://github.com/JasperSage/SagerNote/actions/runs/48993023213)：模拟器 App build 通过，38/38 单测通过，UI 5/6；唯一失败是 testCreateEditReadAndSelectCardForAgent 未先点击自定义名称框和等待键盘，输入没有使创建按钮启用。失败工件 [16625983394](https://github.com/JasperSage/SagerNote/actions/runs/48993023213/artifacts/16625983394)，archive SHA-256 9780e7086581ed64165df29f9840ff50601bd267d6decd61207422040a44688f。

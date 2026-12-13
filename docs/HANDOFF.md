@@ -1,13 +1,14 @@
-## 最新接续（2026-12-13 · PR #1 head 657d88e）
+## 最新接续（2026-12-13 · PR #1 head ad33315）
 
-- 产品代码头：[657d88e](https://github.com/JasperSage/SagerNote/commit/657d88e0d36b672b67617c77ef1079392a7d0982)。质量 [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731)、Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703)、macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702)、Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) 通过。
-- 用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在任何 job step 之前取消，0 steps；不能算源码失败，也不能算通过。
-- iOS [#214 attempt 1](https://github.com/JasperSage/SagerNote/actions/runs/49041461787) 构建和 38/38 单测通过，UI 5/6。`testNewCardDraftReturnsAfterEditorCloseAndAppRestart` 重启后打开画板时卡住：XCTest 没收到 app-idle 通知，导航栏查询超时；没有初始化错误提示，数据恢复尚未完整验收。工件 [16647267494](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16647267494)，SHA-256 `484fa85b977ecda2224518aae8f624f07ed0302b4ba8a11a287a66a91d5edc04`。
-- 同一 run 的 [attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49041461787) simulator build 和 38/38 单测通过；XCTest UI runner 未初始化，错误为 `XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification`，UI 用例均未开始。工件 [16649585768](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16649585768)，SHA-256 `f7830e0369e8a77e54aafa7973cb5d4eb336f09632e091ae6bab8c136d182000`，D 盘留档于 `D:\code\_sagernote_ci_artifacts_20261213\ios-run-214-attempt2.zip`。
-- [Attempt 3 job](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/job/150880625939) 正在重试。需要等到终态并确认 UI runner 是否真正执行用例。attempt 2 的 AX 初始化错误与 attempt 1 的导航卡住是两种不同失败，当前没有足够证据修改产品导航代码。
-- 657d88e 上的 D 盘隐私、UTF-8、共享契约、12×5 矩阵、合成恢复语料和 `git diff --check` 验证通过；本机没有 Xcode。覆盖项未升级：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、VoiceOver、低存储、强杀和跨设备恢复仍待验收。
+- 当前实现代码头：[ad33315](https://github.com/JasperSage/SagerNote/commit/ad33315d4d53b163df2aa753057f59e02f930907)；PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。当前提交修复 iOS 新建画板跳转回调；共享 Schema 与存储格式没有变化。
+- iOS #214 attempt 3 在旧代码头 657d88e 上通过模拟器 App build 和 38/38 单测，6 项 UI 中 4 项通过。testNestedFolderScrollPositionReturnsToOpenedCanvas 返回后目标行下移 43.96875 pt；testNewCardDraftReturnsAfterEditorCloseAndAppRestart 重启后看到草稿画板行，点按后仍留在资料库。XCUI 层级显示该行可见、无存储错误弹窗；录屏确认没有打开画板。结果工件 [16650758708](https://github.com/JasperSage/SagerNote/actions/runs/49041461787/artifacts/16650758708)，SHA-256 7da67905958f85ce577fe1fc389a5dd8908b48b6a8a83a46ce3a87ea7e59c5ad，保存在 D:\code\_sagernote_ci_artifacts_20261213。
+- 代码头 4946fc7 的 iOS #216 已分配 runner、生成 Xcode 项目，但 App 编译在 LibraryScreen.swift:156 报 cannot find openCanvas in scope；38 项单测和 UI 套件均未执行，不能据此评估界面修复。job [日志](https://github.com/JasperSage/SagerNote/actions/runs/49057655937/job/150901627379)。
+- 修复提交 [ad33315](https://github.com/JasperSage/SagerNote/commit/ad33315d4d53b163df2aa753057f59e02f930907) 将导航回调传入根目录和子文件夹 LibraryScreen，让创建画板后继续进入画板。代码行尾与仓库 LF 规则一致。iOS #218 对这个头正在重新构建和测试。
+- 当前头 Repository Quality [#363](https://github.com/JasperSage/SagerNote/actions/runs/49058729912) 通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查。Android [#258](https://github.com/JasperSage/SagerNote/actions/runs/49058729879) 第一次 E2E 有 1/28 项失败，失败报告与 emulator offline 诊断已存 D 盘；同一 job 正重跑。iOS #218 的模拟器 App build 已通过，38 项单测正在执行；macOS [#193](https://github.com/JasperSage/SagerNote/actions/runs/49058729817) 正在构建 App/DMG；Windows [#199](https://github.com/JasperSage/SagerNote/actions/runs/49058729807) 全流程通过。
+- D 盘验证在与远端 ad33315 相同的 Git 源树上通过：敏感数据扫描、217 个 UTF-8 文件、12×5 覆盖、不可变 A 版恢复语料、Web standalone、JS/Python Schema 契约及差异检查。本机没有 Xcode；iOS 结论以 GitHub Actions 为准。
+- 没有覆盖格升级。T04/T05 仍为 in_progress；iOS/macOS 仍为 partial。真机、辅助功能、低存储、强制退出、恢复与跨设备验收仍未完成。
 
-接手时先检查 attempt 3 job 的阶段与测试摘要。若 AX 初始化失败复现，保存并比对 XCResult/runner 日志；若 UI 测试正常启动，检查六条流程及草稿重启路径。只根据实测证据决定是否修改源代码与覆盖状态。
+接续：先读取 iOS #218 的编译、38 项单测及全部 UI 用例，验证新建和重启后打开画板、嵌套目录滚动位置；再收齐 Android #258、macOS #193、Windows #199。任何构建失败先保存日志和测试工件、按首个真实错误修复，再重跑完整当前头 CI。不要合并 PR，也不要把模拟器结果写成设备验收。
 
 ## 最新接续（2026-12-13 · PR #1 head 0489eb0）
 

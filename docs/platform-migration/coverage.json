@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
+  "last_audited_commit": "ad33315d4d53b163df2aa753057f59e02f930907",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,51 +1198,51 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "At b1d18bc, iOS #207 attempt 4 passed simulator App build and 38/38 unit tests but UI was 5/6 because the create-name field was not hittable. Commit 224d009 fixes overlay layering; c945645 restores LF endings. At c945645, iOS #209 attempts 1 and 2 each ended after 15 minutes on macos-15-intel with runner_id=0 and zero steps; no source ran. Commit 0489eb0 switches to macos-26-intel/Xcode 26.6 while retaining x86_64. Current iOS #210 acquired a runner and is installing XcodeGen; no build/tests yet. Keep iOS partial.",
+    "apple_runner_result": "On source 657d88e, iOS #214 attempt 3 passed simulator App build and 38/38 unit tests but UI was 4/6: draft reopen tap did not navigate and nested folder return shifted 43.96875 pt. On 4946fc7, iOS #216 failed compilation because LibraryScreen referenced an unpassed openCanvas callback; no tests ran. ad33315 fixes the callback and preserves LF source endings. iOS #218 is running; keep iOS partial.",
     "latest_ci_snapshot": {
-      "workflow_head": "0e8695522f8324300964ddf1190adf157f9d80dc",
+      "workflow_head": "ad33315d4d53b163df2aa753057f59e02f930907",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #357",
-          "run": 49028524512,
-          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
+          "name": "Repository Quality #363",
+          "run": 49058729912,
+          "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
           "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524512"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729912"
         },
         {
-          "name": "Android #252",
-          "run": 49028524511,
-          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
-          "result": "in_progress — current-head Android build and tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524511"
+          "name": "Android #258",
+          "run": 49058729879,
+          "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+          "result": "attempt 1 failed one Compose stale-draft dialog disposal test; JVM/data and APK passed; rerun in progress.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
         },
         {
-          "name": "Windows #193",
-          "run": 49028524507,
-          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
-          "result": "in_progress — current-head Windows build and tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524507"
+          "name": "iOS #218",
+          "run": 49058729814,
+          "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+          "result": "in_progress — simulator App build passed; unit tests are running.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729814"
         },
         {
-          "name": "macOS #187",
-          "run": 49028524501,
-          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
-          "result": "in_progress — current-head macOS build and tests pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524501"
+          "name": "macOS #193",
+          "run": 49058729817,
+          "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+          "result": "in_progress — app/DMG build running after WebKit/MCP/host test success.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729817"
         },
         {
-          "name": "iOS #212",
-          "run": 49028524503,
-          "commit": "0e8695522f8324300964ddf1190adf157f9d80dc",
-          "result": "in_progress — current-head simulator build and XCTest pending.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49028524503"
+          "name": "Windows #199",
+          "run": 49058729807,
+          "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+          "result": "success — browser/MCP, Tauri/Rust, installer, restart/restore and package checks passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729807"
         }
       ],
-      "note": "Current head 0e86955 changes only the iOS creation dialog, UI-test diagnostics/order and CI timeout/tool installation. Local D-drive privacy scan, UTF-8 source scan (217 files), 12×5 matrix, shared corpus verification and git diff --check passed. Quality #357 passed on this head. iOS #211 on bf4354c passed simulator build and 38/38 unit tests, but its 60-minute job timeout cancelled the UI suite; see execution.md. No coverage cells changed; T04/T05 remain in_progress and iOS/macOS remain partial."
+      "note": "Coverage was revalidated on the exact ad33315 source tree. Repository Quality #363 and Windows #199 passed. iOS #218 App build passed, unit suite is running; macOS #193 App/DMG is building. Android #258 attempt 1 had one stale-draft Compose dialog disposal failure (LifecycleRegistry.removeObserver off-main) and emulator offline at teardown; retry job 150908118334 is running. Artifact and diagnostic reports are archived on D. No coverage cell was promoted."
     },
-    "current_head": "0e8695522f8324300964ddf1190adf157f9d80dc",
-    "latest_validation_head": "0e8695522f8324300964ddf1190adf157f9d80dc",
+    "current_head": "ad33315d4d53b163df2aa753057f59e02f930907",
+    "latest_validation_head": "ad33315d4d53b163df2aa753057f59e02f930907",
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6"
   },
   "latest_ci_snapshot": {

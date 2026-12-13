@@ -1,3 +1,12 @@
+## 2026-12-13 · T04/T05 iOS 重试（代码头 ad33315）
+
+- iOS #214 attempt 3（657d88e）：模拟器 build、38/38 单测通过；6 项 UI 中 4 项通过。草稿重启后行可见但点按未打开；嵌套目录返回位置偏移 43.96875 pt。结果已留档在 D 盘。
+- iOS #216（4946fc7）：Xcode 项目生成后 Swift 编译失败，根因为 LibraryScreen 创建回调 openCanvas 未定义；单测/UI 未运行。ad33315 注入导航闭包后，修复提交通过 Repository Quality #363。
+- 当前头 Windows #199 全流程通过；iOS #218 build 已过、单测运行中；macOS #193 正在构建 App/DMG。Android #258 首轮有 1/28 UI 失败后已重跑。未收齐前不提升 T04/T05 与任何覆盖格；iOS/macOS 仍为 partial。
+- D 盘运行敏感扫描、217 个源文件编码、12×5 矩阵、A 版恢复、Web standalone 和 JS/Python 契约验证均通过；没有改数据格式或凭据边界。
+
+接续先核对 iOS #218 的 build、单测和完整 UI 结果，再收齐其他三端当前头工作流。若继续失败，保留首个编译诊断和 XCTest 工件，修复后重跑所有受影响的 CI；真机/辅助功能/低存储/强制退出/跨设备验收仍为待办。
+
 ## 最新验证（2026-12-13 · PR #1 head 657d88e）
 
 - 当前代码头的 Repository Quality [#359](https://github.com/JasperSage/SagerNote/actions/runs/49041461731)、Android [#254](https://github.com/JasperSage/SagerNote/actions/runs/49041461703)、macOS [#189](https://github.com/JasperSage/SagerNote/actions/runs/49041461702) 与 Windows [#195](https://github.com/JasperSage/SagerNote/actions/runs/49041461720) 均通过。质量检查覆盖敏感数据扫描、编码、共享契约和 12×5 矩阵。
