@@ -1,12 +1,18 @@
-## 2026-12-13 · Android retry passed; iOS run 224 active
+## 2026-12-13 · iOS 224 failure analyzed; five-platform CI for 10bba99 active
 
-Android workflow [#49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) succeeded on retry attempt 3. The JSON/data and APK step passed, and Android 35 Compose E2E completed 28/28. Artifact [16663775996](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663775996), SHA-256 0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb; APK SHA-256 3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819. Both are retained in D:/code/_sagernote_ci_artifacts_20261213/android-run-264-attempt3.
+The iOS simulator build in [run #49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) passed, and all 38 XCTest unit tests passed. The six UI scenarios produced seven failures. The accessibility tree showed duplicate name-create controls in the prompt and keyboard toolbar; this caused ambiguous automation lookup and inconsistent enabled-state assertions. One search scenario separately failed before interacting with the app because the simulator runner could not acquire a background assertion. Its artifact [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306) is preserved at D:/code/_sagernote_ci_artifacts_20261213/ios-run-224 (SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398).
 
-Attempt 1 failed one reorder-menu UI assertion after 27/28 tests. Attempt 2 failed before tests because Gradle could not resolve Kotlin serialization plugin 2.4.10. The third attempt passed on the same code head without source changes, so no Android code change was made. Both earlier artifacts are preserved.
+Code commit [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) separates inline and keyboard action identifiers and uses UIKit keyboard visibility notifications to keep the inline action out of the accessibility tree while typing. UI tests now select the keyboard action explicitly and assert the inline action is absent.
 
-On c27273d, Repository Quality #49082017363, Android #49082017385, macOS #49082017383 and Windows #49082017404 are passed. iOS #49082017361 has a passed simulator app build; XCTest/UI remain active with no result bundle yet. The iOS validation branch has not been promoted to complete.
+- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): in progress.
+- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): in progress.
+- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): queued.
+- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): queued.
+- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): in progress.
 
-coverage_status_changes=[]. T04/T05 remain in_progress; iOS/macOS remain partial. Collect iOS run 224 results, then fix reproducible failures and rerun the five checks. No device, VoiceOver, low-storage, process-kill, upgrade or cross-device acceptance is inferred from this CI.
+Local sensitive-data, UTF-8 (217 files), shared schema, 12×5 coverage, Web packaging and diff checks passed. No Xcode is installed locally. T04/T05 stay in_progress; iOS/macOS stay partial; no coverage status changes are made while workflows are queued or running.
+
+Next: collect the five current-head workflow results. For any iOS UI failure, inspect run #225's xcresult and fix the first reproducible assertion. Keep PR #1 open and unmerged.
 
 ## 2026-12-13 · PR #1 head c27273d · Android retry and iOS UI validation active
 
