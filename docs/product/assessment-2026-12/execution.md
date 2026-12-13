@@ -1,19 +1,14 @@
-## 2026-12-13 · iOS 224 failure analyzed; five-platform CI for 10bba99 active
+## 2026-12-13 · Four CI workflows passed; iOS XCTest remains active
 
-The iOS simulator build in [run #49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) passed, and all 38 XCTest unit tests passed. The six UI scenarios produced seven failures. The accessibility tree showed duplicate name-create controls in the prompt and keyboard toolbar; this caused ambiguous automation lookup and inconsistent enabled-state assertions. One search scenario separately failed before interacting with the app because the simulator runner could not acquire a background assertion. Its artifact [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306) is preserved at D:/code/_sagernote_ci_artifacts_20261213/ios-run-224 (SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398).
+On code head 10bba997eba5ab3431b824e737852aea76dda9fa, Repository Quality, Android, macOS and Windows have passed. Android Compose E2E is 28/28. Windows installer, macOS DMG and app ZIP are SHA-256 checked and saved on D:. See docs/HANDOFF.md for exact artifact IDs and hashes.
 
-Code commit [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) separates inline and keyboard action identifiers and uses UIKit keyboard visibility notifications to keep the inline action out of the accessibility tree while typing. UI tests now select the keyboard action explicitly and assert the inline action is absent.
+IOS run #49088616637 has a successful simulator app build. XCTest/UI is still running, so no iOS result artifact exists yet. On previous head c27273d, run #49082017361 passed 38/38 unit tests but produced seven UI failures across six scenarios. The accessibility tree showed duplicate name-create controls; one additional app-launch test did not acquire a background assertion. Its artifact and hash are in the handoff.
 
-- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): in progress.
-- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): in progress.
-- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): queued.
-- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): queued.
-- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): in progress.
+Commit 10bba99 separates inline and keyboard action identifiers, tracks UIKit keyboard visibility, and updates the UI tests to target the keyboard action and check that the inline action is absent.
 
-Local sensitive-data, UTF-8 (217 files), shared schema, 12×5 coverage, Web packaging and diff checks passed. No Xcode is installed locally. T04/T05 stay in_progress; iOS/macOS stay partial; no coverage status changes are made while workflows are queued or running.
+T04/T05 stay in_progress; iOS/macOS stay partial. No coverage status changes are made while the iOS workflow is still active. Physical-device, accessibility, low-storage, process-kill and cross-device acceptance remain open.
 
-Next: collect the five current-head workflow results. For any iOS UI failure, inspect run #225's xcresult and fix the first reproducible assertion. Keep PR #1 open and unmerged.
-
+Next: collect iOS run 225 logs and xcresult; if it fails, fix the first reproducible assertion. Keep PR #1 open and unmerged.
 ## 2026-12-13 · PR #1 head c27273d · Android retry and iOS UI validation active
 
 ### iOS failure evidence and follow-up
