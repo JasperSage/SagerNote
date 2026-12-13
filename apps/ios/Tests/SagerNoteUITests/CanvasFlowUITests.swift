@@ -362,7 +362,8 @@ final class CanvasFlowUITests: XCTestCase {
         childRow.tap()
         XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
 
-        let boardNames = (1...8).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
+        // Use enough rows to require scrolling even on a full-height modern iPhone viewport.
+        let boardNames = (1...14).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
         for boardName in boardNames {
             guard createCanvas(named: boardName) else { return }
             app.buttons["canvas-back-to-library"].tap()
