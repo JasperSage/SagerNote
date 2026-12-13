@@ -27,35 +27,38 @@
         "name": "Repository Quality",
         "run": 49088616679,
         "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
-        "result": "in_progress",
+        "result": "passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616679"
       },
       {
         "name": "Android",
         "run": 49088616638,
         "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
-        "result": "in_progress",
+        "result": "passed: data/JVM + APK + Android 35 Compose E2E 28/28",
+        "artifact": 16665861583,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616638"
       },
       {
         "name": "iOS",
         "run": 49088616637,
         "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
-        "result": "queued",
+        "result": "simulator app build passed; XCTest/UI in progress",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616637"
       },
       {
         "name": "macOS",
         "run": 49088616625,
         "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
-        "result": "queued",
+        "result": "passed: WebKit + host tests + DMG/app ZIP + recovery/MCP",
+        "artifact": 16665799444,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616625"
       },
       {
         "name": "Windows",
         "run": 49088616629,
         "commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
-        "result": "in_progress",
+        "result": "passed: browser/MCP + desktop + NSIS + recovery",
+        "artifact": 16665513335,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616629"
       }
     ],
@@ -69,10 +72,10 @@
       "diff whitespace check passed; local Xcode/Swift unavailable"
     ],
     "next_steps": [
-      "Collect all five workflow results on ad472d7; iOS simulator compile and UI outcomes must be read separately.",
-      "If iOS UI still fails, use the xcresult screenshots/accessibility tree and first failing action to isolate the product issue, then rerun all five workflows on the new head.",
-      "Keep T04/T05 in_progress and iOS/macOS partial until device, accessibility, low-storage, process-kill, upgrade and cross-device recovery acceptance is documented.",
-      "After current CI reaches terminal state, update the coverage matrix, plan, D archive manifest and GitHub handoff without promoting unsupported cells."
+      "Collect iOS run 225 XCTest/UI conclusion and artifact; simulator app build already passed.",
+      "If iOS UI fails, inspect run 225 xcresult and fix the first reproducible accessibility or interaction assertion, then rerun all five workflows.",
+      "Keep T04/T05 in_progress and iOS/macOS partial until physical-device, accessibility, low-storage, process-kill, upgrade and cross-device recovery acceptance is documented.",
+      "After iOS reaches terminal state, finalize coverage matrix, plan, D archive manifest and GitHub handoff without promoting unsupported cells."
     ],
     "ios_222_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262",
@@ -84,7 +87,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Collect the 10bba99 results from all five current-head workflows. If iOS run 225 UI checks fail, inspect its result bundle and repair the first reproducible interaction; keep T04/T05 in_progress and iOS/macOS partial.",
+    "next_action": "Collect iOS run 225 XCTest/UI result. Four other workflows passed and packages are archived; keep T04/T05 in_progress and iOS/macOS partial.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
