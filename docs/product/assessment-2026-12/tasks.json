@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
     "coverage_status_changes": [],
-    "current_issue": "On current head 579fbef, Repository Quality #49178153582 passed the sensitive-data, UTF-8, shared-contract and 12×5 coverage checks. Android #49178153565, iOS #49178153583, Windows #49178153569 and macOS #49178153572 are running. iOS is still at XcodeGen installation; no build or XCTest evidence exists yet. The superseded head 66dd397 failed during Swift compilation because the keyboard-state observer still referenced removed nameEntryActive; no tests or xcresult were produced. Commit 579fbef removes that observer.",
+    "current_issue": "On current head 579fbef, Repository Quality, Windows and macOS passed. iOS simulator build/LaunchScreen passed and XCTest is still running. Android unit tests and APK build passed, but Compose E2E is not green after three attempts: attempt 1 crashed during Activity teardown in Compose SlotWriter while scrolling; attempt 2 failed before tests because the Kotlin serialization Gradle plugin could not resolve; attempt 3 timed out reopening the reorder menu after two successful moves. Android artifacts were archived and scanned. No platform coverage cell is upgraded; latest_validation_head remains e4dd021 until Android and iOS are green.",
     "fix_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
     "fix": "Commit 66dd397 keeps the prompt's create/cancel row available while typing, removes duplicate keyboard toolbar actions, and switches menu UI tests to identifier-based button lookup. Its first build exposed one leftover nameEntryActive assignment in an onChange observer. Commit 579fbef removes that now-obsolete observer. These changes touch only the iOS naming prompt and its UI tests; they do not change the shared JSON contract, local storage format, MCP permissions, or cross-platform data.",
     "current_head_runs": [
@@ -20,43 +20,97 @@
       {
         "name": "android",
         "run_id": 49178153565,
-        "status": "in_progress",
-        "scope": "Android 构建与 Compose E2E",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
+        "status": "failed_after_retries",
+        "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
+        "artifacts": [
+          {
+            "id": 16703267168,
+            "attempt": 1,
+            "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+            "scan": {
+              "zip_entries": 58,
+              "text_members": 50,
+              "text_bytes": 3357405,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          },
+          {
+            "id": 16703915563,
+            "attempt": 2,
+            "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+            "scan": {
+              "zip_entries": 2,
+              "text_members": 2,
+              "text_bytes": 152,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          },
+          {
+            "id": 16703827671,
+            "attempt": 3,
+            "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+            "scan": {
+              "zip_entries": 59,
+              "text_members": 51,
+              "text_bytes": 3839103,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          }
+        ]
       },
       {
         "name": "ios",
         "run_id": 49178153583,
         "status": "in_progress",
-        "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+        "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
         "job_id": 151284401395
       },
       {
         "name": "windows",
         "run_id": 49178153569,
-        "status": "in_progress",
-        "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
+        "status": "passed",
+        "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
+        "artifact_id": 16703072289,
+        "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
+        "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
+        "t06_artifact_id": 16702882705,
+        "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
       },
       {
         "name": "macos",
         "run_id": 49178153572,
-        "status": "in_progress",
-        "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
+        "status": "passed",
+        "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
+        "artifact_id": 16702753648,
+        "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
+        "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
+        "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
+        "t06_artifact_id": 16702882763,
+        "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
       }
     ],
     "local_checks": [
-      "Current-head Repository Quality #386 passed sensitive-data, UTF-8, shared-contract and 12×5 coverage checks on 579fbef.",
-      "The superseded 66dd397 iOS build failed at LibraryScreen.swift:440 due to one stale nameEntryActive assignment; XCTest was skipped and no xcresult was produced.",
-      "No Xcode exists on this Windows host; no local iOS build is claimed. Full platform evidence must come from the five current-head workflows."
+      "Repository Quality #386 passed sensitive data, UTF-8, shared contracts and 12×5 coverage on 579fbef.",
+      "Windows #223 and macOS #217 passed; package and T06 artifact digests match GitHub, package-internal hashes match manifests, and credential-pattern scans found zero hits.",
+      "Android #282 attempt 1 APK/data unit build passed; UI failure was a Compose SlotWriter disposal crash. Attempt 2 was a Gradle plugin repository resolution error. Attempt 3 APK/data unit build passed; UI timed out reopening the reorder menu after moving the same card twice.",
+      "Android attempt artifacts 1 and 3 had 0 unsafe ZIP paths and 0 credential-pattern hits; attempt 2 contained only two small text files and also had 0 hits.",
+      "Current iOS #242 simulator build and LaunchScreen preflight passed; XCTest is still running. No Xcode is available on this Windows host."
     ],
-    "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
+    "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Wait for the five workflows on 579fbef. Read the iOS result before deciding whether the interaction fix passes.",
-      "If iOS uploads a result bundle, archive it on D:, verify its SHA-256 against GitHub, path-check the ZIP and scan textual members for credential patterns.",
-      "Update coverage and current-head handoff after the workflows finish; keep coverage cells unchanged and T04/T05 in progress until device/accessibility/recovery acceptance."
+      "Wait for iOS #49178153583 terminal XCTest result and archive/scan its artifact if uploaded.",
+      "Stabilize the Android reorder UI test by reacquiring the card action node after each reorder and waiting for the menu to close before reopening; then run the full current-head matrix again.",
+      "Inspect the next Android result: distinguish product behavior failure from Compose teardown/runtime failure and dependency-repository outage; do not waive E2E failures.",
+      "Update coverage and the PR handoff only from terminal evidence; keep T04/T05 in progress and iOS/macOS partial until device/accessibility/recovery acceptance."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -103,108 +157,70 @@
       "artifact_sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
     },
     "artifact_archive": {
-      "root": "D:\\\\code\\\\_sagernote_ci_artifacts_20261213\\\\e73659f-current-head",
+      "root": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head",
+      "current_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
       "items": [
         {
-          "name": "android-attempt-1",
-          "artifact": 16692836440,
-          "sha256": "eaca60c299d38ed84b7d0bba18bf888042c12cb228671dde164b9451e5619875"
+          "platform": "android",
+          "attempt": 1,
+          "artifact": 16703267168,
+          "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\android\\sagernote-android-282-1.zip"
         },
         {
-          "name": "android-attempt-2",
-          "artifact": 16693158762,
-          "sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
+          "platform": "android",
+          "attempt": 2,
+          "artifact": 16703915563,
+          "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\android\\sagernote-android-282-2.zip"
         },
         {
-          "name": "ios-runner-failure",
-          "artifact": 16694475543,
-          "sha256": "8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d"
+          "platform": "android",
+          "attempt": 3,
+          "artifact": 16703827671,
+          "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\android\\sagernote-android-282-3.zip"
         },
         {
-          "name": "windows-installer",
-          "artifact": 16693655118,
-          "sha256": "49fe71d1b5e88764bf58a9fb72c7b45c2c990b1e81f6a0ffaa90935be85f4507"
+          "platform": "windows",
+          "artifact": 16703072289,
+          "sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
+          "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows\\sagernote-windows-installer.zip"
         },
         {
-          "name": "windows-T06",
-          "artifact": 16692970292,
-          "sha256": "2c5e10782ba021b43db3eed28aaa5b2f4f0c40d84608242b546cad7d36565feb"
+          "platform": "windows_t06",
+          "artifact": 16702882705,
+          "sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows\\sagernote-t06-asset-pages-windows.zip"
         },
         {
-          "name": "macOS-App-DMG",
-          "artifact": 16693511444,
-          "sha256": "ebf76b33c12be0dcb36600e39d1e57f28df13788cb1972b979e9ed3f7c7eba9e"
+          "platform": "macos",
+          "artifact": 16702753648,
+          "sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
+          "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
+          "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos\\sagernote-macos-preview.zip"
         },
         {
-          "name": "macOS-T06",
-          "artifact": 16692368754,
-          "sha256": "2cfe099bdaee83953de847608ffc6a0bcc630ca23178049d75a8b93fe191cb5f"
-        },
-        {
-          "name": "ios-run-236-attempt-2",
-          "artifact": 16695432396,
-          "sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903"
-        },
-        {
-          "name": "windows-installer-e4dd021",
-          "artifact": 16696401773,
-          "sha256": "81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f",
-          "installer_sha256": "1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37"
-        },
-        {
-          "name": "windows-T06-e4dd021",
-          "artifact": 16696525380,
-          "sha256": "6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d"
-        },
-        {
-          "name": "macOS-preview-e4dd021",
-          "artifact": 16696249153,
-          "sha256": "cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e",
-          "app_zip_sha256": "e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0",
-          "dmg_sha256": "2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687"
-        },
-        {
-          "name": "macOS-T06-e4dd021",
-          "artifact": 16694934748,
-          "sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
-        },
-        {
-          "name": "ios-run-237-e4dd021",
-          "artifact": 16697242680,
-          "sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41",
-          "zip_entries": 1352,
-          "utf8_text_members_scanned": 120,
-          "credential_pattern_hits": 0
-        },
-        {
-          "name": "android-run-277-e4dd021",
-          "artifact": 16696606107,
-          "sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2",
-          "zip_entries": 57,
-          "utf8_text_members": 53,
-          "utf8_text_bytes": 3676993,
-          "credential_pattern_hits": 0
+          "platform": "macos_t06",
+          "artifact": 16702882763,
+          "sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos\\sagernote-t06-asset-pages-macos.zip"
         }
       ],
-      "current_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
       "current_head_artifacts": {
         "android": {
-          "id": 16699184518,
-          "sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294"
-        },
-        "windows": {
-          "id": 16700203989,
-          "sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
-          "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d"
-        },
-        "macos": {
-          "id": 16700671806,
-          "sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
-          "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
-          "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd"
+          "status": "failed_after_retries"
         },
         "ios": {
-          "pending": true
+          "status": "in_progress"
+        },
+        "windows": {
+          "status": "passed"
+        },
+        "macos": {
+          "status": "passed"
         }
       }
     },
@@ -294,7 +310,49 @@
       "commit": "66dd39785e289877925216a8724fa2acaaf78423",
       "result": "Simulator app build failed before LaunchScreen preflight and XCTest: LibraryScreen.swift:440 referenced removed nameEntryActive. Tests were skipped and no xcresult artifact was produced.",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49177402793"
-    }
+    },
+    "android_attempts": [
+      {
+        "attempt": 1,
+        "result": "Compose E2E failed in scrollingCardListDoesNotAccidentallySelectCards; ArrayIndexOutOfBoundsException length 640/index -76 while CompositionImpl.dispose ran from ActivityPreDestroyed through Compose SlotWriter. 28-test run did not complete.",
+        "artifact_id": 16703267168,
+        "artifact_sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+        "scan": {
+          "entries": 58,
+          "text_members": 50,
+          "text_bytes": 3357405,
+          "unsafe_paths": 0,
+          "credential_hits": 0
+        }
+      },
+      {
+        "attempt": 2,
+        "result": "Retry failed in 13 seconds before emulator tests; Gradle could not resolve org.jetbrains.kotlin.plugin.serialization 2.4.10. The uploaded ZIP had 2 entries.",
+        "artifact_id": 16703915563,
+        "artifact_sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+        "scan": {
+          "entries": 2,
+          "text_members": 2,
+          "text_bytes": 152,
+          "unsafe_paths": 0,
+          "credential_hits": 0
+        }
+      },
+      {
+        "attempt": 3,
+        "result": "Compose E2E failed only reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:316: waitForText('上移') timed out reopening the same card menu after two successful moves.",
+        "artifact_id": 16703827671,
+        "artifact_sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+        "scan": {
+          "entries": 59,
+          "text_members": 51,
+          "text_bytes": 3839103,
+          "unsafe_paths": 0,
+          "credential_hits": 0
+        }
+      }
+    ],
+    "previous_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a"
   },
   "tasks": [
     {
@@ -2950,41 +3008,92 @@
         {
           "name": "android",
           "run_id": 49178153565,
-          "status": "in_progress",
-          "scope": "Android 构建与 Compose E2E",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
+          "status": "failed_after_retries",
+          "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
+          "artifacts": [
+            {
+              "id": 16703267168,
+              "attempt": 1,
+              "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+              "scan": {
+                "zip_entries": 58,
+                "text_members": 50,
+                "text_bytes": 3357405,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            },
+            {
+              "id": 16703915563,
+              "attempt": 2,
+              "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+              "scan": {
+                "zip_entries": 2,
+                "text_members": 2,
+                "text_bytes": 152,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            },
+            {
+              "id": 16703827671,
+              "attempt": 3,
+              "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+              "scan": {
+                "zip_entries": 59,
+                "text_members": 51,
+                "text_bytes": 3839103,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            }
+          ]
         },
         {
           "name": "ios",
           "run_id": 49178153583,
           "status": "in_progress",
-          "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+          "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
           "job_id": 151284401395
         },
         {
           "name": "windows",
           "run_id": 49178153569,
-          "status": "in_progress",
-          "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
+          "status": "passed",
+          "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
+          "artifact_id": 16703072289,
+          "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
+          "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
+          "t06_artifact_id": 16702882705,
+          "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
+          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
         },
         {
           "name": "macos",
           "run_id": 49178153572,
-          "status": "in_progress",
-          "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
+          "status": "passed",
+          "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
+          "artifact_id": 16702753648,
+          "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
+          "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
+          "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
+          "t06_artifact_id": 16702882763,
+          "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
+          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Repository Quality passed on 579fbef; Android, iOS, Windows and macOS are still running. No platform or feature coverage cell changed. latest_validation_head remains e4dd021 until current-head terminal evidence is recorded."
+      "note": "Repository Quality, Windows and macOS passed. iOS XCTest remains active. Android build/data tests passed, but Compose E2E has an app-side Compose disposal crash on attempt 1, a plugin resolution outage on attempt 2, and a reorder-menu wait timeout on attempt 3. Keep latest_validation_head at e4dd021."
     },
     "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated platform matrix remains e4dd021. Current code head 579fbef has a passing Repository Quality scan; four platform workflows are running, with iOS still installing XcodeGen. No platform or feature status is upgraded.",
-    "apple_runner_result": "66dd397 iOS #241 failed before XCTest at a leftover nameEntryActive observer; 579fbef removes that observer. Current iOS #49178153583 is still at XcodeGen installation, with no simulator build or tests yet. Physical-device, VoiceOver, low-storage, process-death and upgrade-recovery acceptance remains open."
+    "test_commit_note": "The last fully validated platform matrix remains e4dd021. On 579fbef, Repository Quality, Windows and macOS passed; Android E2E failed after three different results, and iOS XCTest remains in progress. No platform coverage status is upgraded.",
+    "apple_runner_result": "Current iOS #49178153583 built the simulator app and passed LaunchScreen preflight; XCTest is still running with no result artifact. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open."
   },
   "previous_execution_snapshot": {
     "updated_at": "2026-12-13",
