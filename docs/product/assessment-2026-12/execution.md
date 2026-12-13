@@ -1,16 +1,16 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 0ef4740 · iOS 编译修正，五端重验中
+#### 2026-12-14 · PR #1 head e73659f · 五端复测中
 
-PR #1 仍开放、未合并。提交 [0ef4740](https://github.com/JasperSage/SagerNote/commit/0ef47408018c522da5c598e29d22521b93d9503d) 修复了前一提交暴露的 Swift 条件编译错误。新 head 的五端工作流正在执行。
+PR #1 仍开放、未合并。提交 [e73659f](https://github.com/JasperSage/SagerNote/commit/e73659fb644c0e0fa0ac0761b64080b17e4ec436) 将 Debug 夹具初始化的条件编译分支完整拆开，并统一到编译指令之后的资料库加载流程。当前头五端工作流状态如下。
 
-- iOS [run #49169100339](https://github.com/JasperSage/SagerNote/actions/runs/49169100339) 在编译阶段失败，XCTest 未开始。错误来自 LocalLibraryStore.swift 中 #if DEBUG 拆分了 else if 声明；这是本次新代码错误，不是取消或 runner 未启动。
-- 修复将 Optional 的资料库加载结果完整地绑定在每个编译分支中，再统一处理测试夹具/已保存资料库。Release 仍使用默认应用资料目录；Debug 专用夹具仍只进入临时加密目录。
-- 新 head 当前运行：Repository Quality [#49170048613](https://github.com/JasperSage/SagerNote/actions/runs/49170048613)、Android [#49170048666](https://github.com/JasperSage/SagerNote/actions/runs/49170048666)、iOS [#49170048656](https://github.com/JasperSage/SagerNote/actions/runs/49170048656)、Windows [#49170048509](https://github.com/JasperSage/SagerNote/actions/runs/49170048509)、macOS [#49170048531](https://github.com/JasperSage/SagerNote/actions/runs/49170048531)。旧 head 的工作流结果不算新 head 证据。
-- D 盘本地敏感数据扫描、12×5 覆盖校验、共享 JS/Python 合同、Web 打包和变更文件 whitespace 检查均通过。Windows 主机无 Xcode，因此 iOS 编译仍以新 CI 为准。
-- 覆盖格无状态变化，iOS/macOS 仍 partial，T04/T05 仍 in_progress。新 iOS 测试必须保留真实滚动和 ±12 pt 回位断言。
+- 已确认的失败：iOS [#49169100339](https://github.com/JasperSage/SagerNote/actions/runs/49169100339) 在 8eabf0c 上于 Swift 编译阶段失败，XCTest 未开始；错误是 #if DEBUG 把 else-if 声明拆开。0ef4740 尝试修复，但复查发现仍有条件分支边界不完整；该头被 e73659f 替代，不作为验证证据。
+- Repository Quality [#49170918770](https://github.com/JasperSage/SagerNote/actions/runs/49170918770) 已通过敏感数据、共享契约、编码和 12×5 矩阵检查。Android [#49170918711](https://github.com/JasperSage/SagerNote/actions/runs/49170918711) 和 Windows [#49170918687](https://github.com/JasperSage/SagerNote/actions/runs/49170918687) 正在执行；iOS [#49170918683](https://github.com/JasperSage/SagerNote/actions/runs/49170918683) 与 macOS [#49170918748](https://github.com/JasperSage/SagerNote/actions/runs/49170918748) 仍 queued，未启动。
+- 夹具代码仅在 Debug 编译，写入系统临时目录下的独立加密资料库。UI 用例仍要进入两级目录、实际滚动、打开最后一张画板、返回，并检查锚点偏移不超过 12 pt。上一成功头 e4dd021 的同一用例耗时 615.767 秒；本次耗时待 iOS runner 完成后确认。
+- D 盘敏感扫描、12×5 覆盖、共享合同、Web 打包和变更文件 whitespace 检查通过；无 Xcode 的 Windows 主机不报告本地 iOS 构建。
+- 覆盖状态未升级：T04/T05 继续 in_progress，iOS/macOS 继续 partial，仍需真机、VoiceOver、低存储、进程终止和升级恢复验收。
 
-若新 iOS 编译通过，再检查单测、UI 用例、滚动用例耗时及结果包；若再失败，按新日志继续修复。完成后同步 CI 哈希和覆盖证据。
+下一步检查 e73659f 的完整 CI；若 iOS 构建通过，再核对单测、6 个 UI 流程、滚动耗时和结果包。失败时按当前头日志逐项修复，保留真实滚动与回位断言。
 
 #### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 

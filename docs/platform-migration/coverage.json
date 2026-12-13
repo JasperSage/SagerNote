@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+  "last_audited_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
   "audit_date": "2026-12-14",
   "platforms": [
     "web",
@@ -254,15 +254,15 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+          "source_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
           "verification_level": "source_review",
-          "platform_environment": "D: Windows host (Xcode unavailable) · GitHub Actions iOS run #49170048656 in progress.",
+          "platform_environment": "D: Windows host (Xcode unavailable) · GitHub Actions iOS run #49170918683 queued; no build started.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/commit/0ef47408018c522da5c598e29d22521b93d9503d",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49170048656",
+            "https://github.com/JasperSage/SagerNote/commit/e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49170918683",
             "https://github.com/JasperSage/SagerNote/actions/runs/49169100339"
           ],
-          "note": "e4dd021 iOS #237 passed 6/6 UI tests, including nested-folder scrolling and return-anchor restoration (615.767 seconds). 8eabf0c then failed at Swift compilation before tests; 0ef4740 corrects the conditional-compilation structure. New CI is pending. Status stays partial pending simulator validation and real-device/accessibility acceptance."
+          "note": "e4dd021 iOS #237 passed 6/6 UI tests, including nested-folder scrolling and return-anchor restoration (615.767 seconds). 8eabf0c failed at Swift compilation before XCTest; 0ef4740 was superseded after source review found a remaining conditional-boundary issue. e73659f is the current source-review target, but its iOS run is queued. Status remains partial pending CI and device/accessibility acceptance."
         }
       },
       "macos": {
@@ -1194,11 +1194,11 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "0ef47408018c522da5c598e29d22521b93d9503d",
+    "source_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. 0ef4740 fixes a Swift conditional-compilation error found before XCTest at 8eabf0c; the new current-head CI is running. No platform coverage status is upgraded.",
+    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. e73659f contains the self-reviewed complete iOS Debug/Release fixture initialization branch; current-head Repository Quality passed, while the four platform builds/tests are queued or running. No platform status is upgraded.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "e4dd021 iOS #237 and macOS #212 passed CI. 8eabf0c iOS #49169100339 failed at compile before XCTest and was fixed by 0ef4740; new iOS #49170048656 and macOS #49170048531 are pending/running. Physical-device and accessibility acceptance remains open.",
+    "apple_runner_result": "e4dd021 iOS #237 and macOS #212 passed CI. iOS #49169100339 failed before XCTest on 8eabf0c; 0ef4740 was superseded before validation. Current e73659f iOS #49170918683 and macOS #49170918748 are queued. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
       "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
