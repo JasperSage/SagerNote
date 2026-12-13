@@ -399,16 +399,19 @@ private struct NamePromptSheet: View {
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
-            if !focused {
-                HStack {
-                    Button("取消", action: onCancel).buttonStyle(.bordered)
-                        .accessibilityIdentifier("name-cancel")
-                    Spacer()
-                    Button("创建", action: submit).buttonStyle(.borderedProminent)
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("name-create")
-                }
+            HStack {
+                Button("取消", action: onCancel).buttonStyle(.bordered)
+                    .accessibilityIdentifier("name-cancel")
+                Spacer()
+                Button("创建", action: submit).buttonStyle(.borderedProminent)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("name-create")
             }
+            // Keep the action row in the view tree while the keyboard is up. Removing it
+            // on focus changes can make SwiftUI reparent the focused field and lose input.
+            .opacity(focused ? 0 : 1)
+            .accessibilityHidden(focused)
+            .allowsHitTesting(!focused)
         }
         .padding(22)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -425,7 +428,6 @@ private struct NamePromptSheet: View {
                     .accessibilityIdentifier("name-create")
             }
         }
-        .animation(.easeOut(duration: 0.2), value: focused)
     }
 
     private func submit() {
