@@ -418,28 +418,39 @@ final class LibraryStore: ObservableObject {
                 fixture = nil
             }
             let store = try EncryptedLibraryStore(directory: fixture == nil ? nil : UITestLibraryFixture.directory)
-#else
-            let store = try EncryptedLibraryStore()
-#endif
-            resolved = store
-#if DEBUG
             let loaded: LibraryLoadResult?
             if fixture == nil {
                 loaded = try store.load()
             } else {
                 loaded = nil
             }
-            if let fixture {
-                initialDocument = fixture
-                try store.save(fixture)
-                initialMessage = "资料仅保存在本机。"
-            } else if let loaded {
+            let documentToOpen = fixture ?? loaded?.document
+            let shouldSeedFixture = fixture != nil
+            let status: String?
+            if fixture != nil {
+                status = "资料仅保存在本机。"
+            } else if let recoveredFrom = loaded?.recoveredFrom {
+                status = "已从恢复副本（\(recoveredFrom)）打开资料库。保存后会创建新的恢复点。"
+            } else {
+                status = nil
+            }
 #else
+            let store = try EncryptedLibraryStore()
             let loaded = try store.load()
-            if let loaded {
+            let documentToOpen = loaded?.document
+            let shouldSeedFixture = false
+            let status: String?
+            if let recoveredFrom = loaded?.recoveredFrom {
+                status = "已从恢复副本（\(recoveredFrom)）打开资料库。保存后会创建新的恢复点。"
+            } else {
+                status = nil
+            }
 #endif
-                initialDocument = loaded.document
-                initialMessage = loaded.recoveredFrom.map { "已从恢复副本（\($0)）打开资料库。保存后会创建新的恢复点。" }
+            resolved = store
+            if let documentToOpen {
+                if shouldSeedFixture { try store.save(documentToOpen) }
+                initialDocument = documentToOpen
+                initialMessage = status
             } else {
                 try store.save(initialDocument)
                 initialMessage = "资料仅保存在本机。"
