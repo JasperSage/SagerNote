@@ -1640,7 +1640,7 @@
           "name": "iOS #214",
           "run": 49041461787,
           "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-          "result": "simulator project generation and app build passed; unit/UI test step started 2026-12-12T23:51:33Z and remains in progress; no final result or artifact yet.",
+          "result": "attempt 1: simulator project generation and app build passed; 38/38 unit tests and 5/6 UI tests passed. testNewCardDraftReturnsAfterEditorCloseAndAppRestart failed after app relaunch while opening the board: XCTest received no app-idle notification, then timed out evaluating the navigation-bar accessibility query. No storage-initialization alert appeared. Artifact 16647267494; SHA-256 484fa85b977ecda2224518aae8f624f07ed0302b4ba8a11a287a66a91d5edc04. Attempt 2 of the same job is queued to determine reproducibility.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
         },
         {
@@ -2406,7 +2406,7 @@
           "name": "iOS #214",
           "run": 49041461787,
           "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-          "result": "simulator project generation and app build passed; unit/UI test step started 2026-12-12T23:51:33Z and remains in progress; no final result or artifact yet.",
+          "result": "attempt 1: simulator project generation and app build passed; 38/38 unit tests and 5/6 UI tests passed. testNewCardDraftReturnsAfterEditorCloseAndAppRestart failed after app relaunch while opening the board: XCTest received no app-idle notification, then timed out evaluating the navigation-bar accessibility query. No storage-initialization alert appeared. Artifact 16647267494; SHA-256 484fa85b977ecda2224518aae8f624f07ed0302b4ba8a11a287a66a91d5edc04. Attempt 2 of the same job is queued to determine reproducibility.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
         },
         {
