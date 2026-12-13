@@ -77,3 +77,14 @@ flowchart TD
 - 五端都测打开、滚动、阅读、编辑、选择、定位来源、保存和重启。初始预算：1k 卡冷开到可读 ≤1.5 s；10k 卡选中到可见反馈 p95 ≤100 ms；60 Hz 设备上报告 >16.7 ms 和 >50 ms 帧占比；10k 卡首次渲染挂载 ≤100 张、目标 ≥100× 减少挂载量，额外检验焦点、读屏与查询完整性。没有设备数值的格写“待测”。媒体播放和大字模式单测。
 - 用真实磁盘增加 1,000 次编辑。将 journal、WAL、checkpoint、GC、恢复重放都计账，报告逻辑和系统层字节/次，按 p50/p95 算端到端。压测随机在确认前、确认后、中断点重启，以最后一个已确认 revision 检查。单机启动、冷建、内存、崩溃恢复和小库回归有一项超界就保留旧路径并排查。
 - 默认生成匿名本地 JSON。CI 稳定机器对同一 PR 基线交替运行，保留原始样本。异构 hosted runner 先作趋势提示，发布倍数必须用同型号受控硬件复验。CI 代码、仪器采样和人因实验分开记录。
+
+## Current-head T06 cross-platform sample · 2026-12-13
+
+Both runs used the immutable synthetic 8 MiB attachment (342 pages × 24 KiB), with 30 cold and 30 warm samples plus a separate 8 MiB startup integrity scan. Each fresh process read 16 MiB total including that scan. Neither runner made a full-file read for requested pages; unauthorized bytes were 0; cancellation stopped after the first 24 KiB page.
+
+| Runner | Cold request p95 | Fresh-process cold p95 | Warm request p95 | Artifact |
+| --- | ---: | ---: | ---: | --- |
+| Windows #49127427535 | 75.68 ms | 91.48 ms | 66.82 ms | 16681014867; SHA-256 4ab12f362f6b23ef490f5d85d35b4ca397b0b30dfe636efbfc29045bc29d7807 |
+| macOS #49127427484 | 126.78 ms | 153.54 ms | 121.56 ms | 16682106012; SHA-256 6e754031ac15ea6a50965bee40c68d75fe0bd2b85f981ac46ea37e9236dc7548 |
+
+These are separate GitHub runner samples, not a controlled device comparison or an end-user latency claim. Preserve runner and fixture metadata when repeating them. The iOS workflow is still running; no iOS performance result is available.

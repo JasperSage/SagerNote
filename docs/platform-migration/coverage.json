@@ -1319,41 +1319,57 @@
         "platform": "repository_quality",
         "run_id": 49127427495,
         "status": "passed",
-        "scope": "sensitive-data scan, UTF-8, shared contracts and 12×5 coverage",
+        "scope": "sensitive-data, UTF-8, shared contract and 12x5 coverage",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427495"
       },
       {
         "platform": "android",
         "run_id": 49127427500,
-        "status": "in_progress",
-        "scope": "unit/data tests, APK and Android 35 Compose E2E",
+        "status": "passed",
+        "scope": "unit/data tests, APK and Android 35 Compose E2E 28/28",
+        "artifact_id": 16682540034,
+        "archive_sha256": "4fcb3eee9c9c86d0486ff9e4f5666abe6f17e5a8a0f94417568d806475eba5d4",
+        "apk_sha256": "bef0d57175d8c1279aac4685c34866df26ac719a11736eb85176250491987f85",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427500"
       },
       {
         "platform": "ios",
         "run_id": 49127427502,
         "status": "in_progress",
-        "scope": "Xcode project generation, simulator build, unit and UI tests",
+        "scope": "Xcode project generation and simulator build passed; XCTest in progress",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427502"
       },
       {
         "platform": "windows",
         "run_id": 49127427535,
-        "status": "in_progress",
-        "scope": "packed Web/MCP, desktop host, installer and storage tests",
+        "status": "passed",
+        "scope": "packed Web/MCP, desktop layout, Rust, installer, storage recovery and bundled MCP",
+        "artifact_id": 16682375903,
+        "installer_sha256": "c55de131d26a8791055a85a37e24b38f6b550c9a8f5b1ac0795a78c7c59cf667",
+        "t06_artifact_id": 16681014867,
+        "t06_cold_p95_ms": 75.68,
+        "t06_warm_p95_ms": 66.82,
+        "t06_process_cold_p95_ms": 91.48,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427535"
       },
       {
         "platform": "macos",
         "run_id": 49127427484,
-        "status": "in_progress",
-        "scope": "WebKit/browser/layout, desktop host, package and storage checks",
+        "status": "passed",
+        "scope": "WebKit/browser/layout, desktop host, app/DMG, packaged MCP and storage recovery",
+        "artifact_id": 16681528474,
+        "dmg_sha256": "43c25fbcd6b88904f8ef3b39dc09d07609f6643157fbc98ef4ba80d71a85b58e",
+        "app_zip_sha256": "e1d4952fa6ae5652ec935b2009494ac703ce4c62f7704889ce37a0c9bd3934a8",
+        "t06_artifact_id": 16682106012,
+        "t06_cold_p95_ms": 126.78,
+        "t06_warm_p95_ms": 121.56,
+        "t06_process_cold_p95_ms": 153.54,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427484"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Repository Quality passed. Four platform workflows have not reached a terminal result. Do not infer platform acceptance from a running job and do not promote any coverage cell."
+    "note": "Repository Quality, Android, Windows and macOS succeeded on c08cd92. iOS simulator build succeeded and XCTest is still running; coverage statuses are unchanged."
   },
   "latest_validation_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
   "current_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
@@ -1441,5 +1457,5 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "iOS #49119597854 on ea034b0 passed simulator build and 38/38 unit tests but failed all 6 UI tests with 9 assertions: two menu actions were not exposed after a standard tap; four flows retained the inline create action beside the keyboard action, followed by navigation/accessibility timeouts. Artifact 16680448389, SHA-256 96a67ec8d916fe67c2a222fd01dc51f2d8181c8e3b3ff0aa6dbdf128b137f0da, archived locally. Code c08cd92 makes the inline row conditional, defers submission and navigation until focus/modal transitions yield, and uses the proven coordinate menu tap. iOS run #49127427502 is still running; no acceptance is claimed."
+  "apple_runner_result": "iOS #49127427502 on c08cd92 generated the Xcode project and built the simulator app successfully; XCTest is currently running. Previous iOS run #49119597854 on ea034b0 passed simulator build and 38/38 unit tests but failed 0/6 UI tests with 9 assertions; artifact 16680448389 (SHA-256 96a67ec8d916fe67c2a222fd01dc51f2d8181c8e3b3ff0aa6dbdf128b137f0da), archived locally. The new code removes the inline button conditionally, defers submission/navigation after focus transitions, and aligns the menu test tap with passing flows. No iOS acceptance is claimed until run #49127427502 reaches success and device/accessibility checks are complete."
 }
