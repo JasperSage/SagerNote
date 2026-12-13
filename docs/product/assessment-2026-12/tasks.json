@@ -34,9 +34,10 @@
         "name": "Android",
         "run": 49102433890,
         "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-        "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+        "result": "passed: unit/data tests, APK build, Android 35 Compose E2E 28/28",
         "artifact": 16671577888,
         "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+        "apk_sha256": "765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
       },
       {
@@ -50,14 +51,25 @@
         "name": "macOS",
         "run": 49102433905,
         "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-        "result": "in_progress: shared desktop host unit tests",
+        "result": "passed: shared host tests, app/DMG, recovery and packaged MCP",
+        "artifact": 16672260456,
+        "artifact_digest": "sha256:2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe",
+        "dmg_sha256": "ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d",
+        "app_zip_sha256": "2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d",
+        "benchmark_artifact": 16671341665,
+        "benchmark_digest": "sha256:5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
       },
       {
         "name": "Windows",
         "run": 49102433971,
         "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-        "result": "in_progress: Windows NSIS installer build",
+        "result": "passed: desktop tests, storage/MCP and NSIS installer",
+        "artifact": 16671328498,
+        "artifact_digest": "sha256:f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c",
+        "installer_sha256": "5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf",
+        "benchmark_artifact": 16671501217,
+        "benchmark_digest": "sha256:1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
       }
     ],
@@ -67,9 +79,9 @@
       "Windows host has no Xcode/Swift; iOS acceptance relies on GitHub Actions simulator build/tests."
     ],
     "next_steps": [
-      "Monitor iOS #227 through unit/UI completion; simulator app build has succeeded.",
-      "Collect terminal results and artifacts for iOS #227, macOS #202 and Windows #208. Android #267 and Repository Quality #372 passed on d438c60.",
-      "If any current-head test fails, inspect the first reproducible artifact assertion, fix it, then rerun repository quality and all affected platform workflows.",
+      "Monitor iOS #227 through unit/UI completion; simulator build has succeeded.",
+      "Repository Quality #372, Android #267 (28/28 Compose E2E), macOS #202 and Windows #208 passed on d438c60; check iOS #227 result and artifact next.",
+      "If the iOS UI workflow fails, inspect the first reproducible failure in its xcresult, adjust layout/hit testing, then rerun Repository Quality and all affected platform workflows.",
       "Keep feature statuses unchanged; iOS/macOS remain partial and T04/T05 remain in_progress until physical-device, accessibility, interruption and recovery checks pass."
     ],
     "ios_222_failure": {
@@ -82,7 +94,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Monitor iOS #227 unit/UI completion and collect macOS #202 and Windows #208 terminal results/artifacts. Repository Quality #372 and Android #267 passed on d438c60.",
+    "next_action": "Monitor iOS #227 unit/UI completion and artifact. Repository Quality #372, Android #267, macOS #202 and Windows #208 passed on d438c60; preserve partial platform statuses.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -126,9 +138,10 @@
             "name": "Android",
             "run": 49102433890,
             "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-            "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+            "result": "passed: unit/data tests, APK build, Android 35 Compose E2E 28/28",
             "artifact": 16671577888,
             "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+            "apk_sha256": "765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
           },
           {
@@ -142,19 +155,54 @@
             "name": "macOS",
             "run": 49102433905,
             "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-            "result": "in_progress: shared desktop host unit tests",
+            "result": "passed: shared host tests, app/DMG, recovery and packaged MCP",
+            "artifact": 16672260456,
+            "artifact_digest": "sha256:2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe",
+            "dmg_sha256": "ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d",
+            "app_zip_sha256": "2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d",
+            "benchmark_artifact": 16671341665,
+            "benchmark_digest": "sha256:5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
           },
           {
             "name": "Windows",
             "run": 49102433971,
             "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-            "result": "in_progress: Windows NSIS installer build",
+            "result": "passed: desktop tests, storage/MCP and NSIS installer",
+            "artifact": 16671328498,
+            "artifact_digest": "sha256:f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c",
+            "installer_sha256": "5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf",
+            "benchmark_artifact": 16671501217,
+            "benchmark_digest": "sha256:1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
           }
         ],
         "feature_status_changes": [],
-        "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed.",
+        "benchmarks": {
+          "fixture_bytes": 8388608,
+          "pages": 342,
+          "page_bytes": 24576,
+          "repetitions": 30,
+          "macos": {
+            "cold_p95_ms": 603.09,
+            "cold_process_p95_ms": 660.32,
+            "warm_p95_ms": 337.71,
+            "bytes_per_cold_process": 16777216,
+            "unauthorized_bytes": 0,
+            "benchmark_artifact_id": 16671341665,
+            "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f"
+          },
+          "windows": {
+            "cold_p95_ms": 127.12,
+            "cold_process_p95_ms": 142.22,
+            "warm_p95_ms": 114.31,
+            "bytes_per_cold_process": 16777216,
+            "unauthorized_bytes": 0,
+            "benchmark_artifact_id": 16671501217,
+            "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee"
+          }
+        },
+        "note": "Repository Quality, Android and Windows passed on d438c60. Android E2E was 28/28. macOS app/DMG, storage recovery and packaged MCP passed. iOS is still running. No feature coverage status has changed.",
         "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
         "coverage_status_changes": []
       }
@@ -2884,9 +2932,10 @@
           "name": "Android",
           "run": 49102433890,
           "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-          "result": "passed: Android unit tests, APK build and Android 35 Compose E2E job completed successfully",
+          "result": "passed: unit/data tests, APK build, Android 35 Compose E2E 28/28",
           "artifact": 16671577888,
           "artifact_digest": "sha256:b3f4bc1d8bdab2768d9b8b040d8691f6018e6af22c9db6e9d00722f7f7eb0200",
+          "apk_sha256": "765993d9e657e21ecfeeb8775bb59d365cf6fcb3a4e54f02289c44ed5a492da0",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433890"
         },
         {
@@ -2900,19 +2949,54 @@
           "name": "macOS",
           "run": 49102433905,
           "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-          "result": "in_progress: shared desktop host unit tests",
+          "result": "passed: shared host tests, app/DMG, recovery and packaged MCP",
+          "artifact": 16672260456,
+          "artifact_digest": "sha256:2840956f75077187bf7f48007faaa376d9f8cb370cb6653d62d8467ee8563afe",
+          "dmg_sha256": "ec54a6806b547adf1bfee9bcdcfbf1bb5f91691e92e6398f29260106f9dbd16d",
+          "app_zip_sha256": "2725ce07101f172f17098455b299ff9aaf9c55128059508335273ccf4d6e916d",
+          "benchmark_artifact": 16671341665,
+          "benchmark_digest": "sha256:5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433905"
         },
         {
           "name": "Windows",
           "run": 49102433971,
           "commit": "d438c6062dab1e887b869a90ba8c30a258650313",
-          "result": "in_progress: Windows NSIS installer build",
+          "result": "passed: desktop tests, storage/MCP and NSIS installer",
+          "artifact": 16671328498,
+          "artifact_digest": "sha256:f910c371384427c551d7e0c7f0493b82cfa5184509b1a0882408e1bd14540a4c",
+          "installer_sha256": "5bcd792f904d438ed811712d87daeeaf46274f9e26a844c9a4b5402108ddadbf",
+          "benchmark_artifact": 16671501217,
+          "benchmark_digest": "sha256:1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49102433971"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality and Android passed on d438c60; Android artifact 16671577888 is available. iOS, macOS and Windows are still running. No feature coverage status has changed.",
+      "benchmarks": {
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "page_bytes": 24576,
+        "repetitions": 30,
+        "macos": {
+          "cold_p95_ms": 603.09,
+          "cold_process_p95_ms": 660.32,
+          "warm_p95_ms": 337.71,
+          "bytes_per_cold_process": 16777216,
+          "unauthorized_bytes": 0,
+          "benchmark_artifact_id": 16671341665,
+          "benchmark_archive_sha256": "5a44798b221d76095f5e181174e6e1996ce44aca32e3e58f56e6054bb41cba5f"
+        },
+        "windows": {
+          "cold_p95_ms": 127.12,
+          "cold_process_p95_ms": 142.22,
+          "warm_p95_ms": 114.31,
+          "bytes_per_cold_process": 16777216,
+          "unauthorized_bytes": 0,
+          "benchmark_artifact_id": 16671501217,
+          "benchmark_archive_sha256": "1bae852be43359d4a4dc8ace07eaaf5e0cbf8af242ad1eab66700d67755d00ee"
+        }
+      },
+      "note": "Repository Quality, Android and Windows passed on d438c60. Android E2E was 28/28. macOS app/DMG, storage recovery and packaged MCP passed. iOS is still running. No feature coverage status has changed.",
       "workflow_head": "d438c6062dab1e887b869a90ba8c30a258650313",
       "coverage_status_changes": []
     },
