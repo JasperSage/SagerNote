@@ -6,7 +6,6 @@ struct LibraryScreen: View {
     @EnvironmentObject private var store: LibraryStore
     let folderID: String?
     let openCanvas: (String) -> Void
-    let openItem: (LibraryItem) -> Void
 
     @State private var creation: CreationPrompt?
     @State private var creationName = ""
@@ -33,6 +32,9 @@ struct LibraryScreen: View {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return items }
         return store.document.libraryItems.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+    private func route(for item: LibraryItem) -> LibraryRoute {
+        item.kind == "folder" ? .folder(item.id) : .canvas(item.id)
     }
     private var isSearching: Bool {
         !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -81,10 +83,7 @@ struct LibraryScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayedItems) { item in
-                    Button {
-                        searchFocused = false
-                        openItem(item)
-                    } label: {
+                    NavigationLink(value: route(for: item)) {
                         LibraryItemRow(
                             item: item,
                             subtitle: subtitle(for: item),
@@ -380,8 +379,8 @@ private struct NamePromptSheet: View {
     @Binding var name: String
     let onCancel: () -> Void
     let onCreate: (String) -> Void
-    @FocusState private var focused: Bool
-    @State private var keyboardIsPresented = false
+    @State private var keyboardHeight: CGFloat = 0
+    private var keyboardIsPresented: Bool { keyboardHeight > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -396,7 +395,6 @@ private struct NamePromptSheet: View {
                 .font(.body)
                 .padding(14)
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
-                .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
@@ -408,39 +406,29 @@ private struct NamePromptSheet: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("name-create-inline")
             }
-            // Keep the action row in the view tree while the keyboard is up. Removing it
-            // on focus changes can make SwiftUI reparent the focused field and lose input.
-            .opacity(keyboardIsPresented ? 0 : 1)
-            .accessibilityHidden(keyboardIsPresented)
-            .allowsHitTesting(!keyboardIsPresented)
         }
         .padding(22)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Button("取消", action: onCancel)
-                    .accessibilityIdentifier("name-cancel-keyboard")
-                Spacer()
-                Button("创建", action: submit)
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create-keyboard")
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            keyboardIsPresented = true
+        // Keep one create action in the sheet and lift the whole sheet above the
+        // keyboard. A separate keyboard toolbar overlaps this centered prompt and
+        // creates a second accessibility target for the same action.
+        .offset(y: keyboardIsPresented ? -(keyboardHeight / 2) : 0)
+        .animation(.easeOut(duration: 0.22), value: keyboardIsPresented)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+            let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+            keyboardHeight = max(0, frame?.height ?? 0)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardIsPresented = false
+            keyboardHeight = 0
         }
     }
 
     private func submit() {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
-        focused = false
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         onCreate(clean)
     }
