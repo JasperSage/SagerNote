@@ -1247,56 +1247,46 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
-    "code_commit": "c27273d2c3a797764ecd67c9840dc40e529a5263",
+    "code_commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
     "runs": [
       {
         "platform": "repository_quality",
-        "run_id": 49082017363,
-        "status": "passed",
+        "run_id": 49088616679,
+        "status": "in_progress",
         "scope": "privacy, encoding, shared contracts and 12×5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017363"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616679"
       },
       {
         "platform": "android",
-        "run_id": 49082017385,
-        "status": "passed",
-        "attempt_1": "27/28 Compose E2E; one reorder-menu timeout",
-        "attempt_2": "dependency resolution failure before tests",
-        "attempt_3": "passed unit/data + APK + 28/28 Compose E2E",
-        "artifacts": [
-          16663175787,
-          16662689869
-        ],
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017385",
-        "artifact_id": 16663775996,
-        "artifact_sha256": "0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb",
-        "package_sha256": "3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819"
+        "run_id": 49088616638,
+        "status": "in_progress",
+        "scope": "current-head Android build and tests",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616638"
       },
       {
         "platform": "ios",
-        "run_id": 49082017361,
-        "status": "in_progress",
-        "scope": "simulator build passed; XCTest/UI running",
-        "previous_artifact": 16662805387,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017361"
+        "run_id": 49088616637,
+        "status": "queued",
+        "scope": "simulator build, XCTest and UI regression",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616637"
       },
       {
         "platform": "macos",
-        "run_id": 49082017383,
-        "status": "passed",
+        "run_id": 49088616625,
+        "status": "queued",
         "scope": "desktop build and packaging",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017383"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616625"
       },
       {
         "platform": "windows",
-        "run_id": 49082017404,
-        "status": "passed",
+        "run_id": 49088616629,
+        "status": "in_progress",
         "scope": "desktop build and packaging",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49082017404"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616629"
       }
     ],
     "feature_status_changes": [],
-    "note": "Android retry attempt 3 passed with 28/28 Compose E2E after earlier UI timeout and dependency-resolution failure. iOS simulator build passed but run 224 XCTest/UI is still active. No feature coverage changes: T04/T05 in_progress, iOS/macOS partial."
+    "note": "Prior iOS run 49082017361 built the simulator and passed 38/38 unit tests, but UI 6/6 had 7 failures. Its result artifact 16663989306 (SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398) is archived on D:. Commit 10bba99 fixes duplicate keyboard/prompt action identifiers; the new five-platform CI is pending. T04/T05 remain in_progress and iOS/macOS remain partial."
   },
   "latest_validation_head": "c27273d2c3a797764ecd67c9840dc40e529a5263"
 }
