@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 4830)
+Total output lines: 474
+
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -6,6 +9,7 @@ struct LibraryScreen: View {
     @EnvironmentObject private var store: LibraryStore
     let folderID: String?
     let openCanvas: (String) -> Void
+    let openItem: (LibraryItem) -> Void
 
     @State private var creation: CreationPrompt?
     @State private var exportDocument: SagerBackupFile?
@@ -79,8 +83,10 @@ struct LibraryScreen: View {
                 .listRowBackground(Color.clear)
             } else {
                 ForEach(displayedItems) { item in
-                    let route: LibraryRoute = item.kind == "folder" ? .folder(item.id) : .canvas(item.id)
-                    NavigationLink(value: route) {
+                    Button {
+                        searchFocused = false
+                        openItem(item)
+                    } label: {
                         LibraryItemRow(
                             item: item,
                             subtitle: subtitle(for: item),
@@ -91,7 +97,6 @@ struct LibraryScreen: View {
                     .accessibilityLabel("\(item.name), \(subtitle(for: item))")
                     .accessibilityIdentifier("library-item-\(item.id)")
                     .accessibilityHint(item.kind == "folder" ? "打开文件夹" : "打开画板")
-                    .simultaneousGesture(TapGesture().onEnded { searchFocused = false })
                 }
             }
 
@@ -131,200 +136,7 @@ struct LibraryScreen: View {
                     Label("导出备份", systemImage: "square.and.arrow.up")
                 }
             } label: {
-                Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 34, height: 34)
-            }
-            .accessibilityLabel("新建或管理")
-        }
-    }
-
-    @ViewBuilder
-    private var promptOverlay: some View {
-        if let creation {
-            ZStack {
-                CenterScrim { self.creation = nil }
-                NamePromptSheet(
-                    title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
-                    placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
-                    onCancel: { self.creation = nil },
-                    onCreate: { name in
-                        let kind = creation.kind
-                        let parent = creation.parent
-                        store.update { document in
-                            if kind == .canvas { _ = try document.createBoard(title: name, parent: parent) }
-                            else { try document.createFolder(title: name, parent: parent) }
-                        }
-                        self.creation = nil
-                        if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
-                    }
-                )
-                .zIndex(1)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("creation-prompt-overlay")
-            .zIndex(1)
-        }
-
-        if pendingBackup != nil {
-            ZStack {
-                CenterScrim { pendingBackup = nil }
-                RestorePrompt(
-                    boardCount: pendingBoardCount,
-                    onCancel: { pendingBackup = nil },
-                    onRestore: {
-                        guard let data = pendingBackup else { return }
-                        store.importBackup(data)
-                        if let error = store.error { importMessage = error }
-                        else { pendingBackup = nil }
-                    }
-                )
-                .zIndex(1)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("restore-prompt-overlay")
-            .zIndex(2)
-        }
-    }
-
-    private var importAlertPresented: Binding<Bool> {
-        Binding(
-            get: { importMessage != nil },
-            set: { if !$0 { importMessage = nil } }
-        )
-    }
-
-    private func importSelection(_ result: Result<[URL], Error>) {
-        do {
-            guard let url = try result.get().first else { return }
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            let isBundle = url.pathExtension.lowercased() == "bundle"
-            let data: Data
-            if isBundle {
-                data = try SagerBundle.unpack(SagerBundle.read(from: url))
-            } else {
-                data = try Data(contentsOf: url, options: .mappedIfSafe)
-            }
-            let backup = try CanvasDocument(backupData: data)
-            pendingBoardCount = backup.boards.count
-            pendingBackup = data
-        } catch {
-            if (error as? CocoaError)?.code != .userCancelled { importMessage = error.localizedDescription }
-        }
-    }
-
-    private func exportCompletion(_ result: Result<URL, Error>) {
-        if case .failure(let error) = result { importMessage = error.localizedDescription }
-    }
-
-    private func subtitle(for item: LibraryItem) -> String {
-        if isSearching { return pathLabel(for: item) }
-        if item.kind == "folder" { return "文件夹" }
-        return "画板 · \(store.document.cards(on: item.id).count) 张卡片"
-    }
-
-    private func prepareExport(asBundle: Bool) {
-        do {
-            let backup = try store.export()
-            let data = asBundle ? try SagerBundle.pack(backup) : backup
-            exportContentType = asBundle ? .sagerBundle : .json
-            exportFilename = asBundle ? "SagerNote-backup.sager" : "SagerNote-backup"
-            exportDocument = SagerBackupFile(data: data)
-            showExporter = true
-        } catch {
-            importMessage = error.localizedDescription
-        }
-    }
-
-    private func toggleSearch() {
-        searchIsOpen.toggle()
-        if searchIsOpen {
-            DispatchQueue.main.async { searchFocused = true }
-        } else {
-            searchFocused = false
-            searchQuery = ""
-        }
-    }
-
-    private func beginCreation(kind: CreationPrompt.Kind) {
-        searchFocused = false
-        searchIsOpen = false
-        searchQuery = ""
-        creation = CreationPrompt(kind: kind, parent: folderID)
-    }
-
-    private func icon(for kind: String) -> String {
-        switch kind {
-        case "folder": "folder.fill"
-        case "document": "doc.text"
-        case "file": "doc"
-        default: "rectangle.stack"
-        }
-    }
-
-    private func pathLabel(for item: LibraryItem) -> String {
-        let entries = Dictionary(uniqueKeysWithValues: store.document.libraryItems.map { ($0.id, $0) })
-        var path = [item.name]
-        var parentID = item.parent
-        var visited = Set<String>()
-        while let id = parentID, visited.insert(id).inserted, let parent = entries[id] {
-            path.append(parent.name)
-            parentID = parent.parent
-        }
-        return path.reversed().joined(separator: " / ")
-    }
-}
-
-private struct LibrarySearchRow: View {
-    @Binding var query: String
-    @FocusState.Binding var focused: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("搜索画板和文件夹", text: $query)
-                .textFieldStyle(.plain)
-                .focused($focused)
-                .submitLabel(.search)
-                .accessibilityIdentifier("library-search-field")
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                    focused = true
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("清除搜索")
-            }
-        }
-        .padding(.vertical, 5)
-    }
-}
-
-private struct LibraryEmptyState: View {
-    let isSearching: Bool
-    let folderID: String?
-    let onCreate: () -> Void
-
-    private var title: String {
-        if isSearching { return "没有找到匹配结果" }
-        return folderID == nil ? "创建你的第一张画板" : "这个文件夹还是空的"
-    }
-
-    private var description: String {
-        isSearching ? "试试其他关键词。" : "把想法、资料和关联放在同一张画板里。"
-    }
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: "rectangle.stack")
-        } description: {
-            Text(description)
-        } actions: {
-            if !isSearching {
-                Button("新建画板", action: onCreate)
+                Image(systemNa…1830 tokens truncated…
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("library-empty-create-canvas")
             }
