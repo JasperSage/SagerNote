@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "coverage_status_changes": [],
-    "current_issue": "e4dd021 is CI-diagnostics-only. Repository Quality #382, Android #277 (28/28), Windows #218 and macOS #212 passed on current head. iOS #237 simulator build/LaunchScreen passed; unit/UI tests still running. Prior c1da557 iOS retry passed 38/38 unit and 5/6 UI tests; the second Markdown line was absent at the immediate assertion in CanvasFlowUITests.swift:471. Keep iOS/macOS partial and T04/T05 in_progress.",
+    "current_issue": "e4dd021 is CI-diagnostics-only. All five current-head workflows passed: Repository Quality #382, Android #277 (28/28 Compose E2E), iOS #237 (simulator build, LaunchScreen, 38/38 unit and 6/6 UI tests), Windows #218 and macOS #212. The c1da557 immediate two-line Markdown UI assertion failure did not reproduce on e4dd021 with unchanged app/test source. Keep T04/T05 in_progress and iOS/macOS partial for remaining device/accessibility/recovery acceptance.",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557. Commit e4dd021 only adds a non-failing xcresult diagnostic step to .github/workflows/ios.yml; it prints structured XCTest failures while retaining the uploaded result bundle. No app logic or contract changed.",
     "current_head_runs": [
@@ -28,8 +28,10 @@
         "name": "ios",
         "run": 49161246595,
         "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "in progress — simulator build and LaunchScreen passed; unit/UI tests are running; structured xcresult failure report is configured.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595"
+        "result": "passed — simulator app, LaunchScreen preflight, 38/38 unit tests, 6/6 UI tests; nested folder scroll/return passed in 615.767s; full UI suite 1253.830s.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595",
+        "artifact": 16697242680,
+        "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41"
       },
       {
         "name": "windows",
@@ -64,14 +66,16 @@
       "A credential-pattern scan over 118 extracted iOS xcresult text files found no recognized credentials or private keys.",
       "No Xcode exists on this Windows host; iOS simulator evidence comes only from GitHub Actions.",
       "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files.",
-      "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches."
+      "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches.",
+      "iOS #237 artifact 16697242680 matched GitHub SHA-256; 1,352 ZIP entries were path-checked, 120 UTF-8 text members scanned (6,843 bytes), and no credential patterns matched."
     ],
     "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
-      "Wait for e4dd021 iOS #237 (job 151230409887) to reach terminal status; inspect structured failure output and archive/checksum its xcresult.",
-      "If the full two-line Markdown assertion fails again, inspect the UITextView/SwiftUI binding and UI input event timing; add synchronization without weakening the full-content assertion, then rerun all five workflows.",
-      "Keep iOS/macOS partial and T04/T05 in_progress until the required simulator/device and recovery evidence is complete; do not promote coverage cells based only on these builds.",
-      "Keep PR #1 open and do not merge or publish from this checkpoint."
+      "Resume T04 validation for interrupted writes, close/process death, low storage and cross-library/card recovery; preserve the existing no-data-loss assertions.",
+      "Resume T05 platform navigation and reorder checks; simulator scroll passed, but verify device/accessibility behavior before changing coverage status.",
+      "Reduce the iOS nested-scroll fixture cost from 615.767 seconds only if the fixture still guarantees an actual scroll and exact anchor restoration; keep all six user-flow assertions.",
+      "If the immediate Markdown value assertion fails again, synchronize on the second-line value while preserving the full-content expectation. The c1da557 failure passed unchanged on e4dd021; do not treat one pass as proof that timing risk is impossible.",
+      "Keep PR #1 open and do not merge/release until review plus required device/recovery acceptance is complete."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -80,16 +84,26 @@
       "result": "build and packaged LaunchScreen preflight passed; UI 5/6 passed, including restart draft recovery; nested-folder test failed only because it assumed 8 rows must scroll."
     },
     "ios_run": {
-      "run": 49153151508,
-      "attempt1": "built, LaunchScreen preflight passed, 38/38 unit tests passed; UI runner failed before any UI test with XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification.",
-      "attempt2_job": 151216655883,
-      "attempt2": "completed: build, LaunchScreen and 38/38 unit tests passed; 5/6 UI passed; testCreateEditReadAndSelectCardForAgent failed at CanvasFlowUITests.swift:471 because the immediate assertion saw only the first Markdown line.",
+      "previous_run": 49153151508,
+      "attempt1": "simulator build, LaunchScreen and 38/38 unit tests passed; UI runner failed before tests with AX loaded notification timeout.",
+      "attempt2": "simulator build, LaunchScreen and 38/38 unit tests passed; 5/6 UI passed; immediate assertion at CanvasFlowUITests.swift:471 saw only '## Finding'.",
       "attempt2_artifact": 16695432396,
       "attempt2_sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903",
-      "latest_retry_run": 49161246595,
-      "latest_retry_job": 151230409887,
-      "latest_retry_status": "in_progress",
-      "latest_retry_note": "Build and packaged LaunchScreen passed; unit/UI tests running. Report structured XCTest failures step configured."
+      "latest_run": 49161246595,
+      "latest_job": 151230409887,
+      "status": "passed",
+      "result": "simulator build, LaunchScreen, 38/38 unit tests, 6/6 UI tests; prior Markdown assertion passed unchanged.",
+      "ui_suite_seconds": 1253.83,
+      "nested_folder_scroll_seconds": 615.767,
+      "artifact": 16697242680,
+      "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41",
+      "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\ios-237-e4dd021\\sagernote-ios-test-results-237.zip",
+      "privacy_scan": {
+        "zip_entries": 1352,
+        "utf8_text_members": 120,
+        "utf8_text_bytes": 6843,
+        "credential_pattern_hits": 0
+      }
     },
     "android_rerun": {
       "run": 49153151534,
@@ -163,6 +177,14 @@
           "name": "macOS-T06-e4dd021",
           "artifact": 16694934748,
           "sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
+        },
+        {
+          "name": "ios-run-237-e4dd021",
+          "artifact": 16697242680,
+          "sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41",
+          "zip_entries": 1352,
+          "utf8_text_members_scanned": 120,
+          "credential_pattern_hits": 0
         }
       ]
     }

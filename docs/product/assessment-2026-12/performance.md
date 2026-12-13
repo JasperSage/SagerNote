@@ -13,6 +13,11 @@ Windows 安装包 artifact [16696401773](https://github.com/JasperSage/SagerNote
 
 数据来自托管 CI runner，只用于重复运行间对比，不代表用户设备延迟。四个 e4dd021 artifact ZIP 的 GitHub digest 均与 D 盘副本一致；5 个文本成员凭证特征扫描无命中。
 
+### iOS UI test runtime · run #237
+
+e4dd021 iOS simulator UI suite passed all 6 flows in 1,253.830 seconds. The nested-folder scroll/return flow took 615.767 seconds. This measures test setup and simulator automation, not user-facing app latency. Optimize the synthetic fixture only if actual scrolling and anchor restoration remain asserted. [Run #237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595)
+
+
 ## 2026-12-14 · PR #1 product-code head aaa6286
 
 Windows #216 and macOS #210 used the same synthetic 8 MiB attachment, 342 pages × 24 KiB, 30 cold/warm samples. Both used a 16 MiB per-process read budget. Startup integrity reported 0 full-file reads and 128 range reads; unauthorized bytes were 0. Cancellation returned one 24 KiB page and left 341 pages unrequested.

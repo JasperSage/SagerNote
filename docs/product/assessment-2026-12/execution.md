@@ -1,17 +1,17 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head e4dd021 · iOS XCTest 复测中
+#### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 
-PR #1 仍开放、未合并。e4dd021 只在 iOS workflow 增加 XCTest 结构化失败摘要；应用代码、共享数据契约、存储格式和 MCP 权限均未修改。
+PR #1 仍开放、未合并。e4dd021 只增加 iOS XCTest 结构化失败摘要步骤，没有修改应用代码、共享契约、存储格式或 MCP 权限。
 
-- 当前头：Repository Quality [#382](https://github.com/JasperSage/SagerNote/actions/runs/49161246727)、Android [#277](https://github.com/JasperSage/SagerNote/actions/runs/49161246585) 通过；Windows [#218](https://github.com/JasperSage/SagerNote/actions/runs/49161246596) 和 macOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49161246681) 也已通过构建、安装/恢复与 MCP 检查；iOS [#237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595) 的模拟器构建和启动页校验通过，单测/XCTest仍在运行。
-- 上次 c1da557 iOS #236 重跑：38/38 单测通过，UI 5/6 通过。失败项 `testCreateEditReadAndSelectCardForAgent` 在 [CanvasFlowUITests.swift:471](https://github.com/JasperSage/SagerNote/blob/e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift#L471)：输入两行 Markdown 后立即断言，快照只看到 `## Finding`。嵌套目录滚动与关窗重启草稿恢复通过。xcresult [16695432396](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16695432396)，SHA-256 `f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903`，已归档。
-- 当前头 e4dd021 桌面产物已存入 D 盘并校验 GitHub ZIP digest 与包内 SHA：Windows 安装包 [16696401773](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696401773)，安装程序 SHA-256 `1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37`；macOS App/DMG [16696249153](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16696249153)，App ZIP `e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0`，DMG `2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687`。T06 基准包 [Windows 16696525380](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696525380) / [macOS 16694934748](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16694934748) 也已校验。
-- e4dd021 T06 使用 8 MiB 合成附件、342×24 KiB 页、30 次冷样本和 16 MiB/进程预算；拒绝读取字节为 0，取消时返回 24 KiB、剩余 341 页未请求，启动完整性统计为 0 次整文件读取/128 次区间读取。Windows 新进程 p95 125.93 ms / 首字节 21.21 ms；macOS 362.93 ms / 43.92 ms。仅为 CI runner 测量。
-- 隐私：Repository Quality #382 敏感数据扫描通过；D 盘 4 个 e4dd021 ZIP 的 5 个文本成员无凭证特征命中；旧 iOS xcresult 的 122 个文本文件也通过扫描。
-- 覆盖不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。模拟器不代表 iOS 真机、VoiceOver、低存储、强杀或升级恢复完成。
+- 当前头五组工作流均通过：Repository Quality [#382](https://github.com/JasperSage/SagerNote/actions/runs/49161246727)、Android [#277](https://github.com/JasperSage/SagerNote/actions/runs/49161246585)（28/28 Compose E2E）、iOS [#237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595)、Windows [#218](https://github.com/JasperSage/SagerNote/actions/runs/49161246596)、macOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49161246681)。
+- iOS #237：模拟器构建、LaunchScreen、38/38 单测和 6/6 UI 测试通过。此前 c1da557 #236 attempt 2 的 Markdown 第二行即时断言这次通过，未复现；保留完整内容校验。6 项 UI 用例总计 1,253.830 秒，其中嵌套目录滚动用例 615.767 秒，后续可在保证真实滚动与回位验收的情况下优化测试夹具。
+- iOS 结果包 [16697242680](https://github.com/JasperSage/SagerNote/actions/runs/49161246595/artifacts/16697242680)，ZIP SHA-256 `539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41`，已归档到 D 盘。压缩包 1,352 项中，120 个 UTF-8 文本成员（6,843 字节）通过凭证特征扫描，0 命中；Repo Quality 敏感数据检查亦通过。
+- Windows/macOS 安装包和 T06 基准包已在 D 盘按新目录归档。ZIP digest 与 GitHub 一致，Windows EXE、macOS App ZIP/DMG 内部哈希与包内清单一致。T06 使用 8 MiB 合成附件、342×24 KiB 页、30 次冷样本、16 MiB/进程预算；拒绝读取为 0，取消返回 24 KiB、余 341 页未请求，完整性检查 0 次整文件读/128 次区间读。Windows 新进程 p95 125.93 ms / 首字节 21.21 ms；macOS 362.93 ms / 43.92 ms，均为 CI runner 数据。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是旧代码头 `dec5b77` 上被取消的 job，不是当前代码构建失败，也不提供通过证据。
+- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial；模拟器和 CI 成功不等于真机、VoiceOver、低存储、强杀、升级/跨设备恢复验收。
 
-接续：等待 iOS #237 结构化失败摘要与 xcresult。若两行 Markdown 即时断言再次失败，检查 SwiftUI/UIKit 状态同步与输入事件时序，在保留完整内容断言的前提下修正。PR 继续保持开放，不合并、不发布。
+下一步按 `docs/product/assessment-2026-12/tasks.json` 继续 T04/T05 的未验收边界；对 iOS 嵌套滚动测试记录 10 分钟级耗时并优先缩小夹具而不放松断言。若 Markdown 即时断言再次失败，再加入等待完整第二行的同步检查。PR 保持开放，不合并、不发布。
 ## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
 
 PR #1 最新代码提交 [#c08cd92](https://github.com/JasperSage/SagerNote/commit/c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1)。本次只调整 iOS 新建画板/文件夹流程与 UI 自动化；共享 JSON Schema、MCP 权限、加密存储格式和附件协议均未修改。
