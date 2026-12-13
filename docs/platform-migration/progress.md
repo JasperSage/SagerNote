@@ -1,19 +1,18 @@
-## 最新补充（2026-12-13 · iOS 224 失败已归因；新五端 CI 运行中）
+## 最新补充（2026-12-13 · 四端 CI 通过；iOS XCTest 待完成）
 
-- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。当前代码头 [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 修复 iOS 新建名称弹层里重复的创建动作标识。
-- iOS [run #49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 的模拟器构建通过，38/38 XCTest 单测通过，但 6 项 UI 用例有 7 个失败。XCTest accessibility tree 证明弹层按钮与键盘工具栏按钮同时暴露为 name-create，导致查询歧义与创建状态判断失败。另有一项 app 启动时 runner 未取得 background assertion；该用例未进入产品操作。完整结果包 [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306)，SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios-run-224。
-- [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 将 inline 与键盘创建/取消按钮改为不同的 accessibility ID，并依键盘显示/隐藏通知关闭重复 inline 动作的可访问性与命中。UI 测试明确选键盘按钮，且检查键盘出现时 inline 动作不在 accessibility tree 中。
-- 当前头五个平台工作流：
-- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): in progress.
-- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): in progress.
-- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): queued.
-- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): queued.
-- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): in progress.
-- 本地隐私扫描、217 个源/配置文件 UTF-8、12×5 覆盖、共享 JS/Python Schema、Web standalone 打包和 diff 检查通过。本机无 Xcode；新 iOS 代码仍以 Actions 模拟器构建与 UI 复验为准。
-- 覆盖不变：T04/T05 仍 in_progress，iOS/macOS 仍 partial；没有真机、VoiceOver、低存储、强杀或跨设备验收结论。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。当前代码头 [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 修复 iOS 新建名称弹层的重复创建动作。
+- iOS 前一轮 [run #49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 的模拟器构建与 38/38 XCTest 单测通过，但 6 项 UI 用例出现 7 个失败。可访问性树证实弹层和键盘工具栏同时暴露 name-create，造成查询歧义及启用状态失败。另有一项 app 启动未取得 runner background assertion，未进入产品操作。完整 artifact [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306)，SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398，已保存至 D:/code/_sagernote_ci_artifacts_20261213/ios-run-224。
+- 10bba99 为 inline 与键盘操作分配不同 accessibility ID，并用 UIKit 键盘显示/隐藏通知隐藏重复 inline 控件；UI 测试按键盘动作 ID 选择并检查重复动作已离开 accessibility tree。
 
-接续：收齐当前头五个工作流；如果 iOS UI 仍失败，读取 run #225 的 xcresult，按首个失败断言继续修复。PR 保持开放，不合并，也不把 queued/in-progress 写成通过。
+- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): passed privacy, encoding, shared schema and 12×5 matrix checks.
+- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): passed data/JVM, APK and Android 35 Compose E2E 28/28. Artifact 16665861583; ZIP SHA-256 f93249650ce5c3212a54d210c4f19106dd9f30039b24f7340138800dab00e463; APK SHA-256 a7b80dc0c00e5d0eb50e80a1218f2ce60b6cd5a04f5f9aedbf72960e53375560. Archived at D:/code/_sagernote_ci_artifacts_20261213/android-run-265.
+- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): simulator app build passed; XCTest/UI still running; no result artifact yet.
+- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): passed WebKit, contracts, storage/MCP, host tests, DMG/app packaging, recovery and bundled MCP. Artifact 16665799444; ZIP SHA-256 a516ae531cb4cbc3af2647f382062ca91031c35796672b10492f1ef7d11f356e; DMG SHA-256 b9df709482fb38d6c0950ef8cf2152a2596fb06fb212c138e58b7693ba06a72f; app ZIP SHA-256 79c5222108ef690c444234b0fc881e173df8f7d225d72b70c9a8f0630da98aac. Archived at D:/code/_sagernote_ci_artifacts_20261213/macos-run-200.
+- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): passed browser/MCP, desktop layout, Tauri/Rust, NSIS installer, storage recovery and packaged MCP. Artifact 16665513335; ZIP SHA-256 2100488921c2ecaddbb336f87c26d54deb62c79892343f15af1d72931b54f31f; installer SHA-256 f64f9e85d8af8ccc83cac47e77982cadc1bf5cde2f06e8abb78acc1f0f8ed054. Archived at D:/code/_sagernote_ci_artifacts_20261213/windows-run-206.
 
+- 覆盖状态不变：T04/T05 仍 in_progress，iOS/macOS 仍 partial；真机、VoiceOver、低存储、强杀、升级与跨设备恢复还未验收。
+
+接续：等待 iOS #49088616637 的 XCTest/UI 和结果包。若失败，先读 `.xcresult` 中第一条可复现断言；不得把模拟器通过等同真机完成。其余四端当前头 CI 与产物哈希已归档。PR 保持开放，不合并。
 ## 2026-12-13 · c27273d 同头 CI 实况
 
 - Repository Quality #49082017363、macOS #49082017383、Windows #49082017404：通过。
