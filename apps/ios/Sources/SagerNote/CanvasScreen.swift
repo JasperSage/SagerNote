@@ -746,6 +746,7 @@ private struct MarkdownCardEditor: View {
     @State private var copyKind: String?
     @State private var copyType: String?
     @State private var draftWriteTask: Task<Void, Never>?
+    @State private var bodyFocusRestoreWorkItem: DispatchWorkItem?
     @State private var selection = NSRange(location: 0, length: 0)
     @State private var textViewHandle = MarkdownTextViewHandle()
     @FocusState private var titleFocused: Bool
@@ -1102,17 +1103,23 @@ private struct MarkdownCardEditor: View {
             textView.selectedRange = formatted.selection
         }
         // SwiftUI's Menu temporarily takes focus while it dismisses. Restore the
-        // Markdown responder after that transition so formatting stays in flow.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            guard let textView = textViewHandle.textView else { return }
+        // Markdown responder after that transition so formatting stays in flow,
+        // unless the user has switched to preview or closed the editor meanwhile.
+        bodyFocusRestoreWorkItem?.cancel()
+        let restoreFocus = DispatchWorkItem {
+            guard !showingPreview, let textView = textViewHandle.textView else { return }
             bodyFocused = true
             textView.selectedRange = formatted.selection
             if !textView.isFirstResponder { textView.becomeFirstResponder() }
             onKeyboardStateChange(true)
         }
+        bodyFocusRestoreWorkItem = restoreFocus
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: restoreFocus)
     }
 
     private func dismissEditorKeyboard() {
+        bodyFocusRestoreWorkItem?.cancel()
+        bodyFocusRestoreWorkItem = nil
         titleFocused = false
         bodyFocused = false
         textViewHandle.textView?.resignFirstResponder()
@@ -1173,10 +1180,9 @@ private struct MarkdownCardEditor: View {
 
     private func setPreviewMode(_ isPreview: Bool) {
         if isPreview {
-            titleFocused = false
-            bodyFocused = false
-            onKeyboardStateChange(false)
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            // A delayed keyboard restoration from the Markdown format menu must not
+            // steal focus back after the user explicitly switches to preview.
+            dismissEditorKeyboard()
             UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
                 .flatMap { $0.windows }
