@@ -399,13 +399,15 @@ private struct NamePromptSheet: View {
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
-            HStack {
-                Button("取消", action: onCancel).buttonStyle(.bordered)
-                    .accessibilityIdentifier("name-cancel")
-                Spacer()
-                Button("创建", action: submit).buttonStyle(.borderedProminent)
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create")
+            if !focused {
+                HStack {
+                    Button("取消", action: onCancel).buttonStyle(.bordered)
+                        .accessibilityIdentifier("name-cancel")
+                    Spacer()
+                    Button("创建", action: submit).buttonStyle(.borderedProminent)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("name-create")
+                }
             }
         }
         .padding(22)
@@ -416,6 +418,11 @@ private struct NamePromptSheet: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Button("取消", action: onCancel)
+                    .accessibilityIdentifier("name-cancel")
+                Spacer()
+                Button("创建", action: submit)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("name-create")
             }
         }
         .animation(.easeOut(duration: 0.2), value: focused)

@@ -29,7 +29,7 @@ final class CanvasFlowUITests: XCTestCase {
             return
         }
         guard waitForHittable(createButton) else {
-            XCTFail("The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+            XCTFail("The canvas creation action should be tappable from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             return
         }
         createButton.tap()
@@ -126,9 +126,9 @@ final class CanvasFlowUITests: XCTestCase {
         name.typeText(boardName)
         let createButton = app.buttons["name-create"]
         XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
-        XCTAssertLessThanOrEqual(createButton.frame.maxY + 16, app.keyboards.firstMatch.frame.minY,
-                                 "The create target should keep a 16 pt gap above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame).")
-        XCTAssertTrue(waitForHittable(createButton), "The create action should remain visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        XCTAssertEqual(app.buttons.matching(identifier: "name-create").count, 1,
+                       "The focused name prompt should expose one create action in the keyboard toolbar.")
+        XCTAssertTrue(waitForHittable(createButton), "The create action should remain available from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
         createButton.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
         app.buttons["canvas-back-to-library"].tap()
@@ -170,7 +170,7 @@ final class CanvasFlowUITests: XCTestCase {
         let createFolder = app.buttons["name-create"]
         XCTAssertTrue(createFolder.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForEnabled(createFolder), "Typing a folder name should enable creation; value=\(String(describing: folderField.value)), button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
-        XCTAssertTrue(waitForHittable(createFolder), "The folder creation action should remain visible above the keyboard; button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+        XCTAssertTrue(waitForHittable(createFolder), "The folder creation action should remain available from the keyboard toolbar; button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         createFolder.tap()
         let folderRow = libraryItem(named: folderName, in: app)
         guard folderRow.waitForExistence(timeout: 10) else {
@@ -228,7 +228,7 @@ final class CanvasFlowUITests: XCTestCase {
             let createButton = app.buttons["name-create"]
             XCTAssertTrue(createButton.waitForExistence(timeout: 5))
             XCTAssertTrue(waitForEnabled(createButton), "A non-empty canvas name should enable creation.")
-            XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+            XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             createButton.tap()
             XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
@@ -292,7 +292,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return nil
             }
             guard waitForHittable(createButton) else {
-                XCTFail("The create-folder action should stay visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+                XCTFail("The create-folder action should stay available from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
                 return nil
             }
             createButton.tap()
@@ -340,7 +340,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return false
             }
             guard waitForHittable(createButton) else {
-                XCTFail("The canvas creation action should remain visible above the keyboard.")
+                XCTFail("The canvas creation action should remain available from the keyboard toolbar.")
                 return false
             }
             createButton.tap()
@@ -433,7 +433,7 @@ final class CanvasFlowUITests: XCTestCase {
             return
         }
         guard waitForHittable(createButton) else {
-            XCTFail("The create action should stay visible above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
+            XCTFail("The create action should stay available from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             return
         }
         createButton.tap()
