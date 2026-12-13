@@ -1,3 +1,15 @@
+### 2026-12-14 · PR #1 head c1da557 · 五端复测进行中
+
+PR #1 保持开放、未合并。最新代码头 [c1da557](https://github.com/JasperSage/SagerNote/commit/c1da55700de3a3c4d21522b9a671834fb87d250c) 只增加 iOS 嵌套文件夹滚动测试的合成画板数量；本轮没有改共享数据契约、存储格式、MCP 授权或产品逻辑。
+
+- 失败定位：iOS #235 [run](https://github.com/JasperSage/SagerNote/actions/runs/49149609885) 的模拟器构建和打包启动屏检查通过，6 项 UI 测试中 5 项通过。启动后视口已恢复全高，重启后打开画板并恢复新卡草稿的测试通过。唯一失败是嵌套文件夹测试断言 8 张画板必须发生滚动；全高窗口能直接显示 8 项，因此这条测试前提不成立。
+- 处理：c1da557 将该测试改为生成 14 张画板，确保全高 iPhone 上需要真实滚动，再验证返回后列表锚点的位置。原用户报告的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在零步骤时取消，不能当成构建或测试结论。
+- 当前 CI：Repository Quality [#49153151543](https://github.com/JasperSage/SagerNote/actions/runs/49153151543) 已通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查；Android [#49153151534](https://github.com/JasperSage/SagerNote/actions/runs/49153151534)、iOS [#49153151508](https://github.com/JasperSage/SagerNote/actions/runs/49153151508)、Windows [#49153151536](https://github.com/JasperSage/SagerNote/actions/runs/49153151536)、macOS [#49153151519](https://github.com/JasperSage/SagerNote/actions/runs/49153151519) 正在同一代码头验证。
+- iOS #235 结果包 artifact [16692690942](https://github.com/JasperSage/SagerNote/actions/runs/49149609885/artifacts/16692690942)，SHA-256 bf2049c2d41b1c3a92c66b4e42dacfac501d86bb3f60377d80901b472ed4b948，已保存到 D 盘归档。本次 T06 基准见性能记录。
+- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial；模拟器通过不替代真机、VoiceOver、低存储、强杀或升级恢复验收。
+
+接续：收齐 c1da557 的五端 CI 终态和 artifact；若 iOS 仍失败，读取新的 XCTest 报告并修正真实前提，保留重启后画板与草稿恢复的断言。保持 PR 开放，更新终态、敏感扫描、覆盖矩阵、开发计划和交接记录。
+
 ## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
 
 PR #1 最新代码提交 [#c08cd92](https://github.com/JasperSage/SagerNote/commit/c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1)。本次只调整 iOS 新建画板/文件夹流程与 UI 自动化；共享 JSON Schema、MCP 权限、加密存储格式和附件协议均未修改。

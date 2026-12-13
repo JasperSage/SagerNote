@@ -3,70 +3,73 @@
   "base_commit": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
   "entry": "execution.md",
   "current_execution": {
-    "updated_at": "2026-12-13",
-    "code_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
+    "updated_at": "2026-12-14",
+    "code_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "coverage_status_changes": [],
-    "current_issue": "The iOS run on ea034b0 passed simulator build and 38/38 unit tests but failed all 6 UI flows with 9 failures: two menu actions were not exposed after a standard tap; four flows kept inline and keyboard create actions together after focus; and later navigation/accessibility queries timed out. User-reported run #48745167611 was cancelled before any workflow step.",
-    "fix_commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-    "fix": "Conditionally remove the inline action while the name field is active; track touch/focus/keyboard state; commit creation after focus yields and open the canvas on the next main-loop turn; use the proven coordinate tap for the search-menu UI flow. Shared contract and storage formats are unchanged.",
+    "current_issue": "iOS run #235 on aaa6286 built successfully, passed the packaged LaunchScreen check, and executed all 6 UI tests with 5 passing and 1 failure. The full-height window check passed, and testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, so the prior post-relaunch navigation stall is no longer reproduced. The only failure was testNestedFolderScrollPositionReturnsToOpenedCanvas asserting that a scroll must occur; all 8 generated boards fit in the now full-height iPhone window. The user-reported run #48745167611 had zero steps and is not a code result.",
+    "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
+    "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557.",
     "current_head_runs": [
       {
-        "name": "Repository Quality",
-        "run": 49127427495,
-        "commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-        "result": "passed: sensitive-data, UTF-8, shared contract and 12x5 checks",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427495"
+        "name": "repository_quality",
+        "run": 49153151543,
+        "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+        "result": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
       },
       {
-        "name": "Android",
-        "run": 49127427500,
-        "commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-        "result": "passed: data tests, APK and Android 35 Compose E2E 28/28",
-        "artifact": 16682540034,
-        "archive_sha256": "4fcb3eee9c9c86d0486ff9e4f5666abe6f17e5a8a0f94417568d806475eba5d4",
-        "apk_sha256": "bef0d57175d8c1279aac4685c34866df26ac719a11736eb85176250491987f85",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427500"
+        "name": "android",
+        "run": 49153151534,
+        "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
       },
       {
-        "name": "iOS",
-        "run": 49127427502,
-        "commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-        "result": "in_progress: project generation and simulator build passed; XCTest running",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427502"
+        "name": "ios",
+        "run": 49153151508,
+        "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
       },
       {
-        "name": "Windows",
-        "run": 49127427535,
-        "commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-        "result": "passed: Web/MCP, Rust, installer, storage and bundled MCP checks",
-        "artifact": 16682375903,
-        "installer_sha256": "c55de131d26a8791055a85a37e24b38f6b550c9a8f5b1ac0795a78c7c59cf667",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427535"
+        "name": "windows",
+        "run": 49153151536,
+        "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
       },
       {
-        "name": "macOS",
-        "run": 49127427484,
-        "commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-        "result": "passed: WebKit, desktop host, app/DMG, MCP and storage",
-        "artifact": 16681528474,
-        "dmg_sha256": "43c25fbcd6b88904f8ef3b39dc09d07609f6643157fbc98ef4ba80d71a85b58e",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427484"
+        "name": "macos",
+        "run": 49153151519,
+        "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+        "result": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
       }
     ],
     "local_checks": [
-      "Sensitive-data scan passed",
-      "12 features x 5 platforms matrix passed; no status cells changed",
-      "Python and JavaScript shared contract verifiers passed",
-      "UTF-8 verification passed",
-      "Git whitespace check passed"
+      "GitHub Repository Quality #381 passed on c1da557: sensitive-data scan, UTF-8, shared contract and 12×5 coverage checks.",
+      "Windows/macOS T06 results from the same product code on aaa6286 are recorded in performance.md; test-fixture-only c1da557 does not modify benchmarked code.",
+      "D-drive artifact archives are append-only; downloaded artifact checksums matched GitHub digests.",
+      "No Xcode is available on this Windows host; simulator evidence comes from GitHub Actions."
     ],
-    "performance_snapshot": "Windows T06: cold/warm request p95 75.68/66.82 ms; fresh-process cold p95 91.48 ms. macOS: 126.78/121.56 ms; fresh-process cold p95 153.54 ms. Both used 8 MiB/342 x 24 KiB, 30 samples, 0 unauthorized bytes, and stopped after 24 KiB cancellation. Timing is runner-specific.",
+    "performance_snapshot": "Same product code at aaa6286: Windows #216 cold/warm/fresh-process p95 54.38/46.50/64.99 ms; macOS #210 309.88/173.99/344.74 ms. Synthetic 8 MiB attachment, 342×24 KiB pages, 30 samples; per-process reads 16 MiB (the budget), 0 unauthorized bytes, cancellation returned 24 KiB and left 341 pages unrequested. Timings are runner-specific.",
     "next_steps": [
-      "Collect terminal result and raw bundle for iOS #49127427502; verify all six UI flows, not only build or unit tests.",
-      "If iOS fails, inspect its exact XCTest timeline and screenshots/accessibility tree, fix one evidence-backed cause, then rerun the full UI suite.",
-      "Do not raise iOS coverage until the run is green and physical-device/VoiceOver checks are complete. Keep T04/T05 and macOS status unchanged.",
-      "Refresh docs, PR handoff and the local evidence index with the terminal iOS result and artifact SHA."
-    ]
+      "Collect all five c1da557 workflow terminal results and archive checksummed artifacts on D:.",
+      "If iOS #236 fails, use its xcresult and exact UI failure to revise the test or app based on evidence; do not weaken the actual restart/navigation assertions.",
+      "Keep T04/T05 in_progress and iOS/macOS partial; this simulator run does not cover a physical device, VoiceOver, low storage, force-quit or upgrade recovery.",
+      "Keep PR #1 open and unmerged; update the plan, coverage snapshot, handoff and PR body after terminal CI."
+    ],
+    "previous_ios_failure": {
+      "run": 49149609885,
+      "artifact": 16692690942,
+      "artifact_sha256": "bf2049c2d41b1c3a92c66b4e42dacfac501d86bb3f60377d80901b472ed4b948",
+      "result": "build and packaged LaunchScreen preflight passed; UI 5/6 passed, including restart draft recovery; nested-folder test failed only because it assumed 8 rows must scroll."
+    },
+    "ios_run": {
+      "run": 49153151508,
+      "attempt": 1,
+      "status": "in_progress"
+    }
   },
   "tasks": [
     {
@@ -2706,73 +2709,53 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
-    "current_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
+    "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "latest_ci_snapshot": {
-      "date": "2026-12-13",
-      "code_commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
+      "date": "2026-12-14",
+      "code_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+      "workflow_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
       "runs": [
         {
-          "platform": "repository_quality",
-          "run_id": 49110422293,
+          "name": "repository_quality",
+          "run_id": 49153151543,
           "status": "passed",
-          "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422293"
+          "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
         },
         {
-          "platform": "web",
-          "run_ids": [
-            49110422280,
-            49110422264
-          ],
-          "status": "partial",
-          "scope": "Windows packed Web/Chromium/MCP checks passed; macOS WebKit/browser checks still running"
-        },
-        {
-          "platform": "android",
-          "run_id": 49110422414,
-          "status": "passed",
-          "scope": "data tests, APK and Android 35 Compose E2E 28/28",
-          "artifact_id": 16675320193,
-          "artifact_digest": "sha256:cbfb1bccd1d9b4fa82b547c51eaccc9e94d2683dcc50c1eff966930630c0faf3",
-          "apk_sha256": "882079fa59a3a9f57f5aff7d4a3e66946da64f38151bd89ca310a99fb364487f",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422414"
-        },
-        {
-          "platform": "ios",
-          "run_id": 49110422274,
+          "name": "android",
+          "run_id": 49153151534,
           "status": "in_progress",
-          "scope": "full simulator xcodebuild test suite",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
+          "scope": "数据/单元测试、APK、Android 35 Compose E2E",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
         },
         {
-          "platform": "macos",
-          "run_id": 49110422264,
+          "name": "ios",
+          "run_id": 49153151508,
           "status": "in_progress",
-          "scope": "shared desktop host unit tests",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
+          "scope": "模拟器构建、38 项单测和 6 项 UI 测试",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
         },
         {
-          "platform": "windows",
-          "run_id": 49110422280,
-          "status": "passed",
-          "scope": "browser/MCP, desktop layout, Rust tests, NSIS installer and storage recovery",
-          "artifact_id": 16675410890,
-          "artifact_digest": "sha256:53e2e6a9ab06fee05ea031c520fd7cc7e96b86d4521d426a8ce2d8f749aad91c",
-          "installer_sha256": "a9ad5f0ee93b3067d3cd43c3d94a4dc19b55bc238e3b3e2cc77663fbd19145da",
-          "t06_artifact_id": 16674990795,
-          "t06_archive_sha256": "6edadd213f647574adc0996aa003e0459864d5eb5f42f6a63468ff7c8b7e3fd6",
-          "cold_p95_ms": 95.01,
-          "warm_p95_ms": 78.09,
-          "process_cold_p95_ms": 110.16,
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
+          "name": "windows",
+          "run_id": 49153151536,
+          "status": "in_progress",
+          "scope": "Web/MCP、桌面布局、Rust、NSIS 安装与恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+        },
+        {
+          "name": "macos",
+          "run_id": 49153151519,
+          "status": "in_progress",
+          "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality, Android (28/28) and Windows passed on 04fbb71. Web packed/browser/MCP passed on Windows; macOS WebKit/browser and desktop host tests remain in progress. iOS simulator tests remain in progress. No feature coverage changed.",
-      "workflow_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-      "coverage_status_changes": []
+      "coverage_status_changes": [],
+      "note": "Repository Quality passed on c1da557. Android/iOS/macOS/Windows workflows are running on the same head. No platform or feature coverage status changes are claimed."
     },
-    "latest_validation_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c"
+    "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c"
   },
   "previous_execution_snapshot": {
     "updated_at": "2026-12-13",
@@ -3142,6 +3125,75 @@
         "artifact": 16680448389,
         "result": "simulator build passed; unit 38/38 passed; UI 0/6 passed with 9 assertions",
         "archive_sha256": "96a67ec8d916fe67c2a222fd01dc51f2d8181c8e3b3ff0aa6dbdf128b137f0da"
+      }
+    },
+    {
+      "updated_at": "2026-12-14",
+      "code_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+      "coverage_status_changes": [],
+      "current_issue": "iOS run #235 on aaa6286 built successfully, passed the packaged LaunchScreen check, and executed all 6 UI tests with 5 passing and 1 failure. The full-height window check passed, and testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, so the prior post-relaunch navigation stall is no longer reproduced. The only failure was testNestedFolderScrollPositionReturnsToOpenedCanvas asserting that a scroll must occur; all 8 generated boards fit in the now full-height iPhone window. The user-reported run #48745167611 had zero steps and is not a code result.",
+      "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
+      "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557.",
+      "current_head_runs": [
+        {
+          "name": "repository_quality",
+          "run": 49153151543,
+          "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+          "result": "passed",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
+        },
+        {
+          "name": "android",
+          "run": 49153151534,
+          "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
+        },
+        {
+          "name": "ios",
+          "run": 49153151508,
+          "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
+        },
+        {
+          "name": "windows",
+          "run": 49153151536,
+          "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+        },
+        {
+          "name": "macos",
+          "run": 49153151519,
+          "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
+        }
+      ],
+      "local_checks": [
+        "GitHub Repository Quality #381 passed on c1da557: sensitive-data scan, UTF-8, shared contract and 12×5 coverage checks.",
+        "Windows/macOS T06 results from the same product code on aaa6286 are recorded in performance.md; test-fixture-only c1da557 does not modify benchmarked code.",
+        "D-drive artifact archives are append-only; downloaded artifact checksums matched GitHub digests.",
+        "No Xcode is available on this Windows host; simulator evidence comes from GitHub Actions."
+      ],
+      "performance_snapshot": "Same product code at aaa6286: Windows #216 cold/warm/fresh-process p95 54.38/46.50/64.99 ms; macOS #210 309.88/173.99/344.74 ms. Synthetic 8 MiB attachment, 342×24 KiB pages, 30 samples; per-process reads 16 MiB (the budget), 0 unauthorized bytes, cancellation returned 24 KiB and left 341 pages unrequested. Timings are runner-specific.",
+      "next_steps": [
+        "Collect all five c1da557 workflow terminal results and archive checksummed artifacts on D:.",
+        "If iOS #236 fails, use its xcresult and exact UI failure to revise the test or app based on evidence; do not weaken the actual restart/navigation assertions.",
+        "Keep T04/T05 in_progress and iOS/macOS partial; this simulator run does not cover a physical device, VoiceOver, low storage, force-quit or upgrade recovery.",
+        "Keep PR #1 open and unmerged; update the plan, coverage snapshot, handoff and PR body after terminal CI."
+      ],
+      "previous_ios_failure": {
+        "run": 49149609885,
+        "artifact": 16692690942,
+        "artifact_sha256": "bf2049c2d41b1c3a92c66b4e42dacfac501d86bb3f60377d80901b472ed4b948",
+        "result": "build and packaged LaunchScreen preflight passed; UI 5/6 passed, including restart draft recovery; nested-folder test failed only because it assumed 8 rows must scroll."
+      },
+      "ios_run": {
+        "run": 49153151508,
+        "attempt": 1,
+        "status": "in_progress"
       }
     }
   ]

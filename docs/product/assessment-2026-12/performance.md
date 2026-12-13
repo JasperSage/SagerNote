@@ -1,5 +1,17 @@
 # 从一次操作测到持久化
 
+## 2026-12-14 · PR #1 product-code head aaa6286
+
+Windows #216 and macOS #210 used the same synthetic 8 MiB attachment, 342 pages × 24 KiB, 30 cold/warm samples. Both used a 16 MiB per-process read budget. Startup integrity reported 0 full-file reads and 128 range reads; unauthorized bytes were 0. Cancellation returned one 24 KiB page and left 341 pages unrequested.
+
+| Runner | Cold request p95 | Warm request p95 | Fresh-process p95 | First-byte p95 | Artifact |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Windows | 54.38 ms | 46.50 ms | 64.99 ms | 11.23 ms | [run #216](https://github.com/JasperSage/SagerNote/actions/runs/49149609892), benchmark artifact [16690834191](https://github.com/JasperSage/SagerNote/actions/runs/49149609892/artifacts/16690834191), ZIP SHA-256 3c4acd827c963750f4313c71e95ccfac2d89b90b9f2d9fd13f2d5ff48f2304ad |
+| macOS | 309.88 ms | 173.99 ms | 344.74 ms | 46.93 ms | [run #210](https://github.com/JasperSage/SagerNote/actions/runs/49149609876), benchmark artifact [16690739781](https://github.com/JasperSage/SagerNote/actions/runs/49149609876/artifacts/16690739781), ZIP SHA-256 a5c201bf44e8381f84b1cdb3ca46ae051985abfddede361443fc0fe5638b156c |
+
+Times are runner-specific and do not represent end-user latency. The later c1da557 commit changes only an iOS test fixture and does not affect the benchmarked application code.
+
+
 ## 已测到什么
 
 基线固定为 5ed754b，Windows x64，Node 24.22.3。每行都写清了计时边界。重跑在仓库根执行以下命令，原始数据放在本目录 bench。只用脚本生成的内容，测试不要求真实资料或模型账户。

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-  "audit_date": "2026-12-13",
+  "last_audited_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+  "audit_date": "2026-12-14",
   "platforms": [
     "web",
     "android",
@@ -1198,74 +1198,54 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #227 on d438c60 passed simulator build and 38/38 unit tests, but 6 UI tests failed with 9 assertions; the create button reported isHittable=false while its visual frame was above the keyboard, with activation point invalid. Artifact 16672655690, SHA-256 b82ee760ede667a591d407fbf2ed20ec0dad887fa7a084c2b1e2ce515d44e1d5, archived locally. Commit c4cc1c1 moves the centered prompt out of the UIKit-backed List and into a screen-root ZStack to repair keyboard-time hit testing while retaining the centered design. iOS #228 is installing XcodeGen.",
+    "apple_runner_result": "iOS #235 on aaa6286 successfully built and passed the packaged LaunchScreen preflight; the 6 UI tests had 5 passes and one nested-folder scroll-fixture assumption failure. The restart-and-draft recovery scenario passed. iOS #236 on c1da557 is running; iOS remains partial until terminal simulator results and device acceptance.",
     "latest_ci_snapshot": {
-      "date": "2026-12-13",
-      "code_commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
+      "date": "2026-12-14",
+      "code_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+      "workflow_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
       "runs": [
         {
-          "platform": "repository_quality",
-          "run_id": 49110422293,
+          "name": "repository_quality",
+          "run_id": 49153151543,
           "status": "passed",
-          "scope": "privacy, UTF-8, shared contracts and 12×5 coverage",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422293"
+          "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
         },
         {
-          "platform": "web",
-          "run_ids": [
-            49110422280,
-            49110422264
-          ],
-          "status": "partial",
-          "scope": "Windows packed Web/Chromium/MCP checks passed; macOS WebKit/browser checks still running"
-        },
-        {
-          "platform": "android",
-          "run_id": 49110422414,
-          "status": "passed",
-          "scope": "data tests, APK and Android 35 Compose E2E 28/28",
-          "artifact_id": 16675320193,
-          "artifact_digest": "sha256:cbfb1bccd1d9b4fa82b547c51eaccc9e94d2683dcc50c1eff966930630c0faf3",
-          "apk_sha256": "882079fa59a3a9f57f5aff7d4a3e66946da64f38151bd89ca310a99fb364487f",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422414"
-        },
-        {
-          "platform": "ios",
-          "run_id": 49110422274,
+          "name": "android",
+          "run_id": 49153151534,
           "status": "in_progress",
-          "scope": "full simulator xcodebuild test suite",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
+          "scope": "数据/单元测试、APK、Android 35 Compose E2E",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
         },
         {
-          "platform": "macos",
-          "run_id": 49110422264,
+          "name": "ios",
+          "run_id": 49153151508,
           "status": "in_progress",
-          "scope": "shared desktop host unit tests",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
+          "scope": "模拟器构建、38 项单测和 6 项 UI 测试",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
         },
         {
-          "platform": "windows",
-          "run_id": 49110422280,
-          "status": "passed",
-          "scope": "browser/MCP, desktop layout, Rust tests, NSIS installer and storage recovery",
-          "artifact_id": 16675410890,
-          "artifact_digest": "sha256:53e2e6a9ab06fee05ea031c520fd7cc7e96b86d4521d426a8ce2d8f749aad91c",
-          "installer_sha256": "a9ad5f0ee93b3067d3cd43c3d94a4dc19b55bc238e3b3e2cc77663fbd19145da",
-          "t06_artifact_id": 16674990795,
-          "t06_archive_sha256": "6edadd213f647574adc0996aa003e0459864d5eb5f42f6a63468ff7c8b7e3fd6",
-          "cold_p95_ms": 95.01,
-          "warm_p95_ms": 78.09,
-          "process_cold_p95_ms": 110.16,
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
+          "name": "windows",
+          "run_id": 49153151536,
+          "status": "in_progress",
+          "scope": "Web/MCP、桌面布局、Rust、NSIS 安装与恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+        },
+        {
+          "name": "macos",
+          "run_id": 49153151519,
+          "status": "in_progress",
+          "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality, Android (28/28) and Windows passed on 04fbb71. Web packed/browser/MCP passed on Windows; macOS WebKit/browser and desktop host tests remain in progress. iOS simulator tests remain in progress. No feature coverage changed.",
-      "workflow_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-      "coverage_status_changes": []
+      "coverage_status_changes": [],
+      "note": "Repository Quality passed on c1da557. Android/iOS/macOS/Windows workflows are running on the same head. No platform or feature coverage status changes are claimed."
     },
-    "current_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
-    "latest_validation_head": "c4cc1c13d73527d91b9cefbdf29916b791a4a340",
+    "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "previous_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
@@ -1311,68 +1291,52 @@
     }
   },
   "latest_ci_snapshot": {
-    "date": "2026-12-13",
-    "code_commit": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-    "workflow_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
+    "date": "2026-12-14",
+    "code_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "workflow_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "runs": [
       {
-        "platform": "repository_quality",
-        "run_id": 49127427495,
+        "name": "repository_quality",
+        "run_id": 49153151543,
         "status": "passed",
-        "scope": "sensitive-data, UTF-8, shared contract and 12x5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427495"
+        "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
       },
       {
-        "platform": "android",
-        "run_id": 49127427500,
-        "status": "passed",
-        "scope": "unit/data tests, APK and Android 35 Compose E2E 28/28",
-        "artifact_id": 16682540034,
-        "archive_sha256": "4fcb3eee9c9c86d0486ff9e4f5666abe6f17e5a8a0f94417568d806475eba5d4",
-        "apk_sha256": "bef0d57175d8c1279aac4685c34866df26ac719a11736eb85176250491987f85",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427500"
-      },
-      {
-        "platform": "ios",
-        "run_id": 49127427502,
+        "name": "android",
+        "run_id": 49153151534,
         "status": "in_progress",
-        "scope": "Xcode project generation and simulator build passed; XCTest in progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427502"
+        "scope": "数据/单元测试、APK、Android 35 Compose E2E",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
       },
       {
-        "platform": "windows",
-        "run_id": 49127427535,
-        "status": "passed",
-        "scope": "packed Web/MCP, desktop layout, Rust, installer, storage recovery and bundled MCP",
-        "artifact_id": 16682375903,
-        "installer_sha256": "c55de131d26a8791055a85a37e24b38f6b550c9a8f5b1ac0795a78c7c59cf667",
-        "t06_artifact_id": 16681014867,
-        "t06_cold_p95_ms": 75.68,
-        "t06_warm_p95_ms": 66.82,
-        "t06_process_cold_p95_ms": 91.48,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427535"
+        "name": "ios",
+        "run_id": 49153151508,
+        "status": "in_progress",
+        "scope": "模拟器构建、38 项单测和 6 项 UI 测试",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
       },
       {
-        "platform": "macos",
-        "run_id": 49127427484,
-        "status": "passed",
-        "scope": "WebKit/browser/layout, desktop host, app/DMG, packaged MCP and storage recovery",
-        "artifact_id": 16681528474,
-        "dmg_sha256": "43c25fbcd6b88904f8ef3b39dc09d07609f6643157fbc98ef4ba80d71a85b58e",
-        "app_zip_sha256": "e1d4952fa6ae5652ec935b2009494ac703ce4c62f7704889ce37a0c9bd3934a8",
-        "t06_artifact_id": 16682106012,
-        "t06_cold_p95_ms": 126.78,
-        "t06_warm_p95_ms": 121.56,
-        "t06_process_cold_p95_ms": 153.54,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49127427484"
+        "name": "windows",
+        "run_id": 49153151536,
+        "status": "in_progress",
+        "scope": "Web/MCP、桌面布局、Rust、NSIS 安装与恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+      },
+      {
+        "name": "macos",
+        "run_id": 49153151519,
+        "status": "in_progress",
+        "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Repository Quality, Android, Windows and macOS succeeded on c08cd92. iOS simulator build succeeded and XCTest is still running; coverage statuses are unchanged."
+    "note": "Repository Quality passed on c1da557. Android/iOS/macOS/Windows workflows are running on the same head. No platform or feature coverage status changes are claimed."
   },
-  "latest_validation_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
-  "current_head": "c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1",
+  "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+  "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
