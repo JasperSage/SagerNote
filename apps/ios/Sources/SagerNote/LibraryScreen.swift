@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct LibraryScreen: View {
     @EnvironmentObject private var store: LibraryStore
     let folderID: String?
+    let openCanvas: (String) -> Void
 
     @State private var creation: CreationPrompt?
     @State private var exportDocument: SagerBackupFile?
