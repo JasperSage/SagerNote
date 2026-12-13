@@ -1,3 +1,15 @@
+## 2026-12-13 · PR #1 head b8fc0e4 · UI 修复复测中
+
+iOS #225 在模拟器构建与 38/38 XCTest 通过后，6 项 UI 用例中 3 项失败：键盘工具栏创建动作不可点、命名弹层重复暴露创建动作、进程重启后点画板行未进入画板。artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19`。
+
+提交 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 使用 NavigationLink 路由，移除重复键盘栏动作，并在键盘出现时上移唯一行内创建动作。没有修改共享 Schema、存储或 Agent 权限。
+
+当前代码头的 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 已通过隐私、编码、契约和覆盖矩阵检查。Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733)、iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694)、macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711)、Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 仍在运行。
+
+D 盘本地敏感扫描、UTF-8、12×5 覆盖、共享 JS/Python 契约、Web 打包与 diff 检查通过。本机没有 Xcode。原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 因 runner 未分配而在零步骤取消。
+
+`coverage_status_changes=[]`。T04/T05 保持 `in_progress`，iOS/macOS 保持 `partial`；真机、无障碍、低存储、进程终止、升级和跨设备恢复仍未验收。接下来收齐四个同头 workflow；若失败，先审查日志和 xcresult，再修复并重跑全端。PR 保持开放。
+
 ## 2026-12-13 · Four CI workflows passed; iOS XCTest remains active
 
 On code head 10bba997eba5ab3431b824e737852aea76dda9fa, Repository Quality, Android, macOS and Windows have passed. Android Compose E2E is 28/28. Windows installer, macOS DMG and app ZIP are SHA-256 checked and saved on D:. See docs/HANDOFF.md for exact artifact IDs and hashes.
