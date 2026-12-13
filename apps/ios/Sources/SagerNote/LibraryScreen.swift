@@ -436,9 +436,6 @@ private struct NamePromptSheet: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardHeight = 0
         }
-        .onChange(of: nameFieldFocused) { _, focused in
-            nameEntryActive = focused
-        }
     }
 
     private func submit() {
