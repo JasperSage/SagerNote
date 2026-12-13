@@ -387,7 +387,10 @@ private struct NamePromptSheet: View {
     let onCreate: (String) -> Void
     @State private var keyboardHeight: CGFloat = 0
     @FocusState private var nameFieldFocused: Bool
-    private var keyboardIsPresented: Bool { keyboardHeight > 0 }
+    // Focus state changes synchronously when the field receives input. Use it
+    // to remove the inline action from the accessibility tree before keyboard
+    // frame notifications arrive.
+    private var keyboardIsPresented: Bool { nameFieldFocused || keyboardHeight > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -424,7 +427,7 @@ private struct NamePromptSheet: View {
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
         // Use the native keyboard toolbar for the primary action while typing.
-        // The duplicate inline row is hidden from both hit testing and VoiceOver.
+        // The inline row is hidden as soon as the field gains focus.
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Button("取消", action: onCancel)
@@ -432,7 +435,7 @@ private struct NamePromptSheet: View {
                 Spacer()
                 Button("创建", action: submit)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create-inline")
+                    .accessibilityIdentifier("name-create-keyboard")
             }
         }
         .offset(y: keyboardIsPresented ? -(keyboardHeight / 2) : 0)
