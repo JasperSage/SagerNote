@@ -415,7 +415,7 @@ private struct NamePromptSheet: View {
         // Keep one create action in the sheet and lift the whole sheet above the
         // keyboard. A separate keyboard toolbar overlaps this centered prompt and
         // creates a second accessibility target for the same action.
-        .offset(y: keyboardIsPresented ? -(keyboardHeight / 2) : 0)
+        .padding(.bottom, keyboardIsPresented ? keyboardHeight : 0)
         .animation(.easeOut(duration: 0.22), value: keyboardIsPresented)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
