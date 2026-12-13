@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+  "last_audited_commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
   "audit_date": "2026-12-14",
   "platforms": [
     "web",
@@ -254,15 +254,14 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+          "verification_level": "source_review",
+          "platform_environment": "D: Windows host (Xcode unavailable) · GitHub Actions iOS run #49169100339 in progress.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/commit/8eabf0ce9c714b25a778684b37030e07467e0cc8",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49169100339"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "e4dd021 iOS simulator run #237 passed 6/6 UI tests, including actual nested-folder scrolling and return-anchor restoration (615.767 seconds). 8eabf0c replaces repeated UI setup with a DEBUG-only isolated fixture while retaining the same scroll and ±12-point anchor assertions; current validation is pending. Status stays partial pending device/accessibility acceptance."
         }
       },
       "macos": {
@@ -1194,11 +1193,11 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+    "source_commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
+    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. This source review is for 8eabf0c only; it changes a DEBUG-only iOS UI fixture, not product capability. Current Repository Quality passed, platform workflows are pending, and no coverage status is upgraded.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "e4dd021 iOS #237 completed successfully: simulator build, packaged LaunchScreen validation, 38/38 unit tests and 6/6 UI tests passed. testCreateEditReadAndSelectCardForAgent passed after the prior c1da557 attempt-2 immediate Markdown assertion failure; no application-code change was made between runs. Nested folder scroll/return passed but took 615.767 seconds; the full UI suite took 1253.830 seconds. Result artifact 16697242680 (ZIP SHA-256 539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41) is archived on D:. Credential pattern scan found 0 hits in 120 UTF-8 text members. Keep iOS partial pending physical-device/accessibility/low-storage/upgrade acceptance.",
+    "apple_runner_result": "e4dd021 iOS #237 and macOS #212 passed CI; 8eabf0c iOS #49169100339 and macOS #49169100292 are in progress. Physical-device, VoiceOver, low-storage and process-death acceptance remains open.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
       "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",

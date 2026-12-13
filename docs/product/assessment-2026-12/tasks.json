@@ -4,61 +4,46 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "code_head": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
     "coverage_status_changes": [],
-    "current_issue": "e4dd021 is CI-diagnostics-only. All five current-head workflows passed: Repository Quality #382, Android #277 (28/28 Compose E2E), iOS #237 (simulator build, LaunchScreen, 38/38 unit and 6/6 UI tests), Windows #218 and macOS #212. The c1da557 immediate two-line Markdown UI assertion failure did not reproduce on e4dd021 with unchanged app/test source. Keep T04/T05 in_progress and iOS/macOS partial for remaining device/accessibility/recovery acceptance.",
+    "current_issue": "8eabf0c adds a DEBUG-only, isolated encrypted fixture for the iOS nested-folder scroll E2E. Repository Quality passed; Android, iOS, Windows and macOS runs are still in progress. Keep iOS/macOS partial and T04/T05 in_progress until platform and device acceptance is complete.",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557. Commit e4dd021 only adds a non-failing xcresult diagnostic step to .github/workflows/ios.yml; it prints structured XCTest failures while retaining the uploaded result bundle. No app logic or contract changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run": 49161246727,
-        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "run": 49169100279,
+        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
         "result": "passed — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100279"
       },
       {
         "name": "android",
-        "run": 49161246585,
-        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "passed — Android 35 Compose E2E 28/28.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
-        "artifact": 16696606107,
-        "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
+        "run": 49169100277,
+        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "result": "in progress.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100277"
       },
       {
         "name": "ios",
-        "run": 49161246595,
-        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "passed — simulator app, LaunchScreen preflight, 38/38 unit tests, 6/6 UI tests; nested folder scroll/return passed in 615.767s; full UI suite 1253.830s.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595",
-        "artifact": 16697242680,
-        "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41"
+        "run": 49169100339,
+        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "result": "in progress — simulator build, unit and UI tests pending.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100339"
       },
       {
         "name": "windows",
-        "run": 49161246596,
-        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "passed — browser/MCP, desktop layout, Rust, NSIS installer and storage restart/restore.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596",
-        "artifact": 16696401773,
-        "artifact_sha256": "81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f",
-        "installer_sha256": "1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37",
-        "t06_artifact": 16696525380,
-        "t06_sha256": "6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d"
+        "run": 49169100291,
+        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "result": "in progress.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100291"
       },
       {
         "name": "macos",
-        "run": 49161246681,
-        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "passed — WebKit, desktop host tests, App/DMG, MCP and recovery.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681",
-        "artifact": 16696249153,
-        "artifact_sha256": "cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e",
-        "app_zip_sha256": "e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0",
-        "dmg_sha256": "2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687",
-        "t06_artifact": 16694934748,
-        "t06_sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
+        "run": 49169100292,
+        "commit": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+        "result": "in progress.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49169100292"
       }
     ],
     "local_checks": [
@@ -75,10 +60,10 @@
     "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
       "Resume T04 validation for interrupted writes, close/process death, low storage and cross-library/card recovery; preserve the existing no-data-loss assertions.",
-      "Resume T05 platform navigation and reorder checks; simulator scroll passed, but verify device/accessibility behavior before changing coverage status.",
-      "Reduce the iOS nested-scroll fixture cost from 615.767 seconds only if the fixture still guarantees an actual scroll and exact anchor restoration; keep all six user-flow assertions.",
-      "If the immediate Markdown value assertion fails again, synchronize on the second-line value while preserving the full-content expectation. The c1da557 failure passed unchanged on e4dd021; do not treat one pass as proof that timing risk is impossible.",
-      "Keep PR #1 open and do not merge/release until review plus required device/recovery acceptance is complete."
+      "Resume T05 platform navigation and reorder checks; simulator scroll passed on e4dd021, but verify device/accessibility behavior before changing coverage status.",
+      "Validate 8eabf0c against the iOS runner. The previous nested-folder scroll test took 615.767 seconds; compare the new runtime while keeping scrollCount > 0 and exact anchor restoration within 12 points.",
+      "If the immediate Markdown value assertion fails again, synchronize on the second-line value while preserving the full-content expectation.",
+      "Keep PR #1 open and do not merge/release until review plus required device acceptance is complete."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -199,6 +184,78 @@
           "credential_pattern_hits": 0
         }
       ]
+    },
+    "previous_validated_code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "previous_validated_head_runs": [
+      {
+        "name": "repository_quality",
+        "run": 49161246727,
+        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "result": "passed — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
+      },
+      {
+        "name": "android",
+        "run": 49161246585,
+        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "result": "passed — Android 35 Compose E2E 28/28.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
+        "artifact": 16696606107,
+        "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
+      },
+      {
+        "name": "ios",
+        "run": 49161246595,
+        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "result": "passed — simulator app, LaunchScreen preflight, 38/38 unit tests, 6/6 UI tests; nested folder scroll/return passed in 615.767s; full UI suite 1253.830s.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595",
+        "artifact": 16697242680,
+        "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41"
+      },
+      {
+        "name": "windows",
+        "run": 49161246596,
+        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "result": "passed — browser/MCP, desktop layout, Rust, NSIS installer and storage restart/restore.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596",
+        "artifact": 16696401773,
+        "artifact_sha256": "81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f",
+        "installer_sha256": "1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37",
+        "t06_artifact": 16696525380,
+        "t06_sha256": "6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d"
+      },
+      {
+        "name": "macos",
+        "run": 49161246681,
+        "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+        "result": "passed — WebKit, desktop host tests, App/DMG, MCP and recovery.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681",
+        "artifact": 16696249153,
+        "artifact_sha256": "cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e",
+        "app_zip_sha256": "e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0",
+        "dmg_sha256": "2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687",
+        "t06_artifact": 16694934748,
+        "t06_sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
+      }
+    ],
+    "pending_change": {
+      "code_head": "8eabf0ce9c714b25a778684b37030e07467e0cc8",
+      "summary": "Debug-only nested-folder scroll fixture in an isolated temporary encrypted library. The UI test still opens two folder levels, performs a real scroll, opens the last canvas, returns, and checks the row y-position within 12 points.",
+      "expected_workflows": [
+        49169100279,
+        49169100277,
+        49169100339,
+        49169100291,
+        49169100292
+      ],
+      "local_checks": [
+        "Sensitive-data scan passed on D:",
+        "12×5 platform coverage validator passed",
+        "Shared JS/Python contract checks passed",
+        "Web standalone packaging check passed",
+        "Xcode is unavailable on the Windows host; no local iOS build is claimed."
+      ],
+      "coverage_status_changes": []
     }
   },
   "tasks": [

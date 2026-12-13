@@ -1,5 +1,17 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 8eabf0c · iOS 滚动用例优化待验收
+
+PR #1 仍开放、未合并。提交 [8eabf0c](https://github.com/JasperSage/SagerNote/commit/8eabf0ce9c714b25a778684b37030e07467e0cc8) 仅改 iOS 测试夹具和断言，不改变 Release 版功能、资料格式或 Agent/MCP 权限。
+
+- 旧的嵌套目录滚动 E2E 在 e4dd021 上通过，但用时 615.767 秒，原因是逐项通过 UI 创建两个文件夹和 14 张画板。本次改用 Debug 专属预置数据和临时加密资料库，保留真实进入两层目录、滚动到目标、打开画板、返回、检查原行位置 ±12 pt 的用户路径。
+- 新增单测校验夹具层级、14 项列表、当前画板与文档格式。只有带专用启动参数的 Debug 测试使用隔离目录；Release 构建不包含该夹具。
+- Repository Quality [#49169100279](https://github.com/JasperSage/SagerNote/actions/runs/49169100279) 已通过敏感数据、共享合同、编码和 12×5 矩阵检查。Android [#49169100277](https://github.com/JasperSage/SagerNote/actions/runs/49169100277)、iOS [#49169100339](https://github.com/JasperSage/SagerNote/actions/runs/49169100339)、Windows [#49169100291](https://github.com/JasperSage/SagerNote/actions/runs/49169100291) 与 macOS [#49169100292](https://github.com/JasperSage/SagerNote/actions/runs/49169100292) 尚在运行。
+- D 盘本地敏感数据扫描、覆盖矩阵、共享契约、Web 单文件打包均通过。Windows 主机没有 Xcode；没有宣称本地 iOS 构建通过。
+- 覆盖格无状态变化，iOS/macOS 仍 partial，T04/T05 仍 in_progress。当前 CI 通过也不替代 iPhone 真机、VoiceOver、低存储、强杀和升级恢复验收。
+
+CI 完成后记录新的 iOS 用例耗时；若夹具构建/滚动断言失败，先修复 fixture 或等待逻辑，不减少滚动和锚点验收。更新覆盖矩阵与 CI 证据后再继续 T04/T05。
+
 #### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 
 PR #1 仍开放、未合并。e4dd021 只增加 iOS XCTest 结构化失败摘要步骤，没有修改应用代码、共享契约、存储格式或 MCP 权限。
