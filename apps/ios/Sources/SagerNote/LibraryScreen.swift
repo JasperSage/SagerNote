@@ -392,11 +392,9 @@ private struct NamePromptSheet: View {
     let onCancel: () -> Void
     let onCreate: (String) -> Void
     @State private var keyboardHeight: CGFloat = 0
-    @State private var nameEntryActive = false
     @FocusState private var nameFieldFocused: Bool
-    // Track the initial touch as well as UIKit's keyboard notifications so the
-    // inline row leaves the view tree before accessibility can see both actions.
-    private var keyboardIsPresented: Bool { nameEntryActive || nameFieldFocused || keyboardHeight > 0 }
+    // Keep the primary action inside the prompt so it remains a reliable hit target while typing.
+    private var keyboardIsPresented: Bool { nameFieldFocused || keyboardHeight > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -412,19 +410,16 @@ private struct NamePromptSheet: View {
                 .padding(14)
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
                 .focused($nameFieldFocused)
-                .simultaneousGesture(TapGesture().onEnded { nameEntryActive = true })
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
-            if !keyboardIsPresented {
-                HStack {
-                    Button("取消", action: onCancel).buttonStyle(.bordered)
-                        .accessibilityIdentifier("name-cancel-inline")
-                    Spacer()
-                    Button("创建", action: submit).buttonStyle(.borderedProminent)
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("name-create-inline")
-                }
+            HStack {
+                Button("取消", action: onCancel).buttonStyle(.bordered)
+                    .accessibilityIdentifier("name-cancel-inline")
+                Spacer()
+                Button("创建", action: submit).buttonStyle(.borderedProminent)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("name-create-inline")
             }
         }
         .padding(22)
@@ -432,18 +427,6 @@ private struct NamePromptSheet: View {
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
-        // Use the native keyboard toolbar for the primary action while typing.
-        // The inline row is hidden as soon as the field gains focus.
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Button("取消", action: onCancel)
-                    .accessibilityIdentifier("name-cancel-keyboard")
-                Spacer()
-                Button("创建", action: submit)
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create-keyboard")
-            }
-        }
         .offset(y: keyboardIsPresented ? -(keyboardHeight / 2) : 0)
         .animation(.easeOut(duration: 0.22), value: keyboardIsPresented)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in

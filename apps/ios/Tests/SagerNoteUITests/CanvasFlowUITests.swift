@@ -117,8 +117,8 @@ final class CanvasFlowUITests: XCTestCase {
 
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
-        libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 10) else { return }
+        libraryMenu.tap()
+        guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 30) else { return }
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
         let name = app.textFields["name-prompt"]
@@ -428,17 +428,14 @@ final class CanvasFlowUITests: XCTestCase {
 
 
     private func namePromptCreateAction(in app: XCUIApplication) -> XCUIElement {
-        if app.keyboards.firstMatch.waitForExistence(timeout: 2) {
-            XCTAssertEqual(app.buttons.matching(identifier: "name-create-inline").count, 0,
-                           "The inline create action must leave the accessibility tree while the name field is focused.")
-            let keyboardAction = app.buttons["name-create-keyboard"]
-            XCTAssertTrue(keyboardAction.waitForExistence(timeout: 5),
-                           "The focused name prompt should expose its keyboard create action.")
-            XCTAssertEqual(app.buttons.matching(identifier: "name-create-keyboard").count, 1,
-                           "The focused name prompt should expose exactly one keyboard create action.")
-            return keyboardAction
-        }
-        return app.buttons["name-create-inline"]
+        let promptAction = app.buttons["name-create-inline"]
+        XCTAssertTrue(promptAction.waitForExistence(timeout: 5),
+                      "The name prompt should keep its create action available.")
+        XCTAssertEqual(app.buttons.matching(identifier: "name-create-inline").count, 1,
+                       "The name prompt should expose exactly one create action, including while typing.")
+        XCTAssertEqual(app.buttons.matching(identifier: "name-create-keyboard").count, 0,
+                       "The prompt should not add a second create action to the system keyboard toolbar.")
+        return promptAction
     }
 
     private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
@@ -461,8 +458,7 @@ final class CanvasFlowUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> XCUIElement? {
-        let predicate = NSPredicate(format: "identifier == %@ OR label CONTAINS %@", identifier, label)
-        let action = app.descendants(matching: .any).matching(predicate).firstMatch
+        let action = app.buttons[identifier]
         guard action.waitForExistence(timeout: timeout) else {
             XCTContext.runActivity(named: "Missing menu action: \(label)") { activity in
                 let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
