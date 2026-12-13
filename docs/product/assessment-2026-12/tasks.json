@@ -257,7 +257,7 @@
       "xcodegen": "passed",
       "project_generation": "passed",
       "simulator_build": "failed during SwiftPM dependency resolution",
-      "error": "Git could not change to missing /Users/runner/Library/Caches/org.swift.swiftpm/repositories/ZIPFoundation-789121e4; no source tests ran.",
+      "error": "SwiftPM failed to resolve the cached ZIPFoundation repository before source tests; the retry later passed simulator build and reached tests.",
       "artifact": "none",
       "retry_job_id": 151057611372,
       "retry_status": "queued"
