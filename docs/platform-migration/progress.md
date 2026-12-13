@@ -1,14 +1,14 @@
 # 五端平台进度
 
-## 2026-12-13 · 当前代码头 c280624
+## 2026-12-13 · 当前代码头 1adecdd
 
-- Repository Quality #365 通过敏感数据、UTF-8、共享契约与 12×5 覆盖检查。
-- Android #260 的数据/JVM、APK、28/28 Compose E2E 通过。artifact [16654730615](https://github.com/JasperSage/SagerNote/actions/runs/49061696815/artifacts/16654730615)，SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0。
-- iOS #220 正在运行 XCTest；此前 iOS #218 在 ad33315 上 build 与 38/38 单测通过、UI 1/6，五项导航失败，由 c280624 改为显式路径写入后重跑。
-- Windows #201 与 macOS #195 在 c280624 当前头全流程通过；Web 与两端桌面构建/测试均有当前头证据。
-- Android T04/T05 仍 in_progress；iOS/macOS 保持 partial；没有覆盖格升级。真机、系统无障碍、文件访问/恢复、安装升级等未验收项目继续保留。
+- Repository Quality #366 已通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查。
+- iOS #220（c280624）：模拟器 build、38/38 单测通过，UI 2/6；搜索与文件夹导航已通过，四项 UI 失败覆盖键盘创建操作、创建后导航及 Markdown 更多格式菜单。artifact 16656157687，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，已保存到 D 盘。
+- PR #1 新头 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd) 增加新建键盘工具栏动作与可访问 Markdown Menu；iOS #221 正在验证。Android #261、macOS #196、Windows #202 仍在运行，不能用 c280624 的成功结果替代新头。
+- 没有共享数据契约、存储格式、权限变化；没有覆盖格升级。T04/T05 保持 in_progress，iOS/macOS 保持 partial；真机、无障碍、恢复和升级验收仍缺。
 
-接续读取同一代码头的 iOS、Windows、macOS workflow；如失败则保留报告、定位最小复现并重跑。未构建或未验收平台不标记完成。
+接续读取 #221 和四个平台当前头 workflow 终态；任何一端失败都记录 artifact、首个错误和复跑结果。未构建或未验收的平台不标记完成。
+
 
 ## 最新验证（2026-12-13 · PR #1 head 657d88e）
 
