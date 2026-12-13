@@ -1,11 +1,14 @@
-## 2026-12-13 · T04/T05 iOS 重试（代码头 ad33315）
+# 五端平台进度
 
-- iOS #214 attempt 3（657d88e）：模拟器 build、38/38 单测通过；6 项 UI 中 4 项通过。草稿重启后行可见但点按未打开；嵌套目录返回位置偏移 43.96875 pt。结果已留档在 D 盘。
-- iOS #216（4946fc7）：Xcode 项目生成后 Swift 编译失败，根因为 LibraryScreen 创建回调 openCanvas 未定义；单测/UI 未运行。ad33315 注入导航闭包后，修复提交通过 Repository Quality #363。
-- 当前头 Windows #199 全流程通过；iOS #218 build 已过、单测运行中；macOS #193 正在构建 App/DMG。Android #258 首轮有 1/28 UI 失败后已重跑。未收齐前不提升 T04/T05 与任何覆盖格；iOS/macOS 仍为 partial。
-- D 盘运行敏感扫描、217 个源文件编码、12×5 矩阵、A 版恢复、Web standalone 和 JS/Python 契约验证均通过；没有改数据格式或凭据边界。
+## 2026-12-13 · 当前代码头 c280624
 
-接续先核对 iOS #218 的 build、单测和完整 UI 结果，再收齐其他三端当前头工作流。若继续失败，保留首个编译诊断和 XCTest 工件，修复后重跑所有受影响的 CI；真机/辅助功能/低存储/强制退出/跨设备验收仍为待办。
+- Repository Quality #365 通过敏感数据、UTF-8、共享契约与 12×5 覆盖检查。
+- Android #260 的数据/JVM、APK、28/28 Compose E2E 通过。artifact [16654730615](https://github.com/JasperSage/SagerNote/actions/runs/49061696815/artifacts/16654730615)，SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0。
+- iOS #220 正在运行 XCTest；此前 iOS #218 在 ad33315 上 build 与 38/38 单测通过、UI 1/6，五项导航失败，由 c280624 改为显式路径写入后重跑。
+- Windows #201 与 macOS #195 在 c280624 当前头全流程通过；Web 与两端桌面构建/测试均有当前头证据。
+- Android T04/T05 仍 in_progress；iOS/macOS 保持 partial；没有覆盖格升级。真机、系统无障碍、文件访问/恢复、安装升级等未验收项目继续保留。
+
+接续读取同一代码头的 iOS、Windows、macOS workflow；如失败则保留报告、定位最小复现并重跑。未构建或未验收平台不标记完成。
 
 ## 最新验证（2026-12-13 · PR #1 head 657d88e）
 

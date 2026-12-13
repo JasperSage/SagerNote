@@ -1,11 +1,11 @@
-## 2026-12-13 · iOS 资料库导航回归（head ad33315）
+## 2026-12-13 · iOS 资料库显式路由（head c280624）
 
-- iOS #214 attempt 3：模拟器 build、38/38 单测通过，6 项 UI 中 4 项通过。草稿重启后画板行存在且可点，但点按没有进入画板；嵌套文件夹返回的目标行偏移 43.96875 pt。
-- iOS #216 在 LibraryScreen 编译时发现创建画板回调 openCanvas 未注入，单测/UI 均未运行。ad33315 把导航闭包从 SagerRootView 传入根目录和子文件夹列表，修复编译错误。
-- iOS #218 已在修复后的代码头运行；build、38 项单测和完整 UI 结果待定。不要将 #216 的编译失败误记为测试失败，也不要把 #214 的 4/6 记为通过。
-- Repository Quality #363 与 Windows #199 通过。Android #258 首轮有 1/28 UI 失败后重跑中；iOS #218 simulator build 通过、单测运行中；macOS #193 正在构建 App/DMG。T04/T05 保持 in_progress；手机真机、VoiceOver、大字、低存储、强杀恢复未验收。
+- iOS #218（ad33315）：App build 与 38/38 单测通过；六项 UI 中只有 testCreateEditReadAndSelectCardForAgent 通过。五项失败涉及搜索后打开画板、打开文件夹、返回列表位置及重启后重新打开草稿画板，共 9 个失败断言。artifact [16654076720](https://github.com/JasperSage/SagerNote/actions/runs/49058729814/artifacts/16654076720)，SHA-256 8bb368c91ce0d528a072df5353813c2218bfe6e67895d81b81c63c2b4d57e61e，保存于 D:/code/_sagernote_ci_artifacts_20261213/ios218。
+- c280624 将 LibraryScreen 行点击改为显式向根 NavigationStack 写入 folder/canvas route，移除与 NavigationLink 并发的焦点手势；没有数据格式改动。iOS #220 正在运行 XCTest，待 UI 结果。
+- Android #258 attempt 3 与 c280624 头 Android #260 均通过数据/JVM、APK 和 28/28 Compose E2E。#258 artifact 16654181322 SHA-256 a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5；#260 artifact 16654730615 SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0，均已保存在 D 盘。
+- c280624 上 Repository Quality #365 通过；Windows #201 与 macOS #195 全流程通过；iOS #220 正在运行 XCTest。T04/T05 不升级；真机、VoiceOver、大字、低存储、强杀恢复仍待验收。
 
-接续读取 #218 的 Swift build 和 xcresult；单独核对新建/恢复画板导航与文件夹返回滚动。如果出现新失败，以日志的第一个错误和录屏/辅助功能树为准，保留证据并修复后完整复跑。
+接续：检查 iOS #220 的六项 UI、macOS #195、Windows #201。出现失败则保留完整 Actions 工件与首个错误；不得仅凭模拟器成功把 iOS 标成全端完成。
 
 ## 2026-12-13 · iOS #206 失败诊断与回归修复（b1d18bc：四端 CI 通过，iOS 排队）
 

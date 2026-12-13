@@ -1,23 +1,23 @@
-## 2026-12-13 · PR #1 head ad33315 · iOS 路由编译回归
+## 2026-12-13 · PR #1 head c280624 · iOS 路由回归
 
 ### 证据与故障定位
 
-iOS #214 attempt 3 在 657d88e 上完成模拟器构建和 38/38 单测，6 条 UI 用例中 4 条通过。两项失败各自保留：嵌套目录返回的目标行相对先前位置偏移 43.96875 pt；重启草稿恢复用例中，画板行可见且无存储告警，但点按后仍停在资料库。工件 16650758708、SHA-256 7da67905958f85ce577fe1fc389a5dd8908b48b6a8a83a46ce3a87ea7e59c5ad 已保存在 D:\code\_sagernote_ci_artifacts_20261213。
+iOS #218（ad33315）完成 App 模拟器构建与 38/38 XCTest；6 项 UI 中 1 项通过、5 项失败，共 9 个断言。失败用例为 testCanvasSearchKeepsQueryWhenReturningFromLibrary、testFolderAndCanvasNavigationReturnsToOriginalFolder、testLibraryScrollPositionReturnsToOpenedCanvas、testNestedFolderScrollPositionReturnsToOpenedCanvas 与 testNewCardDraftReturnsAfterEditorCloseAndAppRestart。辅助功能树显示 LibraryScreen 仍在前台且文件夹/画板按钮存在；没有存储错误弹窗。工件 [16654076720](https://github.com/JasperSage/SagerNote/actions/runs/49058729814/artifacts/16654076720)，SHA-256 8bb368c91ce0d528a072df5353813c2218bfe6e67895d81b81c63c2b4d57e61e，已下载到 D:/code/_sagernote_ci_artifacts_20261213/ios218。
 
-在 4946fc7 上，Repository Quality #361 通过，Android #256 通过；macOS #191、Windows #197 仍在运行。iOS #216 在 runner 上完成 XcodeGen 和项目生成，却在模拟器 App 编译时报 LibraryScreen.swift:156: cannot find openCanvas in scope。38 项单测和 UI 均跳过；这是源代码遗漏，不是 AX runner 问题。
+Android #258 attempt 3 在 ad33315 上通过 JVM/data、APK 和 28/28 Compose E2E；此前两次分别暴露草稿对话框销毁线程和排序菜单异步状态，第三次未复现。工件 [16654181322](https://github.com/JasperSage/SagerNote/actions/runs/49058729879/artifacts/16654181322)，SHA-256 a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5，留存于 D:/code/_sagernote_ci_artifacts_20261213/android258-attempt3。
 
-### 修复和当前验证
+### 修复与当前验证
 
-提交 ad33315 将 openCanvas 闭包传给根库与子文件夹的 LibraryScreen，恢复新建画板后继续导航的调用链；此次没有改共享 Schema、存储格式或权限范围。最终提交树与 D 盘本地验证的 Git 源树一致，避免把 CRLF 检出差异带入代码。
+c280624 将资料行操作从 value-based NavigationLink 改为显式 append folder/canvas route 到根 NavigationStack，消除搜索焦点并发手势；共享 Schema、存储、权限未变。中间 commit 2932298 的文件传输曾被 API 响应截断；c280624 的最终文件 blob ce531f340f82032f05403290b47cf183f2ab1e7b 与 D 盘 Git blob 完全一致。
 
-Repository Quality #363 已在 ad33315 通过隐私、UTF-8、共享契约和 12×5 覆盖检查。Windows #199 全流程通过；macOS #193 正在构建 App/DMG；iOS #218 的 simulator build 通过、38 项单测正在运行。Android #258 attempt 1 的 data/JVM 与 APK 通过，28 项 Compose E2E 中 1 项草稿旧版本恢复测试因 Compose Dialog 非主线程销毁异常失败；同一 job 已重跑。工件 16653171355（SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940）及 JUnit/logcat 已留在 D 盘。D 盘本机验证还通过 A 版合成语料恢复、Web standalone 和 Python/Node 契约检查。当前平台结果以这些 run 终态为准。
+c280624 的 Repository Quality #365 通过；Android #260 数据/JVM、APK 与 28/28 Compose E2E 通过，artifact [16654730615](https://github.com/JasperSage/SagerNote/actions/runs/49061696815/artifacts/16654730615)，SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0，已下载到 D:/code/_sagernote_ci_artifacts_20261213/android260。iOS #220 正在运行 XCTest；Windows #201 与 macOS #195 在 c280624 当前头全流程通过。目标平台 workflow 未结束前不推断通过。
 
 ### 闭环要求
 
-- 读取 iOS #218 的完整日志和 xcresult，确认编译成功、38/38 单测和所有 UI 用例逐项通过；重点复核新建画板导航、重启后打开草稿画板、嵌套目录返回锚点。
-- 若编译失败，按第一条编译错误修复；若测试失败，保留 xcresult、录屏和层级树，区分产品行为、断言定位和 runner 初始化，再做最小修补。
-- 收齐 Android #258、macOS #193、Windows #199 后，按实际能力更新矩阵；T04/T05 继续 in_progress，直到设备、恢复和辅助功能门槛完成。
-- 不提交构建工件、密钥或个人资料；本轮的临时 CI 工件放在 D 盘。
+- 检查 iOS #220 的编译、38 项单测与六项 UI；重点确认搜索结果打开、嵌套文件夹/画板导航、重启后打开画板和返回滚动位置。
+- 读取 macOS #195 与 Windows #201 完整结果；若失败按首个错误定位，不以旧头结果代替。
+- 不提升 T04/T05 和覆盖矩阵状态；iOS/macOS 仍 partial，真机/VoiceOver/低存储/强杀/跨设备恢复未验收。
+- 保存 D 盘工件与哈希；不得把构建产物、密钥、个人资料写入仓库。
 
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 

@@ -4,11 +4,11 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-13",
-    "code_head": "ad33315d4d53b163df2aa753057f59e02f930907",
+    "code_head": "c280624c65f6ee91d22a6fa7d9044732197df118",
     "coverage_status_changes": [],
-    "current_issue": "iOS #214 attempt 3 passed build and 38/38 unit tests but UI was 4/6: draft board tap after restart stayed on Library, and nested-folder return shifted by 43.96875 pt. iOS #216 then failed compile because LibraryScreen referenced an uninjected openCanvas callback; no unit/UI tests ran. Android #258 attempt 1 also had one Compose E2E failure in stale-draft dialog disposal; a rerun is active.",
-    "fix_commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-    "fix": "Pass the root NavigationStack openCanvas route closure into root and nested LibraryScreen instances. Keep the native NavigationLink rows and compact child-folder title. No schema or storage change.",
+    "current_issue": "iOS #218 on ad33315 passed the simulator build and 38/38 unit tests but had five navigation UI test failures (9 assertions). c280624 appends folder/canvas routes explicitly from library-row taps. Android #258 attempt 3 passed 28/28 Compose E2E; c280624 head Android #260 also passed 28/28. Windows #201 and macOS #195 passed full workflows; iOS #220 is running XCTest.",
+    "fix_commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+    "fix": "Route library-row taps through an explicit root NavigationStack path append for folder and canvas items; remove the competing simultaneous search-focus gesture. No shared schema, stored format, or Agent permission changed. Final remote Swift blob ce531f340f82032f05403290b47cf183f2ab1e7b matches the local Git blob.",
     "previous_attempt": {
       "ios_run": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787",
       "result": "Attempt 3: simulator build and 38/38 unit tests passed; UI 4/6. The restart row was visible but tap did not navigate; nested-folder row returned 43.96875 pt. On 4946fc7, iOS #216 failed App compile because of missing openCanvas; tests were skipped.",
@@ -17,56 +17,53 @@
     },
     "current_head_runs": [
       {
-        "name": "Repository Quality #363",
-        "run": 49058729912,
-        "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-        "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729912"
+        "name": "Repository Quality #365",
+        "run": 49061696832,
+        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+        "result": "success — sensitive-data scan, UTF-8, contracts, and 12×5 platform matrix passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696832"
       },
       {
-        "name": "Android #258",
-        "run": 49058729879,
-        "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-        "result": "attempt 1: JVM/data tests and APK passed; 28 Compose E2E cases ran with one stale-draft recovery dialog disposal failure (LifecycleRegistry.removeObserver off-main). Artifact 16653171355; SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940; report/logcat archived on D. Failed job rerun is in progress.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
+        "name": "Android #260",
+        "run": 49061696815,
+        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+        "result": "success — data/JVM tests, APK, and 28/28 Compose E2E; artifact 16654730615 SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696815"
       },
       {
-        "name": "iOS #218",
-        "run": 49058729814,
-        "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-        "result": "in_progress — simulator App build passed; unit tests are running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729814"
+        "name": "iOS #220",
+        "run": 49061696802,
+        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+        "result": "in_progress — simulator build passed; XCTest is running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696802"
       },
       {
-        "name": "macOS #193",
-        "run": 49058729817,
-        "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-        "result": "in_progress — WebKit/MCP/host tests passed; app/DMG build is running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729817"
+        "name": "macOS #195",
+        "run": 49061696866,
+        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+        "result": "success — WebKit/layout, shared host tests, packaged macOS app/DMG, MCP, storage/recovery, and benchmark checks passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696866"
       },
       {
-        "name": "Windows #199",
-        "run": 49058729807,
-        "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-        "result": "success — browser/MCP, Tauri/Rust, installer, restart/restore and package checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729807"
+        "name": "Windows #201",
+        "run": 49061696809,
+        "commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
+        "result": "success — browser/MCP, Tauri/Rust, NSIS installer, and restore checks passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49061696809"
       }
     ],
     "local_checks": [
       "python scripts/check_sensitive_data.py",
       "node scripts/verify_source_encoding.mjs",
       "python scripts/verify_platform_coverage.py",
-      "node scripts/verify_corpus_a.cjs",
-      "python apps/web/pack.py --check",
       "node packages/contracts/verify.cjs",
       "python packages/contracts/verify.py",
       "git diff --check"
     ],
     "next_steps": [
-      "Inspect iOS #218 simulator build, all unit tests, all UI cases and xcresult; focus on new-board navigation, restart draft reopen and nested-folder scroll return.",
-      "Inspect Android #258 retry job 150908118334 and compare its Compose test/JUnit/logcat outcome with the first attempt.",
-      "Collect macOS #193 terminal App/DMG, MCP and recovery result; Windows #199 is already green on this code head.",
-      "Keep T04/T05 in_progress and iOS/macOS partial until focused workflows and device/accessibility/recovery acceptance pass."
+      "Inspect iOS #220 simulator build, 38 unit tests, six UI cases and xcresult; focus on library-row route pushes, nested folders, search return, scroll restoration, and draft reopening.",
+      "Keep T04/T05 in_progress and iOS/macOS partial; do not infer complete iOS acceptance from a simulator-only result.",
+      "If iOS UI fails, save xcresult, screenshots, accessibility tree, and the first actionable failure to D drive before the next fix."
     ],
     "android_failure": {
       "run": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879",
@@ -76,8 +73,30 @@
       "artifact_id": 16653171355,
       "artifact_sha256": "d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940",
       "artifact_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\android258",
-      "retry_job_id": 150908118334,
-      "retry_status": "in_progress"
+      "retry_job_id": 150911256323,
+      "retry_status": "success",
+      "attempt2": {
+        "job_id": 150908118334,
+        "failing_test": "reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks",
+        "summary": "Same data/JVM and APK passed; 28 Compose E2E cases ran, one failed at SagerAppTest.kt:317 because Up remained enabled after two legal moves. Emulator was offline in final diagnostics.",
+        "artifact_id": 16654025675,
+        "artifact_sha256": "9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32",
+        "artifact_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\android258-attempt2"
+      },
+      "attempt3": {
+        "job_id": 150911256323,
+        "result": "data/JVM tests and APK passed; all 28 Compose E2E cases passed with zero failures.",
+        "artifact_id": 16654181322,
+        "artifact_sha256": "a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5",
+        "artifact_path": "D:/code/_sagernote_ci_artifacts_20261213/android258-attempt3"
+      },
+      "current_head_recheck": {
+        "job_id": 150914571645,
+        "result": "c280624 Android #260 data/JVM, APK, and 28/28 Compose E2E passed.",
+        "artifact_id": 16654730615,
+        "artifact_sha256": "aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0",
+        "artifact_path": "D:/code/_sagernote_ci_artifacts_20261213/android260"
+      }
     }
   },
   "tasks": [
@@ -608,7 +627,8 @@
           "2026-12-12 on e9610f8: iOS #203 passed simulator build, 37/37 unit tests and 6/6 UI tests; testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, confirming the covered draft survives app relaunch and can be reopened. This does not cover forced process death during a write, low storage or physical-device recovery; keep T04 in_progress.",
           "PR #1 head 578d3d1 / iOS #204: an injectable atomic-write seam keeps the production default unchanged; deterministic XCTest proves the last committed draft remains readable after failure and a first failed draft is absent. 38/38 unit tests and 6/6 UI tests passed; artifact 16618325056. Low-storage, process-kill, physical-device and cross-device recovery remain unverified, so T04 stays in_progress.",
           "2026-12-13 on 657d88e, iOS #214 attempt 3: simulator build and 38/38 unit tests passed; UI 4/6. After restart the draft board row was visible and tappable but the app stayed in Library. On 4946fc7, iOS #216 failed App compile because LibraryScreen referenced missing openCanvas; tests were skipped. ad33315 passes the route closure. iOS #218 is running; keep T04 in_progress.",
-          "Android #258 attempt 1 on ad33315: JVM/data and APK passed; 28 Compose E2E cases ran, one staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion case failed while Compose DialogWrapper disposed LifecycleRegistry off the main thread. Emulator was offline in teardown diagnostics. Artifact 16653171355 (SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940) archived on D; job retry 150908118334 is running. Keep T04 in_progress."
+          "Android #258 attempt 1 on ad33315: JVM/data and APK passed; 28 Compose E2E cases ran, one staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion case failed while Compose DialogWrapper disposed LifecycleRegistry off the main thread. Emulator was offline in teardown diagnostics. Artifact 16653171355 (SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940) archived on D; job retry 150908118334 is running. Keep T04 in_progress.",
+          "Android #258 attempt 2 on ad33315 did not reproduce attempt 1's off-main Compose dialog disposal. It instead failed reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:317 after two legal moves, with Up still enabled. 28 E2E cases ran; one failed and emulator was offline at teardown. Artifact 16654025675 (SHA-256 9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32) archived on D. Third retry job 150911256323 is running; keep T04 in_progress."
         ],
         "ci_runs": [
           {
@@ -1330,7 +1350,7 @@
             "name": "Android #258 attempt 1 + retry",
             "run": 49058729879,
             "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-            "result": "attempt 1: one Compose stale-draft dialog disposal failure (LifecycleRegistry.removeObserver off-main), with emulator offline at teardown. JVM/data and APK passed; artifact 16653171355 archived on D. Rerun job 150908118334 in progress.",
+            "result": "attempt 1 and retry 2 each had one of 28 Compose E2E failures: first stale-draft Dialog disposal off-main, second reorder Up remained enabled at the third move. Emulator offline at teardown. Artifacts 16653171355 and 16654025675 archived on D; retry 3 job 150911256323 in progress.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
           }
         ],
@@ -2813,7 +2833,7 @@
           "name": "Android #258",
           "run": 49058729879,
           "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-          "result": "attempt 1: JVM/data tests and APK passed; 28 Compose E2E cases ran with one stale-draft recovery dialog disposal failure (LifecycleRegistry.removeObserver off-main). Artifact 16653171355; SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940; report/logcat archived on D. Failed job rerun is in progress.",
+          "result": "attempts 1 and 2 each had one different Compose E2E failure; emulator offline at teardown. Third retry job 150911256323 in progress.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
         },
         {
@@ -2827,7 +2847,7 @@
           "name": "macOS #193",
           "run": 49058729817,
           "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-          "result": "in_progress — WebKit/MCP/host tests passed; app/DMG build is running.",
+          "result": "success — WebKit, Tauri host, DMG, packaged MCP, storage/recovery and benchmark checks passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729817"
         },
         {
@@ -2838,7 +2858,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729807"
         }
       ],
-      "note": "The 657d88e iOS attempt 3 build and unit suite passed but UI was 4/6 with two navigation/scroll failures. iOS #216 on 4946fc7 failed compile from missing openCanvas before tests; ad33315 fixes the callback and exactly matches the D-drive validated Git tree. Quality #363 and Windows #199 passed. iOS #218 build passed and unit tests run; macOS #193 App/DMG runs; Android #258 first attempt had one Compose stale-draft disposal failure with emulator offline at teardown, and retry job 150908118334 is running. Local D-drive privacy, UTF-8, 12×5, corpus A, Web standalone and JS/Python contracts passed. No matrix status changed; T04/T05 remain in_progress."
+      "note": "The 657d88e iOS attempt 3 build and unit suite passed but UI was 4/6 with two navigation/scroll failures. iOS #216 on 4946fc7 failed compile from missing openCanvas before tests; ad33315 fixes the callback. Quality #363, macOS #193 and Windows #199 passed. iOS #218 build passed and unit tests are running. Android #258 attempts 1 and 2 each had a different single Compose E2E failure: off-main dialog disposal, then reorder Up still enabled after two moves. Emulator offline at teardown; both artifacts are archived on D, and retry job 150911256323 is running. No matrix status changed; T04/T05 remain in_progress."
     },
     "latest_validation_head": "ad33315d4d53b163df2aa753057f59e02f930907"
   }

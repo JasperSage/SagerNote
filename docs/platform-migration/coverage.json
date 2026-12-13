@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+  "last_audited_commit": "c280624c65f6ee91d22a6fa7d9044732197df118",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1214,7 +1214,7 @@
           "name": "Android #258",
           "run": 49058729879,
           "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-          "result": "attempt 1 failed one Compose stale-draft dialog disposal test; JVM/data and APK passed; rerun in progress.",
+          "result": "attempts 1 and 2 each had one different Compose E2E failure; third retry job 150911256323 in progress.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
         },
         {
@@ -1228,7 +1228,7 @@
           "name": "macOS #193",
           "run": 49058729817,
           "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
-          "result": "in_progress — app/DMG build running after WebKit/MCP/host test success.",
+          "result": "success — WebKit, Tauri host, DMG, packaged MCP, storage/recovery and benchmark checks passed.",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729817"
         },
         {
@@ -1239,7 +1239,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729807"
         }
       ],
-      "note": "Coverage was revalidated on the exact ad33315 source tree. Repository Quality #363 and Windows #199 passed. iOS #218 App build passed, unit suite is running; macOS #193 App/DMG is building. Android #258 attempt 1 had one stale-draft Compose dialog disposal failure (LifecycleRegistry.removeObserver off-main) and emulator offline at teardown; retry job 150908118334 is running. Artifact and diagnostic reports are archived on D. No coverage cell was promoted."
+      "note": "Coverage was revalidated on the exact ad33315 source tree. Repository Quality #363, macOS #193 and Windows #199 passed. iOS #218 App build passed and unit tests run; Android #258 attempts 1 and 2 each had one of 28 Compose E2E failures (dialog lifecycle off-main, then reorder action still enabled); both emulator diagnostics show offline at teardown. Artifacts archived on D. Third retry job 150911256323 is running. No coverage cell was promoted."
     },
     "current_head": "ad33315d4d53b163df2aa753057f59e02f930907",
     "latest_validation_head": "ad33315d4d53b163df2aa753057f59e02f930907",
