@@ -163,7 +163,13 @@ struct LibraryScreen: View {
                             else { try document.createFolder(title: name, parent: parent) }
                         }
                         self.creation = nil
-                        if kind == .canvas, store.error == nil { openCanvas(store.document.currentID) }
+                        if kind == .canvas, store.error == nil {
+                            let boardID = store.document.currentID
+                            // Let the keyboard prompt leave the navigation stack before
+                            // pushing its destination. This avoids reentrant navigation
+                            // while UIKit is dismissing the keyboard accessory.
+                            DispatchQueue.main.async { openCanvas(boardID) }
+                        }
                     }
                 )
                 .zIndex(1)
@@ -386,11 +392,11 @@ private struct NamePromptSheet: View {
     let onCancel: () -> Void
     let onCreate: (String) -> Void
     @State private var keyboardHeight: CGFloat = 0
+    @State private var nameEntryActive = false
     @FocusState private var nameFieldFocused: Bool
-    // Focus state changes synchronously when the field receives input. Use it
-    // to remove the inline action from the accessibility tree before keyboard
-    // frame notifications arrive.
-    private var keyboardIsPresented: Bool { nameFieldFocused || keyboardHeight > 0 }
+    // Track the initial touch as well as UIKit's keyboard notifications so the
+    // inline row leaves the view tree before accessibility can see both actions.
+    private var keyboardIsPresented: Bool { nameEntryActive || nameFieldFocused || keyboardHeight > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -406,20 +412,20 @@ private struct NamePromptSheet: View {
                 .padding(14)
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
                 .focused($nameFieldFocused)
+                .simultaneousGesture(TapGesture().onEnded { nameEntryActive = true })
                 .submitLabel(.done)
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
-            HStack {
-                Button("取消", action: onCancel).buttonStyle(.bordered)
-                    .accessibilityIdentifier("name-cancel-inline")
-                Spacer()
-                Button("创建", action: submit).buttonStyle(.borderedProminent)
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create-inline")
+            if !keyboardIsPresented {
+                HStack {
+                    Button("取消", action: onCancel).buttonStyle(.bordered)
+                        .accessibilityIdentifier("name-cancel-inline")
+                    Spacer()
+                    Button("创建", action: submit).buttonStyle(.borderedProminent)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("name-create-inline")
+                }
             }
-            .opacity(keyboardIsPresented ? 0 : 1)
-            .accessibilityHidden(keyboardIsPresented)
-            .allowsHitTesting(!keyboardIsPresented)
         }
         .padding(22)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -447,14 +453,19 @@ private struct NamePromptSheet: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardHeight = 0
         }
+        .onChange(of: nameFieldFocused) { _, focused in
+            nameEntryActive = focused
+        }
     }
 
     private func submit() {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         nameFieldFocused = false
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        onCreate(clean)
+        // Commit after focus and the keyboard toolbar have had one event-loop
+        // turn to dismiss, avoiding navigation changes from inside UIKit's
+        // keyboard accessory action.
+        DispatchQueue.main.async { onCreate(clean) }
     }
 }
 

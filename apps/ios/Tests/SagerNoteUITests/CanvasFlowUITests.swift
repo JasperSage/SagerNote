@@ -115,7 +115,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         let libraryMenu = app.buttons["新建或管理"]
         XCTAssertTrue(libraryMenu.waitForExistence(timeout: 10))
-        libraryMenu.tap()
+        libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 10) else { return }
         addBoard.tap()
         let boardName = "Search Round Trip \(Int(Date().timeIntervalSince1970))"
