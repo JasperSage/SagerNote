@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+  "last_audited_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
   "audit_date": "2026-12-14",
   "platforms": [
     "web",
@@ -1194,59 +1194,56 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-    "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. e73659f contains the self-reviewed complete iOS Debug/Release fixture initialization branch; current-head Repository Quality passed, while the four platform builds/tests are queued or running. No platform status is upgraded.",
+    "source_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+    "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "test_commit_note": "The last fully validated platform matrix remains e4dd021. Current code head 579fbef has a passing Repository Quality scan; four platform workflows are running, with iOS still installing XcodeGen. No platform or feature status is upgraded.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "e4dd021 iOS #237 and macOS #212 passed CI. iOS #49169100339 failed before XCTest on 8eabf0c; 0ef4740 was superseded before validation. Current e73659f iOS #49170918683 and macOS #49170918748 are queued. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open.",
+    "apple_runner_result": "66dd397 iOS #241 failed before XCTest at a leftover nameEntryActive observer; 579fbef removes that observer. Current iOS #49178153583 is still at XcodeGen installation, with no simulator build or tests yet. Physical-device, VoiceOver, low-storage, process-death and upgrade-recovery acceptance remains open.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
-      "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-      "workflow_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+      "code_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+      "workflow_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
       "runs": [
         {
           "name": "repository_quality",
-          "run_id": 49161246727,
+          "run_id": 49178153582,
           "status": "passed",
           "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153582"
         },
         {
           "name": "android",
-          "run_id": 49161246585,
-          "status": "passed",
-          "scope": "Android 35 Compose E2E 28/28",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
-          "artifact_id": 16696606107,
-          "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
+          "run_id": 49178153565,
+          "status": "in_progress",
+          "scope": "Android 构建与 Compose E2E",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
         },
         {
           "name": "ios",
-          "run_id": 49161246595,
-          "status": "passed",
-          "scope": "模拟器构建、LaunchScreen、38/38 单测和 6/6 UI 测试；此前 Markdown 断言通过",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595",
-          "artifact_id": 16697242680,
-          "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41"
+          "run_id": 49178153583,
+          "status": "in_progress",
+          "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
+          "job_id": 151284401395
         },
         {
           "name": "windows",
-          "run_id": 49161246596,
-          "status": "passed",
-          "scope": "浏览器/MCP、桌面布局、Rust、NSIS 安装、重启恢复、T06",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596"
+          "run_id": 49178153569,
+          "status": "in_progress",
+          "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
         },
         {
           "name": "macos",
-          "run_id": 49161246681,
-          "status": "passed",
-          "scope": "WebKit、桌面宿主、App/DMG、MCP、存储恢复、T06",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681"
+          "run_id": 49178153572,
+          "status": "in_progress",
+          "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "All five current-head workflows passed. iOS #237: simulator build, LaunchScreen, 38/38 unit tests and 6/6 UI tests passed; the prior c1da557 Markdown assertion passed unchanged. The iOS UI suite took 1253.830 seconds, including 615.767 seconds for nested-folder scroll. Windows/macOS packaging, recovery and MCP checks passed. Platform/feature coverage statuses remain unchanged because device/accessibility/upgrade acceptance remains."
+      "note": "Repository Quality passed on this exact code head. Android, iOS, Windows and macOS remain in progress; iOS is still installing XcodeGen and has not reached simulator build or XCTest. Coverage cells remain unchanged; latest_validation_head stays at e4dd021 until complete evidence exists."
     },
     "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
@@ -1296,64 +1293,52 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
-    "workflow_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+    "code_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+    "workflow_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49170918770,
+        "run_id": 49178153582,
         "status": "passed",
         "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918770"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153582"
       },
       {
         "name": "android",
-        "run_id": 49170918711,
-        "status": "passed",
+        "run_id": 49178153565,
+        "status": "in_progress",
         "scope": "Android 构建与 Compose E2E",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918711",
-        "artifact_id": 16699184518,
-        "artifact_sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294",
-        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\android\\sagernote-android-280-1.zip"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
       },
       {
         "name": "ios",
-        "run_id": 49170918683,
+        "run_id": 49178153583,
         "status": "in_progress",
-        "scope": "模拟器构建和 LaunchScreen 检查通过；XCTest 仍运行；无结果归档",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918683",
-        "job_id": 151261407502
+        "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
+        "job_id": 151284401395
       },
       {
         "name": "windows",
-        "run_id": 49170918687,
-        "status": "passed",
-        "scope": "Windows 桌面构建、测试和安装包",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918687",
-        "artifact_id": 16700203989,
-        "artifact_sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
-        "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d",
-        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\windows\\sagernote-windows-installer.zip"
+        "run_id": 49178153569,
+        "status": "in_progress",
+        "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
       },
       {
         "name": "macos",
-        "run_id": 49170918748,
-        "status": "passed",
-        "scope": "WebKit、桌面宿主测试、App/DMG、MCP 和存储恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918748",
-        "artifact_id": 16700671806,
-        "artifact_sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
-        "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
-        "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd",
-        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\macos\\sagernote-macos-preview.zip"
+        "run_id": 49178153572,
+        "status": "in_progress",
+        "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Current-head CI is partially complete: Repository Quality, Android, Windows, and macOS passed; iOS simulator build and LaunchScreen passed while XCTest remains in progress. No platform or feature coverage cell changed. latest_validation_head remains e4dd021 until all current-head checks finish; iOS/macOS remain partial pending device, accessibility, storage, process-death, upgrade and recovery acceptance."
+    "note": "Repository Quality passed on this exact code head. Android, iOS, Windows and macOS remain in progress; iOS is still installing XcodeGen and has not reached simulator build or XCTest. Coverage cells remain unchanged; latest_validation_head stays at e4dd021 until complete evidence exists."
   },
   "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-  "current_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+  "current_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
