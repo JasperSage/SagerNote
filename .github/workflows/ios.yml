@@ -86,6 +86,51 @@ jobs:
             OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100' \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
 
+      - name: Report structured XCTest failures
+        if: always()
+        env:
+          RESULT_BUNDLE: ${{ runner.temp }}/SagerNote-iOS.xcresult
+        run: |
+          if [[ ! -d "$RESULT_BUNDLE" ]]; then
+            echo "No XCTest result bundle was produced."
+            exit 0
+          fi
+          if ! xcrun xcresulttool get test-results tests --path "$RESULT_BUNDLE" --format json > "$RUNNER_TEMP/ios-test-results.json"; then
+            echo "Could not extract structured XCTest results; inspect the uploaded xcresult artifact."
+            exit 0
+          fi
+          python3 - "$RUNNER_TEMP/ios-test-results.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              root = json.load(stream)
+
+          failures = []
+
+          def visit(node, current_test=""):
+              if isinstance(node, dict):
+                  node_type = node.get("nodeType")
+                  if node_type == "Test Case":
+                      current_test = node.get("nodeIdentifier") or node.get("name") or current_test
+                  if node_type == "Failure Message":
+                      message = node.get("name") or node.get("message") or node.get("details") or ""
+                      failures.append((current_test, str(message)))
+                  for value in node.values():
+                      visit(value, current_test)
+              elif isinstance(node, list):
+                  for value in node:
+                      visit(value, current_test)
+
+          visit(root)
+          if failures:
+              print("Structured XCTest failures:")
+              for test_name, message in failures:
+                  print(f"- {test_name}: {message}")
+          else:
+              print("No structured failure nodes found; inspect the uploaded xcresult artifact.")
+          PY
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
