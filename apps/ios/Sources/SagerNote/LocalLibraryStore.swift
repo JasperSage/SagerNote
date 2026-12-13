@@ -423,13 +423,20 @@ final class LibraryStore: ObservableObject {
 #endif
             resolved = store
 #if DEBUG
+            let loaded: LibraryLoadResult?
+            if fixture == nil {
+                loaded = try store.load()
+            } else {
+                loaded = nil
+            }
             if let fixture {
                 initialDocument = fixture
                 try store.save(fixture)
                 initialMessage = "资料仅保存在本机。"
-            } else if let loaded = try store.load() {
+            } else if let loaded {
 #else
-            if let loaded = try store.load() {
+            let loaded = try store.load()
+            if let loaded {
 #endif
                 initialDocument = loaded.document
                 initialMessage = loaded.recoveredFrom.map { "已从恢复副本（\($0)）打开资料库。保存后会创建新的恢复点。" }
@@ -505,3 +512,4 @@ final class LibraryStore: ObservableObject {
         } catch let failure { self.error = failure.localizedDescription }
     }
 }
+
