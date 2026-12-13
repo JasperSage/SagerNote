@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
+  "last_audited_commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,107 +1198,92 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "On 1adecdd, iOS #221 built the simulator app but failed 1/38 unit tests and 3/6 UI tests. Commit 8d7b9e2 addresses the request-start fixture, duplicate/disabled create accessibility action and Markdown editor focus/dismiss behavior. iOS #222 simulator App build passed; XCTest/UI remains active. Keep iOS partial and await the result bundle.",
+    "apple_runner_result": "On 8d7b9e2, iOS simulator App build and 38/38 unit tests passed but all six UI flows failed around name-prompt creation, with 10 failed assertions. Artifact 16660342945 SHA-256 dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24 is archived on D. ad472d7 changes to a single keyboard-aware create target; current five-platform workflows are running.",
     "latest_ci_snapshot": {
-      "workflow_head": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
+      "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
       "coverage_status_changes": [],
       "runs": [
         {
-          "name": "Repository Quality #367",
-          "run": 49074474264,
-          "commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-          "result": "passed — sensitive-data scan, source encoding, shared contracts and 12×5 coverage.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474264"
+          "name": "Repository Quality",
+          "run": 49078047563,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
         },
         {
-          "name": "Android #262",
-          "run": 49074474402,
-          "commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-          "result": "passed — data/JVM, APK and Android 35 Compose end-to-end workflow.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474402",
-          "artifact_id": 16659374670,
-          "artifact_digest": "sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9"
+          "name": "Android",
+          "run": 49078047581,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
         },
         {
-          "name": "iOS #222",
-          "run": 49074474262,
-          "commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-          "result": "in_progress — simulator App build passed; XCTest/UI running; no result artifact.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262"
+          "name": "iOS",
+          "run": 49078047643,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
         },
         {
-          "name": "macOS #197",
-          "run": 49074474282,
-          "commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-          "result": "success — App/DMG, bundled MCP and storage recovery workflow passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474282",
-          "artifact_id": 16660306303,
-          "artifact_digest": "sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1"
+          "name": "macOS",
+          "run": 49078047614,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
         },
         {
-          "name": "Windows #203",
-          "run": 49074474313,
-          "commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-          "result": "success — installer, bundled MCP and storage recovery workflow passed.",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474313",
-          "artifact_id": 16660400375,
-          "artifact_digest": "sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b"
+          "name": "Windows",
+          "run": 49078047579,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
         }
       ],
-      "note": "No feature coverage status changed. Keep T04/T05 in_progress and iOS/macOS partial. Physical-device, accessibility, low-storage, process-kill, upgrade and cross-device recovery acceptance remain open."
+      "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
     },
-    "current_head": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-    "latest_validation_head": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
-    "previous_documentation_commit": "9fd41fd180b657747533d083f25b97c60a07ffbf"
+    "current_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+    "latest_validation_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+    "previous_documentation_commit": "493648526b4413e2feec4d3a5f82b926ed6139bf"
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
-    "code_commit": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce",
+    "code_commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
     "runs": [
       {
         "platform": "repository_quality",
-        "run_id": 49074474264,
-        "status": "passed",
-        "scope": "sensitive data, source encoding, shared contracts and 12×5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474264"
+        "run_id": 49078047563,
+        "status": "in_progress",
+        "scope": "privacy, encoding, shared contracts and 12×5 coverage",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
       },
       {
         "platform": "android",
-        "run_id": 49074474402,
-        "status": "passed",
-        "scope": "data/JVM, APK and Android 35 Compose end-to-end workflow passed",
-        "artifact_id": 16659374670,
-        "artifact_digest": "sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474402"
+        "run_id": 49078047581,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
       },
       {
         "platform": "ios",
-        "run_id": 49074474262,
+        "run_id": 49078047643,
         "status": "in_progress",
-        "scope": "simulator App build passed; XCTest/UI active; no result artifact",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474262"
+        "scope": "simulator build and XCTest/UI pending",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
       },
       {
         "platform": "macos",
-        "run_id": 49074474282,
-        "status": "passed",
-        "scope": "macOS App/DMG, bundled MCP and storage recovery workflow",
-        "artifact_id": 16660306303,
-        "artifact_digest": "sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474282"
+        "run_id": 49078047614,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
       },
       {
         "platform": "windows",
-        "run_id": 49074474313,
-        "status": "passed",
-        "scope": "Windows installer, bundled MCP and storage recovery workflow",
-        "artifact_id": 16660400375,
-        "artifact_digest": "sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49074474313"
+        "run_id": 49078047579,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
       }
     ],
     "feature_status_changes": [],
-    "note": "On this exact PR head, Repository Quality, Android, macOS and Windows passed; iOS simulator app build passed but XCTest/UI is still in progress. Preserve existing feature-level coverage statuses until test and device acceptance is complete."
+    "note": "All five workflows for ad472d7 are in progress. Do not change feature status until the current-head jobs complete and remaining device/accessibility/recovery acceptance is recorded."
   },
-  "latest_validation_head": "8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce"
+  "latest_validation_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1"
 }

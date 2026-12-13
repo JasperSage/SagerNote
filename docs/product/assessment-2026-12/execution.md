@@ -1,3 +1,28 @@
+## 2026-12-13 · PR #1 head ad472d7 · five-platform CI running
+
+### iOS failure evidence and follow-up
+
+On 8d7b9e2, the iOS simulator App built and all 38 unit tests passed, but all 6 UI cases failed (10 assertions). They reached the name prompt, typed a name, and found an enabled/hittable `name-create` control; tapping it did not complete the expected creation. Board creation/navigation and folder visibility consequently failed. The retained accessibility snapshots showed the prompt control remained and only the seeded board was listed. iOS artifact [16660342945](https://github.com/JasperSage/SagerNote/actions/runs/49074474262), SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is archived at `D:/code/_sagernote_ci_artifacts_20261213/ios-run-222`.
+
+Commit [ad472d7](https://github.com/JasperSage/SagerNote/commit/ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1) now exposes exactly one create target at a time: a keyboard-toolbar action while the name field is focused and an inline prompt action after focus leaves. UI checks assert the unique target and creation/navigation outcome. Shared schema, storage, credentials and Agent permissions are unchanged.
+
+### Current-head CI
+
+| Workflow | Run | Current result |
+| --- | --- | --- |
+| Repository Quality | [49078047563](https://github.com/JasperSage/SagerNote/actions/runs/49078047563) | In progress. |
+| Android | [49078047581](https://github.com/JasperSage/SagerNote/actions/runs/49078047581) | In progress. |
+| iOS | [49078047643](https://github.com/JasperSage/SagerNote/actions/runs/49078047643) | In progress; app build and XCTest/UI not yet reported. |
+| macOS | [49078047614](https://github.com/JasperSage/SagerNote/actions/runs/49078047614) | In progress. |
+| Windows | [49078047579](https://github.com/JasperSage/SagerNote/actions/runs/49078047579) | In progress. |
+
+Local validation on D: sensitive-data scan, 217-file UTF-8 check, 12×5 matrix, JavaScript/Python contracts, standalone Web package, 8 MiB synthetic recovery corpus and diff check passed. No local Xcode.
+
+### Coverage and next action
+
+`coverage_status_changes=[]`. T04/T05 remain `in_progress`; iOS/macOS remain `partial`. The original user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled at 0 steps and provides no source evidence. Collect all five current-head results; if iOS fails, inspect the result bundle and fix the first reproducible behavior. Keep physical-device, VoiceOver, large-text, low-storage, process-kill, upgrade and cross-device acceptance open. Do not merge/release from this CI snapshot.
+
+
 ## 2026-12-13 · PR #1 head 8d7b9e2 · four workflows passed; iOS XCTest running
 
 ### iOS regression diagnosis and changes

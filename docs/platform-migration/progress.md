@@ -1,3 +1,13 @@
+## 2026-12-13 · ad472d7 five-platform recheck in progress
+
+- iOS #222 on prior head 8d7b9e2 passed simulator App build and 38/38 unit tests but failed all six UI flows at name-prompt creation (10 failed assertions). Artifact 16660342945 SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24` is saved on D:.
+- Commit ad472d7 moves the focused create action to the keyboard toolbar and keeps exactly one accessible create target. Quality, Android, iOS, macOS and Windows workflows were triggered on this exact head and are all running.
+- D: sensitive-data scan, source encoding, contracts, 12×5 matrix, Web packaging and synthetic restore checks passed. No Xcode is installed locally.
+- No feature coverage status changed: T04/T05 stay `in_progress`; iOS/macOS stay `partial`. Device, accessibility, upgrade, low-storage, process-kill and cross-device restore remain open.
+
+Next: wait for the five current-head workflows. Use iOS screenshots/tree and test output to fix any remaining reproducible issue before changing coverage. Simulator build does not replace device acceptance.
+
+
 ## 2026-12-13 · 8d7b9e2 current-head CI
 
 - Repository Quality #367 passed privacy, encoding, shared-contract and 12×5 coverage checks. Android #262, macOS #197 and Windows #203 passed their workflows; artifact IDs and GitHub SHA-256 digests are recorded in [execution.md](../product/assessment-2026-12/execution.md).

@@ -1,3 +1,13 @@
+## 最新接续（2026-12-13 · PR #1 head ad472d7）
+
+- 上一头 [8d7b9e2](https://github.com/JasperSage/SagerNote/commit/8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce) 的质量、Android、macOS、Windows workflow 全部通过；iOS #222 模拟器 App 构建与 38/38 XCTest 单测通过，但 UI 0/6、10 条断言失败。共同点是键盘打开时命名弹层的“创建”动作点击后未完成创建/路由，导致新画板没打开、文件夹未出现在列表。[iOS #222](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) · 结果包 [16660342945](https://github.com/JasperSage/SagerNote/actions/runs/49074474262) · SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`，已在 D 盘存档 `D:\code\_sagernote_ci_artifacts_20261213\ios-run-222`。
+- 新提交 [ad472d7](https://github.com/JasperSage/SagerNote/commit/ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1) 把键盘聚焦时的唯一“创建”动作放入键盘工具栏，失焦时显示弹层内动作，避免重复辅助功能标识和键盘区域命中歧义；UI 断言改为检查唯一可操作目标。未改共享 Schema、存储格式、凭证或 Agent 权限。
+- 新代码头五项 CI 已启动：质量 [https://github.com/JasperSage/SagerNote/actions/runs/49078047563](https://github.com/JasperSage/SagerNote/actions/runs/49078047563)、Android [https://github.com/JasperSage/SagerNote/actions/runs/49078047581](https://github.com/JasperSage/SagerNote/actions/runs/49078047581)、iOS [https://github.com/JasperSage/SagerNote/actions/runs/49078047643](https://github.com/JasperSage/SagerNote/actions/runs/49078047643)、macOS [https://github.com/JasperSage/SagerNote/actions/runs/49078047614](https://github.com/JasperSage/SagerNote/actions/runs/49078047614)、Windows [https://github.com/JasperSage/SagerNote/actions/runs/49078047579](https://github.com/JasperSage/SagerNote/actions/runs/49078047579) 均 `in_progress`。
+- 本轮 D 盘敏感数据、217 个源/配置 UTF-8、12×5 覆盖、JS/Python Schema、Web standalone、8 MiB 合成恢复与 diff 检查通过；没有发现凭证或私钥。本机无 Xcode。
+- 覆盖未升级：T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。真机、辅助功能、低存储、强杀恢复、升级和跨设备验收尚未闭环。
+
+接续：等待 ad472d7 五项 workflow 终态；优先检验 iOS 键盘创建流程。若再失败，取 xcresult 截图/辅助功能树并修复；随后同步最终矩阵与交接。不要合并或发布。
+
 ## 最新接续（2026-12-13 · PR #1 head 8d7b9e2）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。代码提交 [8d7b9e2](https://github.com/JasperSage/SagerNote/commit/8d7b9e2d0a34e5bd657c169cc9e0d01452ea29ce) 修复 iOS #221 暴露的问题：请求取消测试启动信号时序、创建按钮辅助功能标识重复、Markdown 格式菜单应用后键盘失焦，并在关闭/保存编辑器时结束输入焦点。未改共享 Schema、存储格式、凭证或 Agent 权限。

@@ -1,3 +1,13 @@
+## 2026-12-13 · PR #1 head ad472d7 · creation UI regression under recheck
+
+- iOS #222 on 8d7b9e2 passed simulator build and 38/38 unit tests, but failed 6/6 UI scenarios (10 assertions). The typed name and enabled/hittable create target were present; pressing it did not commit folder/board creation, so later navigation and restore checks could not proceed. Artifact 16660342945, SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is retained under `D:\code\_sagernote_ci_artifacts_20261213\ios-run-222`.
+- Commit ad472d7 exposes a single create action in the keyboard toolbar while focused and one inline action otherwise. The same accessibility ID is never present twice. Five current-head CI workflows are running; see [execution log](../product/assessment-2026-12/execution.md).
+- D: privacy scan, UTF-8, 12×5 coverage, JS/Python contracts, Web standalone and 8 MiB recovery checks passed. Original iOS #48745167611 was cancelled with zero steps.
+- Keep T04/T05 `in_progress` and iOS/macOS `partial`. Physical devices, accessibility, low storage, interrupted writes, app upgrade and cross-device restore remain unverified.
+
+Next: finish the ad472d7 workflows, inspect iOS result bundle, fix if needed, then rerun the five checks on the final code head. Do not promote coverage on simulator compilation alone.
+
+
 ## 2026-12-13 · PR #1 head 8d7b9e2 · iOS regression fix under test
 
 - iOS #221 on the prior head built the simulator App, then failed 1/38 unit tests and 3/6 UI tests. Commit 8d7b9e2 repairs the cancellation fixture, removes duplicate create accessibility actions, keeps keyboard focus after Markdown formatting, and dismisses input focus on close/save. It does not change the shared data format or storage.
