@@ -41,12 +41,16 @@ struct LibraryScreen: View {
     }
 
     var body: some View {
-        libraryList
+        ZStack {
+            libraryList
+            // Keep the modal outside the UIKit-backed List so keyboard-time taps
+            // hit the prompt instead of the scrolling container.
+            promptOverlay
+        }
             .toolbar { toolbarContent }
             .onChange(of: creation?.id) { _, newValue in
                 if newValue != nil { searchFocused = false }
             }
-            .overlay { promptOverlay }
             .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: [.json, .sagerBundle],
