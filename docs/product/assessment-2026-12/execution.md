@@ -1,19 +1,28 @@
-## 2026-12-13 · PR #1 head 1adecdd · iOS 键盘创建与 Markdown 菜单
+## 2026-12-13 · PR #1 head 1adecdd · Android/macOS/Windows passed; iOS UI run pending
 
-### iOS #220 结果
+### iOS failure evidence and fix
 
-iOS #220（c280624）构建成功、38/38 XCTest 通过，UI 2/6 通过、4 项失败：搜索 query 往返与文件夹/画板导航通过；Markdown “引用”菜单选项未在 XCUI 查询窗口出现，编辑器事件循环有等待超时；新建画板在键盘显示时的创建按钮禁用/不可点，且一项创建后没有进入画板。完整工件 [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687)，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，D 盘路径 D:/code/_sagernote_ci_artifacts_20261213/ios220。
+iOS #220 on c280624 built the simulator app and passed 38/38 XCTest, but UI was 2/6. The UI hierarchy showed the new-board `name-create` frame at y=210–244 pt while `SystemInputAssistantView` occupied y=224–268 pt; the action center was covered by the keyboard accessory. The nested-folder case also showed a visible typed value while the button remained disabled, consistent with name state living below a recreating screen boundary. A keyboard-open confirmationDialog also made the Markdown menu item hard for XCUI to find. The result bundle is artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687), SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`, retained at `D:/code/_sagernote_ci_artifacts_20261213/ios220`.
 
-### 当前修复与验证
+- Commit [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0) lifts canvas-name state into `LibraryScreen`, and moves the primary Create action to the system keyboard toolbar.
+- Commit [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd) replaces the Markdown `confirmationDialog` with an anchored `Menu` and stable accessibility identifiers.
+- These changes do not alter shared Schema, storage, credentials, or Agent permissions.
 
-- [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0)：将新建名称状态提升到 LibraryScreen，并把键盘中的主操作放入系统 keyboard toolbar，便于聚焦输入时直接创建。
-- [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd)：将 Markdown 更多格式从 confirmationDialog 换成锚定 Menu，为菜单项提供稳定 accessibility identifier。
-- 两项改动不触及共享 Schema、存储格式、密钥、Agent 权限。iOS #221 正在验证，不能提前宣布通过。Repository Quality #366 通过；Android #261、macOS #196、Windows #202 当前均 in_progress。
-- 本机已复跑敏感数据、UTF-8、12×5 矩阵、JS/Python 契约、Web 包、合成恢复语料和差异检查；无本机 Xcode。
+### Current-head evidence
 
-### 覆盖与下一步
+| Check | Run | Result |
+| --- | --- | --- |
+| Repository Quality | [#366](https://github.com/JasperSage/SagerNote/actions/runs/49068483008) | Passed: privacy, UTF-8, shared contracts and 12×5 coverage. |
+| Android | [#261](https://github.com/JasperSage/SagerNote/actions/runs/49068482975) | Passed: data/JVM, APK, Android 35 Compose E2E 28/28. |
+| macOS | [#196](https://github.com/JasperSage/SagerNote/actions/runs/49068482986) | Passed: desktop build and packaging workflow. |
+| Windows | [#202](https://github.com/JasperSage/SagerNote/actions/runs/49068483075) | Passed: desktop build and packaging workflow. |
+| iOS | [#221](https://github.com/JasperSage/SagerNote/actions/runs/49068482951) | Simulator app build passed; XCTest/UI step still running at 2026-12-13 13:19 China time. No test result artifact yet. |
 
-coverage_status_changes=[]。T04/T05 继续 in_progress，iOS/macOS 保持 partial。先收齐 #221 六项 UI 与同头其余平台终态；若有失败，保存 xcresult、层级与截图，再按首错修复。真机、VoiceOver、低存储、强杀写入恢复和跨设备恢复仍需独立验收。
+Artifact files and hashes are indexed at `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/README.md` and `manifest.json`. Android, macOS and Windows archives and package sidecars were independently checked. The iOS simulator test is not counted as passed while the workflow is active.
+
+### Coverage and next step
+
+`coverage_status_changes=[]`. T04/T05 remain `in_progress`; iOS/macOS remain `partial`. The original user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled at zero steps and contains no source build evidence. Local sensitive-data scan, source encoding, 12×5 matrix, JS/Python contracts, standalone Web packaging, synthetic recovery corpus and whitespace checks passed on D:. Next, collect iOS #221 XCTest, all six UI results and xcresult. If it fails, inspect screenshots/hierarchy and fix the first reproducible issue. Device, VoiceOver, large text, low-storage, process-kill recovery and cross-device acceptance remain separate work; do not merge or release from this verification step.
 
 
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
