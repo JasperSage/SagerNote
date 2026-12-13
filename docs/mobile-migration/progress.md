@@ -1,3 +1,12 @@
+## 2026-12-13 · PR #1 head b8fc0e4 · 五端复测运行中
+
+- iOS run #225：模拟器构建、38/38 单测通过；UI 3/6 失败。失败集中在键盘创建目标命中、重复无障碍动作、重启后点开已保存画板不导航。artifact 16667340441，SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19` 已归档。
+- b8fc0e4 使用稳定导航路由，让名称弹层只保留一个创建目标，并在键盘显示时上移；同头 iOS #226 正在验证这三处交互。代码变更没有触及共享数据契约或存储格式。
+- 同头质量检查 #371 通过；Android #266、iOS #226、macOS #201、Windows #207 正在运行。D 盘本地隐私扫描、源码编码、共享契约、12×5 覆盖与 Web 包检查通过。
+- T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。模拟器结果不会替代真机、VoiceOver、低存储、强杀恢复和跨设备验证。
+
+接续：读取 #226 全部 UI 断言和结果包，再按同一代码头收齐其余平台结果；发生失败时先归档报告、定位首个可复现问题后修复。
+
 ## 2026-12-13 · Four platform workflows passed; iOS XCTest remains active
 
 - Current head 10bba997eba5ab3431b824e737852aea76dda9fa passed Repository Quality, Android, macOS and Windows workflows. Android E2E is 28/28; macOS DMG/app ZIP and Windows installer were hash-checked and saved in the D archive. See docs/HANDOFF.md for artifact IDs, hashes and paths.
