@@ -1252,41 +1252,53 @@
       {
         "platform": "repository_quality",
         "run_id": 49088616679,
-        "status": "in_progress",
-        "scope": "privacy, encoding, shared contracts and 12×5 coverage",
+        "status": "passed",
+        "scope": "privacy, encoding, shared schema and 12×5 coverage",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616679"
       },
       {
         "platform": "android",
         "run_id": 49088616638,
-        "status": "in_progress",
-        "scope": "current-head Android build and tests",
+        "status": "passed",
+        "scope": "data/JVM, APK and Android 35 Compose E2E 28/28",
+        "artifact_id": 16665861583,
+        "artifact_sha256": "f93249650ce5c3212a54d210c4f19106dd9f30039b24f7340138800dab00e463",
+        "package_sha256": "a7b80dc0c00e5d0eb50e80a1218f2ce60b6cd5a04f5f9aedbf72960e53375560",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616638"
       },
       {
         "platform": "ios",
         "run_id": 49088616637,
-        "status": "queued",
-        "scope": "simulator build, XCTest and UI regression",
+        "status": "in_progress",
+        "scope": "simulator app build passed; XCTest/UI running",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616637"
       },
       {
         "platform": "macos",
         "run_id": 49088616625,
-        "status": "queued",
-        "scope": "desktop build and packaging",
+        "status": "passed",
+        "scope": "WebKit, host tests, DMG/app ZIP, storage recovery and MCP",
+        "artifact_id": 16665799444,
+        "artifact_sha256": "a516ae531cb4cbc3af2647f382062ca91031c35796672b10492f1ef7d11f356e",
+        "package_sha256": {
+          "dmg": "b9df709482fb38d6c0950ef8cf2152a2596fb06fb212c138e58b7693ba06a72f",
+          "app_zip": "79c5222108ef690c444234b0fc881e173df8f7d225d72b70c9a8f0630da98aac"
+        },
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616625"
       },
       {
         "platform": "windows",
         "run_id": 49088616629,
-        "status": "in_progress",
-        "scope": "desktop build and packaging",
+        "status": "passed",
+        "scope": "browser/MCP, Tauri/Rust, NSIS installer, recovery and packaged MCP",
+        "artifact_id": 16665513335,
+        "artifact_sha256": "2100488921c2ecaddbb336f87c26d54deb62c79892343f15af1d72931b54f31f",
+        "package_sha256": "f64f9e85d8af8ccc83cac47e77982cadc1bf5cde2f06e8abb78acc1f0f8ed054",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616629"
       }
     ],
     "feature_status_changes": [],
-    "note": "Prior iOS run 49082017361 built the simulator and passed 38/38 unit tests, but UI 6/6 had 7 failures. Its result artifact 16663989306 (SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398) is archived on D:. Commit 10bba99 fixes duplicate keyboard/prompt action identifiers; the new five-platform CI is pending. T04/T05 remain in_progress and iOS/macOS remain partial."
+    "note": "Four current-head workflows passed and their packages/reports are archived on D:. iOS simulator build passed, XCTest/UI remains active; no artifact is available yet. Previous iOS run 49082017361 had 7 UI failures after 38/38 unit tests passed. T04/T05 remain in_progress and iOS/macOS remain partial."
   },
   "latest_validation_head": "c27273d2c3a797764ecd67c9840dc40e529a5263"
 }
