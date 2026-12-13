@@ -1,11 +1,11 @@
-## 2026-12-13 · iOS #220 失败诊断与 #221 修复验证中（head 1adecdd）
+## 2026-12-13 · 同头四项通过，iOS #221 测试运行中（1adecdd）
 
-- iOS #220 在 c280624 上 Simulator App build、38/38 单测通过；六项 UI 中 2 项通过、4 项失败。搜索与文件夹导航通过；剩余断言包含 Markdown 更多格式查询超时、键盘中的新建操作禁用/不可点、创建后未进入画板。artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687)，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios220。
-- #221 的两个 iOS 改动：新建名称绑定提升到 LibraryScreen，并将“创建”放入系统键盘工具栏；编辑器“更多格式”改用锚定 Menu 和可访问项 ID。新头代码 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd)。
-- 当前 #221 正在运行，尚无构建/单测/UI 终态。Repository Quality #366 已通过；Android #261、macOS #196、Windows #202 也仍在运行。
-- 数据契约、密文草稿、自动恢复点及权限范围无改动；覆盖矩阵不升格。iOS/macOS 继续 partial，T04/T05 继续 in_progress；尚缺真机、VoiceOver、大字、低存储和进程中断恢复验收。
+- Repository Quality #366、Android #261、macOS #196、Windows #202 成功；Android 数据/JVM 与 APK 通过，Compose E2E 28/28。安装包及归档 SHA-256 在 `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/manifest.json`。
+- iOS #220 旧头通过 simulator build 和 38/38 XCTest，但 UI 2/6。截图层级显示新建按钮中心被系统键盘辅助栏遮挡约 20pt。#221 把新建名称状态提升到稳定父视图、将主动作放进键盘工具栏，并把更多格式菜单改为锚定 Menu。
+- 同头 iOS #221 simulator app build 通过，测试步骤仍在运行；尚无 38 项单测、六项 UI 结果或结果包，不能标成功。原始 #48745167611 在 runner 第一步前取消，0 steps。
+- 不改共享 Schema、密文草稿、恢复点或权限；12×5 特性覆盖状态不升级。T04/T05 仍 in_progress，iOS/macOS 仍 partial。真机与无障碍、低存储、进程中断、跨设备恢复验收仍缺。
 
-接续：读取 #221 的 App build、38 项 XCTest、六项 UI 和完整 xcresult；若失败按首个可复现问题修复，不通过模拟器替代设备验收。
+接续先拿到 #221 完整终态；若 UI 失败，提取 xcresult 的层级/截图并按首个可复现断言修复，再跑同头所有工作流。
 
 
 ## 2026-12-13 · iOS #206 失败诊断与回归修复（b1d18bc：四端 CI 通过，iOS 排队）
