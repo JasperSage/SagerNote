@@ -1296,55 +1296,64 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "workflow_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "code_commit": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
+    "workflow_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49161246727,
+        "run_id": 49170918770,
         "status": "passed",
         "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918770"
       },
       {
         "name": "android",
-        "run_id": 49161246585,
+        "run_id": 49170918711,
         "status": "passed",
-        "scope": "Android 35 Compose E2E 28/28",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585",
-        "artifact_id": 16696606107,
-        "artifact_sha256": "dac51d7282803715356d3e4e6d58b69fa460f5aa16cf64940d6a0da7313a53c2"
+        "scope": "Android 构建与 Compose E2E",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918711",
+        "artifact_id": 16699184518,
+        "artifact_sha256": "3f2b3f644e4ff94dc3a570514baf5729f2e56d374f3fef2e626d7e873bc76294",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\android\\sagernote-android-280-1.zip"
       },
       {
         "name": "ios",
-        "run_id": 49161246595,
-        "status": "passed",
-        "scope": "模拟器构建、LaunchScreen、38/38 单测和 6/6 UI 测试；此前 Markdown 断言通过",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595",
-        "artifact_id": 16697242680,
-        "artifact_sha256": "539caa67965b470c37566c48c2e9bc9f4eceb9e546f788da80e552454dd5bc41"
+        "run_id": 49170918683,
+        "status": "in_progress",
+        "scope": "模拟器构建和 LaunchScreen 检查通过；XCTest 仍运行；无结果归档",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918683",
+        "job_id": 151261407502
       },
       {
         "name": "windows",
-        "run_id": 49161246596,
+        "run_id": 49170918687,
         "status": "passed",
-        "scope": "浏览器/MCP、桌面布局、Rust、NSIS 安装、重启恢复、T06",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596"
+        "scope": "Windows 桌面构建、测试和安装包",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918687",
+        "artifact_id": 16700203989,
+        "artifact_sha256": "c22bc132459c5c781c0093686c678c3974964231e7414ffc4a7e0c1dfc34c681",
+        "installer_sha256": "300cddc0801ca87e8fd48bd0e45aefb6393959cca965f7e8fe527500fd76627d",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\windows\\sagernote-windows-installer.zip"
       },
       {
         "name": "macos",
-        "run_id": 49161246681,
+        "run_id": 49170918748,
         "status": "passed",
-        "scope": "WebKit、桌面宿主、App/DMG、MCP、存储恢复、T06",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681"
+        "scope": "WebKit、桌面宿主测试、App/DMG、MCP 和存储恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49170918748",
+        "artifact_id": 16700671806,
+        "artifact_sha256": "40ccaaf2f4575a791c30343f064cae56dc297d757ebc946c1755e79ce62dcbf6",
+        "dmg_sha256": "f11fe0df1a6e55dc327c1f51a7b710ad07b05275ec35a0f3e1b733d2427f5137",
+        "app_zip_sha256": "3fe221f785d7ffa93d89c76e15866d304b56bf88b1d377b7547dca9151b428cd",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\e73659f-current-head\\macos\\sagernote-macos-preview.zip"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "All five current-head workflows passed. iOS #237: simulator build, LaunchScreen, 38/38 unit tests and 6/6 UI tests passed; the prior c1da557 Markdown assertion passed unchanged. The iOS UI suite took 1253.830 seconds, including 615.767 seconds for nested-folder scroll. Windows/macOS packaging, recovery and MCP checks passed. Platform/feature coverage statuses remain unchanged because device/accessibility/upgrade acceptance remains."
+    "note": "Current-head CI is partially complete: Repository Quality, Android, Windows, and macOS passed; iOS simulator build and LaunchScreen passed while XCTest remains in progress. No platform or feature coverage cell changed. latest_validation_head remains e4dd021 until all current-head checks finish; iOS/macOS remain partial pending device, accessibility, storage, process-death, upgrade and recovery acceptance."
   },
   "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-  "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+  "current_head": "e73659fb644c0e0fa0ac0761b64080b17e4ec436",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
