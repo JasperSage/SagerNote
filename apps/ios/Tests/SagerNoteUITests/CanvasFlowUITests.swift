@@ -18,8 +18,10 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 8))
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The name field must own the keyboard before typing.")
+        XCTAssertEqual(app.buttons.matching(identifier: "name-create-inline").count, 0,
+                       "The keyboard action should replace the sheet action in the accessibility tree.")
         name.typeText(boardName)
-        let createButton = app.buttons["name-create"]
+        let createButton = app.buttons["name-create-keyboard"]
         guard createButton.waitForExistence(timeout: 5) else {
             XCTFail("The canvas creation action should exist after entering a name.")
             return
@@ -124,9 +126,9 @@ final class CanvasFlowUITests: XCTestCase {
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText(boardName)
-        let createButton = app.buttons["name-create"]
+        let createButton = app.buttons["name-create-keyboard"]
         XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
-        XCTAssertEqual(app.buttons.matching(identifier: "name-create").count, 1,
+        XCTAssertEqual(app.buttons.matching(identifier: "name-create-keyboard").count, 1,
                        "The focused name prompt should expose one create action in the keyboard toolbar.")
         XCTAssertTrue(waitForHittable(createButton), "The create action should remain available from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
         createButton.tap()
@@ -167,7 +169,7 @@ final class CanvasFlowUITests: XCTestCase {
         folderField.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         folderField.typeText(folderName)
-        let createFolder = app.buttons["name-create"]
+        let createFolder = app.buttons["name-create-keyboard"]
         XCTAssertTrue(createFolder.waitForExistence(timeout: 5))
         XCTAssertTrue(waitForEnabled(createFolder), "Typing a folder name should enable creation; value=\(String(describing: folderField.value)), button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         XCTAssertTrue(waitForHittable(createFolder), "The folder creation action should remain available from the keyboard toolbar; button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
@@ -225,7 +227,7 @@ final class CanvasFlowUITests: XCTestCase {
             name.tap()
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
             name.typeText(boardName)
-            let createButton = app.buttons["name-create"]
+            let createButton = app.buttons["name-create-keyboard"]
             XCTAssertTrue(createButton.waitForExistence(timeout: 5))
             XCTAssertTrue(waitForEnabled(createButton), "A non-empty canvas name should enable creation.")
             XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable from the keyboard toolbar; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
@@ -282,7 +284,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return nil
             }
             folderField.typeText(folderName)
-            let createButton = app.buttons["name-create"]
+            let createButton = app.buttons["name-create-keyboard"]
             guard createButton.waitForExistence(timeout: 5) else {
                 XCTFail("The create-folder action should exist after entering a name.")
                 return nil
@@ -334,7 +336,7 @@ final class CanvasFlowUITests: XCTestCase {
                 return false
             }
             nameField.typeText(boardName)
-            let createButton = app.buttons["name-create"]
+            let createButton = app.buttons["name-create-keyboard"]
             guard waitForEnabled(createButton) else {
                 XCTFail("A non-empty canvas name should enable creation; value=\(String(describing: nameField.value)).")
                 return false
@@ -423,7 +425,7 @@ final class CanvasFlowUITests: XCTestCase {
         name.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText("Research")
-        let createButton = app.buttons["name-create"]
+        let createButton = app.buttons["name-create-keyboard"]
         guard createButton.waitForExistence(timeout: 5) else {
             XCTFail("The create action should exist after entering a canvas name.")
             return

@@ -381,6 +381,7 @@ private struct NamePromptSheet: View {
     let onCancel: () -> Void
     let onCreate: (String) -> Void
     @FocusState private var focused: Bool
+    @State private var keyboardIsPresented = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -401,17 +402,17 @@ private struct NamePromptSheet: View {
                 .accessibilityIdentifier("name-prompt")
             HStack {
                 Button("取消", action: onCancel).buttonStyle(.bordered)
-                    .accessibilityIdentifier("name-cancel")
+                    .accessibilityIdentifier("name-cancel-inline")
                 Spacer()
                 Button("创建", action: submit).buttonStyle(.borderedProminent)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create")
+                    .accessibilityIdentifier("name-create-inline")
             }
             // Keep the action row in the view tree while the keyboard is up. Removing it
             // on focus changes can make SwiftUI reparent the focused field and lose input.
-            .opacity(focused ? 0 : 1)
-            .accessibilityHidden(focused)
-            .allowsHitTesting(!focused)
+            .opacity(keyboardIsPresented ? 0 : 1)
+            .accessibilityHidden(keyboardIsPresented)
+            .allowsHitTesting(!keyboardIsPresented)
         }
         .padding(22)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -421,12 +422,18 @@ private struct NamePromptSheet: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Button("取消", action: onCancel)
-                    .accessibilityIdentifier("name-cancel")
+                    .accessibilityIdentifier("name-cancel-keyboard")
                 Spacer()
                 Button("创建", action: submit)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create")
+                    .accessibilityIdentifier("name-create-keyboard")
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsPresented = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardIsPresented = false
         }
     }
 
