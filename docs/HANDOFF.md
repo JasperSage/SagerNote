@@ -1,12 +1,13 @@
-## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android 通过，iOS/桌面测试进行中）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android/Windows 通过，iOS/macOS 复测中）
 
-- c4cc1c1 的 iOS #228 模拟器构建和 38/38 单测通过，UI 0/6：六条流程都无法命中创建按钮。XCTest 报告按钮坐标在键盘上方却没有有效触摸点。诊断包 [16674580725](https://github.com/JasperSage/SagerNote/actions/runs/49106069086/artifacts/16674580725)，SHA-256 `aca30571c8b937dabb1c77bafd31b581e052937f9fb1b392e4542593982676c2`。
-- 修复提交 [04fbb71](https://github.com/JasperSage/SagerNote/commit/04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c) 在新建/恢复弹层打开时禁用底层 UIKit List 的触摸并从无障碍树隐藏，数据契约和持久化不变。
-- Repository Quality [#49110422293](https://github.com/JasperSage/SagerNote/actions/runs/49110422293) 已通过；Android [#49110422414](https://github.com/JasperSage/SagerNote/actions/runs/49110422414) 通过构建、数据测试与 Android 35 Compose E2E 28/28，APK 已归档。
-- iOS [#49110422274](https://github.com/JasperSage/SagerNote/actions/runs/49110422274) 正跑模拟器测试；macOS [#49110422264](https://github.com/JasperSage/SagerNote/actions/runs/49110422264) 正检查 Tauri target；Windows [#49110422280](https://github.com/JasperSage/SagerNote/actions/runs/49110422280) 正构建 NSIS 安装器。Web 浏览器/MCP 检查随桌面工作流收尾，尚未宣告通过。
-- 覆盖格无变化：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。模拟器/CI 仍不替代真机、读屏、低存储、强杀与升级恢复验收。
+- c4cc1c1 的 iOS #228 模拟器构建和 38/38 单测通过，UI 0/6：六条流程都无法命中键盘上方的创建按钮。诊断包 [16674580725](https://github.com/JasperSage/SagerNote/actions/runs/49106069086/artifacts/16674580725)，SHA-256 `aca30571c8b937dabb1c77bafd31b581e052937f9fb1b392e4542593982676c2`。
+- 修复提交 [04fbb71](https://github.com/JasperSage/SagerNote/commit/04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c) 在新建/恢复弹层打开时禁用底层 UIKit List 的触摸并从无障碍树隐藏。
+- Repository Quality [#49110422293](https://github.com/JasperSage/SagerNote/actions/runs/49110422293) 通过。Android [#49110422414](https://github.com/JasperSage/SagerNote/actions/runs/49110422414) 的数据测试、APK 与 Android 35 Compose E2E 28/28 通过。
+- Windows [#49110422280](https://github.com/JasperSage/SagerNote/actions/runs/49110422280) 的 Web/MCP、桌面布局、Rust 单测、NSIS 安装器和存储恢复通过；安装器 SHA-256 `a9ad5f0ee93b3067d3cd43c3d94a4dc19b55bc238e3b3e2cc77663fbd19145da`。同头 T06 Windows benchmark 30 次冷样本 p95 95.01 ms，详情见[性能记录](product/assessment-2026-12/performance.md)。
+- iOS [#49110422274](https://github.com/JasperSage/SagerNote/actions/runs/49110422274) 正跑模拟器测试；macOS [#49110422264](https://github.com/JasperSage/SagerNote/actions/runs/49110422264) 正跑桌面宿主单测，结果未出。当前头 Web 通过 Windows 路径验证，macOS/WebKit 检查待收尾。
+- 覆盖格无变化：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`；真机、读屏、低存储、强杀及升级恢复仍需验收。
 
-接续：收齐 04fbb71 五端工作流，重点确认 iOS 原有六条失败 UI 流程能否通过；否则先查看首条失败的截图和 accessibility hierarchy 再修。
+接续：收齐 iOS #49110422274 和 macOS #49110422264。优先检查 iOS 的原 6 条创建/导航流程，再依据同头结果继续实现。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

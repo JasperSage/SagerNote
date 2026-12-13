@@ -1,8 +1,6 @@
 ## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android 通过，iOS 复测中）
 
-Android #49110422414 已通过 APK/data 检查及 Android 35 Compose E2E 28/28。iOS 仍在运行模拟器测试，验证新建和恢复弹层打开时禁用底层 List 交互的修复。macOS、Windows 同头检查尚未结束。
-
-上一头 iOS #228 的 38/38 单测通过、6/6 UI 失败；失败集中于键盘弹出时创建按钮缺少命中点。T04/T05 继续 `in_progress`，iOS/macOS 继续 `partial`，等真机、读屏、恢复等剩余验收。
+Android #49110422414 已通过数据测试、APK 和 Android 35 Compose E2E 28/28。iOS #49110422274 正在跑模拟器测试，验证弹层期间底层 List 退出触摸和无障碍树的修复。T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`；真机、读屏、低存储、强杀和升级恢复未验收。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

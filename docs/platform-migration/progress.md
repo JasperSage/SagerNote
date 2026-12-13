@@ -1,10 +1,10 @@
-## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android 通过，iOS 与桌面 CI 进行中）
+## 最新续接（2026-12-13 · PR #1 head 04fbb71 · Android/Windows 通过，iOS/macOS 检查中）
 
-- Repository Quality #49110422293 通过敏感数据、源码编码、共享契约和 12×5 覆盖。
-- Android #49110422414 通过构建、数据测试与 Android 35 Compose E2E 28/28，artifact 16675320193 已归档。
-- iOS #49110422274 正跑模拟器测试；macOS #49110422264 正检查 Tauri target；Windows #49110422280 正构建 NSIS 安装器。当前头 Web 与桌面结果仍待收齐。
-- 上一头 iOS #228 构建和 38/38 单测通过、UI 0/6。04fbb71 在提示弹层显示时停用底层列表触摸与无障碍入口，正在同头复测。
-- 覆盖状态不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`。
+- Repository Quality #49110422293 通过敏感数据、UTF-8、共享合同与 12×5 检查。
+- Android #49110422414 通过 APK/data 与 Android 35 Compose E2E 28/28。
+- Windows #49110422280 通过 Web/MCP、桌面布局、Rust、NSIS 安装器与恢复检查；安装器 SHA-256 已归档。Windows T06 附件读取基准也已保存。
+- iOS #49110422274 正跑模拟器测试；macOS #49110422264 正跑桌面宿主单测。iOS 当前头对命名弹层的 List 命中修复仍待验收。
+- 覆盖状态不变：T04/T05 `in_progress`，iOS/macOS `partial`。
 ## 历史快照（之前的代码头）
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。

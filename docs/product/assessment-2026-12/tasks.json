@@ -34,7 +34,7 @@
         "name": "Android",
         "run": 49110422414,
         "commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-        "result": "passed: data, APK and Android 35 Compose E2E 28/28",
+        "result": "passed: data tests, APK and Android 35 Compose E2E 28/28",
         "artifact": 16675320193,
         "artifact_digest": "sha256:cbfb1bccd1d9b4fa82b547c51eaccc9e94d2683dcc50c1eff966930630c0faf3",
         "apk_sha256": "882079fa59a3a9f57f5aff7d4a3e66946da64f38151bd89ca310a99fb364487f",
@@ -44,21 +44,24 @@
         "name": "iOS",
         "run": 49110422274,
         "commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-        "result": "in progress: simulator build and full xcodebuild test suite",
+        "result": "in progress: full simulator xcodebuild test suite",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
       },
       {
         "name": "macOS",
         "run": 49110422264,
         "commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-        "result": "in progress: Tauri target check",
+        "result": "in progress: shared desktop host unit tests",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
       },
       {
         "name": "Windows",
         "run": 49110422280,
         "commit": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
-        "result": "in progress: NSIS installer build",
+        "result": "passed: browser/MCP, Rust, NSIS and storage recovery",
+        "artifact": 16675410890,
+        "artifact_digest": "sha256:53e2e6a9ab06fee05ea031c520fd7cc7e96b86d4521d426a8ce2d8f749aad91c",
+        "installer_sha256": "a9ad5f0ee93b3067d3cd43c3d94a4dc19b55bc238e3b3e2cc77663fbd19145da",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
       }
     ],
@@ -82,7 +85,7 @@
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Android #49110422414 and Repository Quality #49110422293 passed on 04fbb71. Wait for iOS #49110422274, macOS #49110422264 and Windows #49110422280 terminal results.",
+    "next_action": "Android #49110422414 and Windows #49110422280 passed; Web packed browser/MCP checks passed on Windows. Await iOS #49110422274 UI results and macOS #49110422264 host tests/WebKit checks.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -2937,8 +2940,8 @@
             49110422280,
             49110422264
           ],
-          "status": "in_progress",
-          "scope": "packed Web browser/MCP/layout checks on Windows and macOS"
+          "status": "partial",
+          "scope": "Windows packed Web/Chromium/MCP checks passed; macOS WebKit/browser checks still running"
         },
         {
           "platform": "android",
@@ -2954,26 +2957,34 @@
           "platform": "ios",
           "run_id": 49110422274,
           "status": "in_progress",
-          "scope": "simulator app build and full xcodebuild test suite",
+          "scope": "full simulator xcodebuild test suite",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422274"
         },
         {
           "platform": "macos",
           "run_id": 49110422264,
           "status": "in_progress",
-          "scope": "Tauri target check",
+          "scope": "shared desktop host unit tests",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422264"
         },
         {
           "platform": "windows",
           "run_id": 49110422280,
-          "status": "in_progress",
-          "scope": "NSIS installer build",
+          "status": "passed",
+          "scope": "browser/MCP, desktop layout, Rust tests, NSIS installer and storage recovery",
+          "artifact_id": 16675410890,
+          "artifact_digest": "sha256:53e2e6a9ab06fee05ea031c520fd7cc7e96b86d4521d426a8ce2d8f749aad91c",
+          "installer_sha256": "a9ad5f0ee93b3067d3cd43c3d94a4dc19b55bc238e3b3e2cc77663fbd19145da",
+          "t06_artifact_id": 16674990795,
+          "t06_archive_sha256": "6edadd213f647574adc0996aa003e0459864d5eb5f42f6a63468ff7c8b7e3fd6",
+          "cold_p95_ms": 95.01,
+          "warm_p95_ms": 78.09,
+          "process_cold_p95_ms": 110.16,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49110422280"
         }
       ],
       "feature_status_changes": [],
-      "note": "Repository Quality passed; Android build/data tests and Compose E2E 28/28 passed on 04fbb71. iOS, macOS and Windows checks are still active; packed Web checks have not all completed. The previous c4cc1c1 iOS run failed 6/6 UI flows despite 38/38 unit tests passing; the current change disables and hides the underlying List while a prompt is visible. No feature coverage changed.",
+      "note": "Repository Quality, Android (28/28) and Windows passed on 04fbb71. Web packed/browser/MCP passed on Windows; macOS WebKit/browser and desktop host tests remain in progress. iOS simulator tests remain in progress. No feature coverage changed.",
       "workflow_head": "04fbb71d9f8104c4c6f9b0b811167c356fb2cb0c",
       "coverage_status_changes": []
     },

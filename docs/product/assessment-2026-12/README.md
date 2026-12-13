@@ -1,10 +1,8 @@
 ## 最新工程验收（2026-12-13 · PR #1 head 04fbb71）
 
-同头 Repository Quality 与 Android 通过；Android Compose E2E 28/28。iOS 模拟器测试、macOS Tauri target、Windows 安装包和 Web 浏览器检查还在运行。
+Repository Quality、Android 和 Windows 同头检查通过；Android Compose E2E 28/28，Windows 安装包、MCP 和存储恢复通过。iOS 模拟器测试与 macOS 桌面宿主单测仍在运行。
 
-c4cc1c1 的 iOS 失败证据显示创建按钮可见但不能触摸，38/38 单测通过而 6/6 UI 失败。04fbb71 让底层列表在弹层打开时退出触摸与无障碍树；交接记录和任务列表跟踪同一组 UI 回归。
-
-功能状态不变：T04/T05 `in_progress`，iOS/macOS `partial`。
+04fbb71 的 iOS 点击修复尚未验证完。T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`；当前 CI 结论不替代真机、无障碍与恢复验收。
 ## 历史验证快照（之前的代码头）
 
 - iOS [#213 attempt 2](https://github.com/JasperSage/SagerNote/actions/runs/49036026473) passed simulator build and 38/38 unit tests, then ran all six UI tests with 10 failures at the Create action. The first failure was `testCanvasSearchKeepsQueryWhenReturningFromLibrary`: button maxY=472.594 versus keyboard minY=472.175. Artifact [16644776851](https://github.com/JasperSage/SagerNote/actions/runs/49036026473/artifacts/16644776851), SHA-256 `ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29`.
