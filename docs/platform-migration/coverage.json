@@ -1246,46 +1246,49 @@
     "previous_documentation_commit": "cce5cbfc00945c41597608efef6252b18dcbbce6"
   },
   "latest_ci_snapshot": {
-    "workflow_head": "657d88e0d36b672b67617c77ef1079392a7d0982",
-    "coverage_status_changes": [],
+    "date": "2026-12-13",
+    "code_commit": "1adecdd99ba456999fe8d468c3804315577d8bfd",
     "runs": [
       {
-        "name": "Repository Quality #359",
-        "run": 49041461731,
-        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-        "result": "success — sensitive-data, encoding, shared-contract and 12×5 coverage checks passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461731"
+        "platform": "repository_quality",
+        "run_id": 49068483008,
+        "status": "passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483008"
       },
       {
-        "name": "Android #254",
-        "run": 49041461703,
-        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-        "result": "in_progress — current-head Android build and tests running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461703"
+        "platform": "android",
+        "run_id": 49068482975,
+        "status": "passed",
+        "scope": "data/JVM, Debug APK, 28/28 Android 35 Compose E2E",
+        "artifact_id": 16657127999,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482975"
       },
       {
-        "name": "iOS #214",
-        "run": 49041461787,
-        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-        "result": "in_progress — current-head simulator build and XCTest running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461787"
+        "platform": "ios",
+        "run_id": 49068482951,
+        "status": "in_progress",
+        "scope": "simulator app build passed; XCTest/UI step still running; no result artifact",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482951"
       },
       {
-        "name": "macOS #189",
-        "run": 49041461702,
-        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-        "result": "in_progress — current-head WebKit, host, package and recovery checks running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461702"
+        "platform": "macos",
+        "run_id": 49068482986,
+        "status": "passed",
+        "scope": "desktop build and packaging",
+        "artifact_id": 16657434255,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068482986"
       },
       {
-        "name": "Windows #195",
-        "run": 49041461720,
-        "commit": "657d88e0d36b672b67617c77ef1079392a7d0982",
-        "result": "in_progress — current-head browser, desktop, installer and recovery checks running.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49041461720"
+        "platform": "windows",
+        "run_id": 49068483075,
+        "status": "passed",
+        "scope": "desktop build and packaging",
+        "artifact_id": 16657535466,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49068483075"
       }
     ],
-    "note": "On eeda4b74, the iOS simulator build and 38/38 unit tests passed, but all six UI flows ran and recorded 10 failures at Create hittability. The first failure measured button maxY=472.594 and keyboard minY=472.175. Result artifact 16644776851; SHA-256 ec7319c00d460df6558a2efca172da68afbfbc2bef84103c631d1321518b8a29. Commit 657d88e shifts the focused dialog up 24 pt and asserts 16 pt keyboard clearance. Local D-drive privacy, 12×5, 217-file UTF-8, 342-page corpus recovery/hash, and diff checks passed. Quality #359 passed; other current-head workflows are still running. Coverage remains unchanged: T04/T05 in_progress and iOS/macOS partial."
+    "feature_status_changes": [],
+    "note": "Current-head CI observations do not by themselves satisfy device, accessibility, upgrade, low-storage, or recovery acceptance. Preserve existing feature-level coverage statuses."
   },
   "latest_validation_head": "657d88e0d36b672b67617c77ef1079392a7d0982"
 }
