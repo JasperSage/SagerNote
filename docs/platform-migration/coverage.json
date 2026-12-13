@@ -1305,35 +1305,35 @@
       {
         "name": "android",
         "run_id": 49153151534,
-        "status": "in_progress",
-        "scope": "数据/单元测试、APK、Android 35 Compose E2E",
+        "status": "passed",
+        "scope": "attempt 2：数据/单元测试、APK 与 Android 35 Compose E2E 28/28；attempt 1 的 Compose teardown crash 未复现",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
       },
       {
         "name": "ios",
         "run_id": 49153151508,
         "status": "in_progress",
-        "scope": "模拟器构建、38 项单测和 6 项 UI 测试",
+        "scope": "attempt 1：模拟器构建、LaunchScreen 校验、38/38 单测通过；UI runner 初始化等待 AX 超时。attempt 2 job 151216655883 运行中",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
       },
       {
         "name": "windows",
         "run_id": 49153151536,
-        "status": "in_progress",
-        "scope": "Web/MCP、桌面布局、Rust、NSIS 安装与恢复",
+        "status": "passed",
+        "scope": "Web/MCP、桌面布局、Rust、NSIS 安装、重启/恢复",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
       },
       {
         "name": "macos",
         "run_id": 49153151519,
-        "status": "in_progress",
+        "status": "passed",
         "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Repository Quality passed on c1da557. Android/iOS/macOS/Windows workflows are running on the same head. No platform or feature coverage status changes are claimed."
+    "note": "Repository Quality passed. Android passed after retry (28/28); Windows and macOS passed. iOS attempt 1 built and passed 38 unit tests, but XCTest UI runner failed before starting tests because AX loaded notification timed out; attempt 2 is running. No feature or platform coverage status changes are claimed."
   },
   "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
   "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
@@ -1421,5 +1421,5 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "iOS #49127427502 on c08cd92 generated the Xcode project and built the simulator app successfully; XCTest is currently running. Previous iOS run #49119597854 on ea034b0 passed simulator build and 38/38 unit tests but failed 0/6 UI tests with 9 assertions; artifact 16680448389 (SHA-256 96a67ec8d916fe67c2a222fd01dc51f2d8181c8e3b3ff0aa6dbdf128b137f0da), archived locally. The new code removes the inline button conditionally, defers submission/navigation after focus transitions, and aligns the menu test tap with passing flows. No iOS acceptance is claimed until run #49127427502 reaches success and device/accessibility checks are complete."
+  "apple_runner_result": "iOS #49153151508 on c1da557 passed simulator build, packaged LaunchScreen validation, and 38/38 unit tests. UI XCTest did not initialize: XCTDaemon Code 18 timed out waiting for AX loaded notification before any UI test started. The 79 MiB xcresult artifact 16694475543 (SHA-256 8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d) is archived on D:. Job retry attempt 2 (job 151216655883) is in progress. Keep iOS partial until a completed UI run and device/accessibility/storage/upgrade acceptance."
 }

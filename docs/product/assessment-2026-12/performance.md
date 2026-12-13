@@ -1,5 +1,16 @@
 # 从一次操作测到持久化
 
+## 2026-12-14 · PR #1 code head c1da557 · T06 Windows/macOS 重测
+
+Both runs used the synthetic 8 MiB attachment (342 × 24 KiB pages), 30 cold samples, and the 16 MiB per-process read budget. Each reported 0 unauthorized bytes, 24 KiB returned at cancellation with 341 pages left unrequested, and startup integrity of 0 full-file reads / 128 range reads.
+
+| Runner | Fresh-process p95 | First-byte p95 | Artifact |
+| --- | ---: | ---: | --- |
+| Windows #217 | 145.05 ms | 16.99 ms | [T06 artifact 16692970292](https://github.com/JasperSage/SagerNote/actions/runs/49153151536/artifacts/16692970292), ZIP SHA-256 2c5e10782ba021b43db3eed28aaa5b2f4f0c40d84608242b546cad7d36565feb |
+| macOS #211 | 401.58 ms | 55.53 ms | [T06 artifact 16692368754](https://github.com/JasperSage/SagerNote/actions/runs/49153151519/artifacts/16692368754), ZIP SHA-256 2cfe099bdaee83953de847608ffc6a0bcc630ca23178049d75a8b93fe191cb5f |
+
+These are hosted-runner measurements, not user-device latency. Windows installer and macOS App/DMG artifact checksums were separately verified; see the execution handoff for their identities.
+
 ## 2026-12-14 · PR #1 product-code head aaa6286
 
 Windows #216 and macOS #210 used the same synthetic 8 MiB attachment, 342 pages × 24 KiB, 30 cold/warm samples. Both used a 16 MiB per-process read budget. Startup integrity reported 0 full-file reads and 128 range reads; unauthorized bytes were 0. Cancellation returned one 24 KiB page and left 341 pages unrequested.

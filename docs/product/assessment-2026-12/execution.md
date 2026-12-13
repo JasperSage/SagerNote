@@ -1,17 +1,17 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head c1da557 · 五端复测进行中
+#### 2026-12-14 · PR #1 head c1da557 · iOS 重跑进行中
 
-PR #1 保持开放、未合并。最新代码头 [c1da557](https://github.com/JasperSage/SagerNote/commit/c1da55700de3a3c4d21522b9a671834fb87d250c) 只增加 iOS 嵌套文件夹滚动测试的合成画板数量；本轮没有改共享数据契约、存储格式、MCP 授权或产品逻辑。
+PR #1 保持开放、未合并。c1da557 只把 iOS 嵌套文件夹滚动测试的合成画板从 8 张增至 14 张，以确保真实发生滚动；没有改产品逻辑、共享数据契约、存储格式或 MCP 授权。
 
-- 失败定位：iOS #235 [run](https://github.com/JasperSage/SagerNote/actions/runs/49149609885) 的模拟器构建和打包启动屏检查通过，6 项 UI 测试中 5 项通过。启动后视口已恢复全高，重启后打开画板并恢复新卡草稿的测试通过。唯一失败是嵌套文件夹测试断言 8 张画板必须发生滚动；全高窗口能直接显示 8 项，因此这条测试前提不成立。
-- 处理：c1da557 将该测试改为生成 14 张画板，确保全高 iPhone 上需要真实滚动，再验证返回后列表锚点的位置。原用户报告的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在零步骤时取消，不能当成构建或测试结论。
-- 当前 CI：Repository Quality [#49153151543](https://github.com/JasperSage/SagerNote/actions/runs/49153151543) 已通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查；Android [#49153151534](https://github.com/JasperSage/SagerNote/actions/runs/49153151534)、iOS [#49153151508](https://github.com/JasperSage/SagerNote/actions/runs/49153151508)、Windows [#49153151536](https://github.com/JasperSage/SagerNote/actions/runs/49153151536)、macOS [#49153151519](https://github.com/JasperSage/SagerNote/actions/runs/49153151519) 正在同一代码头验证。
-- iOS #235 结果包 artifact [16692690942](https://github.com/JasperSage/SagerNote/actions/runs/49149609885/artifacts/16692690942)，SHA-256 bf2049c2d41b1c3a92c66b4e42dacfac501d86bb3f60377d80901b472ed4b948，已保存到 D 盘归档。本次 T06 基准见性能记录。
-- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial；模拟器通过不替代真机、VoiceOver、低存储、强杀或升级恢复验收。
+- 当前 CI：Repository Quality [#49153151543](https://github.com/JasperSage/SagerNote/actions/runs/49153151543) 通过敏感数据、UTF-8、共享契约和 12×5 覆盖校验。Android [#49153151534](https://github.com/JasperSage/SagerNote/actions/runs/49153151534) 重跑后 28/28 Compose E2E 通过；Windows [#49153151536](https://github.com/JasperSage/SagerNote/actions/runs/49153151536) 与 macOS [#49153151519](https://github.com/JasperSage/SagerNote/actions/runs/49153151519) 构建和对应桌面验证通过。
+- Android 首次测试进程在资料库恢复用例的 Activity teardown 阶段出现 Compose CalledFromWrongThreadException/SlotTable 崩溃；同一提交重跑通过，未改 Android 源码。该结果按偶发测试调度/模拟器问题记录，不据此扩大产品代码改动。
+- iOS [#49153151508](https://github.com/JasperSage/SagerNote/actions/runs/49153151508) 的模拟器构建、启动页打包校验及 38/38 单测通过；UI XCTest runner 启动前因 Timed out waiting for AX loaded notification 失败，没有 UI 用例开始。当前只重跑该 job，attempt 2 job [151216655883](https://github.com/JasperSage/SagerNote/actions/runs/49153151508)，尚无结果。
+- 产物均已留在 D 盘归档并核验 GitHub SHA-256：Android 第 2 次 [artifact 16693158762](https://github.com/JasperSage/SagerNote/actions/runs/49153151534/artifacts/16693158762) b679a848…feed23；iOS xcresult [16694475543](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16694475543) 8b963237…4202d；Windows 安装包 [16693655118](https://github.com/JasperSage/SagerNote/actions/runs/49153151536/artifacts/16693655118) 49fe71d1…f4507；macOS App/DMG [16693511444](https://github.com/JasperSage/SagerNote/actions/runs/49153151519/artifacts/16693511444) ebf76b33…ba9e。T06 Windows/macOS 基准包也已校验，详见性能记录。
+- 隐私扫描：Repository Quality 敏感数据检查通过；iOS 结果包解压后的 118 个文本文件也通过凭证特征扫描。没有将密钥或个人数据写入归档说明。
+- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。模拟器结果不替代真机、VoiceOver、低存储、强制退出或升级恢复验收。
 
-接续：收齐 c1da557 的五端 CI 终态和 artifact；若 iOS 仍失败，读取新的 XCTest 报告并修正真实前提，保留重启后画板与草稿恢复的断言。保持 PR 开放，更新终态、敏感扫描、覆盖矩阵、开发计划和交接记录。
-
+接续：等待 iOS attempt 2 终态。若 runner 再次未能初始化，保留失败原因与完整 xcresult，并将 iOS 保持 partial；若通过，记录 UI 用例数和归档哈希。保持 PR 开放，之后继续 T04 保存恢复与 T05 返回导航验收。
 
 ## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
 

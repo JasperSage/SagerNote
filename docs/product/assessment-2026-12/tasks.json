@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "coverage_status_changes": [],
-    "current_issue": "iOS run #235 on aaa6286 built successfully, passed the packaged LaunchScreen check, and executed all 6 UI tests with 5 passing and 1 failure. The full-height window check passed, and testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, so the prior post-relaunch navigation stall is no longer reproduced. The only failure was testNestedFolderScrollPositionReturnsToOpenedCanvas asserting that a scroll must occur; all 8 generated boards fit in the now full-height iPhone window. The user-reported run #48745167611 had zero steps and is not a code result.",
+    "current_issue": "c1da557 五端复测：Repository Quality #381 通过；Android #276 attempt 1 在恢复备份用例的 Activity teardown 出现 Compose CalledFromWrongThreadException/SlotTable 崩溃，但 attempt 2 同提交通过 28/28 Compose E2E；Windows #217、macOS #211 构建及端到端验证通过。iOS #236 attempt 1 构建、LaunchScreen 打包检查和 38/38 单测通过，UI XCTest runner 在任何 UI 用例开始前因 Timed out waiting for AX loaded notification 失败。attempt 2 job 151216655883 运行中；不改变 T04/T05 或平台覆盖状态。",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557.",
     "current_head_runs": [
@@ -14,50 +14,63 @@
         "name": "repository_quality",
         "run": 49153151543,
         "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-        "result": "passed",
+        "result": "passed — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
       },
       {
         "name": "android",
         "run": 49153151534,
         "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
+        "result": "passed after attempt 2 — 28/28 Android 35 Compose E2E; attempt 1 teardown crash did not reproduce; no Android source change.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534",
+        "attempt1_artifact": 16692836440,
+        "attempt2_artifact": 16693158762,
+        "attempt2_sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
       },
       {
         "name": "ios",
         "run": 49153151508,
         "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
+        "result": "attempt 1: simulator build, packaged LaunchScreen validation, and 38/38 unit tests passed; XCTest UI runner failed before tests started with AX loaded notification timeout. Attempt 2 is running.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508",
+        "artifact": 16694475543,
+        "artifact_sha256": "8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d",
+        "retry_job": 151216655883
       },
       {
         "name": "windows",
         "run": 49153151536,
         "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+        "result": "passed — browser/MCP E2E, desktop layout, Rust, NSIS installer, restart/restore and bundled MCP.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536",
+        "artifact": 16693655118,
+        "artifact_sha256": "49fe71d1b5e88764bf58a9fb72c7b45c2c990b1e81f6a0ffaa90935be85f4507",
+        "installer_sha256": "7c432fdd450a3e2524f01d51fb2d454ced78982a0617d05d7834121753d78173"
       },
       {
         "name": "macos",
         "run": 49153151519,
         "commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-        "result": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
+        "result": "passed — WebKit/browser, shared desktop host tests, macOS app/DMG, storage and MCP checks.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519",
+        "artifact": 16693511444,
+        "artifact_sha256": "ebf76b33c12be0dcb36600e39d1e57f28df13788cb1972b979e9ed3f7c7eba9e",
+        "dmg_sha256": "ea3e34c7b966d8e1aede11f1d1a9f44ac7d026da73c20143a07e0f771c4cf929"
       }
     ],
     "local_checks": [
-      "GitHub Repository Quality #381 passed on c1da557: sensitive-data scan, UTF-8, shared contract and 12×5 coverage checks.",
-      "Windows/macOS T06 results from the same product code on aaa6286 are recorded in performance.md; test-fixture-only c1da557 does not modify benchmarked code.",
-      "D-drive artifact archives are append-only; downloaded artifact checksums matched GitHub digests.",
-      "No Xcode is available on this Windows host; simulator evidence comes from GitHub Actions."
+      "GitHub Repository Quality #381 passed sensitive-data scan, UTF-8, shared-contract, and 12×5 coverage checks on c1da557.",
+      "Android #276 attempt 2 passed all 28 Compose E2E tests; downloaded attempt-2 artifact digest matched GitHub.",
+      "Windows installer and macOS App/DMG SHA-256 values matched their packaged manifests; ZIP artifact digests matched GitHub.",
+      "A credential-pattern scan over 118 extracted iOS xcresult text files found no recognized credentials or private keys.",
+      "No Xcode exists on this Windows host; iOS simulator evidence comes only from GitHub Actions."
     ],
-    "performance_snapshot": "Same product code at aaa6286: Windows #216 cold/warm/fresh-process p95 54.38/46.50/64.99 ms; macOS #210 309.88/173.99/344.74 ms. Synthetic 8 MiB attachment, 342×24 KiB pages, 30 samples; per-process reads 16 MiB (the budget), 0 unauthorized bytes, cancellation returned 24 KiB and left 341 pages unrequested. Timings are runner-specific.",
+    "performance_snapshot": "Current c1da557 T06 synthetic fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB per-process budget, 0 unauthorized bytes, cancellation returned 24 KiB and left 341 pages unrequested. Windows #217 cold fresh-process p95 145.05 ms / first-byte p95 16.99 ms; macOS #211 401.58 ms / 55.53 ms. Runner-specific data only; see performance.md.",
     "next_steps": [
-      "Collect all five c1da557 workflow terminal results and archive checksummed artifacts on D:.",
-      "If iOS #236 fails, use its xcresult and exact UI failure to revise the test or app based on evidence; do not weaken the actual restart/navigation assertions.",
-      "Keep T04/T05 in_progress and iOS/macOS partial; this simulator run does not cover a physical device, VoiceOver, low storage, force-quit or upgrade recovery.",
-      "Keep PR #1 open and unmerged; update the plan, coverage snapshot, handoff and PR body after terminal CI."
+      "Wait for iOS attempt 2 (job 151216655883) to reach terminal status and inspect the exact XCTest report.",
+      "If UI runner again fails before starting a test, record it as runner infrastructure and keep iOS partial; do not mark the simulator or platform complete.",
+      "If iOS UI tests pass, archive/checksum the final xcresult and update the platform matrix without claiming physical-device, VoiceOver, low-storage, force-quit, or upgrade acceptance.",
+      "Keep PR #1 open. Then resume T04 draft recovery and T05 navigation work; do not merge or release from this checkpoint."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -67,8 +80,58 @@
     },
     "ios_run": {
       "run": 49153151508,
-      "attempt": 1,
-      "status": "in_progress"
+      "attempt1": "built, LaunchScreen preflight passed, 38/38 unit tests passed; UI runner failed initialization before any UI test with XCTDaemonErrorDomain Code 18: Timed out waiting for AX loaded notification.",
+      "attempt2_job": 151216655883,
+      "status": "in_progress",
+      "artifact": 16694475543,
+      "artifact_sha256": "8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d"
+    },
+    "android_rerun": {
+      "run": 49153151534,
+      "attempt1": "Compose Activity teardown failed with CalledFromWrongThreadException and SlotTable crash; retry did not reproduce.",
+      "attempt2": "passed 28/28",
+      "artifact": 16693158762,
+      "artifact_sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
+    },
+    "artifact_archive": {
+      "root": "D-drive append-only CI artifact archive",
+      "items": [
+        {
+          "name": "android-attempt-1",
+          "artifact": 16692836440,
+          "sha256": "eaca60c299d38ed84b7d0bba18bf888042c12cb228671dde164b9451e5619875"
+        },
+        {
+          "name": "android-attempt-2",
+          "artifact": 16693158762,
+          "sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
+        },
+        {
+          "name": "ios-runner-failure",
+          "artifact": 16694475543,
+          "sha256": "8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d"
+        },
+        {
+          "name": "windows-installer",
+          "artifact": 16693655118,
+          "sha256": "49fe71d1b5e88764bf58a9fb72c7b45c2c990b1e81f6a0ffaa90935be85f4507"
+        },
+        {
+          "name": "windows-T06",
+          "artifact": 16692970292,
+          "sha256": "2c5e10782ba021b43db3eed28aaa5b2f4f0c40d84608242b546cad7d36565feb"
+        },
+        {
+          "name": "macOS-App-DMG",
+          "artifact": 16693511444,
+          "sha256": "ebf76b33c12be0dcb36600e39d1e57f28df13788cb1972b979e9ed3f7c7eba9e"
+        },
+        {
+          "name": "macOS-T06",
+          "artifact": 16692368754,
+          "sha256": "2cfe099bdaee83953de847608ffc6a0bcc630ca23178049d75a8b93fe191cb5f"
+        }
+      ]
     }
   },
   "tasks": [
