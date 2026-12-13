@@ -300,19 +300,29 @@ class SagerAppTest {
         compose.onNodeWithText("访谈示例").performClick()
         waitForText("表单提交访谈")
 
-        val resultCardMenu = compose.onNodeWithContentDescription("卡片操作：表单提交：访谈记录")
+        val cardMenuDescription = "卡片操作：表单提交：访谈记录"
+        fun waitForMoveMenuClosed() {
+            compose.waitUntil(timeoutMillis = 5_000) {
+                compose.onAllNodesWithText("上移").fetchSemanticsNodes().isEmpty()
+            }
+        }
         fun openMoveMenu() {
-            resultCardMenu.performScrollTo().performClick()
+            waitForMoveMenuClosed()
+            compose.onNodeWithContentDescription(cardMenuDescription).performScrollTo()
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription(cardMenuDescription).performClick()
             waitForText("上移")
         }
+        fun moveCardUp() {
+            compose.onNodeWithText("上移").assertIsEnabled().performClick()
+            waitForMoveMenuClosed()
+        }
         openMoveMenu()
-        compose.onNodeWithText("上移").assertIsEnabled().performClick()
+        moveCardUp()
 
-        compose.waitForIdle()
         openMoveMenu()
-        compose.onNodeWithText("上移").assertIsEnabled().performClick()
+        moveCardUp()
 
-        compose.waitForIdle()
         openMoveMenu()
         compose.onNodeWithText("上移").assertIsNotEnabled()
         compose.onNodeWithText("下移").assertIsEnabled()
