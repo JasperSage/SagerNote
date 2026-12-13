@@ -4,6 +4,7 @@ final class CanvasFlowUITests: XCTestCase {
     func testNewCardDraftReturnsAfterEditorCloseAndAppRestart() throws {
         let app = XCUIApplication()
         app.launch()
+        assertNativeIPhoneWindow(in: app)
 
         let libraryMenu = app.buttons["新建或管理"]
         guard libraryMenu.waitForExistence(timeout: 30) else {
@@ -63,6 +64,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.terminate()
         app.launch()
+        assertNativeIPhoneWindow(in: app)
         let storageAlert = app.alerts["无法完成操作"]
         if storageAlert.waitForExistence(timeout: 2) {
             let details = storageAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
@@ -568,6 +570,20 @@ final class CanvasFlowUITests: XCTestCase {
             return nil
         }
         return action
+    }
+
+    private func assertNativeIPhoneWindow(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "The app window should be present.", file: file, line: line)
+        guard window.exists else { return }
+        let frame = window.frame
+        XCTAssertGreaterThan(
+            frame.height,
+            frame.width * 1.8,
+            "iPhone window should use its full modern display height. A 320x480 letterboxed window usually means the launch screen is missing. Actual frame: \(frame).",
+            file: file,
+            line: line
+        )
     }
 }
 
