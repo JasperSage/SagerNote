@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+  "last_audited_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
   "audit_date": "2026-12-13",
   "platforms": [
     "web",
@@ -1198,7 +1198,7 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "On 8d7b9e2, iOS simulator App build and 38/38 unit tests passed but all six UI flows failed around name-prompt creation, with 10 failed assertions. Artifact 16660342945 SHA-256 dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24 is archived on D. ad472d7 changes to a single keyboard-aware create target; current five-platform workflows are running.",
+    "apple_runner_result": "On previous head 10bba997, iOS #225 built the simulator and passed 38/38 XCTest but failed 3/6 UI tests: keyboard create action hit testing, duplicate accessible controls, and reopening a board after restart. Commit b8fc0e4 replaces callback routing with NavigationLink and keeps one keyboard-aware create action. iOS #226 is running; no iOS status promotion.",
     "latest_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
       "coverage_status_changes": [],
@@ -1241,64 +1241,61 @@
       ],
       "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
     },
-    "current_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-    "latest_validation_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-    "previous_documentation_commit": "493648526b4413e2feec4d3a5f82b926ed6139bf"
+    "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+    "previous_documentation_commit": "5d98177e10f91291c0bff3ed1da7f163cdbf96f1"
   },
   "latest_ci_snapshot": {
     "date": "2026-12-13",
-    "code_commit": "10bba997eba5ab3431b824e737852aea76dda9fa",
+    "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
     "runs": [
       {
         "platform": "repository_quality",
-        "run_id": 49088616679,
+        "run_id": 49094435705,
         "status": "passed",
-        "scope": "privacy, encoding, shared schema and 12×5 coverage",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616679"
+        "scope": "sensitive-data scan, UTF-8, shared contracts and 12×5 coverage",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435705"
       },
       {
         "platform": "android",
-        "run_id": 49088616638,
-        "status": "passed",
-        "scope": "data/JVM, APK and Android 35 Compose E2E 28/28",
-        "artifact_id": 16665861583,
-        "artifact_sha256": "f93249650ce5c3212a54d210c4f19106dd9f30039b24f7340138800dab00e463",
-        "package_sha256": "a7b80dc0c00e5d0eb50e80a1218f2ce60b6cd5a04f5f9aedbf72960e53375560",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616638"
+        "run_id": 49094435733,
+        "status": "in_progress",
+        "scope": "build, tests and preview package",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435733"
       },
       {
         "platform": "ios",
-        "run_id": 49088616637,
+        "run_id": 49094435694,
         "status": "in_progress",
-        "scope": "simulator app build passed; XCTest/UI running",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616637"
+        "scope": "simulator build, XCTest and UI flows",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
       },
       {
         "platform": "macos",
-        "run_id": 49088616625,
-        "status": "passed",
-        "scope": "WebKit, host tests, DMG/app ZIP, storage recovery and MCP",
-        "artifact_id": 16665799444,
-        "artifact_sha256": "a516ae531cb4cbc3af2647f382062ca91031c35796672b10492f1ef7d11f356e",
-        "package_sha256": {
-          "dmg": "b9df709482fb38d6c0950ef8cf2152a2596fb06fb212c138e58b7693ba06a72f",
-          "app_zip": "79c5222108ef690c444234b0fc881e173df8f7d225d72b70c9a8f0630da98aac"
-        },
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616625"
+        "run_id": 49094435711,
+        "status": "in_progress",
+        "scope": "WebKit, native build, tests, recovery and package",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435711"
       },
       {
         "platform": "windows",
-        "run_id": 49088616629,
-        "status": "passed",
-        "scope": "browser/MCP, Tauri/Rust, NSIS installer, recovery and packaged MCP",
-        "artifact_id": 16665513335,
-        "artifact_sha256": "2100488921c2ecaddbb336f87c26d54deb62c79892343f15af1d72931b54f31f",
-        "package_sha256": "f64f9e85d8af8ccc83cac47e77982cadc1bf5cde2f06e8abb78acc1f0f8ed054",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49088616629"
+        "run_id": 49094435710,
+        "status": "in_progress",
+        "scope": "browser/MCP, native build, tests, recovery and installer",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435710"
       }
     ],
     "feature_status_changes": [],
-    "note": "Four current-head workflows passed and their packages/reports are archived on D:. iOS simulator build passed, XCTest/UI remains active; no artifact is available yet. Previous iOS run 49082017361 had 7 UI failures after 38/38 unit tests passed. T04/T05 remain in_progress and iOS/macOS remain partial."
+    "local_checks": [
+      "D-drive sensitive scan passed",
+      "217 tracked text/config files passed UTF-8",
+      "12×5 coverage validator passed",
+      "shared JavaScript and Python contracts passed",
+      "standalone Web package check passed",
+      "diff check passed; Xcode unavailable locally"
+    ],
+    "note": "Quality workflow passed; Android, iOS, macOS and Windows workflows remain active. No platform or feature status is promoted."
   },
-  "latest_validation_head": "c27273d2c3a797764ecd67c9840dc40e529a5263"
+  "latest_validation_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
+  "current_head": "b8fc0e428a3bc3c9705309169bca81de287660ba"
 }
