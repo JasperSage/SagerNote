@@ -1,13 +1,14 @@
 # 五端平台进度
 
-## 2026-12-13 · 当前代码头 1adecdd
+## 2026-12-13 · 1adecdd 同头构建实况
 
-- Repository Quality #366 已通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查。
-- iOS #220（c280624）：模拟器 build、38/38 单测通过，UI 2/6；搜索与文件夹导航已通过，四项 UI 失败覆盖键盘创建操作、创建后导航及 Markdown 更多格式菜单。artifact 16656157687，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，已保存到 D 盘。
-- PR #1 新头 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd) 增加新建键盘工具栏动作与可访问 Markdown Menu；iOS #221 正在验证。Android #261、macOS #196、Windows #202 仍在运行，不能用 c280624 的成功结果替代新头。
-- 没有共享数据契约、存储格式、权限变化；没有覆盖格升级。T04/T05 保持 in_progress，iOS/macOS 保持 partial；真机、无障碍、恢复和升级验收仍缺。
+- Repository Quality #366：通过敏感数据、UTF-8、共享契约和 12×5 矩阵检查。
+- Android #261：完整 workflow 成功；数据/JVM、Debug APK、Android 35 Compose E2E 28/28。macOS #196 与 Windows #202 的构建、测试和打包 workflow 均成功。
+- iOS #221：simulator app build 成功；XCTest/UI 测试 job 仍在运行，未生成结果 artifact，尚不能算通过。原始 #48745167611 是 0 steps cancel。
+- 产物和校验值记录在 `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/manifest.json`。敏感扫描和本地 Schema/恢复检查已在 D 盘通过。
+- CI 成功不代表全面验收；覆盖格无升级。T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。待做真机、辅助功能、升级兼容、低存储、强杀恢复和跨设备迁移。
 
-接续读取 #221 和四个平台当前头 workflow 终态；任何一端失败都记录 artifact、首个错误和复跑结果。未构建或未验收的平台不标记完成。
+接续：读取 iOS #221 结果；若成功，补登记 simulator 自动化证据；若失败，提取 xcresult 并修复。任何平台状态只按当前代码头和实际证据更新。
 
 
 ## 最新验证（2026-12-13 · PR #1 head 657d88e）
