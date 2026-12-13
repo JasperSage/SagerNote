@@ -259,119 +259,23 @@ final class CanvasFlowUITests: XCTestCase {
 
     func testNestedFolderScrollPositionReturnsToOpenedCanvas() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["--sagernote-ui-test-fixture=nested-folder-scroll"]
         app.launch()
+        guard assertNativeIPhoneWindow(in: app) else { return }
 
-        func createFolder(named folderName: String) -> XCUIElement? {
-            let libraryMenu = app.buttons["新建或管理"]
-            guard libraryMenu.waitForExistence(timeout: 5) else {
-                XCTFail("The library menu should be available before creating a folder.")
-                return nil
-            }
-            libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            guard let addFolder = waitForMenuAction(in: app, identifier: "library-menu-create-folder", label: "新建文件夹", timeout: 5) else { return nil }
-            addFolder.tap()
-
-            let folderField = app.textFields["name-prompt"]
-            guard folderField.waitForExistence(timeout: 5) else {
-                XCTFail("The folder name field should appear.")
-                return nil
-            }
-            folderField.tap()
-            guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
-                XCTFail("The folder name field should own the keyboard.")
-                return nil
-            }
-            folderField.typeText(folderName)
-            let createButton = namePromptCreateAction(in: app)
-            guard createButton.waitForExistence(timeout: 5) else {
-                XCTFail("The create-folder action should exist after entering a name.")
-                return nil
-            }
-            guard waitForEnabled(createButton) else {
-                XCTFail("The create-folder action should be enabled; value=\(String(describing: folderField.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
-                return nil
-            }
-            guard waitForHittable(createButton) else {
-                XCTFail("The create-folder action should stay available above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
-                return nil
-            }
-            createButton.tap()
-
-            let folderRow = libraryItem(named: folderName, in: app)
-            guard folderRow.waitForExistence(timeout: 10) else {
-                XCTFail("The created folder should appear in the current directory.")
-                return nil
-            }
-            for _ in 0..<10 {
-                if folderRow.isHittable { break }
-                app.swipeUp()
-            }
-            guard folderRow.isHittable else {
-                XCTFail("The created folder should be reachable in the current directory.")
-                return nil
-            }
-            return folderRow
-        }
-
-        func createCanvas(named boardName: String) -> Bool {
-            let libraryMenu = app.buttons["新建或管理"]
-            guard libraryMenu.waitForExistence(timeout: 5) else {
-                XCTFail("The folder menu should be available before creating a canvas.")
-                return false
-            }
-            libraryMenu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            guard let addBoard = waitForMenuAction(in: app, identifier: "library-menu-create-canvas", label: "新建画板", timeout: 5) else { return false }
-            addBoard.tap()
-
-            let nameField = app.textFields["name-prompt"]
-            guard nameField.waitForExistence(timeout: 5) else {
-                XCTFail("The canvas name field should appear.")
-                return false
-            }
-            nameField.tap()
-            guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
-                XCTFail("The canvas name field should own the keyboard.")
-                return false
-            }
-            nameField.typeText(boardName)
-            let createButton = namePromptCreateAction(in: app)
-            guard waitForEnabled(createButton) else {
-                XCTFail("A non-empty canvas name should enable creation; value=\(String(describing: nameField.value)).")
-                return false
-            }
-            guard waitForHittable(createButton) else {
-                XCTFail("The canvas creation action should remain available above the keyboard.")
-                return false
-            }
-            createButton.tap()
-            guard app.navigationBars[boardName].waitForExistence(timeout: 5) else {
-                XCTFail("The new canvas should open after its name is submitted.")
-                return false
-            }
-            return true
-        }
-
-        let group = Int(Date().timeIntervalSince1970)
-        let parentName = "Scroll Parent \(group)"
-        guard let parentRow = createFolder(named: parentName) else { return }
+        let parentName = "Scroll Parent Fixture"
+        let parentRow = libraryItem(named: parentName, in: app)
+        XCTAssertTrue(parentRow.waitForExistence(timeout: 10), "The isolated fixture should seed a parent folder.")
         parentRow.tap()
         XCTAssertTrue(app.navigationBars[parentName].waitForExistence(timeout: 5))
 
-        let childName = "Scroll Child \(group)"
-        guard let childRow = createFolder(named: childName) else { return }
+        let childName = "Scroll Child Fixture"
+        let childRow = libraryItem(named: childName, in: app)
+        XCTAssertTrue(childRow.waitForExistence(timeout: 5), "The isolated fixture should seed a child folder.")
         childRow.tap()
         XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
 
-        // Use enough rows to require scrolling even on a full-height modern iPhone viewport.
-        let boardNames = (1...14).map { "Nested Scroll \(group) \(String(format: "%02d", $0))" }
-        for boardName in boardNames {
-            guard createCanvas(named: boardName) else { return }
-            app.buttons["canvas-back-to-library"].tap()
-            guard app.navigationBars[childName].waitForExistence(timeout: 5) else {
-                XCTFail("Returning from a canvas should keep the nested folder open.")
-                return
-            }
-        }
+        let boardNames = (1...14).map { String(format: "Nested Scroll %02d", $0) }
 
         let targetName = try XCTUnwrap(boardNames.last)
         let target = libraryItem(named: targetName, in: app)

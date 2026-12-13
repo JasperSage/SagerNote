@@ -410,9 +410,27 @@ final class LibraryStore: ObservableObject {
         var initialMessage: String?
         var initialError: String?
         do {
+#if DEBUG
+            let fixture: CanvasDocument?
+            if UITestLibraryFixture.isRequested {
+                fixture = try UITestLibraryFixture.nestedFolderScrollDocument()
+            } else {
+                fixture = nil
+            }
+            let store = try EncryptedLibraryStore(directory: fixture == nil ? nil : UITestLibraryFixture.directory)
+#else
             let store = try EncryptedLibraryStore()
+#endif
             resolved = store
+#if DEBUG
+            if let fixture {
+                initialDocument = fixture
+                try store.save(fixture)
+                initialMessage = "资料仅保存在本机。"
+            } else if let loaded = try store.load() {
+#else
             if let loaded = try store.load() {
+#endif
                 initialDocument = loaded.document
                 initialMessage = loaded.recoveredFrom.map { "已从恢复副本（\($0)）打开资料库。保存后会创建新的恢复点。" }
             } else {

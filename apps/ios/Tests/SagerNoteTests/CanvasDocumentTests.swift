@@ -4,6 +4,22 @@ import ZIPFoundation
 @testable import SagerNote
 
 final class CanvasDocumentTests: XCTestCase {
+#if DEBUG
+    func testNestedFolderScrollFixtureHasEnoughRowsToExerciseScrolling() throws {
+        let document = try UITestLibraryFixture.nestedFolderScrollDocument()
+        let parent = try XCTUnwrap(document.libraryItems.first(where: { $0.name == UITestLibraryFixture.parentFolderName }))
+        let child = try XCTUnwrap(document.libraryItems.first(where: { $0.name == UITestLibraryFixture.childFolderName }))
+        let rows = document.libraryItems.filter { $0.parent == child.id && $0.kind == "canvas" }
+
+        XCTAssertEqual(parent.parent, nil)
+        XCTAssertEqual(child.parent, parent.id)
+        XCTAssertEqual(Set(rows.map(\.name)), Set(UITestLibraryFixture.boardNames))
+        XCTAssertEqual(rows.count, 14)
+        XCTAssertEqual(document.currentBoard["title"]?.string, "我的画板")
+        try document.validate()
+    }
+#endif
+
     func testNewCardRoundTripsAndPreservesUnknownSchemaFields() throws {
         var document = try CanvasDocument(data: fixture())
         let newID = try document.addCard(title: "下一步", body: "- [ ] 和团队确认")
