@@ -64,13 +64,25 @@ final class CanvasFlowUITests: XCTestCase {
             XCTFail("App storage initialization error after relaunch: \(details)")
             return
         }
-        let reopenedBoard = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
+        let reopenedBoard = libraryItem(named: boardName, in: app)
         guard reopenedBoard.waitForExistence(timeout: 10) else {
             XCTFail("The saved canvas should appear after relaunch.")
             return
         }
-        reopenedBoard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        guard waitForHittable(reopenedBoard, timeout: 10) else {
+            XCTContext.runActivity(named: "Draft board row after relaunch is not hittable") { activity in
+                activity.add(XCTAttachment(screenshot: app.screenshot()))
+                activity.add(XCTAttachment(string: app.debugDescription))
+            }
+            XCTFail("The saved canvas row should be tappable after relaunch; row=\(reopenedBoard.frame).")
+            return
+        }
+        reopenedBoard.tap()
         guard app.navigationBars[boardName].waitForExistence(timeout: 15) else {
+            XCTContext.runActivity(named: "Draft board did not open after relaunch") { activity in
+                activity.add(XCTAttachment(screenshot: app.screenshot()))
+                activity.add(XCTAttachment(string: app.debugDescription))
+            }
             XCTFail("Reopening a saved canvas should finish navigation before showing its toolbar.")
             return
         }
@@ -124,7 +136,7 @@ final class CanvasFlowUITests: XCTestCase {
         search.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The library search field must own the keyboard before typing.")
         search.typeText(boardName)
-        let result = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", boardName)).firstMatch
+        let result = libraryItem(named: boardName, in: app)
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
@@ -155,7 +167,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(waitForEnabled(createFolder), "Typing a folder name should enable creation; value=\(String(describing: folderField.value)), button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         XCTAssertTrue(waitForHittable(createFolder), "The folder creation action should remain visible above the keyboard; button=\(createFolder.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
         createFolder.tap()
-        let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
+        let folderRow = libraryItem(named: folderName, in: app)
         guard folderRow.waitForExistence(timeout: 10) else {
             XCTFail("The created folder should appear in the library.")
             return
@@ -219,7 +231,7 @@ final class CanvasFlowUITests: XCTestCase {
         }
 
         let targetName = try XCTUnwrap(boardNames.last)
-        let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        let target = libraryItem(named: targetName, in: app)
         for _ in 0..<10 {
             if target.isHittable { break }
             app.swipeUp()
@@ -232,7 +244,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.buttons["canvas-back-to-library"].tap()
         XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
-        let restoredTarget = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        let restoredTarget = libraryItem(named: targetName, in: app)
         XCTAssertTrue(restoredTarget.waitForExistence(timeout: 5))
         XCTAssertTrue(restoredTarget.isHittable, "Returning from a canvas should keep the library's scroll anchor visible.")
         XCTAssertEqual(restoredTarget.frame.minY, originalRowY, accuracy: 12,
@@ -280,7 +292,7 @@ final class CanvasFlowUITests: XCTestCase {
             }
             createButton.tap()
 
-            let folderRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", folderName)).firstMatch
+            let folderRow = libraryItem(named: folderName, in: app)
             guard folderRow.waitForExistence(timeout: 10) else {
                 XCTFail("The created folder should appear in the current directory.")
                 return nil
@@ -356,7 +368,7 @@ final class CanvasFlowUITests: XCTestCase {
         }
 
         let targetName = try XCTUnwrap(boardNames.last)
-        let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        let target = libraryItem(named: targetName, in: app)
         var scrollCount = 0
         for _ in 0..<10 {
             if target.isHittable { break }
@@ -372,7 +384,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.buttons["canvas-back-to-library"].tap()
         XCTAssertTrue(app.navigationBars[childName].waitForExistence(timeout: 5))
-        let restoredTarget = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", targetName)).firstMatch
+        let restoredTarget = libraryItem(named: targetName, in: app)
         XCTAssertTrue(restoredTarget.waitForExistence(timeout: 5))
         XCTAssertTrue(restoredTarget.isHittable, "Returning should restore the nested-folder scroll anchor.")
         XCTAssertEqual(restoredTarget.frame.minY, originalRowY, accuracy: 12,
@@ -497,6 +509,11 @@ final class CanvasFlowUITests: XCTestCase {
         savedCard.press(forDuration: 0.45)
         XCTAssertTrue(app.staticTexts["已选 1 张"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["发给 AI"].isEnabled)
+    }
+
+    private func libraryItem(named name: String, in app: XCUIApplication) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "library-item-", name)
+        return app.descendants(matching: .any).matching(predicate).firstMatch
     }
 
     private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
