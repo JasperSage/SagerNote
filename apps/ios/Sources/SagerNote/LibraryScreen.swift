@@ -9,6 +9,7 @@ struct LibraryScreen: View {
     let openItem: (LibraryItem) -> Void
 
     @State private var creation: CreationPrompt?
+    @State private var creationName = ""
     @State private var exportDocument: SagerBackupFile?
     @State private var exportContentType: UTType = .json
     @State private var exportFilename = "SagerNote-backup"
@@ -147,6 +148,7 @@ struct LibraryScreen: View {
                 NamePromptSheet(
                     title: creation.kind == .canvas ? "新建画板" : "新建文件夹",
                     placeholder: creation.kind == .canvas ? "画板名称" : "文件夹名称",
+                    name: $creationName,
                     onCancel: { self.creation = nil },
                     onCreate: { name in
                         let kind = creation.kind
@@ -253,6 +255,7 @@ struct LibraryScreen: View {
         searchFocused = false
         searchIsOpen = false
         searchQuery = ""
+        creationName = ""
         creation = CreationPrompt(kind: kind, parent: folderID)
     }
 
@@ -374,9 +377,9 @@ private struct CreationPrompt: Identifiable {
 private struct NamePromptSheet: View {
     let title: String
     let placeholder: String
+    @Binding var name: String
     let onCancel: () -> Void
     let onCreate: (String) -> Void
-    @State private var name = ""
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -397,10 +400,13 @@ private struct NamePromptSheet: View {
                 .onSubmit(submit)
                 .accessibilityIdentifier("name-prompt")
             HStack {
-                Button("取消", action: onCancel).buttonStyle(.bordered)
-                Spacer()
-                Button("创建", action: submit).buttonStyle(.borderedProminent).disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("name-create")
+                if !focused {
+                    Button("取消", action: onCancel).buttonStyle(.bordered)
+                    Spacer()
+                    Button("创建", action: submit).buttonStyle(.borderedProminent)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("name-create")
+                }
             }
         }
         .padding(22)
@@ -408,9 +414,15 @@ private struct NamePromptSheet: View {
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.35), lineWidth: 1))
         .padding(.horizontal, 26)
         .shadow(color: .black.opacity(0.16), radius: 28, y: 14)
-        // Keep the keyboard action clear of the keyboard's top edge. XCTest reported
-        // the button as unhittable when its frame touched that edge by less than 1 pt.
-        .padding(.bottom, focused ? 48 : 0)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Button("取消", action: onCancel)
+                Spacer()
+                Button("创建", action: submit)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("name-create")
+            }
+        }
         .animation(.easeOut(duration: 0.2), value: focused)
     }
 
