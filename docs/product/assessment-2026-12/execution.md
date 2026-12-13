@@ -1,15 +1,15 @@
-## 2026-12-13 · b8fc0e4 四个平台通过；iOS runner 步骤仍运行
+## 2026-12-13 · b8fc0e4 四项通过；iOS 模拟器构建通过、测试运行中
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。
 - 同头 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 通过；Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733) 通过，Compose E2E 28/28，artifact 16667664613，APK SHA-256 7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39；macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711) 通过，artifact 16668134928，DMG SHA-256 a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61、app ZIP SHA-256 2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c；Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 通过，artifact 16668536121，安装包 SHA-256 81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866。
-- iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) 最近检查仍停在 “Install XcodeGen”；项目生成、模拟器构建和测试都未开始，当前 job 尚无可读日志。iOS #225 的报告 artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，ZIP SHA-256 dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19；当时 38/38 单测通过、UI 3/6 失败。
+- iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) attempt 1 在 48 分钟后失败，停留在 Install XcodeGen，未进入项目生成、模拟器构建或测试；日志接口返回 404，且无 artifact，根因未确认。 attempt 2 已通过 XcodeGen 安装、Xcode 项目生成和 iOS 模拟器构建；当前 XCTest/UI 测试步骤仍在运行，结果 artifact 尚未上传。前一头 #225 的 UI 失败 artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，ZIP SHA-256 dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19；当时 38/38 单测通过、UI 3/6 失败。
 - T06 的 macOS 与 Windows benchmark 都使用 8 MiB 合成附件、342 个 24 KiB 分页、30 轮冷/热样本；冷启动每进程总读取 16 MiB（含 8 MiB 完整性读取），未授权读取为 0，取消只读回 24 KiB。冷启动 p95：macOS 332.63 ms、Windows 133.53 ms；热读取 p95：298.95 ms、121.06 ms。benchmark artifacts：macOS 16667588012、Windows 16668256199。
-- D 盘本地副本通过隐私扫描、229 个文件 UTF-8、12×5 覆盖、JS/Python 契约、Web 打包与 342 页合成恢复检查。原始用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消，不是代码构建结论。
+- 本地副本通过隐私扫描、229 个文件 UTF-8、12×5 覆盖、JS/Python 契约、Web 打包与 342 页合成恢复检查。原始用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消，不是代码构建结论。
 - 覆盖状态不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`；真机、无障碍、低存储、强杀、升级和跨设备恢复仍待验收。
 
-接续：监控 iOS #226 的 XcodeGen 步骤直至终态；若 runner 超时或失败，保存日志与结果包并检查首个可复现故障，再重跑当前 iOS 和五端工作流。不要把 iOS 或五端整体标成完成。
+接续：读取 iOS #226 attempt 2 的 XCTest/UI 终态与 artifact；通过后跑同头五端 CI，失败则从首个可复现断言修复。不要把 iOS 或五端整体标成完成。
 
-## 2026-12-13 · PR #1 head b8fc0e4 · UI 修复复测中
+## 历史快照（2026-12-13 · PR #1 head b8fc0e4 · UI 修复复测期间）
 
 iOS #225 在模拟器构建与 38/38 XCTest 通过后，6 项 UI 用例中 3 项失败：键盘工具栏创建动作不可点、命名弹层重复暴露创建动作、进程重启后点画板行未进入画板。artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19`。
 
@@ -17,13 +17,13 @@ iOS #225 在模拟器构建与 38/38 XCTest 通过后，6 项 UI 用例中 3 项
 
 当前代码头的 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 已通过隐私、编码、契约和覆盖矩阵检查。Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733)、iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694)、macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711)、Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 仍在运行。
 
-D 盘本地敏感扫描、UTF-8、12×5 覆盖、共享 JS/Python 契约、Web 打包与 diff 检查通过。本机没有 Xcode。原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 因 runner 未分配而在零步骤取消。
+本地敏感扫描、UTF-8、12×5 覆盖、共享 JS/Python 契约、Web 打包与 diff 检查通过。本机没有 Xcode。原始 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 因 runner 未分配而在零步骤取消。
 
 `coverage_status_changes=[]`。T04/T05 保持 `in_progress`，iOS/macOS 保持 `partial`；真机、无障碍、低存储、进程终止、升级和跨设备恢复仍未验收。接下来收齐四个同头 workflow；若失败，先审查日志和 xcresult，再修复并重跑全端。PR 保持开放。
 
 ## 2026-12-13 · Four CI workflows passed; iOS XCTest remains active
 
-On code head 10bba997eba5ab3431b824e737852aea76dda9fa, Repository Quality, Android, macOS and Windows have passed. Android Compose E2E is 28/28. Windows installer, macOS DMG and app ZIP are SHA-256 checked and saved on D:. See docs/HANDOFF.md for exact artifact IDs and hashes.
+On code head 10bba997eba5ab3431b824e737852aea76dda9fa, Repository Quality, Android, macOS and Windows have passed. Android Compose E2E is 28/28. Windows installer, macOS DMG and app ZIP are SHA-256 checked and saved on local. See docs/HANDOFF.md for exact artifact IDs and hashes.
 
 IOS run #49088616637 has a successful simulator app build. XCTest/UI is still running, so no iOS result artifact exists yet. On previous head c27273d, run #49082017361 passed 38/38 unit tests but produced seven UI failures across six scenarios. The accessibility tree showed duplicate name-create controls; one additional app-launch test did not acquire a background assertion. Its artifact and hash are in the handoff.
 
@@ -42,7 +42,7 @@ iOS run [#49078047643](https://github.com/JasperSage/SagerNote/actions/runs/4907
 3. A non-empty name was visible while the toolbar action still reported disabled.
 4. After relaunch, tapping the saved canvas row stalled the app event loop before its navigation bar appeared.
 
-Artifact [16662805387](https://github.com/JasperSage/SagerNote/actions/runs/49078047643/artifacts/16662805387), SHA-256 4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6, is archived at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223. Commit [c27273d](https://github.com/JasperSage/SagerNote/commit/c27273d2c3a797764ecd67c9840dc40e529a5263) keeps the inline action row mounted while focused and hides it from accessibility and hit testing. This avoids one focus-triggered structural change; current-head iOS run [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) built the simulator app and is running XCTest/UI. The other restart/navigation failure remains unverified.
+Artifact [16662805387](https://github.com/JasperSage/SagerNote/actions/runs/49078047643/artifacts/16662805387), SHA-256 4acf904bf802440cf3f90d31090dbe4b57f2c1f698d0d0648c72f7ca2f4ae7c6, is archived at 本地证据归档. Commit [c27273d](https://github.com/JasperSage/SagerNote/commit/c27273d2c3a797764ecd67c9840dc40e529a5263) keeps the inline action row mounted while focused and hides it from accessibility and hit testing. This avoids one focus-triggered structural change; current-head iOS run [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) built the simulator app and is running XCTest/UI. The other restart/navigation failure remains unverified.
 
 ### Current-head CI
 
@@ -54,7 +54,7 @@ Artifact [16662805387](https://github.com/JasperSage/SagerNote/actions/runs/4907
 | macOS | [49082017383](https://github.com/JasperSage/SagerNote/actions/runs/49082017383) | Passed: desktop build and packaging workflow. |
 | Windows | [49082017404](https://github.com/JasperSage/SagerNote/actions/runs/49082017404) | Passed: desktop build and packaging workflow. |
 
-Android attempt 1 artifact [16663175787](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663175787), SHA-256 29cbed472a08d5a3acfec851975d32969b1c7f84928b9a73dacdac3813385dfc, and attempt 2 diagnostics artifact [16662689869](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16662689869), SHA-256 f8648ecd67cf32a09c6a8e40e575b474693130dbf4c6e53525b46269a6702c73, are saved on D:. Local validations on c27273d: sensitive-data scan, 217 source/config files UTF-8, platform coverage 12×5, shared JS/Python schema, standalone Web package, 8 MiB recovery corpus and whitespace check passed. No local Swift/Xcode.
+Android attempt 1 artifact [16663175787](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663175787), SHA-256 29cbed472a08d5a3acfec851975d32969b1c7f84928b9a73dacdac3813385dfc, and attempt 2 diagnostics artifact [16662689869](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16662689869), SHA-256 f8648ecd67cf32a09c6a8e40e575b474693130dbf4c6e53525b46269a6702c73, are saved on local. Local validations on c27273d: sensitive-data scan, 217 source/config files UTF-8, platform coverage 12×5, shared JS/Python schema, standalone Web package, 8 MiB recovery corpus and whitespace check passed. No local Swift/Xcode.
 
 ### Coverage and next action
 
@@ -64,7 +64,7 @@ coverage_status_changes=[]. T04/T05 stay in_progress; iOS/macOS stay partial. Or
 
 ### iOS failure evidence and follow-up
 
-On 8d7b9e2, the iOS simulator App built and all 38 unit tests passed, but all 6 UI cases failed (10 assertions). They reached the name prompt, typed a name, and found an enabled/hittable `name-create` control; tapping it did not complete the expected creation. Board creation/navigation and folder visibility consequently failed. The retained accessibility snapshots showed the prompt control remained and only the seeded board was listed. iOS artifact [16660342945](https://github.com/JasperSage/SagerNote/actions/runs/49074474262), SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is archived at `D:/code/_sagernote_ci_artifacts_20261213/ios-run-222`.
+On 8d7b9e2, the iOS simulator App built and all 38 unit tests passed, but all 6 UI cases failed (10 assertions). They reached the name prompt, typed a name, and found an enabled/hittable `name-create` control; tapping it did not complete the expected creation. Board creation/navigation and folder visibility consequently failed. The retained accessibility snapshots showed the prompt control remained and only the seeded board was listed. iOS artifact [16660342945](https://github.com/JasperSage/SagerNote/actions/runs/49074474262), SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is archived at `本地证据归档`.
 
 Commit [ad472d7](https://github.com/JasperSage/SagerNote/commit/ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1) now exposes exactly one create target at a time: a keyboard-toolbar action while the name field is focused and an inline prompt action after focus leaves. UI checks assert the unique target and creation/navigation outcome. Shared schema, storage, credentials and Agent permissions are unchanged.
 
@@ -78,7 +78,7 @@ Commit [ad472d7](https://github.com/JasperSage/SagerNote/commit/ad472d77ee25e3fd
 | macOS | [49078047614](https://github.com/JasperSage/SagerNote/actions/runs/49078047614) | In progress. |
 | Windows | [49078047579](https://github.com/JasperSage/SagerNote/actions/runs/49078047579) | In progress. |
 
-Local validation on D: sensitive-data scan, 217-file UTF-8 check, 12×5 matrix, JavaScript/Python contracts, standalone Web package, 8 MiB synthetic recovery corpus and diff check passed. No local Xcode.
+Local validation on local sensitive-data scan, 217-file UTF-8 check, 12×5 matrix, JavaScript/Python contracts, standalone Web package, 8 MiB synthetic recovery corpus and diff check passed. No local Xcode.
 
 ### Coverage and next action
 
@@ -101,7 +101,7 @@ On prior head 1adecdd, iOS #221 built the simulator app but failed 1 of 38 unit 
 | macOS | [#197](https://github.com/JasperSage/SagerNote/actions/runs/49074474282) | Passed: App/DMG, bundled MCP and storage recovery workflow. |
 | Windows | [#203](https://github.com/JasperSage/SagerNote/actions/runs/49074474313) | Passed: installer, bundled MCP and storage recovery workflow. |
 
-Artifacts: Android [16659374670](https://github.com/JasperSage/SagerNote/actions/runs/49074474402), sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9; macOS [16660306303](https://github.com/JasperSage/SagerNote/actions/runs/49074474282), sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1; Windows [16660400375](https://github.com/JasperSage/SagerNote/actions/runs/49074474313), sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b. D: local privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone package, 8 MiB recovery corpus and diff checks passed. No local Xcode.
+Artifacts: Android [16659374670](https://github.com/JasperSage/SagerNote/actions/runs/49074474402), sha256:1efd2592d97e07d59670334a1d3dc943d3044fd9b243e2c6cdc448844605c8f9; macOS [16660306303](https://github.com/JasperSage/SagerNote/actions/runs/49074474282), sha256:d6dab7077543becc7bc1d246944fef8ff6af6127e90e7321be459f540062b0e1; Windows [16660400375](https://github.com/JasperSage/SagerNote/actions/runs/49074474313), sha256:97288cf05cbbb9dcb8a0e6f427f85fad96a86a0ace1828e60b9c4e654c81789b. local privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone package, 8 MiB recovery corpus and diff checks passed. No local Xcode.
 
 ### Coverage and next action
 
@@ -112,7 +112,7 @@ Artifacts: Android [16659374670](https://github.com/JasperSage/SagerNote/actions
 
 ### iOS failure evidence and fix
 
-iOS #220 on c280624 built the simulator app and passed 38/38 XCTest, but UI was 2/6. The UI hierarchy showed the new-board `name-create` frame at y=210–244 pt while `SystemInputAssistantView` occupied y=224–268 pt; the action center was covered by the keyboard accessory. The nested-folder case also showed a visible typed value while the button remained disabled, consistent with name state living below a recreating screen boundary. A keyboard-open confirmationDialog also made the Markdown menu item hard for XCUI to find. The result bundle is artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687), SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`, retained at `D:/code/_sagernote_ci_artifacts_20261213/ios220`.
+iOS #220 on c280624 built the simulator app and passed 38/38 XCTest, but UI was 2/6. The UI hierarchy showed the new-board `name-create` frame at y=210–244 pt while `SystemInputAssistantView` occupied y=224–268 pt; the action center was covered by the keyboard accessory. The nested-folder case also showed a visible typed value while the button remained disabled, consistent with name state living below a recreating screen boundary. A keyboard-open confirmationDialog also made the Markdown menu item hard for XCUI to find. The result bundle is artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687), SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`, retained at `本地证据归档`.
 
 - Commit [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0) lifts canvas-name state into `LibraryScreen`, and moves the primary Create action to the system keyboard toolbar.
 - Commit [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd) replaces the Markdown `confirmationDialog` with an anchored `Menu` and stable accessibility identifiers.
@@ -128,11 +128,11 @@ iOS #220 on c280624 built the simulator app and passed 38/38 XCTest, but UI was 
 | Windows | [#202](https://github.com/JasperSage/SagerNote/actions/runs/49068483075) | Passed: desktop build and packaging workflow. |
 | iOS | [#221](https://github.com/JasperSage/SagerNote/actions/runs/49068482951) | Simulator app build passed; XCTest/UI step still running at 2026-12-13 13:19 China time. No test result artifact yet. |
 
-Artifact files and hashes are indexed at `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/README.md` and `manifest.json`. Android, macOS and Windows archives and package sidecars were independently checked. The iOS simulator test is not counted as passed while the workflow is active.
+Artifact files and hashes are indexed at `本地证据归档` and `manifest.json`. Android, macOS and Windows archives and package sidecars were independently checked. The iOS simulator test is not counted as passed while the workflow is active.
 
 ### Coverage and next step
 
-`coverage_status_changes=[]`. T04/T05 remain `in_progress`; iOS/macOS remain `partial`. The original user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled at zero steps and contains no source build evidence. Local sensitive-data scan, source encoding, 12×5 matrix, JS/Python contracts, standalone Web packaging, synthetic recovery corpus and whitespace checks passed on D:. Next, collect iOS #221 XCTest, all six UI results and xcresult. If it fails, inspect screenshots/hierarchy and fix the first reproducible issue. Device, VoiceOver, large text, low-storage, process-kill recovery and cross-device acceptance remain separate work; do not merge or release from this verification step.
+`coverage_status_changes=[]`. T04/T05 remain `in_progress`; iOS/macOS remain `partial`. The original user-reported iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled at zero steps and contains no source build evidence. Local sensitive-data scan, source encoding, 12×5 matrix, JS/Python contracts, standalone Web packaging, synthetic recovery corpus and whitespace checks passed on local. Next, collect iOS #221 XCTest, all six UI results and xcresult. If it fails, inspect screenshots/hierarchy and fix the first reproducible issue. Device, VoiceOver, large text, low-storage, process-kill recovery and cross-device acceptance remain separate work; do not merge or release from this verification step.
 
 
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
@@ -159,7 +159,7 @@ The result bundle is artifact 16638269890 (SHA-256 `94dde38b8da6e8e0903ea41a7272
 - Report field value, enabled state, control frames, keyboard frame and window frame separately when creation fails.
 - Raise the iOS workflow timeout to 90 minutes and prevent Homebrew update/cleanup from consuming XcodeGen setup time.
 
-No schema or persisted-data format changed. Local D-drive checks passed: privacy scan, 12×5 coverage, UTF-8 validation for 217 tracked source/config files, shared corpus verification and `git diff --check`. Windows has no Xcode, so simulator build/XCTest must be judged from Actions.
+No schema or persisted-data format changed. local checks passed: privacy scan, 12×5 coverage, UTF-8 validation for 217 tracked source/config files, shared corpus verification and `git diff --check`. Windows has no Xcode, so simulator build/XCTest must be judged from Actions.
 
 ### Current-head verification loop
 
@@ -189,7 +189,7 @@ PR #1 代码头 f7b5cb7 的 iOS [#206](https://github.com/JasperSage/SagerNote/a
 - Quality [#352](https://github.com/JasperSage/SagerNote/actions/runs/48998482577)、Android [#247](https://github.com/JasperSage/SagerNote/actions/runs/48998482611)、Windows [#188](https://github.com/JasperSage/SagerNote/actions/runs/48998482576)、macOS [#182](https://github.com/JasperSage/SagerNote/actions/runs/48998482589) 已通过。iOS [#207](https://github.com/JasperSage/SagerNote/actions/runs/48998482572) attempt 1–3 均取消且 0 steps；job [150724758910](https://github.com/JasperSage/SagerNote/actions/runs/48998482572/job/150724758910) 未分配 runner，无代码测试结论。
 - f7b5cb7 上 Android #246 attempt 2、Windows #187、macOS #181 和 Quality #351 都通过；这些不能代替 b1d18bc 当前头检查。
 - GitHub job details show iOS #207 attempts 1–3 on supported label `macos-15-intel`, but each has `runner_name` empty and zero steps. [GitHub’s runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) lists this Intel label and notes macOS startup may be delayed under high demand. No source step ran, so do not change iOS source or claim a code failure until a runner executes. The earlier #206 job on this label reached simulator build and XCTest. Avoid another immediate retry until runner availability changes.
-- D 盘文档副本的敏感扫描（无凭证/私钥）、12×5 矩阵、JS/Python 契约、Web 包一致性、229 个 UTF-8 源码/配置文件和 git diff --check 全部通过。本机为 Windows，没有 Xcode；等待 GitHub Actions 的 iOS 模拟器结果。
+- 本地文档副本的敏感扫描（无凭证/私钥）、12×5 矩阵、JS/Python 契约、Web 包一致性、229 个 UTF-8 源码/配置文件和 git diff --check 全部通过。本机为 Windows，没有 Xcode；等待 GitHub Actions 的 iOS 模拟器结果。
 - coverage_status_changes=[]。T04/T05 in_progress，iOS/macOS partial；仍缺真机、VoiceOver、低存储、进程终止与跨设备恢复验收。
 
 执行顺序：继续 Android/桌面端可独立验收的任务；待 GitHub macOS runner 调度恢复后再运行 iOS #207。有效尝试须包含 simulator App build、全部单元测试、UI 测试和 xcresult → 如有源失败，按首个有效诊断定点修复 → 重跑隐私、Schema、平台矩阵、Web 包和源编码检查 → 更新 coverage、handoff、PR 描述。
@@ -235,7 +235,7 @@ PR #1 代码头 f7b5cb7 的 iOS [#206](https://github.com/JasperSage/SagerNote/a
 
 ### 隐私检查、矩阵和未完成边界
 
-Repository Quality #348 通过全仓敏感数据扫描、源码 UTF-8、共享契约与 12×5 平台矩阵。最终文档内容随后在干净 D 盘克隆复跑敏感扫描、矩阵、JS/Python 契约、Web 包校验、JSON 和 `git diff --check`，全部通过；扫描未发现凭证或私钥。当前 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。
+Repository Quality #348 通过全仓敏感数据扫描、源码 UTF-8、共享契约与 12×5 平台矩阵。最终文档内容随后在干净 本地克隆复跑敏感扫描、矩阵、JS/Python 契约、Web 包校验、JSON 和 `git diff --check`，全部通过；扫描未发现凭证或私钥。当前 coverage_status_changes=[]；T04/T05 继续 in_progress，iOS/macOS 继续 partial。
 
 ### 下一轮闭环
 
@@ -253,7 +253,7 @@ Repository Quality [#344](https://github.com/JasperSage/SagerNote/actions/runs/4
 
 用户报告的 [iOS #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) job 在首个步骤前取消（0 steps）；因此没有源代码构建/测试结论。当前头 iOS #199 是有效的后续验收。
 
-D 盘文档副本已通过敏感扫描、12×5 覆盖、JS/Python 契约、Web 包、JSON 解析和 `git diff --check`。本地缺少 Playwright，浏览器 smoke 由当前头 Windows/Chromium 与 macOS/WebKit CI 覆盖。
+本地文档副本已通过敏感扫描、12×5 覆盖、JS/Python 契约、Web 包、JSON 解析和 `git diff --check`。本地缺少 Playwright，浏览器 smoke 由当前头 Windows/Chromium 与 macOS/WebKit CI 覆盖。
 
 ### 状态与下一步
 本轮没有覆盖单元状态变化。T04/T05 保持 `in_progress`，iOS/macOS 保持 `partial`：模拟器/桌面 CI 通过不等于真机、辅助功能或故障恢复已验收。接着补嵌套目录滚动锚点，再做 iOS/Android 真机、VoiceOver、低存储、键盘中断、进程强杀和草稿恢复验证。
@@ -290,7 +290,7 @@ D 盘文档副本已通过敏感扫描、12×5 覆盖、JS/Python 契约、Web �
 
 ### 下一步
 
-继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。本轮 D 盘文档副本的敏感扫描、矩阵、契约和 Web 包检查通过；浏览器 smoke 缺少 Playwright，依赖 Windows #178 与 macOS #172 的浏览器/MCP E2E 证据。后续文档更新时复跑本地可用检查并同步 PR #2.
+继续 T04/T05 的真机、VoiceOver、低存储与强杀恢复验收；当前 CI artifact ID/SHA-256 已记录。iOS/macOS 覆盖保持 partial，不因模拟器或桌面 CI 扩大验收范围。本轮 本地文档副本的敏感扫描、矩阵、契约和 Web 包检查通过；浏览器 smoke 缺少 Playwright，依赖 Windows #178 与 macOS #172 的浏览器/MCP E2E 证据。后续文档更新时复跑本地可用检查并同步 PR #2.
 
 ## 最新接续（2026-12-11 · PR #1 head 5dcc39f）
 

@@ -188,7 +188,7 @@ flowchart LR
 Windows，从仓库根目录运行：
 
 ```powershell
-$env:PATH = "C:\path\to\jdk-17\bin;" + $env:PATH
+$env:PATH = "%JAVA_HOME%in;" + $env:PATH
 .\apps\android\gradlew.bat -p apps/android testDebugUnitTest assembleDebug
 .\apps\android\gradlew.bat -p apps/android connectedDebugAndroidTest
 python packages/contracts/verify.py

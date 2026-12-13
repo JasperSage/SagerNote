@@ -1,36 +1,36 @@
-## 2026-12-13 · PR #1 head b8fc0e4 · Android/macOS/Windows passed; iOS still running
+## 2026-12-13 · PR #1 head b8fc0e4 · Android/macOS/Windows passed; iOS XCTest/UI running
 
 - PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 保持开放、未合并。当前代码头 [b8fc0e4](https://github.com/JasperSage/SagerNote/commit/b8fc0e428a3bc3c9705309169bca81de287660ba) 修复 iOS #225 暴露的创建命中、重复辅助功能动作与重启后导航问题；共享 Schema、存储格式和 Agent 权限未改变。
 - 同头 Repository Quality [#371](https://github.com/JasperSage/SagerNote/actions/runs/49094435705) 通过；Android [#266](https://github.com/JasperSage/SagerNote/actions/runs/49094435733) 通过，Compose E2E 28/28，artifact 16667664613，APK SHA-256 7fdd59bf45136b9ca0434e7062284926142c32874f72d38839c2cf2aa2ca8e39；macOS [#201](https://github.com/JasperSage/SagerNote/actions/runs/49094435711) 通过，artifact 16668134928，DMG SHA-256 a081b0200924a87c0027e46685917e60d8d4c6f9f6d9cba5e6cdba5ca8d9be61、app ZIP SHA-256 2bd9e8ada450b9d21b3e20beb47ffb5c07c0929cf65bd64b2d4a5b281db9ef6c；Windows [#207](https://github.com/JasperSage/SagerNote/actions/runs/49094435710) 通过，artifact 16668536121，安装包 SHA-256 81ac2279f95424bed4de98faa2604dced20af3e93d43e20d1913ba1f617d9866。
-- iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) 最近检查仍停在 “Install XcodeGen”；项目生成、模拟器构建和测试都未开始，当前 job 尚无可读日志。iOS #225 的报告 artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，ZIP SHA-256 dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19；当时 38/38 单测通过、UI 3/6 失败。
+- iOS [#226](https://github.com/JasperSage/SagerNote/actions/runs/49094435694) attempt 1 在 48 分钟后失败，停留在 Install XcodeGen，未进入项目生成、模拟器构建或测试；日志接口返回 404，且无 artifact，根因未确认。 attempt 2 已通过 XcodeGen 安装、Xcode 项目生成和 iOS 模拟器构建；当前 XCTest/UI 测试步骤仍在运行，结果 artifact 尚未上传。前一头 #225 的 UI 失败 artifact [16667340441](https://github.com/JasperSage/SagerNote/actions/runs/49088616637/artifacts/16667340441)，ZIP SHA-256 dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19；当时 38/38 单测通过、UI 3/6 失败。
 - T06 的 macOS 与 Windows benchmark 都使用 8 MiB 合成附件、342 个 24 KiB 分页、30 轮冷/热样本；冷启动每进程总读取 16 MiB（含 8 MiB 完整性读取），未授权读取为 0，取消只读回 24 KiB。冷启动 p95：macOS 332.63 ms、Windows 133.53 ms；热读取 p95：298.95 ms、121.06 ms。benchmark artifacts：macOS 16667588012、Windows 16668256199。
-- Local D-drive copy passed隐私扫描、229 个文件 UTF-8、12×5 覆盖、JS/Python 契约、Web 打包与 342 页合成恢复检查。原始用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消，不是代码构建结论。
+- local copy passed隐私扫描、229 个文件 UTF-8、12×5 覆盖、JS/Python 契约、Web 打包与 342 页合成恢复检查。原始用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 取消，不是代码构建结论。
 - 覆盖状态不变：T04/T05 为 `in_progress`，iOS/macOS 为 `partial`；真机、无障碍、低存储、强杀、升级和跨设备恢复仍待验收。
 
 接续：监控 iOS #226 的 XcodeGen 步骤直至终态；若 runner 超时或失败，保存日志与结果包并检查首个可复现故障，再重跑当前 iOS 和五端工作流。不要把 iOS 或五端整体标成完成。
 
-## 2026-12-13 · PR #1 head b8fc0e4 · 五端复测运行中
+## 历史快照（2026-12-13 · PR #1 head b8fc0e4 · iOS #226 attempt 1 运行中）
 
 - iOS run #225：模拟器构建、38/38 单测通过；UI 3/6 失败。失败集中在键盘创建目标命中、重复无障碍动作、重启后点开已保存画板不导航。artifact 16667340441，SHA-256 `dd75aef6b9d34a078e565fc1e71855dd440f1c6099458cfc3d8f9efbfb072e19` 已归档。
 - b8fc0e4 使用稳定导航路由，让名称弹层只保留一个创建目标，并在键盘显示时上移；同头 iOS #226 正在验证这三处交互。代码变更没有触及共享数据契约或存储格式。
-- 同头质量检查 #371 通过；Android #266、iOS #226、macOS #201、Windows #207 正在运行。D 盘本地隐私扫描、源码编码、共享契约、12×5 覆盖与 Web 包检查通过。
+- 同头质量检查 #371 通过；Android #266、iOS #226、macOS #201、Windows #207 正在运行。本地隐私扫描、源码编码、共享契约、12×5 覆盖与 Web 包检查通过。
 - T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。模拟器结果不会替代真机、VoiceOver、低存储、强杀恢复和跨设备验证。
 
-接续：读取 #226 全部 UI 断言和结果包，再按同一代码头收齐其余平台结果；发生失败时先归档报告、定位首个可复现问题后修复。
+接续：检查 #226 attempt 2 的 XCTest/UI 与结果包；若失败，依据报告修复后重跑 iOS 和五端 CI。安装失败与源码测试失败分开记录。
 
 ## 2026-12-13 · Four platform workflows passed; iOS XCTest remains active
 
 - Current head 10bba997eba5ab3431b824e737852aea76dda9fa passed Repository Quality, Android, macOS and Windows workflows. Android E2E is 28/28; macOS DMG/app ZIP and Windows installer were hash-checked and saved in the D archive. See docs/HANDOFF.md for artifact IDs, hashes and paths.
-- iOS run 49088616637 built the simulator app successfully; XCTest/UI remains active with no result artifact. The prior run 49082017361 passed 38/38 unit tests but had 7 UI failures from duplicate creation actions and one runner launch timeout. Artifact 16663989306 is retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-224.
+- iOS run 49088616637 built the simulator app successfully; XCTest/UI remains active with no result artifact. The prior run 49082017361 passed 38/38 unit tests but had 7 UI failures from duplicate creation actions and one runner launch timeout. Artifact 16663989306 is retained at 本地证据归档.
 - Commit 10bba99 separates accessibility IDs for the inline and keyboard actions and tracks UIKit keyboard visibility. The current iOS run validates the updated UI queries and hidden state.
 - T04/T05 remain in_progress; iOS/macOS remain partial. No feature coverage was promoted. Real-device, accessibility, low-storage, process-kill, upgrade and cross-device acceptance remain open.
 
 Next: collect iOS run 225 and its result bundle. Repair only reproducible product failures, then update the matrix and handoff; do not infer device acceptance from CI.
 ## 2026-12-13 · PR #1 head c27273d · iOS/Android regression work in progress
 
-- iOS #49082017361 on c27273d has a successful simulator app build; XCTest and UI tests are still running. The preceding ad472d7 run passed 38/38 unit tests but only 2/6 UI scenarios. Its four failures involve the focused name field losing keyboard focus, an invalid keyboard-toolbar hit target, a disabled Create action despite a visible non-empty value, and a restart flow that stalled while opening the saved canvas. The result bundle and hash are retained at D:/code/_sagernote_ci_artifacts_20261213/ios-run-223.
+- iOS #49082017361 on c27273d has a successful simulator app build; XCTest and UI tests are still running. The preceding ad472d7 run passed 38/38 unit tests but only 2/6 UI scenarios. Its four failures involve the focused name field losing keyboard focus, an invalid keyboard-toolbar hit target, a disabled Create action despite a visible non-empty value, and a restart flow that stalled while opening the saved canvas. The result bundle and hash are retained at 本地证据归档.
 - Commit c27273d keeps the inline action row in the view tree while the keyboard is shown, hiding it from accessibility/hit testing while the keyboard toolbar action is active. This targets focus churn; the new iOS UI run is the acceptance evidence.
-- Android #49082017385 attempt 1 passed data/JVM and APK build but Compose E2E was 27/28. The reorder-menu test timed out waiting for “上移”. Attempt 2 could not resolve Kotlin serialization Gradle plugin 2.4.10 before tests; attempt 3 is running. Reports and hashes are retained under D:/code/_sagernote_ci_artifacts_20261213/android-run-264 and android-run-264-attempt2.
+- Android #49082017385 attempt 1 passed data/JVM and APK build but Compose E2E was 27/28. The reorder-menu test timed out waiting for “上移”. Attempt 2 could not resolve Kotlin serialization Gradle plugin 2.4.10 before tests; attempt 3 is running. Reports and hashes are retained under 本地证据归档 and android-run-264-attempt2.
 - On c27273d, Repository Quality #49082017363, macOS #49082017383 and Windows #49082017404 passed. Sensitive scan, 217-file UTF-8, 12×5 coverage, shared contracts, standalone Web package and 8 MiB restore checks passed locally.
 - No feature coverage changed. T04/T05 remain in_progress; iOS/macOS remain partial. The original iOS run #48745167611 had zero steps and was cancelled, so it is not source evidence.
 
@@ -38,9 +38,9 @@ Next: finish the current iOS and Android retries, repair reproducible failures, 
 
 ## 2026-12-13 · PR #1 head ad472d7 · creation UI regression under recheck
 
-- iOS #222 on 8d7b9e2 passed simulator build and 38/38 unit tests, but failed 6/6 UI scenarios (10 assertions). The typed name and enabled/hittable create target were present; pressing it did not commit folder/board creation, so later navigation and restore checks could not proceed. Artifact 16660342945, SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is retained under `D:\code\_sagernote_ci_artifacts_20261213\ios-run-222`.
+- iOS #222 on 8d7b9e2 passed simulator build and 38/38 unit tests, but failed 6/6 UI scenarios (10 assertions). The typed name and enabled/hittable create target were present; pressing it did not commit folder/board creation, so later navigation and restore checks could not proceed. Artifact 16660342945, SHA-256 `sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24`, is retained under `本地证据归档`.
 - Commit ad472d7 exposes a single create action in the keyboard toolbar while focused and one inline action otherwise. The same accessibility ID is never present twice. Five current-head CI workflows are running; see [execution log](../product/assessment-2026-12/execution.md).
-- D: privacy scan, UTF-8, 12×5 coverage, JS/Python contracts, Web standalone and 8 MiB recovery checks passed. Original iOS #48745167611 was cancelled with zero steps.
+- local privacy scan, UTF-8, 12×5 coverage, JS/Python contracts, Web standalone and 8 MiB recovery checks passed. Original iOS #48745167611 was cancelled with zero steps.
 - Keep T04/T05 `in_progress` and iOS/macOS `partial`. Physical devices, accessibility, low storage, interrupted writes, app upgrade and cross-device restore remain unverified.
 
 Next: finish the ad472d7 workflows, inspect iOS result bundle, fix if needed, then rerun the five checks on the final code head. Do not promote coverage on simulator compilation alone.
@@ -50,7 +50,7 @@ Next: finish the ad472d7 workflows, inspect iOS result bundle, fix if needed, th
 
 - iOS #221 on the prior head built the simulator App, then failed 1/38 unit tests and 3/6 UI tests. Commit 8d7b9e2 repairs the cancellation fixture, removes duplicate create accessibility actions, keeps keyboard focus after Markdown formatting, and dismisses input focus on close/save. It does not change the shared data format or storage.
 - On 8d7b9e2, Repository Quality #367, Android #262, macOS #197 and Windows #203 passed. iOS #222 compiled the simulator App and remains in XCTest/UI; no final result is available yet. Artifacts are linked in [the execution log](../product/assessment-2026-12/execution.md).
-- D: privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone packaging and 8 MiB synthetic recovery passed. The original iOS #48745167611 had zero steps and was cancelled before runner allocation.
+- local privacy scan, UTF-8, 12×5 matrix, JS/Python contracts, Web standalone packaging and 8 MiB synthetic recovery passed. The original iOS #48745167611 had zero steps and was cancelled before runner allocation.
 - Keep T04/T05 `in_progress` and iOS/macOS `partial`. Physical devices, VoiceOver/large text, low storage, interrupted writes, app upgrade and cross-device restore still need evidence.
 
 Next: finish iOS #222 and archive its xcresult. If it fails, inspect the failing test screenshot/accessibility tree, patch, then rerun all five workflows on the new code head. Do not promote coverage from a simulator build alone.
@@ -58,7 +58,7 @@ Next: finish iOS #222 and archive its xcresult. If it fails, inspect the failing
 
 ## 2026-12-13 · 同头四项通过，iOS #221 测试运行中（1adecdd）
 
-- Repository Quality #366、Android #261、macOS #196、Windows #202 成功；Android 数据/JVM 与 APK 通过，Compose E2E 28/28。安装包及归档 SHA-256 在 `D:/code/_sagernote_ci_artifacts_20261213/platform-head-1adecdd/manifest.json`。
+- Repository Quality #366、Android #261、macOS #196、Windows #202 成功；Android 数据/JVM 与 APK 通过，Compose E2E 28/28。安装包及归档 SHA-256 在 `本地证据归档`。
 - iOS #220 旧头通过 simulator build 和 38/38 XCTest，但 UI 2/6。截图层级显示新建按钮中心被系统键盘辅助栏遮挡约 20pt。#221 把新建名称状态提升到稳定父视图、将主动作放进键盘工具栏，并把更多格式菜单改为锚定 Menu。
 - 同头 iOS #221 simulator app build 通过，测试步骤仍在运行；尚无 38 项单测、六项 UI 结果或结果包，不能标成功。原始 #48745167611 在 runner 第一步前取消，0 steps。
 - 不改共享 Schema、密文草稿、恢复点或权限；12×5 特性覆盖状态不升级。T04/T05 仍 in_progress，iOS/macOS 仍 partial。真机与无障碍、低存储、进程中断、跨设备恢复验收仍缺。
@@ -299,7 +299,7 @@ Next: finish iOS #222 and archive its xcresult. If it fails, inspect the failing
 - 当前代码按画板 `types` 注册表解释 `custom` 卡片：列表只显示 schema 的 `presentation.preview` 字段，点开后显示声明字段和未识别字段；类型缺失时展示可读原始值，并保留类型缺失提示。暂不提供独立字段编辑器，AI 仍通过受版本校验的 `values` 修改流程写回。
 - 媒体引用按类型契约使用原件卡的 ID/rev 找标题，缺少标题时才回退到附件文件名；不会将 `dataUrl`、base64、字节或附件正文拼进 UI。JSON 对象值过滤常见 opaque payload 键并限制深度、单字段长度，避免未知类型导致大段内容撑坏卡片。
 - 新增 JVM 测试覆盖 schema 顺序、预览字段、完整字段、文件名解析和未知类型/额外字段兜底；新增 Compose E2E 注入隔离测试卡片，覆盖列表预览与点开详情。该功能不代表 SAF 授权、媒体播放、字段编辑或 ANDROID-07 完成。
-- 本机隐私扫描、5 端覆盖矩阵、Web 打包一致性与 Node 24 共享契约/JSON Schema 检查通过。系统 Node 16 运行共享 JavaScript 契约会因没有 Web Crypto 失败，必须把 `C:\Users\WPS\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin` 加入 PATH 后用 Node 24.22.3。当前机器没有 JDK，因此 JVM/Compose 编译未本地执行；以本次 Android CI 结果为准。
+- 本机隐私扫描、5 端覆盖矩阵、Web 打包一致性与 Node 24 共享契约/JSON Schema 检查通过。系统 Node 16 运行共享 JavaScript 契约会因没有 Web Crypto 失败，必须把 `bundled Node 24 runtime directory` 加入 PATH 后用 Node 24.22.3。当前机器没有 JDK，因此 JVM/Compose 编译未本地执行；以本次 Android CI 结果为准。
 - 下一步：确认当前工作区变更通过隐私扫描后提交；读取 Android workflow 的 JVM、APK 和 Android 35 Compose 报告。失败时根据 Kotlin/Gradle 编译或 E2E 报告修复并重跑；成功后将 run URL、SHA 与仍未覆盖的 SAF/媒体工作登记到跨端进度和覆盖矩阵。
 
 ## 2026-12-07 · Android run #29 与 Windows run #10 反馈

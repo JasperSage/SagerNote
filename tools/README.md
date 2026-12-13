@@ -13,6 +13,6 @@ python -m pip install reportlab==4.4.9
 python tools/render_product_plan.py
 ```
 
-脚本默认读取 Windows 的 `C:/Windows/Fonts`，也可用 `--font-dir` 指定字体目录，用 `--output` 指定临时输出路径。原稿使用的字体文件是 `msyh.ttc`、`msyhbd.ttc`、`simsun.ttc`、`simkai.ttf`、`georgia.ttf`、`georgiai.ttf`，请使用本机合法取得的副本。仓库内已有渲染好的 PDF，直接阅读或继续开发只需要克隆仓库。
+脚本默认从 Windows 系统字体目录读取字体（由 WINDIR 环境变量定位），也可用 --font-dir 指定字体目录，用 --output 指定临时输出路径。原稿使用的字体文件是 msyh.ttc、msyhbd.ttc、simsun.ttc、simkai.ttf、georgia.ttf、georgiai.ttf，请使用本机合法取得的副本。仓库内已有渲染好的 PDF，直接阅读或继续开发只需要克隆仓库。
 
 例如要输出到临时文件，可运行 `python tools/render_product_plan.py --font-dir /path/to/fonts --output /tmp/SagerNote-Product-Plan.pdf`。

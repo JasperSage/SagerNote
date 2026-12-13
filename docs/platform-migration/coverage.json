@@ -1319,7 +1319,7 @@
       }
     },
     "local_checks": [
-      "D-drive sensitive-data scan passed",
+      "local sensitive-data scan passed",
       "229 tracked text/config files passed UTF-8",
       "12×5 coverage validation passed",
       "shared JavaScript and Python contract checks passed",

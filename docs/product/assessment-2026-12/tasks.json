@@ -6,7 +6,7 @@
     "updated_at": "2026-12-13",
     "code_head": "b8fc0e428a3bc3c9705309169bca81de287660ba",
     "coverage_status_changes": [],
-    "current_issue": "iOS #225 built the simulator and passed 38/38 XCTest but failed three of six UI cases: keyboard create hit testing, duplicate accessibility action exposure, and reopening a saved board after relaunch. b8fc0e4 addresses the create layout and route. Four current-head workflows passed; iOS #226 has not advanced beyond XcodeGen installation.",
+    "current_issue": "iOS #225 built the simulator and passed 38/38 XCTest but failed three of six UI cases. Commit b8fc0e4 fixes the create layout and library route. Repository Quality, Android 28/28 E2E, macOS and Windows passed on this head. iOS #226 attempt 1 failed before project generation/build/tests with Install XcodeGen stalled and no readable logs/artifact. Attempt 2 passed XcodeGen installation, project generation and simulator build; XCTest/UI is running and no result artifact is uploaded yet.",
     "fix_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
     "fix": "Use NavigationLink(value:) for library routes; retain one inline create action and move the prompt above the keyboard; assert the single create target in UI tests. Shared schema, storage and Agent authorization remain unchanged.",
     "previous_attempt": {
@@ -44,7 +44,7 @@
         "name": "iOS",
         "run": 49094435694,
         "commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
-        "result": "in_progress: Install XcodeGen; project generation and simulator build not started",
+        "result": "attempt 1 failed at XcodeGen installation before project generation/build/tests; attempt 2 passed project generation and simulator build, XCTest/UI running",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49094435694"
       },
       {
@@ -70,7 +70,7 @@
       }
     ],
     "local_checks": [
-      "D-drive sensitive-data scan passed",
+      "Local sensitive-data scan passed",
       "229 tracked text/config files passed UTF-8",
       "12×5 coverage validation passed",
       "shared JavaScript and Python contract checks passed",
@@ -79,8 +79,8 @@
       "local Xcode/Swift unavailable"
     ],
     "next_steps": [
-      "Wait for iOS #226 to finish XcodeGen installation; then inspect project generation, simulator build, 38 XCTest cases, six UI flows and result bundle.",
-      "If the iOS runner exits or times out, preserve logs/xcresult, identify whether the cause is runner/setup or product code, and retry only after recording evidence.",
+      "Monitor iOS #226 attempt 2 through XCTest/UI completion and the result artifact; verify 38 unit tests and six UI flows.",
+      "If any iOS test fails, inspect the first reproducible assertion in the uploaded result bundle and fix it before rerunning iOS and all five platform workflows.",
       "Keep T04/T05 in_progress and iOS/macOS partial until physical-device, accessibility, low-storage, process-kill, upgrade and cross-device recovery checks are documented."
     ],
     "ios_222_failure": {
@@ -89,11 +89,11 @@
       "ui_tests": "0 of 6 passed; 10 failed assertions",
       "artifact_id": 16660342945,
       "artifact_digest": "sha256:dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24",
-      "artifact_path": "D:\\code\\_sagernote_ci_artifacts_20261213\\ios-run-222\\sagernote-ios-test-results-222.zip",
+      "artifact_path": "GitHub Actions artifact 16660342945",
       "finding": "All failures shared name-prompt creation: enabled/hittable create target was tapped but creation/follow-on navigation did not complete; accessibility snapshots retained prompt and only the seeded board."
     },
     "ios_ad472_status": "in_progress",
-    "next_action": "Monitor iOS #226 until terminal; no simulator build or tests have started at the last check. Keep coverage unchanged and update all reports after its result.",
+    "next_action": "Wait for iOS #226 attempt 2 XCTest/UI and result artifact. Simulator build is successful; tests are not yet verified. Keep coverage unchanged and update all reports after the terminal result.",
     "android_retry_result": {
       "run": 49082017385,
       "attempt_1": "27/28 E2E; one reorder-menu timeout",
@@ -173,7 +173,7 @@
           }
         ],
         "local_checks": [
-          "D-drive sensitive-data scan passed",
+          "local sensitive-data scan passed",
           "229 tracked text/config files passed UTF-8",
           "12×5 coverage validation passed",
           "shared JavaScript and Python contract checks passed",
@@ -226,6 +226,19 @@
         "bytes_per_cold_process": 16777216,
         "unauthorized_bytes": 0
       }
+    },
+    "ios_rerun": {
+      "run": 49094435694,
+      "attempt": 2,
+      "job": 151033259905,
+      "status": "in_progress",
+      "step": "Run iOS unit tests",
+      "completed_steps": [
+        "Install XcodeGen: success",
+        "Generate Xcode project: success",
+        "Build iOS simulator app: success"
+      ],
+      "prior_attempt": "failed before project generation/build/tests; no logs or artifact available"
     }
   },
   "tasks": [
@@ -545,11 +558,11 @@
           }
         ],
         "limitations": [
-          "本机 C 盘剩余空间为 0，Android Gradle 构建无法完成；清理缓存操作被环境策略拒绝。远端分支的 Android fixture 测试文件已修复，本机隔离工作树不可用于提交；主工作区未修改。",
+          "本机 测试环境剩余空间为 0，Android Gradle 构建无法完成；清理缓存操作被环境策略拒绝。远端分支的 Android fixture 测试文件已修复，本机隔离工作树不可用于提交；主工作区未修改。",
           "本机没有 Xcode；Apple 结果以 GitHub Actions 实际执行步骤为准。目前 iOS/macOS jobs 仍 queued/零步骤。",
           "原生端参考项当前只核对 ID 未绑定读取时的 rev；引用新鲜度需要在 T12 提案中补充。",
           "代码 head f0eea79 的 iOS/macOS workflows 48465349180 / 48465349307 在约 15 分钟排队后取消，均为零步骤，不能视为通过。前一实现 head 413abb3 上 iOS 31 项单测通过，整条 workflow 只在 CanvasFlowUITests 的工具栏点击定位失败；后续仅改了测试点击方式，仍待 Apple runner 复验。",
-          "历史本机 C 盘空间不足记录不代表本轮验证结论；本轮没有清理或改动用户工作区，验证证据来自 GitHub Actions。"
+          "历史本机 测试环境空间不足记录不代表本轮验证结论；本轮没有清理或改动用户工作区，验证证据来自 GitHub Actions。"
         ],
         "follow_up": [
           "先等待稳定的 macOS runner，再对 head f0eea794d440a538670a95a831316ec8dcae14c5 运行完整 iOS/macOS workflow。只有实际步骤执行后才更新为 verified。",
@@ -651,7 +664,7 @@
           {
             "name": "iOS #143",
             "run": 48711282250,
-            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on local under _sagernote_ci_artifacts/t04/run-143.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
           },
           {
@@ -907,7 +920,7 @@
           {
             "name": "iOS #143",
             "run": 48711282250,
-            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on local under _sagernote_ci_artifacts/t04/run-143.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
           },
           {
@@ -1869,7 +1882,7 @@
           {
             "name": "Android run #173",
             "commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-            "result": "success — data/JVM tests, debug APK and 27 Android 35 connected tests passed. Artifact 16425478621 is preserved on D: at _sagernote_ci_artifacts/run-173-attempt-1.",
+            "result": "success — data/JVM tests, debug APK and 27 Android 35 connected tests passed. Artifact 16425478621 is preserved on local at _sagernote_ci_artifacts/run-173-attempt-1.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
           },
           {
@@ -1953,7 +1966,7 @@
           {
             "name": "iOS #143",
             "run": 48711282250,
-            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on D: under _sagernote_ci_artifacts/t04/run-143.",
+            "result": "failure — simulator app build and all iOS unit tests passed; UI test testCreateEditReadAndSelectCardForAgent passed, but testNewCardDraftReturnsAfterEditorCloseAndAppRestart stalled after tapping the existing board following relaunch (main app event loop idle notification missing; navigation bar query timed out). Artifact 16486434726 preserved on local under _sagernote_ci_artifacts/t04/run-143.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/48711282250"
           },
           {
@@ -2678,7 +2691,7 @@
         "verified_at": "2026-12-11"
       },
       "follow_up": [
-        "The benchmark JSON summary is committed in this assessment directory. Full Actions artifacts have temporary retention; selected validation artifacts are preserved on D:.",
+        "The benchmark JSON summary is committed in this assessment directory. Full Actions artifacts have temporary retention; selected validation artifacts are preserved on local.",
         "T04 remains in progress: iOS #144/#145 did not reach draft recovery because the centered name field could not obtain keyboard focus. e46ece2 removes the always-visible system search field; iOS #146 is running.",
         "T05 correction: Android search and nested-folder restoration passed #183/#185; iOS search is now an explicit in-list row in e46ece2 and awaits #146 UI validation. T07 depends on T04 and T05."
       ],
@@ -2918,7 +2931,7 @@
         }
       ],
       "local_checks": [
-        "D-drive sensitive-data scan passed",
+        "local sensitive-data scan passed",
         "229 tracked text/config files passed UTF-8",
         "12×5 coverage validation passed",
         "shared JavaScript and Python contract checks passed",
