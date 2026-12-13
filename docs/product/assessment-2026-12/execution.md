@@ -1,17 +1,16 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head c1da557 · iOS 重跑进行中
+#### 2026-12-14 · PR #1 head e4dd021 · 五端复测中
 
-PR #1 保持开放、未合并。c1da557 只把 iOS 嵌套文件夹滚动测试的合成画板从 8 张增至 14 张，以确保真实发生滚动；没有改产品逻辑、共享数据契约、存储格式或 MCP 授权。
+PR #1 仍开放、未合并。e4dd021 仅在 iOS workflow 增加 XCTest 结构化失败摘要，方便从 xcresult 输出失败详情；未修改应用代码、共享数据契约、存储格式或 MCP 权限。
 
-- 当前 CI：Repository Quality [#49153151543](https://github.com/JasperSage/SagerNote/actions/runs/49153151543) 通过敏感数据、UTF-8、共享契约和 12×5 覆盖校验。Android [#49153151534](https://github.com/JasperSage/SagerNote/actions/runs/49153151534) 重跑后 28/28 Compose E2E 通过；Windows [#49153151536](https://github.com/JasperSage/SagerNote/actions/runs/49153151536) 与 macOS [#49153151519](https://github.com/JasperSage/SagerNote/actions/runs/49153151519) 构建和对应桌面验证通过。
-- Android 首次测试进程在资料库恢复用例的 Activity teardown 阶段出现 Compose CalledFromWrongThreadException/SlotTable 崩溃；同一提交重跑通过，未改 Android 源码。该结果按偶发测试调度/模拟器问题记录，不据此扩大产品代码改动。
-- iOS [#49153151508](https://github.com/JasperSage/SagerNote/actions/runs/49153151508) 的模拟器构建、启动页打包校验及 38/38 单测通过；UI XCTest runner 启动前因 Timed out waiting for AX loaded notification 失败，没有 UI 用例开始。当前只重跑该 job，attempt 2 job [151216655883](https://github.com/JasperSage/SagerNote/actions/runs/49153151508)，尚无结果。
-- 产物均已留在 D 盘归档并核验 GitHub SHA-256：Android 第 2 次 [artifact 16693158762](https://github.com/JasperSage/SagerNote/actions/runs/49153151534/artifacts/16693158762) b679a848…feed23；iOS xcresult [16694475543](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16694475543) 8b963237…4202d；Windows 安装包 [16693655118](https://github.com/JasperSage/SagerNote/actions/runs/49153151536/artifacts/16693655118) 49fe71d1…f4507；macOS App/DMG [16693511444](https://github.com/JasperSage/SagerNote/actions/runs/49153151519/artifacts/16693511444) ebf76b33…ba9e。T06 Windows/macOS 基准包也已校验，详见性能记录。
-- 隐私扫描：Repository Quality 敏感数据检查通过；iOS 结果包解压后的 118 个文本文件也通过凭证特征扫描。没有将密钥或个人数据写入归档说明。
-- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。模拟器结果不替代真机、VoiceOver、低存储、强制退出或升级恢复验收。
+- 当前 e4dd021 CI：Repository Quality [#382](https://github.com/JasperSage/SagerNote/actions/runs/49161246727) 通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查；Android [#277](https://github.com/JasperSage/SagerNote/actions/runs/49161246585) 28/28 Compose E2E 通过；iOS [#237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595)、Windows [#218](https://github.com/JasperSage/SagerNote/actions/runs/49161246596)、macOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49161246681) 仍在运行。
+- 前一 c1da557 iOS 重跑 [#236](https://github.com/JasperSage/SagerNote/actions/runs/49153151508) 已结束：模拟器构建、LaunchScreen 打包校验和 38/38 单测通过；6 项 UI 测试中 5 项通过，`testCreateEditReadAndSelectCardForAgent` 在 [CanvasFlowUITests.swift:471](https://github.com/JasperSage/SagerNote/blob/e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift#L471) 失败。测试输入两行 Markdown 后立即断言第二行，失败快照仅显示 `## Finding`。嵌套文件夹滚动和关窗重启草稿恢复通过。
+- 该 xcresult 包 [16695432396](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16695432396) SHA-256 `f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903` 已归档到 D 盘；122 个文本文件的凭证特征扫描通过。
+- 之前 c1da557 的 Android 28/28、Windows 安装/恢复和 macOS App/DMG、MCP/恢复验证均通过；这些结果不替代当前头新 CI 的终态。T06 同头性能为 runner 测量，数值保留在 performance.md，e4dd021 没有改被测代码。
+- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial；不据 iOS 模拟器结果宣称真机、VoiceOver、低存储、强制退出或升级恢复已验收。D 盘归档只新增文件，不覆盖旧证据。
+- 交接：先看 e4dd021 iOS job 与结构化 XCTest 输出。如果同一断言再次失败，核对 SwiftUI 编辑器绑定和 UI 输入时序，再用等待完整第二行的断言验证；不得删掉内容完整性检查。PR 保持开放，继续 T04/T05。
 
-接续：等待 iOS attempt 2 终态。若 runner 再次未能初始化，保留失败原因与完整 xcresult，并将 iOS 保持 partial；若通过，记录 UI 用例数和归档哈希。保持 PR 开放，之后继续 T04 保存恢复与 T05 返回导航验收。
 
 ## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+  "last_audited_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
   "audit_date": "2026-12-14",
   "platforms": [
     "web",
@@ -1198,53 +1198,53 @@
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The source_commit/test_commit pair remains the historical verified-cell baseline. It does not claim that current_head has no application changes; current PR-head evidence is recorded separately in latest_ci_snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "iOS #235 on aaa6286 successfully built and passed the packaged LaunchScreen preflight; the 6 UI tests had 5 passes and one nested-folder scroll-fixture assumption failure. The restart-and-draft recovery scenario passed. iOS #236 on c1da557 is running; iOS remains partial until terminal simulator results and device acceptance.",
+    "apple_runner_result": "c1da557 iOS #236 attempt 2 built, passed LaunchScreen preflight and 38/38 unit tests; 5/6 UI tests passed. testCreateEditReadAndSelectCardForAgent failed at CanvasFlowUITests.swift:471: after typing two-line Markdown, immediate assertion saw only '## Finding'. The xcresult artifact 16695432396 (SHA-256 f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903) is archived on D: and its 122 extracted text files passed credential-pattern scanning. e4dd021 adds structured xcresult failure reporting; iOS #237 is currently running. Keep iOS partial.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
-      "code_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-      "workflow_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+      "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+      "workflow_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
       "runs": [
         {
           "name": "repository_quality",
-          "run_id": 49153151543,
+          "run_id": 49161246727,
           "status": "passed",
           "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
         },
         {
           "name": "android",
-          "run_id": 49153151534,
-          "status": "in_progress",
-          "scope": "数据/单元测试、APK、Android 35 Compose E2E",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
+          "run_id": 49161246585,
+          "status": "passed",
+          "scope": "Android 35 Compose E2E 28/28；同头重跑通过",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585"
         },
         {
           "name": "ios",
-          "run_id": 49153151508,
+          "run_id": 49161246595,
           "status": "in_progress",
-          "scope": "模拟器构建、38 项单测和 6 项 UI 测试",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
+          "scope": "当前 e4dd021 的模拟器构建正在进行；新加 xcresult 结构化失败摘要步骤尚未运行",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595"
         },
         {
           "name": "windows",
-          "run_id": 49153151536,
+          "run_id": 49161246596,
           "status": "in_progress",
-          "scope": "Web/MCP、桌面布局、Rust、NSIS 安装与恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+          "scope": "Windows 桌面构建与打包进行中；c1da557 同源应用代码验证已通过",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596"
         },
         {
           "name": "macos",
-          "run_id": 49153151519,
+          "run_id": 49161246681,
           "status": "in_progress",
-          "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
+          "scope": "macOS 桌面构建与打包进行中；c1da557 同源应用代码验证已通过",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Repository Quality passed on c1da557. Android/iOS/macOS/Windows workflows are running on the same head. No platform or feature coverage status changes are claimed."
+      "note": "Repository Quality #382 and Android #277 passed on e4dd021; iOS #237, Windows #218 and macOS #212 are still running. The prior c1da557 iOS retry built successfully and passed 38/38 unit tests, but 1 of 6 UI tests failed because the second line of Markdown was absent at the immediate assertion. e4dd021 only adds structured XCTest failure reporting. Coverage statuses do not change."
     },
-    "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "previous_ci_snapshot": {
@@ -1292,51 +1292,51 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-    "workflow_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "code_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "workflow_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49153151543,
+        "run_id": 49161246727,
         "status": "passed",
         "scope": "敏感数据、UTF-8、共享契约和 12×5 覆盖校验",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151543"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246727"
       },
       {
         "name": "android",
-        "run_id": 49153151534,
+        "run_id": 49161246585,
         "status": "passed",
-        "scope": "attempt 2：数据/单元测试、APK 与 Android 35 Compose E2E 28/28；attempt 1 的 Compose teardown crash 未复现",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151534"
+        "scope": "Android 35 Compose E2E 28/28；同头重跑通过",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246585"
       },
       {
         "name": "ios",
-        "run_id": 49153151508,
+        "run_id": 49161246595,
         "status": "in_progress",
-        "scope": "attempt 1：模拟器构建、LaunchScreen 校验、38/38 单测通过；UI runner 初始化等待 AX 超时。attempt 2 job 151216655883 运行中",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151508"
+        "scope": "当前 e4dd021 的模拟器构建正在进行；新加 xcresult 结构化失败摘要步骤尚未运行",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595"
       },
       {
         "name": "windows",
-        "run_id": 49153151536,
-        "status": "passed",
-        "scope": "Web/MCP、桌面布局、Rust、NSIS 安装、重启/恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151536"
+        "run_id": 49161246596,
+        "status": "in_progress",
+        "scope": "Windows 桌面构建与打包进行中；c1da557 同源应用代码验证已通过",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596"
       },
       {
         "name": "macos",
-        "run_id": 49153151519,
-        "status": "passed",
-        "scope": "WebKit、桌面宿主、App/DMG、MCP 与恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49153151519"
+        "run_id": 49161246681,
+        "status": "in_progress",
+        "scope": "macOS 桌面构建与打包进行中；c1da557 同源应用代码验证已通过",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Repository Quality passed. Android passed after retry (28/28); Windows and macOS passed. iOS attempt 1 built and passed 38 unit tests, but XCTest UI runner failed before starting tests because AX loaded notification timed out; attempt 2 is running. No feature or platform coverage status changes are claimed."
+    "note": "Repository Quality #382 and Android #277 passed on e4dd021; iOS #237, Windows #218 and macOS #212 are still running. The prior c1da557 iOS retry built successfully and passed 38/38 unit tests, but 1 of 6 UI tests failed because the second line of Markdown was absent at the immediate assertion. e4dd021 only adds structured XCTest failure reporting. Coverage statuses do not change."
   },
   "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
-  "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+  "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
@@ -1421,5 +1421,5 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "iOS #49153151508 on c1da557 passed simulator build, packaged LaunchScreen validation, and 38/38 unit tests. UI XCTest did not initialize: XCTDaemon Code 18 timed out waiting for AX loaded notification before any UI test started. The 79 MiB xcresult artifact 16694475543 (SHA-256 8b963237e279a93ed96d65c72d49a0a79f49dd15561e0442b4e37fc6a0f4202d) is archived on D:. Job retry attempt 2 (job 151216655883) is in progress. Keep iOS partial until a completed UI run and device/accessibility/storage/upgrade acceptance."
+  "apple_runner_result": "c1da557 iOS #236 attempt 2 built, passed LaunchScreen preflight and 38/38 unit tests; 5/6 UI tests passed. testCreateEditReadAndSelectCardForAgent failed at CanvasFlowUITests.swift:471: after typing two-line Markdown, immediate assertion saw only '## Finding'. The xcresult artifact 16695432396 (SHA-256 f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903) is archived on D: and its 122 extracted text files passed credential-pattern scanning. e4dd021 adds structured xcresult failure reporting; iOS #237 is currently running. Keep iOS partial."
 }
