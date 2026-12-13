@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "coverage_status_changes": [],
-    "current_issue": "e4dd021 is a CI-only diagnostic update. On the prior c1da557 iOS retry, simulator build, LaunchScreen preflight and 38/38 unit tests passed, while 5/6 UI tests passed. testCreateEditReadAndSelectCardForAgent failed at CanvasFlowUITests.swift:471: the immediate assertion after entering two-line Markdown saw only '## Finding'. e4dd021 adds structured xcresult failure reporting. Repository Quality #382 and Android #277 have passed; iOS #237, Windows #218 and macOS #212 remain in progress. Keep iOS/macOS partial and T04/T05 in_progress.",
+    "current_issue": "e4dd021 is CI-diagnostics-only. Repository Quality #382, Android #277 (28/28), Windows #218 and macOS #212 passed on current head. iOS #237 simulator build/LaunchScreen passed; unit/UI tests still running. Prior c1da557 iOS retry passed 38/38 unit and 5/6 UI tests; the second Markdown line was absent at the immediate assertion in CanvasFlowUITests.swift:471. Keep iOS/macOS partial and T04/T05 in_progress.",
     "fix_commit": "aaa6286d1270140ebfb4020c998d2dd01b98a573",
     "fix": "Commit aaa6286 explicitly sets INFOPLIST_KEY_UILaunchStoryboardName, pins a deterministic DerivedData path, verifies the packaged Info.plist and LaunchScreen.storyboardc before XCTest, and stops the UI test immediately if the app window is letterboxed. Commit c1da557 increases the nested-folder fixture from 8 to 14 generated boards so the scroll-anchor test exercises a real scroll on the full-height viewport. No shared JSON contract, storage format, MCP permissions, or app behavior changed in c1da557. Commit e4dd021 only adds a non-failing xcresult diagnostic step to .github/workflows/ios.yml; it prints structured XCTest failures while retaining the uploaded result bundle. No app logic or contract changed.",
     "current_head_runs": [
@@ -28,22 +28,33 @@
         "name": "ios",
         "run": 49161246595,
         "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "in progress — simulator build running; structured xcresult failure report is configured for the end of the job.",
+        "result": "in progress — simulator build and LaunchScreen passed; unit/UI tests are running; structured xcresult failure report is configured.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246595"
       },
       {
         "name": "windows",
         "run": 49161246596,
         "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "in progress — desktop build/installer workflow; c1da557 same-source app verification passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596"
+        "result": "passed — browser/MCP, desktop layout, Rust, NSIS installer and storage restart/restore.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246596",
+        "artifact": 16696401773,
+        "artifact_sha256": "81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f",
+        "installer_sha256": "1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37",
+        "t06_artifact": 16696525380,
+        "t06_sha256": "6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d"
       },
       {
         "name": "macos",
         "run": 49161246681,
         "commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-        "result": "in progress — desktop app/DMG workflow; c1da557 same-source app verification passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681"
+        "result": "passed — WebKit, desktop host tests, App/DMG, MCP and recovery.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49161246681",
+        "artifact": 16696249153,
+        "artifact_sha256": "cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e",
+        "app_zip_sha256": "e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0",
+        "dmg_sha256": "2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687",
+        "t06_artifact": 16694934748,
+        "t06_sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
       }
     ],
     "local_checks": [
@@ -52,14 +63,15 @@
       "Windows installer and macOS App/DMG SHA-256 values matched their packaged manifests; ZIP artifact digests matched GitHub.",
       "A credential-pattern scan over 118 extracted iOS xcresult text files found no recognized credentials or private keys.",
       "No Xcode exists on this Windows host; iOS simulator evidence comes only from GitHub Actions.",
-      "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files."
+      "The c1da557 iOS retry xcresult artifact 16695432396 was checked against GitHub SHA-256; credential-pattern scanning found no matches in 122 extracted text files.",
+      "On e4dd021, Windows/macOS current-head artifact ZIP hashes matched GitHub metadata; installer/App/DMG internal SHA-256 matched package manifests. Five textual ZIP members passed credential-pattern scanning with zero matches."
     ],
-    "performance_snapshot": "Current c1da557 T06 synthetic fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB per-process budget, 0 unauthorized bytes, cancellation returned 24 KiB and left 341 pages unrequested. Windows #217 cold fresh-process p95 145.05 ms / first-byte p95 16.99 ms; macOS #211 401.58 ms / 55.53 ms. Runner-specific data only; see performance.md.",
+    "performance_snapshot": "Current e4dd021 T06 fixture: 8 MiB attachment, 342 × 24 KiB pages, 30 cold samples, 16 MiB/process budget, 0 denied bytes, cancellation returned 24 KiB and left 341 pages unrequested, startup integrity 0 full-file reads/128 range reads. Windows fresh-process p95 125.93 ms / first-byte p95 21.21 ms; macOS 362.93 ms / 43.92 ms. Runner-only; see performance.md.",
     "next_steps": [
-      "Wait for e4dd021 iOS run #237 (job 151230409887), then inspect structured XCTest failure output and uploaded xcresult.",
-      "If the same Markdown assertion fails, inspect MarkdownTextEditor state binding and UI typing timing; add synchronization that waits for the full second line while retaining the full-content assertion, then rerun CI.",
-      "Record Windows #218 and macOS #212 terminal results; preserve current coverage statuses unless new verified evidence supports a status change.",
-      "Keep PR #1 open. Resume T04 draft recovery and T05 navigation only after recording current iOS diagnosis; do not mark iOS/macOS complete or merge/release from this checkpoint."
+      "Wait for e4dd021 iOS #237 (job 151230409887) to reach terminal status; inspect structured failure output and archive/checksum its xcresult.",
+      "If the full two-line Markdown assertion fails again, inspect the UITextView/SwiftUI binding and UI input event timing; add synchronization without weakening the full-content assertion, then rerun all five workflows.",
+      "Keep iOS/macOS partial and T04/T05 in_progress until the required simulator/device and recovery evidence is complete; do not promote coverage cells based only on these builds.",
+      "Keep PR #1 open and do not merge or publish from this checkpoint."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -76,7 +88,8 @@
       "attempt2_sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903",
       "latest_retry_run": 49161246595,
       "latest_retry_job": 151230409887,
-      "latest_retry_status": "in_progress"
+      "latest_retry_status": "in_progress",
+      "latest_retry_note": "Build and packaged LaunchScreen passed; unit/UI tests running. Report structured XCTest failures step configured."
     },
     "android_rerun": {
       "run": 49153151534,
@@ -127,6 +140,29 @@
           "name": "ios-run-236-attempt-2",
           "artifact": 16695432396,
           "sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903"
+        },
+        {
+          "name": "windows-installer-e4dd021",
+          "artifact": 16696401773,
+          "sha256": "81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f",
+          "installer_sha256": "1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37"
+        },
+        {
+          "name": "windows-T06-e4dd021",
+          "artifact": 16696525380,
+          "sha256": "6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d"
+        },
+        {
+          "name": "macOS-preview-e4dd021",
+          "artifact": 16696249153,
+          "sha256": "cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e",
+          "app_zip_sha256": "e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0",
+          "dmg_sha256": "2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687"
+        },
+        {
+          "name": "macOS-T06-e4dd021",
+          "artifact": 16694934748,
+          "sha256": "a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200"
         }
       ]
     }

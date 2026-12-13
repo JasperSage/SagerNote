@@ -1,19 +1,17 @@
-## 2026-12-14 · PR #1 code head e4dd021 · 性能数据沿用 c1da557
-
-e4dd021 只在 iOS CI 中增加 XCTest 结构化失败摘要，没有触及应用性能路径，因此没有重跑 T06。最近一组有效数据仍是 c1da557：8 MiB 合成附件、342 × 24 KiB 页、30 次冷启动样本、16 MiB 单进程读取预算。Windows 新进程 p95 145.05 ms、首字节 p95 16.99 ms；macOS 分别为 401.58 ms、55.53 ms。均为托管 runner 数据，不代表用户设备延迟；读取预算、取消与完整性指标见下节。
-
 # 从一次操作测到持久化
 
-## 2026-12-14 · PR #1 code head c1da557 · T06 Windows/macOS 重测
+## 2026-12-14 · PR #1 code head e4dd021 · Windows/macOS 当前头 T06
 
-Both runs used the synthetic 8 MiB attachment (342 × 24 KiB pages), 30 cold samples, and the 16 MiB per-process read budget. Each reported 0 unauthorized bytes, 24 KiB returned at cancellation with 341 pages left unrequested, and startup integrity of 0 full-file reads / 128 range reads.
+本次均使用 8 MiB 合成附件（342×24 KiB 页）、30 次冷样本与 16 MiB/进程读取预算；授权拒绝字节为 0，取消时只返回 24 KiB、剩余 341 页未请求，启动完整性为 0 次整文件读取/128 次区间读取。
 
-| Runner | Fresh-process p95 | First-byte p95 | Artifact |
+| Runner | 新进程 p95 | 首字节 p95 | 基准 artifact |
 | --- | ---: | ---: | --- |
-| Windows #217 | 145.05 ms | 16.99 ms | [T06 artifact 16692970292](https://github.com/JasperSage/SagerNote/actions/runs/49153151536/artifacts/16692970292), ZIP SHA-256 2c5e10782ba021b43db3eed28aaa5b2f4f0c40d84608242b546cad7d36565feb |
-| macOS #211 | 401.58 ms | 55.53 ms | [T06 artifact 16692368754](https://github.com/JasperSage/SagerNote/actions/runs/49153151519/artifacts/16692368754), ZIP SHA-256 2cfe099bdaee83953de847608ffc6a0bcc630ca23178049d75a8b93fe191cb5f |
+| Windows #218 | 125.93 ms | 21.21 ms | [16696525380](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696525380)，ZIP SHA-256 `6c789bc66011119e12ab3a77fa3b5cfa915dd3ea265c8d55c5d52a00f72eb60d` |
+| macOS #212 | 362.93 ms | 43.92 ms | [16694934748](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16694934748)，ZIP SHA-256 `a783079dd0a36c4a425b4056a261a1029704598915b432097377cd07c925c200` |
 
-These are hosted-runner measurements, not user-device latency. Windows installer and macOS App/DMG artifact checksums were separately verified; see the execution handoff for their identities.
+Windows 安装包 artifact [16696401773](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696401773) 的 ZIP SHA-256 为 `81fc38d8dd46df9813ede52e950ea43e79fe345b251c93fa5ea28143101aee1f`，包内 EXE SHA-256 为 `1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37`。macOS App/DMG artifact [16696249153](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16696249153) ZIP SHA-256 为 `cdc99c8dea9ee5e335ea2a34ca5916011b321f339d0a93f76266ac30b043035e`；包内 App ZIP 为 `e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0`，DMG 为 `2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687`。包内哈希均匹配随包清单。
+
+数据来自托管 CI runner，只用于重复运行间对比，不代表用户设备延迟。四个 e4dd021 artifact ZIP 的 GitHub digest 均与 D 盘副本一致；5 个文本成员凭证特征扫描无命中。
 
 ## 2026-12-14 · PR #1 product-code head aaa6286
 

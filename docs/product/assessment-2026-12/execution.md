@@ -1,17 +1,17 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head e4dd021 · 五端复测中
+#### 2026-12-14 · PR #1 head e4dd021 · iOS XCTest 复测中
 
-PR #1 仍开放、未合并。e4dd021 仅在 iOS workflow 增加 XCTest 结构化失败摘要，方便从 xcresult 输出失败详情；未修改应用代码、共享数据契约、存储格式或 MCP 权限。
+PR #1 仍开放、未合并。e4dd021 只在 iOS workflow 增加 XCTest 结构化失败摘要；应用代码、共享数据契约、存储格式和 MCP 权限均未修改。
 
-- 当前 e4dd021 CI：Repository Quality [#382](https://github.com/JasperSage/SagerNote/actions/runs/49161246727) 通过敏感数据、UTF-8、共享契约和 12×5 覆盖检查；Android [#277](https://github.com/JasperSage/SagerNote/actions/runs/49161246585) 28/28 Compose E2E 通过；iOS [#237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595)、Windows [#218](https://github.com/JasperSage/SagerNote/actions/runs/49161246596)、macOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49161246681) 仍在运行。
-- 前一 c1da557 iOS 重跑 [#236](https://github.com/JasperSage/SagerNote/actions/runs/49153151508) 已结束：模拟器构建、LaunchScreen 打包校验和 38/38 单测通过；6 项 UI 测试中 5 项通过，`testCreateEditReadAndSelectCardForAgent` 在 [CanvasFlowUITests.swift:471](https://github.com/JasperSage/SagerNote/blob/e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift#L471) 失败。测试输入两行 Markdown 后立即断言第二行，失败快照仅显示 `## Finding`。嵌套文件夹滚动和关窗重启草稿恢复通过。
-- 该 xcresult 包 [16695432396](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16695432396) SHA-256 `f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903` 已归档到 D 盘；122 个文本文件的凭证特征扫描通过。
-- 之前 c1da557 的 Android 28/28、Windows 安装/恢复和 macOS App/DMG、MCP/恢复验证均通过；这些结果不替代当前头新 CI 的终态。T06 同头性能为 runner 测量，数值保留在 performance.md，e4dd021 没有改被测代码。
-- 覆盖状态不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial；不据 iOS 模拟器结果宣称真机、VoiceOver、低存储、强制退出或升级恢复已验收。D 盘归档只新增文件，不覆盖旧证据。
-- 交接：先看 e4dd021 iOS job 与结构化 XCTest 输出。如果同一断言再次失败，核对 SwiftUI 编辑器绑定和 UI 输入时序，再用等待完整第二行的断言验证；不得删掉内容完整性检查。PR 保持开放，继续 T04/T05。
+- 当前头：Repository Quality [#382](https://github.com/JasperSage/SagerNote/actions/runs/49161246727)、Android [#277](https://github.com/JasperSage/SagerNote/actions/runs/49161246585) 通过；Windows [#218](https://github.com/JasperSage/SagerNote/actions/runs/49161246596) 和 macOS [#212](https://github.com/JasperSage/SagerNote/actions/runs/49161246681) 也已通过构建、安装/恢复与 MCP 检查；iOS [#237](https://github.com/JasperSage/SagerNote/actions/runs/49161246595) 的模拟器构建和启动页校验通过，单测/XCTest仍在运行。
+- 上次 c1da557 iOS #236 重跑：38/38 单测通过，UI 5/6 通过。失败项 `testCreateEditReadAndSelectCardForAgent` 在 [CanvasFlowUITests.swift:471](https://github.com/JasperSage/SagerNote/blob/e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift#L471)：输入两行 Markdown 后立即断言，快照只看到 `## Finding`。嵌套目录滚动与关窗重启草稿恢复通过。xcresult [16695432396](https://github.com/JasperSage/SagerNote/actions/runs/49153151508/artifacts/16695432396)，SHA-256 `f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903`，已归档。
+- 当前头 e4dd021 桌面产物已存入 D 盘并校验 GitHub ZIP digest 与包内 SHA：Windows 安装包 [16696401773](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696401773)，安装程序 SHA-256 `1503ed34d8e79a1ee383e72fd08e5e8b31f6e0e12bc4a84c6b4d30f40a493a37`；macOS App/DMG [16696249153](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16696249153)，App ZIP `e86e628f582f818770fbe5827c3645f9bb22d009cfa87b49e92ec55976ea4dc0`，DMG `2caf0cb734aa12462e4a6a089a070ca90c954cbcb40a48eacabd4f9cb27bb687`。T06 基准包 [Windows 16696525380](https://github.com/JasperSage/SagerNote/actions/runs/49161246596/artifacts/16696525380) / [macOS 16694934748](https://github.com/JasperSage/SagerNote/actions/runs/49161246681/artifacts/16694934748) 也已校验。
+- e4dd021 T06 使用 8 MiB 合成附件、342×24 KiB 页、30 次冷样本和 16 MiB/进程预算；拒绝读取字节为 0，取消时返回 24 KiB、剩余 341 页未请求，启动完整性统计为 0 次整文件读取/128 次区间读取。Windows 新进程 p95 125.93 ms / 首字节 21.21 ms；macOS 362.93 ms / 43.92 ms。仅为 CI runner 测量。
+- 隐私：Repository Quality #382 敏感数据扫描通过；D 盘 4 个 e4dd021 ZIP 的 5 个文本成员无凭证特征命中；旧 iOS xcresult 的 122 个文本文件也通过扫描。
+- 覆盖不变：T04/T05 仍为 in_progress，iOS/macOS 仍为 partial。模拟器不代表 iOS 真机、VoiceOver、低存储、强杀或升级恢复完成。
 
-
+接续：等待 iOS #237 结构化失败摘要与 xcresult。若两行 Markdown 即时断言再次失败，检查 SwiftUI/UIKit 状态同步与输入事件时序，在保留完整内容断言的前提下修正。PR 继续保持开放，不合并、不发布。
 ## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
 
 PR #1 最新代码提交 [#c08cd92](https://github.com/JasperSage/SagerNote/commit/c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1)。本次只调整 iOS 新建画板/文件夹流程与 UI 自动化；共享 JSON Schema、MCP 权限、加密存储格式和附件协议均未修改。
