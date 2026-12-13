@@ -1196,9 +1196,9 @@
     "source_branch": "codex/android-agent-credential-clear",
     "source_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated platform matrix remains e4dd021. Current code head 579fbef has a passing Repository Quality scan; four platform workflows are running, with iOS still installing XcodeGen. No platform or feature status is upgraded.",
+    "test_commit_note": "The last fully validated platform matrix remains e4dd021. On 579fbef, Repository Quality, Windows and macOS passed; Android E2E failed after three different results, and iOS XCTest remains in progress. No platform coverage status is upgraded.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "66dd397 iOS #241 failed before XCTest at a leftover nameEntryActive observer; 579fbef removes that observer. Current iOS #49178153583 is still at XcodeGen installation, with no simulator build or tests yet. Physical-device, VoiceOver, low-storage, process-death and upgrade-recovery acceptance remains open.",
+    "apple_runner_result": "Current iOS #49178153583 built the simulator app and passed LaunchScreen preflight; XCTest is still running with no result artifact. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
       "code_commit": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
@@ -1214,36 +1214,87 @@
         {
           "name": "android",
           "run_id": 49178153565,
-          "status": "in_progress",
-          "scope": "Android 构建与 Compose E2E",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
+          "status": "failed_after_retries",
+          "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
+          "artifacts": [
+            {
+              "id": 16703267168,
+              "attempt": 1,
+              "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+              "scan": {
+                "zip_entries": 58,
+                "text_members": 50,
+                "text_bytes": 3357405,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            },
+            {
+              "id": 16703915563,
+              "attempt": 2,
+              "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+              "scan": {
+                "zip_entries": 2,
+                "text_members": 2,
+                "text_bytes": 152,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            },
+            {
+              "id": 16703827671,
+              "attempt": 3,
+              "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+              "scan": {
+                "zip_entries": 59,
+                "text_members": 51,
+                "text_bytes": 3839103,
+                "unsafe_paths": 0,
+                "credential_hits": 0
+              }
+            }
+          ]
         },
         {
           "name": "ios",
           "run_id": 49178153583,
           "status": "in_progress",
-          "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+          "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
           "job_id": 151284401395
         },
         {
           "name": "windows",
           "run_id": 49178153569,
-          "status": "in_progress",
-          "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
+          "status": "passed",
+          "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
+          "artifact_id": 16703072289,
+          "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
+          "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
+          "t06_artifact_id": 16702882705,
+          "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
+          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
         },
         {
           "name": "macos",
           "run_id": 49178153572,
-          "status": "in_progress",
-          "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
+          "status": "passed",
+          "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
+          "artifact_id": 16702753648,
+          "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
+          "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
+          "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
+          "t06_artifact_id": 16702882763,
+          "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
+          "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Repository Quality passed on this exact code head. Android, iOS, Windows and macOS remain in progress; iOS is still installing XcodeGen and has not reached simulator build or XCTest. Coverage cells remain unchanged; latest_validation_head stays at e4dd021 until complete evidence exists."
+      "note": "Repository Quality, Windows and macOS passed. iOS XCTest remains in progress. Android data/build unit tests passed, but Compose E2E failed on attempt 1 with a SlotWriter disposal crash, attempt 2 with dependency-resolution failure before tests, and attempt 3 with a reorder-menu timeout. Coverage cells remain unchanged; latest_validation_head stays e4dd021 until terminal five-platform evidence."
     },
     "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
@@ -1306,36 +1357,87 @@
       {
         "name": "android",
         "run_id": 49178153565,
-        "status": "in_progress",
-        "scope": "Android 构建与 Compose E2E",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565"
+        "status": "failed_after_retries",
+        "scope": "主构建/单测成功；attempt 1 Compose teardown crash, attempt 2 Kotlin plugin resolution error, attempt 3 reorder-menu UI timeout",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153565",
+        "artifacts": [
+          {
+            "id": 16703267168,
+            "attempt": 1,
+            "sha256": "849c9ca500eca5bb3aaf65bcb72b0845d06bcfe39e2483366f1708feb2f146aa",
+            "scan": {
+              "zip_entries": 58,
+              "text_members": 50,
+              "text_bytes": 3357405,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          },
+          {
+            "id": 16703915563,
+            "attempt": 2,
+            "sha256": "6c8b332aac0a322fd78efdfd70c29f9f34ea0d3bc521d1bd101dc6d4f62a538d",
+            "scan": {
+              "zip_entries": 2,
+              "text_members": 2,
+              "text_bytes": 152,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          },
+          {
+            "id": 16703827671,
+            "attempt": 3,
+            "sha256": "fc22e74e2cc762b22d038a3b045fd0fb752d30f16cccbf728c0064462131d494",
+            "scan": {
+              "zip_entries": 59,
+              "text_members": 51,
+              "text_bytes": 3839103,
+              "unsafe_paths": 0,
+              "credential_hits": 0
+            }
+          }
+        ]
       },
       {
         "name": "ios",
         "run_id": 49178153583,
         "status": "in_progress",
-        "scope": "iOS 工程生成后，XcodeGen 安装完成与否检查中；XCTest 未开始",
+        "scope": "模拟器构建与 LaunchScreen 通过；XCTest 仍运行",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153583",
         "job_id": 151284401395
       },
       {
         "name": "windows",
         "run_id": 49178153569,
-        "status": "in_progress",
-        "scope": "Windows 浏览器/MCP、桌面布局、Rust 与安装包",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569"
+        "status": "passed",
+        "scope": "Web/MCP、Windows 桌面布局、Rust、安装包、存储恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153569",
+        "artifact_id": 16703072289,
+        "artifact_sha256": "f30c4eae2aea41cb909579593310f9fb09914bf43f4936962728a38d8e7d2d63",
+        "installer_sha256": "536be9baec878ff835f0797e77f32510e9414fb79275961c84cca795bb6c8c7a",
+        "t06_artifact_id": 16702882705,
+        "t06_sha256": "c4c20e82773d4e6e0981672e5c43341c109bb3a1977a839e2a1b233e2be5d6ce",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\windows"
       },
       {
         "name": "macos",
         "run_id": 49178153572,
-        "status": "in_progress",
-        "scope": "macOS WebKit、桌面宿主、App/DMG、MCP 与恢复",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572"
+        "status": "passed",
+        "scope": "WebKit、桌面宿主、App/DMG、MCP 与存储恢复",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49178153572",
+        "artifact_id": 16702753648,
+        "artifact_sha256": "00c963611868009dc80aa67b82763509dbe6c294ae6519d79dc652197f2f88f1",
+        "app_zip_sha256": "7bc59cb97b04be794d8e3dbf29def1c940254cef3780ee66ae6380aa28c5847d",
+        "dmg_sha256": "03076a12da1ee67a568b15aad01d89f9283523c4701645f2043a12a42c4181f3",
+        "t06_artifact_id": 16702882763,
+        "t06_sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
+        "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Repository Quality passed on this exact code head. Android, iOS, Windows and macOS remain in progress; iOS is still installing XcodeGen and has not reached simulator build or XCTest. Coverage cells remain unchanged; latest_validation_head stays at e4dd021 until complete evidence exists."
+    "note": "Repository Quality, Windows and macOS passed. iOS XCTest remains in progress. Android data/build unit tests passed, but Compose E2E failed on attempt 1 with a SlotWriter disposal crash, attempt 2 with dependency-resolution failure before tests, and attempt 3 with a reorder-menu timeout. Coverage cells remain unchanged; latest_validation_head stays e4dd021 until terminal five-platform evidence."
   },
   "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
   "current_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
