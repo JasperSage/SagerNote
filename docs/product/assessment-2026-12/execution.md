@@ -1,23 +1,20 @@
-## 2026-12-13 · PR #1 head c280624 · iOS 路由回归
+## 2026-12-13 · PR #1 head 1adecdd · iOS 键盘创建与 Markdown 菜单
 
-### 证据与故障定位
+### iOS #220 结果
 
-iOS #218（ad33315）完成 App 模拟器构建与 38/38 XCTest；6 项 UI 中 1 项通过、5 项失败，共 9 个断言。失败用例为 testCanvasSearchKeepsQueryWhenReturningFromLibrary、testFolderAndCanvasNavigationReturnsToOriginalFolder、testLibraryScrollPositionReturnsToOpenedCanvas、testNestedFolderScrollPositionReturnsToOpenedCanvas 与 testNewCardDraftReturnsAfterEditorCloseAndAppRestart。辅助功能树显示 LibraryScreen 仍在前台且文件夹/画板按钮存在；没有存储错误弹窗。工件 [16654076720](https://github.com/JasperSage/SagerNote/actions/runs/49058729814/artifacts/16654076720)，SHA-256 8bb368c91ce0d528a072df5353813c2218bfe6e67895d81b81c63c2b4d57e61e，已下载到 D:/code/_sagernote_ci_artifacts_20261213/ios218。
+iOS #220（c280624）构建成功、38/38 XCTest 通过，UI 2/6 通过、4 项失败：搜索 query 往返与文件夹/画板导航通过；Markdown “引用”菜单选项未在 XCUI 查询窗口出现，编辑器事件循环有等待超时；新建画板在键盘显示时的创建按钮禁用/不可点，且一项创建后没有进入画板。完整工件 [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687)，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，D 盘路径 D:/code/_sagernote_ci_artifacts_20261213/ios220。
 
-Android #258 attempt 3 在 ad33315 上通过 JVM/data、APK 和 28/28 Compose E2E；此前两次分别暴露草稿对话框销毁线程和排序菜单异步状态，第三次未复现。工件 [16654181322](https://github.com/JasperSage/SagerNote/actions/runs/49058729879/artifacts/16654181322)，SHA-256 a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5，留存于 D:/code/_sagernote_ci_artifacts_20261213/android258-attempt3。
+### 当前修复与验证
 
-### 修复与当前验证
+- [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0)：将新建名称状态提升到 LibraryScreen，并把键盘中的主操作放入系统 keyboard toolbar，便于聚焦输入时直接创建。
+- [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd)：将 Markdown 更多格式从 confirmationDialog 换成锚定 Menu，为菜单项提供稳定 accessibility identifier。
+- 两项改动不触及共享 Schema、存储格式、密钥、Agent 权限。iOS #221 正在验证，不能提前宣布通过。Repository Quality #366 通过；Android #261、macOS #196、Windows #202 当前均 in_progress。
+- 本机已复跑敏感数据、UTF-8、12×5 矩阵、JS/Python 契约、Web 包、合成恢复语料和差异检查；无本机 Xcode。
 
-c280624 将资料行操作从 value-based NavigationLink 改为显式 append folder/canvas route 到根 NavigationStack，消除搜索焦点并发手势；共享 Schema、存储、权限未变。中间 commit 2932298 的文件传输曾被 API 响应截断；c280624 的最终文件 blob ce531f340f82032f05403290b47cf183f2ab1e7b 与 D 盘 Git blob 完全一致。
+### 覆盖与下一步
 
-c280624 的 Repository Quality #365 通过；Android #260 数据/JVM、APK 与 28/28 Compose E2E 通过，artifact [16654730615](https://github.com/JasperSage/SagerNote/actions/runs/49061696815/artifacts/16654730615)，SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0，已下载到 D:/code/_sagernote_ci_artifacts_20261213/android260。iOS #220 正在运行 XCTest；Windows #201 与 macOS #195 在 c280624 当前头全流程通过。目标平台 workflow 未结束前不推断通过。
+coverage_status_changes=[]。T04/T05 继续 in_progress，iOS/macOS 保持 partial。先收齐 #221 六项 UI 与同头其余平台终态；若有失败，保存 xcresult、层级与截图，再按首错修复。真机、VoiceOver、低存储、强杀写入恢复和跨设备恢复仍需独立验收。
 
-### 闭环要求
-
-- 检查 iOS #220 的编译、38 项单测与六项 UI；重点确认搜索结果打开、嵌套文件夹/画板导航、重启后打开画板和返回滚动位置。
-- 读取 macOS #195 与 Windows #201 完整结果；若失败按首个错误定位，不以旧头结果代替。
-- 不提升 T04/T05 和覆盖矩阵状态；iOS/macOS 仍 partial，真机/VoiceOver/低存储/强杀/跨设备恢复未验收。
-- 保存 D 盘工件与哈希；不得把构建产物、密钥、个人资料写入仓库。
 
 ## 2026-12-13 · Previous iOS dialog attempt on 0e86955
 
