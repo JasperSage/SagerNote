@@ -1,13 +1,18 @@
-## 最新补充（2026-12-13 · Android retry passed; iOS run 224 active）
+## 最新补充（2026-12-13 · iOS 224 失败已归因；新五端 CI 运行中）
 
-- Android [#49082017385](https://github.com/JasperSage/SagerNote/actions/runs/49082017385) 的第三次失败 job 重跑通过：JSON/data 与 APK 步骤成功，Android 35 Compose E2E 28/28。artifact [16663775996](https://github.com/JasperSage/SagerNote/actions/runs/49082017385/artifacts/16663775996)，SHA-256 0fb06c40512338466c3bcf91a936054fbfcd8ef26be68ace8dd8f7892c400ddb；APK SHA-256 3f20741a4587bb9bbf4d03cc813ef28165157eacc39fad2e959d929bcd517819，保存在 D:/code/_sagernote_ci_artifacts_20261213/android-run-264-attempt3。
-- 同一 Android run 的 attempt 1 有 1 项排序菜单 UI 超时，attempt 2 在测试前遇到 Gradle Kotlin serialization 插件 2.4.10 依赖解析失败；attempt 3 全通过。失败报告和诊断工件仍保留在 D 盘。
-- c27273d 同头 Repository Quality #49082017363、Android、macOS #49082017383、Windows #49082017404 已通过。iOS [#49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 模拟器构建通过，XCTest/UI 仍运行，尚无结果 artifact。
-- 覆盖状态不变：T04/T05 仍 in_progress，iOS/macOS 仍 partial。原始 iOS #48745167611 是 0 steps 取消。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。当前代码头 [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 修复 iOS 新建名称弹层里重复的创建动作标识。
+- iOS [run #49082017361](https://github.com/JasperSage/SagerNote/actions/runs/49082017361) 的模拟器构建通过，38/38 XCTest 单测通过，但 6 项 UI 用例有 7 个失败。XCTest accessibility tree 证明弹层按钮与键盘工具栏按钮同时暴露为 name-create，导致查询歧义与创建状态判断失败。另有一项 app 启动时 runner 未取得 background assertion；该用例未进入产品操作。完整结果包 [16663989306](https://github.com/JasperSage/SagerNote/actions/runs/49082017361/artifacts/16663989306)，SHA-256 78354f7ae5e73532a6e4ab9f611aa158e777efa82afc9253a97c335f4f9fb398，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios-run-224。
+- [10bba99](https://github.com/JasperSage/SagerNote/commit/10bba997eba5ab3431b824e737852aea76dda9fa) 将 inline 与键盘创建/取消按钮改为不同的 accessibility ID，并依键盘显示/隐藏通知关闭重复 inline 动作的可访问性与命中。UI 测试明确选键盘按钮，且检查键盘出现时 inline 动作不在 accessibility tree 中。
+- 当前头五个平台工作流：
+- Repository Quality [#49088616679](https://github.com/JasperSage/SagerNote/actions/runs/49088616679): in progress.
+- Android [#49088616638](https://github.com/JasperSage/SagerNote/actions/runs/49088616638): in progress.
+- iOS [#49088616637](https://github.com/JasperSage/SagerNote/actions/runs/49088616637): queued.
+- macOS [#49088616625](https://github.com/JasperSage/SagerNote/actions/runs/49088616625): queued.
+- Windows [#49088616629](https://github.com/JasperSage/SagerNote/actions/runs/49088616629): in progress.
+- 本地隐私扫描、217 个源/配置文件 UTF-8、12×5 覆盖、共享 JS/Python Schema、Web standalone 打包和 diff 检查通过。本机无 Xcode；新 iOS 代码仍以 Actions 模拟器构建与 UI 复验为准。
+- 覆盖不变：T04/T05 仍 in_progress，iOS/macOS 仍 partial；没有真机、VoiceOver、低存储、强杀或跨设备验收结论。
 
-接续：收齐 iOS run 224 的单测、UI 和结果包；若仍失败，按实际失败路径继续修复。
-
-# 五端平台进度
+接续：收齐当前头五个工作流；如果 iOS UI 仍失败，读取 run #225 的 xcresult，按首个失败断言继续修复。PR 保持开放，不合并，也不把 queued/in-progress 写成通过。
 
 ## 2026-12-13 · c27273d 同头 CI 实况
 
