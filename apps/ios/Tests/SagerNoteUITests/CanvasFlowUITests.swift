@@ -4,7 +4,7 @@ final class CanvasFlowUITests: XCTestCase {
     func testNewCardDraftReturnsAfterEditorCloseAndAppRestart() throws {
         let app = XCUIApplication()
         app.launch()
-        assertNativeIPhoneWindow(in: app)
+        guard assertNativeIPhoneWindow(in: app) else { return }
 
         let libraryMenu = app.buttons["新建或管理"]
         guard libraryMenu.waitForExistence(timeout: 30) else {
@@ -64,7 +64,7 @@ final class CanvasFlowUITests: XCTestCase {
 
         app.terminate()
         app.launch()
-        assertNativeIPhoneWindow(in: app)
+        guard assertNativeIPhoneWindow(in: app) else { return }
         let storageAlert = app.alerts["无法完成操作"]
         if storageAlert.waitForExistence(timeout: 2) {
             let details = storageAlert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " | ")
@@ -572,18 +572,22 @@ final class CanvasFlowUITests: XCTestCase {
         return action
     }
 
-    private func assertNativeIPhoneWindow(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    @discardableResult
+    private func assertNativeIPhoneWindow(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> Bool {
         let window = app.windows.firstMatch
-        XCTAssertTrue(window.waitForExistence(timeout: 10), "The app window should be present.", file: file, line: line)
-        guard window.exists else { return }
+        guard window.waitForExistence(timeout: 10) else {
+            XCTFail("The app window should be present.", file: file, line: line)
+            return false
+        }
         let frame = window.frame
-        XCTAssertGreaterThan(
-            frame.height,
-            frame.width * 1.8,
+        let usesFullHeight = frame.height > frame.width * 1.8
+        XCTAssertTrue(
+            usesFullHeight,
             "iPhone window should use its full modern display height. A 320x480 letterboxed window usually means the launch screen is missing. Actual frame: \(frame).",
             file: file,
             line: line
         )
+        return usesFullHeight
     }
 }
 

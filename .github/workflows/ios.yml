@@ -51,6 +51,7 @@ jobs:
         run: |
           BUILD_LOG="$RUNNER_TEMP/ios-build.log"
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
+            -derivedDataPath "$RUNNER_TEMP/DerivedData"
             -destination "generic/platform=iOS Simulator"
             -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES
             SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO
@@ -63,6 +64,14 @@ jobs:
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           exit "${PIPESTATUS[0]}"
 
+      - name: Verify packaged launch screen
+        run: |
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/SagerNote.app"
+          test -d "$APP_PATH"
+          LAUNCH_STORYBOARD="$(/usr/libexec/PlistBuddy -c 'Print :UILaunchStoryboardName' "$APP_PATH/Info.plist")"
+          test "$LAUNCH_STORYBOARD" = "LaunchScreen"
+          test -d "$APP_PATH/LaunchScreen.storyboardc"
+
       - name: Run iOS unit tests
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/SagerNote-iOS.xcresult
@@ -70,6 +79,7 @@ jobs:
           DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]{36})\).*/\1/p' | head -n 1)"
           test -n "$DEVICE_ID"
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
             SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO \
