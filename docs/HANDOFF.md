@@ -1,14 +1,14 @@
-## 最新接续（2026-12-13 · PR #1 head c280624）
+## 最新接续（2026-12-13 · PR #1 head 1adecdd）
 
-- 当前实现头：[c280624](https://github.com/JasperSage/SagerNote/commit/c280624c65f6ee91d22a6fa7d9044732197df118)，PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 未合并。iOS 资料库行改为显式写入根导航栈 route；无共享 Schema、存储格式或 Agent 权限变化。
-- iOS #218（ad33315）：simulator App build、38/38 XCTest 通过；UI 1/6 通过，5 项失败（9 个断言）。日志确认搜索结果、文件夹和画板条目点按后未推进导航路径。完整工件 [16654076720](https://github.com/JasperSage/SagerNote/actions/runs/49058729814/artifacts/16654076720)，SHA-256 8bb368c91ce0d528a072df5353813c2218bfe6e67895d81b81c63c2b4d57e61e，保存在 D:/code/_sagernote_ci_artifacts_20261213/ios218。
-- Android #258 attempt 3（ad33315）通过 JVM/data、APK 与 28/28 Compose E2E；前两次不同失败未复现。artifact [16654181322](https://github.com/JasperSage/SagerNote/actions/runs/49058729879/artifacts/16654181322)，SHA-256 a13167aef2bbdd683361f43dd781b1e97ebc2d418eb51ca555fad981af2921d5，在 D:/code/_sagernote_ci_artifacts_20261213/android258-attempt3。
-- c280624 上仓库质量 #365 与 Android #260 已通过；Android 同头的 28/28 E2E 工件 [16654730615](https://github.com/JasperSage/SagerNote/actions/runs/49061696815/artifacts/16654730615)，SHA-256 aa94c10aa1992c600b9a6dc845d8b69fda846b21e7e0cabf2605e38887dcb3d0。iOS #220 正在运行 XCTest；Windows #201 与 macOS #195 的全流程已通过。
-- API 源码传输中的中间提交 2932298 曾截断 Swift 文件；发现后 c280624 恢复完整文件。远端 Git blob ce531f340f82032f05403290b47cf183f2ab1e7b 与本地 blob 相同。应以 c280624 为当前有效代码头。
-- D 盘检查通过：敏感数据扫描、217 个源/配置文件 UTF-8、12×5 覆盖、共享 JS/Python Schema 契约、Git 差异检查。本机没有 Xcode，iOS 只以 Actions 为证。
-- 覆盖格没有升级。T04/T05 继续 in_progress；iOS/macOS 保持 partial。真机、VoiceOver、系统字号、低存储、强制退出恢复和跨设备验收仍未完成。
+- PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍开放、未合并。代码头 [1adecdd](https://github.com/JasperSage/SagerNote/commit/1adecdd99ba456999fe8d468c3804315577d8bfd)；两个 iOS 修复分别为 [8b1587d](https://github.com/JasperSage/SagerNote/commit/8b1587dd1b9b771a234df8cf6b7fe0b87b29aff0) 与 1adecdd。共享 Schema、存储格式、Agent 权限未变。
+- iOS #220（旧头 c280624）：Simulator App build、38/38 XCTest 通过；UI 2/6 通过、4 项失败。失败涉及编辑器“更多格式”菜单查询超时、新画板创建操作在键盘出现时禁用/不可点，以及创建后未进入画板。完整 xcresult artifact [16656157687](https://github.com/JasperSage/SagerNote/actions/runs/49061696802/artifacts/16656157687)，SHA-256 `ffd46c6988572856e85f01dbc42c4bdce3fcfe4ea0135de31e0a404d882e0330`，留存于 D:\\code\\_sagernote_ci_artifacts_20261213\\ios220。
+- 新修复把新建名称状态提升到 LibraryScreen，由系统键盘工具栏承载“创建”操作；Markdown“更多格式”改为锚定 Menu，并为菜单项添加稳定标识。它分别针对键盘动作的状态/点击路径和格式菜单查询路径，尚待 iOS #221 完整回归确认。
+- 当前头 Repository Quality #366 通过隐私、UTF-8、共享契约与 12×5 覆盖检查。Android #261、iOS #221、macOS #196、Windows #202 正在运行，均未作成功判断。旧头 macOS #195、Windows #201 和 Android #260 曾通过，不替代本轮新头检查。
+- 原始用户报告的 iOS [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 为 0 steps 取消，不是源码构建结果。D 盘本机无 Xcode；iOS 证据以当前头 GitHub Actions 为准。
+- D 盘检查：敏感数据扫描、217 个源/配置文件 UTF-8、12×5 覆盖、共享 JS/Python Schema、Web standalone、8 MiB 合成恢复语料均通过；CRLF Swift 文件用 `core.whitespace=cr-at-eol` 执行差异检查。本轮没有提升任何覆盖格，T04/T05 仍 `in_progress`，iOS/macOS 仍 `partial`。真机、VoiceOver、系统字号、低存储、强杀恢复和跨设备验收尚未完成。
 
-接续：读取 c280624 上 iOS #220、Windows #201、macOS #195 完整结果；优先复核 iOS 6 项导航 UI。失败时保存 xcresult/截图/层级树到 D 盘后按首个可复现问题修复，再重跑目标平台。不要合并 PR，也不要将模拟器结果写成真机验收。
+接续：检查 iOS #221 六项 UI 及 xcresult，再读同头 Android/macOS/Windows 终态；失败时按最早可复现断言继续迭代。不得合并 PR，也不得把模拟器验收写成真机完成。
+
 
 ## 历史交接 · Markdown 编辑与弹层布局（Android/Windows 通过；Apple build 未启动）
 
