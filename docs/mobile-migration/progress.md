@@ -1,3 +1,14 @@
+## 2026-12-14 · T04/T05 最新接续（代码头 ebe278f）
+
+PR #1 当前代码头 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd)，仍开放、未合并。
+
+- Android #286 的数据/JVM 测试、APK 与 Android 35 Compose E2E 通过；新用例删除防抖写入的草稿文件后将 Activity 移至 CREATED，确认 ON_STOP 会把最新标题和正文同步写回加密草稿，并可重新打开恢复。
+- iOS #246 的模拟器构建、LaunchScreen、39/39 单元测试和 6/6 UI 测试通过。资料库搜索已实现；testCanvasSearchKeepsQueryWhenReturningFromLibrary 验证打开画板后返回仍保留查询词。旧进度中“iOS 搜索未同步”的描述只代表当时状态，现已由此实现和测试取代。
+- Repository Quality #391、Windows #227、macOS #221 也在同一代码头通过。四端 CI 产物和哈希/隐私复扫结果保存在 D:\code\_sagernote_ci_artifacts_20261214\ebe278f。
+- 覆盖矩阵更新到 ebe278f，12×5 校验通过；没有提升任何功能格。T04/T05 仍为 in_progress，草稿恢复五端保持 partial。真机/系统中断、低存储、辅助功能、升级恢复，以及 T05 的完整跨端路线与状态恢复仍待验收。
+
+接续继续处理 T04/T05 未验收边界；不要把模拟器或桌面 CI 当作真机完成证据。PR 不合并、不发布。
+
 ### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 
 PR #1 仍开放、未合并。e4dd021 只增加 iOS XCTest 结构化失败摘要步骤，没有修改应用代码、共享契约、存储格式或 MCP 权限。
