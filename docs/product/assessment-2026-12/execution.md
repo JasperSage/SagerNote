@@ -1,3 +1,16 @@
+## Latest execution · 2026-12-15 · code head d2aaaec · Android/Windows/quality passed; Apple queued
+
+PR #1 fixes Android lasso selection after the Android 35 Compose E2E exposed an area threshold that was larger than a practical phone gesture. The minimum closed path is now 30 dp × 30 dp. The existing test still verifies that a horizontal loop selects a second card without clearing the first Agent selection.
+
+At exact head [d2aaaec](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912), Repository Quality [#49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640), Android [#49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) and Windows [#49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487) passed. Android covered JSON/JVM tests, APK assembly and full Android 35 Compose E2E, including the lasso test; artifact 16822107090. Windows covered Chromium, MCP, desktop layout, Tauri, Rust tests, NSIS, restart/recovery and bundled Node/MCP; installer artifact 16824395003 and paging benchmark artifact 16821192094.
+
+At last check iOS [#49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) and macOS [#49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) were queued with zero steps. Earlier exact-head Apple retries were cancelled before runner setup. No current Apple build or test ran; keep both platforms partial. Android lasso remains partial for physical-device gesture conflicts, TalkBack, large text, cross-screen selection and edge auto-scroll. Web/Windows E2E covers the shared lasso path but does not prove Android/iOS/macOS behavior.
+
+Local D: sensitive scan, 12×5 coverage validation, Web standalone pack, Node 24 shared contracts, Python JSON Schema and git diff --check passed. A prior large GitHub API content transfer was truncated in intermediate commit 9a3a0f1; D: source files were preserved and restored in d2aaaec after verifying Git blob SHAs against local normalized blobs. The branch was updated by fast-forward, no force. Do not treat that intermediate state as final.
+
+Next: keep T07 in progress; gather Apple runner evidence without repeating identical retries, then update PR #1 handoff and coverage matrix. Next Android acceptance is physical lasso/vertical scrolling/system-edge conflict, TalkBack, larger text and off-screen behavior. Do not merge or publish until those scopes are explicit.
+
+---
 ## Latest execution · 2026-12-15 · code head 0659e33 · Android/Windows passed; Apple rerun cancelled before runner
 
 PR #1 adds direct Android card linking through the shared `flow.links` structure. Tap a source card’s connection icon, then a later target card; the app saves the dependency and shows a receipt. Domain checks reject self-links, missing cards and backward edges; duplicates are no-ops.
