@@ -833,3 +833,27 @@ flowchart TD
 3. 使用这组合成输入。为 100 条混合证据生成可追溯简报，受试者核对 5 个时间锚、追查一处矛盾并撤销一次。
 4. 验收时逐项记录。报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。
 5. 失败或回退。达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。
+## Current execution · 2026-12-14 · PR #1 head 6a53aca · workflows pending
+
+### Change under validation
+
+Android reorder now calls a suspending `moveCardAndWait` path that serializes the mutation, saves the snapshot, updates `StateFlow`, and only then returns. The save task is owned by `viewModelScope`, so closing the board does not cancel it between disk persistence and in-memory state update. A board-level busy state prevents overlapping reorder actions. Compose E2E asserts the target card's position after each successful move, then checks the dependency-blocked action.
+
+### Exact-head status
+
+- Repository Quality [#49310335062](https://github.com/JasperSage/SagerNote/actions/runs/49310335062): passed.
+- Android [#49310335090](https://github.com/JasperSage/SagerNote/actions/runs/49310335090): running.
+- iOS [#49310335034](https://github.com/JasperSage/SagerNote/actions/runs/49310335034): running; pinned XcodeGen setup passed and simulator build started.
+- macOS [#49310334869](https://github.com/JasperSage/SagerNote/actions/runs/49310334869): running.
+- Windows [#49310334918](https://github.com/JasperSage/SagerNote/actions/runs/49310334918): running.
+
+The preceding Android E2E retry history remains visible. The async reorder race is addressed by this change; the independent Compose SlotWriter Activity-disposal failure has no proven root cause and remains open. All feature status cells stay unchanged. T04/T05 remain `in_progress`; exact-head tests and physical-device recovery/accessibility work are required before any promotion.
+
+### Required next steps
+
+1. Finish the four pending platform workflows on the exact head; inspect test reports and classify failures before retrying.
+2. Download and verify produced artifacts on D:, compare GitHub digests, check archive paths/CRC, and scan text for credentials.
+3. Update the 12×5 audit commit only after Repository Quality passes; do not change feature statuses from CI alone.
+4. Update `tasks.json`, platform/mobile progress, this evidence file and PR #1/#2 handoff; preserve the SlotWriter failure even if reorder passes.
+
+## Previous exact-head result · 2026-12-14 · 21c2953

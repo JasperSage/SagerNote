@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+  "change": "Android reorder writes are awaited, ViewModel-owned, serialized against other mutations, and reflected before the action reports completion. Menus are disabled while saving. E2E observes position transitions and dependency protection.",
+  "prior_failure_context": {
+    "head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "run": 49296507447,
+    "attempt1": {
+      "test": "searchRouteKeepsQueryAndReturnsToTheSameResultAfterOpeningCanvas",
+      "result": "Compose SlotWriter.moveSlotGapTo ArrayIndexOutOfBoundsException during Composition.dispose while Activity teardown ran after the search-route round trip. No source root cause established."
+    },
+    "attempt2": {
+      "test": "reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks",
+      "result": "10-second Compose wait timed out reopening the order menu after two legal moves. ViewModel moveCard used asynchronous viewModelScope mutation and the test waited for menu dismissal rather than persisted position."
+    },
+    "attempt3": {
+      "result": "28/28 Compose E2E passed; failures from attempts 1 and 2 retained."
+    }
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49310335062,
+      "status": "success"
+    },
+    {
+      "name": "android",
+      "run_id": 49310335090,
+      "status": "in_progress"
+    },
+    {
+      "name": "ios",
+      "run_id": 49310335034,
+      "status": "in_progress",
+      "note": "Pinned XcodeGen setup passed; simulator build started at last check."
+    },
+    {
+      "name": "macos",
+      "run_id": 49310334869,
+      "status": "in_progress"
+    },
+    {
+      "name": "windows",
+      "run_id": 49310334918,
+      "status": "in_progress"
+    }
+  ],
+  "local_checks": [
+    "Sensitive-data scan: passed; no recognized credentials or private keys.",
+    "12×5 platform matrix validator: passed; no feature statuses changed.",
+    "Shared contracts verifier on portable Node 24.24.0: passed.",
+    "Commit whitespace check: passed."
+  ],
+  "artifact_scans": "Pending exact-head workflow completion. Download, digest, archive safety and credential scan results will be appended after CI.",
+  "acceptance_boundary": "T04/T05 remain in_progress. No platform feature status is promoted by this workflow update. Physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery acceptance remain open."
+}

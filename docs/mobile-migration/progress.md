@@ -1,3 +1,11 @@
+## Latest execution · 2026-12-14 · PR #1 head 6a53aca
+
+Android card order changes now await durable storage completion and continue in the ViewModel scope if the board screen closes. The order menu is disabled during the write. The E2E checks the persisted card position after each legal move and the dependency guard at the end.
+
+Repository Quality [#49310335062](https://github.com/JasperSage/SagerNote/actions/runs/49310335062) passed on this head. Android [#49310335090](https://github.com/JasperSage/SagerNote/actions/runs/49310335090), iOS [#49310335034](https://github.com/JasperSage/SagerNote/actions/runs/49310335034), macOS [#49310334869](https://github.com/JasperSage/SagerNote/actions/runs/49310334869), and Windows [#49310334918](https://github.com/JasperSage/SagerNote/actions/runs/49310334918) are running; iOS passed XcodeGen setup and started simulator compilation.
+
+The prior Android run's separate Compose SlotWriter teardown crash is still unresolved. The reorder timeout had a test/app timing cause: the UI operation returned before disk save and state refresh; current-head CI will validate the awaited-save fix. Keep T04/T05 and all platform feature statuses unchanged until exact-head results and separate device acceptance are recorded.
+
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
 ## Final exact-head result · 2026-12-14 · 21c2953
 

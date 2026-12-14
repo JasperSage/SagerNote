@@ -4,69 +4,57 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
     "coverage_status_changes": [],
-    "current_issue": "All five exact-head workflows passed on 21c2953. Android reached 28/28 on attempt 3 after two distinct UI flake failures; preserve them as an open stability follow-up. iOS passed 39/39 unit tests and 6/6 UI tests with pinned XcodeGen 2.49.1. Feature acceptance remains partial.",
-    "fix_commit": "6d054360b671aa585e533d3fe21e09b20e796930",
-    "fix": "Android new-card draft autosaves now use one latest-snapshot flow with cancellation-aware serialized writes; only the current content may set the saved indicator, and user input is not overwritten by a late restore read. Added a Compose assertion for typed Markdown before verifying persistence.",
+    "current_issue": "Android card reorders now await durable storage and keep the mutation in ViewModel scope; exact-head workflows are pending except Repository Quality. The earlier Android SlotWriter Activity-disposal crash remains a separate unresolved stability follow-up. Do not promote feature acceptance.",
+    "fix_commit": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+    "fix": "Android reorder now awaits the atomic save and StateFlow update through moveCardAndWait, with the write owned by viewModelScope so leaving the board cannot cancel the persistence/update sequence. Reorder menus are disabled during a save. Compose E2E observes card position 5→4→3 and verifies the blocked dependency move.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49296507345,
+        "run_id": 49310335062,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507345"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335062"
       },
       {
         "name": "android",
-        "run_id": 49296507447,
-        "attempt": 3,
-        "status": "success",
-        "job_id": 151691447488,
-        "artifact_id": 16759007814,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
+        "run_id": 49310335090,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335090"
       },
       {
         "name": "ios",
-        "run_id": 49296506968,
-        "status": "success",
-        "job_id": 151680572289,
-        "unit_tests": "39/39",
-        "ui_tests": "6/6",
-        "artifact_id": 16760395065,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
+        "run_id": 49310335034,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034"
       },
       {
         "name": "macos",
-        "run_id": 49296506955,
-        "status": "success",
-        "job_id": 151677224833,
-        "artifact_id": 16759266253,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
+        "run_id": 49310334869,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334869"
       },
       {
         "name": "windows",
-        "run_id": 49296507071,
-        "status": "success",
-        "job_id": 151677224893,
-        "artifact_id": 16755214228,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
+        "run_id": 49310334918,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334918"
       }
     ],
     "local_checks": [
-      "D: source sensitive-data scan passed with no recognized credentials/private keys.",
-      "D: 12×5 platform coverage validation passed; all feature status cells unchanged.",
-      "D: shared contract verifier passed using portable Node 24.24.0 under D:\\code\\tool-cache.",
-      "D: UTF-8 scan passed for 218 tracked source/configuration files.",
-      "D: pinned XcodeGen 2.49.1 release checksum matched upstream metadata; workflow YAML and whitespace checks passed.",
-      "D: exact-head Android, iOS, macOS and Windows artifacts matched GitHub digests and were scanned for unsafe ZIP paths, CRC failures and credential patterns.",
-      "Android artifacts from attempts 1/2/3 scanned; attempts 1/2 had no credential hits and attempt 3 passed 28/28. iOS 39/39 + 6/6; macOS checksum manifest and Windows installer SHA sidecar matched."
+      "D: source sensitive-data scan passed with no recognized credentials or private keys.",
+      "D: 12×5 platform coverage validation passed; feature status cells unchanged.",
+      "D: shared contract verifier passed using portable Node 24.24.0 under D:; no shared schema changed.",
+      "D: commit whitespace check passed.",
+      "Android JVM/Compose build is delegated to exact-head GitHub Actions; this Windows host has no local JDK/Android SDK."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Investigate Android Compose E2E flakiness: attempt 1 SlotWriter lifecycle crash after search-route return; attempt 2 reorder-menu action timeout after two moves; attempt 3 passed 28/28.",
-      "Keep T04/T05 in_progress pending physical-device, process-death, low-storage, system interruption, accessibility and upgrade-recovery acceptance.",
-      "Use 21c2953 as the latest automated CI validation head only; do not promote feature coverage cells from CI alone.",
-      "Continue from T04/T05 follow-ups; keep PR #1/#2 open without merge/release unless explicitly requested."
+      "Finish Android #299, iOS #259, macOS #234 and Windows #241 on exact head 6a53aca; Repository Quality #404 is already passed.",
+      "Review Android test report for awaited reorder save and position assertions; retain the independent SlotWriter disposal crash as open unless a source root cause is demonstrated.",
+      "Download exact-head artifacts to D:, verify GitHub digests, inspect archive paths/CRC and scan text for credential patterns.",
+      "Keep T04/T05 in_progress and all 12×5 feature statuses unchanged; physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery acceptance remain open.",
+      "Update both PR handoffs and evidence only after exact-head results; do not merge or release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -1028,7 +1016,29 @@
       "note": "All five exact-head workflows passed. Android passed on attempt 3 after two distinct UI failures; preserve the flake follow-up. iOS passed 39/39 unit and 6/6 UI tests. Feature coverage statuses remain unchanged."
     },
     "ci_workflow_commit": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "ci_workflow_change": "Replace Homebrew XcodeGen installation with the official 2.49.1 release ZIP, verified SHA-256, bounded curl retries, isolated Runner-temp installation and CLI version check."
+    "ci_workflow_change": "Replace Homebrew XcodeGen installation with the official 2.49.1 release ZIP, verified SHA-256, bounded curl retries, isolated Runner-temp installation and CLI version check.",
+    "android_reorder_followup": {
+      "prior_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+      "prior_run": 49296507447,
+      "attempts": [
+        {
+          "attempt": 1,
+          "result": "Compose SlotWriter ArrayIndexOutOfBoundsException in Activity teardown after search-route recovery; source root cause not established."
+        },
+        {
+          "attempt": 2,
+          "result": "Compose E2E timed out reopening the reorder menu after two legal moves; the UI action used asynchronous mutate/store work while the test waited only for menu dismissal."
+        },
+        {
+          "attempt": 3,
+          "result": "28/28 passed; earlier failures remain recorded."
+        }
+      ],
+      "current_source_fix": "Await atomic save and StateFlow update; keep the work in viewModelScope; disable reorder menus while saving; assert card positions after each move.",
+      "current_validation_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+      "current_run": 49310335090,
+      "status": "pending"
+    }
   },
   "tasks": [
     {

@@ -1,3 +1,15 @@
+## Latest execution · 2026-12-14 · PR #1 head 6a53aca · Android reorder durability
+
+Android card reorder now waits for the local atomic save before the UI reports completion. The save runs in `viewModelScope`, so leaving the board cannot cancel persistence after the file write and leave the in-memory library stale. While the operation runs, card order menus are disabled. The Compose test now observes the target card's position after each move (5 → 4 → 3) and checks that the dependency-blocked move stays disabled.
+
+Exact-head workflows for [6a53aca](https://github.com/JasperSage/SagerNote/commit/6a53aca203523a65f7808f31e7a10249e3bdafb2): Repository Quality [#49310335062](https://github.com/JasperSage/SagerNote/actions/runs/49310335062) passed; Android [#49310335090](https://github.com/JasperSage/SagerNote/actions/runs/49310335090), iOS [#49310335034](https://github.com/JasperSage/SagerNote/actions/runs/49310335034), macOS [#49310334869](https://github.com/JasperSage/SagerNote/actions/runs/49310334869), and Windows [#49310334918](https://github.com/JasperSage/SagerNote/actions/runs/49310334918) are running. iOS has passed the pinned XcodeGen installer and is building the simulator app. Do not record any of these four running workflows as passed.
+
+The 21c2953 Android E2E failures remain in the record: attempt 1 crashed in Compose SlotWriter during Activity teardown after search-route recovery; attempt 2 timed out waiting for the reorder menu because the E2E waited for menu dismissal but not for the asynchronous save/render. This change directly addresses the reorder wait race. The separate SlotWriter teardown failure has no established source root cause and remains open even if the current suite passes.
+
+D: source sensitive-data scan, shared contracts, 12×5 matrix validator, and commit whitespace check pass. No coverage cell changed. T04/T05 remain `in_progress`; physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery checks remain open. PR #1/#2 remain open; no merge or release.
+
+Next: finish all exact-head workflows; inspect the Android report and scan produced artifacts for digest, ZIP safety and credential patterns; then update the coverage audit head without promoting feature status, refresh the task queue/evidence, and update both PR descriptions. See [current evidence](product/assessment-2026-12/evidence/ci-6a53aca-android-reorder-save.json).
+
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
 ## Final exact-head result · 2026-12-14 · 21c2953
 

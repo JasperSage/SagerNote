@@ -1,3 +1,9 @@
+## Latest execution · 2026-12-14 · code head 6a53aca
+
+Android reorder now awaits atomic storage completion and runs in ViewModel scope, with menus disabled during the mutation. The Android E2E observes the card position after each move. Repository Quality [#49310335062](https://github.com/JasperSage/SagerNote/actions/runs/49310335062) passed; Android #49310335090, iOS #49310335034, macOS #49310334869, and Windows #49310334918 remain running. The iOS workflow has passed pinned XcodeGen setup and entered simulator compilation.
+
+The 12×5 status matrix is unchanged. Record only current-head checks that complete successfully. The Android SlotWriter disposal crash from an earlier attempt remains an open test-stability follow-up; a passing reorder test will not close it. T04/T05 stay `in_progress`, with device interruption/recovery, low storage and accessibility gaps still open.
+
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
 ## Final exact-head result · 2026-12-14 · 21c2953
 
