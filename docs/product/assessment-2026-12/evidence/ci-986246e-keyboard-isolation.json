@@ -37,17 +37,15 @@
     {
       "name": "ios",
       "run_id": 49268625126,
-      "status": "in_progress",
+      "status": "failure",
       "job_id": 151580785280,
-      "step": "Install XcodeGen",
+      "step": "Run iOS unit tests",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
     },
     {
       "name": "macos",
       "run_id": 49268625077,
-      "status": "in_progress",
-      "job_id": 151580785394,
-      "step": "Run shared browser and desktop layout checks",
+      "status": "success",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
     }
   ],
@@ -64,8 +62,49 @@
     "status_cells_changed": false
   },
   "artifact_scan": {
-    "current_head_ios": "pending",
+    "current_head_ios": {
+      "artifact_id": 16747622392,
+      "sha256": "11ff3c30cc4673dd375cf1a7333ef4b902ec508188fdf996a22eb9b5e96fbf65",
+      "entries": 1420,
+      "decompressed_bytes": 156483071,
+      "utf8_text_members": 115,
+      "utf8_text_bytes": 6498,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_hits": {}
+    },
     "previous_failure_artifact": 16738889208,
     "previous_failure_sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b"
+  },
+  "xctest_summary": {
+    "simulator_build": "passed",
+    "launch_screen_packaging": "passed",
+    "unit_tests": {
+      "passed": 39,
+      "failed": 0
+    },
+    "ui_tests": {
+      "passed": 3,
+      "failed_cases": 3,
+      "assertion_failures": 4,
+      "suite_seconds": 1398.02,
+      "cases": [
+        {
+          "name": "testCanvasSearchKeepsQueryWhenReturningFromLibrary",
+          "result": "failed_to_launch",
+          "detail": "Xcode launch timed out after a DebuggerLLDB.DebuggerVersionStore.StoreError; test body and keyboard cleanup did not execute."
+        },
+        {
+          "name": "testCreateEditReadAndSelectCardForAgent",
+          "result": "failed",
+          "detail": "The test did not find the Markdown quote menu item after tapping more formats. The app declares accessibility identifier markdown-format-quote; rerun the coordinate tap and identifier query to determine whether the menu interaction itself is failing."
+        },
+        {
+          "name": "testLibraryScrollPositionReturnsToOpenedCanvas",
+          "result": "false_negative_hittable_assertion",
+          "detail": "The create button frame was inside the 402×874 window and above the keyboard (y=224; keyboard starts y=583), but XCTest isHittable was false. The following tap dismissed the prompt and navigated to the canvas."
+        }
+      ]
+    }
   }
 }

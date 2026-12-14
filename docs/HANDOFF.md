@@ -3,11 +3,11 @@
 PR #1 新提交 [986246e](https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f) 只修改 iOS UI 测试收尾：搜索查询断言通过后关闭搜索，并等待搜索框与系统键盘退出，避免下一条 UI 测试继承残留焦点。上一头 3353d2a 的失败集中在测试间状态清理：搜索往返测试结束时键盘仍聚焦，随后新建流程点击名称框耗时约 60 秒且未获得键盘焦点。此次只做测试隔离修复，应用逻辑、共享 Schema、数据格式、存储、Agent 与 MCP 均未变。
 
 - 新头 Repository Quality [#49268625250](https://github.com/JasperSage/SagerNote/actions/runs/49268625250)、Android [#49268625062](https://github.com/JasperSage/SagerNote/actions/runs/49268625062)（28/28）、Windows [#49268625057](https://github.com/JasperSage/SagerNote/actions/runs/49268625057) 已通过。
-- iOS [#49268625126](https://github.com/JasperSage/SagerNote/actions/runs/49268625126) 正在执行；macOS [#49268625077](https://github.com/JasperSage/SagerNote/actions/runs/49268625077) 正在执行。当前没有新 iOS 测试 artifact，不把焦点修复写成已验收。
-- D 盘本地敏感数据扫描通过；12×5 平台矩阵校验通过且状态不变；共享 Draft 2020-12 / sidecar 契约用 Node 24.24.0 通过；218 个跟踪源码/配置文件 UTF-8 检查通过；改动文件的暂存 diff whitespace 检查通过。默认 Node 16 不具备此项目契约脚本要求的全局 Web Crypto，因此使用已安装 Node 24 的进程级 PATH。
+- macOS [#49268625077](https://github.com/JasperSage/SagerNote/actions/runs/49268625077) 已通过。iOS [#49268625126](https://github.com/JasperSage/SagerNote/actions/runs/49268625126) 模拟器构建和 LaunchScreen 打包检查通过；39/39 单元测试通过，UI 3/6 通过、3 个用例有 4 项断言失败。搜索用例在 XCTest 进入用例前启动超时；Markdown 引用菜单未被测试找到；新建按钮虽在窗口内且位于键盘上方，`isHittable` 断言仍失败，随后实际点击与导航成功。结果包 [16747622392](https://github.com/JasperSage/SagerNote/actions/runs/49268625126/artifacts/16747622392) SHA-256 `11ff3c30cc4673dd375cf1a7333ef4b902ec508188fdf996a22eb9b5e96fbf65`。
+- D 盘本地敏感数据扫描通过；12×5 平台矩阵校验通过且状态不变；共享 Draft 2020-12 / sidecar 契约用 Node 24.24.0 通过；218 个跟踪源码/配置文件 UTF-8 检查通过；提交 whitespace 检查通过。六个当前头 CI 包哈希与 GitHub 一致；iOS ZIP 共 1,420 项、解压 156,483,071 字节，CRC 错误、危险路径和凭证扫描命中均为 0。
 - 覆盖格不变；T04/T05 仍为 `in_progress`，iOS/macOS 和真实设备恢复/无障碍覆盖不升级。用户报告旧 run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 仍是零步骤取消，原因未知，不计入构建证据。
 
-下一步收齐 986246e 五端同头结果；若 iOS 通过则下载并扫描 xcresult，记录摘要和 SHA。若失败，依据结构化 XCTest 失败与屏幕树修复，重跑失败项并保持平台格未完成。PR #1/#2 保持开放，不合并、不发布。
+下一步修正 iOS UI 测试的菜单标识定位和错误的 hittable 断言，并重跑完整五端 CI。搜索页启动超时按 XCTest runner 故障单独观察；若 Markdown 菜单复测仍不显示，再改产品交互。平台格维持原状态，PR #1/#2 保持开放，不合并、不发布。
 
 ---
 

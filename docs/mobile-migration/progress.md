@@ -1,6 +1,6 @@
 ## 2026-12-14 · iOS 测试间焦点隔离修复待复验
 
-代码头 [986246e](https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f) 只改 `CanvasFlowUITests`：搜索往返用例检查查询恢复后关闭搜索，并等待键盘消失。上一头 iOS UI 运行中，新建流程点名称输入框时未获得键盘焦点；其前一测试结束时搜索框与键盘仍处于聚焦态，tap 事件耗时约 60 秒。新头 iOS [#49268625126](https://github.com/JasperSage/SagerNote/actions/runs/49268625126) 当前运行中；Simulator 构建、测试和 artifact 尚待结果。Repository Quality、Android（28/28）和 Windows 已通过；macOS 当前运行中。敏感数据、12×5 覆盖、Draft 2020-12 契约和 UTF-8 本地检查通过。此更改不升级 iOS、T04/T05 或设备级恢复状态。
+代码头 [986246e](https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f) 只改 `CanvasFlowUITests`：搜索往返用例检查查询恢复后关闭搜索，并等待键盘消失。上一头 iOS UI 运行中，新建流程点名称输入框时未获得键盘焦点；其前一测试结束时搜索框与键盘仍处于聚焦态，tap 事件耗时约 60 秒。新头 iOS [#49268625126](https://github.com/JasperSage/SagerNote/actions/runs/49268625126) 模拟器构建、LaunchScreen 和 39/39 单测通过；UI 3/6 通过，3 个用例 4 项断言失败：搜索用例未能启动 App、Markdown 引用菜单未被测试定位、新建按钮 `isHittable` 断言与实际可点击/可导航状态不符。结果包 SHA 与 GitHub 一致，CRC/路径/凭证扫描无命中。Repository Quality、Android（28/28）、Windows 和 macOS 已通过。平台覆盖不升级；T04/T05、设备级恢复仍未验收。
 
 ---
 

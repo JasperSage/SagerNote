@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
     "coverage_status_changes": [],
-    "current_issue": "On exact head 986246e, Repository Quality, Android (28/28) and Windows passed. iOS run #49268625126 and macOS #49268625077 are still running. Previous iOS UI failure on 3353d2a occurred after the search test left its field and keyboard focused; the next create-flow tap stalled about 60 seconds without keyboard focus. The new test cleanup closes search and waits for keyboard dismissal; app/runtime/data behavior is unchanged.",
+    "current_issue": "On exact head 986246e, Repository Quality, Android (28/28), Windows and macOS passed. The iOS simulator build, LaunchScreen and 39/39 unit tests passed; UI 3/6 passed with 4 assertion failures across 3 cases. Search-test app launch timed out in Xcode before the test body ran; the Agent edit test could not locate the Markdown quote menu item; the library scroll test's isHittable check contradicted button geometry and the subsequent successful tap/navigation. Artifact 16747622392 matches GitHub SHA-256 and passed ZIP/credential/path scanning. Local test-only fixes now use frame/keyboard geometry for the create action and the declared markdown-format-quote identifier with coordinate taps; these fixes have not yet been pushed or validated.",
     "fix_commit": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
     "fix": "After validating search query restoration, the iOS UI test closes search and waits for the field and software keyboard to disappear, preventing cross-test first-responder leakage. No product runtime, schema, storage or MCP behavior changed.",
     "current_head_runs": [
@@ -31,17 +31,15 @@
       {
         "name": "ios",
         "run_id": 49268625126,
-        "status": "in_progress",
+        "status": "failure",
         "job_id": 151580785280,
-        "step": "Install XcodeGen",
+        "step": "Run iOS unit tests",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
       },
       {
         "name": "macos",
         "run_id": 49268625077,
-        "status": "in_progress",
-        "job_id": 151580785394,
-        "step": "Run shared browser and desktop layout checks",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
       }
     ],
@@ -54,11 +52,11 @@
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Collect exact-head iOS run #49268625126 and verify the search cleanup assertions plus all UI tests.",
-      "Collect exact-head macOS run #49268625077; inspect any failure from its own logs.",
-      "Download the iOS result artifact to D:, compare its GitHub SHA-256, and scan ZIP CRC, paths and UTF-8 credential patterns.",
+      "Review the iOS #255 structured failures and keep the scanned result bundle on D:.",
+      "Commit and push the local UI-test corrections for the false-negative create hittable assertion and Markdown quote menu locator/action.",
+      "Rerun all exact-head workflows; confirm the search-test launch and quote formatting behavior on the simulator before claiming iOS UI coverage.",
       "Refresh the coverage snapshot, task queue and handoff only with completed evidence; keep status cells unchanged and T04/T05 in_progress.",
-      "Refresh PR #1 body after exact-head validation; keep both PRs open without merge or release."
+      "Refresh PR #1/#2 handoff and artifact scan after exact-head validation; keep both PRs open without merge or release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
