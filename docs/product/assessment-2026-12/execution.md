@@ -1,3 +1,16 @@
+## Latest validation · 2026-12-15 · documentation head 5bd4a2e · Android/Windows/quality passed; Apple queued
+
+Commit [5bd4a2e](https://github.com/JasperSage/SagerNote/commit/5bd4a2ea19359da77d2ebb7581cd425812a4ae29) updates platform progress, coverage and handoff documents only; app code remains at `d2aaaec`.
+
+At exact documentation head 5bd4a2e, Repository Quality [#49421100505](https://github.com/JasperSage/SagerNote/actions/runs/49421100505), Android [#49421100581](https://github.com/JasperSage/SagerNote/actions/runs/49421100581), and Windows [#49421100587](https://github.com/JasperSage/SagerNote/actions/runs/49421100587) passed. Android covered JSON/JVM, APK assembly and full Android 35 Compose E2E, including lasso-add-to-existing-selection; artifact 16824132536. Windows covered Chromium/MCP, desktop layout, Tauri/Rust, NSIS, restart/recovery and packaged MCP; installer artifact 16824567659 and paging artifact 16823127679.
+
+Current iOS [#49421100926](https://github.com/JasperSage/SagerNote/actions/runs/49421100926) and macOS [#49421100562](https://github.com/JasperSage/SagerNote/actions/runs/49421100562) are still queued with zero steps. On the preceding app-code head d2aaaec, the corresponding Apple runs [#49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) and [#49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) were cancelled with zero steps. No Apple build/test is claimed; keep both partial.
+
+The D: sensitive scan, 12×5 coverage validator, standalone Web pack, Node 24 shared contracts, Python JSON Schema and `git diff --check` passed again. Android canvas remains partial pending physical device, scrolling/system-edge, accessibility, large-text and off-screen selection acceptance.
+
+Next: keep T07 in progress, do not repeat the same Apple no-run retries without runner-availability evidence, and continue the next runnable platform work. Do not merge or release while Apple and device acceptance remain incomplete.
+
+---
 ## Latest execution · 2026-12-15 · code head d2aaaec · Android/Windows/quality passed; Apple cancelled before steps
 
 PR #1 fixes Android lasso selection after the Android 35 Compose E2E exposed an area threshold that was larger than a practical phone gesture. The minimum closed path is now 30 dp × 30 dp. The existing test still verifies that a horizontal loop selects a second card without clearing the first Agent selection.
