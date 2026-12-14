@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -163,9 +164,11 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         LibraryDocument.editCustomCard(current, boardId, cardId, rev, title, body, values) to { updated -> updated.copy(message = "已保存。") }
     }
 
-    suspend fun moveCardAndWait(boardId: String, cardId: String, delta: Int): Boolean = mutateAndWait { current ->
-        LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> updated.copy(message = "流程顺序已更新。") }
-    }
+    suspend fun moveCardAndWait(boardId: String, cardId: String, delta: Int): Boolean = viewModelScope.async {
+        mutateAndWait { current ->
+            LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> updated.copy(message = "流程顺序已更新。") }
+        }
+    }.await()
 
     fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? =
         buildAgentContext(boardId, selected, selected, prompt)
