@@ -1,3 +1,21 @@
+## 最新交接（2026-12-14 · PR #1 head 330ccf7 · 五组检查进行中）
+
+PR #1 仍开放、未合并。当前提交只改 iOS UI 测试的系统前台断言。当前头结果：Repository Quality 已通过；Android、Windows 运行中；iOS、macOS 排队。平台功能矩阵尚未更新。
+
+- 当前 PR 头：[330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566)。
+- repository_quality：[检查 #49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307)，已通过。
+- android：[检查 #49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)，运行中。
+- ios：[检查 #49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414)，排队中。
+- windows：[检查 #49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)，运行中。
+- macos：[检查 #49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355)，排队中。
+- 原始 iOS 检查 run #48745167611 / job #149855383243 已取消，不能当作测试失败。
+- D 盘录屏证实旧 Home 操作后主屏幕可见；app 后台状态枚举仍误报。测试现断言 SpringBoard 成为前台，返回后再测草稿重启恢复。
+- 0a83ba3 头已被当前提交替代，不计作验收头；571aefb iOS 39/39 单测、5/6 UI，唯一断言失败。后续草稿恢复与保存步骤通过，但未验证后台刷新。
+- 571aefb 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘摘要 SHA-256 匹配；1,386 项无 CRC 错误、越界路径或凭证命中。永久报告：[ios-571aefb-artifact-scan.json](docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json)。
+- latest_validation_head 仍为 ebe278f；12×5 覆盖不变，T04/T05、草稿恢复、iOS/macOS 继续保持 partial。
+
+接续：跟踪 330ccf7 五组工作流，检查 SpringBoard 前台、应用恢复和草稿恢复；完成后把产物归档到 D 盘并扫描。PR #1/#2 不合并、不发布。
+
 ## 最新交接（2026-12-14 · PR #1 head 0a83ba3 · 五组检查进行中）
 
 PR #1 保持开放、未合并。当前提交只改变 iOS UI 测试如何切到后台。五组 CI 正在执行，草稿恢复、MCP、数据格式或平台能力都没有因此升级覆盖状态。
