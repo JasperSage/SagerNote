@@ -1,5 +1,20 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 3353d2a · Android/Windows passed; Apple checks pending
+
+PR #1 head [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) only replaces two iOS UI-test accessibility-state assertions with entered-name and keyboard/window geometry checks. Both routes still tap Create and assert the destination. App runtime/data schema/storage/MCP behavior are unchanged.
+
+- Repository contracts/privacy, Android [#49254546931](https://github.com/JasperSage/SagerNote/actions/runs/49254546931) and Windows [#49254546919](https://github.com/JasperSage/SagerNote/actions/runs/49254546919) passed; Android 28/28. Android first attempt could not resolve Kotlin Serialization plugin 2.4.10; exact job retry passed.
+- iOS [#49254546965](https://github.com/JasperSage/SagerNote/actions/runs/49254546965) and macOS [#49254546951](https://github.com/JasperSage/SagerNote/actions/runs/49254546951) remain in progress.
+- Android/Windows/T06 artifacts were archived to `D:\code\_sagernote_ci_artifacts_20261214\3353d2a`; SHA, CRC, path and credential-pattern checks passed; Windows installer EXE matches its package manifest. T06 details are in the current evidence JSON.
+- D: sensitive scan, 12×5 coverage, Draft 2020-12 contract with Node 24.24.0, UTF-8 and whitespace checks passed. Matrix unchanged; do not promote partial/planned cells.
+
+Next: finish iOS/macOS, archive and scan their current-head artifacts, then update PR #1 body and handoff with the final exact-head results.
+
+---
+
+
+
 #### 2026-12-14 · PR #1 head 3353d2a · 五端复测进行中
 
 PR #1 当前提交 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只调整两条 iOS UI 测试：保留新建按钮的真实点击和目标导航验收，以输入名称、窗口几何和键盘遮挡检查替换瞬时 `isEnabled/isHittable` 状态断言。应用逻辑、共享 Schema、加密本地存储、MCP 权限未改。
