@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -129,7 +128,7 @@ class SagerAppTest {
 
         compose.onNodeWithText("提交结果页").performClick()
         waitForText("卡片已连接。")
-        compose.onNodeWithTag("canvas-link-mode").assertDoesNotExist()
+        compose.onNodeWithText("长按卡片可选择；进度条提示按压时长，点按直接阅读。").assertIsDisplayed()
         compose.onAllNodesWithText("来自 表单提交访谈", substring = true).assertCountEquals(1)
     }
 
