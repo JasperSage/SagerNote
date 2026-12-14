@@ -6,7 +6,7 @@
     "updated_at": "2026-12-15",
     "code_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head b4d7b1c: Repository Quality passed. Android has passed data/JVM tests and APK assembly and is running Android 35 Compose E2E. Windows is at the Tauri check. iOS #49357349267 and macOS #49357349279 remain queued with zero steps on macos-15-intel/Xcode 26.3. The previous 0d5c081 Windows run failed with EBUSY deleting canvas.sqlite-wal; the cleanup fix awaits exact-head CI.",
+    "current_issue": "Exact code head b4d7b1c: Repository Quality and Android passed; Android passed data/JVM tests, APK and 28/28 Compose E2E. Windows browser/MCP, storage, Tauri and Rust passed; NSIS packaging is running. iOS/macOS remain queued with zero steps on macos-15-intel/Xcode 26.3. The prior 0d5c081 Windows run failed with EBUSY deleting canvas.sqlite-wal; the fix awaits exact-head CI.",
     "fix_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
     "fix": "Fix Windows bundled MCP cleanup: await the child process close event, await all remaining children after failures, then remove the isolated temp directory using fs.rm recursive maxRetries=8 and retryDelay=250ms for transient Windows EBUSY locks. Keep the Apple runner/Xcode fallback from 0d5c081.",
     "current_head_runs": [
@@ -21,16 +21,19 @@
         "name": "android",
         "run_id": 49357349443,
         "job_id": 151894690211,
-        "status": "in_progress",
+        "status": "success",
         "step": "Run Compose end-to-end tests on Android 35",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443",
+        "artifact_id": 16793851560,
+        "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+        "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed"
       },
       {
         "name": "windows",
         "run_id": 49357349262,
         "job_id": 151894690493,
         "status": "in_progress",
-        "step": "Check Tauri application",
+        "step": "Build Windows NSIS installer",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
       },
       {
@@ -4027,8 +4030,10 @@
           "name": "android",
           "run_id": 49357349443,
           "job_id": 151894690211,
-          "status": "in_progress",
-          "step": "Run Compose end-to-end tests on Android 35",
+          "status": "success",
+          "artifact_id": 16793851560,
+          "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+          "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
         },
         {
@@ -4036,7 +4041,7 @@
           "run_id": 49357349262,
           "job_id": 151894690493,
           "status": "in_progress",
-          "step": "Check Tauri application",
+          "step": "Build Windows NSIS installer",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
         },
         {
@@ -4060,7 +4065,7 @@
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Exact head b4d7b1c. Repository Quality passed; Android is running Compose E2E and Windows is running the Tauri check; iOS/macOS are queued with zero steps on macos-15-intel. The prior 0d5c081 Windows bundled MCP cleanup failed with EBUSY and is fixed in this commit; its Apple jobs were cancelled when the PR head advanced. No new Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
+      "note": "Exact head b4d7b1c. Repository Quality and Android passed; Android completed 28/28 Compose E2E. Windows passed browser/MCP, storage, Tauri and Rust and is building the installer. iOS/macOS remain queued with zero steps on macos-15-intel. No Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
     },
     "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
@@ -5039,8 +5044,10 @@
           "name": "android",
           "run_id": 49357349443,
           "job_id": 151894690211,
-          "status": "in_progress",
-          "step": "Run Compose end-to-end tests on Android 35",
+          "status": "success",
+          "artifact_id": 16793851560,
+          "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+          "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
         },
         {
@@ -5048,7 +5055,7 @@
           "run_id": 49357349262,
           "job_id": 151894690493,
           "status": "in_progress",
-          "step": "Check Tauri application",
+          "step": "Build Windows NSIS installer",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
         },
         {
@@ -5070,7 +5077,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
         }
       ],
-      "result": "Repository Quality passed. Android/Windows in progress; iOS/macOS queued with zero steps. No acceptance status changes; latest validated head remains 21c2953."
+      "result": "Repository Quality and Android passed (28/28). Windows installer packaging is in progress. iOS/macOS have zero steps on macos-15-intel/Xcode 26.3. No Apple result; no coverage cell changes; T04/T05 in_progress."
     }
   ]
 }

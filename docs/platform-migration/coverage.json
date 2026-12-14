@@ -1310,8 +1310,10 @@
         "name": "android",
         "run_id": 49357349443,
         "job_id": 151894690211,
-        "status": "in_progress",
-        "step": "Run Compose end-to-end tests on Android 35",
+        "status": "success",
+        "artifact_id": 16793851560,
+        "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+        "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
       },
       {
@@ -1319,7 +1321,7 @@
         "run_id": 49357349262,
         "job_id": 151894690493,
         "status": "in_progress",
-        "step": "Check Tauri application",
+        "step": "Build Windows NSIS installer",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
       },
       {
@@ -1343,7 +1345,7 @@
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head b4d7b1c. Repository Quality passed; Android is running Compose E2E and Windows is running the Tauri check; iOS/macOS are queued with zero steps on macos-15-intel. The prior 0d5c081 Windows bundled MCP cleanup failed with EBUSY and is fixed in this commit; its Apple jobs were cancelled when the PR head advanced. No new Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
+    "note": "Exact head b4d7b1c. Repository Quality and Android passed; Android completed 28/28 Compose E2E. Windows passed browser/MCP, storage, Tauri and Rust and is building the installer. iOS/macOS remain queued with zero steps on macos-15-intel. No Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
   },
   "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
   "current_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
@@ -1394,5 +1396,5 @@
     "note": "Exact head 6d05436 passed Repository Quality, Android (28/28 including Android 35 Compose E2E) and Windows. macOS is building the App/DMG; iOS is still installing XcodeGen and has no simulator/XCTest result. Android artifact 16751706579 digest matches GitHub; 57 entries, 28 tests and 0 failures, with 0 unsafe paths, CRC errors or credential-pattern hits. The prior e14 Android draft-recovery E2E failed because the saved status could describe a stale pre-body snapshot; its artifact also scanned clean. No coverage cells changed; T04 remains in_progress."
   },
   "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head b4d7b1c: Repository Quality passed; Android/Windows workflows are in progress; iOS/macOS are queued on macos-15-intel/Xcode 26.3. Previous Windows bundled-MCP cleanup EBUSY failure is fixed but awaits CI validation. Keep latest_validation_head at 21c2953, all feature/platform status cells unchanged, and T04/T05 in_progress."
+  "audit_note": "Exact head b4d7b1c: Repository Quality and Android passed; Windows installer is in progress; iOS/macOS are queued on macos-15-intel/Xcode 26.3. Windows bundled-MCP cleanup EBUSY fix awaits this exact-head check. Keep latest_validation_head at 21c2953, all feature/platform status cells unchanged, and T04/T05 in_progress."
 }

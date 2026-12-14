@@ -42,8 +42,10 @@
       "name": "android",
       "run_id": 49357349443,
       "job_id": 151894690211,
-      "status": "in_progress",
-      "step": "Run Compose end-to-end tests on Android 35",
+      "status": "success",
+      "artifact_id": 16793851560,
+      "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
     },
     {
@@ -51,7 +53,7 @@
       "run_id": 49357349262,
       "job_id": 151894690493,
       "status": "in_progress",
-      "step": "Check Tauri application",
+      "step": "Build Windows NSIS installer",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
     },
     {
@@ -91,7 +93,7 @@
     "ios": "partial",
     "macos": "partial",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "notes": "Repository Quality passed; Android E2E and Windows Tauri/package checks are running; Apple jobs queued with zero steps."
+    "notes": "Repository Quality and Android passed; Android 28/28. Windows installer packaging is in progress. Exact-head iOS/macOS remain queued with zero steps. Keep latest validation head and all platform/feature status cells unchanged."
   },
   "next": "Monitor Windows bundled MCP cleanup and artifacts; complete exact-head iOS simulator/XCTest and macOS app/DMG/MCP/storage before advancing validation."
 }
