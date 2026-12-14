@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 571aefb is under five-platform validation. Repository Quality and Android passed; Windows and macOS are still running; iOS has reached XCTest after simulator build. On 4a1f7a2, iOS passed 39/39 unit tests and 5/6 UI tests: nested-folder navigation passed, but the draft test timed out waiting for exactly runningBackground after Home. The test now accepts runningBackgroundSuspended as well. Keep T04/T05 and all platform coverage partial.",
+    "current_issue": "PR #1 exact head 571aefb is under five-platform validation. Repository Quality, Android, Windows and macOS passed; iOS simulator build is successful and XCTest is still running. On 4a1f7a2, iOS passed 39/39 unit tests and 5/6 UI tests: nested-folder navigation passed, but the draft test timed out waiting for exactly runningBackground after Home. The test now accepts runningBackgroundSuspended as well. Keep T04/T05 and all platform coverage partial.",
     "fix_commit": "571aefbc34eab3b69d00184c8c82f478ffe92498",
     "fix": "571aefb updates the iOS background UI test to accept both runningBackground and runningBackgroundSuspended. The prior 4a1f7a2 test-only commit fixed nested-folder creation using the visible create button. No app runtime, data contract, storage format or MCP permissions changed.",
     "current_head_runs": [
@@ -31,13 +31,13 @@
       {
         "name": "windows",
         "run_id": 49222161941,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161941"
       },
       {
         "name": "macos",
         "run_id": 49222162090,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162090"
       }
     ],
