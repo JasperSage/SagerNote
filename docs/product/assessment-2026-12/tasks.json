@@ -4,63 +4,61 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
+    "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
     "coverage_status_changes": [],
-    "current_issue": "On exact head 3353d2a, Repository Quality, Android, Windows and macOS passed. Android 28/28 after retrying a transient plugin-resolution failure. iOS simulator build and 39/39 unit tests passed, but UI runner timed out before test discovery (AX loaded notification); retry job 151547817759 is running. No coverage statuses change.",
-    "fix_commit": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
-    "fix": "Replaced two iOS UI-test isEnabled/isHittable snapshot assertions with entered-name and keyboard/window geometry checks. The affected flows still tap Create and assert route navigation; app runtime, shared schema, storage and MCP remain unchanged.",
+    "current_issue": "On exact head 986246e, Repository Quality, Android (28/28) and Windows passed. iOS run #49268625126 and macOS #49268625077 are still running. Previous iOS UI failure on 3353d2a occurred after the search test left its field and keyboard focused; the next create-flow tap stalled about 60 seconds without keyboard focus. The new test cleanup closes search and waits for keyboard dismissal; app/runtime/data behavior is unchanged.",
+    "fix_commit": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+    "fix": "After validating search query restoration, the iOS UI test closes search and waits for the field and software keyboard to disappear, preventing cross-test first-responder leakage. No product runtime, schema, storage or MCP behavior changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49254546928,
+        "run_id": 49268625250,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546928"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
       },
       {
         "name": "android",
-        "run_id": 49254546931,
+        "run_id": 49268625062,
         "status": "success",
-        "result": "28/28 after exact-job retry",
-        "retry_job_id": 151534945995,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546931"
-      },
-      {
-        "name": "ios",
-        "run_id": 49254546965,
-        "status": "in_progress",
-        "build": "success",
-        "unit_tests": "39/39",
-        "ui": "runner startup timeout; retry job 151547817759",
-        "retry_job_id": 151547817759,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546965"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
       },
       {
         "name": "windows",
-        "run_id": 49254546919,
+        "run_id": 49268625057,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546919"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+      },
+      {
+        "name": "ios",
+        "run_id": 49268625126,
+        "status": "in_progress",
+        "job_id": 151580785280,
+        "step": "Install XcodeGen",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
       },
       {
         "name": "macos",
-        "run_id": 49254546951,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546951"
+        "run_id": 49268625077,
+        "status": "in_progress",
+        "job_id": 151580785394,
+        "step": "Run shared browser and desktop layout checks",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
       }
     ],
     "local_checks": [
-      "D: sensitive-data scan passed; no recognized credentials or private keys found.",
-      "D: platform coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
-      "D: shared Draft 2020-12 contract, sidecar/archive checksum, extra-member and traversal checks passed with Node 24.24.0.",
-      "D: UTF-8 check passed for 218 tracked source/config files.",
-      "D: git diff --check passed (CRLF/LF normalization warnings only).",
-      "Exact-head Repository Quality passed shared contract/privacy workflow."
+      "D: python scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
+      "D: python scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+      "D: python packages/contracts/verify.py passed with Node 24.24.0 (Draft 2020-12, legacy inline assets, sidecar bundle paths, checksums, extra-member and traversal rejection).",
+      "D: node scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+      "D: staged git diff --check passed for the iOS UI-test change."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll iOS retry job 151547817759; inspect whether UI tests are actually discovered and executed.",
-      "After iOS retry completes, archive and scan its result artifact on D:.",
-      "Keep T04/T05 and all unaccepted coverage cells unchanged.",
-      "Refresh PR #1 body and final handoff with exact-head results."
+      "Collect exact-head iOS run #49268625126 and verify the search cleanup assertions plus all UI tests.",
+      "Collect exact-head macOS run #49268625077; inspect any failure from its own logs.",
+      "Download the iOS result artifact to D:, compare its GitHub SHA-256, and scan ZIP CRC, paths and UTF-8 credential patterns.",
+      "Refresh the coverage snapshot, task queue and handoff only with completed evidence; keep status cells unchanged and T04/T05 in_progress.",
+      "Refresh PR #1 body after exact-head validation; keep both PRs open without merge or release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -500,7 +498,8 @@
           "run": 49181700403,
           "step": "Run iOS unit tests"
         }
-      }
+      },
+      "pending_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f"
     },
     "previous_validated_code_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "previous_validated_head_runs": [
@@ -949,16 +948,69 @@
       "artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\7c78666"
     },
     "current_ios_attempt": {
-      "run_id": 49254546965,
-      "failed_job_id": 151532767691,
-      "retry_job_id": 151547817759,
-      "build": "success",
-      "launch_screen": "success",
-      "unit_tests": "39/39 passed",
-      "ui": "runner failed before UI test discovery due to AX loaded notification timeout after 724.799 seconds",
-      "diagnostic_artifact": 16736398077,
-      "sha256": "c9360ab258f5cae66c125c69e574a06a00a6566c2926f1771703498fb49f94df",
-      "retry_status": "in_progress"
+      "run_id": 49268625126,
+      "job_id": 151580785280,
+      "status": "in_progress",
+      "active_step": "Install XcodeGen",
+      "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+      "simulator_build": "pending",
+      "launch_screen": "pending",
+      "unit_tests": "pending",
+      "ui_tests": "pending",
+      "artifact_id": null,
+      "previous_failure": {
+        "run_id": 49254546965,
+        "job_id": 151547817759,
+        "test": "testCreateEditReadAndSelectCardForAgent",
+        "artifact_id": 16738889208,
+        "sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b",
+        "observation": "The prior CanvasSearch round-trip test left its search field and keyboard focused. The next test's name-prompt tap took about 60 seconds and failed to acquire keyboard focus; the two changed geometry/navigation tests passed.",
+        "status": "failed_ui_test"
+      },
+      "fix_commit": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+      "fix_summary": "Dismiss the search field and verify keyboard dismissal at the end of the preceding UI test."
+    },
+    "active_validation": {
+      "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+      "status": "in_progress",
+      "expected_workflows": [
+        {
+          "name": "repository_quality",
+          "run_id": 49268625250,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
+        },
+        {
+          "name": "android",
+          "run_id": 49268625062,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
+        },
+        {
+          "name": "windows",
+          "run_id": 49268625057,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+        },
+        {
+          "name": "ios",
+          "run_id": 49268625126,
+          "status": "in_progress",
+          "job_id": 151580785280,
+          "step": "Install XcodeGen",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
+        },
+        {
+          "name": "macos",
+          "run_id": 49268625077,
+          "status": "in_progress",
+          "job_id": 151580785394,
+          "step": "Run shared browser and desktop layout checks",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
+        }
+      ],
+      "coverage_status_changes": [],
+      "note": "Only test isolation changed; no platform feature status promotion."
     }
   },
   "tasks": [

@@ -1296,46 +1296,46 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "571aefbc34eab3b69d00184c8c82f478ffe92498",
-    "workflow_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+    "code_commit": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+    "workflow_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49222162019,
+        "run_id": 49268625250,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162019"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
       },
       {
         "name": "android",
-        "run_id": 49222161954,
+        "run_id": 49268625062,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161954"
-      },
-      {
-        "name": "ios",
-        "run_id": 49222161986,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161986"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
       },
       {
         "name": "windows",
-        "run_id": 49222161941,
+        "run_id": 49268625057,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+      },
+      {
+        "name": "ios",
+        "run_id": 49268625126,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161941"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
       },
       {
         "name": "macos",
-        "run_id": 49222162090,
+        "run_id": 49268625077,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162090"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact PR head 571aefb has Repository Quality and Android passed; Windows and macOS are still running, and iOS has entered XCTest after simulator build. The preceding head 4a1f7a2 had 39/39 iOS unit tests and 5/6 UI tests: folder navigation passed, while the draft test timed out waiting for exactly runningBackground after Home. 571aefb accepts either runningBackground or runningBackgroundSuspended. No platform coverage status changed."
+    "note": "Exact head 986246e fixes only iOS UI-test cleanup after the search round trip. Repository Quality, Android and Windows passed; iOS and macOS remain in progress. Local sensitive scan, 12×5 matrix validator, Draft 2020-12 contracts (Node 24.24.0), UTF-8 and diff checks passed. No coverage cells changed."
   },
   "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-  "current_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+  "current_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
@@ -1421,5 +1421,5 @@
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
   "apple_runner_result": "Exact head ebe278f iOS #246 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests (655.098 seconds). Artifact 16714505504 is archived on D: and its SHA-256 matches GitHub. Physical iPhone, VoiceOver, system interruption, force-stop, low-storage, upgrade and recovery acceptance remain open; keep iOS partial.",
-  "audit_note": "Current source head 571aefb is under five-platform validation. Repository Quality and Android passed; Windows, macOS and iOS are still running. The last fully validated head remains ebe278f. No feature/platform status cells changed; iOS and macOS remain partial."
+  "audit_note": "Candidate head 986246e is under exact-head five-platform validation. The change only closes search and waits for keyboard dismissal between iOS UI tests. Repository Quality, Android and Windows passed; iOS and macOS remain in progress. No feature/platform status cells changed; T04/T05 and iOS/macOS device acceptance remain partial."
 }

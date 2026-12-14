@@ -1,0 +1,71 @@
+{
+  "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+  "code_commit_url": "https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+  "change": {
+    "path": "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift",
+    "scope": "test-only",
+    "summary": "After validating search query restoration, the iOS UI test closes search and waits for the field and software keyboard to disappear, preventing cross-test first-responder leakage. No product runtime, schema, storage or MCP behavior changed."
+  },
+  "previous_ios_failure": {
+    "run_id": 49254546965,
+    "job_id": 151547817759,
+    "test": "testCreateEditReadAndSelectCardForAgent",
+    "artifact_id": 16738889208,
+    "sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b",
+    "observation": "The prior CanvasSearch round-trip test left its search field and keyboard focused. The next test's name-prompt tap took about 60 seconds and failed to acquire keyboard focus; the two changed geometry/navigation tests passed.",
+    "status": "failed_ui_test"
+  },
+  "current_head_runs": [
+    {
+      "name": "repository_quality",
+      "run_id": 49268625250,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
+    },
+    {
+      "name": "android",
+      "run_id": 49268625062,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
+    },
+    {
+      "name": "windows",
+      "run_id": 49268625057,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+    },
+    {
+      "name": "ios",
+      "run_id": 49268625126,
+      "status": "in_progress",
+      "job_id": 151580785280,
+      "step": "Install XcodeGen",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
+    },
+    {
+      "name": "macos",
+      "run_id": 49268625077,
+      "status": "in_progress",
+      "job_id": 151580785394,
+      "step": "Run shared browser and desktop layout checks",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
+    }
+  ],
+  "local_checks": [
+    "D: python scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
+    "D: python scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+    "D: python packages/contracts/verify.py passed with Node 24.24.0 (Draft 2020-12, legacy inline assets, sidecar bundle paths, checksums, extra-member and traversal rejection).",
+    "D: node scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+    "D: staged git diff --check passed for the iOS UI-test change."
+  ],
+  "coverage": {
+    "features": 12,
+    "platforms": 5,
+    "status_cells_changed": false
+  },
+  "artifact_scan": {
+    "current_head_ios": "pending",
+    "previous_failure_artifact": 16738889208,
+    "previous_failure_sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b"
+  }
+}
