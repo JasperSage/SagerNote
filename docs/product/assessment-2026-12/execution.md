@@ -4,7 +4,7 @@
 
 当前 PR #1 代码头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 只调整 iOS 后台状态测试断言，没有改动应用运行逻辑、数据格式、MCP 或权限。
 
-- Repository Quality [#49222162019](https://github.com/JasperSage/SagerNote/actions/runs/49222162019) 与 Android [#49222161954](https://github.com/JasperSage/SagerNote/actions/runs/49222161954) 已通过。Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941)、macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090) 仍在运行，iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986) 已构建并进入 XCTest。
+- Repository Quality [#49222162019](https://github.com/JasperSage/SagerNote/actions/runs/49222162019)、Android [#49222161954](https://github.com/JasperSage/SagerNote/actions/runs/49222161954)、Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941) 与 macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090) 均已通过；iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986) 已构建并仍在 XCTest。
 - 前一头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65)：iOS 模拟器、LaunchScreen、39/39 单测通过；UI 5/6。目录导航测试点击可见“创建”按钮后通过；草稿测试按 Home 后只等待 runningBackground，5 秒未观察到该精确状态。
 - 4a1f7a2 的结果包 [16720572392](https://github.com/JasperSage/SagerNote/actions/runs/49215330160/artifacts/16720572392) 已归档到 D 盘，SHA-256 与 GitHub 一致；1,378 项扫描无 CRC 错误、路径越界或凭证命中，详见 D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\artifact-scan.json。
 - 当前 571aefb 改为接受 runningBackground 和 runningBackgroundSuspended 两种状态。iOS 本轮结果未出；latest_validation_head 仍是 ebe278f，12×5 覆盖格不变。T04/T05、草稿恢复以及 iOS/macOS 均保持 partial。
