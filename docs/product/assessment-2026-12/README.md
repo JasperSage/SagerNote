@@ -1,3 +1,18 @@
+## 最新续接（2026-12-14 · PR #1 head 3353d2a · Android/Windows 通过，Apple 两端验证中）
+
+PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只修正两条 iOS UI 测试的状态误报：保留新建动作与目标导航断言，将不稳定的瞬时 `isEnabled/isHittable` 查询改为已输入名称、按钮可见范围及键盘避让检查。应用逻辑、共享数据契约、本地存储与 MCP 权限没有变化。
+
+- Repository contracts/privacy [#49254546928](https://github.com/JasperSage/SagerNote/actions/runs/49254546928)、Android [#49254546931](https://github.com/JasperSage/SagerNote/actions/runs/49254546931) 与 Windows [#49254546919](https://github.com/JasperSage/SagerNote/actions/runs/49254546919) 通过。Android 28/28（数据 3、JVM 3、Compose 22）；第一次仅因 Gradle 插件解析失败，重跑同一 job 后通过。
+- macOS [#49254546951](https://github.com/JasperSage/SagerNote/actions/runs/49254546951) 和 iOS [#49254546965](https://github.com/JasperSage/SagerNote/actions/runs/49254546965) 仍在运行，尚不标完成。
+- Android 与 Windows 安装器/T06 已放入 `D:\code\_sagernote_ci_artifacts_20261214\3353d2a`。外层 ZIP digest 匹配 GitHub；递归 CRC 错误、越界路径、凭据特征命中均为 0；Windows 安装器内的 EXE SHA 与清单一致。Android JUnit XML 总计 28 项、零失败。
+- Windows T06：8 MiB 附件、342 页、30 次进程样本；16 MiB 进程读取预算内，未授权字节 0、取消后 341 页未请求；进程 p95 148.66 ms、首字节 p95 17.62 ms（CI runner）。
+- D: 敏感数据扫描、12×5 覆盖、共享数据契约（Node 24.24.0）、218 文件 UTF-8 与 diff 检查通过。覆盖格未变更；T04/T05 与真机、无障碍、强杀、低存储、升级恢复验收继续保持未完成状态。
+- 用户提供的旧 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 0 steps 即取消，原因未知，不作为构建或测试证据。
+
+机器证据与归档路径见 [3353d2a CI/隐私记录](evidence/ci-3353d2a-artifact-scan.json) 与本机 `D:\code\_sagernote_ci_artifacts_20261214\3353d2a\artifact-scan-v2.json`。下一步收齐 iOS/macOS 并归档，再刷新 PR 交接；PR #1/#2 保持开放，不合并、不发布。
+
+---
+
 ## 最新续接（2026-12-14 · PR #1 head 3353d2a · 五端复测进行中）
 
 PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只修正两条 iOS UI 测试的可访问性状态误报：保留新建操作与目标导航断言，把瞬时 `isEnabled/isHittable` 检查换成已输入名称、按钮可见范围和键盘不遮挡检查。应用运行逻辑、共享 JSON 契约、本地存储与 MCP 权限未改。
