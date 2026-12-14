@@ -9,7 +9,7 @@
 | Windows #49189724560 | 62.81 ms | 74.81 ms | 12.68 ms | [16707497245](https://github.com/JasperSage/SagerNote/actions/runs/49189724560/artifacts/16707497245)，ZIP SHA-256 `5f6c5ab9bc50443e653d6923e5c6e1e8401aa78fa82deb00ad4cd01ffd244160` |
 | macOS #49189724643 | 128.40 ms | 153.95 ms | 27.48 ms | [16707522810](https://github.com/JasperSage/SagerNote/actions/runs/49189724643/artifacts/16707522810)，ZIP SHA-256 `12bda20316337371479a43e9b635844f4ea9a15522e94d00b0f09e936d6f9faf` |
 
-两个 benchmark ZIP 已归档到 D:`\\code\\_sagernote_ci_artifacts_20261214\\3018348-current-head\\bench`，GitHub digest 匹配；路径、CRC 和凭据模式扫描均无命中。新的 macOS p95 与 9efe763 的 608.46 ms CI 高点相比没有复现时延异常；这仍是 hosted runner 测量，不代表用户设备体感。
+两个 benchmark ZIP 已归档到 `D:\code\_sagernote_ci_artifacts_20261214\3018348-current-head\bench`，GitHub digest 匹配；路径、CRC 和凭据模式扫描均无命中。新的 macOS p95 与 9efe763 的 608.46 ms CI 高点相比没有复现时延异常；这仍是 hosted runner 测量，不代表用户设备体感。
 
 Windows 安装包 [artifact 16707953487](https://github.com/JasperSage/SagerNote/actions/runs/49189724560/artifacts/16707953487) 外层 ZIP SHA-256 `e9425774fbce34651fcc669dff08e097eb76af34b710c69b0782cc3d60637ec5`；EXE `17016bb14533258e8b27e26ab18d246572a30b59d4b6b2a73cb6304391ea0011` 与 .sha256 校验文件一致。macOS App/DMG [artifact 16708855279](https://github.com/JasperSage/SagerNote/actions/runs/49189724643/artifacts/16708855279) 外层 ZIP SHA-256 `41381219f9f3d22c84641b5981a12fe5c1204f0edc3c87a6f4e280b64cbe2cc2`；App ZIP `2cf20d4b2b4caca6753136ffead01d5b33990173dc76c8dd8084137e71319d60`、DMG `005d6ef740d6cef10361213292fcade2f0072dcba254a4961eba6ad39f4905f1` 均匹配 SHA256SUMS.txt。App ZIP 的 13 个文本成员（1,134,164 字节）凭据模式命中 0；Node runtime 中 8 个 AWS-ID 形状原始候选经 Base64 解码复核，2,835,185 字节命中 0，且 runtime 哈希与已审阅版本相同。
 
