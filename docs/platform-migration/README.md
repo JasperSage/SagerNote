@@ -6,15 +6,15 @@
 
 ## 当前状态
 
-源码快照为 [`e31796d`](https://github.com/JasperSage/SagerNote/commit/e31796dbd2c48139b9b89523c47074d33fff638a)；Android、Windows 和质量工作流在代码快照 [`2091648`](https://github.com/JasperSage/SagerNote/commit/2091648059cb3a55c4e37a066644b81376ac5342) 上通过。两者间只有文档和行尾规范化变化。T01 五端逐格环境、基准与限制见 [固定基线](t01-baseline-2026-12-09.md)。iOS #58、macOS #33 已取消且 0 steps，未构建，原因未知；继续标 partial。
+代码 head [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 的 Repository Quality [#49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640)、Android [#49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) 和 Windows [#49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487) 通过。Android Compose E2E 验收新增圈选；Windows 覆盖浏览器/MCP、桌面安装与恢复。iOS [#49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) 与 macOS [#49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) 取消且 0 steps，没有构建/测试结果，继续标 partial。
 
 | 平台 | 当前工程 | 已验证入口 | 主要缺口 |
 | --- | --- | --- | --- |
-| Web | `apps/web`，零构建 HTML 原型 | 画板、目录、手势、Markdown、Agent/MCP 桥接、媒体和大纲投影；Chromium/WebKit 双引擎；IndexedDB 侧车、JSON 与 `.sager.bundle` 备份恢复 | 8 MiB/附件、32 MiB/bundle、4096 项；当前启动时 hydrate 全部附件；浏览器存储不加密、可能被清理 |
-| Android | Kotlin / Jetpack Compose | [run #95](https://github.com/JasperSage/SagerNote/actions/runs/48153263537) 的 JVM/data 测试、APK 与 Android 35 Compose E2E 全通过；artifact [16213080308](https://github.com/JasperSage/SagerNote/actions/runs/48153263537/artifacts/16213080308)；字段/正文编辑器有回归 | 新增正文编辑 E2E 等待当前头 CI；真机 SAF、低存储/强杀、自定义类型管理、TalkBack/大字与大屏 |
-| iOS | SwiftUI + XcodeGen (`apps/ios`) | AES-GCM 本机快照/附件 sidecar；`.sager.bundle`、系统文件入口；共享类型驱动的自定义字段编辑器和 XCTest 已加入代码 | run #55 先前已取消、0 steps，最新代码尚未构建；真实 iPhone 文件提供方、媒体采集、外部 MCP、PDF/思维导图、读屏与大字验收仍缺 |
-| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | SQLite sidecar 与 Chromium 桌面 `.sager.bundle` 取消/恢复；Windows 的共享 host/E2E 已有通过记录 | run #30 先前已取消、0 steps；需当前头实际构建；原生 WKWebView/文件选择器、真实 Mac 手动体验、签名/公证仍缺 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | 前一基线 [run #36](https://github.com/JasperSage/SagerNote/actions/runs/48153263493) 全部通过；当前版本加入 Web/Windows 共用的 Markdown 正文编辑回归，等待新 Actions 验收 | 当前头 CI 与 WebView2/系统文件选择器、安装包升级手工验收仍待；原生宿主覆盖仍 partial |
+| Web | `apps/web`，零构建 HTML 原型 | Windows #49417327487：Chromium/MCP 及多项媒体、Agent、目录、备份和恢复 E2E 通过；IndexedDB 侧车与 `.sager.bundle` 往返 | 8 MiB/附件、32 MiB/bundle、4096 项；浏览器存储不加密，当前启动时 hydrate 全部附件 |
+| Android | Kotlin / Jetpack Compose | #49417327622：JSON/JVM、APK、Android 35 Compose E2E 全通过，含圈选加入既有 Agent 选区 | 真机 SAF、低存储/强杀、自定义类型管理、TalkBack/大字/大屏、跨屏圈选与边缘自动滚动 |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | AES-GCM 本机快照/附件 sidecar；`.sager.bundle` 与系统文件入口在代码中；当前 #49417327555 取消、0 steps | 当前 head 未编译/未测试；真实 iPhone 文件提供方、媒体采集、外部 MCP、PDF/思维导图、读屏与大字验收仍缺 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | SQLite sidecar 与桌面 `.sager.bundle` 往返代码已有；Windows host/MCP 检查通过；当前 #49417327443 取消、0 steps | 当前 head 未构建；原生 WKWebView/文件选择器、真实 Mac 手工体验、签名/公证仍缺 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | #49417327487：Chromium/MCP、布局、Tauri/Rust、NSIS、重启恢复与随包 MCP 全通过 | WebView2/系统文件选择器、安装包升级手工验收仍待；原生宿主覆盖仍 partial |
 
 状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
 

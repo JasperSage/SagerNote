@@ -1,14 +1,15 @@
+## 最新交接（2026-12-15）：Android 圈选 E2E 通过；Apple runner 0 步骤取消
 
-## 最新交接（2026-12-15）：Android 圈选回归暴露面积阈值错误，已修复待复验
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。代码 head [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 通过 Repository Quality、Android 与 Windows 工作流。
 
-PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。Android 首轮 [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 因 Compose 手势成员错误导入无法编译；[commit 2eda9b3](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 修复后应用编译、JVM tests 与 APK 组装通过。第二轮 [run #49411911668](https://github.com/JasperSage/SagerNote/actions/runs/49411911668) 又因 `fetchSemanticsNode` 错误导入在 AndroidTest 编译失败，已在 [commit 6665a18](https://github.com/JasperSage/SagerNote/commit/6665a181fdca410af4c7e2ddbcc356def0a43b97) 修复。
+- Android [run #49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622)：JSON/JVM、APK 组装、AndroidTest 编译和完整 Android 35 Compose E2E 通过，包含 `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`；artifact [16822107090](https://github.com/JasperSage/SagerNote/actions/runs/49417327622/artifacts/16822107090)。这修复了先前测试暴露的 `(900 dp)²` 圈选阈值问题，当前采用 `30 dp × 30 dp`。
+- Windows [run #49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487)：浏览器/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复、捆绑 Node/MCP 全通过；installer artifact [16824395003](https://github.com/JasperSage/SagerNote/actions/runs/49417327487/artifacts/16824395003)，MCP 分页基准 artifact [16821192094](https://github.com/JasperSage/SagerNote/actions/runs/49417327487/artifacts/16821192094)。
+- Repository Quality [run #49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640)：敏感数据扫描、共享合同、12×5 覆盖矩阵通过。D 盘 Node 24、Python JSON Schema、Web standalone 与差异检查也通过。
+- iOS [run #49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) 和 macOS [run #49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) 均 `cancelled` 且 0 steps，没有 Xcode、编译或测试结果。保持 `partial`；这不是源码通过或失败证据。
+- 圈选仍只命中当前已布局卡片，无跨屏/边缘自动滚动。Android 真机滚动与系统返回冲突、TalkBack、大字号、跨屏选择仍待人工验收；Android 与 Web/Windows `canvas_cards_and_gestures` 保持 `partial`。
+- 本分支经过一次大文件 API 转移截断；源文件一直保存在 D 盘，并在 [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 完整恢复。上传前后 Git blob SHA 与本地规范化结果已核对，没有强推。
 
-- 最新 Android [run #49413781197](https://github.com/JasperSage/SagerNote/actions/runs/49413781197)：JVM/data 测试与 APK 通过；Compose E2E 实际执行后，`horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction` 失败。原因是最小圈选面积按 `(900 dp)²` 计算，远大于手机可画的卡片圈选范围。已将阈值修为 `30 dp × 30 dp`，新 head 仍待 CI 验证；不删除失败用例。
-- Android 圈选仍是横向或左右边缘起笔，上下滑动浏览；成功后按卡片中心命中，并把新卡片并入现有 Agent 选区。点卡阅读、长按选择、连线按钮与排序菜单保持可用。目前不自动滚动，超出已布局范围的卡片不会被圈选；跨屏选择、真实设备滚动/系统边缘返回、TalkBack、大字号仍待验收。Android 功能状态保持 `partial`。
-- 新 head `6665a18` 的 Repository Quality [run #49413781314](https://github.com/JasperSage/SagerNote/actions/runs/49413781314) 通过敏感数据扫描、12×5 矩阵和共享合同。Windows [run #49413781173](https://github.com/JasperSage/SagerNote/actions/runs/49413781173) 尚在执行；iOS [run #49413781241](https://github.com/JasperSage/SagerNote/actions/runs/49413781241) 与 macOS [run #49413781166](https://github.com/JasperSage/SagerNote/actions/runs/49413781166) 排队且 0 steps。用户给出的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是取消且 0 steps，无代码构建或测试结论。
-- D 盘复跑的敏感数据扫描、12×5 覆盖验证、Web standalone 包、Node 24 共享合同、Python JSON Schema 与 `git diff --check` 均通过。本机无 JDK/Android SDK，Gradle 未在本机启动。
-
-**接续步骤**：将 `30 dp × 30 dp` 最小面积修复提交到 PR #1；以精确 head 确认 Android JVM、APK 和完整 Compose E2E。保存成功/失败报告后更新 `docs/mobile-migration/progress.md`、`docs/platform-migration/coverage.json`、产品评审分支 T05 工单和本 PR 描述。继续观察 Apple runner；无步骤的排队/取消不能算平台验收。不要合并 PR、不要发布未验证的平台构建。
+**下一步**：继续 T07 的真机/无障碍回归，再按平台覆盖矩阵逐项推进；Apple runner 未实际执行前不标完成。任务队列与详细步骤见 [产品评审执行记录](product/assessment-2026-12/execution.md) 和 [任务队列](product/assessment-2026-12/tasks.json)。不要合并 PR 或发布未验收平台。
 
 ## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
 

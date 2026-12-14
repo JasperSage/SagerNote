@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "6665a181fdca410af4c7e2ddbcc356def0a43b97",
+  "last_audited_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
   "audit_date": "2026-12-15",
   "platforms": [
     "web",
@@ -238,17 +238,17 @@
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CanvasLassoGeometryTest.kt"
         ],
         "audit": {
-          "source_commit": "6665a181fdca410af4c7e2ddbcc356def0a43b97",
-          "tested_commit": "6665a181fdca410af4c7e2ddbcc356def0a43b97",
+          "source_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
+          "tested_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
           "verification_level": "automated_partial",
-          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android SDK 37.2 · JSON/JVM tests and APK assembly passed; Android 35 Compose E2E ran and lasso-selection assertion failed.",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android SDK 37.2 · JSON/JVM, APK assembly and full Android 35 Compose E2E passed.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6665a181fdca410af4c7e2ddbcc356def0a43b97/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/blob/6665a181fdca410af4c7e2ddbcc356def0a43b97/apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49413781197"
+            "https://github.com/JasperSage/SagerNote/blob/d2aaaec5cb1f12a83a99e975b47ac40de6eef912/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/blob/d2aaaec5cb1f12a83a99e975b47ac40de6eef912/apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49417327622"
           ],
-          "note": "On 6665a18, application Kotlin compilation, JSON/JVM tests, APK assembly and Compose AndroidTest compilation passed; horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction failed because the minimum area threshold was (900 dp)^2, larger than a practical phone gesture. A 30 dp × 30 dp threshold repair is pending a new exact-head run. Status remains partial; physical-device gestures, TalkBack, cross-screen selection and edge auto-scroll are also unverified.",
-          "attempted_commit": "6665a181fdca410af4c7e2ddbcc356def0a43b97"
+          "note": "At d2aaaec, horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction passed on the Android 35 emulator after correcting the threshold to 30 dp × 30 dp. Android canvas remains partial pending physical-device gesture conflicts, vertical scrolling/system-edge behavior, TalkBack, large text, off-screen selection and edge auto-scroll.",
+          "attempted_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912"
         }
       },
       "ios": {
@@ -1202,11 +1202,11 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "2eda9b3082ccf79b98ba7b261d48d60c428ccecc",
+    "source_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed.",
-    "recent_change_note": "The Android lasso candidate at 2eda9b3 passed app Kotlin compilation, JSON/JVM tests and APK assembly, then failed AndroidTest Kotlin compilation due an invalid fetchSemanticsNode import. Compose E2E tests did not run; the import is removed in the local repair candidate pending exact-head CI. Matrix-wide tested_commit remains the older broad baseline; per-feature audit rows keep their attempt/test commits."
+    "apple_runner_result": "At code head d2aaaec, iOS run 49417327555 (job 152108241468) and macOS run 49417327443 (job 152108243315) were cancelled with zero steps; neither reached Xcode or app build/test. Earlier exact-head runs on the same hosted runner pool were also cancelled before setup. No Apple result is claimed; keep both partial.",
+    "recent_change_note": "At d2aaaec, the Android lasso threshold was lowered to 30 dp × 30 dp; Android #49417327622 passed JSON/JVM, APK, AndroidTest compile and full Compose E2E. Windows #49417327487 and Repository Quality #49417327640 passed. iOS/macOS #49417327555/#49417327443 ended cancelled with zero steps, so no Apple code result exists. Matrix-wide tested_commit remains the older broad baseline; focused per-feature audit rows carry current evidence."
   }
 }

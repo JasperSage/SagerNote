@@ -6,7 +6,7 @@ Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文
 
 ## 最新回归状态（2026-12-15）
 
-Android 圈选的 Android [run #49413781197](https://github.com/JasperSage/SagerNote/actions/runs/49413781197) 已通过 JSON/JVM 单测、APK 组装和 AndroidTest 编译，并实际运行 Android 35 Compose E2E。新增圈选用例发现 `(900 dp)²` 最小面积阈值过大，未选中目标卡；候选修复已改为 `30 dp × 30 dp`，需要在新 head 完整复跑后才能验收。代码与阶段记录见[跨端进度](progress.md)和[覆盖矩阵](../platform-migration/coverage.json)。Android `canvas_cards_and_gestures` 继续为 `partial`，真机手势、边缘自动滚动、TalkBack、大字号和跨屏选择仍未验收。
+Android [run #49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) 通过 JSON/JVM、APK 和完整 Android 35 Compose E2E；测试包含圈选第二张卡并保留原 Agent 选区。最小圈选面积从错误的 `(900 dp)²` 修为 `30 dp × 30 dp`。Android `canvas_cards_and_gestures` 继续为 `partial`：未覆盖真实设备触控、系统边缘返回冲突、TalkBack、大字号、边缘自动滚动和跨屏选择。详见[跨端进度](progress.md)与[覆盖矩阵](../platform-migration/coverage.json)。
 ## 产品闭环
 
 ```mermaid
