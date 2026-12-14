@@ -1,12 +1,12 @@
 # 移动端迁移进度
-## 2026-12-15 · Android 画板圈选（首轮编译失败，修复候选待复验）
+## 2026-12-15 · Android 画板圈选（两轮编译失败，修复待复验）
 
 - Android `canvas_cards_and_gestures` 新增共享几何判定：横向划动或从画板两侧起笔进入圈选；清楚的纵向划动继续滚动列表；圈内卡片按中心命中，选区累加且不会反选原选区。点按阅读、长按单选及卡片连线按钮保留。
-- 新增 JVM 几何单测与 Compose E2E `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`。初始实现提交 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896) 的 Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `compileDebugKotlin` 失败：把 `awaitPointerEvent`、`consume` 当成可导入扩展函数；未运行单测、APK、模拟器 E2E。修复已移除这两个错误导入，待作为新 PR head 复验。
-- 圈选只命中屏幕上已布局的卡片，尚无边缘自动滚动。本机 Windows 没有 JDK/Android SDK，不能本地跑 Gradle。先前的静态检查通过，但导入修复后需要重跑。Repository Quality [run #49409979845](https://github.com/JasperSage/SagerNote/actions/runs/49409979845) 通过；Windows run #49409979735 仍运行中，iOS #49409979809 和 macOS #49409979707 仍排队、0 steps。
+- 新增 JVM 几何单测与 Compose E2E `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`。初始实现提交 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896) 的 Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `compileDebugKotlin` 失败：把 `awaitPointerEvent`、`consume` 当成可导入扩展函数；未运行测试。提交 [`2eda9b3`](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 随后通过应用 Kotlin 编译、JSON/JVM 单测与 APK 组装，但 Android [run #49411911668](https://github.com/JasperSage/SagerNote/actions/runs/49411911668) 在 `compileDebugAndroidTestKotlin` 因 `fetchSemanticsNode` 导入失败；Compose 测试体尚未执行。已移除该导入，等待新 head 验收。
+- 圈选只命中屏幕上已布局的卡片，尚无边缘自动滚动。本机 Windows 没有 JDK/Android SDK，不能本地跑 Gradle。修正后静态/隐私/共享合约通过；Repository Quality [run #49411911533](https://github.com/JasperSage/SagerNote/actions/runs/49411911533) 通过。Windows #49411911838 仍运行中，iOS #49411911580 和 macOS #49411911616 排队、0 steps。
 - 用户报告的 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已确认 `cancelled` 且 job 无 steps；它没有运行 Xcode 或 XCTest，不能用于判定源码通过/失败。PR #1 前一成功 Android head 为 [`0659e33`](https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee)，本次圈选不包含在那次 CI。
 
-接续：发布导入修复后，核对新 head 的 Android JVM、APK、Compose E2E 和质量结果；检查 iOS/macOS runner 是否实际启动。按新日志修复并完整复跑，将首次编译失败和修复路径保留在记录中。未启动的 Apple jobs 保持 partial；更新覆盖矩阵和产品评审分支 T05 工单，不合并 PR。实体触控、TalkBack 与跨屏圈选仍待验收。
+接续：发布测试导入修复后，核对新 head 的 Android JVM、APK、Android 35 Compose E2E 和质量结果；检查 iOS/macOS runner 是否实际启动。按新日志继续最小修复并完整复跑，保留两轮失败与修复路径。未启动的 Apple jobs 保持 partial；更新覆盖矩阵和产品评审分支 T05 工单，不合并 PR。实体触控、TalkBack 与跨屏圈选仍待验收。
 
 ## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "97885332e7aab443e2d42358fcdacc9d444337bf",
+  "last_audited_commit": "2eda9b3082ccf79b98ba7b261d48d60c428ccecc",
   "audit_date": "2026-12-15",
   "platforms": [
     "web",
@@ -238,17 +238,17 @@
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CanvasLassoGeometryTest.kt"
         ],
         "audit": {
-          "source_commit": "97885332e7aab443e2d42358fcdacc9d444337bf",
+          "source_commit": "2eda9b3082ccf79b98ba7b261d48d60c428ccecc",
           "tested_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "verification_level": "automated_partial",
-          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android SDK 37.2 · Kotlin compilation attempted; failed before tests.",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android SDK 37.2 · JSON/JVM tests and APK assembly passed; AndroidTest Kotlin compilation failed.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/97885332e7aab443e2d42358fcdacc9d444337bf/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/blob/97885332e7aab443e2d42358fcdacc9d444337bf/apps/android/app/src/main/kotlin/com/sagernote/android/domain/CanvasLassoGeometry.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49409979688"
+            "https://github.com/JasperSage/SagerNote/blob/2eda9b3082ccf79b98ba7b261d48d60c428ccecc/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/blob/2eda9b3082ccf79b98ba7b261d48d60c428ccecc/apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49411911668"
           ],
-          "note": "Android run #49409979688 reached :app:compileDebugKotlin but failed on unresolved imports for the AwaitPointerEventScope.awaitPointerEvent and PointerInputChange.consume members. JVM tests, APK assembly and Compose E2E did not run. The imports are removed in the local repair candidate, which still needs a new exact-head workflow. Status remains partial; physical-device, TalkBack, edge-scroll and cross-screen selection are pending.",
-          "attempted_commit": "97885332e7aab443e2d42358fcdacc9d444337bf"
+          "note": "On 2eda9b3, application Kotlin compilation, JSON/JVM tests and APK assembly passed. AndroidTest compilation then failed because fetchSemanticsNode was imported as a top-level API; Compose E2E test bodies did not run. The import is removed in the local repair candidate. Status remains partial pending a new exact-head run, physical-device gesture checks, TalkBack and cross-screen selection.",
+          "attempted_commit": "2eda9b3082ccf79b98ba7b261d48d60c428ccecc"
         }
       },
       "ios": {
@@ -1202,11 +1202,11 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "97885332e7aab443e2d42358fcdacc9d444337bf",
+    "source_commit": "2eda9b3082ccf79b98ba7b261d48d60c428ccecc",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
     "assessment_branch": "docs/product-strategy-2026-12",
     "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed.",
-    "recent_change_note": "The Android lasso candidate at 9788533 was compiled by GitHub CI and failed on two incorrect Compose member imports before unit/E2E tests. A local import fix is pending a new remote commit and exact-head rerun. The matrix-wide tested_commit still identifies the older broad baseline; per-feature audit rows hold their own attempt/test commits."
+    "recent_change_note": "The Android lasso candidate at 2eda9b3 passed app Kotlin compilation, JSON/JVM tests and APK assembly, then failed AndroidTest Kotlin compilation due an invalid fetchSemanticsNode import. Compose E2E tests did not run; the import is removed in the local repair candidate pending exact-head CI. Matrix-wide tested_commit remains the older broad baseline; per-feature audit rows keep their attempt/test commits."
   }
 }

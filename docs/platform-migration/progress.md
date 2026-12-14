@@ -1,12 +1,12 @@
 # 跨端迁移进度
-## 2026-12-15 · Android 画板圈选（CI 首轮失败，修复待复验）
+## 2026-12-15 · Android 画板圈选（两轮编译失败，修复待复验）
 
 - `CanvasLassoGeometry` 和 Android Compose 画板接入横向/边缘圈选；纵向划动保留列表滚动。选区按卡片中心命中并增量合并。既有点按阅读、长按多选、连线入口与 Agent 选区流程保留。当前暂不支持边缘自动滚动。
-- Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `:app:compileDebugKotlin` 失败，原因是错误导入 Compose 手势作用域成员 `awaitPointerEvent` 和 `PointerInputChange.consume`；JVM tests、APK build 和 Android 35 E2E 均未执行。代码已移除错误导入，修复候选待精确新 head 验收。首次失败记录不删除。
-- Repository Quality [run #49409979845](https://github.com/JasperSage/SagerNote/actions/runs/49409979845) 通过隐私、五端矩阵和共享合约。Windows [run #49409979735](https://github.com/JasperSage/SagerNote/actions/runs/49409979735) 仍进行中；iOS [run #49409979809](https://github.com/JasperSage/SagerNote/actions/runs/49409979809) 和 macOS [run #49409979707](https://github.com/JasperSage/SagerNote/actions/runs/49409979707) 当前排队且无 steps。
+- Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `:app:compileDebugKotlin` 失败，原因是错误导入 Compose 手势作用域成员 `awaitPointerEvent` 和 `PointerInputChange.consume`；JVM tests、APK 和 Compose E2E 未执行。修复提交 [`2eda9b3`](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 通过应用源码编译、JVM tests 与 APK assembly；Android [run #49411911668](https://github.com/JasperSage/SagerNote/actions/runs/49411911668) 随后在 `compileDebugAndroidTestKotlin` 因 `fetchSemanticsNode` 错误导入失败，Compose E2E 测试体未执行。已移除错误导入，待新的精确 head CI。
+- Repository Quality [run #49411911533](https://github.com/JasperSage/SagerNote/actions/runs/49411911533) 通过隐私、五端矩阵和共享合约。Windows [run #49411911838](https://github.com/JasperSage/SagerNote/actions/runs/49411911838) 仍进行中；iOS [run #49411911580](https://github.com/JasperSage/SagerNote/actions/runs/49411911580) 和 macOS [run #49411911616](https://github.com/JasperSage/SagerNote/actions/runs/49411911616) 当前排队且无 steps。
 - 本机 Windows 没有 JDK/Android SDK；Gradle 因缺少 `JAVA_HOME` 未启动。此前静态检查通过，修复后应再次执行。Android `canvas_cards_and_gestures` 保持 `partial`，iOS/macOS 状态不变。用户给出的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 同样是取消且 0 steps，不是源码失败或通过证据。
 
-接续：推送导入修复后的新 head，以精确 head 验收 Android JVM、APK 和 Android 35 Compose E2E。若仍失败，读取首个 Kotlin/XCTest 错误后继续最小修复并复跑。核对 Apple jobs 是否真的启动；同步 GitHub PR 交接、矩阵与评审工单。未构建平台、真机手势/无障碍和跨屏圈选继续标未完成。
+接续：推送 `fetchSemanticsNode` 导入修复后的新 head，以精确 head 验收 Android JVM、APK 和 Android 35 Compose E2E。若仍失败，读取首个 Kotlin/XCTest 错误后继续最小修复并复跑。核对 Apple jobs 是否真的启动；同步 GitHub PR 交接、矩阵与评审工单。未构建平台、真机手势/无障碍和跨屏圈选继续标未完成。
 
 ## 2026-12-11 · T03–T05 回归接续（当前 head e86e3ff，CI 部分进行中）
 
