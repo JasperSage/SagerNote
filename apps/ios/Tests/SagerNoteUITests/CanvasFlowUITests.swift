@@ -271,8 +271,12 @@ final class CanvasFlowUITests: XCTestCase {
             let createButton = namePromptCreateAction(in: app)
             XCTAssertTrue(createButton.waitForExistence(timeout: 5))
             XCTAssertTrue(waitForEnabled(createButton), "A non-empty canvas name should enable creation.")
-            XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
-            createButton.tap()
+            let buttonFrame = createButton.frame
+            let windowFrame = app.windows.firstMatch.frame
+            let keyboardFrame = app.keyboards.firstMatch.frame
+            XCTAssertTrue(windowFrame.contains(buttonFrame), "The create action should remain inside the visible app window; button=\(buttonFrame), window=\(windowFrame).")
+            XCTAssertFalse(buttonFrame.intersects(keyboardFrame), "The create action should remain above the keyboard; button=\(buttonFrame), keyboard=\(keyboardFrame).")
+            createButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             XCTAssertTrue(app.otherElements["creation-prompt-overlay"].waitForNonExistence(timeout: 5), "The create action should dismiss its prompt before routing to the canvas.")
             XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
@@ -417,10 +421,10 @@ final class CanvasFlowUITests: XCTestCase {
         editor.tap()
         editor.typeText(markdownBody)
         XCTAssertTrue((editor.value as? String ?? "").contains("A clear finding."), "Typed Markdown must reach the body editor; editor=\(String(describing: editor.value)), title=\(String(describing: title.value))")
-        moreFormats.tap()
-        let quoteFormat = app.buttons["引用"]
+        moreFormats.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let quoteFormat = app.descendants(matching: .any).matching(identifier: "markdown-format-quote").firstMatch
         XCTAssertTrue(quoteFormat.waitForExistence(timeout: 2))
-        quoteFormat.tap()
+        quoteFormat.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let quoteApplied = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value CONTAINS %@", "> A clear finding."), object: editor
         )
