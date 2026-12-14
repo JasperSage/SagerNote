@@ -6,9 +6,9 @@
     "updated_at": "2026-12-14",
     "code_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 3353d2a changes only two iOS UI-test state assertions. Repository Quality, Android 28/28 and Windows passed. macOS and iOS are still running. Android attempt 1 could not resolve Kotlin serialization plugin 2.4.10; retry job 151534945995 passed. Coverage statuses remain unchanged.",
+    "current_issue": "On exact head 3353d2a, Repository Quality, Android, Windows and macOS passed. Android 28/28 after retrying a transient plugin-resolution failure. iOS simulator build and 39/39 unit tests passed, but UI runner timed out before test discovery (AX loaded notification); retry job 151547817759 is running. No coverage statuses change.",
     "fix_commit": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
-    "fix": "Two iOS UI flows now check the entered name and create-action geometry relative to the app window/keyboard, then tap and assert route navigation. No app runtime, shared schema, storage or MCP behavior changed.",
+    "fix": "Replaced two iOS UI-test isEnabled/isHittable snapshot assertions with entered-name and keyboard/window geometry checks. The affected flows still tap Create and assert route navigation; app runtime, shared schema, storage and MCP remain unchanged.",
     "current_head_runs": [
       {
         "name": "repository_quality",
@@ -20,7 +20,7 @@
         "name": "android",
         "run_id": 49254546931,
         "status": "success",
-        "result": "28/28; retry after first-attempt Gradle plugin-resolution failure",
+        "result": "28/28 after exact-job retry",
         "retry_job_id": 151534945995,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546931"
       },
@@ -28,6 +28,10 @@
         "name": "ios",
         "run_id": 49254546965,
         "status": "in_progress",
+        "build": "success",
+        "unit_tests": "39/39",
+        "ui": "runner startup timeout; retry job 151547817759",
+        "retry_job_id": 151547817759,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546965"
       },
       {
@@ -39,24 +43,24 @@
       {
         "name": "macos",
         "run_id": 49254546951,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546951"
       }
     ],
     "local_checks": [
       "D: sensitive-data scan passed; no recognized credentials or private keys found.",
-      "D: coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
-      "D: shared Draft 2020-12, inline/sidecar/archive integrity and traversal checks passed with Node 24.24.0.",
+      "D: platform coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
+      "D: shared Draft 2020-12 contract, sidecar/archive checksum, extra-member and traversal checks passed with Node 24.24.0.",
       "D: UTF-8 check passed for 218 tracked source/config files.",
       "D: git diff --check passed (CRLF/LF normalization warnings only).",
-      "Exact-head Repository Quality passed shared contract/privacy checks."
+      "Exact-head Repository Quality passed shared contract/privacy workflow."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll exact-head iOS and macOS workflows.",
-      "Archive iOS/macOS outputs on D:, verify GitHub SHA-256, ZIP integrity, safe paths and credential patterns.",
-      "Keep T04/T05 and unaccepted coverage cells unchanged; no platform completion claims.",
-      "Update the final PR #1 body and GitHub handoff after the iOS/macOS results are available."
+      "Poll iOS retry job 151547817759; inspect whether UI tests are actually discovered and executed.",
+      "After iOS retry completes, archive and scan its result artifact on D:.",
+      "Keep T04/T05 and all unaccepted coverage cells unchanged.",
+      "Refresh PR #1 body and final handoff with exact-head results."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -337,6 +341,133 @@
             "denied_bytes": 0,
             "cancelled_pages_unrequested": 341
           }
+        },
+        {
+          "platform": "android",
+          "run": 49254546931,
+          "artifact": 16736636234,
+          "file": "sagernote-android-294-2.zip",
+          "sha256": "09100343cbee091133d07b60491f1a93da601f3bdb84bec40c1352c648ad22ca",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\android\\sagernote-android-294-2.zip",
+          "scan": {
+            "entries": 192,
+            "decompressed_bytes": 51437412,
+            "utf8_text_members": 126,
+            "utf8_text_bytes": 2969891,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "tests": "28/28"
+        },
+        {
+          "platform": "windows",
+          "run": 49254546919,
+          "artifact": 16734469943,
+          "file": "sagernote-windows-installer.zip",
+          "sha256": "e45ca00f5763a9ac6c8d4ed1e4d79e6dd33cbdfb48109943ca6840e1c7e31705",
+          "installer_sha256": "a53187d2a6b9c801f0868167c333c95d07c1ae7f9e024ab0da6284c32c9f02d2",
+          "manifest_match": true,
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\windows\\sagernote-windows-installer.zip",
+          "scan": {
+            "entries": 2,
+            "decompressed_bytes": 26146887,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 99,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          }
+        },
+        {
+          "platform": "windows_t06",
+          "run": 49254546919,
+          "artifact": 16734353411,
+          "file": "sagernote-t06-asset-pages-windows.zip",
+          "sha256": "226326668b4b978974df7d7811921b145f0c398d75f135cac488927c24618993",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\bench\\sagernote-t06-asset-pages-windows.zip",
+          "scan": {
+            "entries": 1,
+            "decompressed_bytes": 19019,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 19019,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "metrics": {
+            "bytes": 8388608,
+            "pages": 342,
+            "repetitions": 30,
+            "process_p95_ms": 148.66,
+            "first_byte_p95_ms": 17.62,
+            "denied_bytes": 0,
+            "cancelled_pages_unrequested": 341
+          }
+        },
+        {
+          "platform": "macos",
+          "run": 49254546951,
+          "artifact": 16736077724,
+          "file": "sagernote-macos-preview.zip",
+          "sha256": "0f03c10133983733630b1af7a9373bb7b8635340e31c954100682da23e18d69d",
+          "app_zip_sha256": "cfadebcbdbf45ece3e7421b975336718376d0d47e4c7aa900ab47945cf6be9bc",
+          "dmg_sha256": "04c8b77a2407b5e58937f7b3203494cd97b9b71d3f88188e6569e89183990d46",
+          "manifest_match": true,
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\macos\\sagernote-macos-preview.zip",
+          "scan": {
+            "entries": 32,
+            "decompressed_bytes": 227913596,
+            "utf8_text_members": 14,
+            "utf8_text_bytes": 1134340,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          }
+        },
+        {
+          "platform": "macos_t06",
+          "run": 49254546951,
+          "artifact": 16734473247,
+          "file": "sagernote-t06-asset-pages-macos.zip",
+          "sha256": "c7a599bcf27d47dcaf85a00a8c5c4e6553c43242ab4b33786eb5fd76cef9cbc6",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\bench\\sagernote-t06-asset-pages-macos.zip",
+          "scan": {
+            "entries": 1,
+            "decompressed_bytes": 19016,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 19016,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "metrics": {
+            "bytes": 8388608,
+            "pages": 342,
+            "repetitions": 30,
+            "process_p95_ms": 358.43,
+            "first_byte_p95_ms": 60.58,
+            "denied_bytes": 0,
+            "cancelled_pages_unrequested": 341
+          }
+        },
+        {
+          "platform": "ios_diagnostic",
+          "run": 49254546965,
+          "artifact": 16736398077,
+          "file": "sagernote-ios-test-results-254.zip",
+          "sha256": "c9360ab258f5cae66c125c69e574a06a00a6566c2926f1771703498fb49f94df",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\ios\\sagernote-ios-test-results-254.zip",
+          "scan": {
+            "entries": 1276,
+            "decompressed_bytes": 82646876,
+            "utf8_text_members": 124,
+            "utf8_text_bytes": 6993,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "result": "39/39 unit tests passed; UI runner failed before test discovery: AX loaded notification timed out after 724.799 seconds. No UI test executed."
         }
       ],
       "current_head_artifacts": {
@@ -816,6 +947,18 @@
       },
       "evidence": "docs/product/assessment-2026-12/evidence/ci-7c78666-artifact-scan.json",
       "artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\7c78666"
+    },
+    "current_ios_attempt": {
+      "run_id": 49254546965,
+      "failed_job_id": 151532767691,
+      "retry_job_id": 151547817759,
+      "build": "success",
+      "launch_screen": "success",
+      "unit_tests": "39/39 passed",
+      "ui": "runner failed before UI test discovery due to AX loaded notification timeout after 724.799 seconds",
+      "diagnostic_artifact": 16736398077,
+      "sha256": "c9360ab258f5cae66c125c69e574a06a00a6566c2926f1771703498fb49f94df",
+      "retry_status": "in_progress"
     }
   },
   "tasks": [
