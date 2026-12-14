@@ -1,5 +1,22 @@
 # 从一次操作测到持久化
 
+## 2026-12-14 · PR #1 head 3018348 · 五端 CI 与 T06
+
+代码头 [3018348](https://github.com/JasperSage/SagerNote/commit/3018348fee00b75e96b268c66a31d9df8539e4db) 只调整 iOS UI 测试，不改被测应用代码。本轮 Windows/macOS T06 使用 8 MiB 合成附件（342×24 KiB 页）、30 次冷启动样本和 16 MiB/进程预算；未授权读取 0 字节，取消返回 24 KiB 后剩余 341 页未请求，启动完整性校验 0 次整文件读/128 次区间读。
+
+| Runner | 冷读 p95 | 新进程 p95 | 首字节 p95 | 基准 artifact |
+| --- | ---: | ---: | ---: | --- |
+| Windows #49189724560 | 62.81 ms | 74.81 ms | 12.68 ms | [16707497245](https://github.com/JasperSage/SagerNote/actions/runs/49189724560/artifacts/16707497245)，ZIP SHA-256 `5f6c5ab9bc50443e653d6923e5c6e1e8401aa78fa82deb00ad4cd01ffd244160` |
+| macOS #49189724643 | 128.40 ms | 153.95 ms | 27.48 ms | [16707522810](https://github.com/JasperSage/SagerNote/actions/runs/49189724643/artifacts/16707522810)，ZIP SHA-256 `12bda20316337371479a43e9b635844f4ea9a15522e94d00b0f09e936d6f9faf` |
+
+两个 benchmark ZIP 已归档到 D:`\\code\\_sagernote_ci_artifacts_20261214\\3018348-current-head\\bench`，GitHub digest 匹配；路径、CRC 和凭据模式扫描均无命中。新的 macOS p95 与 9efe763 的 608.46 ms CI 高点相比没有复现时延异常；这仍是 hosted runner 测量，不代表用户设备体感。
+
+Windows 安装包 [artifact 16707953487](https://github.com/JasperSage/SagerNote/actions/runs/49189724560/artifacts/16707953487) 外层 ZIP SHA-256 `e9425774fbce34651fcc669dff08e097eb76af34b710c69b0782cc3d60637ec5`；EXE `17016bb14533258e8b27e26ab18d246572a30b59d4b6b2a73cb6304391ea0011` 与 .sha256 校验文件一致。macOS App/DMG [artifact 16708855279](https://github.com/JasperSage/SagerNote/actions/runs/49189724643/artifacts/16708855279) 外层 ZIP SHA-256 `41381219f9f3d22c84641b5981a12fe5c1204f0edc3c87a6f4e280b64cbe2cc2`；App ZIP `2cf20d4b2b4caca6753136ffead01d5b33990173dc76c8dd8084137e71319d60`、DMG `005d6ef740d6cef10361213292fcade2f0072dcba254a4961eba6ad39f4905f1` 均匹配 SHA256SUMS.txt。App ZIP 的 13 个文本成员（1,134,164 字节）凭据模式命中 0；Node runtime 中 8 个 AWS-ID 形状原始候选经 Base64 解码复核，2,835,185 字节命中 0，且 runtime 哈希与已审阅版本相同。
+
+### iOS UI test runtime · run #244
+
+[Run #49189724635](https://github.com/JasperSage/SagerNote/actions/runs/49189724635) 在精确头 3018348 上通过模拟器 build、LaunchScreen、39/39 单元测试和 6/6 UI 流程。UI 套件 630.311 秒；创建/搜索流程 113.427 秒，编辑/预览/Agent 选择 122.909 秒，嵌套目录滚动与回位 40.962 秒。结果 artifact [16708199846](https://github.com/JasperSage/SagerNote/actions/runs/49189724635/artifacts/16708199846) 的 ZIP SHA-256 `301383f397a98f890f2ecc339774d2d54b156d94c3757bed0d2cf298294c342c`；归档 D 盘并完成 1,338 项 / 108,672,008 字节路径、CRC 与凭据模式扫描，均为 0 错误/命中。CI 自动化通过不替代 iPhone 真机、VoiceOver、低存储和升级恢复验收。
+
 ## 2026-12-14 · PR #1 code head e4dd021 · Windows/macOS 当前头 T06
 
 本次均使用 8 MiB 合成附件（342×24 KiB 页）、30 次冷样本与 16 MiB/进程读取预算；授权拒绝字节为 0，取消时只返回 24 KiB、剩余 341 页未请求，启动完整性为 0 次整文件读取/128 次区间读取。
