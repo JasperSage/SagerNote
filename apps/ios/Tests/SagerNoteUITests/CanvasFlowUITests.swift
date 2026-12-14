@@ -60,7 +60,9 @@ final class CanvasFlowUITests: XCTestCase {
         // handler must flush the pending value before the app is suspended.
         editor.typeText(".")
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5), "The editor should enter the background before resuming.")
+        let reachedSuspended = app.wait(for: .runningBackgroundSuspended, timeout: 5)
+        let remainedBackgrounded = app.wait(for: .runningBackground, timeout: 0)
+        XCTAssertTrue(reachedSuspended || remainedBackgrounded, "The editor should leave the foreground before resuming.")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5), "The editor should return to the foreground.")
         XCTAssertEqual(title.value as? String, "Interview draft")
