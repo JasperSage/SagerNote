@@ -1,3 +1,14 @@
+## 最新交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）
+
+PR #1 保持开放、未合并。当前提交只修正 iOS 目录导航 UI 测试，不改产品运行逻辑或共享数据契约。Repository Quality、Android（依赖失败 job 重跑后）、Windows、macOS 均通过；iOS 模拟器构建通过，完整 XCTest 仍在运行。父提交 80722a6 的新草稿后台/前台恢复用例通过；目录导航测试改为点击可见的创建按钮后，待当前 iOS UI 套件验收。
+
+- 当前验证头：4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65。
+- 上一 iOS 结果包：D:\code\_sagernote_ci_artifacts_20261214\80722a6\ios-failed\sagernote-ios-test-results-247.zip；digest 与 GitHub 一致，1,374 项扫描无 CRC、路径或凭证命中。
+- 当前尚未把 iOS 测试状态记为通过。T04/T05、五平台草稿恢复和 iOS/macOS 覆盖仍按原矩阵保持 partial。设备级后台强杀、低存储、系统输入中断和辅助功能验收未完成。
+
+接续：轮询 iOS run [#49215330160](https://github.com/JasperSage/SagerNote/actions/runs/49215330160)，读取完整 xcresult；全绿后归档当前头产物、更新 coverage.json 与执行手册，再继续 T04/T05。不要合并 PR 或发布。
+
+---
 ## 最新交接（2026-12-14 · PR #1 head ebe278f · 五端自动化通过）
 
 PR #1 仍开放、未合并。产品修复 [526267a](https://github.com/JasperSage/SagerNote/commit/526267ae333a6778d367cfc5fb483d0cbf7e8e13) 为 Android 新建卡片和编辑卡片弹层增加 Activity `ON_STOP` 同步草稿写入，复用 Android Keystore AES-GCM 与 AtomicFile，文件位于应用私有且排除备份的目录。测试修正 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 让 Android Compose E2E 确实验证后台写入。
