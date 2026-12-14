@@ -833,7 +833,7 @@ flowchart TD
 3. 使用这组合成输入。为 100 条混合证据生成可追溯简报，受试者核对 5 个时间锚、追查一处矛盾并撤销一次。
 4. 验收时逐项记录。报告人数/分母、分层中位与 p90、配对倍数和区间；小样本仅作探索；同质输出、零越权、可恢复才向外报告指定任务倍率。
 5. 失败或回退。达不到目标就公布实数，定位等待/查证/纠错最贵的一段，回到对应任务改后用等难新题复测。
-## Current execution · 2026-12-14 · PR #1 head 6a53aca · four workflows passed; iOS retry queued
+## Current execution · 2026-12-14 · PR #1 head 6a53aca · four workflows passed; iOS retry 3 queued
 
 ### Change under validation
 
@@ -853,11 +853,11 @@ Windows installer artifact [16764232041](https://github.com/JasperSage/SagerNote
 
 macOS preview artifact [16766950946](https://github.com/JasperSage/SagerNote/actions/runs/49310334869/artifacts/16766950946) matched GitHub digest `cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e`; its 3 outer entries and 29 App entries passed CRC/path checks, the App/DMG checksums matched the internal manifest, and 13 text members (1,134,164 bytes) plus binary members had no credential-pattern hits. macOS T06 artifact [16762039789](https://github.com/JasperSage/SagerNote/actions/runs/49310334869/artifacts/16762039789) matched SHA-256 `3be3d6caeda6a9df5ee7c506117a24a52c63efe0b507141937a30c2bdc5b98d0`; its 30-sample 8 MiB/342-page benchmark measured process p95 243.99 ms and first-byte p95 41.51 ms, denied bytes 0, and 341 pages unrequested after cancellation.
 
-iOS result artifact [16766603046](https://github.com/JasperSage/SagerNote/actions/runs/49310335034/artifacts/16766603046) matched GitHub digest `986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c`. Its 1,374 entries / 125,905,841 decompressed bytes had no unsafe paths, CRC errors or credential-pattern hits. The failure occurred at the keyboard accessibility query after applying a quote; no iOS source changed between the prior 6/6 UI-passing head 21c2953 and this head. The retry will determine whether it reproduces.
+iOS result artifact [16766603046](https://github.com/JasperSage/SagerNote/actions/runs/49310335034/artifacts/16766603046) matched GitHub digest `986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c`. Its 1,374 entries / 125,905,841 decompressed bytes had no unsafe paths, CRC errors or credential-pattern hits. The failure occurred at the keyboard accessibility query after applying a quote; no iOS source changed between the prior 6/6 UI-passing head 21c2953 and this head. Retry attempt 2 waited 15 minutes, then ended cancelled with runner ID 0, blank runner name and zero steps; this is runner-allocation evidence, not a second source/test failure. Retry attempt 3 is queued.
 
 ### Required next steps
 
-1. Finish the queued iOS job retry; compare its UI recording, keyboard/focus transitions and assertion point against the first attempt.
+1. Finish iOS retry attempt 3; compare its UI recording, keyboard/focus transitions and assertion point against the first attempt.
 2. If the keyboard loss reproduces, fix and test the Markdown toolbar focus restoration instead of weakening the assertion; if the retry passes, keep the first failure documented and add an explicit keyboard-restoration wait to make the test diagnostic.
 3. Update the 12×5 audit commit only after Repository Quality passes; do not change feature statuses from CI alone.
 4. Update `tasks.json`, platform/mobile progress, this evidence file and PR #1/#2 handoff; preserve the SlotWriter failure even if reorder passes.

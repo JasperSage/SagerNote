@@ -36,16 +36,19 @@
     {
       "name": "ios",
       "run_id": 49310335034,
-      "status": "failure_first_attempt_retry_queued",
+      "status": "queued_attempt_3_after_first_ui_failure_and_runner_cancellation",
       "note": "Pinned XcodeGen setup passed; simulator build started at last check.",
       "job_id": 151726456984,
       "result": "Simulator build and packaged LaunchScreen passed; XCTest running.",
-      "retry_job_id": 151753880604,
+      "retry_job_id": 151767992286,
       "artifact_id": 16766603046,
       "sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
       "unit_tests": "39/39 passed",
-      "ui_tests": "5/6 passed",
-      "failure": "testCreateEditReadAndSelectCardForAgent: expected system Keyboard snapshot missing after quote-format menu action; quote body content was applied."
+      "ui_tests": "5/6 passed on attempt 1",
+      "failure": "testCreateEditReadAndSelectCardForAgent: XCTest could not find a Keyboard snapshot after applying the quote-format Menu item; quote body content was applied.",
+      "retry_attempt_2_job_id": 151753880604,
+      "attempt2": "Cancelled after 15 minutes without runner assignment: runner_id=0, empty runner name, zero steps.",
+      "attempt3_job_id": 151767992286
     },
     {
       "name": "macos",
@@ -188,5 +191,5 @@
       }
     }
   ],
-  "acceptance_boundary": "Repository Quality, Android, Windows and macOS passed on exact head 6a53aca. iOS build and 39/39 unit tests passed, but first UI attempt was 5/6 and a retry is queued. Keep latest all-platform validation head and all feature cells unchanged until iOS retry passes. T04/T05 and physical-device/process-death/low-storage/interruption/accessibility/upgrade-recovery acceptance remain open."
+  "acceptance_boundary": "Repository Quality, Android, Windows and macOS passed on exact head 6a53aca. iOS build and 39/39 unit tests passed, but first UI attempt was 5/6; retry attempt 2 was cancelled before runner assignment (runner ID 0, zero steps), and attempt 3 is queued. Keep latest all-platform validation head and all feature cells unchanged until iOS succeeds. T04/T05 and physical-device/process-death/low-storage/interruption/accessibility/upgrade-recovery acceptance remain open."
 }
