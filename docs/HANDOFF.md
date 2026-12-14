@@ -8,7 +8,7 @@ PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a
 - 覆盖矩阵 12×5 状态无变化；T04/T05、iOS/macOS 未完成的设备/无障碍/恢复验收仍保持原状态。当前头产物尚未归档。
 - 用户提供的旧 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 时取消，原因未知，不作为构建或测试失败证据。
 
-最新机器证据：[3353d2a 当前 CI 与隐私记录](evidence/ci-3353d2a-artifact-scan.json)。待五端完成后再归档产物、核对 digest 并更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
+最新机器证据：[3353d2a 当前 CI 与隐私记录](product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json)。待五端完成后再归档产物、核对 digest 并更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
 
 ---
 
