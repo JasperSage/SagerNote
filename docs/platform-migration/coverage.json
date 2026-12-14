@@ -1196,9 +1196,9 @@
     "source_branch": "codex/android-agent-credential-clear",
     "source_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated five-platform head remains e4dd021. Exact head 9efe763 passed simulator build, LaunchScreen and 39/39 iOS unit tests but 4/6 iOS UI tests failed on visibility predicates; video review confirmed both user flows completed. Test-only fix 3018348 replaces those predicates with observable geometry/interaction checks. Repository Quality on 3018348 passed secret scanning, encoding, shared contract and 12×5 matrix checks; Android, iOS, macOS and Windows are still running. No feature or platform status is upgraded.",
+    "test_commit_note": "All five exact-head CI workflows passed on 3018348. This commit only changes iOS UI-test assertions, so feature-level coverage cells remain at their prior audited statuses and per-feature tested commits; no platform status is promoted. latest_validation_head identifies the latest five-workflow-green code head. Device, accessibility, low-storage, process-death, upgrade and recovery acceptance remains open.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "On 9efe763, iOS simulator build and LaunchScreen validation passed, with 39/39 unit tests and 4/6 UI tests; two UI assertions failed. The archived recording shows the canvas-create action inside the visible app window and outside the keyboard; tapping it succeeds. The Markdown preview is visible, the editor is hidden, and the software keyboard is off-screen even though XCTest still reports keyboard.exists=true. Test-only commit 3018348 replaces these brittle checks with visible-frame/non-overlap and keyboard non-hittability checks. Exact-head iOS #49189724635 is running; do not upgrade coverage until complete. User-linked #48745167611 was cancelled before steps and has no diagnostic logs. iOS/macOS remain partial pending physical-device/accessibility/low-storage/process-death/upgrade recovery acceptance.",
+    "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
       "code_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
@@ -1213,34 +1213,34 @@
         {
           "name": "android",
           "run_id": 49189724612,
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
         },
         {
           "name": "ios",
           "run_id": 49189724635,
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
         },
         {
           "name": "macos",
           "run_id": 49189724643,
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
         },
         {
           "name": "windows",
           "run_id": 49189724560,
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "On exact head 3018348, Repository Quality passed, including sensitive-data, source-encoding, schema and 12×5 platform-matrix checks; Android, iOS, macOS and Windows workflows are still in progress. Prior exact head 9efe763 passed 39/39 iOS unit tests and 4/6 UI tests; video review showed the canvas-create button remained visible above the keyboard and preview replaced the editor with the software keyboard off-screen. Commit 3018348 changes only those two UI-test assertions. Keep latest_validation_head at e4dd021 and all coverage cells unchanged until exact-head workflows complete. The user-linked #48745167611 cancellation occurred before any step and had no logs."
+      "note": "Exact head 3018348 passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12×5 matrix checks. iOS simulator app and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. Android emulator tests, Web/Windows, and WebKit/macOS packaging/MCP/recovery passed. This commit changes only iOS UI-test assertions, so feature/platform coverage statuses did not change. latest_validation_head advances to this exact five-workflow-green head; real-device, accessibility, low-storage and upgrade/recovery acceptance remains open."
     },
     "current_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
-    "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+    "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "previous_ci_snapshot": {
       "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
@@ -1299,33 +1299,33 @@
       {
         "name": "android",
         "run_id": 49189724612,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
       },
       {
         "name": "ios",
         "run_id": 49189724635,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
       },
       {
         "name": "macos",
         "run_id": 49189724643,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
       },
       {
         "name": "windows",
         "run_id": 49189724560,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "On exact head 3018348, Repository Quality passed, including sensitive-data, source-encoding, schema and 12×5 platform-matrix checks; Android, iOS, macOS and Windows workflows are still in progress. Prior exact head 9efe763 passed 39/39 iOS unit tests and 4/6 UI tests; video review showed the canvas-create button remained visible above the keyboard and preview replaced the editor with the software keyboard off-screen. Commit 3018348 changes only those two UI-test assertions. Keep latest_validation_head at e4dd021 and all coverage cells unchanged until exact-head workflows complete. The user-linked #48745167611 cancellation occurred before any step and had no logs."
+    "note": "Exact head 3018348 passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12×5 matrix checks. iOS simulator app and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. Android emulator tests, Web/Windows, and WebKit/macOS packaging/MCP/recovery passed. This commit changes only iOS UI-test assertions, so feature/platform coverage statuses did not change. latest_validation_head advances to this exact five-workflow-green head; real-device, accessibility, low-storage and upgrade/recovery acceptance remains open."
   },
-  "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
+  "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
   "current_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
@@ -1411,5 +1411,5 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "On 9efe763, iOS simulator build and LaunchScreen validation passed, with 39/39 unit tests and 4/6 UI tests; two UI assertions failed. The archived recording shows the canvas-create action inside the visible app window and outside the keyboard; tapping it succeeds. The Markdown preview is visible, the editor is hidden, and the software keyboard is off-screen even though XCTest still reports keyboard.exists=true. Test-only commit 3018348 replaces these brittle checks with visible-frame/non-overlap and keyboard non-hittability checks. Exact-head iOS #49189724635 is running; do not upgrade coverage until complete. User-linked #48745167611 was cancelled before steps and has no diagnostic logs. iOS/macOS remain partial pending physical-device/accessibility/low-storage/process-death/upgrade recovery acceptance."
+  "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance."
 }
