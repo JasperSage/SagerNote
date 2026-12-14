@@ -3044,7 +3044,7 @@
       "failure": "领域拒绝保留；关闭呈现开关可回旧列表；禁止放宽依赖校验。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+        "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
         "covered": [
           "Android and iOS use the same dependency-aware adjacent-card move rule; invalid moves preserve order and revision, and cycle creation remains rejected.",
           "Android retains the active folder route while opening a canvas, but the current LibraryHome source has no library name search and no verified folder-list scroll restoration.",
@@ -3062,7 +3062,8 @@
           "2026-12-12 on 67d71ce: added an iOS UI regression that creates multiple boards, scrolls to a target row, opens the canvas and returns, then checks that the row remains hittable at its prior vertical position. iOS #199 is running; keep T05 in_progress until the focused XCTest and remaining device/scroll-anchor acceptance pass.",
           "iOS #200 on 39f04a9 passes both root-library scroll restoration and two-level nested-folder scroll restoration. The focused nested test creates 12 canvases, requires scrolling, and verifies the row returns within 12 pt; it passed in 442.010 seconds.",
           "2026-12-12 on e9610f8: iOS #202 passed root and nested scroll flows but exposed two long-suite timing failures (menu visibility wait and screenshot before route completion). e9610f8 uses guarded waits, taps the explicit create action and captures recovery evidence after navigation; no feature assertion was removed. iOS #203 then passed 6/6 UI tests, including root and nested scroll restoration. Keep T05 in_progress for physical-device/accessibility and wider navigation acceptance.",
-          "2026-12-13 on 657d88e, iOS #214 attempt 3: nested-folder return left the target row visible but 43.96875 pt below its prior position. 4946fc7 changed child folders to inline navigation titles; #216 failed earlier in App compile due to an unrelated missing creation callback, so scroll behavior was not tested. ad33315 restores that callback; iOS #218 is running. Keep T05 in_progress."
+          "2026-12-13 on 657d88e, iOS #214 attempt 3: nested-folder return left the target row visible but 43.96875 pt below its prior position. 4946fc7 changed child folders to inline navigation titles; #216 failed earlier in App compile due to an unrelated missing creation callback, so scroll behavior was not tested. ad33315 restores that callback; iOS #218 is running. Keep T05 in_progress.",
+          "2026-12-15: Android adds tap-to-link from a card icon to a later target, writes the shared flow.links edge and flow revision, and rejects self/missing/backward edges; duplicate edges are no-ops. At ade978b JVM/data tests and APK assembly passed, while one Compose E2E assertion overcounted a source phrase shown on both the target and downstream summary. Commit 0659e33 scopes it to the target; exact-head Android #49392815278 is pending. Keep T05 in_progress and canvas coverage partial."
         ],
         "ci_runs": [
           {
