@@ -1,3 +1,12 @@
+## 2026-12-14 · 3353d2a 四端通过，iOS UI runner 重试中
+
+- 3353d2a 只改 iOS UI 测试的两条状态断言。Repository Quality、Android 28/28、Windows、macOS 通过；Android 首次插件解析失败，重跑通过。
+- iOS 构建、LaunchScreen、39/39 单测通过；XCTest UI runner 在用例开始前 AX 通知超时，当前同头重跑中。UI 交互修正尚未得到新一轮 UI 执行验证。
+- Android、Windows、macOS、iOS 诊断 artifact 已存 D:；外层 SHA、CRC、路径与凭据扫描通过，Windows/macOS 安装器清单哈希匹配。T06 结果见 assessment evidence。
+- 本机 D: 敏感扫描、共享契约、UTF-8、12×5 覆盖、diff 检查通过。矩阵不变；T04/T05、真机及系统级恢复/无障碍验收仍未完成。
+
+---
+
 ## 2026-12-14 · 3353d2a Android/Windows passed; iOS/macOS pending
 
 - 3353d2a changes two iOS UI-test assertions only. Repository contracts/privacy passed, Android passed 28/28 after a transient plugin-resolution failure/retry, Windows browser/MCP, desktop, storage recovery and installer passed. iOS and macOS still run.
