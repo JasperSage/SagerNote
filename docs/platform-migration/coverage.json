@@ -257,12 +257,12 @@
         "audit": {
           "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "verification_level": "runner_not_started",
-          "platform_environment": "Current PR head 0659e33 · GitHub Actions run #49392815200 queued with zero steps; no build or test has run.",
+          "platform_environment": "Current head 0659e33 · attempt 1 cancelled before runner start; failed-job attempt 2 job 152033029827 is queued with zero steps.",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
             "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
           ],
-          "note": "Current-head runner is queued and has not started; this is not a build/test result. Keep the platform partial pending CI execution and physical-device/accessibility acceptance."
+          "note": "No build or test executed on this exact head: initial job was cancelled before the first step and retry remains queued. Keep partial pending runner allocation, build/test and device/accessibility acceptance."
         }
       },
       "macos": {
@@ -275,12 +275,12 @@
           "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "Current PR head 0659e33 · GitHub Actions run #49392815534 queued with zero steps; no build or test has run.",
+          "platform_environment": "Current head 0659e33 · attempt 1 cancelled before runner start; failed-job attempt 2 job 152033002289 is queued with zero steps.",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
             "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
           ],
-          "note": "Current-head runner is queued and has not started; this is not a build/test result. Keep the platform partial pending CI execution and physical-device/accessibility acceptance."
+          "note": "No build or test executed on this exact head: initial job was cancelled before the first step and retry remains queued. Keep partial pending runner allocation, build/test and device/accessibility acceptance."
         }
       },
       "windows": {
@@ -1293,9 +1293,86 @@
       ],
       "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
     },
-    "current_head_note": "Exact head 0659e33 passed Repository Quality, Android data/JVM, APK and Android 35 Compose E2E, and the full Windows workflow. iOS/macOS are queued with zero steps. latest_validation_head remains at the last broadly validated application head because Apple checks and remaining device acceptance are open."
+    "current_head_note": "Exact head 0659e33 passed Repository Quality, Android data/JVM + APK + Android 35 Compose E2E, and full Windows CI. Apple attempt 1 for iOS/macOS cancelled before runner steps; attempt 2 jobs are queued with zero steps. latest_validation_head remains the last broadly validated application head until Apple checks and device acceptance are complete."
   },
   "latest_ci_snapshot": {
+    "date": "2026-12-15",
+    "recorded_at_utc": "2026-12-14 21:22 UTC",
+    "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "workflow_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "runs": [
+      {
+        "name": "repository_quality",
+        "run_id": 49392815636,
+        "job_id": 152021304497,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815636"
+      },
+      {
+        "name": "android",
+        "run_id": 49392815278,
+        "job_id": 152021302819,
+        "status": "success",
+        "artifact_id": 16809789197,
+        "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
+        "tests": "JVM/data, APK and Android 35 Compose E2E passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
+      },
+      {
+        "name": "windows",
+        "run_id": 49392815241,
+        "job_id": 152021303024,
+        "status": "success",
+        "artifact_id": 16808159681,
+        "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
+        "tests": "Browser/MCP, layout, Rust, NSIS, restart/recovery and bundled MCP passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815241"
+      },
+      {
+        "name": "ios_attempt_1",
+        "run_id": 49392815200,
+        "job_id": 152021302708,
+        "attempt": 1,
+        "status": "cancelled_before_runner",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
+      },
+      {
+        "name": "ios_attempt_2",
+        "run_id": 49392815200,
+        "job_id": 152033029827,
+        "attempt": 2,
+        "status": "queued",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
+      },
+      {
+        "name": "macos_attempt_1",
+        "run_id": 49392815534,
+        "job_id": 152021305061,
+        "attempt": 1,
+        "status": "cancelled_before_runner",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
+      },
+      {
+        "name": "macos_attempt_2",
+        "run_id": 49392815534,
+        "job_id": 152033002289,
+        "attempt": 2,
+        "status": "queued",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
+      }
+    ],
+    "runner_note": "GitHub annotations on both current-head Apple jobs say the hosted runner was not acquired after multiple attempts and cite macOS arm64 capacity; no app step ran.",
+    "feature_status_changes": [],
+    "coverage_status_changes": [],
+    "note": "Repository Quality, Android and Windows passed exact head 0659e33. Apple first attempts cancelled before steps; only those jobs were rerun, now queued with zero steps. Keep coverage statuses unchanged."
+  },
+  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+  "previous_ci_snapshot": {
     "date": "2026-12-15",
     "recorded_at_utc": "2026-12-14 21:15 UTC",
     "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
@@ -1357,71 +1434,6 @@
     "coverage_status_changes": [],
     "note": "At exact head 0659e33 Repository Quality, Android and Windows workflows passed. The Android E2E now verifies the target-scoped card-link assertion. iOS/macOS remain queued without runner steps; keep all feature/platform statuses unchanged."
   },
-  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-  "previous_ci_snapshot": {
-    "date": "2026-12-15",
-    "recorded_at_utc": "2026-12-14 21:08 UTC",
-    "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-    "workflow_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-    "runs": [
-      {
-        "name": "repository_quality",
-        "run_id": 49392815636,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815636"
-      },
-      {
-        "name": "android",
-        "run_id": 49392815278,
-        "status": "in_progress",
-        "job_id": 152021302819,
-        "step": "Run JSON/data unit tests and assemble APK",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
-      },
-      {
-        "name": "windows",
-        "run_id": 49392815241,
-        "status": "in_progress",
-        "job_id": 152021303024,
-        "step": "Check Tauri application",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815241"
-      },
-      {
-        "name": "ios",
-        "run_id": 49392815200,
-        "status": "queued",
-        "job_id": 152021302708,
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
-      },
-      {
-        "name": "macos",
-        "run_id": 49392815534,
-        "status": "queued",
-        "job_id": 152021305061,
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
-      }
-    ],
-    "previous_android_run": {
-      "run_id": 49389567172,
-      "status": "failure",
-      "code_commit": "ade978b93cb86220fadc5dabef8ee5b4ac2b67da",
-      "passed": "JVM/data tests and APK assembly",
-      "failed": "Compose E2E relation phrase count matched target and downstream summary card",
-      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49389567172"
-    },
-    "previous_windows_run": {
-      "run_id": 49389567011,
-      "status": "success",
-      "code_commit": "ade978b93cb86220fadc5dabef8ee5b4ac2b67da",
-      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49389567011"
-    },
-    "feature_status_changes": [],
-    "coverage_status_changes": [],
-    "note": "Exact-head snapshot only. Android is rerunning the scoped card-link UI assertion; Windows is running. iOS/macOS are queued without runner steps. Keep platform coverage statuses unchanged."
-  },
-  "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head 0659e33: Repository Quality, Android (JVM/data, APK, Android 35 Compose E2E) and Windows (browser/MCP, layout, Rust, NSIS, restart/recovery and bundled MCP) passed. iOS/macOS remain queued with zero steps; no build/test result. Keep all coverage statuses unchanged, Android canvas partial for lasso/hold-to-reorder/device acceptance, and Apple platforms partial."
+  "apple_runner_result": "At exact head 0659e33, iOS job 152021302708 and macOS job 152021305061 were cancelled after hosted runners were not acquired; annotations cite macOS arm64 capacity, zero steps ran. Failed-job reruns iOS 152033029827 and macOS 152033002289 are queued with zero steps. Keep both partial.",
+  "audit_note": "Exact head 0659e33: Repository Quality/Android/Windows passed. iOS/macOS attempt 1 cancelled before steps after runner acquisition failed; exact-head retry attempt 2 is queued with zero steps. Keep all coverage statuses unchanged and both Apple platforms partial."
 }
