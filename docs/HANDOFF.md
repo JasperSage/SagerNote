@@ -1,3 +1,18 @@
+## 最新续接（2026-12-14 · PR #1 head 3353d2a · 四端通过，iOS UI runner 重试中）
+
+PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只修正两条 iOS UI 测试的状态误报：保留新建动作与目标导航断言，将瞬时 `isEnabled/isHittable` 查询改为已输入名称、按钮窗口几何及键盘避让检查。应用运行逻辑、共享数据契约、本地存储与 MCP 权限未改。
+
+- Repository contracts/privacy [#49254546928](https://github.com/JasperSage/SagerNote/actions/runs/49254546928)、Android [#49254546931](https://github.com/JasperSage/SagerNote/actions/runs/49254546931)（28/28）、Windows [#49254546919](https://github.com/JasperSage/SagerNote/actions/runs/49254546919)、macOS [#49254546951](https://github.com/JasperSage/SagerNote/actions/runs/49254546951) 通过。Android 第一次因 Gradle 无法解析插件失败，重跑同一 job 后通过。
+- iOS [#49254546965](https://github.com/JasperSage/SagerNote/actions/runs/49254546965) 模拟器构建、LaunchScreen 和 39/39 单元测试通过；UI runner 在发现/执行用例前因 `AX loaded notification` 超时退出（724.799 秒），因此该提交的两项断言仍待实际执行。相同 job 当前重跑 [#151547817759](https://github.com/JasperSage/SagerNote/actions/runs/49254546965)。
+- Android、Windows、macOS 与 iOS 诊断包均归档到 `D:\code\_sagernote_ci_artifacts_20261214\3353d2a`。六个产物 GitHub SHA-256 均匹配；1,276 项 iOS 诊断包、Android/APK 与桌面包递归扫描的 CRC 错误、路径越界、文本凭据命中均为 0。Windows 安装器 EXE、macOS App ZIP 与 DMG 的内部清单哈希均匹配。
+- Windows/macOS T06：8 MiB、342 页、30 次进程样本；两端未授权读取字节均为 0，取消后 341 页未请求。进程 p95 为 148.66/358.43 ms，首字节 p95 为 17.62/60.58 ms（CI runner）。
+- D: 敏感扫描、12×5 覆盖、共享契约（Node 24.24.0）、218 文件 UTF-8 与 diff 检查通过。矩阵无状态变化，T04/T05 与真机、无障碍、强杀、低存储、升级恢复验收仍未完成。
+- 用户报告旧 run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 时取消、原因未知，不构成构建或测试证据。
+
+机器记录：[3353d2a CI 与隐私证据](product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json)；本地递归扫描：[artifact-scan-v2.json](../../../../_sagernote_ci_artifacts_20261214/3353d2a/artifact-scan-v2.json)。等待 iOS 同头重跑后再更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
+
+---
+
 ## 最新续接（2026-12-14 · PR #1 head 3353d2a · Android/Windows 通过，Apple 两端验证中）
 
 PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只修正两条 iOS UI 测试的状态误报：保留新建动作与目标导航断言，将不稳定的瞬时 `isEnabled/isHittable` 查询改为已输入名称、按钮可见范围及键盘避让检查。应用逻辑、共享数据契约、本地存储与 MCP 权限没有变化。
