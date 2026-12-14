@@ -171,6 +171,20 @@ final class CanvasFlowUITests: XCTestCase {
 
         XCTAssertTrue(result.waitForExistence(timeout: 5), "Returning from the canvas should restore the matching library result.")
         XCTAssertEqual(search.value as? String, boardName, "Returning from a canvas should preserve the library search query.")
+
+        // This test deliberately returns while the search field owns the keyboard.
+        // Close it so the next UI test starts without a dangling system first responder.
+        searchToggle.tap()
+        let searchDismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"), object: search
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [searchDismissed], timeout: 5), .completed,
+                       "Closing search should remove its focused text field.")
+        let keyboardDismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [keyboardDismissed], timeout: 5), .completed,
+                       "Closing search should dismiss the software keyboard before the next UI test.")
     }
 
     func testFolderAndCanvasNavigationReturnsToOriginalFolder() throws {
