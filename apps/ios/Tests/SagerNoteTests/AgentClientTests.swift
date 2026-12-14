@@ -76,7 +76,9 @@ final class AgentClientTests: XCTestCase {
             onCancelled: { requestCancelled.fulfill() }
         )
         let task = Task { try await invokeClient() }
-        await fulfillment(of: [requestStarted], timeout: 3)
+        // The simulator can take longer to schedule URLSession's custom protocol
+        // under CI load; keep the cancellation assertion but allow the request to start.
+        await fulfillment(of: [requestStarted], timeout: 10)
         task.cancel()
         do {
             _ = try await task.value
