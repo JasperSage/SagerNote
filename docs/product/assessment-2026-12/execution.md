@@ -1,6 +1,19 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 9efe763 · iOS XCTest 待完成
+#### 2026-12-14 · PR #1 head 3018348 · 四端工作流进行中
+
+当前代码头 [3018348](https://github.com/JasperSage/SagerNote/commit/3018348fee00b75e96b268c66a31d9df8539e4db) 只调整两条 iOS UI 测试断言；产品代码、共享数据契约、存储与 MCP 权限未改。
+
+- 上一头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 的 iOS 模拟器构建、LaunchScreen 和 39/39 单元测试通过，UI 测试 4/6 通过。失败分别是创建画板时 `isHittable` 判定为 false，以及预览后 `keyboard.exists` 仍为 true。
+- 复核两个失败录屏：创建按钮在应用视口内、位于键盘上方；实际点按成功并进入画板/搜索流程。Markdown 预览已显示、编辑器已隐藏，系统键盘已经离开屏幕。属于 XCTest 状态断言与可见界面不一致，没有证据要求改产品逻辑。
+- 提交 [3018348](https://github.com/JasperSage/SagerNote/commit/3018348fee00b75e96b268c66a31d9df8539e4db) 将创建操作改为视口包含与键盘不重叠检查；预览状态改为等键盘不可点。没有改 App 逻辑。
+- Repository Quality [#49189724564](https://github.com/JasperSage/SagerNote/actions/runs/49189724564) 已通过敏感数据扫描、UTF-8、共享 Schema 和 12×5 覆盖矩阵。Android [#49189724612](https://github.com/JasperSage/SagerNote/actions/runs/49189724612)、iOS [#49189724635](https://github.com/JasperSage/SagerNote/actions/runs/49189724635)、macOS [#49189724643](https://github.com/JasperSage/SagerNote/actions/runs/49189724643)、Windows [#49189724560](https://github.com/JasperSage/SagerNote/actions/runs/49189724560) 正在运行。
+- 旧 iOS 运行 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在首个步骤之前取消且无日志，与当前源代码无关。9efe763 结果包 [16705669617](https://github.com/JasperSage/SagerNote/actions/runs/49181700403/artifacts/16705669617) 已存 D 盘；SHA-256 与 GitHub 一致，1,392 项 / 148,079,238 解压字节扫描，路径越界 0、CRC 错误 0、确认凭据命中 0。
+- 覆盖格不变：`latest_validation_head` 仍为 `e4dd021`。本次只是测试修正；iOS/macOS 仍为 partial，实机、VoiceOver、低空间、强杀和升级恢复验收仍未完成。
+
+下一步收齐五端 3018348 结果；iOS 需全量 XCTest 通过并扫描当前头 artifact。未全部完成前，不改验证头或覆盖状态。
+
+#### 前一快照 · 2026-12-14 · PR #1 head 9efe763（当时 iOS XCTest 尚在运行）
 
 当前代码头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 只调整 Android 重排 UI 测试的查询和等待；产品逻辑、共享数据契约、存储与 MCP 权限未改。
 
