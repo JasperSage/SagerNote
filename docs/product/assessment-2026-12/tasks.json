@@ -4,88 +4,66 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "6d701b3a30101baabd835158b223f67a339154c2",
+    "code_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
     "coverage_status_changes": [],
-    "current_issue": "The user-reported iOS check 48745167611 (source head dec5b77, attempt 2) ran 15 minutes with zero steps, then was cancelled. Current-head 6d701b3 iOS/macOS first attempts were likewise cancelled after 15 minutes without a runner; Android/Windows/Repository Quality passed. iOS retry attempt 2 is queued. No Apple compile/XCTest evidence; treat this as runner allocation, not a source failure.",
-    "fix_commit": "6d701b3a30101baabd835158b223f67a339154c2",
-    "fix": "Initialize the tracked bundled-MCP child processes as a Map so .set()/.entries() cleanup logic works. This changes only a release verification script; no application runtime, schema or storage behavior.",
+    "current_issue": "After repeated macos-15-intel jobs were cancelled after 15 minutes with zero steps, commit 207bd78 moves iOS/macOS workflows to macos-15 arm64 and pins iOS Simulator ARCHS=arm64. The macOS preview now clearly targets Apple Silicon; Intel Mac remains unverified. Repository Quality passed; Android/Windows are running; Apple jobs are queued. No current-head Apple build/test result.",
+    "fix_commit": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
+    "fix": "Use the standard macos-15 Apple Silicon runner, verify arm64/Xcode 26.3, build the iOS simulator slice as arm64 and make the macOS preview's Apple Silicon-only scope explicit. No application runtime/schema/storage change.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49360729690,
-        "job_id": 151906798434,
+        "run_id": 49368513344,
+        "job_id": 151934655942,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729690"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513344"
       },
       {
         "name": "android",
-        "run_id": 49360729723,
-        "job_id": 151906804028,
-        "status": "success",
-        "artifact_id": 16795922380,
-        "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
-        "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
+        "run_id": 49368513610,
+        "job_id": 151934657230,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
       },
       {
         "name": "windows",
-        "run_id": 49360729705,
-        "job_id": 151906799488,
-        "status": "success",
-        "artifact_id": 16794583625,
-        "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
-        "benchmark_artifact_id": 16794792358,
-        "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
-        "tests": "desktop layout, storage recovery, installer and bundled MCP scoped read/add/edit/readback passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
+        "run_id": 49368513428,
+        "job_id": 151934656340,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
       },
       {
-        "name": "ios_attempt_1",
-        "run_id": 49360729686,
-        "job_id": 151906799267,
-        "status": "cancelled_before_runner",
-        "steps": 0,
-        "started_at": "2026-12-14T18:29:09Z",
-        "completed_at": "2026-12-14T18:44:11Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
-      },
-      {
-        "name": "ios_attempt_2",
-        "run_id": 49360729686,
-        "job_id": 151919913370,
-        "attempt": 2,
+        "name": "ios",
+        "run_id": 49368513511,
+        "job_id": 151934658036,
         "status": "queued",
-        "runner": "macos-15-intel",
+        "runner": "macos-15 (arm64)",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
       },
       {
-        "name": "macos_attempt_1",
-        "run_id": 49360729670,
-        "job_id": 151906799410,
-        "status": "cancelled_before_runner",
+        "name": "macos",
+        "run_id": 49368513767,
+        "job_id": 151934657611,
+        "status": "queued",
+        "runner": "macos-15 (arm64)",
         "steps": 0,
-        "started_at": "2026-12-14T18:29:09Z",
-        "completed_at": "2026-12-14T18:44:12Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
       }
     ],
     "local_checks": [
-      "PASS: exact 6d701b3 D: worktree sensitive-data scan; no recognized credentials or private keys.",
+      "PASS: exact 207bd78 D: worktree sensitive-data scan; no recognized credentials or private keys.",
       "PASS: 12 features x 5 platforms coverage validator; no feature status changed.",
       "PASS: shared contracts using portable Node 24.24.0.",
-      "PASS: exact bundled-MCP verifier Node 24 syntax check.",
-      "PASS: bundled MCP scoped read, add/edit and same-library readback.",
-      "CI PASS: Android data/JVM tests, APK and 28/28 Android 35 Compose E2E.",
-      "CI PASS: Windows desktop layout, sidecar/recovery, NSIS installer and bundled MCP access; installer artifact uploaded.",
-      "iOS/macOS are still queued and have no current-head build/test result."
+      "PASS: exact Apple workflow YAML parse, macos-15 runner assertions and arm64 simulator architecture assertions.",
+      "PASS: Windows bundled-MCP verifier Node 24 syntax check and git diff --check.",
+      "Current-head Repository Quality passed. Android/Windows are running; Apple jobs have zero steps so far."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Monitor iOS attempt 2 job 151919913370. Require actual simulator build, unit tests, UI tests and artifact upload before marking iOS current-head verified.",
-      "Rerun the cancelled macOS job on the unchanged 6d701b3 head; record another zero-step cancellation as runner-availability evidence only.",
-      "If the Intel runner queue continues to cancel, inspect architecture/tooling constraints before changing the runner or simulator architecture; preserve the currently tested x86_64 target until a replacement build passes.",
-      "Keep all 12x5 feature statuses unchanged, T04/T05 in_progress, iOS/macOS partial and latest fully validated application head at 21c2953.",
+      "Monitor exact 207bd78 iOS/macOS jobs until the runner-verification step completes; then require simulator build/tests and Mac app/DMG/MCP/storage checks.",
+      "If macos-15 Apple Silicon jobs also time out before the first step, preserve the failure evidence and investigate runner availability; do not mark either platform complete.",
+      "If the arm64 jobs pass, mark only the tested Apple Silicon target as CI-validated; keep Intel macOS as an explicit open architecture task.",
+      "Keep all 12x5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated application head at 21c2953 until exact-head workflows and manual acceptance pass.",
       "Continue physical-device interruption, process-death, low-storage, accessibility, upgrade and recovery acceptance."
     ],
     "previous_ios_failure": {
@@ -5161,6 +5139,54 @@
         }
       ],
       "result": "Android/Windows/Repository Quality passed. The user-reported iOS job on dec5b77 and current-head iOS/macOS attempts were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued, macOS retry pending. No coverage changes."
+    },
+    {
+      "date": "2026-12-15",
+      "code_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
+      "summary": "Route Apple CI to macos-15 arm64 after Intel runner no-start cancellations.",
+      "status": "in_progress",
+      "workflow_runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49368513344,
+          "job_id": 151934655942,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513344"
+        },
+        {
+          "name": "android",
+          "run_id": 49368513610,
+          "job_id": 151934657230,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
+        },
+        {
+          "name": "windows",
+          "run_id": 49368513428,
+          "job_id": 151934656340,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
+        },
+        {
+          "name": "ios",
+          "run_id": 49368513511,
+          "job_id": 151934658036,
+          "status": "queued",
+          "runner": "macos-15 (arm64)",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+        },
+        {
+          "name": "macos",
+          "run_id": 49368513767,
+          "job_id": 151934657611,
+          "status": "queued",
+          "runner": "macos-15 (arm64)",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+        }
+      ],
+      "result": "Repository Quality passed. Android/Windows are running; iOS/macOS queued with zero steps on Apple Silicon. No current-head Apple build/test result; no coverage changes."
     }
   ]
 }
