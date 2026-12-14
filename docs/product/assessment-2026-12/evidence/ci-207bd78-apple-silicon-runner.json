@@ -124,7 +124,7 @@
       "run_id": 49368513767,
       "job_id": 151950317521,
       "attempt": 2,
-      "status": "queued",
+      "status": "cancelled_before_runner",
       "runner": "macos-15 arm64",
       "steps": 0,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
@@ -138,6 +138,16 @@
       "runner": "macos-15 arm64",
       "steps": 0,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+    },
+    {
+      "name": "macos_attempt_3",
+      "run_id": 49368513767,
+      "job_id": 151961794985,
+      "attempt": 3,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
     }
   ],
   "local_validation": {
@@ -152,10 +162,10 @@
   "acceptance": {
     "feature_coverage_changes": [],
     "platform_coverage_changes": [],
-    "ios": "partial; arm64 attempt 2 cancelled before runner with zero steps; attempt 3 queued with zero steps",
-    "macos": "partial; arm64 attempt 2 queued with zero steps; Intel remains unverified",
+    "ios": "partial; arm64 attempt 2 cancelled before runner; attempt 3 queued with zero steps",
+    "macos": "partial; arm64 attempt 2 cancelled before runner; attempt 3 queued with zero steps; Intel remains unverified",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "No Apple build/test on 207bd78 yet. First iOS/macOS and second iOS jobs were cancelled without a runner or steps. Third iOS and second macOS attempts are queued. Do not promote platform or feature cells. No paid runner was configured.",
+    "note": "No Apple build/test on 207bd78 yet. The first iOS/macOS jobs and second iOS/macOS attempts were cancelled without a runner or steps. Third attempts are queued. Do not promote platform or feature cells. No paid runner was configured.",
     "android": "passed; data/JVM, APK and Android 35 Compose E2E",
     "windows": "passed; layout, storage recovery, NSIS installer and bundled MCP"
   },
@@ -215,7 +225,7 @@
       "attempt": 2,
       "run_id": 49368513767,
       "job_id": 151950317521,
-      "status": "queued",
+      "status": "cancelled_before_runner",
       "runner": "macos-15 arm64",
       "steps": 0
     },
@@ -224,6 +234,15 @@
       "attempt": 3,
       "run_id": 49368513511,
       "job_id": 151957829826,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "macos",
+      "attempt": 3,
+      "run_id": 49368513767,
+      "job_id": 151961794985,
       "status": "queued",
       "runner": "macos-15 arm64",
       "steps": 0
