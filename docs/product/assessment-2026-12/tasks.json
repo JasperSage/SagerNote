@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "330ccf70477a391bb1e8bc26948059ad14df2566",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 330ccf7 is under five-workflow validation. It only changes the iOS UI test to activate SpringBoard and wait for SpringBoard foreground, based on video evidence that the simulator showed Home while XCTest's app-state assertion failed on head 571aefb. Repository Quality passed; Android and Windows are running; iOS and macOS are queued. 0a83ba3 is superseded and is not the current acceptance head. The original 2026-12-11 check was cancelled, not a test failure.",
+    "current_issue": "PR #1 exact head 330ccf7 is under five-workflow validation. It only changes the iOS UI test to activate SpringBoard and wait for SpringBoard foreground, based on video evidence that the simulator showed Home while XCTest's app-state assertion failed on head 571aefb. Repository Quality passed; Android, Windows, iOS and macOS are running. 0a83ba3 was superseded: its quality, Android and Windows checks passed, while iOS and macOS were cancelled by the new head. The original 2026-12-11 check was cancelled, not a test failure.",
     "fix_commit": "330ccf70477a391bb1e8bc26948059ad14df2566",
     "fix": "330ccf7 replaces the unreliable app background-enum assertion with an assertion that SpringBoard becomes foreground after activation. The test then resumes the app and verifies draft recovery after restart. No app runtime, data contract, storage format or MCP permission changed.",
     "current_head_runs": [
@@ -25,7 +25,7 @@
       {
         "name": "ios",
         "run_id": 49231092414,
-        "status": "pending",
+        "status": "in_progress",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092414"
       },
       {
@@ -37,7 +37,7 @@
       {
         "name": "macos",
         "run_id": 49231092355,
-        "status": "pending",
+        "status": "in_progress",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092355"
       }
     ],
@@ -677,8 +677,8 @@
     },
     "ios_attempt_0a83ba3": {
       "run_id": 49229431472,
-      "status": "superseded",
-      "result": "Superseded by 330ccf7 after screen recording showed a Home-screen transition while XCTest's app-state assertion reported failure. The attempt's completed checks do not validate the new exact head."
+      "status": "superseded; iOS and macOS canceled by 330ccf7",
+      "result": "Repository Quality, Android and Windows passed before the new head; iOS and macOS were cancelled when 330ccf7 arrived. This was a test-only change based on recording evidence and is not current-head acceptance."
     }
   },
   "tasks": [
