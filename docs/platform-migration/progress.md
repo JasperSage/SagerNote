@@ -1,3 +1,12 @@
+## 2026-12-14 · 3353d2a iOS UI-test adjustment under cross-platform validation
+
+- PR #1 contains a test-only iOS UI adjustment: the two previously failing routes now verify entered names and button geometry relative to the app window and keyboard, then verify actual canvas/folder navigation. App runtime, shared data contract, encryption/storage, Agent permissions, and MCP behavior are unchanged.
+- Repository contracts/privacy #399 passed on this exact head. iOS, Windows, and macOS are still running. Android first failed because Gradle could not resolve Kotlin Serialization plugin 2.4.10; the same failed job is being retried. See [exact-head evidence](../product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json).
+- The 12 × 5 coverage matrix was validated and has no status changes. No platform is promoted from partial/planned; T04/T05 and device-level recovery/accessibility acceptance remain open.
+- Local D: sensitive scan, coverage validation, UTF-8, and diff whitespace checks passed. The host Node runtime is too old for the shared contract verifier; exact-head Repository Quality passed that check.
+
+---
+
 ## 2026-12-14 · ebe278f 五端自动化通过，T04 仍未完成
 
 - 526267a 为 Android 新卡片和已存在卡片编辑加入 Activity `ON_STOP` 同步保存，使用 Keystore AES-GCM + AtomicFile；ebe278f 将 E2E 调整为先正常输入、等待自动保存、删除该文件，再验证后台生命周期会重新写入。
