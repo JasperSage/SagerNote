@@ -1,5 +1,20 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 3353d2a · iOS UI runner retry running
+
+PR #1 head [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) changes only two iOS UI-test assertions. It replaces transient `isEnabled/isHittable` snapshots with entered-name/window/keyboard geometry checks, retaining real taps and route assertions.
+
+- Repository Quality, Android 28/28, Windows, macOS all passed. Android's first plugin resolution attempt failed; retry passed.
+- iOS simulator build and LaunchScreen passed; unit tests 39/39. The XCTest UI runner failed before discovering tests with an AX loaded notification timeout after 724.799 seconds. Same job retry [151547817759](https://github.com/JasperSage/SagerNote/actions/runs/49254546965) is active.
+- Android, Windows, macOS and iOS diagnostic artifacts are on D:, with GitHub SHA-256 matches, zero CRC/path/credential hits, and installer manifests verified. Full report: `D:\code\_sagernote_ci_artifacts_20261214\3353d2a\artifact-scan-v2.json`.
+- Local D: sensitive, contract (Node 24.24.0), UTF-8, 12×5 coverage and whitespace checks passed. No matrix cell changed; no platform promotion.
+
+Next: wait for iOS UI tests to execute, archive and scan the retry artifact, then update PR #1 and the handoff with final evidence.
+
+---
+
+
+
 #### 2026-12-14 · PR #1 head 3353d2a · Android/Windows passed; Apple checks pending
 
 PR #1 head [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) only replaces two iOS UI-test accessibility-state assertions with entered-name and keyboard/window geometry checks. Both routes still tap Create and assert the destination. App runtime/data schema/storage/MCP behavior are unchanged.
