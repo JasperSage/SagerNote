@@ -6,7 +6,7 @@
     "updated_at": "2026-12-15",
     "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. Three attempts on each Apple workflow were cancelled before runner allocation with zero steps, so no build/test results exist. Fourth exact-head attempts are queued (iOS job 151827848493; macOS job 151827818603). The iOS change remains test-only: it waits up to 8 seconds after Markdown quote formatting for keyboard restoration. Keep platform feature coverage unchanged.",
+    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. The initial job and three retries on each Apple workflow were cancelled before runner allocation with zero steps; the latest logs endpoints return 404. No Apple build/test result exists and no retry is queued. The iOS change remains test-only: it waits up to 8 seconds after Markdown quote formatting for keyboard restoration. Keep platform feature coverage unchanged.",
     "fix_commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
     "fix": "The iOS UI test now waits up to 8 seconds for the keyboard after applying Markdown quote format, then checks toolbar geometry or reports a specific focus-restoration failure. The existing Markdown quote assertion remains unchanged; no application source changed.",
     "current_head_runs": [
@@ -29,30 +29,42 @@
       {
         "name": "ios",
         "run_id": 49327123564,
-        "status": "fourth_attempt_queued_after_three_runner_cancellations",
+        "status": "cancelled_before_runner_after_four_attempts",
         "job_id": 151827848493,
-        "result": "Fourth exact-head retry queued; no build or XCTest result yet.",
+        "result": "All four attempts ended cancelled before runner allocation with zero steps; latest logs endpoint returned 404. No simulator build/XCTest result; no retry queued.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
         "previous_job_id": 151785910562,
         "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
         "previous_retry_job_id": 151800725332,
         "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob",
         "second_retry_job_id": 151813374593,
-        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result"
+        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result",
+        "cancelled_job_ids": [
+          151785910562,
+          151800725332,
+          151813374593,
+          151827848493
+        ]
       },
       {
         "name": "macos",
         "run_id": 49327123571,
-        "status": "fourth_attempt_queued_after_three_runner_cancellations",
+        "status": "cancelled_before_runner_after_four_attempts",
         "job_id": 151827818603,
-        "result": "Fourth exact-head retry queued; no app/DMG or storage result yet.",
+        "result": "All four attempts ended cancelled before runner allocation with zero steps; latest logs endpoint returned 404. No app/DMG/storage result; no retry queued.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
         "previous_job_id": 151785904632,
         "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
         "previous_retry_job_id": 151800697330,
         "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob",
         "second_retry_job_id": 151813389557,
-        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result"
+        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result",
+        "cancelled_job_ids": [
+          151785904632,
+          151800697330,
+          151813389557,
+          151827818603
+        ]
       },
       {
         "name": "windows",
@@ -72,14 +84,14 @@
       "D: UTF-8 validation passed for 218 tracked source/configuration files.",
       "D: CRLF-aware Git whitespace check passed.",
       "Android/Windows artifacts matched GitHub digests; ZIP path/CRC/credential scans passed; installer EXE SHA-256 matched its manifest and binary credential scan was clean.",
-      "The initial exact-head iOS/macOS jobs were cancelled before runner allocation with zero steps; retries are queued. This Windows host has no Apple simulator/toolchain."
+      "The initial iOS/macOS jobs and three retries per workflow were cancelled before runner allocation with zero steps; the latest logs endpoints return 404. No Apple build/test result or queued retry. This Windows host has no Apple simulator/toolchain."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Finish exact-head iOS retry job 151827848493 and macOS retry job 151827818603; inspect simulator/XCTest and app/DMG/MCP/storage reports.",
-      "Archive and scan iOS/macOS artifacts on D: after those workflows produce artifacts.",
+      "Do not repeat the unchanged Apple runner configuration blindly. Check hosted macOS runner availability and select a supported fallback runner/Xcode architecture before starting the next exact-head attempt.",
+      "When an Apple runner starts, require full iOS simulator build plus XCTest and macOS app/DMG/MCP/storage checks; archive and scan all produced artifacts on D:.",
       "If the keyboard remains absent after the 8-second test wait, repair application focus restoration and rerun the complete iOS simulator suite; preserve the quote-content assertion.",
-      "Keep all 12×5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated code head at 21c2953 until all current-head workflows pass.",
+      "Keep all 12×5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated code head at 21c2953 until required current-head workflows pass.",
       "Continue physical-device interruption, process-death, low-storage, accessibility and upgrade/recovery acceptance."
     ],
     "previous_ios_failure": {
@@ -1267,7 +1279,7 @@
       "scope": "UI test only",
       "app_source_changed": false,
       "current_ios_run": 49327123564,
-      "status": "queued"
+      "status": "not_validated_four_attempts_cancelled_before_runner"
     },
     "current_head_artifacts_b77fcf1": {
       "status": "partially_archived",
@@ -1312,10 +1324,12 @@
         "credential_pattern_hits": 0
       },
       "ios": {
-        "status": "pending"
+        "status": "pending_no_runner_no_artifact"
       },
       "macos": {
-        "status": "pending"
+        "status": "pending_no_runner_no_artifact",
+        "run_id": 49327123571,
+        "job_id": 151827818603
       }
     }
   },
@@ -4851,6 +4865,41 @@
           "scan": "installer sidecar checksum matches; no unsafe paths/CRC/credential hits"
         }
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+      "summary": "Android and Windows passed; all four exact-head iOS and macOS attempts were cancelled before runner allocation with zero steps.",
+      "status": "blocked_on_hosted_apple_runner_allocation",
+      "workflow_runs": [
+        {
+          "name": "iOS",
+          "run_id": 49327123564,
+          "attempt_job_ids": [
+            151785910562,
+            151800725332,
+            151813374593,
+            151827848493
+          ],
+          "status": "cancelled_before_runner",
+          "steps": 0,
+          "logs": "404"
+        },
+        {
+          "name": "macOS",
+          "run_id": 49327123571,
+          "attempt_job_ids": [
+            151785904632,
+            151800697330,
+            151813389557,
+            151827818603
+          ],
+          "status": "cancelled_before_runner",
+          "steps": 0,
+          "logs": "404"
+        }
+      ],
+      "result": "No Apple build/test evidence. Keep iOS/macOS partial and T04/T05 in_progress; no coverage cells changed."
     }
   ]
 }

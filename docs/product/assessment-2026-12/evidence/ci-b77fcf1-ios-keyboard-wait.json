@@ -29,19 +29,23 @@
       "ios_cancelled_jobs": [
         151785910562,
         151800725332,
-        151813374593
+        151813374593,
+        151827848493
       ],
       "ios_latest_job": 151827848493,
       "macos_cancelled_jobs": [
         151785904632,
         151800697330,
-        151813389557
+        151813389557,
+        151827818603
       ],
       "macos_latest_job": 151827818603,
       "previous_jobs_status": "cancelled_before_runner",
       "previous_jobs_steps": 0,
-      "latest_retry_status": "queued",
-      "interpretation": "Three attempts on each Apple workflow ended before runner allocation with zero steps; no application build or tests ran. Fourth attempts are queued."
+      "latest_retry_status": "cancelled_before_runner",
+      "interpretation": "All four attempts on each Apple workflow ended cancelled before runner allocation with zero steps; latest logs endpoints returned 404. No application build/test ran and no retry is queued.",
+      "latest_retry_steps": 0,
+      "latest_retry_log_status": "404_blob_not_found"
     }
   },
   "superseded_retries": [
@@ -93,28 +97,28 @@
     {
       "name": "ios",
       "run_id": 49327123564,
-      "status": "fourth_attempt_queued_after_three_runner_cancellations",
+      "status": "cancelled_before_runner_after_four_attempts",
       "previous_job_id": 151785910562,
       "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
       "job_id": 151827848493,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
       "previous_retry_job_id": 151800725332,
       "previous_retry_result": "cancelled before runner allocation; zero steps; log artifact unavailable (404)",
-      "result": "Fourth exact-head attempt queued; no simulator build or XCTest result yet.",
+      "result": "Fourth attempt cancelled before runner allocation; zero steps; logs endpoint returned 404; no simulator build/XCTest and no retry queued.",
       "second_retry_job_id": 151813374593,
       "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result"
     },
     {
       "name": "macos",
       "run_id": 49327123571,
-      "status": "fourth_attempt_queued_after_three_runner_cancellations",
+      "status": "cancelled_before_runner_after_four_attempts",
       "previous_job_id": 151785904632,
       "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
       "job_id": 151827818603,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
       "previous_retry_job_id": 151800697330,
       "previous_retry_result": "cancelled before runner allocation; zero steps; log artifact unavailable (404)",
-      "result": "Fourth exact-head attempt queued; no app/DMG or storage result yet.",
+      "result": "Fourth attempt cancelled before runner allocation; zero steps; logs endpoint returned 404; no app/DMG/MCP/storage result and no retry queued.",
       "second_retry_job_id": 151813389557,
       "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result"
     },
@@ -139,8 +143,8 @@
     "source_encoding": "passed; 218 tracked source/configuration files",
     "git_whitespace": "passed",
     "artifacts": "Android and Windows packages matched GitHub SHA-256 digests; archive scans, installer manifest, and raw installer binary credential scan passed",
-    "ios_host": "Windows host has no Xcode simulator; current iOS job remains queued",
-    "ios_macos_hosted_jobs": "Three attempts on each exact-head Apple workflow were cancelled before runner allocation with zero steps. Fourth attempts 151827848493 and 151827818603 are queued, without build/test results."
+    "ios_host": "Windows host has no Xcode simulator; four exact-head Apple attempts were cancelled before runner allocation, without build/test evidence.",
+    "ios_macos_hosted_jobs": "All four attempts on each exact-head Apple workflow were cancelled before runner allocation with zero steps; latest logs returned 404. No retry is queued."
   },
   "acceptance": {
     "feature_coverage_changes": [],
@@ -150,7 +154,7 @@
     },
     "latest_fully_validated_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "artifacts_archived_for_new_head": true,
-    "next": "Wait for exact-head iOS job 151827848493 and macOS job 151827818603. Inspect build/test reports and scan any artifacts on D:. Keep all 12×5 feature cells unchanged, T04/T05 in_progress, and latest fully validated head at 21c2953 unless every required workflow passes."
+    "next": "Before the next exact-head Apple run, confirm hosted macOS runner availability and choose a supported fallback runner/Xcode architecture; then require the complete simulator/XCTest and app/DMG/MCP/storage workflows. Scan resulting artifacts on D:. Keep all 12×5 feature cells unchanged, T04/T05 in_progress, and latest fully validated head at 21c2953 until required workflows pass."
   },
   "current_head_artifact_scans": {
     "archive_root": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1",
@@ -204,5 +208,10 @@
       "denied_bytes": 0,
       "cancelled_pages_unrequested": 341
     }
+  },
+  "runner_context": {
+    "cause": "GitHub returned cancelled jobs with zero steps and no logs; the specific cancellation cause is not exposed.",
+    "guidance": "GitHub documents that macOS runner jobs may take longer to start during high demand.",
+    "source": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners"
   }
 }
