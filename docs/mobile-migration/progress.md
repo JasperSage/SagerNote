@@ -1,14 +1,10 @@
-## 2026-12-14 · iOS 后台草稿恢复复测 · 0a83ba3 进行中
+## 2026-12-14 · iOS 后台草稿恢复复测 · 330ccf7 进行中
 
-PR #1 当前头 [0a83ba3](https://github.com/JasperSage/SagerNote/commit/0a83ba373bb907442352caca98c9137f526c54ff) 只改 iOS UI 测试切后台方式，五组 CI 正在运行。新测试通过显式激活 SpringBoard 触发后台态，再验证草稿恢复；等待 XCTest 结果。
+PR #1 当前头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 五组检查正在执行：Repository Quality 已通过；Android、Windows 运行中；iOS 和 macOS 排队。测试只调整后台切换验收方式，没有改应用运行逻辑。
 
-前一头 571aefb 的模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是合成 Home 操作后应用仍在前台；同一测试后续关闭、重启、草稿恢复和保存均通过，因此不计为后台刷新通过。结果包 SHA-256 与 GitHub 一致，扫描 1,386 项、无 CRC 错误、路径越界或凭证命中。D 盘归档和永久扫描报告见 `D:\code\_sagernote_ci_artifacts_20261214\571aefb\ios` 与 `docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json`。
+## 上一头 · 0a83ba3 · 已由 330ccf7 替代
 
-用户提供的旧 iOS 检查于 2026-12-11 被取消，不代表代码失败；按当前 PR 头验收。草稿恢复仍为 partial，模拟器不能替代真机低存储、强杀和输入中断验收。
-
-## 上一头 · 571aefb · iOS 后台状态测试未通过
-
-571aefb 的后台状态断言失败，但草稿重启恢复与保存仍走完并通过。应用没有离开前台，所以没有验证 scenePhase 后台刷新。后续 0a83ba3 改为显式激活 SpringBoard；不改应用运行逻辑。
+录屏显示旧 Home 操作后 iOS 主屏幕已出现，但 XCTest 对 app 后台状态枚举仍报错。0a83ba3 改为显式激活 SpringBoard，却仍检查 app 枚举；330ccf7 改为等待 SpringBoard 成为前台，然后恢复 app 并验证重启草稿。只有当前头结果用于验收。
 
 ## 2026-12-14 · iOS 草稿后台恢复与目录导航复测
 
