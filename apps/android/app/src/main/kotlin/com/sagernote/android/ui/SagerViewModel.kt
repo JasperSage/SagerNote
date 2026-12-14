@@ -131,6 +131,11 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         editorDraftStore.write(draft)
     }
 
+    /** Flushes a small editor draft before Android stops the activity, without waiting on a debounce. */
+    fun saveEditorDraftImmediately(draft: EditorDraft) {
+        editorDraftStore.write(draft)
+    }
+
     suspend fun clearEditorDraft(draftId: String) = withContext(Dispatchers.IO) {
         editorDraftStore.remove(draftId)
     }

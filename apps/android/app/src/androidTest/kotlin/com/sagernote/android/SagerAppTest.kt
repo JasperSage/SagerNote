@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextRange
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sagernote.android.data.AgentConnectionStore
@@ -182,8 +183,16 @@ class SagerAppTest {
         compose.onNodeWithText("访谈示例").performClick()
         waitForText("表单提交访谈")
         compose.onNodeWithText("＋ 添加文字").performClick()
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
+        compose.mainClock.advanceTimeByFrame()
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        compose.waitUntil(5_000) {
+            drafts.read(draftId)?.content?.let { it.title == "草稿卡片标题" && it.body == "关窗后仍要恢复的正文" } == true
+        }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.mainClock.autoAdvance = true
         compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         compose.waitForIdle()

@@ -1,5 +1,7 @@
 package com.sagernote.android.ui
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -65,6 +67,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,6 +75,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
@@ -101,6 +105,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.sagernote.android.data.LibraryBundle
 import com.sagernote.android.data.EditorDraft
 import com.sagernote.android.data.EditorDraftContent
@@ -130,6 +137,37 @@ import kotlinx.serialization.json.longOrNull
 private sealed class PendingLibraryRestore {
     data class JsonBackup(val raw: String) : PendingLibraryRestore()
     data class BundleBackup(val prepared: LibraryBundle.PreparedImport) : PendingLibraryRestore()
+}
+
+@Composable
+private fun SaveDraftOnBackground(onBackground: () -> Unit) {
+    val context = LocalContext.current
+    val lifecycleOwner = remember(context) { context.findLifecycleOwner() }
+    val currentCallback by rememberUpdatedState(onBackground)
+
+    DisposableEffect(lifecycleOwner) {
+        val owner = lifecycleOwner
+        if (owner == null) {
+            onDispose {}
+        } else {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) currentCallback()
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer) }
+        }
+    }
+}
+
+private fun Context.findLifecycleOwner(): LifecycleOwner? {
+    var current = this
+    while (true) {
+        when (current) {
+            is LifecycleOwner -> return current
+            is ContextWrapper -> current = current.baseContext
+            else -> return null
+        }
+    }
 }
 
 private val SageLight = lightColorScheme(
@@ -1166,6 +1204,16 @@ private fun CardDialog(
             pending = JsonArray(emptyList())
         )
     )
+    SaveDraftOnBackground {
+        if (editing && draftReady && draftTouched) {
+            runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                .onSuccess {
+                    draftTouched = false
+                    draftMessage = "草稿已保存到本机。"
+                }
+                .onFailure { draftMessage = "草稿暂未安全保存。请返回应用后重试。" }
+        }
+    }
     LaunchedEffect(editing, draftReady, draftTouched, draftId, title, body.text, customValues, draftKind, draftType) {
         if (!editing || !draftReady || !draftTouched) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
@@ -1930,6 +1978,16 @@ private fun CreateDialog(
         savedAt = System.currentTimeMillis(),
         content = EditorDraftContent(kind = "note", title = title, body = body.text)
     )
+    SaveDraftOnBackground {
+        if (isNewNote && draftReady && draftTouched) {
+            runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                .onSuccess {
+                    draftTouched = false
+                    draftMessage = "草稿已保存到本机。"
+                }
+                .onFailure { draftMessage = "草稿暂未安全保存。请返回应用后重试。" }
+        }
+    }
     LaunchedEffect(isNewNote, draftReady, draftTouched, draftId, title, body.text) {
         if (!isNewNote || !draftReady || !draftTouched) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
