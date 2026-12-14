@@ -4,96 +4,70 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+    "code_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. Five iOS attempts and four macOS attempts have been cancelled before runner allocation with zero steps; latest logs return 404. A fifth macOS retry (job 151863239155) is queued with zero steps; iOS is not currently queued. No new Apple build/test result exists.",
-    "fix_commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
-    "fix": "The iOS UI test now waits up to 8 seconds for the keyboard after applying Markdown quote format, then checks toolbar geometry or reports a specific focus-restoration failure. The existing Markdown quote assertion remains unchanged; no application source changed.",
+    "current_issue": "Exact code head b4d7b1c: Repository Quality passed. Android has passed data/JVM tests and APK assembly and is running Android 35 Compose E2E. Windows is at the Tauri check. iOS #49357349267 and macOS #49357349279 remain queued with zero steps on macos-15-intel/Xcode 26.3. The previous 0d5c081 Windows run failed with EBUSY deleting canvas.sqlite-wal; the cleanup fix awaits exact-head CI.",
+    "fix_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "fix": "Fix Windows bundled MCP cleanup: await the child process close event, await all remaining children after failures, then remove the isolated temp directory using fs.rm recursive maxRetries=8 and retryDelay=250ms for transient Windows EBUSY locks. Keep the Apple runner/Xcode fallback from 0d5c081.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49327123441,
+        "run_id": 49357349265,
+        "job_id": 151894690968,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123441"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349265"
       },
       {
         "name": "android",
-        "run_id": 49327123589,
-        "status": "success",
-        "job_id": 151785904711,
-        "artifact_id": 16776521042,
-        "sha256": "1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c",
-        "tests": "28/28 Compose E2E; data/JVM tests and APK build passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123589"
-      },
-      {
-        "name": "ios",
-        "run_id": 49327123564,
-        "status": "cancelled_before_runner_after_five_attempts",
-        "job_id": 151848898671,
-        "result": "All five attempts cancelled before runner allocation with zero steps; latest log endpoint returned 404. No simulator build/XCTest result; no retry queued.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
-        "previous_job_id": 151785910562,
-        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
-        "previous_retry_job_id": 151800725332,
-        "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob",
-        "second_retry_job_id": 151813374593,
-        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result",
-        "cancelled_job_ids": [
-          151785910562,
-          151800725332,
-          151813374593,
-          151827848493,
-          151848898671
-        ]
-      },
-      {
-        "name": "macos",
-        "run_id": 49327123571,
-        "status": "fifth_attempt_queued_after_four_runner_cancellations",
-        "job_id": 151863239155,
-        "result": "Fifth retry queued with zero steps; no app/DMG/MCP/storage result yet.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
-        "previous_job_id": 151785904632,
-        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
-        "previous_retry_job_id": 151800697330,
-        "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob",
-        "second_retry_job_id": 151813389557,
-        "second_retry_result": "cancelled before runner allocation; zero steps; no build/test result",
-        "cancelled_job_ids": [
-          151785904632,
-          151800697330,
-          151813389557,
-          151827818603
-        ]
+        "run_id": 49357349443,
+        "job_id": 151894690211,
+        "status": "in_progress",
+        "step": "Run Compose end-to-end tests on Android 35",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
       },
       {
         "name": "windows",
-        "run_id": 49327123507,
-        "status": "success",
-        "job_id": 151785903939,
-        "artifact_id": 16777170922,
-        "sha256": "72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1",
-        "result": "Browser/MCP, local storage recovery, Rust, NSIS installer and T06 benchmark passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123507"
+        "run_id": 49357349262,
+        "job_id": 151894690493,
+        "status": "in_progress",
+        "step": "Check Tauri application",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
+      },
+      {
+        "name": "ios",
+        "run_id": 49357349267,
+        "job_id": 151894691180,
+        "status": "queued",
+        "runner": "macos-15-intel",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349267"
+      },
+      {
+        "name": "macos",
+        "run_id": 49357349279,
+        "job_id": 151894690843,
+        "status": "queued",
+        "runner": "macos-15-intel",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
       }
     ],
     "local_checks": [
-      "D: sensitive-data scan passed; no recognized credentials or private keys.",
-      "D: 12×5 coverage validator passed; no feature status cells changed.",
-      "D: shared contracts passed using portable Node 24.24.0.",
-      "D: UTF-8 validation passed for 218 tracked source/configuration files.",
-      "D: CRLF-aware Git whitespace check passed.",
-      "Android/Windows artifacts matched GitHub digests; ZIP path/CRC/credential scans passed; installer EXE SHA-256 matched its manifest and binary credential scan was clean.",
-      "Five iOS attempts and four macOS attempts were cancelled before runner allocation with zero steps; latest logs returned 404. macOS fifth retry 151863239155 is queued with zero steps. This Windows host has no Apple simulator/toolchain."
+      "PASS: sensitive-data scan; no recognized credentials or private keys.",
+      "PASS: 12 features x 5 platforms coverage validator; no feature status changed.",
+      "PASS: shared contracts using D: portable Node 24.24.0.",
+      "PASS: Web standalone package check.",
+      "PASS: all repository JSON files parse; exact iOS/macOS workflow YAML parses; git diff --check.",
+      "PASS: Node 24 --check on the exact updated Windows bundled MCP verifier from b4d7b1c.",
+      "Limit: local Windows host has no packaged release resources, so full bundled MCP/installer E2E is delegated to exact-head CI."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Monitor exact-head macOS retry job 151863239155; require app/DMG, packaged MCP, storage recovery and checksum evidence before acceptance.",
-      "After the macOS job terminates, inspect runner diagnostics; if acquired, rerun iOS alone and require simulator build, LaunchScreen check, unit tests and all UI tests.",
-      "If macOS is cancelled before runner allocation again, do not repeat unchanged labels immediately; select a supported alternate runner/Xcode architecture only with a documented rationale.",
-      "If the iOS keyboard behavior itself fails after the test starts, repair focus restoration and rerun the full iOS simulator suite; preserve the quote-content assertion.",
-      "Keep all 12×5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated code head at 21c2953 until required workflows pass.",
+      "Monitor b4d7b1c Windows run 49357349262; require bundled MCP cleanup, storage recovery, installer digest, and clean artifact path/CRC/credential scans.",
+      "Monitor iOS job 151894691180 and macOS job 151894690843; require actual runner steps and complete simulator/XCTest and app/DMG/MCP/storage workflows.",
+      "If Apple jobs again cancel before their first step, keep both platforms partial and record the attempt separately from source failures.",
+      "Keep all 12x5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated application head at 21c2953 until current-head results and remaining manual acceptance are complete.",
+      "The Ubuntu preview publisher is not exercised by pull_request; verify it only on an authorized main-branch push.",
       "Continue physical-device interruption, process-death, low-storage, accessibility and upgrade/recovery acceptance."
     ],
     "previous_ios_failure": {
@@ -1336,7 +1310,23 @@
         "run_id": 49327123571,
         "job_id": 151863239155
       }
-    }
+    },
+    "previous_windows_failure": {
+      "run_id": 49353966365,
+      "job_id": 151882575074,
+      "code_commit": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+      "failed_step": "Verify bundled Node and MCP access",
+      "error": "EBUSY: resource busy or locked, unlink canvas.sqlite-wal during temporary-directory removal",
+      "earlier_steps": "Browser/MCP E2E, storage recovery, Tauri, Rust, installer creation and recovery checks passed."
+    },
+    "previous_apple_attempts": {
+      "ios_run_id": 49353966332,
+      "ios_job_id": 151882575343,
+      "macos_run_id": 49353966747,
+      "macos_job_id": 151882575578,
+      "result": "Cancelled by PR head advancement to b4d7b1c; zero steps; no runner/build/test evidence."
+    },
+    "local_environment_note": "System Node v16.20.2 is unsupported by the shared contract verifier; use D:\\code\\tool-cache\\node-v24.24.0-win-x64\\node.exe. The local worktree has no packaged Windows release resources, so CI is required for full bundle verification."
   },
   "tasks": [
     {
@@ -4020,48 +4010,59 @@
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
-    "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "current_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
     "latest_ci_snapshot": {
-      "date": "2026-12-14",
-      "code_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
-      "workflow_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "date": "2026-12-15",
+      "code_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+      "workflow_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
       "runs": [
         {
           "name": "repository_quality",
-          "run_id": 49189724564,
+          "run_id": 49357349265,
+          "job_id": 151894690968,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349265"
         },
         {
           "name": "android",
-          "run_id": 49189724612,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
-        },
-        {
-          "name": "ios",
-          "run_id": 49189724635,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-        },
-        {
-          "name": "macos",
-          "run_id": 49189724643,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+          "run_id": 49357349443,
+          "job_id": 151894690211,
+          "status": "in_progress",
+          "step": "Run Compose end-to-end tests on Android 35",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
         },
         {
           "name": "windows",
-          "run_id": 49189724560,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+          "run_id": 49357349262,
+          "job_id": 151894690493,
+          "status": "in_progress",
+          "step": "Check Tauri application",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
+        },
+        {
+          "name": "ios",
+          "run_id": 49357349267,
+          "job_id": 151894691180,
+          "status": "queued",
+          "runner": "macos-15-intel",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349267"
+        },
+        {
+          "name": "macos",
+          "run_id": 49357349279,
+          "job_id": 151894690843,
+          "status": "queued",
+          "runner": "macos-15-intel",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Exact head 3018348 passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12×5 matrix checks. iOS simulator app and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. Android emulator tests, Web/Windows, and WebKit/macOS packaging/MCP/recovery passed. This commit changes only iOS UI-test assertions, so feature/platform coverage statuses did not change. latest_validation_head advances to this exact five-workflow-green head; real-device, accessibility, low-storage and upgrade/recovery acceptance remains open."
+      "note": "Exact head b4d7b1c. Repository Quality passed; Android is running Compose E2E and Windows is running the Tauri check; iOS/macOS are queued with zero steps on macos-15-intel. The prior 0d5c081 Windows bundled MCP cleanup failed with EBUSY and is fixed in this commit; its Apple jobs were cancelled when the PR head advanced. No new Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
     },
-    "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "test_commit_note": "All five exact-head CI workflows passed on 3018348. This test-only iOS correction does not change feature-level evidence cells or their audited tested commits. latest_validation_head now identifies the latest fully automated five-platform code head; manual device and recovery acceptance remains open. No coverage cell was promoted.",
     "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
@@ -4978,6 +4979,98 @@
         }
       ],
       "result": "No Apple build/test result on b77fcf1. Keep iOS/macOS partial and T04/T05 in_progress."
+    },
+    {
+      "date": "2026-12-15",
+      "code_head": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+      "summary": "macos-15 Intel retry reached Windows CI but exposed a bundled MCP cleanup EBUSY; queued iOS/macOS jobs were cancelled when head advanced to b4d7b1c.",
+      "status": "superseded_after_windows_cleanup_failure",
+      "workflow_runs": [
+        {
+          "name": "Repository Quality",
+          "run_id": 49353966312,
+          "status": "success"
+        },
+        {
+          "name": "Android",
+          "run_id": 49353966402,
+          "status": "success",
+          "tests": "28/28 Android 35 Compose E2E"
+        },
+        {
+          "name": "Windows",
+          "run_id": 49353966365,
+          "job_id": 151882575074,
+          "status": "failure",
+          "step": "Verify bundled Node and MCP access",
+          "error": "EBUSY unlink canvas.sqlite-wal during temporary-directory cleanup"
+        },
+        {
+          "name": "iOS",
+          "run_id": 49353966332,
+          "job_id": 151882575343,
+          "status": "cancelled_by_head_advance",
+          "steps": 0
+        },
+        {
+          "name": "macOS",
+          "run_id": 49353966747,
+          "job_id": 151882575578,
+          "status": "cancelled_by_head_advance",
+          "steps": 0
+        }
+      ],
+      "result": "Repository Quality and Android passed. Windows bundle MCP failed while cleanup unlinked canvas.sqlite-wal after earlier build, E2E and recovery steps passed. iOS/macOS were cancelled by concurrency after b4d7b1c advanced the head, with zero steps. No Apple result; no coverage changes."
+    },
+    {
+      "date": "2026-12-15",
+      "code_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+      "summary": "Fix Windows packaged MCP cleanup race and retry Apple CI on macos-15 Intel; exact-head workflows running.",
+      "status": "in_progress",
+      "workflow_runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49357349265,
+          "job_id": 151894690968,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349265"
+        },
+        {
+          "name": "android",
+          "run_id": 49357349443,
+          "job_id": 151894690211,
+          "status": "in_progress",
+          "step": "Run Compose end-to-end tests on Android 35",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
+        },
+        {
+          "name": "windows",
+          "run_id": 49357349262,
+          "job_id": 151894690493,
+          "status": "in_progress",
+          "step": "Check Tauri application",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
+        },
+        {
+          "name": "ios",
+          "run_id": 49357349267,
+          "job_id": 151894691180,
+          "status": "queued",
+          "runner": "macos-15-intel",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349267"
+        },
+        {
+          "name": "macos",
+          "run_id": 49357349279,
+          "job_id": 151894690843,
+          "status": "queued",
+          "runner": "macos-15-intel",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
+        }
+      ],
+      "result": "Repository Quality passed. Android/Windows in progress; iOS/macOS queued with zero steps. No acceptance status changes; latest validated head remains 21c2953."
     }
   ]
 }

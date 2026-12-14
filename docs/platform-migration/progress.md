@@ -1,3 +1,17 @@
+## Latest execution · 2026-12-15 · code head b4d7b1c · Windows cleanup fix; five-platform checks in progress
+
+Commit [b4d7b1c](https://github.com/JasperSage/SagerNote/commit/b4d7b1ca6e312ca2c743f55030818d3f2693b84d) fixes a Windows cleanup race found on the previous head. The bundled MCP verifier now waits for the child process `close` event, waits for remaining children after a failure, and retries temporary directory removal for transient `EBUSY` locks (eight bounded retries at 250 ms). The 0d5c081 Windows run passed browser/MCP, storage, Rust and installer creation, then failed while removing `canvas.sqlite-wal`. Its iOS/macOS jobs were cancelled with zero steps when b4d7b1c advanced the PR head; they produced no Apple build/test evidence.
+
+At exact head b4d7b1c, Repository Quality [#49357349265](https://github.com/JasperSage/SagerNote/actions/runs/49357349265) passed. Android [#49357349443](https://github.com/JasperSage/SagerNote/actions/runs/49357349443) passed data/JVM checks and APK assembly and is running Android 35 Compose E2E. Windows [#49357349262](https://github.com/JasperSage/SagerNote/actions/runs/49357349262) is at the Tauri check. iOS [#49357349267](https://github.com/JasperSage/SagerNote/actions/runs/49357349267), job 151894691180, and macOS [#49357349279](https://github.com/JasperSage/SagerNote/actions/runs/49357349279), job 151894690843, are queued on `macos-15-intel` with zero steps. No new Apple build/test result exists.
+
+D: sensitive-data scan, 12×5 matrix validator, shared contracts with portable Node 24.24.0, Web standalone pack check, repository JSON parse, exact iOS/macOS YAML parse, `node --check` for the changed MCP verifier and `git diff --check` passed. This Windows host has no packaged release resources, so it cannot run bundled MCP end-to-end locally; the exact-head CI is running that acceptance.
+
+No feature coverage cell changed. Keep iOS/macOS partial, T04/T05 in progress and latest fully validated application head at 21c2953. Next inspect the full Windows workflow and artifacts, then the iOS simulator build/XCTest and macOS app/DMG/MCP/storage results. The Ubuntu preview publisher remains push-to-main only and is not exercised by a pull request. Do not merge or release.
+
+## Previous execution · 2026-12-15 · workflow head 0d5c081 · runner fallback and Windows cleanup failure
+
+Workflow-only commit [0d5c081](https://github.com/JasperSage/SagerNote/commit/0d5c081b5d7c70a9840f9c1706b470d369e71e6c) switched the Apple build jobs to the supported macos-15 Intel/Xcode 26.3 pool and moved the main-push-only macOS preview publisher to Ubuntu. Repository Quality and Android (28/28 Compose E2E) passed. Windows reached installer creation and storage recovery, then failed while cleanup attempted to unlink `canvas.sqlite-wal` with `EBUSY`. The iOS and macOS jobs remained queued with zero steps and were cancelled by the next PR-head update. Commit b4d7b1c fixes the Windows cleanup race; current Apple jobs are separately running or queued.
+
 ## Latest execution · 2026-12-15 · code head b77fcf1
 
 The iOS UI test now waits up to 8 seconds for the software keyboard after applying a Markdown quote format. The prior failure showed the Markdown body update succeeded, but the test requested the keyboard frame before focus restoration completed. This is test-only synchronization; application behavior still requires simulator validation.

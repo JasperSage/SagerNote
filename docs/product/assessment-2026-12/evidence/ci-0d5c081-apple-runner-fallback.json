@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+  "change": {
+    "commit": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+    "message": "ci: retry Apple builds on macOS 15 Intel",
+    "scope": "GitHub Actions configuration only",
+    "application_source_changed": false
+  },
+  "rationale": {
+    "previous_ios_attempts": 5,
+    "previous_macos_attempts": 5,
+    "result": "Both fifth attempts were cancelled before runner allocation with runner_id=0 and zero steps. Workflow fallback selected supported macos-15 Intel/Xcode 26.3. macOS preview publishing moved to ubuntu-latest but remains main-push-only.",
+    "runner_docs": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+    "macos15_image": "https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md"
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49353966312,
+      "status": "success"
+    },
+    {
+      "name": "android",
+      "run_id": 49353966402,
+      "status": "success",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E",
+      "artifact_id": 16791683910,
+      "sha256": "4a94fd39dc702a3c37fa9b15cfac66eb43d220fa7234b97b596db8c50a6a08bd"
+    },
+    {
+      "name": "windows",
+      "run_id": 49353966365,
+      "job_id": 151882575074,
+      "status": "failure",
+      "step": "Verify bundled Node and MCP access",
+      "error": "EBUSY unlink canvas.sqlite-wal during temp cleanup"
+    },
+    {
+      "name": "ios",
+      "run_id": 49353966332,
+      "job_id": 151882575343,
+      "status": "cancelled_by_head_advance",
+      "steps": 0
+    },
+    {
+      "name": "macos",
+      "run_id": 49353966747,
+      "job_id": 151882575578,
+      "status": "cancelled_by_head_advance",
+      "steps": 0
+    }
+  ],
+  "follow_up": {
+    "fix_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "windows_error": "EBUSY: resource busy or locked, unlink canvas.sqlite-wal",
+    "apple": "iOS/macOS queued jobs were cancelled with zero steps when PR head advanced. No Apple build/test."
+  },
+  "local_checks": {
+    "sensitive_data": "passed",
+    "platform_coverage": "passed; 12 features x 5 platforms; statuses unchanged",
+    "contracts": "passed using Node 24.24.0",
+    "web_pack": "passed",
+    "yaml": "exact workflows parse",
+    "json": "all repository JSON files parse",
+    "whitespace": "passed"
+  },
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "T04": "in_progress",
+    "T05": "in_progress",
+    "ios": "partial",
+    "macos": "partial",
+    "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce"
+  }
+}
