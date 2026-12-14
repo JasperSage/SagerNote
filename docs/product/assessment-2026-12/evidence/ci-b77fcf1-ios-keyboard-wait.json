@@ -26,16 +26,18 @@
       "credential_pattern_hits": 0
     },
     "current_retry_state": {
-      "ios_original_job": 151785910562,
-      "ios_retry_job": 151800725332,
-      "ios_original_status": "cancelled_before_runner",
-      "ios_original_steps": 0,
-      "macos_original_job": 151785904632,
-      "macos_retry_job": 151800697330,
-      "macos_original_status": "cancelled_before_runner",
-      "macos_original_steps": 0,
-      "retry_status": "queued",
-      "interpretation": "Runner allocation interruption only; neither cancellation provides build, test, or source-failure evidence."
+      "ios_initial_job": 151785910562,
+      "ios_first_retry_job": 151800725332,
+      "ios_first_retry_status": "cancelled_before_runner",
+      "ios_first_retry_steps": 0,
+      "ios_second_retry_job": 151813374593,
+      "macos_initial_job": 151785904632,
+      "macos_first_retry_job": 151800697330,
+      "macos_first_retry_status": "cancelled_before_runner",
+      "macos_first_retry_steps": 0,
+      "macos_second_retry_job": 151813389557,
+      "latest_retry_status": "queued",
+      "interpretation": "Both first and second attempts ended before runner allocation; zero steps means no build or test result. The first retry log endpoint returned 404 (no runner log blob)."
     }
   },
   "superseded_retries": [
@@ -87,20 +89,26 @@
     {
       "name": "ios",
       "run_id": 49327123564,
-      "status": "retry_queued_after_runner_cancellation",
+      "status": "second_retry_queued_after_two_runner_cancellations",
       "previous_job_id": 151785910562,
       "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
-      "job_id": 151800725332,
-      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564"
+      "job_id": 151813374593,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
+      "previous_retry_job_id": 151800725332,
+      "previous_retry_result": "cancelled before runner allocation; zero steps; log artifact unavailable (404)",
+      "result": "Second retry queued; no simulator build or XCTest result yet."
     },
     {
       "name": "macos",
       "run_id": 49327123571,
-      "status": "retry_queued_after_runner_cancellation",
+      "status": "second_retry_queued_after_two_runner_cancellations",
       "previous_job_id": 151785904632,
       "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
-      "job_id": 151800697330,
-      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571"
+      "job_id": 151813389557,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
+      "previous_retry_job_id": 151800697330,
+      "previous_retry_result": "cancelled before runner allocation; zero steps; log artifact unavailable (404)",
+      "result": "Second retry queued; no app/DMG or storage result yet."
     },
     {
       "name": "windows",
@@ -124,7 +132,7 @@
     "git_whitespace": "passed",
     "artifacts": "Android and Windows packages matched GitHub SHA-256 digests; archive scans, installer manifest, and raw installer binary credential scan passed",
     "ios_host": "Windows host has no Xcode simulator; current iOS job remains queued",
-    "ios_macos_hosted_jobs": "The first exact-head iOS/macOS jobs were cancelled before runner allocation with zero steps; exact-head retries 151800725332 and 151800697330 are queued, without build/test results."
+    "ios_macos_hosted_jobs": "Initial exact-head jobs and first retries were cancelled before runner allocation with zero steps; second retries 151813374593 and 151813389557 are queued, without build/test results."
   },
   "acceptance": {
     "feature_coverage_changes": [],
@@ -134,7 +142,7 @@
     },
     "latest_fully_validated_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "artifacts_archived_for_new_head": true,
-    "next": "Wait for exact-head iOS job 151800725332 and macOS job 151800697330. Inspect build/test reports and scan any artifacts on D:. Keep all 12×5 feature cells unchanged, T04/T05 in_progress, and latest fully validated head at 21c2953 unless every required workflow passes."
+    "next": "Wait for exact-head iOS job 151813374593 and macOS job 151813389557. Inspect build/test reports and scan any artifacts on D:. Keep all 12×5 feature cells unchanged, T04/T05 in_progress, and latest fully validated head at 21c2953 unless every required workflow passes."
   },
   "current_head_artifact_scans": {
     "archive_root": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1",

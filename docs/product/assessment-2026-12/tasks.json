@@ -6,7 +6,7 @@
     "updated_at": "2026-12-15",
     "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. The first exact-head iOS and macOS jobs were cancelled before runner allocation with zero steps. Exact-head retries are queued (iOS job 151800725332; macOS job 151800697330), so neither has a new build/test result. The iOS change is test-only and waits up to 8 seconds after Markdown quote formatting for keyboard restoration. Keep platform feature coverage unchanged.",
+    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. Initial iOS/macOS jobs and their first retries were cancelled before runner allocation with zero steps; log artifacts were unavailable (404). Second retries are queued (iOS job 151813374593; macOS job 151813389557), so neither has a new build/test result. The iOS change is test-only and waits up to 8 seconds after Markdown quote formatting for keyboard restoration. Keep platform feature coverage unchanged.",
     "fix_commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
     "fix": "The iOS UI test now waits up to 8 seconds for the keyboard after applying Markdown quote format, then checks toolbar geometry or reports a specific focus-restoration failure. The existing Markdown quote assertion remains unchanged; no application source changed.",
     "current_head_runs": [
@@ -29,22 +29,26 @@
       {
         "name": "ios",
         "run_id": 49327123564,
-        "status": "retry_queued_after_runner_cancellation",
-        "job_id": 151800725332,
-        "result": "Exact-head retry queued; no build or XCTest result yet.",
+        "status": "second_retry_queued_after_two_runner_cancellations",
+        "job_id": 151813374593,
+        "result": "Second exact-head retry queued; no build or XCTest result yet.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
         "previous_job_id": 151785910562,
-        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result"
+        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
+        "previous_retry_job_id": 151800725332,
+        "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob"
       },
       {
         "name": "macos",
         "run_id": 49327123571,
-        "status": "retry_queued_after_runner_cancellation",
-        "job_id": 151800697330,
-        "result": "Exact-head retry queued; no app/DMG or storage result yet.",
+        "status": "second_retry_queued_after_two_runner_cancellations",
+        "job_id": 151813389557,
+        "result": "Second exact-head retry queued; no app/DMG or storage result yet.",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
         "previous_job_id": 151785904632,
-        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result"
+        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
+        "previous_retry_job_id": 151800697330,
+        "previous_retry_result": "cancelled before runner allocation; zero steps; no log blob"
       },
       {
         "name": "windows",
@@ -68,7 +72,7 @@
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Finish exact-head iOS retry job 151800725332 and macOS retry job 151800697330; inspect simulator/XCTest and app/DMG/MCP/storage reports.",
+      "Finish exact-head iOS retry job 151813374593 and macOS retry job 151813389557; inspect simulator/XCTest and app/DMG/MCP/storage reports.",
       "Archive and scan iOS/macOS artifacts on D: after those workflows produce artifacts.",
       "If the keyboard remains absent after the 8-second test wait, repair application focus restoration and rerun the complete iOS simulator suite; preserve the quote-content assertion.",
       "Keep all 12×5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated code head at 21c2953 until all current-head workflows pass.",
