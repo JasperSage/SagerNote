@@ -6,7 +6,7 @@
     "updated_at": "2026-12-15",
     "code_head": "6d701b3a30101baabd835158b223f67a339154c2",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head 6d701b3: Repository Quality, Android 28/28 Compose E2E and Windows installer/storage/MCP passed. First iOS and macOS jobs were cancelled after 15 minutes with zero steps and no runner; this is not a code failure or platform pass. iOS attempt 2 is queued, macOS awaits retry. Exact-head D: privacy, 12x5 coverage, shared contracts, verifier syntax and bundled MCP checks passed.",
+    "current_issue": "The user-reported iOS check 48745167611 (source head dec5b77, attempt 2) ran 15 minutes with zero steps, then was cancelled. Current-head 6d701b3 iOS/macOS first attempts were likewise cancelled after 15 minutes without a runner; Android/Windows/Repository Quality passed. iOS retry attempt 2 is queued. No Apple compile/XCTest evidence; treat this as runner allocation, not a source failure.",
     "fix_commit": "6d701b3a30101baabd835158b223f67a339154c2",
     "fix": "Initialize the tracked bundled-MCP child processes as a Map so .set()/.entries() cleanup logic works. This changes only a release verification script; no application runtime, schema or storage behavior.",
     "current_head_runs": [
@@ -5160,7 +5160,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
         }
       ],
-      "result": "Repository Quality, Android 28/28 Compose E2E and Windows installer/storage/MCP passed. First Apple attempts cancelled after 15 minutes with zero steps; iOS retry attempt 2 is queued, macOS retry pending. No coverage changes; latest fully validated application head remains 21c2953."
+      "result": "Android/Windows/Repository Quality passed. The user-reported iOS job on dec5b77 and current-head iOS/macOS attempts were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued, macOS retry pending. No coverage changes."
     }
   ]
 }

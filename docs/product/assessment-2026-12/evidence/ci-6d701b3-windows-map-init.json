@@ -99,7 +99,7 @@
     "ios": "partial; first attempt cancelled before runner after 15 minutes; attempt 2 is queued with zero steps",
     "macos": "partial; first attempt cancelled before runner after 15 minutes; retry pending",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "The Apple cancellations produced no simulator/app build or test results. Do not treat them as code failures or passes. No platform or feature status promotion; physical-device, recovery and accessibility acceptance remain open."
+    "note": "The original user-reported iOS check 48745167611, plus current-head Apple first attempts, had zero steps and were cancelled after 15 minutes. This is runner-allocation evidence, not source failure or platform acceptance. iOS attempt 2 remains queued; macOS retry pending. No platform or feature status promotion."
   },
   "artifacts": {
     "android": {
@@ -152,5 +152,18 @@
       "completed_at": "2026-12-14T18:44:12Z",
       "elapsed_minutes": 15.05
     }
-  ]
+  ],
+  "original_user_reported_check": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "head": "dec5b77e73d20abc58c16ff75002c9a4684d5a4e",
+    "attempt": 2,
+    "created_at": "2026-12-11T08:28:41Z",
+    "run_started_at": "2026-12-11T08:45:20Z",
+    "updated_at": "2026-12-11T09:00:23Z",
+    "run_conclusion": "failure",
+    "job_conclusion": "cancelled",
+    "job_steps": 0,
+    "diagnosis": "The check was cancelled after a 15-minute hosted-runner wait. No build or unit test step ran; this is not a test failure."
+  }
 }

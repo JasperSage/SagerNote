@@ -1361,7 +1361,7 @@
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head 6d701b3: Repository Quality, Android (28/28 Compose E2E) and Windows (installer, storage recovery, MCP) passed. First iOS/macOS attempts were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued; macOS awaits retry. D: exact-head privacy, matrix, contracts, verifier syntax and packaged MCP checks passed. Keep all coverage cells unchanged."
+    "note": "Exact head 6d701b3: Repository Quality, Android (28/28 Compose E2E) and Windows (installer, storage recovery, MCP) passed. User-reported iOS check 48745167611 on dec5b77 and current-head iOS/macOS first attempts were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued; macOS awaits retry. No Apple build/test result. Keep all coverage cells unchanged."
   },
   "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
   "current_head": "6d701b3a30101baabd835158b223f67a339154c2",
@@ -1412,5 +1412,5 @@
     "note": "Exact head 6d05436 passed Repository Quality, Android (28/28 including Android 35 Compose E2E) and Windows. macOS is building the App/DMG; iOS is still installing XcodeGen and has no simulator/XCTest result. Android artifact 16751706579 digest matches GitHub; 57 entries, 28 tests and 0 failures, with 0 unsafe paths, CRC errors or credential-pattern hits. The prior e14 Android draft-recovery E2E failed because the saved status could describe a stale pre-body snapshot; its artifact also scanned clean. No coverage cells changed; T04 remains in_progress."
   },
   "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head 6d701b3: Repository Quality, Android 28/28 and Windows installer/storage/MCP passed. Apple attempt 1 was cancelled with zero runner steps after 15 minutes; iOS attempt 2 is queued, macOS awaits retry. This is runner-availability evidence only. Keep iOS/macOS partial, all feature/platform cells unchanged, T04/T05 in_progress and latest_validation_head at 21c2953."
+  "audit_note": "Exact head 6d701b3: Repository Quality, Android 28/28 and Windows installer/storage/MCP passed. The user-reported iOS run 48745167611 and current-head Apple attempts were cancelled with zero runner steps after 15 minutes. iOS attempt 2 is queued, macOS retry pending. This is runner-allocation evidence only; keep iOS/macOS partial, all feature/platform cells unchanged, T04/T05 in_progress and latest_validation_head at 21c2953."
 }
