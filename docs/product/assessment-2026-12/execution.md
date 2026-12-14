@@ -1,18 +1,20 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 9efe763 · Android 与仓库检查通过，三端构建中
+#### 2026-12-14 · PR #1 head 9efe763 · Android、Windows 与仓库检查通过
 
-当前代码头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 只调整 Android 重排 UI 测试的查询和等待：每次移动后重新查找菜单、滚动到可见位置、等布局稳定，并确认前一个菜单已关闭。产品逻辑、共享数据契约、存储与 MCP 权限未改。
+当前代码头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 只调整 Android 重排 UI 测试的查询和等待；产品逻辑、共享数据契约、存储与 MCP 权限未改。
 
-- Repository Quality [#388](https://github.com/JasperSage/SagerNote/actions/runs/49181700420) 通过：敏感数据扫描、编码、共享契约和平台矩阵检查均通过。
-- Android [#283](https://github.com/JasperSage/SagerNote/actions/runs/49181700409) 通过：数据单测/APK 构建成功，Android 35 上 28/28 项 Compose E2E 通过。artifact [16704383900](https://github.com/JasperSage/SagerNote/actions/runs/49181700409/artifacts/16704383900) 已保存至 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\android\sagernote-android-283-1.zip`；SHA-256 `3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853` 与 GitHub digest 一致。完整扫描 57 个文件、18,537,221 字节，ZIP 校验通过，路径越界 0、凭据模式命中 0。
-- Windows [#224](https://github.com/JasperSage/SagerNote/actions/runs/49181700430) 正在构建 NSIS 安装包；macOS [#218](https://github.com/JasperSage/SagerNote/actions/runs/49181700394) 正在运行桌面宿主单测；iOS [#243](https://github.com/JasperSage/SagerNote/actions/runs/49181700403) 正在构建模拟器 App，runner 为 macos-26-intel。
-- 用户提供的旧 iOS 运行 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 15 分钟后取消，作业没有启动任何步骤且没有诊断日志，因此不能据此判为代码失败或通过。当前 #243 是新的精确提交验证；在 XCTest 完成前 iOS 仍未通过当前头验收。
+- Repository Quality [#388](https://github.com/JasperSage/SagerNote/actions/runs/49181700420) 通过：敏感数据扫描、编码、共享契约和平台矩阵检查。
+- Android [#283](https://github.com/JasperSage/SagerNote/actions/runs/49181700409) 通过：数据单测/APK 构建成功，Android 35 上 28/28 项 Compose E2E 通过。artifact [16704383900](https://github.com/JasperSage/SagerNote/actions/runs/49181700409/artifacts/16704383900) 已保存至 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\android\sagernote-android-283-1.zip`；SHA-256 与 GitHub digest 一致。全量扫描 57 个文件、18,537,221 字节，ZIP 校验通过，路径越界 0、凭据模式命中 0。
+- Windows [#224](https://github.com/JasperSage/SagerNote/actions/runs/49181700430) 通过浏览器/MCP、桌面布局、Rust 单测、NSIS 安装包构建、重启恢复、bundled Node/MCP 检查。安装包 artifact [16705365163](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16705365163) 位于 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows\sagernote-windows-installer.zip`；ZIP SHA-256 `e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d`，内层 EXE `604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508` 与清单一致。完整归档扫描 2 个成员、26,157,170 字节，路径越界 0、凭据命中 0。
+- Windows T06 性能 artifact [16704193279](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16704193279) SHA-256 `61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c`；8 MiB / 342 页、30 次冷启动样本，fresh-process p95 109.63 ms，首字节 p95 15.34 ms。此为 CI runner 基准。工件归档与全量扫描均在 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows\sagernote-t06-asset-pages-windows.zip` / `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows`。
+- macOS [#218](https://github.com/JasperSage/SagerNote/actions/runs/49181700394) 正在构建 App/DMG；iOS [#243](https://github.com/JasperSage/SagerNote/actions/runs/49181700403) 正在运行 XCTest，runner 为 macos-26-intel。
+- 用户提供的旧 iOS 运行 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 15 分钟后取消，作业未启动且没有诊断日志，不能据此判为代码失败或通过。新的 #243 尚未终态。
 - 前一头 579fbef 的 iOS 模拟器构建、LaunchScreen 检查、39/39 单测和 6/6 UI 测试通过；结果包已归档到 D 盘，1,364 个成员 / 132,838,099 字节全量扫描，路径越界 0、凭据命中 0。
 
-覆盖格没有因本次 test-only 改动而升级。当前 `latest_validation_head` 仍是 `e4dd021`；T04/T05 继续 in_progress，iOS/macOS 保持 partial，真实设备、无障碍、低存储、强制退出和升级恢复验收仍未完成。
+平台覆盖格没有因 test-only 改动升级。当前 `latest_validation_head` 仍是 `e4dd021`；T04/T05 继续 in_progress，iOS/macOS 保持 partial。真实设备、无障碍、低存储、强制退出和升级恢复验收仍未完成。
 
-下一步收齐 9efe763 的 iOS、macOS、Windows 终态，归档并校验每个结果包；仅在所有必需检查完成后推进验证头。
+下一步收齐 9efe763 的 iOS、macOS 终态并归档扫描构建产物；只有五个工作流全绿后才推进验证头。
 
 ## 前一轮执行记录（579fbef）
 
