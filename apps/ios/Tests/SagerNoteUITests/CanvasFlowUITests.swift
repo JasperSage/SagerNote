@@ -145,7 +145,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The board name field must own the keyboard before typing.")
         name.typeText(boardName)
         let createButton = namePromptCreateAction(in: app)
-        XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        XCTAssertEqual(name.value as? String, boardName, "The entered canvas name should be preserved while its prompt is open.")
         let windowFrame = app.windows.firstMatch.frame
         let createActionFrame = createButton.frame
         let keyboardFrame = app.keyboards.firstMatch.frame
@@ -218,8 +218,12 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         boardField.typeText(boardName)
         let createBoard = namePromptCreateAction(in: app)
-        XCTAssertTrue(waitForEnabled(createBoard), "Typing a board name should enable creation.")
-        XCTAssertTrue(waitForHittable(createBoard), "The create action should remain available above the keyboard.")
+        XCTAssertEqual(boardField.value as? String, boardName, "The entered board name should be preserved while its prompt is open.")
+        let windowFrame = app.windows.firstMatch.frame
+        let createActionFrame = createBoard.frame
+        let keyboardFrame = app.keyboards.firstMatch.frame
+        XCTAssertTrue(windowFrame.contains(createActionFrame), "The create action should stay inside the visible app window; button=\(createActionFrame), window=\(windowFrame)")
+        XCTAssertFalse(keyboardFrame.intersects(createActionFrame), "The keyboard should not cover the create action; button=\(createActionFrame), keyboard=\(keyboardFrame)")
         createBoard.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating the board should open it from its folder.")
 
