@@ -6,14 +6,14 @@
     "updated_at": "2026-12-14",
     "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "coverage_status_changes": [],
-    "current_issue": "Exact head 9efe763: Repository Quality (#388) passed, including sensitive-data and platform/schema checks; Android (#283) passed build/data tests and 28/28 Compose E2E. Android artifact 16704383900 is archived on D: with GitHub SHA-256 match; all 57 ZIP members (18,537,221 uncompressed bytes) scanned, with 0 unsafe paths, 0 CRC errors, and 0 credential-pattern hits. Windows (#224) is building the NSIS installer; macOS (#218) is running shared desktop host tests; iOS (#243) is building the simulator app on macos-26-intel. User-linked iOS run #48745167611 ended cancelled after 15 minutes with zero steps and no diagnostic logs; it is not current-head build/test evidence. The 579fbef predecessor iOS simulator/build and XCTest passed 39/39 unit plus 6/6 UI tests; its result bundle is archived and all 1,364 members were scanned. Keep latest_validation_head at e4dd021 until all exact-head workflows finish; no coverage status cells change.",
+    "current_issue": "Exact head 9efe763: Repository Quality (#388) and Android (#283) passed; Android completed 28/28 Compose E2E. Windows (#224) passed browser/MCP and desktop checks, Rust tests, NSIS installer build, storage restart/restore, and bundled Node/MCP verification. Android and Windows artifacts and the Windows T06 result are archived on D: with GitHub SHA-256 matches; whole-archive scans found no unsafe paths, CRC errors, or credential-pattern hits. macOS (#218) is building the app/DMG; iOS (#243) is running XCTest on macos-26-intel. User-linked iOS run #48745167611 was cancelled after 15 minutes with zero steps and no logs; it is not a current-head code failure or pass. The 579fbef predecessor iOS simulator/build and XCTest passed 39/39 unit plus 6/6 UI tests; archive fully scanned. Keep latest_validation_head at e4dd021 until all exact-head workflows finish; no platform coverage status cells change.",
     "fix_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "fix": "The current test-only patch replaces a cached SemanticsNodeInteraction with a fresh content-description lookup after each card move, scrolls it into view, waits for idle, and waits until the prior menu item disappears before reopening. It changes no application behavior, shared contract, storage, or MCP permissions.",
     "current_head_runs": [
       {
         "name": "windows",
         "run_id": 49181700430,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700430"
       },
       {
@@ -42,18 +42,18 @@
       }
     ],
     "local_checks": [
-      "Exact-head Repository Quality #388 passed its sensitive-data scan, shared contract, UTF-8, and 12×5 platform-matrix checks.",
-      "Exact-head Android #283 passed data/unit tests, APK assembly, and all 28 Android 35 Compose E2E cases (0 failures).",
-      "Android artifact 16704383900: D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip; SHA-256 3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853 matches GitHub. Full ZIP scan covered 57/57 files and 18,537,221 uncompressed bytes; 0 unsafe paths, 0 CRC errors, 0 credential-pattern hits.",
-      "On predecessor head 579fbef, iOS simulator build and LaunchScreen preflight passed; 39/39 unit tests and 6/6 UI tests passed. Result artifact 16704880281 is archived on D:; all 1,364 ZIP entries / 132,838,099 bytes scanned with 0 unsafe paths and 0 credential-pattern hits.",
-      "User-linked iOS run #48745167611 was cancelled after 15 minutes with no job steps or diagnostic logs. Current-head iOS #243 is a separate run on macos-26-intel and is compiling the simulator app.",
-      "Windows #224 is building its NSIS installer; macOS #218 has passed browser/contract/MCP checks and is running shared host unit tests. Neither is terminal yet."
+      "Repository Quality #388 passed sensitive-data, encoding, shared-contract, and 12×5 matrix checks.",
+      "Android #283 passed unit/data tests and 28/28 Compose E2E. Its artifact SHA matches GitHub; full archive scan: 57 files, 18,537,221 bytes, 0 unsafe paths, 0 CRC errors, 0 credential-pattern hits.",
+      "Windows #224 passed browser/MCP, desktop layout, Rust unit tests, NSIS build, storage restart/restore, and bundled Node/MCP checks. Installer ZIP e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d; inner installer 604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508; manifest digest matches. Full ZIP scan: 2 files, 26,157,170 bytes, 0 unsafe paths, 0 CRC errors, 0 credential hits.",
+      "Windows T06 artifact 61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c matches GitHub. Full archive scan: 1 file / 18,982 bytes, 0 unsafe paths, 0 CRC errors, 0 credential hits. 8 MiB / 342-page fixture, 30 cold samples; fresh-process p95 109.63 ms, first-byte p95 15.34 ms.",
+      "macOS #218 is building the app/DMG; iOS #243 is running XCTest on macos-26-intel. The old user-linked iOS job #48745167611 was cancelled with zero steps/logs; no code conclusion can be drawn from it.",
+      "Predecessor iOS head 579fbef passed simulator build, LaunchScreen preflight, 39/39 unit and 6/6 UI tests; archive is on D: and all 1,364 members / 132,838,099 bytes were scanned with 0 unsafe paths and 0 credential matches."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Wait for exact-head iOS #243, macOS #218, and Windows #224 terminal results; capture test counts, package checksums, storage recovery evidence, and diagnostic logs.",
-      "For the iOS result artifact, verify GitHub digest, ZIP integrity/path safety, and scan every member for credential patterns before recording it on D:.",
-      "Do not advance latest_validation_head or upgrade platform cells until all required exact-head workflows are complete; keep device, accessibility, low-storage, process-death, and upgrade acceptance explicitly open."
+      "Collect iOS #243 and macOS #218 terminal test/build results, artifact digests and full-member privacy scans.",
+      "Do not advance latest_validation_head until iOS, macOS, Windows, Android, and Repository Quality all finish successfully on exact head 9efe763.",
+      "Keep T04/T05 in progress and iOS/macOS partial until device, accessibility, low-storage, process-death, upgrade and recovery acceptance is recorded."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -168,6 +168,48 @@
             "digest_matches": true
           },
           "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip"
+        },
+        {
+          "platform": "windows",
+          "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+          "artifact": 16705365163,
+          "sha256": "e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d",
+          "installer_sha256": "604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508",
+          "scan": {
+            "entries": 2,
+            "files_scanned": 2,
+            "uncompressed_bytes_scanned": 26157170,
+            "unsafe_paths": 0,
+            "zip_crc_error": null,
+            "credential_pattern_hits": 0,
+            "sha256": "e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d",
+            "digest_matches": true
+          },
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\windows\\sagernote-windows-installer.zip"
+        },
+        {
+          "platform": "windows_t06",
+          "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+          "artifact": 16704193279,
+          "sha256": "61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c",
+          "scan": {
+            "entries": 1,
+            "files_scanned": 1,
+            "uncompressed_bytes_scanned": 18982,
+            "unsafe_paths": 0,
+            "zip_crc_error": null,
+            "credential_pattern_hits": 0,
+            "sha256": "61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c",
+            "digest_matches": true
+          },
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\windows\\sagernote-t06-asset-pages-windows.zip",
+          "metrics": {
+            "fixture_bytes": 8388608,
+            "pages": 342,
+            "repetitions": 30,
+            "process_p95_ms": 109.63,
+            "first_byte_p95_ms": 15.34
+          }
         }
       ],
       "current_head_artifacts": {
@@ -188,20 +230,33 @@
           },
           "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip"
         },
-        "ios": {
-          "status": "in_progress",
-          "run": 49181700403,
-          "step": "Build iOS simulator app"
-        },
         "windows": {
-          "status": "in_progress",
+          "status": "passed",
           "run": 49181700430,
-          "step": "Build Windows NSIS installer"
+          "artifact": 16705365163,
+          "sha256": "e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d",
+          "installer_sha256": "604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508",
+          "scan": {
+            "entries": 2,
+            "files_scanned": 2,
+            "uncompressed_bytes_scanned": 26157170,
+            "unsafe_paths": 0,
+            "zip_crc_error": null,
+            "credential_pattern_hits": 0,
+            "sha256": "e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d",
+            "digest_matches": true
+          },
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\windows\\sagernote-windows-installer.zip"
         },
         "macos": {
           "status": "in_progress",
           "run": 49181700394,
-          "step": "Run shared desktop host unit tests"
+          "step": "Build macOS app and DMG"
+        },
+        "ios": {
+          "status": "in_progress",
+          "run": 49181700403,
+          "step": "Run iOS unit tests"
         }
       }
     },
@@ -269,9 +324,9 @@
         49181700409
       ],
       "local_checks": [
-        "Repository Quality #388 passed on exact head 9efe763, including sensitive-data and shared-contract checks.",
-        "Android #283 passed all 28 Compose E2E tests; its artifact digest matches GitHub and the full archive scan found no unsafe paths, CRC errors, or credential patterns.",
-        "Windows #224, macOS #218, and iOS #243 are still running; latest_validation_head remains e4dd021."
+        "Repository Quality and Android passed on exact head 9efe763; Android 28/28 Compose E2E.",
+        "Windows passed full browser/MCP, desktop, Rust, NSIS and local recovery validation; installer and T06 artifacts were archived and scanned on D:.",
+        "macOS is building the app/DMG and iOS is running XCTest; latest_validation_head remains e4dd021."
       ],
       "coverage_status_changes": []
     },
