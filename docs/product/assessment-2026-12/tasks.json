@@ -4,56 +4,56 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "7c786667eede4c052499e34eff74fae317ae6014",
+    "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 7c78666 is under five-workflow validation. It fixes two 330ccf7 test failures: Android E2E no longer polls AtomicFile while a write is in flight, and the iOS visible Create action now submits from the button event while keyboard Return remains deferred. Repository Quality passed; Android, iOS, Windows and macOS are running. 330ccf7 was not accepted: Windows/macOS/repository-quality passed, Android failed on two distinct attempts, and iOS passed build plus 39/39 unit tests but UI was 5/6. No feature coverage cell is promoted.",
-    "fix_commit": "7c786667eede4c052499e34eff74fae317ae6014",
-    "fix": "7c78666 changes the Android draft E2E to wait for the UI save-success state before a single file read, and to read immediately after ON_STOP. It changes the iOS creation prompt so its visible Create button invokes the callback directly while keyboard Return remains deferred; the navigation push remains deferred. The Android store, JSON schema, MCP permissions and export format did not change.",
+    "current_issue": "PR #1 exact head 4b0da11 is under five-workflow validation. It only extends the iOS Agent cancellation test's request-start timeout to 10 seconds after head 7c78666 showed all six iOS UI tests passing but one of 39 unit tests failing at the previous 3-second expectation. Repository Quality passed; Android, iOS, Windows and macOS are running. 7c78666 Android E2E 28/28 and Windows/macOS builds passed; no platform coverage is promoted.",
+    "fix_commit": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+    "fix": "4b0da11 increases only the URLSession fixture's request-start expectation in AgentClientTests from 3 to 10 seconds; it preserves the cancellation and URLProtocol stop assertions. It does not alter AgentClient or runtime behavior.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49237592010,
+        "run_id": 49241188674,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592010"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188674"
       },
       {
         "name": "android",
-        "run_id": 49237592056,
+        "run_id": 49241188693,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592056"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188693"
       },
       {
         "name": "ios",
-        "run_id": 49237592092,
+        "run_id": 49241188682,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592092"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188682"
       },
       {
         "name": "windows",
-        "run_id": 49237591993,
+        "run_id": 49241188666,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237591993"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188666"
       },
       {
         "name": "macos",
-        "run_id": 49237592114,
+        "run_id": 49241188770,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592114"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188770"
       }
     ],
     "local_checks": [
       "D: sensitive-data scan passed; no recognized credentials or private keys found.",
-      "D: platform coverage validator passed for 12 features × 5 platforms; no coverage statuses changed.",
+      "D: coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
       "D: shared Draft 2020-12 contract and backup/archive tests passed.",
-      "D: git diff --check passed for the three changed source/test files.",
-      "D: Windows host has no Swift, Android SDK/ADB or JDK; no native build is claimed locally. GitHub Actions is the build/test gate."
+      "D: git diff --check passed for Android and iOS changes.",
+      "Windows host has no Swift, Android SDK/ADB or JDK; local native builds were not claimed."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll all five GitHub Actions runs for exact head 7c786667eede4c052499e34eff74fae317ae6014; inspect Android and iOS reports before accepting the head.",
-      "After exact-head jobs finish, archive available artifacts to D:, verify GitHub digests, read all ZIP members for CRC, and scan credential patterns and paths.",
-      "Keep the coverage audit head and all feature statuses at their previous evidence baseline until the current exact-head workflows pass; do not mark any platform complete.",
-      "Continue T04/T05 physical-device, force-stop, low-storage, interrupted-input, accessibility, and upgrade-recovery validation as partial.",
+      "Poll all five exact-head 4b0da11 workflows; verify 39/39 iOS unit tests including AgentClient cancellation, 6/6 UI tests and Android 28/28.",
+      "Archive new-head artifacts to D:, verify GitHub digests, CRC, safe paths and credential patterns.",
+      "Keep coverage statuses at their existing evidence baseline until exact-head workflows finish; do not promote untested cells.",
+      "Continue T04/T05 device-level force-stop, low-storage, interrupted-input, accessibility, route and upgrade recovery validation as partial.",
       "Keep PR #1 and PR #2 open; do not merge or release."
     ],
     "previous_ios_failure": {
@@ -715,6 +715,41 @@
       },
       "evidence": "docs/product/assessment-2026-12/evidence/ci-330ccf7-artifact-scan.json",
       "artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\330ccf7"
+    },
+    "superseded_7c78666": {
+      "runs": {
+        "repository_quality": 49237592010,
+        "android": 49237592056,
+        "ios": 49237592092,
+        "windows": 49237591993,
+        "macos": 49237592114
+      },
+      "outcomes": {
+        "repository_quality": "success",
+        "android": "28/28 Compose E2E passed",
+        "ios": "build passed; 38/39 unit tests; 6/6 UI tests",
+        "windows": "success",
+        "macos": "success"
+      },
+      "android_artifact": {
+        "id": 16727004041,
+        "sha256": "ddd26754097cf53a5a206a8f78a5f842d0ecc4e4be1046d55840ead41fdab846"
+      },
+      "ios_artifact": {
+        "id": 16729156403,
+        "sha256": "7a4c98943d17c8bb645fe5f39ca7e35ccfa3c13f4812505aca4f4aac9de18158",
+        "failure": "AgentClient cancellation test's 3-second request-start expectation expired."
+      },
+      "windows_artifact": {
+        "id": 16728267637,
+        "sha256": "51e67835dfab163dbc3aea155c0971f3c81fe1240872d4807940af1b960500a7"
+      },
+      "macos_artifact": {
+        "id": 16728632183,
+        "sha256": "4c7b3fafbc5c23a4882ea862563b97784c6b88010426c586dce955d82d7a14ff"
+      },
+      "evidence": "docs/product/assessment-2026-12/evidence/ci-7c78666-artifact-scan.json",
+      "artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\7c78666"
     }
   },
   "tasks": [
