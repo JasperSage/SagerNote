@@ -1,3 +1,11 @@
+## Latest execution · 2026-12-15 · code head b77fcf1
+
+The current change is limited to iOS UI-test timing after the Markdown quote toolbar. The test now waits for the keyboard to return before checking toolbar placement; it still fails clearly if the keyboard does not return within 8 seconds. No native editor, data contract, encrypted local storage, Agent, or MCP implementation changed.
+
+Repository Quality [#49327123441](https://github.com/JasperSage/SagerNote/actions/runs/49327123441), Android [#49327123589](https://github.com/JasperSage/SagerNote/actions/runs/49327123589) (28/28 Compose E2E), and Windows [#49327123507](https://github.com/JasperSage/SagerNote/actions/runs/49327123507) passed. The first exact-head iOS job [151785910562](https://github.com/JasperSage/SagerNote/actions/runs/49327123564/job/151785910562) and macOS job [151785904632](https://github.com/JasperSage/SagerNote/actions/runs/49327123571/job/151785904632) were cancelled before runner allocation (zero steps). Exact-head retries [iOS job 151800725332](https://github.com/JasperSage/SagerNote/actions/runs/49327123564/job/151800725332) and [macOS job 151800697330](https://github.com/JasperSage/SagerNote/actions/runs/49327123571/job/151800697330) are queued; neither platform has a new build/test result yet. D: artifact hashes and recursive scans are in the current evidence record.
+
+No platform acceptance changed. Keep T04/T05 in progress and iOS/macOS partial until exact-head workflows and the remaining device, interruption, storage, accessibility, and upgrade-recovery checks are completed. The older user-reported check #48745167611 was cancelled and provides no test evidence. See the [execution plan](../product/assessment-2026-12/execution.md) and [machine evidence](../product/assessment-2026-12/evidence/ci-b77fcf1-ios-keyboard-wait.json).
+
 ## Latest execution · 2026-12-14 · PR #1 head 6a53aca
 
 Android card order changes now await durable storage completion and continue in the ViewModel scope if the board screen closes. The order menu is disabled during the write. The E2E checks the persisted card position after each legal move and the dependency guard at the end.

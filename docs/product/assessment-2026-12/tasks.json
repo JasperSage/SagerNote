@@ -3,90 +3,76 @@
   "base_commit": "5ed754b8f09dda41e37c9c95e9df2229d817ccb3",
   "entry": "execution.md",
   "current_execution": {
-    "updated_at": "2026-12-14",
-    "code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+    "updated_at": "2026-12-15",
+    "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
     "coverage_status_changes": [],
-    "current_issue": "Exact head 6a53aca: Repository Quality, Android and Windows passed; macOS build/DMG plus MCP/storage recovery passed. iOS simulator build and 39/39 unit tests passed, but first UI attempt was 5/6 after XCTest could not find the keyboard following the Markdown quote-menu action. Retry attempt 2 waited 15 minutes and was cancelled before runner assignment (runner ID 0, zero steps). Attempt 3 is queued. The earlier Android SlotWriter Activity-disposal failure remains a separate unresolved stability follow-up. Do not promote feature acceptance or latest fully validated head.",
-    "fix_commit": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
-    "fix": "Android reorder now awaits the atomic save and StateFlow update through moveCardAndWait, with the write owned by viewModelScope so leaving the board cannot cancel the persistence/update sequence. Reorder menus are disabled during a save. Compose E2E observes card position 5→4→3 and verifies the blocked dependency move.",
+    "current_issue": "Exact code head b77fcf1: Repository Quality, Android and Windows passed. The first exact-head iOS and macOS jobs were cancelled before runner allocation with zero steps. Exact-head retries are queued (iOS job 151800725332; macOS job 151800697330), so neither has a new build/test result. The iOS change is test-only and waits up to 8 seconds after Markdown quote formatting for keyboard restoration. Keep platform feature coverage unchanged.",
+    "fix_commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+    "fix": "The iOS UI test now waits up to 8 seconds for the keyboard after applying Markdown quote format, then checks toolbar geometry or reports a specific focus-restoration failure. The existing Markdown quote assertion remains unchanged; no application source changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49310335062,
+        "run_id": 49327123441,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335062"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123441"
       },
       {
         "name": "android",
-        "run_id": 49310335090,
+        "run_id": 49327123589,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335090",
-        "job_id": 151725859170,
-        "artifact_id": 16765155672,
-        "sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
-        "result": "28/28 Compose E2E passed, including awaited reorder persistence/position assertions and dependency guard; data/JVM tests and APK build passed."
+        "job_id": 151785904711,
+        "artifact_id": 16776521042,
+        "sha256": "1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c",
+        "tests": "28/28 Compose E2E; data/JVM tests and APK build passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123589"
       },
       {
         "name": "ios",
-        "run_id": 49310335034,
-        "status": "queued_attempt_3",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034",
-        "job_id": 151767992286,
-        "result": "Attempt 3 is queued; no retry result yet.",
-        "first_attempt_result": "39/39 unit tests passed; UI 5/6. testCreateEditReadAndSelectCardForAgent failed when XCTest could not find a Keyboard snapshot after applying the quote-format Menu item.",
-        "artifact_id": 16766603046,
-        "artifact_sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
-        "retry_url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034",
-        "first_attempt": {
-          "job_id": 151726456984,
-          "result": "39/39 unit passed; UI 5/6; testCreateEditReadAndSelectCardForAgent could not find the keyboard snapshot after applying the Markdown quote menu item. Artifact 16766603046 passed digest/path/CRC/credential scans."
-        },
-        "attempt2": {
-          "job_id": 151753880604,
-          "status": "cancelled_before_runner",
-          "runner_id": 0,
-          "runner_name": "",
-          "steps": 0,
-          "queued_at": "2026-12-14T15:10:37Z",
-          "cancelled_at": "2026-12-14T15:25:40Z"
-        }
+        "run_id": 49327123564,
+        "status": "retry_queued_after_runner_cancellation",
+        "job_id": 151800725332,
+        "result": "Exact-head retry queued; no build or XCTest result yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564",
+        "previous_job_id": 151785910562,
+        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result"
       },
       {
         "name": "macos",
-        "run_id": 49310334869,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334869",
-        "job_id": 151726128674,
-        "result": "WebKit/browser, shared contracts, MCP/storage, T06 benchmark, host unit tests, app/DMG build, packaged MCP and restart/recovery passed.",
-        "artifact_id": 16766950946,
-        "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e"
+        "run_id": 49327123571,
+        "status": "retry_queued_after_runner_cancellation",
+        "job_id": 151800697330,
+        "result": "Exact-head retry queued; no app/DMG or storage result yet.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571",
+        "previous_job_id": 151785904632,
+        "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result"
       },
       {
         "name": "windows",
-        "run_id": 49310334918,
+        "run_id": 49327123507,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334918",
-        "job_id": 151725859162,
-        "artifact_id": 16764232041,
-        "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
-        "result": "Packed Web/browser, shared contracts, local MCP/storage, Rust tests, installer build, restart/recovery and MCP access checks passed."
+        "job_id": 151785903939,
+        "artifact_id": 16777170922,
+        "sha256": "72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1",
+        "result": "Browser/MCP, local storage recovery, Rust, NSIS installer and T06 benchmark passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123507"
       }
     ],
     "local_checks": [
       "D: sensitive-data scan passed; no recognized credentials or private keys.",
-      "D: 12×5 platform coverage validation passed; all feature status cells unchanged and audit commit remains 6a53aca.",
-      "D: shared data-contract verifier passed on portable Node 24.24.0.",
-      "D: UTF-8 validation passed for 238 tracked source/configuration files.",
-      "D: tasks/evidence JSON parsed; staged whitespace check passed with CRLF-aware Git whitespace handling.",
-      "D: Android, Windows and macOS exact-head artifacts matched GitHub digests and passed ZIP path/CRC and credential-pattern scans; installer and App/DMG manifests matched. iOS test artifact also matched and passed path/CRC/credential scans.",
-      "iOS simulator app and packaged LaunchScreen passed; 39/39 unit tests passed; first UI attempt 5/6, same job retry queued. This Windows host has no Xcode simulator; use exact-head GitHub Actions for iOS validation."
+      "D: 12×5 coverage validator passed; no feature status cells changed.",
+      "D: shared contracts passed using portable Node 24.24.0.",
+      "D: UTF-8 validation passed for 218 tracked source/configuration files.",
+      "D: CRLF-aware Git whitespace check passed.",
+      "Android/Windows artifacts matched GitHub digests; ZIP path/CRC/credential scans passed; installer EXE SHA-256 matched its manifest and binary credential scan was clean.",
+      "The initial exact-head iOS/macOS jobs were cancelled before runner allocation with zero steps; retries are queued. This Windows host has no Apple simulator/toolchain."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Finish iOS retry attempt 3 at exact head 6a53aca; inspect its runner allocation, XCTest summary and keyboard/focus behavior.",
-      "If the quote-menu keyboard loss reproduces, repair Markdown toolbar focus restoration and validate the complete iOS simulator suite; if it passes, preserve the first failure as a stability risk and add a diagnostic keyboard wait.",
-      "Keep T04/T05 in_progress and all 12×5 feature statuses unchanged; physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery acceptance remain open.",
-      "Advance latest automated validation head only after a successful exact-head iOS result and all other workflows remain green; update both PR handoffs without merging or releasing."
+      "Finish exact-head iOS retry job 151800725332 and macOS retry job 151800697330; inspect simulator/XCTest and app/DMG/MCP/storage reports.",
+      "Archive and scan iOS/macOS artifacts on D: after those workflows produce artifacts.",
+      "If the keyboard remains absent after the 8-second test wait, repair application focus restoration and rerun the complete iOS simulator suite; preserve the quote-content assertion.",
+      "Keep all 12×5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated code head at 21c2953 until all current-head workflows pass.",
+      "Continue physical-device interruption, process-death, low-storage, accessibility and upgrade/recovery acceptance."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -1136,18 +1122,32 @@
     },
     "ios_retry": {
       "run_id": 49310335034,
-      "attempt": 3,
-      "job_id": 151767992286,
-      "status": "queued",
-      "previous_attempt2": {
-        "job_id": 151753880604,
-        "conclusion": "cancelled",
-        "runner_id": 0,
-        "runner_name": "",
-        "steps": 0,
-        "waited_minutes": 15
+      "first_attempt": {
+        "job_id": 151726456984,
+        "status": "failed_ui_1_of_6",
+        "unit_tests": "39/39 passed",
+        "ui_tests": "5/6 passed",
+        "failure": "Markdown quote body assertion passed; immediate keyboard snapshot query failed."
       },
-      "reason": "Retry the first attempt UI failure; the second attempt was cancelled before runner allocation, not due to source code or XCTest."
+      "attempt2": {
+        "job_id": 151753880604,
+        "status": "cancelled_before_runner",
+        "runner_id": 0,
+        "steps": 0
+      },
+      "attempt3": {
+        "job_id": 151767992286,
+        "status": "cancelled_before_runner",
+        "runner_id": 0,
+        "steps": 0,
+        "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts."
+      },
+      "attempt4": {
+        "job_id": 151782244428,
+        "status": "cancelled",
+        "steps": 0,
+        "result": "No simulator build or XCTest result before the PR head advanced."
+      }
     },
     "macos_artifact": {
       "run_id": 49310334869,
@@ -1188,6 +1188,126 @@
         "unsafe_paths": 0,
         "crc_errors": 0,
         "credential_pattern_hits": 0
+      }
+    },
+    "previous_exact_head_runs_6a53aca": [
+      {
+        "name": "repository_quality",
+        "run_id": 49310335062,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335062"
+      },
+      {
+        "name": "android",
+        "run_id": 49310335090,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335090",
+        "job_id": 151725859170,
+        "artifact_id": 16765155672,
+        "sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
+        "result": "28/28 Compose E2E passed, including awaited reorder persistence/position assertions and dependency guard; data/JVM tests and APK build passed."
+      },
+      {
+        "name": "ios",
+        "run_id": 49310335034,
+        "status": "queued_attempt_3",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034",
+        "job_id": 151767992286,
+        "result": "Attempt 3 is queued; no retry result yet.",
+        "first_attempt_result": "39/39 unit tests passed; UI 5/6. testCreateEditReadAndSelectCardForAgent failed when XCTest could not find a Keyboard snapshot after applying the quote-format Menu item.",
+        "artifact_id": 16766603046,
+        "artifact_sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+        "retry_url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034",
+        "first_attempt": {
+          "job_id": 151726456984,
+          "result": "39/39 unit passed; UI 5/6; testCreateEditReadAndSelectCardForAgent could not find the keyboard snapshot after applying the Markdown quote menu item. Artifact 16766603046 passed digest/path/CRC/credential scans."
+        },
+        "attempt2": {
+          "job_id": 151753880604,
+          "status": "cancelled_before_runner",
+          "runner_id": 0,
+          "runner_name": "",
+          "steps": 0,
+          "queued_at": "2026-12-14T15:10:37Z",
+          "cancelled_at": "2026-12-14T15:25:40Z"
+        }
+      },
+      {
+        "name": "macos",
+        "run_id": 49310334869,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334869",
+        "job_id": 151726128674,
+        "result": "WebKit/browser, shared contracts, MCP/storage, T06 benchmark, host unit tests, app/DMG build, packaged MCP and restart/recovery passed.",
+        "artifact_id": 16766950946,
+        "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e"
+      },
+      {
+        "name": "windows",
+        "run_id": 49310334918,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334918",
+        "job_id": 151725859162,
+        "artifact_id": 16764232041,
+        "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
+        "result": "Packed Web/browser, shared contracts, local MCP/storage, Rust tests, installer build, restart/recovery and MCP access checks passed."
+      }
+    ],
+    "ios_keyboard_wait_fix": {
+      "commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+      "change": "Wait up to 8 seconds for app.keyboards.firstMatch after quote-formatting; report a targeted XCTest failure and return if it does not appear.",
+      "scope": "UI test only",
+      "app_source_changed": false,
+      "current_ios_run": 49327123564,
+      "status": "queued"
+    },
+    "current_head_artifacts_b77fcf1": {
+      "status": "partially_archived",
+      "archive_root": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1",
+      "scanner": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1\\scan_artifacts_b77fcf1.py",
+      "report": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1\\artifact-scan.json",
+      "android": {
+        "status": "passed",
+        "artifact": 16776521042,
+        "sha256": "1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c",
+        "tests": "28/28",
+        "entries": 192,
+        "uncompressed_bytes": 53182541,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0
+      },
+      "windows_installer": {
+        "status": "passed",
+        "artifact": 16777170922,
+        "sha256": "72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1",
+        "installer_sha256": "e3d720749ae52fef43757a175a260877e8ce2f289f7e2b28b251387ce7d4eb4a",
+        "manifest_matches": true,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0,
+        "binary_credential_pattern_hits": 0
+      },
+      "windows_t06": {
+        "status": "passed",
+        "artifact": 16776300292,
+        "sha256": "c131257ec491254a636bd5ca4aa799c00b36ba6fe04c1b2b33da0b0cf2cc456f",
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "samples": 30,
+        "process_p95_ms": 70.04,
+        "first_byte_p95_ms": 13.79,
+        "denied_bytes": 0,
+        "cancelled_pages_unrequested": 341,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0
+      },
+      "ios": {
+        "status": "pending"
+      },
+      "macos": {
+        "status": "pending"
       }
     }
   },

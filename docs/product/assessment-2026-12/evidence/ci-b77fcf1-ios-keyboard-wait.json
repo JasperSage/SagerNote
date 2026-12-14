@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+  "change": {
+    "commit": "b77fcf10eb33b37cd6281ccad0813d6b825200fd",
+    "message": "test(ios): wait for keyboard after markdown formatting",
+    "scope": "iOS UI test only",
+    "description": "After verifying quote formatting changed the Markdown body, wait up to 8 seconds for the software keyboard before checking toolbar placement. If focus does not return, fail with a targeted message and stop the test.",
+    "application_code_changed": false,
+    "schema_or_storage_changed": false
+  },
+  "failure_diagnosis": {
+    "previous_code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+    "workflow_run_id": 49310335034,
+    "first_attempt_job_id": 151726456984,
+    "test": "CanvasFlowUITests.testCreateEditReadAndSelectCardForAgent",
+    "summary": "39/39 unit tests passed and 5/6 UI tests passed. The quote-content assertion succeeded. The test then immediately queried app.keyboards.firstMatch.frame and XCTest reported no Keyboard snapshot.",
+    "artifact_id": 16766603046,
+    "artifact_sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+    "artifact_scan": {
+      "entries": 1374,
+      "decompressed_bytes": 125905841,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0
+    },
+    "current_retry_state": {
+      "ios_original_job": 151785910562,
+      "ios_retry_job": 151800725332,
+      "ios_original_status": "cancelled_before_runner",
+      "ios_original_steps": 0,
+      "macos_original_job": 151785904632,
+      "macos_retry_job": 151800697330,
+      "macos_original_status": "cancelled_before_runner",
+      "macos_original_steps": 0,
+      "retry_status": "queued",
+      "interpretation": "Runner allocation interruption only; neither cancellation provides build, test, or source-failure evidence."
+    }
+  },
+  "superseded_retries": [
+    {
+      "attempt": 2,
+      "job_id": 151753880604,
+      "status": "cancelled_before_runner",
+      "runner_id": 0,
+      "steps": 0
+    },
+    {
+      "attempt": 3,
+      "job_id": 151767992286,
+      "status": "cancelled_before_runner",
+      "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts.",
+      "steps": 0
+    },
+    {
+      "attempt": 4,
+      "job_id": 151782244428,
+      "status": "cancelled_before_steps",
+      "steps": 0,
+      "result": "The run concluded cancelled after the PR head advanced; no simulator build or XCTest result."
+    }
+  ],
+  "user_reported_check": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "status": "cancelled",
+    "result": "No build/test result; cancellation is not treated as an application failure or pass."
+  },
+  "current_head_workflows": [
+    {
+      "name": "repository-quality",
+      "run_id": 49327123441,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123441"
+    },
+    {
+      "name": "android",
+      "run_id": 49327123589,
+      "status": "success",
+      "job_id": 151785904711,
+      "tests": "28/28 Compose E2E; data/JVM tests and APK build passed",
+      "artifact_id": 16776521042,
+      "artifact_sha256": "1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123589"
+    },
+    {
+      "name": "ios",
+      "run_id": 49327123564,
+      "status": "retry_queued_after_runner_cancellation",
+      "previous_job_id": 151785910562,
+      "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
+      "job_id": 151800725332,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123564"
+    },
+    {
+      "name": "macos",
+      "run_id": 49327123571,
+      "status": "retry_queued_after_runner_cancellation",
+      "previous_job_id": 151785904632,
+      "previous_job_result": "cancelled before runner allocation; zero steps, no build/test result",
+      "job_id": 151800697330,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123571"
+    },
+    {
+      "name": "windows",
+      "run_id": 49327123507,
+      "status": "success",
+      "job_id": 151785903939,
+      "result": "Browser/MCP, local storage recovery, Rust, NSIS installer and T06 benchmark passed.",
+      "installer_artifact_id": 16777170922,
+      "installer_sha256": "72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1",
+      "installer_binary_sha256": "e3d720749ae52fef43757a175a260877e8ce2f289f7e2b28b251387ce7d4eb4a",
+      "t06_artifact_id": 16776300292,
+      "t06_sha256": "c131257ec491254a636bd5ca4aa799c00b36ba6fe04c1b2b33da0b0cf2cc456f",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49327123507"
+    }
+  ],
+  "local_checks": {
+    "sensitive_data_scan": "passed; no recognized credentials or private keys",
+    "platform_coverage": "passed; 12 features × 5 platforms; feature status cells unchanged",
+    "shared_contracts": "passed using portable Node.js 24.24.0",
+    "source_encoding": "passed; 218 tracked source/configuration files",
+    "git_whitespace": "passed",
+    "artifacts": "Android and Windows packages matched GitHub SHA-256 digests; archive scans, installer manifest, and raw installer binary credential scan passed",
+    "ios_host": "Windows host has no Xcode simulator; current iOS job remains queued",
+    "ios_macos_hosted_jobs": "The first exact-head iOS/macOS jobs were cancelled before runner allocation with zero steps; exact-head retries 151800725332 and 151800697330 are queued, without build/test results."
+  },
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "task_status": {
+      "T04": "in_progress",
+      "T05": "in_progress"
+    },
+    "latest_fully_validated_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "artifacts_archived_for_new_head": true,
+    "next": "Wait for exact-head iOS job 151800725332 and macOS job 151800697330. Inspect build/test reports and scan any artifacts on D:. Keep all 12×5 feature cells unchanged, T04/T05 in_progress, and latest fully validated head at 21c2953 unless every required workflow passes."
+  },
+  "current_head_artifact_scans": {
+    "archive_root": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1",
+    "scanner": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1\\scan_artifacts_b77fcf1.py",
+    "report": "D:\\code\\_sagernote_ci_artifacts_20261215\\b77fcf1\\artifact-scan.json",
+    "android": {
+      "artifact_id": 16776521042,
+      "file": "android/sagernote-android-301-1.zip",
+      "sha256": "1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c",
+      "entries": 192,
+      "uncompressed_bytes": 53182541,
+      "utf8_text_members": 126,
+      "utf8_text_bytes": 4706884,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "test_cases": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windows_installer": {
+      "artifact_id": 16777170922,
+      "file": "windows/sagernote-windows-installer.zip",
+      "sha256": "72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1",
+      "entries": 2,
+      "uncompressed_bytes": 26135712,
+      "utf8_text_members": 1,
+      "utf8_text_bytes": 99,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "installer_binary_sha256": "e3d720749ae52fef43757a175a260877e8ce2f289f7e2b28b251387ce7d4eb4a",
+      "manifest_matches": true,
+      "binary_credential_pattern_hits": 0
+    },
+    "windows_t06": {
+      "artifact_id": 16776300292,
+      "file": "windows/sagernote-t06-asset-pages-windows.zip",
+      "sha256": "c131257ec491254a636bd5ca4aa799c00b36ba6fe04c1b2b33da0b0cf2cc456f",
+      "entries": 1,
+      "uncompressed_bytes": 18973,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "fixture_bytes": 8388608,
+      "pages": 342,
+      "repetitions": 30,
+      "process_p95_ms": 70.04,
+      "process_first_byte_p95_ms": 13.79,
+      "denied_bytes": 0,
+      "cancelled_pages_unrequested": 341
+    }
+  }
+}

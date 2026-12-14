@@ -1,4 +1,26 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Latest execution · 2026-12-15 · PR #1 head b77fcf1 · Android/Windows passed; Apple jobs cancelled before runner, retries queued
+
+The current iOS UI failure was isolated from job logs at commit 6a53aca. The quote action updated the Markdown body, but the test read `app.keyboards.firstMatch.frame` immediately after the menu closed. The editor schedules focus restoration after the menu transition, so this read could occur before the system keyboard returned. Commit [b77fcf1](https://github.com/JasperSage/SagerNote/commit/b77fcf10eb33b37cd6281ccad0813d6b825200fd) changes only the UI test: wait up to 8 seconds for the keyboard, then either check its frame or fail with a specific focus-restoration message. It preserves the existing quote-content assertion.
+
+### Exact-head workflow status
+
+- Repository Quality [#49327123441](https://github.com/JasperSage/SagerNote/actions/runs/49327123441): passed.
+- Android [#49327123589](https://github.com/JasperSage/SagerNote/actions/runs/49327123589): passed; APK/data tests and 28/28 Compose E2E.
+- Windows [#49327123507](https://github.com/JasperSage/SagerNote/actions/runs/49327123507): passed browser/MCP, storage recovery, Rust tests and installer checks.
+- iOS [#49327123564](https://github.com/JasperSage/SagerNote/actions/runs/49327123564): original job 151785910562 was cancelled before runner allocation with zero steps; retry [151800725332](https://github.com/JasperSage/SagerNote/actions/runs/49327123564/job/151800725332) is queued.
+- macOS [#49327123571](https://github.com/JasperSage/SagerNote/actions/runs/49327123571): original job 151785904632 was cancelled before runner allocation with zero steps; retry [151800697330](https://github.com/JasperSage/SagerNote/actions/runs/49327123571/job/151800697330) is queued.
+
+At b77fcf1, Android artifact [16776521042](https://github.com/JasperSage/SagerNote/actions/runs/49327123589/artifacts/16776521042) has SHA-256 `1f38371ff9254f1843d22e75854f9b5a64778251b7e4c7d89a3d4c9e4526f82c`; 192 entries, 53,182,541 uncompressed bytes, 126 UTF-8 text members, and zero unsafe paths, CRC errors or credential hits. Windows installer [16777170922](https://github.com/JasperSage/SagerNote/actions/runs/49327123507/artifacts/16777170922) has SHA-256 `72b2668d42a1ab12d38b08e2db161b080d3bfb33c59054c0f1dad78995450bd1`; its embedded EXE hash `e3d720749ae52fef43757a175a260877e8ce2f289f7e2b28b251387ce7d4eb4a` matches the manifest. Windows T06 [16776300292](https://github.com/JasperSage/SagerNote/actions/runs/49327123507/artifacts/16776300292) has SHA-256 `c131257ec491254a636bd5ca4aa799c00b36ba6fe04c1b2b33da0b0cf2cc456f`; 8 MiB/342 pages/30 samples measured 70.04 ms process p95 and 13.79 ms process first-byte p95, with zero denied bytes and 341 pages unrequested after cancellation. All three archives and the installer binary passed path/CRC and credential scans.
+
+On the previous exact head 6a53aca, iOS built and passed LaunchScreen plus 39/39 unit tests, but UI was 5/6. Two retries were cancelled before runner assignment; a later queued retry had no test result before the branch advanced. The separate user-reported check [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled and provides no test evidence.
+
+### Local checks and acceptance boundary
+
+D: source checks passed for sensitive-data patterns, shared contracts on portable Node 24.24.0, UTF-8 encoding (218 tracked source/config files), whitespace and the 12×5 coverage validator. Android/Windows artifacts were downloaded to `D:\code\_sagernote_ci_artifacts_20261215\b77fcf1\` and scanned. All feature status cells remain unchanged. T04/T05 remain `in_progress`; iOS/macOS stay partial; latest fully validated code head stays 21c2953.
+
+Next: inspect iOS XCTest at b77fcf1. If the keyboard remains absent after the wait, repair the app’s focus restoration and rerun all iOS simulator tests. Collect remaining platform workflow results and scan artifacts before updating validation status. Do not merge or release.
+
 ## Final exact-head result · 2026-12-14 · 21c2953
 
 ### Five workflow result
