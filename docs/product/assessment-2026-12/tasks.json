@@ -4,57 +4,57 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+    "code_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 4b0da11 is under five-workflow validation. It only extends the iOS Agent cancellation test's request-start timeout to 10 seconds after head 7c78666 showed all six iOS UI tests passing but one of 39 unit tests failing at the previous 3-second expectation. Repository Quality passed; Android, iOS, Windows and macOS are running. 7c78666 Android E2E 28/28 and Windows/macOS builds passed; no platform coverage is promoted.",
-    "fix_commit": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
-    "fix": "4b0da11 increases only the URLSession fixture's request-start expectation in AgentClientTests from 3 to 10 seconds; it preserves the cancellation and URLProtocol stop assertions. It does not alter AgentClient or runtime behavior.",
+    "current_issue": "PR #1 exact head 3353d2a contains only an iOS UI-test assertion adjustment. Repository contracts/privacy passed. iOS, Windows and macOS are running. Android's first attempt could not resolve Kotlin serialization Gradle plugin 2.4.10; the exact job retry is in progress. Coverage cells remain unchanged.",
+    "fix_commit": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
+    "fix": "Replaced two stale XCTest isEnabled/isHittable assertions in canvas search and nested-folder create flows with entered-name plus visible geometry/keyboard-clearance checks. Both tests still tap Create and assert the destination route. No runtime or data contract change.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49241188674,
+        "run_id": 49254546928,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188674"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546928"
       },
       {
         "name": "android",
-        "run_id": 49241188693,
+        "run_id": 49254546931,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188693"
+        "retry_job_id": 151534945995,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546931"
       },
       {
         "name": "ios",
-        "run_id": 49241188682,
+        "run_id": 49254546965,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188682"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546965"
       },
       {
         "name": "windows",
-        "run_id": 49241188666,
+        "run_id": 49254546919,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188666"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546919"
       },
       {
         "name": "macos",
-        "run_id": 49241188770,
+        "run_id": 49254546951,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188770"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546951"
       }
     ],
     "local_checks": [
       "D: sensitive-data scan passed; no recognized credentials or private keys found.",
       "D: coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
-      "D: shared Draft 2020-12 contract and backup/archive tests passed.",
-      "D: git diff --check passed for Android and iOS changes.",
-      "Windows host has no Swift, Android SDK/ADB or JDK; local native builds were not claimed."
+      "D: UTF-8 check passed for 218 tracked source/config files.",
+      "D: git diff --check passed (CRLF/LF normalization warnings only).",
+      "D: shared contract verifier did not complete because the host Node runtime lacks global Web Crypto and structuredClone; exact-head Repository Quality contract/privacy workflow passed."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll all five exact-head 4b0da11 workflows; verify 39/39 iOS unit tests including AgentClient cancellation, 6/6 UI tests and Android 28/28.",
-      "Archive new-head artifacts to D:, verify GitHub digests, CRC, safe paths and credential patterns.",
-      "Keep coverage statuses at their existing evidence baseline until exact-head workflows finish; do not promote untested cells.",
-      "Continue T04/T05 device-level force-stop, low-storage, interrupted-input, accessibility, route and upgrade recovery validation as partial.",
-      "Keep PR #1 and PR #2 open; do not merge or release."
+      "Poll all five exact-head workflows, including Android job retry 151534945995.",
+      "Inspect and archive any current-head artifacts on D:; verify GitHub SHA-256, archive integrity, safe paths and credential patterns.",
+      "Keep T04/T05 and every unaccepted platform status unchanged; do not promote cells.",
+      "Once workflows finish, refresh PR #1 and the GitHub handoff with exact results."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
