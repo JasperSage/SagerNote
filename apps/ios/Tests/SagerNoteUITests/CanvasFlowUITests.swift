@@ -49,12 +49,26 @@ final class CanvasFlowUITests: XCTestCase {
         let editor = app.textViews["ios-markdown-editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 3))
         editor.tap()
-        editor.typeText("Unsent finding survives a restart.")
         let draftStatus = app.staticTexts["editor-draft-status"]
-        let autosaved = XCTNSPredicateExpectation(
+        editor.typeText("A rough note")
+        let initialSave = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", "草稿已保存到本机"), object: draftStatus
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [autosaved], timeout: 5), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [initialSave], timeout: 5), .completed)
+
+        // Make a final one-character edit, then background immediately. The scene-phase
+        // handler must flush the pending value before the app is suspended.
+        editor.typeText(".")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5), "The editor should enter the background before resuming.")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5), "The editor should return to the foreground.")
+        XCTAssertEqual(title.value as? String, "Interview draft")
+        XCTAssertEqual(editor.value as? String, "A rough note.")
+        let backgroundSave = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "草稿已保存到本机"), object: draftStatus
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [backgroundSave], timeout: 5), .completed)
         app.buttons["关闭"].tap()
         let editorKeyboardDismissed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch
@@ -103,7 +117,7 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["editor-draft-status"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["editor-draft-status"].label.contains("已恢复未保存的草稿"))
         XCTAssertEqual(app.textFields["markdown-card-title"].value as? String, "Interview draft")
-        XCTAssertEqual(app.textViews["ios-markdown-editor"].value as? String, "Unsent finding survives a restart.")
+        XCTAssertEqual(app.textViews["ios-markdown-editor"].value as? String, "A rough note.")
 
         let save = app.buttons["markdown-card-save"]
         XCTAssertTrue(save.isEnabled)
