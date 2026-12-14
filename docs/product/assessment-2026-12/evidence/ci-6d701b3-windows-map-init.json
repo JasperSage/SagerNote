@@ -42,14 +42,22 @@
       "name": "android",
       "run_id": 49360729723,
       "job_id": 151906804028,
-      "status": "in_progress",
+      "status": "success",
+      "artifact_id": 16795922380,
+      "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
     },
     {
       "name": "windows",
       "run_id": 49360729705,
       "job_id": 151906799488,
-      "status": "in_progress",
+      "status": "success",
+      "artifact_id": 16794583625,
+      "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+      "benchmark_artifact_id": 16794792358,
+      "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
+      "tests": "desktop layout, storage recovery, Windows installer, bundled MCP scoped read/add/edit/readback passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
     },
     {
@@ -74,9 +82,30 @@
   "acceptance": {
     "feature_coverage_changes": [],
     "platform_coverage_changes": [],
-    "ios": "partial; latest job queued with zero steps",
-    "macos": "partial; latest job queued with zero steps",
+    "android": "passed; 28/28 Android 35 Compose E2E",
+    "windows": "passed; installer, storage recovery, desktop layout and bundled MCP",
+    "ios": "partial; current job queued with zero steps",
+    "macos": "partial; current job queued with zero steps",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "Repository Quality passed. Android/Windows are in progress. iOS/macOS have not run on this head. No platform is promoted based on local script checks."
+    "note": "No Apple build/test on 6d701b3. CI results do not promote feature cells; physical-device, recovery and accessibility acceptance remain open."
+  },
+  "artifacts": {
+    "android": {
+      "id": 16795922380,
+      "name": "sagernote-android-304-1",
+      "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E"
+    },
+    "windows_installer": {
+      "id": 16794583625,
+      "name": "sagernote-windows-installer",
+      "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+      "tests": "desktop layout, storage recovery, NSIS installer and bundled MCP passed"
+    },
+    "windows_benchmark": {
+      "id": 16794792358,
+      "name": "sagernote-t06-asset-pages-windows",
+      "sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720"
+    }
   }
 }

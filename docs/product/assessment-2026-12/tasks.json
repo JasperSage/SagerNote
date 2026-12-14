@@ -6,9 +6,9 @@
     "updated_at": "2026-12-15",
     "code_head": "6d701b3a30101baabd835158b223f67a339154c2",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head 6d701b3 fixes the Windows verifier Map initialization missed in b4d7b1c. Repository Quality passed; Android and Windows CI are running; iOS/macOS are queued with zero steps on macos-15-intel. Exact-head D: local sensitive-data, 12x5 matrix, shared contract, verifier syntax and packaged MCP read/add/edit/readback checks passed. No platform status changes.",
+    "current_issue": "Exact code head 6d701b3: the Windows bundled MCP verifier now initializes child tracking as a Map. Repository Quality passed; Android passed data/JVM, APK and 28/28 Compose E2E; Windows passed desktop layout, storage recovery, installer and bundled MCP access. iOS/macOS remain queued with zero steps on macos-15-intel. Exact-head D: sensitive-data, 12x5 matrix, shared contracts, verifier syntax and packaged MCP tests passed. No platform coverage changes.",
     "fix_commit": "6d701b3a30101baabd835158b223f67a339154c2",
-    "fix": "Initialize the tracked bundled-MCP child processes as a Map so .set()/.entries() cleanup logic works. This only changes a release verification script; no application runtime, schema or storage change.",
+    "fix": "Initialize the tracked bundled-MCP child processes as a Map so .set()/.entries() cleanup logic works. This changes only a release verification script; no application runtime, schema or storage behavior.",
     "current_head_runs": [
       {
         "name": "repository_quality",
@@ -21,14 +21,22 @@
         "name": "android",
         "run_id": 49360729723,
         "job_id": 151906804028,
-        "status": "in_progress",
+        "status": "success",
+        "artifact_id": 16795922380,
+        "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+        "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
       },
       {
         "name": "windows",
         "run_id": 49360729705,
         "job_id": 151906799488,
-        "status": "in_progress",
+        "status": "success",
+        "artifact_id": 16794583625,
+        "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+        "benchmark_artifact_id": 16794792358,
+        "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
+        "tests": "desktop layout, storage recovery, Windows installer, bundled MCP scoped read/add/edit/readback passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
       },
       {
@@ -55,15 +63,16 @@
       "PASS: 12 features x 5 platforms coverage validator; no feature status changed.",
       "PASS: shared contracts using portable Node 24.24.0.",
       "PASS: exact bundled-MCP verifier Node 24 syntax check.",
-      "PASS: bundled MCP read, scoped write/add, edit and same-library readback.",
-      "Full installer and current-head CI still in progress; iOS/macOS have not started runner steps."
+      "PASS: bundled MCP scoped read, add/edit and same-library readback.",
+      "CI PASS: Android data/JVM tests, APK and 28/28 Android 35 Compose E2E.",
+      "CI PASS: Windows desktop layout, sidecar/recovery, NSIS installer and bundled MCP access; installer artifact uploaded.",
+      "iOS/macOS are still queued and have no current-head build/test result."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Monitor 6d701b3 Android and Windows workflows through completion, including installer/MCP verification and artifact digest/privacy checks.",
-      "Monitor 6d701b3 iOS/macOS queue; require actual runner steps plus simulator/XCTest and app/DMG/MCP/storage outcomes.",
-      "If either Apple job cancels before its first step, record the cancellation as no-runner evidence; keep iOS/macOS partial.",
-      "Keep all 12x5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated application head at 21c2953 until exact-head workflows and manual acceptance pass.",
+      "Monitor 6d701b3 iOS/macOS jobs until actual runner steps start; require simulator/XCTest and app/DMG/MCP/storage results.",
+      "If either Apple job cancels before its first step, record it as no-runner evidence; keep iOS/macOS partial and do not advance the PR head until the retry decision is made.",
+      "Keep all 12x5 feature statuses unchanged, T04/T05 in_progress, and latest fully validated application head at 21c2953 until exact-head Apple workflows and manual acceptance pass.",
       "Verify the Ubuntu preview publisher only on an authorized main-branch push; this pull request does not exercise it.",
       "Continue physical-device interruption, process-death, low-storage, accessibility, upgrade and recovery acceptance."
     ],
@@ -5090,14 +5099,22 @@
           "name": "android",
           "run_id": 49360729723,
           "job_id": 151906804028,
-          "status": "in_progress",
+          "status": "success",
+          "artifact_id": 16795922380,
+          "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+          "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
         },
         {
           "name": "windows",
           "run_id": 49360729705,
           "job_id": 151906799488,
-          "status": "in_progress",
+          "status": "success",
+          "artifact_id": 16794583625,
+          "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+          "benchmark_artifact_id": 16794792358,
+          "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
+          "tests": "desktop layout, storage recovery, Windows installer, bundled MCP scoped read/add/edit/readback passed",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
         },
         {
@@ -5119,7 +5136,7 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
         }
       ],
-      "result": "Repository Quality passed. Android and Windows are running; iOS/macOS queued with zero steps. Exact-head D: sensitive-data, 12x5 coverage, shared contracts, verifier syntax and packaged MCP checks passed; no coverage cell changes."
+      "result": "Repository Quality passed; Android passed data/JVM, APK and 28/28 Compose E2E; Windows passed desktop layout, storage recovery, installer and bundled MCP read/add/edit/readback. iOS/macOS remain queued with zero steps; no current-head Apple result. No coverage changes."
     }
   ]
 }
