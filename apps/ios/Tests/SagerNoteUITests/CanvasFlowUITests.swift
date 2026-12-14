@@ -213,8 +213,11 @@ final class CanvasFlowUITests: XCTestCase {
         boardField.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         boardField.typeText(boardName)
-        boardField.typeText("\n")
-        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
+        let createBoard = namePromptCreateAction(in: app)
+        XCTAssertTrue(waitForEnabled(createBoard), "Typing a board name should enable creation.")
+        XCTAssertTrue(waitForHittable(createBoard), "The create action should remain available above the keyboard.")
+        createBoard.tap()
+        XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating the board should open it from its folder.")
 
         app.buttons["canvas-back-to-library"].tap()
         XCTAssertTrue(app.navigationBars[folderName].waitForExistence(timeout: 5), "Closing a canvas should return to the folder that opened it.")
