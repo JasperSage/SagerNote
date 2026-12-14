@@ -78,6 +78,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.mutableStateSetOf
@@ -117,6 +118,9 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
@@ -1958,7 +1962,7 @@ private fun CreateDialog(
         if (isNewNote) {
             runCatching { model.loadEditorDraft(draftId) }
                 .onSuccess { draft ->
-                    if (draft != null && draft.cardId == null && draft.baseRev == 0L && draft.content.kind == "note") {
+                    if (!draftTouched && draft != null && draft.cardId == null && draft.baseRev == 0L && draft.content.kind == "note") {
                         title = draft.content.title
                         body = TextFieldValue(draft.content.body)
                         draftRestored = true
@@ -1969,14 +1973,18 @@ private fun CreateDialog(
         }
         draftReady = true
     }
-    fun makeDraft() = EditorDraft(
+    fun markDraftTouched() {
+        draftTouched = true
+        draftMessage = "正在保存到本机…"
+    }
+    fun makeDraft(draftTitle: String = title, draftBody: String = body.text) = EditorDraft(
         libraryId = libraryId,
         boardId = boardId.orEmpty(),
         cardId = null,
         draftId = draftId,
         baseRev = 0,
         savedAt = System.currentTimeMillis(),
-        content = EditorDraftContent(kind = "note", title = title, body = body.text)
+        content = EditorDraftContent(kind = "note", title = draftTitle, body = draftBody)
     )
     SaveDraftOnBackground {
         if (isNewNote && draftReady && draftTouched) {
@@ -1988,12 +1996,24 @@ private fun CreateDialog(
                 .onFailure { draftMessage = "草稿暂未安全保存。请返回应用后重试。" }
         }
     }
-    LaunchedEffect(isNewNote, draftReady, draftTouched, draftId, title, body.text) {
-        if (!isNewNote || !draftReady || !draftTouched) return@LaunchedEffect
-        kotlinx.coroutines.delay(250)
-        runCatching { model.saveEditorDraft(makeDraft()) }
-            .onSuccess { draftMessage = "草稿已保存到本机。" }
-            .onFailure { draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。" }
+    LaunchedEffect(isNewNote, draftReady, draftId) {
+        if (!isNewNote || !draftReady) return@LaunchedEffect
+        snapshotFlow { if (draftTouched) title to body.text else null }
+            .distinctUntilChanged()
+            .collectLatest { snapshot ->
+                if (snapshot == null) return@collectLatest
+                kotlinx.coroutines.delay(250)
+                val (draftTitle, draftBody) = snapshot
+                fun snapshotIsCurrent() = draftTouched && title == draftTitle && body.text == draftBody
+                try {
+                    model.saveEditorDraft(makeDraft(draftTitle, draftBody))
+                    if (snapshotIsCurrent()) draftMessage = "草稿已保存到本机。"
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (snapshotIsCurrent()) draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。"
+                }
+            }
     }
     fun dismissWithRecovery() {
         scope.launch {
@@ -2012,12 +2032,12 @@ private fun CreateDialog(
         title = { Text(when (kind) { "folder" -> "新建文件夹"; "card" -> "添加卡片"; else -> "新建画板" }) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                OutlinedTextField(title, { title = it; if (isNewNote) draftTouched = true }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(title, { title = it; if (isNewNote) markDraftTouched() }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (kind == "card") {
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 6.dp))
                     if (preview) MarkdownPreview(body.text)
-                    else MarkdownComposer(body, { body = it; draftTouched = true })
-                    val visibleDraftMessage = if (draftRestored) "已恢复未保存的草稿。" else draftMessage
+                    else MarkdownComposer(body, { body = it; markDraftTouched() })
+                    val visibleDraftMessage = if (draftRestored && !draftTouched) "已恢复未保存的草稿。" else draftMessage
                     if (visibleDraftMessage.isNotBlank()) Text(visibleDraftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

@@ -185,6 +185,7 @@ class SagerAppTest {
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
+        compose.onNodeWithContentDescription("Markdown 正文").assertTextEquals("关窗后仍要恢复的正文")
         // Wait for the editor's success state before reading the same AtomicFile from a
         // second store instance. Polling openRead while finishWrite is renaming `.new`
         // can race AtomicFile recovery and make the test interfere with its own write.
