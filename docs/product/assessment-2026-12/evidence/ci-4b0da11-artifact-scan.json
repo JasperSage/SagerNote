@@ -48,7 +48,7 @@
   "artifacts": [
     {
       "platform": "android",
-      "code_head": "19578bd92ffed873edbc4c8f8dbe175c5a629f95",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
       "run": 49241188693,
       "artifact": 16729223243,
       "file": "sagernote-android-293-1.zip",

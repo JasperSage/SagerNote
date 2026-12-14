@@ -645,10 +645,11 @@
     "local_checkout": {
       "path": "D:\\code\\SagerNote-t04-checkout-20261214",
       "branch": "codex/android-agent-credential-clear",
-      "head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-      "sparse_checkout": false,
+      "head": "88455d0df35c8bbdeaa965e10ae87611acaab70a",
+      "working_tree_code_reference": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "normalized_working_tree_match": true,
       "preserved_local_branch": "preserve-codex-android-agent-credential-clear-20261214",
-      "note": "Sparse checkout was expanded only inside the D: SagerNote clone after confirming a clean tree. Earlier local contract/coverage errors were missing sparse files; after expansion all checks passed."
+      "note": "The D: worktree's committed history is behind the remote, but its current source content matches the 4b0da11 PR tree after ignoring line-ending normalization. The working tree was not staged or committed; no code was pushed from this checkout."
     },
     "latest_ios_followup": {
       "parent_head": "80722a6ccb6d189d5c9934eaf9ff14cade2b0bae",
