@@ -1,17 +1,26 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 330ccf7 · 五端复测进行中
+#### 2026-12-14 · PR #1 head 7c78666 · 五端复测进行中
 
-当前 PR #1 头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 只调整 iOS UI 测试：激活 SpringBoard 后检查主屏幕进入前台，再恢复应用并验证草稿。应用运行逻辑、数据格式、MCP 与权限均未修改。
+当前 PR #1 头 [7c78666](https://github.com/JasperSage/SagerNote/commit/7c786667eede4c052499e34eff74fae317ae6014)。它针对 330ccf7 发现的两类自动化问题修正测试时序与 iOS 创建交互：
 
-- Repository Quality [#49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307) 已通过；Android [#49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)、Windows [#49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)、iOS [#49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414) 与 macOS [#49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355) 均在运行。
-- 原始用户报告的 2026-12-11 检查 [run #48745167611 / job #149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 已取消，不是测试失败结论。
-- 0a83ba3 已被 330ccf7 替代；它的工作流结果不作为当前头验收。D 盘录屏显示旧 Home 操作后主屏幕已可见，但 XCTest 的 app 后台枚举仍与画面不一致。
-- 前一头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498)：模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是 app 后台状态断言；关闭、重启、恢复草稿与保存继续通过，但后台 flush 未被证明。
-- 571aefb 结果包 [artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129) 已归档到 D 盘，SHA-256 与 GitHub 一致；1,386 项扫描无 CRC、路径越界或凭证命中。摘要永久保存在 [扫描报告](evidence/ios-571aefb-artifact-scan.json)。
-- `latest_validation_head` 仍为 ebe278f，12×5 覆盖矩阵不变。T04/T05、草稿恢复、iOS 和 macOS 均保持 partial；设备级强杀、低存储与辅助功能验收另计。
+- Android 草稿 E2E 等待界面显示“草稿已保存到本机”后再读取一次 AtomicFile；生命周期切到 CREATED 后立即核对 ON_STOP 写入结果，避免测试轮询 openRead 与原子重命名竞争。
+- iOS 画板弹层的可见“创建”按钮在按钮事件中直接提交；键盘 Return 仍延后到键盘收起后处理，画板路由仍由调用方延迟。E2E 增加弹层先关闭的断言。
+- Android 数据格式与持久化代码未改；iOS 改了新建画板弹层的按钮处理。共享 JSON 契约、Agent/MCP 权限和数据结构未改。
 
-下一步：等待 330ccf7 五组检查结束；确认 SpringBoard 前台转场、草稿恢复和同头构建/隐私检查均通过后再更新验证快照。PR #1、PR #2 均保持开放，不合并、不发布。
+当前头五组工作流：Repository Quality [#49237592010](https://github.com/JasperSage/SagerNote/actions/runs/49237592010) 已通过；Android [#49237592056](https://github.com/JasperSage/SagerNote/actions/runs/49237592056)、iOS [#49237592092](https://github.com/JasperSage/SagerNote/actions/runs/49237592092)、Windows [#49237591993](https://github.com/JasperSage/SagerNote/actions/runs/49237591993) 与 macOS [#49237592114](https://github.com/JasperSage/SagerNote/actions/runs/49237592114) 仍在运行。只有精确头结果用于当前验收。
+
+前一头 330ccf7 的完整结果：Repository Quality、Windows、macOS 通过；Android 两次 emulator E2E 均有失败；iOS 模拟器构建、LaunchScreen 和 39/39 单元测试通过，UI 5/6，其中画板列表滚动位置用例在第二次新建后未离开创建弹层。Android 与 iOS artifact 的 GitHub SHA-256 均核对一致；ZIP 条目已完整读取校验 CRC，未发现越界路径或凭证模式命中。录屏、失败日志和扫描摘要已归档在 D 盘，公开摘要见 [artifact 扫描与失败分析](evidence/ci-330ccf7-artifact-scan.json)。
+
+D 盘本地敏感数据扫描、Draft 2020-12 数据契约和 12×5 覆盖矩阵校验、git diff --check 通过。Windows 主机没有 Swift、Android SDK/ADB/JDK，所以本地未声称完成原生构建；构建与模拟器验收交由当前 GitHub Actions。
+
+latest_validation_head 和功能覆盖状态保持在已有基线；本次 UI 测试修正不提升任何平台覆盖格。T04/T05 的真机后台强杀、低存储、输入中断、辅助功能及升级恢复仍是 partial。PR #1、PR #2 保持开放，不合并、不发布。
+
+接续：轮询 7c78666 五组检查；若仍失败，按对应 artifact 继续修复，再用新头重跑；所有通过后归档新产物、复扫并更新矩阵的审计头，仍不把未验收平台标成完成。
+
+#### 上一轮 · PR #1 head 330ccf7 · 已由 7c78666 替代
+
+330ccf7 把 SpringBoard 前台断言与草稿恢复用例带入五端复测。Repository Quality、Windows、macOS 通过；Android attempt 1 的排序菜单用例 10 秒超时，attempt 2 的草稿保存用例在轮询 AtomicFile 时 8 秒超时并记录 .new 重命名失败；iOS 39/39 单测通过，UI 的画板滚动位置用例在第二次新建画板时仍留在命名弹层。失败产物的摘要与校验值见 [ci-330ccf7-artifact-scan.json](evidence/ci-330ccf7-artifact-scan.json)。原始用户报告的 2026-12-11 检查 run #48745167611 / job #149855383243 是取消状态，不属于失败结论。
 
 #### 上一轮 · PR #1 head 0a83ba3 · 已由 330ccf7 替代
 

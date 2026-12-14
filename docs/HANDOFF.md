@@ -1,20 +1,19 @@
-## 最新交接（2026-12-14 · PR #1 head 330ccf7 · 五组检查进行中）
+## 最新交接（2026-12-14 · PR #1 head 7c78666 · 五组检查进行中）
 
-PR #1 仍开放、未合并。当前提交只改 iOS UI 测试的系统前台断言。当前头结果：Repository Quality 已通过；Android、Windows 运行中；iOS、macOS 排队。平台功能矩阵尚未更新。
+PR #1 保持开放、未合并。当前头修复 Android 草稿 E2E 的读写竞争，并修正 iOS 创建画板按钮在键盘显示时的提交路径；Repository Quality 已通过，其他四组仍运行。
 
-- 当前 PR 头：[330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566)。
-- Repository Quality：[检查 #49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307)，已通过。
-- Android：[检查 #49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)，运行中。
-- Windows：[检查 #49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)，运行中。
-- iOS：[检查 #49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414)，运行中。
-- macOS：[检查 #49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355)，运行中。
-- 原始 iOS 检查 run #48745167611 / job #149855383243 已取消，不能当作测试失败。
-- D 盘录屏证实旧 Home 操作后主屏幕可见；app 后台状态枚举仍误报。当前测试等待 SpringBoard 成为前台，随后恢复 app 并验证草稿重启恢复。
-- 0a83ba3 头已被当前提交替代：Repository Quality、Android、Windows 通过，iOS 和 macOS 被新头取消；不计作验收头；571aefb iOS 39/39 单测、5/6 UI，唯一断言失败。后续草稿恢复与保存步骤通过，但后台刷新未被验证。
-- 571aefb 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘 SHA-256 匹配；1,386 项无 CRC 错误、越界路径或凭证命中。永久报告：[ios-571aefb-artifact-scan.json](docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json)。
-- latest_validation_head 仍为 ebe278f；12×5 覆盖不变，T04/T05、草稿恢复、iOS/macOS 继续保持 partial。
+- 当前代码头：[7c78666](https://github.com/JasperSage/SagerNote/commit/7c786667eede4c052499e34eff74fae317ae6014)。
+- Repository Quality：[检查 #49237592010](https://github.com/JasperSage/SagerNote/actions/runs/49237592010)，通过。
+- Android：[检查 #49237592056](https://github.com/JasperSage/SagerNote/actions/runs/49237592056)，运行中。
+- iOS：[检查 #49237592092](https://github.com/JasperSage/SagerNote/actions/runs/49237592092)，运行中。
+- Windows：[检查 #49237591993](https://github.com/JasperSage/SagerNote/actions/runs/49237591993)，运行中。
+- macOS：[检查 #49237592114](https://github.com/JasperSage/SagerNote/actions/runs/49237592114)，运行中。
+- PR #1 的 330ccf7 头：质量、Windows、macOS 通过；Android attempt 1、2 的 E2E 各失败一项；iOS 39/39 单测通过、UI 5/6。失败 artifact 已核 SHA、逐项校验 CRC、路径安全与凭证模式扫描；摘要：[ci-330ccf7-artifact-scan.json](docs/product/assessment-2026-12/evidence/ci-330ccf7-artifact-scan.json)。
+- 本地 D 盘扫描、契约、12×5 矩阵校验和 diff 检查通过。Windows 本机未安装 Swift、Android SDK/ADB/JDK，原生构建由 GitHub Actions 验证。
+- 覆盖矩阵仍保持既有部分状态，没有提升任何功能格；T04/T05 真机与系统中断验收未完成。
 
-接续：跟踪 330ccf7 五组工作流，检查 SpringBoard 前台、应用恢复和草稿恢复；完成后把产物归档到 D 盘并扫描。PR #1/#2 不合并、不发布。
+接续：轮询 7c78666 五组检查；保存新头工件并复扫。若失败，按新 artifact 继续修复；不要将旧头通过项转作新头验收。PR #1/#2 保持开放，不合并、不发布。
+---
 ---
 
 ## 上一轮交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）

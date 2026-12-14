@@ -4,56 +4,57 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "330ccf70477a391bb1e8bc26948059ad14df2566",
+    "code_head": "7c786667eede4c052499e34eff74fae317ae6014",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 330ccf7 is under five-workflow validation. It only changes the iOS UI test to activate SpringBoard and wait for SpringBoard foreground, based on video evidence that the simulator showed Home while XCTest's app-state assertion failed on head 571aefb. Repository Quality passed; Android, Windows, iOS and macOS are running. 0a83ba3 was superseded: its quality, Android and Windows checks passed, while iOS and macOS were cancelled by the new head. The original 2026-12-11 check was cancelled, not a test failure.",
-    "fix_commit": "330ccf70477a391bb1e8bc26948059ad14df2566",
-    "fix": "330ccf7 replaces the unreliable app background-enum assertion with an assertion that SpringBoard becomes foreground after activation. The test then resumes the app and verifies draft recovery after restart. No app runtime, data contract, storage format or MCP permission changed.",
+    "current_issue": "PR #1 exact head 7c78666 is under five-workflow validation. It fixes two 330ccf7 test failures: Android E2E no longer polls AtomicFile while a write is in flight, and the iOS visible Create action now submits from the button event while keyboard Return remains deferred. Repository Quality passed; Android, iOS, Windows and macOS are running. 330ccf7 was not accepted: Windows/macOS/repository-quality passed, Android failed on two distinct attempts, and iOS passed build plus 39/39 unit tests but UI was 5/6. No feature coverage cell is promoted.",
+    "fix_commit": "7c786667eede4c052499e34eff74fae317ae6014",
+    "fix": "7c78666 changes the Android draft E2E to wait for the UI save-success state before a single file read, and to read immediately after ON_STOP. It changes the iOS creation prompt so its visible Create button invokes the callback directly while keyboard Return remains deferred; the navigation push remains deferred. The Android store, JSON schema, MCP permissions and export format did not change.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49231092307,
+        "run_id": 49237592010,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092307"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592010"
       },
       {
         "name": "android",
-        "run_id": 49231092312,
+        "run_id": 49237592056,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092312"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592056"
       },
       {
         "name": "ios",
-        "run_id": 49231092414,
+        "run_id": 49237592092,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092414"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592092"
       },
       {
         "name": "windows",
-        "run_id": 49231092298,
+        "run_id": 49237591993,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092298"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237591993"
       },
       {
         "name": "macos",
-        "run_id": 49231092355,
+        "run_id": 49237592114,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49231092355"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49237592114"
       }
     ],
     "local_checks": [
-      "D: sensitive-data scan passed.",
-      "D: Python shared contract and 12×5 platform coverage passed.",
-      "D: source UTF-8 check verified 218 tracked source/config files; git diff --check passed.",
-      "D: head 4a1f7a2 iOS artifact SHA-256 matched GitHub; 1,378 entries had zero CRC errors, unsafe paths or credential hits."
+      "D: sensitive-data scan passed; no recognized credentials or private keys found.",
+      "D: platform coverage validator passed for 12 features × 5 platforms; no coverage statuses changed.",
+      "D: shared Draft 2020-12 contract and backup/archive tests passed.",
+      "D: git diff --check passed for the three changed source/test files.",
+      "D: Windows host has no Swift, Android SDK/ADB or JDK; no native build is claimed locally. GitHub Actions is the build/test gate."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll all five 330ccf7 workflow runs; in iOS verify SpringBoard reaches foreground, the app returns to foreground, and the final draft is recovered after relaunch.",
-      "After exact-head jobs finish, archive their artifacts on D: and verify GitHub digests, ZIP CRC, path safety and credential patterns.",
-      "Keep latest_validation_head at ebe278f until all five exact-head workflows pass; do not promote platform coverage on a test-only change.",
-      "Keep T04 physical-device/background/force-stop, low-storage, interrupted-input and accessibility recovery partial across platforms.",
-      "Keep both PRs open; do not merge or release."
+      "Poll all five GitHub Actions runs for exact head 7c786667eede4c052499e34eff74fae317ae6014; inspect Android and iOS reports before accepting the head.",
+      "After exact-head jobs finish, archive available artifacts to D:, verify GitHub digests, read all ZIP members for CRC, and scan credential patterns and paths.",
+      "Keep the coverage audit head and all feature statuses at their previous evidence baseline until the current exact-head workflows pass; do not mark any platform complete.",
+      "Continue T04/T05 physical-device, force-stop, low-storage, interrupted-input, accessibility, and upgrade-recovery validation as partial.",
+      "Keep PR #1 and PR #2 open; do not merge or release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -679,6 +680,41 @@
       "run_id": 49229431472,
       "status": "superseded; iOS and macOS canceled by 330ccf7",
       "result": "Repository Quality, Android and Windows passed before the new head; iOS and macOS were cancelled when 330ccf7 arrived. This was a test-only change based on recording evidence and is not current-head acceptance."
+    },
+    "superseded_330ccf7": {
+      "runs": {
+        "repository_quality": 49231092307,
+        "android": 49231092312,
+        "ios": 49231092414,
+        "windows": 49231092298,
+        "macos": 49231092355
+      },
+      "outcomes": {
+        "repository_quality": "success",
+        "windows": "success",
+        "macos": "success",
+        "android": "failure on attempt 1 and attempt 2",
+        "ios": "simulator build and 39/39 unit tests passed; UI 5/6"
+      },
+      "android_attempt1": {
+        "artifact_id": 16725621431,
+        "sha256": "4868b359c965de588eec1ea4ce237e0b7a34e94ef6afb3f6158d1446e871e4da",
+        "failed_test": "reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks"
+      },
+      "android_attempt2": {
+        "artifact_id": 16726076349,
+        "sha256": "09e27aae8a5ec3b7410f10d11220914a08f19a69983022ee55fc15fb3064893c",
+        "failed_test": "newCardDraftRestoresAfterClosingBeforeItHasACardId",
+        "diagnosis": "The test's repeated AtomicFile.openRead polling raced the write's .new rename."
+      },
+      "ios": {
+        "artifact_id": 16727131867,
+        "sha256": "3c322290f6314aeb67dac4989b75e0b7a34e94ef6afb3f6158d1446e871e4da",
+        "failed_test": "testLibraryScrollPositionReturnsToOpenedCanvas",
+        "diagnosis": "Second repeated create tap left name prompt visible; testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed."
+      },
+      "evidence": "docs/product/assessment-2026-12/evidence/ci-330ccf7-artifact-scan.json",
+      "artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\330ccf7"
     }
   },
   "tasks": [

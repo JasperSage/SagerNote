@@ -1,4 +1,12 @@
-## 2026-12-14 · iOS 后台草稿恢复复测 · 330ccf7 进行中
+## 2026-12-14 · PR #1 head 7c78666 · 五端复测进行中
+
+针对 330ccf7 结果，7c78666 调整 Android 草稿测试，避免测试实例在异步原子写入期间反复读取文件；同时修正 iOS 画板弹层“创建”按钮处理，并增加关闭弹层断言。共享数据契约、存储格式、AI/MCP 权限未改。
+
+- Repository Quality [#49237592010](https://github.com/JasperSage/SagerNote/actions/runs/49237592010) 已通过；Android [#49237592056](https://github.com/JasperSage/SagerNote/actions/runs/49237592056)、iOS [#49237592092](https://github.com/JasperSage/SagerNote/actions/runs/49237592092)、Windows [#49237591993](https://github.com/JasperSage/SagerNote/actions/runs/49237591993)、macOS [#49237592114](https://github.com/JasperSage/SagerNote/actions/runs/49237592114) 仍在运行。
+- 330ccf7 的失败分析和 artifact 校验见 [ci-330ccf7-artifact-scan.json](../product/assessment-2026-12/evidence/ci-330ccf7-artifact-scan.json)；原始包和录像留在 D 盘，不上传原始测试数据。
+- 本地敏感数据、数据契约、12×5 覆盖矩阵、diff 检查通过。覆盖矩阵状态保持不变，待 7c78666 同头结果结束后再审计。
+
+## 前一头 · PR #1 330ccf7 · 已由 7c78666 替代
 
 PR #1 当前头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 五组检查正在执行：Repository Quality 已通过；Android、Windows、iOS 和 macOS 均在运行。测试只调整后台切换验收方式，没有改应用运行逻辑。
 
