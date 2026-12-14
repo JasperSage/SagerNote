@@ -1,6 +1,6 @@
 ## 2026-12-14 · iOS 后台草稿恢复复测 · 571aefb 进行中
 
-最新 PR #1 头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 的共享质量和 Android 检查通过；Windows、macOS 与 iOS 正在运行。4a1f7a2 上 39/39 单测通过、5/6 UI 通过，目录导航修复生效；草稿测试仅卡在 runningBackground 精确状态等待。新头同时接受 runningBackgroundSuspended，等待完整 iOS XCTest。草稿恢复仍为 partial，模拟器不能替代真机低存储、强杀和输入中断验收。
+最新 PR #1 头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 的共享质量和 Android 检查通过；Windows、macOS 已通过；iOS 正在运行。4a1f7a2 上 39/39 单测通过、5/6 UI 通过，目录导航修复生效；草稿测试仅卡在 runningBackground 精确状态等待。新头同时接受 runningBackgroundSuspended，等待完整 iOS XCTest。草稿恢复仍为 partial，模拟器不能替代真机低存储、强杀和输入中断验收。
 
 ## 2026-12-14 · iOS 草稿后台恢复与目录导航复测
 
