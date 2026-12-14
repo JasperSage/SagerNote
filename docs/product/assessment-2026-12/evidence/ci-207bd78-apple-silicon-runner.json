@@ -134,7 +134,7 @@
       "run_id": 49368513511,
       "job_id": 151957829826,
       "attempt": 3,
-      "status": "queued",
+      "status": "cancelled_before_runner",
       "runner": "macos-15 arm64",
       "steps": 0,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
@@ -148,6 +148,16 @@
       "runner": "macos-15 arm64",
       "steps": 0,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    },
+    {
+      "name": "ios_attempt_4",
+      "run_id": 49368513511,
+      "job_id": 151969514124,
+      "attempt": 4,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
     }
   ],
   "local_validation": {
@@ -162,10 +172,10 @@
   "acceptance": {
     "feature_coverage_changes": [],
     "platform_coverage_changes": [],
-    "ios": "partial; arm64 attempt 2 cancelled before runner; attempt 3 queued with zero steps",
-    "macos": "partial; arm64 attempt 2 cancelled before runner; attempt 3 queued with zero steps; Intel remains unverified",
+    "ios": "partial; iOS attempts 2 and 3 cancelled before runner with zero steps; attempt 4 queued",
+    "macos": "partial; first two arm64 attempts cancelled before runner; attempt 3 queued with zero steps; Intel remains unverified",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "No Apple build/test on 207bd78 yet. The first iOS/macOS jobs and second iOS/macOS attempts were cancelled without a runner or steps. Third attempts are queued. Do not promote platform or feature cells. No paid runner was configured.",
+    "note": "No Apple build/test on 207bd78 yet. The first iOS job and iOS attempts 2–3, plus first and second macOS attempts, were cancelled before runner allocation with zero steps. iOS attempt 4 and macOS attempt 3 are queued. Do not promote platform or feature cells. No paid runner configured.",
     "android": "passed; data/JVM, APK and Android 35 Compose E2E",
     "windows": "passed; layout, storage recovery, NSIS installer and bundled MCP"
   },
@@ -234,7 +244,7 @@
       "attempt": 3,
       "run_id": 49368513511,
       "job_id": 151957829826,
-      "status": "queued",
+      "status": "cancelled_before_runner",
       "runner": "macos-15 arm64",
       "steps": 0
     },
@@ -243,6 +253,15 @@
       "attempt": 3,
       "run_id": 49368513767,
       "job_id": 151961794985,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "ios",
+      "attempt": 4,
+      "run_id": 49368513511,
+      "job_id": 151969514124,
       "status": "queued",
       "runner": "macos-15 arm64",
       "steps": 0

@@ -6,7 +6,7 @@
     "updated_at": "2026-12-15",
     "code_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head 207bd78: Repository Quality, Android and Windows passed. First iOS/macOS jobs, iOS attempt 2 and macOS attempt 2 were cancelled before runner allocation with zero steps; this is infrastructure, not a source failure. iOS attempt 3 (job 151957829826) and macOS attempt 3 (job 151961794985) are queued. No Apple build/test yet.",
+    "current_issue": "Exact code head 207bd78: Repository Quality, Android and Windows passed. The first iOS job and iOS attempts 2–3, plus first and second macOS attempts, were cancelled before runner allocation with zero steps. iOS attempt 4 (job 151969514124) is queued; macOS attempt 3 (job 151961794985) remains queued. No Apple build/test yet.",
     "fix_commit": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
     "fix": "Use the standard macos-15 Apple Silicon runner, verify arm64/Xcode 26.3, build the iOS simulator slice as arm64 and make the macOS preview's Apple Silicon-only scope explicit. No application runtime/schema/storage change.",
     "current_head_runs": [
@@ -84,7 +84,7 @@
         "run_id": 49368513511,
         "job_id": 151957829826,
         "attempt": 3,
-        "status": "queued",
+        "status": "cancelled_before_runner",
         "runner": "macos-15 arm64",
         "steps": 0,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
@@ -98,6 +98,16 @@
         "runner": "macos-15 arm64",
         "steps": 0,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+      },
+      {
+        "name": "ios_attempt_4",
+        "run_id": 49368513511,
+        "job_id": 151969514124,
+        "attempt": 4,
+        "status": "queued",
+        "runner": "macos-15 arm64",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
       }
     ],
     "local_checks": [
@@ -113,8 +123,8 @@
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Monitor iOS attempt 3 job 151957829826 and macOS attempt 3 job 151961794985; require real runner steps and the full platform build/test/artifact before claiming CI validation.",
-      "If either retry is cancelled before runner allocation, record no-run evidence and leave that platform partial.",
+      "Monitor iOS attempt 4 job 151969514124 and macOS attempt 3 job 151961794985; require real runner steps and the full platform build/test/artifact before claiming CI validation.",
+      "If both current retries cancel before runner allocation, stop repeated no-run retries and resume feature work on the runnable platform tracks; retain iOS/macOS as partial.",
       "Do not enable a paid larger macOS runner unless an explicit budget/authorization is available. A self-hosted Mac would need separate security and runner setup.",
       "If Apple jobs pass, mark only the tested arm64 target as CI-validated; keep Intel Mac support explicitly open.",
       "Keep all 12x5 coverage cells unchanged, T04/T05 in_progress, latest fully validated application head 21c2953; continue device/recovery/accessibility acceptance."
@@ -5279,7 +5289,7 @@
           "run_id": 49368513511,
           "job_id": 151957829826,
           "attempt": 3,
-          "status": "queued",
+          "status": "cancelled_before_runner",
           "runner": "macos-15 arm64",
           "steps": 0,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
@@ -5293,9 +5303,19 @@
           "runner": "macos-15 arm64",
           "steps": 0,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+        },
+        {
+          "name": "ios_attempt_4",
+          "run_id": 49368513511,
+          "job_id": 151969514124,
+          "attempt": 4,
+          "status": "queued",
+          "runner": "macos-15 arm64",
+          "steps": 0,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
         }
       ],
-      "result": "Repository Quality, Android and Windows passed. First iOS/macOS jobs, iOS attempt 2 and macOS attempt 2 cancelled before runner allocation with zero steps. iOS and macOS attempt 3 are queued. No Apple build/test or coverage changes."
+      "result": "Repository Quality, Android and Windows passed. The first iOS job and iOS attempts 2–3, plus first and second macOS attempts, cancelled before runner allocation with zero steps. iOS attempt 4 and macOS attempt 3 are queued. No Apple build/test or coverage changes."
     }
   ]
 }
