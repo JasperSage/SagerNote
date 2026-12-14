@@ -1,5 +1,21 @@
 ## 最新执行入口
 
+#### 2026-12-14 · PR #1 head 3353d2a · 五端复测进行中
+
+PR #1 当前提交 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只调整两条 iOS UI 测试：保留新建按钮的真实点击和目标导航验收，以输入名称、窗口几何和键盘遮挡检查替换瞬时 `isEnabled/isHittable` 状态断言。应用逻辑、共享 Schema、加密本地存储、MCP 权限未改。
+
+- Repository contracts/privacy [#49254546928](https://github.com/JasperSage/SagerNote/actions/runs/49254546928) 已通过。
+- iOS [#49254546965](https://github.com/JasperSage/SagerNote/actions/runs/49254546965)、Windows [#49254546919](https://github.com/JasperSage/SagerNote/actions/runs/49254546919)、macOS [#49254546951](https://github.com/JasperSage/SagerNote/actions/runs/49254546951) 仍在运行。
+- Android [#49254546931](https://github.com/JasperSage/SagerNote/actions/runs/49254546931) 首次失败于 Gradle 依赖解析：未能从配置的插件仓库解析 `org.jetbrains.kotlin.plugin.serialization:2.4.10`；这次 diff 只涉及 iOS 测试。已重跑同一 job [#151534945995](https://github.com/JasperSage/SagerNote/actions/runs/49254546931)，结果待定。
+- D: 敏感扫描、12×5 覆盖校验、UTF-8（218 源/配置文件）、diff whitespace 检查通过。共享契约脚本因本机 Node 旧版缺少全局 Web Crypto / `structuredClone` 未完成；同头 Repository Quality 契约检查通过。
+- 覆盖状态无变化。未将任何平台标为完成；当前头尚无已归档的构建产物。
+
+下一步：轮询全部五端 exact-head 检查；Android 复跑若仍因插件不可用失败，记录远端依赖解析边界并对照最近一次同代码成功结果；完成后将新 artifact 下载到 D:，对照 GitHub digest 并扫描 CRC、路径及凭据模式，再刷新 PR #1/#2 交接。
+
+---
+
+
+
 #### 2026-12-14 · PR #1 head 4b0da11 · iOS XCTest 仍在运行
 
 PR #1 精确头 [4b0da11](https://github.com/JasperSage/SagerNote/commit/4b0da11f2a695ea9e60998a689a83c8c239c8f0d) 只将 iOS Agent 取消单测的请求启动等待从 3 秒放宽到 10 秒；取消后 URLProtocol stop 回调断言保留，未修改应用逻辑、数据格式或 MCP 权限。
