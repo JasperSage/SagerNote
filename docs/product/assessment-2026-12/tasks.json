@@ -4,56 +4,56 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "code_head": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
     "coverage_status_changes": [],
-    "current_issue": "All five exact-head workflows passed on ebe278f. Android ON_STOP draft flushing is validated on Android 35 emulator: after deleting the debounce-created file and moving Activity to CREATED, the observer rewrites the latest encrypted draft. iOS simulator, Windows and macOS workflows also passed. Keep T04 and all five editor-draft recovery cells partial until physical-device, force-stop, low-storage, system interruption, accessibility, upgrade and recovery acceptance is complete.",
-    "fix_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-    "fix": "Android lifecycle behavior at 526267a synchronously saves drafts when Activity stops for both existing/new card editors. ebe278f fixes the Compose E2E harness: allow text input and debounce persistence, delete the persisted file, then assert ON_STOP recreates the exact latest encrypted draft.",
+    "current_issue": "PR #1 exact head 4a1f7a2 is under five-platform validation. Repository Quality, Android after failed-job rerun, Windows and macOS passed; iOS simulator build and LaunchScreen passed, XCTest remains in progress. Parent 80722a6 passed 39/39 iOS unit tests and 4/6 UI tests; the draft background/resume UI test passed. The folder navigation UI test failed because keyboard Return did not submit the board create action, so 4a1f7a2 changes the test to tap the visible create button. Keep T04/T05 and platform coverage partial; do not promote any feature status before current-head evidence and device/recovery acceptance.",
+    "fix_commit": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
+    "fix": "b097d4c / remote head 80722a6 adds iOS editor background/resume draft recovery assertions; that UI test passed on 80722a6. 4a1f7a2 changes the nested-folder navigation test from keyboard Return submission to the same visible create action used by other passing tests. No runtime/data/schema/MCP behavior changed in this latest test-only commit.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49201479592,
+        "run_id": 49215330142,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330142"
       },
       {
         "name": "android",
-        "run_id": 49201479962,
+        "run_id": 49215330158,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
+        "attempt_note": "attempt 1 failed transient Kotlin plugin resolution; failed-job rerun passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330158"
       },
       {
         "name": "ios",
-        "run_id": 49201478760,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
+        "run_id": 49215330160,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330160"
       },
       {
         "name": "windows",
-        "run_id": 49201478698,
+        "run_id": 49215330153,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330153"
       },
       {
         "name": "macos",
-        "run_id": 49201478683,
+        "run_id": 49215330267,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330267"
       }
     ],
     "local_checks": [
-      "Repository Quality #49201479592 passed source sensitive-data, UTF-8, shared schema and 12×5 platform coverage checks.",
-      "D: python scripts/check_sensitive_data.py passed; docs JSON, git diff --check and git show --check passed.",
-      "D: all four CI ZIP artifacts were downloaded without overwriting files; GitHub SHA-256 digests matched. Recursive CRC/path/UTF-8 credential-pattern scan: 0 CRC errors, 0 unsafe paths, 0 credential hits; see artifact-scan-v2.json.",
-      "D: after expanding sparse checkout, python packages/contracts/verify.py passed Draft 2020-12, legacy inline assets, sidecar paths, checksums, extra-member and traversal rejection.",
-      "D: python scripts/verify_platform_coverage.py passed 12×5; node scripts/verify_source_encoding.mjs verified 218 tracked source/config files. Local Android JDK/SDK and Xcode are unavailable, so native builds remain CI-only."
+      "D: python scripts/check_sensitive_data.py passed.",
+      "D: python packages/contracts/verify.py and python scripts/verify_platform_coverage.py passed; 12 features × 5 platforms.",
+      "D: node scripts/verify_source_encoding.mjs verified 218 tracked source/config files; git diff --check passed.",
+      "D: head 80722a6 Android/Windows/macOS/iOS diagnostic artifacts matched GitHub SHA-256; 6 ZIPs had 0 CRC errors, unsafe paths or recognized credential-pattern hits. Report: D:\\code\\_sagernote_ci_artifacts_20261214\\80722a6\\artifact-scan-v2.json."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Continue T04 with real-device/background/force-stop, low-storage and input interruption cases for Android and iOS; record device, OS, recovery result and rollback path.",
-      "Keep editor_draft_recovery partial on all platforms until physical and system recovery acceptance passes; Web IndexedDB remains unencrypted and device-local.",
-      "Run contract and privacy checks after each source update, then refresh per-platform evidence and handoff; do not label platform complete based only on CI.",
-      "Leave PR #1 open and do not create a release until the user reviews/merges."
+      "Poll iOS run #49215330160 to completion; inspect the uploaded xcresult for all six UI cases and 39 unit tests. If it fails, fix the concrete assertion and rerun; if canceled, keep iOS partial.",
+      "After current exact head has all five workflows green, archive and SHA/credential-scan the current-head artifacts, then advance latest_validation_head without changing feature coverage unless device acceptance also passes.",
+      "Continue T04 physical-device/background/force-stop, low-storage and interrupted-input recovery tests; keep editor_draft_recovery partial on all five platforms.",
+      "Keep PR #1 open and do not create a release until the user reviews/merges."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -648,6 +648,14 @@
       "sparse_checkout": false,
       "preserved_local_branch": "preserve-codex-android-agent-credential-clear-20261214",
       "note": "Sparse checkout was expanded only inside the D: SagerNote clone after confirming a clean tree. Earlier local contract/coverage errors were missing sparse files; after expansion all checks passed."
+    },
+    "latest_ios_followup": {
+      "parent_head": "80722a6ccb6d189d5c9934eaf9ff14cade2b0bae",
+      "run_id": 49212279767,
+      "artifact_id": 16718895354,
+      "artifact_sha256": "7070f564d36584ecdeea4b95bb3e34dafc0fea8ed5efe4458f4ea31b2fa6405c",
+      "result": "Simulator build, LaunchScreen and 39/39 unit tests passed; UI 4/6. testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, including background/resume. testFolderAndCanvasNavigationReturnsToOriginalFolder failed because keyboard Return did not submit creation; the following canvas-back lookup also failed because the board route never opened. The test now taps the visible create button on head 4a1f7a2.",
+      "archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\80722a6\\ios-failed\\sagernote-ios-test-results-247.zip"
     }
   },
   "tasks": [
