@@ -1,4 +1,14 @@
-## Latest execution · 2026-12-15 · code head 6d701b3 · Android and Windows passed; Apple runners queued
+## Latest execution · 2026-12-15 · code head 6d701b3 · Android/Windows passed; Apple runner retries pending
+
+Commit [6d701b3](https://github.com/JasperSage/SagerNote/commit/6d701b3a30101baabd835158b223f67a339154c2) fixes the Windows verifier defect found on b4d7b1c: tracked MCP child processes are now initialized as a `Map`, matching the existing cleanup code. The change is limited to `apps/windows/scripts/verify-bundled-mcp.mjs`; application runtime, data schema and storage are unchanged.
+
+At exact head 6d701b3, Repository Quality [#49360729690](https://github.com/JasperSage/SagerNote/actions/runs/49360729690) passed. Android [#49360729723](https://github.com/JasperSage/SagerNote/actions/runs/49360729723) passed data/JVM tests, APK and 28/28 Android 35 Compose E2E; artifact 16795922380 has SHA-256 `4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc`. Windows [#49360729705](https://github.com/JasperSage/SagerNote/actions/runs/49360729705) passed desktop layout, storage recovery, NSIS packaging and bundled MCP scoped read/add/edit/readback; artifact 16794583625 has SHA-256 `c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3`.
+
+The first iOS [#49360729686](https://github.com/JasperSage/SagerNote/actions/runs/49360729686) and macOS [#49360729670](https://github.com/JasperSage/SagerNote/actions/runs/49360729670) attempts were cancelled after 15 minutes with zero steps and no runner. This is no build/test evidence, not a source failure. iOS attempt 2 is queued on `macos-15-intel` as job 151919913370; macOS has not yet been retried. The D: exact-head worktree passed sensitive-data, 12×5 matrix (no cell changes), shared contracts, verifier syntax and packaged MCP read/add/edit/readback checks.
+
+Keep iOS/macOS partial, all feature coverage cells unchanged, T04/T05 in progress, and latest fully validated application head at 21c2953. Evidence and retry history: [ci-6d701b3-windows-map-init.json](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/evidence/ci-6d701b3-windows-map-init.json).
+
+## Execution snapshot · 2026-12-15 · code head 6d701b3 · before Apple queue result · Android and Windows passed; Apple runners queued
 
 Commit [6d701b3](https://github.com/JasperSage/SagerNote/commit/6d701b3a30101baabd835158b223f67a339154c2) fixes the Windows verifier defect found on b4d7b1c: child processes are initialized as a `Map`, matching the cleanup code's `.set()` and `.entries()` calls. The change is limited to `apps/windows/scripts/verify-bundled-mcp.mjs`; application runtime, data schema and storage are unchanged.
 

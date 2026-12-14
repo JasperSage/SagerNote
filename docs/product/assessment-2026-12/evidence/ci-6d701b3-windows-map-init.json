@@ -57,25 +57,37 @@
       "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
       "benchmark_artifact_id": 16794792358,
       "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
-      "tests": "desktop layout, storage recovery, Windows installer, bundled MCP scoped read/add/edit/readback passed",
+      "tests": "desktop layout, storage recovery, installer and bundled MCP scoped read/add/edit/readback passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
     },
     {
-      "name": "ios",
+      "name": "ios_attempt_1",
       "run_id": 49360729686,
       "job_id": 151906799267,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "started_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:11Z",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
+    },
+    {
+      "name": "ios_attempt_2",
+      "run_id": 49360729686,
+      "job_id": 151919913370,
+      "attempt": 2,
       "status": "queued",
       "runner": "macos-15-intel",
       "steps": 0,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
     },
     {
-      "name": "macos",
+      "name": "macos_attempt_1",
       "run_id": 49360729670,
       "job_id": 151906799410,
-      "status": "queued",
-      "runner": "macos-15-intel",
+      "status": "cancelled_before_runner",
       "steps": 0,
+      "started_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:12Z",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
     }
   ],
@@ -84,10 +96,10 @@
     "platform_coverage_changes": [],
     "android": "passed; 28/28 Android 35 Compose E2E",
     "windows": "passed; installer, storage recovery, desktop layout and bundled MCP",
-    "ios": "partial; current job queued with zero steps",
-    "macos": "partial; current job queued with zero steps",
+    "ios": "partial; first attempt cancelled before runner after 15 minutes; attempt 2 is queued with zero steps",
+    "macos": "partial; first attempt cancelled before runner after 15 minutes; retry pending",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "No Apple build/test on 6d701b3. CI results do not promote feature cells; physical-device, recovery and accessibility acceptance remain open."
+    "note": "The Apple cancellations produced no simulator/app build or test results. Do not treat them as code failures or passes. No platform or feature status promotion; physical-device, recovery and accessibility acceptance remain open."
   },
   "artifacts": {
     "android": {
@@ -107,5 +119,38 @@
       "name": "sagernote-t06-asset-pages-windows",
       "sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720"
     }
-  }
+  },
+  "apple_runner_retry_history": [
+    {
+      "platform": "ios",
+      "attempt": 1,
+      "run_id": 49360729686,
+      "job_id": 151906799267,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:11Z",
+      "elapsed_minutes": 15.03
+    },
+    {
+      "platform": "ios",
+      "attempt": 2,
+      "run_id": 49360729686,
+      "job_id": 151919913370,
+      "status": "queued",
+      "steps": 0,
+      "runner": "macos-15-intel"
+    },
+    {
+      "platform": "macos",
+      "attempt": 1,
+      "run_id": 49360729670,
+      "job_id": 151906799410,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:12Z",
+      "elapsed_minutes": 15.05
+    }
+  ]
 }
