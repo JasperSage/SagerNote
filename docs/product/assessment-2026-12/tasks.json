@@ -4,59 +4,55 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+    "code_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "coverage_status_changes": [],
-    "current_issue": "Exact head 9efe763: Repository Quality (#388), Android (#283), Windows (#224), and macOS (#218) passed. Android passed 28/28 Compose E2E. Windows passed browser/MCP, Rust tests, NSIS build, restart/restore, and bundled Node/MCP checks. macOS passed WebKit/browser, host unit tests, App/DMG build, bundle/MCP/storage verification. Android, Windows, and macOS packages plus T06 reports are archived on D: with GitHub digests matching. macOS all-member scan found 8 raw AWS-ID-shaped candidates only inside one valid base64 region in the unchanged bundled Node binary; decoded region had 0 credential patterns, text scan had 0, and binary hash matches predecessor, so there are 0 confirmed credential hits. iOS (#243) is still running XCTest on macos-26-intel. User-linked iOS #48745167611 was cancelled after 15 minutes with zero steps/logs; it is not current-head evidence. Keep latest_validation_head at e4dd021 until exact-head iOS finishes; no coverage status cells change.",
-    "fix_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
-    "fix": "The current test-only patch replaces a cached SemanticsNodeInteraction with a fresh content-description lookup after each card move, scrolls it into view, waits for idle, and waits until the prior menu item disappears before reopening. It changes no application behavior, shared contract, storage, or MCP permissions.",
+    "current_issue": "Exact head 9efe763 passed iOS simulator build, LaunchScreen and 39/39 unit tests, but only 4/6 UI tests passed. The failing UI assertions were inconsistent with recorded user-visible state: the create button remained above the keyboard and its tap created the canvas; Preview replaced the editor and the software keyboard was off-screen while keyboard.exists remained true. Test-only fix 3018348 was pushed; Repository Quality passed sensitive-data, encoding, schema and 12×5 matrix checks. Android, iOS, macOS and Windows exact-head workflows are still in progress. Keep latest_validation_head at e4dd021 and do not upgrade any coverage cell.",
+    "fix_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "fix": "iOS UI-test-only: replace a brittle isHittable wait with app-window containment and keyboard non-overlap checks before tapping the create action; replace keyboard.exists == false with keyboard.isHittable == false after entering Preview. No product code or data contract changed.",
     "current_head_runs": [
       {
-        "name": "windows",
-        "run_id": 49181700430,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700430"
-      },
-      {
-        "name": "macos",
-        "run_id": 49181700394,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
-      },
-      {
-        "name": "ios",
-        "run_id": 49181700403,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700403"
-      },
-      {
         "name": "repository_quality",
-        "run_id": 49181700420,
+        "run_id": 49189724564,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700420"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
       },
       {
         "name": "android",
-        "run_id": 49181700409,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700409"
+        "run_id": 49189724612,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+      },
+      {
+        "name": "ios",
+        "run_id": 49189724635,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
+      },
+      {
+        "name": "macos",
+        "run_id": 49189724643,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+      },
+      {
+        "name": "windows",
+        "run_id": 49189724560,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
       }
     ],
     "local_checks": [
-      "Repository Quality #388 passed sensitive-data, encoding, shared-contract, and 12×5 matrix checks.",
-      "Android #283 passed data/unit tests and 28/28 Compose E2E. Artifact SHA matches GitHub; 57 files / 18,537,221 bytes scanned, 0 unsafe paths, CRC errors, or confirmed credentials.",
-      "Windows #224 passed browser/MCP, desktop layout, Rust tests, NSIS build, restart/restore and bundled Node/MCP checks. Installer ZIP SHA e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d; inner EXE SHA 604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508 matches its manifest. Full archive scan: 2 files / 26,157,170 bytes, 0 unsafe paths, CRC errors, or confirmed credentials.",
-      "Windows T06 SHA 61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c; 8 MiB / 342 pages / 30 cold runs; fresh-process p95 109.63 ms and first-byte p95 15.34 ms; denied bytes 0; scan clean.",
-      "macOS #218 passed shared browser/WebKit, desktop host tests, app/DMG build and packaged MCP/storage recovery. App ZIP SHA 4aca98f8a2b455e25deeccb918ea8dbc35031a0adb7c9aba9c0b403c4a956d2a; DMG SHA 2ab13fb89f4b78eae64344774ae315c74677a2f2c10c4e7d7aca6665d8b55a76; both match manifest; outer artifact SHA cb2cf749b763c4731004b53c7e305e590add82abd5ce8bf2a1cd4df70a8dff5f matches GitHub.",
-      "macOS full app-bundle scan: 29 entries / 139,224,103 bytes, 0 unsafe paths/CRC errors; 10 text members / 1,075,023 bytes with 0 text credential hits. A broad raw-binary scanner found eight AWS-ID-shaped candidates only inside one valid 3,780,248-byte Base64 run in the unchanged Node runtime; decoding it found zero credential patterns, and the runtime binary SHA matches predecessor. No confirmed credentials.",
-      "macOS T06 SHA eebe48563041c25a91de033be42c172da1282839344ec3a584d32bf46d6496ff; 8 MiB / 342 pages / 30 cold runs; fresh-process p95 608.46 ms, first-byte p95 74.73 ms, denied bytes 0, cancellation leaves 341 pages unrequested. Bytes meet budget; latency is a CI-runner outlier (~3× predecessor p95) and needs a comparable repeat before any product-performance conclusion.",
-      "iOS #243 completed simulator build and LaunchScreen preflight and is now running XCTest on macos-26-intel. User-linked #48745167611 was cancelled before steps and has no diagnostic logs; no current-head iOS result yet."
+      "Video-reviewed both failing iOS UI scenarios from the 9efe763 xcresult. Create button is visible above the keyboard and tap/navigation proceed; Preview replaces the editor and the keyboard is off-screen.",
+      "Repository Quality #49189724564 passed on 3018348: sensitive-data scanning, UTF-8, schema and 12×5 coverage validation.",
+      "No local iOS simulator build was claimed; the Windows host has no Xcode. Exact-head Android, iOS, macOS and Windows Actions are still running.",
+      "Previous 9efe763 iOS artifact 16705669617 was archived on D:; SHA-256 matches GitHub, 1,392 archive entries/148,079,238 decompressed bytes scanned, unsafe paths 0, CRC errors 0, confirmed credential hits 0."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Collect iOS #243 XCTest and result artifact; record unit/UI counts, verify digest, ZIP integrity/path safety, and scan all archive members.",
-      "Keep latest_validation_head at e4dd021 until the exact-head iOS workflow passes. Do not promote any platform cell based on incomplete device coverage.",
-      "Rerun the macOS T06 timing benchmark on a comparable controlled runner because the current CI p95 is materially higher than the predecessor; keep byte authorization/cancellation results as passed.",
-      "Keep physical device, accessibility, low-storage, process-death, upgrade, and recovery acceptance open."
+      "Collect exact-head 3018348 iOS run #49189724635 and structured XCTest results; require simulator build, LaunchScreen, all unit tests and all UI tests to pass.",
+      "Archive the exact-head iOS result on D:, match its SHA-256 against GitHub, path/CRC-check every member and scan text content for credential patterns.",
+      "Wait for all five exact-head workflows. Record each run and scan result in coverage.json and execution.md; keep latest_validation_head at e4dd021 and status cells unchanged until the matrix is terminal.",
+      "Keep physical-device, VoiceOver/accessibility, low-storage, process-death, upgrade and recovery acceptance open."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -70,8 +66,8 @@
       "attempt2": "simulator build, LaunchScreen and 38/38 unit tests passed; 5/6 UI passed; immediate assertion at CanvasFlowUITests.swift:471 saw only '## Finding'.",
       "attempt2_artifact": 16695432396,
       "attempt2_sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903",
-      "latest_run": 49170918683,
-      "latest_job": 151261407502,
+      "latest_run": 49189724635,
+      "latest_job": 151321761535,
       "status": "in_progress",
       "result": "simulator build, LaunchScreen, 38/38 unit tests, 6/6 UI tests; prior Markdown assertion passed unchanged.",
       "ui_suite_seconds": 1253.83,
@@ -93,7 +89,13 @@
         "Verify packaged launch screen: success"
       ],
       "started_test_at": "2026-12-13T22:18:22Z",
-      "elapsed_at_last_check_minutes": 30
+      "elapsed_at_last_check_minutes": 30,
+      "current_fix_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "prior_9efe763": {
+        "result": "simulator build and LaunchScreen passed; 39/39 unit tests passed; 4/6 UI tests passed; two brittle visibility assertions failed despite recorded user-visible flows completing.",
+        "artifact": 16705669617,
+        "sha256": "a7e947e7d17988508ee7f9fc11469169660ce4057e7b10e37f159ba111b15ba0"
+      }
     },
     "android_rerun": {
       "run": 49153151534,
@@ -353,19 +355,43 @@
       }
     ],
     "pending_change": {
-      "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
-      "summary": "Android test stability: reacquire the reorder action after movement and wait for popup dismissal before reopening.",
+      "code_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "summary": "iOS UI-test-only correction for screen visibility and keyboard accessibility-state assertions; product behavior and shared contracts are unchanged.",
       "expected_workflows": [
-        49181700430,
-        49181700394,
-        49181700403,
-        49181700420,
-        49181700409
+        {
+          "name": "repository_quality",
+          "run_id": 49189724564,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+        },
+        {
+          "name": "android",
+          "run_id": 49189724612,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        },
+        {
+          "name": "ios",
+          "run_id": 49189724635,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
+        },
+        {
+          "name": "macos",
+          "run_id": 49189724643,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        },
+        {
+          "name": "windows",
+          "run_id": 49189724560,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+        }
       ],
       "local_checks": [
-        "Repository Quality, Android, Windows, and macOS passed on exact head 9efe763; Android 28/28 Compose E2E.",
-        "Windows installer and macOS App/DMG artifacts were archived and their digests/manifests verified; artifacts scanned on D:.",
-        "iOS #243 is running XCTest. latest_validation_head remains e4dd021 pending iOS terminal result."
+        "Repository Quality #49189724564 passed sensitive-data, encoding, schema and 12×5 matrix checks.",
+        "Exact-head Android/iOS/macOS/Windows workflows are still in progress."
       ],
       "coverage_status_changes": []
     },
@@ -3068,54 +3094,54 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+    "source_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "functional_test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "t01_validation_commit": "a0afb3962be69d51d6f8735f0febedc89251081e",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "current_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
-      "code_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
-      "workflow_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+      "code_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "workflow_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
       "runs": [
         {
-          "name": "windows",
-          "run_id": 49181700430,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700430"
-        },
-        {
-          "name": "macos",
-          "run_id": 49181700394,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
-        },
-        {
-          "name": "ios",
-          "run_id": 49181700403,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700403"
-        },
-        {
           "name": "repository_quality",
-          "run_id": 49181700420,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700420"
+          "run_id": 49189724564,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
         },
         {
           "name": "android",
-          "run_id": 49181700409,
+          "run_id": 49189724612,
           "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700409"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        },
+        {
+          "name": "ios",
+          "run_id": 49189724635,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
+        },
+        {
+          "name": "macos",
+          "run_id": 49189724643,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        },
+        {
+          "name": "windows",
+          "run_id": 49189724560,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "All 9efe763 workflows are in progress. On 579fbef, Repository Quality, Windows, macOS and iOS passed; Android Compose E2E did not. Keep latest_validation_head at e4dd021."
+      "note": "On exact head 3018348, Repository Quality passed, including sensitive-data, source-encoding, schema and 12×5 platform-matrix checks; Android, iOS, macOS and Windows workflows are still in progress. Prior exact head 9efe763 passed 39/39 iOS unit tests and 4/6 UI tests; video review showed the canvas-create button remained visible above the keyboard and preview replaced the editor with the software keyboard off-screen. Commit 3018348 changes only those two UI-test assertions. Keep latest_validation_head at e4dd021 and all coverage cells unchanged until exact-head workflows complete. The user-linked #48745167611 cancellation occurred before any step and had no logs."
     },
-    "latest_validation_head": "c1da55700de3a3c4d21522b9a671834fb87d250c",
+    "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated platform matrix remains e4dd021. 9efe763 modifies only an Android test helper and has exact-head five-platform workflows in progress; no coverage status is upgraded.",
+    "test_commit_note": "The last fully validated five-platform head remains e4dd021. Exact-head 3018348 changes only iOS UI-test assertions. Repository Quality passed; Android/iOS/macOS/Windows are still running. Keep all coverage states unchanged.",
     "apple_runner_result": "Current iOS #49178153583 built the simulator app and passed LaunchScreen preflight; XCTest is still running with no result artifact. Physical-device, VoiceOver, low-storage, process-death and upgrade recovery acceptance remains open."
   },
   "previous_execution_snapshot": {
@@ -3627,6 +3653,58 @@
         "Wait for iOS #49170918683 terminal result and upload; record unit/UI counts and nested-scroll duration from the xcresult. Do not count prior-head runs.",
         "Archive the iOS result ZIP on D:, match its digest to GitHub, path-check the archive, and scan text members for credential patterns.",
         "Update coverage and current-head handoff after iOS completes; keep coverage cells unchanged and T04/T05 in progress until device/accessibility/recovery acceptance."
+      ],
+      "coverage_status_changes": []
+    },
+    {
+      "updated_at": "2026-12-14",
+      "code_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "fix_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "fix": "iOS UI-test-only: replace a brittle isHittable wait with app-window containment and keyboard non-overlap checks before tapping the create action; replace keyboard.exists == false with keyboard.isHittable == false after entering Preview. No product code or data contract changed.",
+      "current_issue": "Exact head 9efe763 passed iOS simulator build, LaunchScreen and 39/39 unit tests, but only 4/6 UI tests passed. The failing UI assertions were inconsistent with recorded user-visible state: the create button remained above the keyboard and its tap created the canvas; Preview replaced the editor and the software keyboard was off-screen while keyboard.exists remained true. Test-only fix 3018348 was pushed; Repository Quality passed sensitive-data, encoding, schema and 12×5 matrix checks. Android, iOS, macOS and Windows exact-head workflows are still in progress. Keep latest_validation_head at e4dd021 and do not upgrade any coverage cell.",
+      "current_head_runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49189724564,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+        },
+        {
+          "name": "android",
+          "run_id": 49189724612,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        },
+        {
+          "name": "ios",
+          "run_id": 49189724635,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
+        },
+        {
+          "name": "macos",
+          "run_id": 49189724643,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        },
+        {
+          "name": "windows",
+          "run_id": 49189724560,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+        }
+      ],
+      "local_checks": [
+        "Video-reviewed both failing iOS UI scenarios from the 9efe763 xcresult. Create button is visible above the keyboard and tap/navigation proceed; Preview replaces the editor and the keyboard is off-screen.",
+        "Repository Quality #49189724564 passed on 3018348: sensitive-data scanning, UTF-8, schema and 12×5 coverage validation.",
+        "No local iOS simulator build was claimed; the Windows host has no Xcode. Exact-head Android, iOS, macOS and Windows Actions are still running.",
+        "Previous 9efe763 iOS artifact 16705669617 was archived on D:; SHA-256 matches GitHub, 1,392 archive entries/148,079,238 decompressed bytes scanned, unsafe paths 0, CRC errors 0, confirmed credential hits 0."
+      ],
+      "next_steps": [
+        "Collect exact-head 3018348 iOS run #49189724635 and structured XCTest results; require simulator build, LaunchScreen, all unit tests and all UI tests to pass.",
+        "Archive the exact-head iOS result on D:, match its SHA-256 against GitHub, path/CRC-check every member and scan text content for credential patterns.",
+        "Wait for all five exact-head workflows. Record each run and scan result in coverage.json and execution.md; keep latest_validation_head at e4dd021 and status cells unchanged until the matrix is terminal.",
+        "Keep physical-device, VoiceOver/accessibility, low-storage, process-death, upgrade and recovery acceptance open."
       ],
       "coverage_status_changes": []
     }
