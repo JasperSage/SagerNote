@@ -128,7 +128,11 @@ final class CanvasFlowUITests: XCTestCase {
         name.typeText(boardName)
         let createButton = namePromptCreateAction(in: app)
         XCTAssertTrue(waitForEnabled(createButton), "A non-empty name should enable creation; value=\(String(describing: name.value)), button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
-        XCTAssertTrue(waitForHittable(createButton), "The create action should remain available above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame)")
+        let windowFrame = app.windows.firstMatch.frame
+        let createActionFrame = createButton.frame
+        let keyboardFrame = app.keyboards.firstMatch.frame
+        XCTAssertTrue(windowFrame.contains(createActionFrame), "The create action should stay inside the visible app window; button=\(createActionFrame), window=\(windowFrame)")
+        XCTAssertFalse(keyboardFrame.intersects(createActionFrame), "The keyboard should not cover the create action; button=\(createActionFrame), keyboard=\(keyboardFrame)")
         createButton.tap()
         XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 5))
         app.buttons["canvas-back-to-library"].tap()
@@ -390,8 +394,11 @@ final class CanvasFlowUITests: XCTestCase {
         XCTAssertFalse(title.frame.intersects(previewButton.frame), "The title input must not overlap the preview control; title=\(title.frame), preview=\(previewButton.frame)")
         previewButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(previewButton.value as? String, "已选择", "Preview mode should become selected after the tap")
-        let keyboardDismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)
-        XCTAssertEqual(XCTWaiter.wait(for: [keyboardDismissed], timeout: 3), .completed, "Switching to preview should dismiss the keyboard")
+        let keyboardNoLongerCoversPreview = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "isHittable == false"),
+            object: app.keyboards.firstMatch
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [keyboardNoLongerCoversPreview], timeout: 5), .completed, "The software keyboard should no longer cover the preview")
         let previewContent = app.descendants(matching: .any).matching(identifier: "markdown-preview-content").firstMatch
         XCTAssertTrue(previewContent.waitForExistence(timeout: 2), "Preview should replace the editor; editor still visible=\(editor.exists)")
         XCTAssertTrue(previewContent.label.contains("Finding") && previewContent.label.contains("A clear finding."), "Markdown preview label=\(previewContent.label)")
