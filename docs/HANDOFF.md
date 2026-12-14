@@ -1,12 +1,19 @@
-## 最新交接（2026-12-14 · PR #1 head 571aefb · iOS XCTest 进行中）
+## 最新交接（2026-12-14 · PR #1 head 0a83ba3 · 五组检查进行中）
 
-PR #1 保持开放、未合并。当前提交只调整 iOS UI 自动化的后台状态等待。Repository Quality、Android 已通过；Windows 和 macOS 已通过，iOS 已构建并在跑 XCTest。4a1f7a2 的 39/39 单测通过、UI 5/6；目录导航已通过，草稿测试因只等 runningBackground 状态超时而失败。571aefb 同时等待 runningBackground 与 runningBackgroundSuspended。
+PR #1 保持开放、未合并。当前提交只改变 iOS UI 测试如何切到后台。五组 CI 正在执行，草稿恢复、MCP、数据格式或平台能力都没有因此升级覆盖状态。
 
-- 当前验证头：571aefbc34eab3b69d00184c8c82f478ffe92498。
-- 4a1f7a2 iOS 结果包：D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\sagernote-ios-test-results-248.zip；SHA-256 与 GitHub 一致，1,378 项扫描无 CRC、路径或凭证命中。
-- latest_validation_head 仍是 ebe278f，覆盖状态不变。T04/T05、五端草稿恢复和 iOS/macOS 继续保持 partial；设备级后台强杀、低存储、输入中断与辅助功能未验收。
+- 当前 PR 头：[0a83ba3](https://github.com/JasperSage/SagerNote/commit/0a83ba373bb907442352caca98c9137f526c54ff)。
+- repository_quality：[检查 #49229431599](https://github.com/JasperSage/SagerNote/actions/runs/49229431599)，进行中。
+- android：[检查 #49229431507](https://github.com/JasperSage/SagerNote/actions/runs/49229431507)，进行中。
+- ios：[检查 #49229431472](https://github.com/JasperSage/SagerNote/actions/runs/49229431472)，进行中。
+- windows：[检查 #49229431489](https://github.com/JasperSage/SagerNote/actions/runs/49229431489)，进行中。
+- macos：[检查 #49229431717](https://github.com/JasperSage/SagerNote/actions/runs/49229431717)，进行中。
+- 用户报告的 2026-12-11 iOS 检查 [run #48745167611 / job #149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 已取消；它不是失败测试。当前头重新触发全套检查。
+- 上一头 571aefb：模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是按 Home 后 app 未进入后台；用例后续关闭、重启、草稿恢复和保存通过，但后台 flush 未被实际触发。
+- 571aefb iOS 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘：`D:\code\_sagernote_ci_artifacts_20261214\571aefb\ios\sagernote-ios-test-results-249.zip`。摘要与 GitHub 匹配，1,386 项无 CRC、路径越界或凭证命中。永久扫描报告：`docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json`。
+- 最新验证锚仍为 ebe278f，12×5 平台覆盖不变；T04/T05、iOS/macOS 和跨端草稿恢复维持 partial。
 
-接续：轮询 iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986)、Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941)、macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090)，读取完整结果；全绿后归档当前头产物并推进执行手册。不要合并 PR 或发布。
+接续：跟踪 0a83ba3 五组工作流，重点检查显式激活 SpringBoard 后 iOS 的后台态与重启恢复。归档本轮结果至 D 盘并扫描后，更新覆盖矩阵、执行计划和交接。不要合并 PR #1/#2 或发布。
 
 ---
 
