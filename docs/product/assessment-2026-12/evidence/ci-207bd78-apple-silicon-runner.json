@@ -118,6 +118,16 @@
       "steps": 0,
       "created_at": "2026-12-14T19:07:01Z",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    },
+    {
+      "name": "macos_attempt_2",
+      "run_id": 49368513767,
+      "job_id": 151950317521,
+      "attempt": 2,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
     }
   ],
   "local_validation": {
@@ -133,9 +143,9 @@
     "feature_coverage_changes": [],
     "platform_coverage_changes": [],
     "ios": "partial; arm64 retry attempt 2 queued with zero steps",
-    "macos": "partial; arm64 first attempt cancelled before runner; retry pending; Intel remains unverified",
+    "macos": "partial; arm64 retry attempt 2 queued with zero steps; Intel remains unverified",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "No Apple build/test on 207bd78 yet. First arm64 jobs were cancelled after 15 minutes without a runner. Do not promote platform or feature cells. No paid runner was configured.",
+    "note": "No Apple build/test on 207bd78 yet. First arm64 jobs were cancelled after 15 minutes without a runner. Second iOS and macOS attempts are queued with zero steps. Do not promote platform or feature cells. No paid runner was configured.",
     "android": "passed; data/JVM, APK and Android 35 Compose E2E",
     "windows": "passed; layout, storage recovery, NSIS installer and bundled MCP"
   },
@@ -189,6 +199,15 @@
       "created_at": "2026-12-14T19:07:01Z",
       "completed_at": "2026-12-14T19:22:07Z",
       "elapsed_minutes": 15.1
+    },
+    {
+      "platform": "macos",
+      "attempt": 2,
+      "run_id": 49368513767,
+      "job_id": 151950317521,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0
     }
   ],
   "runner_research": {
