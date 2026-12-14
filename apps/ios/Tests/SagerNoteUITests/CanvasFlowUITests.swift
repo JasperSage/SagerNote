@@ -59,10 +59,13 @@ final class CanvasFlowUITests: XCTestCase {
         // Make a final one-character edit, then background immediately. The scene-phase
         // handler must flush the pending value before the app is suspended.
         editor.typeText(".")
-        XCUIDevice.shared.press(.home)
+        // On the iOS 26 simulator, the synthetic Home press does not reliably
+        // transition the tested app. Activate SpringBoard explicitly so this test
+        // actually exercises scenePhase=.background.
+        XCUIApplication(bundleIdentifier: "com.apple.springboard").activate()
         let reachedSuspended = app.wait(for: .runningBackgroundSuspended, timeout: 5)
         let remainedBackgrounded = app.wait(for: .runningBackground, timeout: 0)
-        XCTAssertTrue(reachedSuspended || remainedBackgrounded, "The editor should leave the foreground before resuming.")
+        XCTAssertTrue(reachedSuspended || remainedBackgrounded, "Expected the editor app to enter a background state after activating SpringBoard; state=\(String(describing: app.state)).")
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5), "The editor should return to the foreground.")
         XCTAssertEqual(title.value as? String, "Interview draft")
