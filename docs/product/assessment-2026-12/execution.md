@@ -1,16 +1,22 @@
-#### 2026-12-14 · PR #1 head 4a1f7a2 · 五端复测进行中
-
-当前 PR #1 代码头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65) 只调整 iOS 目录导航 UI 测试的提交方式，没有改动应用运行逻辑、数据格式、MCP 或权限。
-
-- Repository Quality [#49215330142](https://github.com/JasperSage/SagerNote/actions/runs/49215330142)、Android [#49215330158](https://github.com/JasperSage/SagerNote/actions/runs/49215330158)（失败 job 重跑后通过）、Windows [#49215330153](https://github.com/JasperSage/SagerNote/actions/runs/49215330153)、macOS [#49215330267](https://github.com/JasperSage/SagerNote/actions/runs/49215330267) 已通过。Android 第一次仅因远端 Kotlin Serialization 插件解析失败，重跑后 Android 35 E2E 完成。
-- iOS [#49215330160](https://github.com/JasperSage/SagerNote/actions/runs/49215330160)：XcodeGen、工程生成、模拟器构建和 LaunchScreen 检查通过；XCTest 仍在运行。
-- 父提交 [80722a6](https://github.com/JasperSage/SagerNote/commit/80722a6ccb6d189d5c9934eaf9ff14cade2b0bae) 的 iOS 结果：39/39 单测通过、UI 4/6；本轮新增的编辑器后台/前台恢复测试通过。剩余两个断言来自同一个目录导航测试：键盘 Return 没提交新画板，之后找不到画板返回按钮。已改为等待并点击键盘上方的“创建”按钮。
-- 失败 xcresult [16718895354](https://github.com/JasperSage/SagerNote/actions/runs/49212279767/artifacts/16718895354) 已归档到 D 盘并核验 GitHub digest；压缩包扫描 1,374 项，CRC 错误、越界路径、凭证模式命中均为 0。其它 80722a6 构建产物和 T06 报告也在 D:\code\_sagernote_ci_artifacts_20261214\80722a6，摘要见 artifact-scan-v2.json。
-- 本地敏感数据、共享 Schema、12×5 覆盖、218 文件 UTF-8 与差异检查均通过。覆盖状态未变；latest_validation_head 仍是 ebe278f，待 iOS 当前头最终通过后再推进验证快照。T04/T05 和 iOS/macOS 保持 partial，设备验收仍未完成。
-
-下一步：先完成 iOS #49215330160 的 XCTest，再归档当前头所有产物并更新验证快照；继续 T04 真机中断/恢复和 T05 无障碍、滚动验收。PR #1 保持开放，不合并、不发布。
-
 ## 最新执行入口
+
+#### 2026-12-14 · PR #1 head 571aefb · 五端复测进行中
+
+当前 PR #1 代码头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 只调整 iOS 后台状态测试断言，没有改动应用运行逻辑、数据格式、MCP 或权限。
+
+- Repository Quality [#49222162019](https://github.com/JasperSage/SagerNote/actions/runs/49222162019) 与 Android [#49222161954](https://github.com/JasperSage/SagerNote/actions/runs/49222161954) 已通过。Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941)、macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090) 仍在运行，iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986) 已构建并进入 XCTest。
+- 前一头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65)：iOS 模拟器、LaunchScreen、39/39 单测通过；UI 5/6。目录导航测试点击可见“创建”按钮后通过；草稿测试按 Home 后只等待 runningBackground，5 秒未观察到该精确状态。
+- 4a1f7a2 的结果包 [16720572392](https://github.com/JasperSage/SagerNote/actions/runs/49215330160/artifacts/16720572392) 已归档到 D 盘，SHA-256 与 GitHub 一致；1,378 项扫描无 CRC 错误、路径越界或凭证命中，详见 D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\artifact-scan.json。
+- 当前 571aefb 改为接受 runningBackground 和 runningBackgroundSuspended 两种状态。iOS 本轮结果未出；latest_validation_head 仍是 ebe278f，12×5 覆盖格不变。T04/T05、草稿恢复以及 iOS/macOS 均保持 partial。
+
+下一步：完成 iOS #49222161986，再核对 Windows/macOS 同头结果并归档产物。全绿后才推进验证快照；真机、低存储、强杀和辅助功能验收另计。PR #1 不合并、不发布。
+
+#### 上一轮 · PR #1 head 4a1f7a2 · iOS XCTest 失败
+
+4a1f7a2 仅调整 iOS 目录导航 UI 测试。Repository Quality #49215330142、Android #49215330158（失败 job 重跑后）、Windows #49215330153、macOS #49215330267 均通过。iOS 模拟器、LaunchScreen、39/39 单测通过；UI 5/6。目录导航测试现在通过；草稿测试在按 Home 后只等待 runningBackground，5 秒未观察到精确状态，整条用例失败。后续关闭、重启步骤仍执行，但不能算作该用例通过。
+
+- iOS 结果包 [16720572392](https://github.com/JasperSage/SagerNote/actions/runs/49215330160/artifacts/16720572392)，SHA-256 fa7e812821a0dbd4b40e3bf44798f67b802ae428753931620b8af759d1d23d39，D 盘归档扫描 1,378 项无 CRC、路径或凭证命中。
+- 571aefb 的新 iOS 断言也等待 runningBackgroundSuspended；当前五端复测状态见上方入口。
 
 #### 2026-12-14 · PR #1 head ebe278f · 五端自动化全部通过
 
