@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "6d701b3a30101baabd835158b223f67a339154c2",
+  "parent_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+  "change": {
+    "commit": "6d701b3a30101baabd835158b223f67a339154c2",
+    "message": "fix(windows): track bundled MCP child shutdown",
+    "scope": "Windows release verification script only",
+    "application_runtime_changed": false,
+    "path": "apps/windows/scripts/verify-bundled-mcp.mjs",
+    "details": [
+      "Initialize child tracking with Map to match the existing set/delete/entries cleanup operations.",
+      "No application runtime, schema or local-storage behavior changed."
+    ]
+  },
+  "failure_diagnosis": {
+    "previous_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "previous_run_id": 49357349262,
+    "previous_job_id": 151894690493,
+    "step": "Verify bundled Node and MCP access",
+    "error": "TypeError: children.set is not a function; the verifier initialized children as Set while calling Map methods.",
+    "prior_ebusy": "The preceding 0d5c081 run also exposed EBUSY on canvas.sqlite-wal cleanup; b4d7b1c added close-event synchronization and bounded retry, but failed before that retry path could be validated."
+  },
+  "local_validation": {
+    "workspace": "D:\\code\\SagerNote-pr1-validation-6d701b3",
+    "sensitive_data": "PASS; no recognized credentials or private keys",
+    "platform_coverage": "PASS; 12 features x 5 platforms; no status changes",
+    "shared_contracts": "PASS using D:\\code\\tool-cache\\node-v24.24.0-win-x64\\node.exe",
+    "verifier_syntax": "PASS with Node 24 --check",
+    "packaged_mcp": "PASS: scoped read, direct add/edit and same-library readback"
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49360729690,
+      "job_id": 151906798434,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729690"
+    },
+    {
+      "name": "android",
+      "run_id": 49360729723,
+      "job_id": 151906804028,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
+    },
+    {
+      "name": "windows",
+      "run_id": 49360729705,
+      "job_id": 151906799488,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
+    },
+    {
+      "name": "ios",
+      "run_id": 49360729686,
+      "job_id": 151906799267,
+      "status": "queued",
+      "runner": "macos-15-intel",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
+    },
+    {
+      "name": "macos",
+      "run_id": 49360729670,
+      "job_id": 151906799410,
+      "status": "queued",
+      "runner": "macos-15-intel",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
+    }
+  ],
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "platform_coverage_changes": [],
+    "ios": "partial; latest job queued with zero steps",
+    "macos": "partial; latest job queued with zero steps",
+    "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "note": "Repository Quality passed. Android/Windows are in progress. iOS/macOS have not run on this head. No platform is promoted based on local script checks."
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+  "last_audited_commit": "6d701b3a30101baabd835158b223f67a339154c2",
   "audit_date": "2026-12-15",
   "platforms": [
     "web",
@@ -1296,59 +1296,55 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-15",
-    "code_commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
-    "workflow_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "code_commit": "6d701b3a30101baabd835158b223f67a339154c2",
+    "workflow_head": "6d701b3a30101baabd835158b223f67a339154c2",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49357349265,
-        "job_id": 151894690968,
+        "run_id": 49360729690,
+        "job_id": 151906798434,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349265"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729690"
       },
       {
         "name": "android",
-        "run_id": 49357349443,
-        "job_id": 151894690211,
-        "status": "success",
-        "artifact_id": 16793851560,
-        "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
-        "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
+        "run_id": 49360729723,
+        "job_id": 151906804028,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
       },
       {
         "name": "windows",
-        "run_id": 49357349262,
-        "job_id": 151894690493,
+        "run_id": 49360729705,
+        "job_id": 151906799488,
         "status": "in_progress",
-        "step": "Build Windows NSIS installer",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
       },
       {
         "name": "ios",
-        "run_id": 49357349267,
-        "job_id": 151894691180,
+        "run_id": 49360729686,
+        "job_id": 151906799267,
         "status": "queued",
         "runner": "macos-15-intel",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349267"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
       },
       {
         "name": "macos",
-        "run_id": 49357349279,
-        "job_id": 151894690843,
+        "run_id": 49360729670,
+        "job_id": 151906799410,
         "status": "queued",
         "runner": "macos-15-intel",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head b4d7b1c. Repository Quality and Android passed; Android completed 28/28 Compose E2E. Windows passed browser/MCP, storage, Tauri and Rust and is building the installer. iOS/macOS remain queued with zero steps on macos-15-intel. No Apple build/test result. Keep latest_validation_head at 21c2953 and all feature status cells unchanged."
+    "note": "Exact head 6d701b3. Repository Quality passed. Android and Windows are running; iOS/macOS remain queued with zero steps on macos-15-intel. D: exact-head sensitive-data, 12x5 coverage, shared contract, verifier syntax and bundled MCP read/add/edit/readback checks passed. No platform acceptance or coverage status change is claimed."
   },
   "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-  "current_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+  "current_head": "6d701b3a30101baabd835158b223f67a339154c2",
   "previous_ci_snapshot": {
     "date": "2026-12-14",
     "code_commit": "6d054360b671aa585e533d3fe21e09b20e796930",
@@ -1396,5 +1392,5 @@
     "note": "Exact head 6d05436 passed Repository Quality, Android (28/28 including Android 35 Compose E2E) and Windows. macOS is building the App/DMG; iOS is still installing XcodeGen and has no simulator/XCTest result. Android artifact 16751706579 digest matches GitHub; 57 entries, 28 tests and 0 failures, with 0 unsafe paths, CRC errors or credential-pattern hits. The prior e14 Android draft-recovery E2E failed because the saved status could describe a stale pre-body snapshot; its artifact also scanned clean. No coverage cells changed; T04 remains in_progress."
   },
   "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head b4d7b1c: Repository Quality and Android passed; Windows installer is in progress; iOS/macOS are queued on macos-15-intel/Xcode 26.3. Windows bundled-MCP cleanup EBUSY fix awaits this exact-head check. Keep latest_validation_head at 21c2953, all feature/platform status cells unchanged, and T04/T05 in_progress."
+  "audit_note": "Exact head 6d701b3: Repository Quality passed; Android and Windows in progress; iOS/macOS queued with zero steps. Local D: verifier, bundled MCP, sensitive-data, shared contracts and 12x5 matrix checks passed. Keep all platform/feature status cells unchanged, iOS/macOS partial, T04/T05 in_progress, and latest_validation_head at 21c2953."
 }

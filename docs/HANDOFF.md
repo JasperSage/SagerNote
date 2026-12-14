@@ -1,4 +1,14 @@
-## Latest execution · 2026-12-15 · code head b4d7b1c · Windows cleanup fix; five-platform checks in progress
+## Latest execution · 2026-12-15 · code head 6d701b3 · Windows verifier fixed; five-platform CI running
+
+Commit [6d701b3](https://github.com/JasperSage/SagerNote/commit/6d701b3a30101baabd835158b223f67a339154c2) fixes the verifier defect found on b4d7b1c: it now initializes the tracked child-process collection as a `Map`, matching the existing `.set()` and `.entries()` cleanup logic. The change is limited to `apps/windows/scripts/verify-bundled-mcp.mjs`; application runtime, data schema and storage format are unchanged.
+
+At exact head 6d701b3, Repository Quality [#49360729690](https://github.com/JasperSage/SagerNote/actions/runs/49360729690) passed. Android [#49360729723](https://github.com/JasperSage/SagerNote/actions/runs/49360729723) and Windows [#49360729705](https://github.com/JasperSage/SagerNote/actions/runs/49360729705) are running. iOS [#49360729686](https://github.com/JasperSage/SagerNote/actions/runs/49360729686) and macOS [#49360729670](https://github.com/JasperSage/SagerNote/actions/runs/49360729670) are queued with zero steps on `macos-15-intel`; neither has produced an Apple build or test result yet.
+
+The exact-head D: validation worktree passed the sensitive-data scan, 12-feature × 5-platform coverage check with no status changes, shared contracts on portable Node 24.24.0, Node syntax check, and packaged MCP read/add/edit/readback verification. The full Windows installer and all current-head platform workflows remain subject to CI. Evidence: [ci-6d701b3-windows-map-init.json](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/evidence/ci-6d701b3-windows-map-init.json).
+
+Keep every coverage cell unchanged, iOS/macOS partial, T04/T05 in progress, and the latest fully validated application head at 21c2953. Do not merge or release until exact-head checks and remaining device/recovery acceptance are complete.
+
+## Superseded execution · 2026-12-15 · code head b4d7b1c · Windows cleanup fix; five-platform checks in progress
 
 Commit [b4d7b1c](https://github.com/JasperSage/SagerNote/commit/b4d7b1ca6e312ca2c743f55030818d3f2693b84d) fixes a Windows cleanup race found on the previous head. The bundled MCP verifier now waits for the child process `close` event, waits for remaining children after a failure, and retries temporary directory removal for transient `EBUSY` locks (eight bounded retries at 250 ms). The 0d5c081 Windows run passed browser/MCP, storage, Rust and installer creation, then failed while removing `canvas.sqlite-wal`. Its iOS/macOS jobs were cancelled with zero steps when b4d7b1c advanced the PR head; they produced no Apple build/test evidence.
 
