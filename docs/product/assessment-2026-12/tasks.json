@@ -4,41 +4,41 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+    "code_head": "0a83ba373bb907442352caca98c9137f526c54ff",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 571aefb is under five-platform validation. Repository Quality, Android, Windows and macOS passed; iOS simulator build is successful and XCTest is still running. On 4a1f7a2, iOS passed 39/39 unit tests and 5/6 UI tests: nested-folder navigation passed, but the draft test timed out waiting for exactly runningBackground after Home. The test now accepts runningBackgroundSuspended as well. Keep T04/T05 and all platform coverage partial.",
-    "fix_commit": "571aefbc34eab3b69d00184c8c82f478ffe92498",
-    "fix": "571aefb updates the iOS background UI test to accept both runningBackground and runningBackgroundSuspended. The prior 4a1f7a2 test-only commit fixed nested-folder creation using the visible create button. No app runtime, data contract, storage format or MCP permissions changed.",
+    "current_issue": "PR #1 exact head 0a83ba3 is under five-workflow validation. It only changes the iOS UI test to activate SpringBoard before asserting background state. Previous head 571aefb passed simulator build, LaunchScreen, and 39/39 unit tests; UI was 5/6 because pressing Home did not move the tested app out of the foreground. The test continued through close/relaunch/draft recovery/save, but background flush was not exercised. The original 2026-12-11 check was cancelled, not a test failure.",
+    "fix_commit": "0a83ba373bb907442352caca98c9137f526c54ff",
+    "fix": "0a83ba3 replaces the unreliable synthetic Home press with explicit SpringBoard activation, while retaining the assertion for runningBackground or runningBackgroundSuspended and the close/relaunch draft recovery checks. No app runtime, data contract, storage format or MCP permission changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49222162019,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162019"
+        "run_id": 49229431599,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49229431599"
       },
       {
         "name": "android",
-        "run_id": 49222161954,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161954"
+        "run_id": 49229431507,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49229431507"
       },
       {
         "name": "ios",
-        "run_id": 49222161986,
+        "run_id": 49229431472,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161986"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49229431472"
       },
       {
         "name": "windows",
-        "run_id": 49222161941,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161941"
+        "run_id": 49229431489,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49229431489"
       },
       {
         "name": "macos",
-        "run_id": 49222162090,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162090"
+        "run_id": 49229431717,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49229431717"
       }
     ],
     "local_checks": [
@@ -49,11 +49,11 @@
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll iOS run #49222161986 through build, unit tests, six UI tests and xcresult upload. If it fails, inspect the precise state transition before changing the assertion again.",
-      "Wait for Windows #49222161941 and macOS #49222162090 to finish on this exact source head; archive and scan current-head artifacts.",
-      "Keep latest_validation_head at ebe278f until all five exact-head workflows pass. Do not change feature coverage based on CI alone.",
-      "Continue T04 physical-device/background/force-stop, low-storage and interrupted-input recovery; keep editor_draft_recovery partial on all five platforms.",
-      "Keep PR #1 open and do not release before user review/merge."
+      "Poll all five 0a83ba3 workflow runs; read iOS XCTest and verify SpringBoard activation produced a real background state followed by draft recovery.",
+      "Archive and scan current-head CI artifacts on D: after checks finish; verify GitHub digests, ZIP CRC, paths and credential patterns.",
+      "Keep latest_validation_head at ebe278f until the exact head passes every required workflow; do not promote any feature/platform coverage on a test-only change.",
+      "Continue T04 device-level background/force-stop, low-storage, interrupted-input and accessibility recovery; keep editor_draft_recovery partial on all five platforms.",
+      "Keep PR #1 and the stacked docs PR open for review; do not release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -665,6 +665,15 @@
       "archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\4a1f7a2\\ios\\sagernote-ios-test-results-248.zip",
       "scan": "D:\\code\\_sagernote_ci_artifacts_20261214\\4a1f7a2\\ios\\artifact-scan.json",
       "scan_summary": "GitHub digest matched; 1,378 entries, 134,710,276 decompressed bytes, zero unsafe paths, CRC errors or credential hits."
+    },
+    "ios_attempt_571aefb": {
+      "run_id": 49222161986,
+      "artifact_id": 16722967129,
+      "artifact_sha256": "15662a86194ce17997cd633af2819d1f883d10d93748f2de820001440ee260a7",
+      "result": "iOS simulator build and LaunchScreen passed; 39/39 unit tests passed; UI 5/6. The sole issue was the background-state assertion after XCUIDevice Home did not transition the app out of foreground. The same test then continued through close, relaunch, draft restoration and save successfully; it did not prove background flush.",
+      "archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\571aefb\\ios\\sagernote-ios-test-results-249.zip",
+      "scan": "D:\\code\\_sagernote_ci_artifacts_20261214\\571aefb\\ios\\artifact-scan.json",
+      "scan_summary": "GitHub digest matched; 1,386 entries and 144,244,762 decompressed bytes; no CRC errors, unsafe paths or credential hits."
     }
   },
   "tasks": [
