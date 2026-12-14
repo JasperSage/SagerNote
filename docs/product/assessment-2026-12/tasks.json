@@ -8,7 +8,7 @@
     "coverage_status_changes": [
       "canvas_cards_and_gestures.android remains partial: Android 35 Compose E2E lasso scenario passes, while physical-device, accessibility, cross-screen and edge-auto-scroll checks remain open; no iOS/macOS status promoted."
     ],
-    "current_issue": "At exact PR #1 head d2aaaec, Repository Quality, Android and Windows workflows passed. Android JSON/JVM, APK assembly and the full Android 35 Compose E2E passed, including horizontal lasso adding a card to an existing Agent selection. Windows browser/MCP, layout, Rust tests, NSIS installer, restart/recovery and bundled MCP passed. iOS and macOS exact-head workflows are queued with zero steps; prior attempts on this runner pool were cancelled before setup. No Apple build/test ran.",
+    "current_issue": "At exact PR #1 head d2aaaec, Repository Quality, Android and Windows workflows passed. Android JSON/JVM, APK assembly and full Android 35 Compose E2E passed, including the lasso test. Windows browser/MCP, layout, Rust, NSIS, restart/recovery and packaged MCP passed. iOS #49417327555 and macOS #49417327443 both concluded cancelled with zero steps; neither job started Xcode or built/tested the app. No Apple code result is available. Keep iOS/macOS partial.",
     "fix_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
     "fix": "Lower the Android lasso minimum loop area from (900 dp)^2 to 30 dp × 30 dp. Keep the full E2E that first exposed the oversized threshold. Restore the full Android and progress/coverage files after an API content transfer limit; compare Git blob SHAs to the normalized local blobs before moving the ref. PR branch updates are fast-forward only, no force.",
     "current_head_runs": [
@@ -44,7 +44,7 @@
         "name": "ios",
         "run_id": 49417327555,
         "job_id": 152108241468,
-        "status": "queued_no_steps",
+        "status": "cancelled_before_runner",
         "steps": 0,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327555"
       },
@@ -52,7 +52,7 @@
         "name": "macos",
         "run_id": 49417327443,
         "job_id": 152108243315,
-        "status": "queued_no_steps",
+        "status": "cancelled_before_runner",
         "steps": 0,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327443"
       }
@@ -66,12 +66,13 @@
       "D: git diff --check — PASS; only pre-existing .github/workflows/ios.yml CRLF working-tree change remains outside commit."
     ],
     "next_steps": [
-      "Keep iOS/macOS partial unless exact-head Xcode build/test steps execute; classify queue cancellation with zero steps as infrastructure-only, not a code result.",
-      "Update the implementation PR description and platform matrix with exact head d2aaaec and run links after Apple jobs reach a terminal state or runner allocation evidence changes.",
-      "Continue T07: use Android test success as automated evidence only; still test real device long-press/lasso versus vertical scroll/system edge back, TalkBack, larger text and cross-screen selection. Keep T07 in_progress.",
-      "Continue T04/T05 only after confirming current exact-head data. Do not merge or publish from the PR."
+      "Do not repeat identical Apple no-run retries without evidence runner availability changed; the current iOS and macOS jobs were cancelled with zero steps.",
+      "Keep iOS/macOS partial until exact-head Xcode build/test steps execute.",
+      "Update the implementation PR description and platform matrix with exact head d2aaaec and run links; keep Android gesture status partial pending physical-device and accessibility acceptance.",
+      "Continue T07 and remaining T04/T05 implementation work with runnable platform tracks. Do not merge or release based on this handoff."
     ],
-    "note": "A large Base64 output was truncated when using GitHub API for commit 9a3a0f1. The complete local files were preserved on D:, corrected in d2aaaec, and their Git blob SHAs matched before ref update. Do not infer data loss from that intermediate commit; it was repaired by fast-forward."
+    "note": "A large Base64 output was truncated when using GitHub API for commit 9a3a0f1. The complete local files were preserved on D:, corrected in d2aaaec, and their Git blob SHAs matched before ref update. Do not infer data loss from that intermediate commit; it was repaired by fast-forward.",
+    "apple_cancellation": "At d2aaaec, iOS run 49417327555 (job 152108241468) and macOS run 49417327443 (job 152108243315) each ended cancelled with zero steps and no logs. Older same-pool attempts also ended before runner setup. Treat as runner allocation/infrastructure blockage; no source-code pass/failure inference."
   },
   "tasks": [
     {
