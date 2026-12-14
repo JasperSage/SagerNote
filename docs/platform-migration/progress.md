@@ -1,3 +1,12 @@
+## 2026-12-14 · 3353d2a Android/Windows passed; iOS/macOS pending
+
+- 3353d2a changes two iOS UI-test assertions only. Repository contracts/privacy passed, Android passed 28/28 after a transient plugin-resolution failure/retry, Windows browser/MCP, desktop, storage recovery and installer passed. iOS and macOS still run.
+- Android and Windows/T06 packages are archived on D:; GitHub digest, ZIP CRC, paths, text credential patterns and installer manifest checks passed. Windows T06 fresh-process p95 148.66 ms and first-byte p95 17.62 ms, 8 MiB/342 pages/30 samples; denied read 0 and cancel left 341 pages unrequested.
+- Local D: sensitive scan, contract (Node 24.24.0), UTF-8, 12×5 matrix and whitespace checks passed. No status cell changed; T04/T05 and device-level acceptance remain open.
+- Evidence: [3353d2a scan record](../product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json). See `D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\artifact-scan-v2.json` for recursive archive details.
+
+---
+
 ## 2026-12-14 · 3353d2a iOS UI-test adjustment under cross-platform validation
 
 - PR #1 contains a test-only iOS UI adjustment: the two previously failing routes now verify entered names and button geometry relative to the app window and keyboard, then verify actual canvas/folder navigation. App runtime, shared data contract, encryption/storage, Agent permissions, and MCP behavior are unchanged.
