@@ -1,4 +1,14 @@
-## Latest execution · 2026-12-15 · code head 207bd78 · Android/Windows passed; Apple Silicon jobs queued
+## Latest execution · 2026-12-15 · code head 207bd78 · Android/Windows passed; Apple runner capacity still blocks CI
+
+Commit [207bd78](https://github.com/JasperSage/SagerNote/commit/207bd780e7e3cd7d515fcc44a236436a0d4971e8) routes iOS Simulator and macOS CI to the standard `macos-15` Apple Silicon runner after Intel jobs timed out without steps. iOS uses an arm64 simulator target; both workflows verify `uname -m` and Xcode 26.3. The macOS preview bundles the matching arm64 Node runtime and clearly states Intel Macs are not supported by this preview.
+
+At this exact head, Repository Quality [#49368513344](https://github.com/JasperSage/SagerNote/actions/runs/49368513344), Android [#49368513610](https://github.com/JasperSage/SagerNote/actions/runs/49368513610) (data/JVM, APK and Android 35 Compose E2E), and Windows [#49368513428](https://github.com/JasperSage/SagerNote/actions/runs/49368513428) (layout, browser/MCP, storage recovery, installer and bundled MCP) passed. Android artifact 16797703432 SHA-256: `fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902`. Windows installer artifact 16798927214 SHA-256: `9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4`.
+
+The first Apple Silicon iOS [#49368513511](https://github.com/JasperSage/SagerNote/actions/runs/49368513511) and macOS [#49368513767](https://github.com/JasperSage/SagerNote/actions/runs/49368513767) attempts were each cancelled after 15 minutes with zero steps. iOS attempt 2, job 151946575694, is queued; macOS retry is pending. GitHub Status showed “All Systems Operational” and no Dec 14 incident, while a GitHub staff answer says macOS runner capacity peaks can cause longer waits and cancellation ([discussion](https://github.com/orgs/community/discussions/211885)). This is runner allocation, not application test evidence. We are not enabling a paid larger runner in this change.
+
+The exact-head D: worktree passed sensitive-data scan, 12-feature × 5-platform matrix check (no status changes), shared contracts, Apple workflow YAML/architecture assertions, verifier syntax and `git diff --check`. Keep all feature/platform cells unchanged, iOS/macOS partial, T04/T05 in progress and latest fully validated application head at 21c2953. Intel Mac support remains unverified.
+
+## Execution snapshot · 2026-12-15 · code head 207bd78 · before Apple no-run outcome · Android/Windows passed; Apple Silicon jobs queued
 
 Commit [207bd78](https://github.com/JasperSage/SagerNote/commit/207bd780e7e3cd7d515fcc44a236436a0d4971e8) moves iOS Simulator and macOS CI to the standard `macos-15` Apple Silicon runner after repeated Intel hosted-runner waits ended with zero steps. The iOS workflow builds/tests the arm64 simulator slice and both workflows verify the runner architecture and Xcode 26.3. The macOS preview bundles matching arm64 Node and states it does not support Intel Macs. The project iOS dependency is source-based ZIPFoundation; these CI changes do not alter application logic, schema or storage.
 

@@ -1313,7 +1313,7 @@
         "status": "success",
         "artifact_id": 16797703432,
         "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
-        "tests": "data/JVM tests, APK build and Android 35 Compose E2E passed",
+        "tests": "data/JVM, APK and Android 35 Compose E2E passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
       },
       {
@@ -1325,31 +1325,43 @@
         "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
         "benchmark_artifact_id": 16796349023,
         "benchmark_sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad",
-        "tests": "layout, browser/MCP, local storage/recovery, NSIS installer and bundled MCP verification passed",
+        "tests": "layout, browser/MCP, storage recovery, installer and bundled MCP passed",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
       },
       {
-        "name": "ios",
+        "name": "ios_attempt_1",
         "run_id": 49368513511,
         "job_id": 151934658036,
+        "attempt": 1,
+        "status": "cancelled_before_runner",
+        "steps": 0,
+        "created_at": "2026-12-14T19:07:01Z",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+      },
+      {
+        "name": "ios_attempt_2",
+        "run_id": 49368513511,
+        "job_id": 151946575694,
+        "attempt": 2,
         "status": "queued",
-        "runner": "macos-15 (arm64)",
+        "runner": "macos-15 arm64",
         "steps": 0,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
       },
       {
-        "name": "macos",
+        "name": "macos_attempt_1",
         "run_id": 49368513767,
         "job_id": 151934657611,
-        "status": "queued",
-        "runner": "macos-15 (arm64)",
+        "attempt": 1,
+        "status": "cancelled_before_runner",
         "steps": 0,
+        "created_at": "2026-12-14T19:07:01Z",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head 207bd78: Repository Quality, Android and Windows passed. Android data/JVM, APK and Android 35 Compose E2E passed; Windows layout, storage recovery, installer and bundled MCP passed. iOS/macOS are queued on macos-15 arm64 with zero steps. D: exact-head privacy, 12x5 matrix, contract and architecture assertions passed. Keep all coverage cells unchanged; Intel Mac validation remains pending."
+    "note": "Exact head 207bd78: Repository Quality, Android and Windows passed. First iOS/macOS arm64 jobs were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued; macOS retry pending. GitHub public status showed All Systems Operational, but staff discussion reports macOS runner capacity peaks. No Apple build/test. No coverage changes."
   },
   "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
   "current_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
@@ -1400,5 +1412,5 @@
     "note": "Exact head 6d05436 passed Repository Quality, Android (28/28 including Android 35 Compose E2E) and Windows. macOS is building the App/DMG; iOS is still installing XcodeGen and has no simulator/XCTest result. Android artifact 16751706579 digest matches GitHub; 57 entries, 28 tests and 0 failures, with 0 unsafe paths, CRC errors or credential-pattern hits. The prior e14 Android draft-recovery E2E failed because the saved status could describe a stale pre-body snapshot; its artifact also scanned clean. No coverage cells changed; T04 remains in_progress."
   },
   "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head 207bd78: Repository Quality, Android data/JVM/APK/Compose E2E and Windows installer/storage/MCP passed. iOS/macOS are queued on macos-15 arm64, no build/test result. Keep all feature/platform cells unchanged, iOS/macOS partial, T04/T05 in_progress, latest_validation_head at 21c2953; Intel Mac validation remains open."
+  "audit_note": "Exact head 207bd78: Repository Quality/Android/Windows passed; first Apple Silicon jobs cancelled after 15 minutes with zero steps. iOS retry attempt 2 queued; macOS retry pending. GitHub status page shows no incident, but GitHub staff notes macOS runner capacity peaks. Keep all feature/platform cells unchanged, iOS/macOS partial, latest_validation_head 21c2953; Intel Mac remains unverified."
 }
