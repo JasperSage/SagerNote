@@ -1196,9 +1196,9 @@
     "source_branch": "codex/android-agent-credential-clear",
     "source_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "The last fully validated five-platform code head remains e4dd021. On exact head 9efe763, Repository Quality, Android, and Windows passed; macOS is building the app/DMG and iOS is running XCTest. The source change only synchronizes an Android UI test; no coverage cell is upgraded yet.",
+    "test_commit_note": "The last fully validated five-platform head remains e4dd021. On exact head 9efe763, Repository Quality, Android, Windows and macOS passed; iOS is still in XCTest. No product behavior or shared contract changed, so no coverage cell is upgraded. macOS T06 byte budget passed with zero denied reads, but CI timing p95 was 608.46 ms and should be repeated on a comparable runner.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "The user-linked iOS workflow #48745167611 was cancelled after 15 minutes before any job step; the run exposes no logs establishing a code failure. Current-head run #49181700403 uses macos-26-intel with Xcode 26.6 and is running XCTest; its final simulator/test result is pending. The predecessor 579fbef passed 39/39 unit and 6/6 UI tests, with its 1,364-member result archive verified and scanned. Keep latest_validation_head at e4dd021 until #243 and all other exact-head workflows finish.",
+    "apple_runner_result": "The user-linked iOS workflow #48745167611 was cancelled after 15 minutes before any job step and exposed no diagnostic logs. Current-head #49181700403 uses macos-26-intel with Xcode 26.6, passed simulator build and packaged LaunchScreen validation, and is running XCTest; result artifact is pending. The predecessor 579fbef passed 39/39 unit and 6/6 UI tests with its archive verified and scanned. Keep latest_validation_head at e4dd021 until #243 finishes and remaining acceptance is evaluated.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
       "code_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
@@ -1213,7 +1213,7 @@
         {
           "name": "macos",
           "run_id": 49181700394,
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
         },
         {
@@ -1237,7 +1237,7 @@
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Exact head 9efe763: Repository Quality (#388) and Android (#283) passed; Android completed 28/28 Compose E2E. Windows (#224) passed browser/MCP and desktop checks, Rust tests, NSIS installer build, storage restart/restore, and bundled Node/MCP verification. Android and Windows artifacts and the Windows T06 result are archived on D: with GitHub SHA-256 matches; whole-archive scans found no unsafe paths, CRC errors, or credential-pattern hits. macOS (#218) is building the app/DMG; iOS (#243) is running XCTest on macos-26-intel. User-linked iOS run #48745167611 was cancelled after 15 minutes with zero steps and no logs; it is not a current-head code failure or pass. The 579fbef predecessor iOS simulator/build and XCTest passed 39/39 unit plus 6/6 UI tests; archive fully scanned. Keep latest_validation_head at e4dd021 until all exact-head workflows finish; no platform coverage status cells change. No platform coverage cells are promoted by this test-only change; iOS/macOS remain partial pending device and recovery acceptance."
+      "note": "Exact head 9efe763: Repository Quality (#388), Android (#283), Windows (#224), and macOS (#218) passed. Android passed 28/28 Compose E2E. Windows passed browser/MCP, Rust tests, NSIS build, restart/restore, and bundled Node/MCP checks. macOS passed WebKit/browser, host unit tests, App/DMG build, bundle/MCP/storage verification. Android, Windows, and macOS packages plus T06 reports are archived on D: with GitHub digests matching. macOS all-member scan found 8 raw AWS-ID-shaped candidates only inside one valid base64 region in the unchanged bundled Node binary; decoded region had 0 credential patterns, text scan had 0, and binary hash matches predecessor, so there are 0 confirmed credential hits. iOS (#243) is still running XCTest on macos-26-intel. User-linked iOS #48745167611 was cancelled after 15 minutes with zero steps/logs; it is not current-head evidence. Keep latest_validation_head at e4dd021 until exact-head iOS finishes; no coverage status cells change. No platform coverage cells are promoted because exact-head iOS is unfinished and this code change only adjusts test synchronization. Device and recovery acceptance remains open."
     },
     "current_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
@@ -1299,7 +1299,7 @@
       {
         "name": "macos",
         "run_id": 49181700394,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700394"
       },
       {
@@ -1323,7 +1323,7 @@
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head 9efe763: Repository Quality (#388) and Android (#283) passed; Android completed 28/28 Compose E2E. Windows (#224) passed browser/MCP and desktop checks, Rust tests, NSIS installer build, storage restart/restore, and bundled Node/MCP verification. Android and Windows artifacts and the Windows T06 result are archived on D: with GitHub SHA-256 matches; whole-archive scans found no unsafe paths, CRC errors, or credential-pattern hits. macOS (#218) is building the app/DMG; iOS (#243) is running XCTest on macos-26-intel. User-linked iOS run #48745167611 was cancelled after 15 minutes with zero steps and no logs; it is not a current-head code failure or pass. The 579fbef predecessor iOS simulator/build and XCTest passed 39/39 unit plus 6/6 UI tests; archive fully scanned. Keep latest_validation_head at e4dd021 until all exact-head workflows finish; no platform coverage status cells change. No platform coverage cells are promoted by this test-only change; iOS/macOS remain partial pending device and recovery acceptance."
+    "note": "Exact head 9efe763: Repository Quality (#388), Android (#283), Windows (#224), and macOS (#218) passed. Android passed 28/28 Compose E2E. Windows passed browser/MCP, Rust tests, NSIS build, restart/restore, and bundled Node/MCP checks. macOS passed WebKit/browser, host unit tests, App/DMG build, bundle/MCP/storage verification. Android, Windows, and macOS packages plus T06 reports are archived on D: with GitHub digests matching. macOS all-member scan found 8 raw AWS-ID-shaped candidates only inside one valid base64 region in the unchanged bundled Node binary; decoded region had 0 credential patterns, text scan had 0, and binary hash matches predecessor, so there are 0 confirmed credential hits. iOS (#243) is still running XCTest on macos-26-intel. User-linked iOS #48745167611 was cancelled after 15 minutes with zero steps/logs; it is not current-head evidence. Keep latest_validation_head at e4dd021 until exact-head iOS finishes; no coverage status cells change. No platform coverage cells are promoted because exact-head iOS is unfinished and this code change only adjusts test synchronization. Device and recovery acceptance remains open."
   },
   "latest_validation_head": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
   "current_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
