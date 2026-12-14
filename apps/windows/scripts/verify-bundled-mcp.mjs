@@ -28,7 +28,10 @@ async function connect(permission) {
     stdio: ["pipe", "pipe", "inherit"],
     windowsHide: true,
   });
-  children.add(child);
+  let resolveClose;
+  const closed = new Promise((resolve) => { resolveClose = resolve; });
+  child.once("close", (code, signal) => resolveClose({ code, signal }));
+  children.set(child, closed);
   const pending = new Map();
   const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
   let requestId = 0;
@@ -59,12 +62,8 @@ async function connect(permission) {
 
   async function close() {
     if (child.exitCode !== null || child.signalCode !== null) return;
-    const exited = new Promise((resolve, reject) => {
-      child.once("error", reject);
-      child.once("exit", (code, signal) => resolve({ code, signal }));
-    });
     child.stdin.end();
-    const result = await exited;
+    const result = await closed;
     lines.close();
     children.delete(child);
     assert.equal(result.code, 0, `Bundled MCP exited unexpectedly (${result.signal || result.code}).`);
@@ -82,7 +81,8 @@ async function connect(permission) {
     assert.ok(Array.isArray(listed.result?.tools), "The bundled MCP server must list its tools.");
     return { child, names: listed.result.tools.map((tool) => tool.name), rpc, close };
   } catch (error) {
-    child.kill();
+    if (child.exitCode === null && child.signalCode === null) child.kill();
+    await closed;
     lines.close();
     children.delete(child);
     throw error;
@@ -124,11 +124,15 @@ try {
 
   console.log(`PASS bundled MCP: Node ${runtimeVersion.stdout.trim()}, scoped read, direct add/edit and same-library readback`);
 } finally {
-  for (const child of children) child.kill();
+  const remainingChildren = [...children.entries()];
+  for (const [child] of remainingChildren) {
+    if (child.exitCode === null && child.signalCode === null) child.kill();
+  }
+  await Promise.all(remainingChildren.map(([, closed]) => closed));
   const resolvedTempRoot = path.resolve(os.tmpdir());
   const resolvedTarget = path.resolve(tempRoot);
   if (!resolvedTarget.startsWith(`${resolvedTempRoot}${path.sep}`)) {
     throw new Error("Refusing to remove an MCP check directory outside the system temp directory.");
   }
-  await rm(resolvedTarget, { recursive: true, force: true });
+  await rm(resolvedTarget, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 }
