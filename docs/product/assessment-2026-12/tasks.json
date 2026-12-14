@@ -4,140 +4,97 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
+    "code_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
     "coverage_status_changes": [],
-    "current_issue": "Exact code head 207bd78: Repository Quality, Android and Windows passed. First iOS job and iOS attempts 2–3, plus first three macOS attempts, were cancelled before runner allocation with zero steps. iOS attempt 4 (job 151969514124) and macOS attempt 4 (job 151973387491) are queued. No Apple build/test yet.",
-    "fix_commit": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
-    "fix": "Use the standard macos-15 Apple Silicon runner, verify arm64/Xcode 26.3, build the iOS simulator slice as arm64 and make the macOS preview's Apple Silicon-only scope explicit. No application runtime/schema/storage change.",
+    "current_issue": "At exact code head 0659e33, Repository Quality, Android and Windows passed. iOS attempt 1 and attempt 2, and macOS attempt 1 and attempt 2, were cancelled before runner allocation with zero steps. GitHub annotations say the hosted runner was not acquired after multiple attempts and cite macOS arm64 capacity. No Apple build or test ran.",
+    "fix_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "fix": "Scope the Android Compose card-link assertion to the target card. The direct card-link feature uses shared flow.links; no iOS/macOS source change is part of this head. Exact-head Apple build/test remains blocked by runner allocation.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49368513344,
-        "job_id": 151934655942,
+        "run_id": 49392815636,
+        "job_id": 152021304497,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513344"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815636"
       },
       {
         "name": "android",
-        "run_id": 49368513610,
-        "job_id": 151934657230,
+        "run_id": 49392815278,
+        "job_id": 152021302819,
         "status": "success",
-        "artifact_id": 16797703432,
-        "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
-        "tests": "data/JVM, APK and Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
+        "artifact_id": 16809789197,
+        "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
+        "tests": "JVM/data, APK assembly, Android 35 Compose E2E passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
       },
       {
         "name": "windows",
-        "run_id": 49368513428,
-        "job_id": 151934656340,
+        "run_id": 49392815241,
+        "job_id": 152021303024,
         "status": "success",
-        "artifact_id": 16798927214,
-        "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
-        "benchmark_artifact_id": 16796349023,
-        "benchmark_sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad",
-        "tests": "layout, browser/MCP, storage recovery, installer and bundled MCP passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
+        "artifact_id": 16808159681,
+        "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
+        "tests": "browser/MCP, desktop layout, Rust tests, NSIS installer, restart/recovery and bundled MCP passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815241"
       },
       {
         "name": "ios_attempt_1",
-        "run_id": 49368513511,
-        "job_id": 151934658036,
+        "run_id": 49392815200,
+        "job_id": 152021302708,
         "attempt": 1,
         "status": "cancelled_before_runner",
         "steps": 0,
-        "created_at": "2026-12-14T19:07:01Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+        "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
       },
       {
         "name": "ios_attempt_2",
-        "run_id": 49368513511,
-        "job_id": 151946575694,
+        "run_id": 49392815200,
+        "job_id": 152033029827,
         "attempt": 2,
         "status": "cancelled_before_runner",
-        "runner": "macos-15 arm64",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+        "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200/job/152033029827"
       },
       {
         "name": "macos_attempt_1",
-        "run_id": 49368513767,
-        "job_id": 151934657611,
+        "run_id": 49392815534,
+        "job_id": 152021305061,
         "attempt": 1,
         "status": "cancelled_before_runner",
         "steps": 0,
-        "created_at": "2026-12-14T19:07:01Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+        "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
       },
       {
         "name": "macos_attempt_2",
-        "run_id": 49368513767,
-        "job_id": 151950317521,
+        "run_id": 49392815534,
+        "job_id": 152033002289,
         "attempt": 2,
         "status": "cancelled_before_runner",
-        "runner": "macos-15 arm64",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
-      },
-      {
-        "name": "ios_attempt_3",
-        "run_id": 49368513511,
-        "job_id": 151957829826,
-        "attempt": 3,
-        "status": "cancelled_before_runner",
-        "runner": "macos-15 arm64",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
-      },
-      {
-        "name": "macos_attempt_3",
-        "run_id": 49368513767,
-        "job_id": 151961794985,
-        "attempt": 3,
-        "status": "cancelled_before_runner",
-        "runner": "macos-15 arm64",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
-      },
-      {
-        "name": "ios_attempt_4",
-        "run_id": 49368513511,
-        "job_id": 151969514124,
-        "attempt": 4,
-        "status": "queued",
-        "runner": "macos-15 arm64",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
-      },
-      {
-        "name": "macos_attempt_4",
-        "run_id": 49368513767,
-        "job_id": 151973387491,
-        "attempt": 4,
-        "status": "queued",
-        "runner": "macos-15 arm64",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+        "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534/job/152033002289"
       }
     ],
     "local_checks": [
-      "PASS: exact 207bd78 D: worktree sensitive-data scan; no recognized credentials or private keys.",
-      "PASS: 12 features x 5 platforms coverage validator; no feature status changed.",
+      "PASS: D: sensitive-data scan; no recognized credentials or private keys.",
+      "PASS: 12 features × 5 platforms coverage validator; no status changes.",
       "PASS: shared contracts using portable Node 24.24.0.",
-      "PASS: Apple workflow YAML, runner-label and arm64 architecture assertions.",
-      "PASS: Windows bundled-MCP verifier Node 24 syntax check and git diff --check.",
-      "CI PASS: Repository Quality.",
-      "CI PASS: Android data/JVM tests, APK and Android 35 Compose E2E; artifact SHA recorded.",
-      "CI PASS: Windows browser/MCP, desktop layout, storage recovery, installer and bundled MCP; artifact SHA recorded.",
-      "iOS/macOS jobs remain queued with zero steps; no current-head Apple build/test evidence."
+      "PASS: standalone Web pack check.",
+      "PASS: git diff --check for the Android change.",
+      "CI PASS: Repository Quality, Android JVM/data, APK and Android 35 Compose E2E.",
+      "CI PASS: Windows browser/MCP, desktop layout, Rust, NSIS, storage recovery and packaged MCP.",
+      "iOS/macOS exact-head attempts 1 and 2 were cancelled before runner steps; no Apple build/test evidence."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Monitor iOS attempt 4 job 151969514124 and macOS attempt 4 job 151973387491; require real runner steps and the full platform build/test/artifact before claiming CI validation.",
-      "If both current retries cancel before runner allocation, stop repeated no-run retries and resume feature work on runnable platform tracks; retain iOS/macOS as partial.",
-      "Do not enable a paid larger macOS runner unless an explicit budget/authorization is available. A self-hosted Mac would need separate security and runner setup.",
-      "If Apple jobs pass, mark only the tested arm64 target as CI-validated; keep Intel Mac support explicitly open.",
-      "Keep all 12x5 coverage cells unchanged, T04/T05 in_progress, latest fully validated application head 21c2953; continue device/recovery/accessibility acceptance."
+      "Do not repeat identical no-run Apple retries without evidence that runner availability changed.",
+      "Continue the next runnable implementation slice from T04/T05; after each code change run sensitive-data scan, shared-contract checks and the 12×5 coverage validator.",
+      "Keep iOS/macOS partial until exact-head builds and tests execute; consider another runner only after architecture and security constraints are verified.",
+      "Keep Android canvas partial until lasso, hold-to-reorder, physical-device and accessibility acceptance are complete.",
+      "Do not merge or release based on this handoff."
     ],
     "previous_ios_failure": {
       "run": 49149609885,

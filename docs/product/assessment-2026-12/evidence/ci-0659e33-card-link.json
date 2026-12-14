@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_at_utc": "2026-12-14 21:22 UTC",
+  "recorded_at_utc": "2026-12-14 21:41 UTC",
   "code_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
   "feature": "canvas_cards_and_gestures",
   "change": "Android tap-to-link cards using flow.links; target-scoped Compose assertion rerun.",
@@ -51,8 +51,9 @@
       "platform": "ios_attempt_2",
       "run_id": 49392815200,
       "job_id": 152033029827,
-      "status": "queued",
-      "steps": 0
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints."
     },
     {
       "platform": "macos_attempt_1",
@@ -65,8 +66,9 @@
       "platform": "macos_attempt_2",
       "run_id": 49392815534,
       "job_id": 152033002289,
-      "status": "queued",
-      "steps": 0
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints."
     }
   ],
   "previous_head": {
@@ -100,9 +102,9 @@
   },
   "coverage_status_changes": [],
   "remaining_acceptance": [
-    "iOS/macOS rerun build/test; current attempt-2 jobs are queued with zero steps",
-    "Android lasso and hold-to-reorder",
-    "physical-device and accessibility acceptance"
+    "iOS and macOS exact-head attempt 1 and attempt 2 were cancelled before runner allocation; no Apple build/test ran.",
+    "Android lasso, hold-to-reorder and physical-device/accessibility acceptance.",
+    "Continue T04/T05 on runnable tracks; run Apple builds/tests only when runner allocation is available or a validated alternate is configured."
   ],
-  "apple_capacity_note": "Both first Apple jobs were cancelled before any step after GitHub reported that hosted runners were not acquired following multiple attempts; annotations cite macOS arm64 capacity. Only failed jobs were rerun; attempts 2 remain queued at zero steps."
+  "apple_capacity_note": "On exact code head 0659e33, both initial Apple jobs and both same-head retries were cancelled before any workflow step. GitHub annotations state that hosted runners were not acquired after multiple attempts and cite macOS arm64 capacity. No compile/test result exists; retain iOS/macOS as partial and do not count this as an application failure or pass."
 }

@@ -257,12 +257,13 @@
         "audit": {
           "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "verification_level": "runner_not_started",
-          "platform_environment": "Current head 0659e33 · attempt 1 cancelled before runner start; failed-job attempt 2 job 152033029827 is queued with zero steps.",
+          "platform_environment": "Current head 0659e33 · attempts 1–2 cancelled before runner allocation with zero steps; GitHub reports hosted-runner acquisition failure and macOS arm64 capacity constraints.",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200/job/152033029827"
           ],
-          "note": "No build or test executed on this exact head: initial job was cancelled before the first step and retry remains queued. Keep partial pending runner allocation, build/test and device/accessibility acceptance."
+          "note": "Neither attempt started a workflow step, so there is no exact-head iOS build/test result. The second cancellation repeats GitHub’s hosted-runner/macOS arm64 capacity annotation. Keep partial pending an actual simulator build/test and device/accessibility acceptance."
         }
       },
       "macos": {
@@ -275,12 +276,13 @@
           "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
           "verification_level": "runner_not_started",
-          "platform_environment": "Current head 0659e33 · attempt 1 cancelled before runner start; failed-job attempt 2 job 152033002289 is queued with zero steps.",
+          "platform_environment": "Current head 0659e33 · attempts 1–2 cancelled before runner allocation with zero steps; GitHub reports hosted-runner acquisition failure and macOS arm64 capacity constraints.",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815534",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815534/job/152033002289"
           ],
-          "note": "No build or test executed on this exact head: initial job was cancelled before the first step and retry remains queued. Keep partial pending runner allocation, build/test and device/accessibility acceptance."
+          "note": "Neither attempt started a workflow step, so there is no exact-head macOS build/test result. The second cancellation repeats GitHub’s hosted-runner/macOS arm64 capacity annotation. Keep partial pending an actual app/DMG build, packaged MCP/storage checks, and device/accessibility acceptance."
         }
       },
       "windows": {
