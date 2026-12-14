@@ -13,7 +13,7 @@ const license = path.join(resources, "runtime", "NODE-LICENSE.txt");
 const bridge = path.join(resources, "prototype", "bridge", "bridge.cjs");
 const canvas = path.join(resources, "packages", "canvas", "commands.js");
 const page = path.join(resources, "prototype", "iphone", "index.html");
-const children = new Set();
+const children = new Map();
 
 for (const file of [node, license, bridge, canvas, page]) await access(file);
 const runtimeVersion = spawnSync(node, ["--version"], { encoding: "utf8", windowsHide: true });
