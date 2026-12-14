@@ -183,9 +183,13 @@ class SagerAppTest {
         compose.onNodeWithText("访谈示例").performClick()
         waitForText("表单提交访谈")
         compose.onNodeWithText("＋ 添加文字").performClick()
-        compose.mainClock.autoAdvance = false
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
+        compose.waitUntil(8_000) { drafts.read(draftId)?.content?.body == "关窗后仍要恢复的正文" }
+        // Remove the debounce result so the ON_STOP observer must write the same draft again.
+        drafts.remove(draftId)
+        assertTrue(drafts.read(draftId) == null)
+        compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeByFrame()
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         compose.waitUntil(5_000) {

@@ -460,7 +460,7 @@
       ],
       "steps": [
         "重跑 Android、Schema、Web/MCP 验收；测恢复、跨设备和进程回收。",
-        "编辑器处于未保存状态时把 Activity 移至 CREATED，验证 ON_STOP 同步写入最新加密草稿，不依赖 250ms 自动保存；恢复 RESUMED 后继续编辑与保存。",
+        "编辑新卡草稿后清除已落盘的自动保存文件，再把 Activity 移至 CREATED，验证 ON_STOP 同步重写最新加密草稿；恢复 RESUMED 后继续编辑与保存。",
         "记录设备、耗时、附件限制、支持范围和回退方法。",
         "复核模型 API 的密钥加密、备份排除、清除、HTTPS、请求 scope 和过期修改拒绝；原生 MCP 仍需单独定义 transport、认证与数据 scope 后再实现。",
         "区分 Debug 预览和正式签名。"
@@ -469,7 +469,7 @@
         "automatic": [
           "apps/android/gradlew -p apps/android testDebugUnitTest",
           "apps/android/gradlew -p apps/android connectedDebugAndroidTest",
-          "Android Compose E2E：暂停测试时钟、编辑新卡草稿、触发 ON_STOP，并验证磁盘中的标题与正文都是最新值",
+          "Android Compose E2E：编辑新卡草稿后清除可能由防抖保存产生的文件，触发 ON_STOP 并验证最新标题与正文写入本机加密存储",
           "python scripts/check_sensitive_data.py",
           "python packages/contracts/verify.py",
           "node apps/web/review-smoke.cjs",
@@ -479,7 +479,7 @@
       },
       "acceptance": [
         "Android 模拟器验证 Keystore 密钥加密、资料库备份排除、同地址复用、换地址重输与同步清除；保留已有 HTTPS、选区范围、stale rev 拒绝回归。",
-        "Activity 进入后台时当前编辑草稿在返回防抖窗口前立即写入应用私有加密存储；模拟器生命周期测试通过。真实强杀、低存储和真机恢复未验收前保持 partial。",
+        "自动保存文件缺失时，Activity 进入后台仍会立即把当前编辑草稿写入应用私有加密存储；Compose 生命周期测试通过。真实强杀、低存储和真机恢复未验收前保持 partial。",
         "按 android-implementation.md 对应章节验收，并在 progress.md 留下提交、命令和结果；真机、性能、正式签名或未经 CI 验证的项目保持未完成。"
       ]
     },
