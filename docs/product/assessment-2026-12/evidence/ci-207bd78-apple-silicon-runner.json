@@ -71,14 +71,22 @@
       "name": "android",
       "run_id": 49368513610,
       "job_id": 151934657230,
-      "status": "in_progress",
+      "status": "success",
+      "artifact_id": 16797703432,
+      "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
+      "tests": "data/JVM tests, APK build and Android 35 Compose E2E passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
     },
     {
       "name": "windows",
       "run_id": 49368513428,
       "job_id": 151934656340,
-      "status": "in_progress",
+      "status": "success",
+      "artifact_id": 16798927214,
+      "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
+      "benchmark_artifact_id": 16796349023,
+      "benchmark_sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad",
+      "tests": "layout, browser/MCP, local storage/recovery, NSIS installer and bundled MCP verification passed",
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
     },
     {
@@ -112,9 +120,30 @@
   "acceptance": {
     "feature_coverage_changes": [],
     "platform_coverage_changes": [],
-    "ios": "partial; new arm64 runner job queued, zero steps",
-    "macos": "partial; new arm64 runner job queued, zero steps; Intel remains unverified",
+    "ios": "partial; macos-15 arm64 job queued with zero steps",
+    "macos": "partial; macos-15 arm64 job queued with zero steps; Intel Mac remains unverified",
     "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-    "note": "Repository Quality passed; Android/Windows running. No current-head Apple build/test result."
+    "note": "Repository Quality, Android and Windows passed. Apple Silicon jobs have not started. Do not promote platform or feature cells until current-head builds/tests and manual recovery acceptance are complete.",
+    "android": "passed; data/JVM, APK and Android 35 Compose E2E",
+    "windows": "passed; layout, storage recovery, NSIS installer and bundled MCP"
+  },
+  "artifacts": {
+    "android": {
+      "id": 16797703432,
+      "name": "sagernote-android-305-1",
+      "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
+      "tests": "data/JVM, APK and Android 35 Compose E2E passed"
+    },
+    "windows_installer": {
+      "id": 16798927214,
+      "name": "sagernote-windows-installer",
+      "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
+      "tests": "desktop layout, storage recovery, installer and bundled MCP passed"
+    },
+    "windows_benchmark": {
+      "id": 16796349023,
+      "name": "sagernote-t06-asset-pages-windows",
+      "sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad"
+    }
   }
 }
