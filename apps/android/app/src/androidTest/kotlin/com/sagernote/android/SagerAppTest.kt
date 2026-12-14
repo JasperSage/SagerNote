@@ -129,7 +129,8 @@ class SagerAppTest {
         compose.onNodeWithText("提交结果页").performClick()
         waitForText("卡片已连接。")
         compose.onNodeWithText("长按卡片可选择；进度条提示按压时长，点按直接阅读。").assertIsDisplayed()
-        compose.onAllNodesWithText("来自 表单提交访谈", substring = true).assertCountEquals(1)
+        compose.onNodeWithContentDescription("提交结果页")
+            .assert(hasText("来自 表单提交访谈", substring = true))
     }
 
     @Test
