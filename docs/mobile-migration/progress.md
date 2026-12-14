@@ -1,12 +1,12 @@
 # 移动端迁移进度
-## 2026-12-15 · Android 画板圈选实现（当前候选 dd2fcb2，等待 CI）
+## 2026-12-15 · Android 画板圈选（首轮编译失败，修复候选待复验）
 
 - Android `canvas_cards_and_gestures` 新增共享几何判定：横向划动或从画板两侧起笔进入圈选；清楚的纵向划动继续滚动列表；圈内卡片按中心命中，选区累加且不会反选原选区。点按阅读、长按单选及卡片连线按钮保留。
-- 新增 JVM 几何单测与 Compose E2E `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`。代码和验收任务在提交 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896)。圈选只命中屏幕上已布局的卡片，尚无边缘自动滚动。
-- 本机 Windows 没有 JDK/Android SDK；Gradle 尚未运行测试或构建。敏感数据扫描、12×5 覆盖校验、Node 24/JSON Schema 合约、portable fixtures、Web standalone 包和 `git diff --check` 已通过。Android 模拟器与真机验收仍待 GitHub/实体设备。
+- 新增 JVM 几何单测与 Compose E2E `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`。初始实现提交 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896) 的 Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `compileDebugKotlin` 失败：把 `awaitPointerEvent`、`consume` 当成可导入扩展函数；未运行单测、APK、模拟器 E2E。修复已移除这两个错误导入，待作为新 PR head 复验。
+- 圈选只命中屏幕上已布局的卡片，尚无边缘自动滚动。本机 Windows 没有 JDK/Android SDK，不能本地跑 Gradle。先前的静态检查通过，但导入修复后需要重跑。Repository Quality [run #49409979845](https://github.com/JasperSage/SagerNote/actions/runs/49409979845) 通过；Windows run #49409979735 仍运行中，iOS #49409979809 和 macOS #49409979707 仍排队、0 steps。
 - 用户报告的 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已确认 `cancelled` 且 job 无 steps；它没有运行 Xcode 或 XCTest，不能用于判定源码通过/失败。PR #1 前一成功 Android head 为 [`0659e33`](https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee)，本次圈选不包含在那次 CI。
 
-接续：将候选更新到 PR #1 的代码分支后，核对当前 head 的 Repository Quality、Android Compose E2E 与 Apple runner 状态。按 Android 日志修复真实失败并完整复跑；若 Apple jobs 仍在第一步前取消，保持 iOS/macOS partial。更新对应覆盖矩阵和产品评审分支 T05 工单，不合并 PR；实体触控、TalkBack 与跨屏圈选仍待验收。
+接续：发布导入修复后，核对新 head 的 Android JVM、APK、Compose E2E 和质量结果；检查 iOS/macOS runner 是否实际启动。按新日志修复并完整复跑，将首次编译失败和修复路径保留在记录中。未启动的 Apple jobs 保持 partial；更新覆盖矩阵和产品评审分支 T05 工单，不合并 PR。实体触控、TalkBack 与跨屏圈选仍待验收。
 
 ## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 
