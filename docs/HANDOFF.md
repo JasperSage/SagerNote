@@ -1,14 +1,14 @@
 
-## 最新交接（2026-12-15）：Android 画板圈选两轮测试编译失败，修复待复验
+## 最新交接（2026-12-15）：Android 圈选回归暴露面积阈值错误，已修复待复验
 
-PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。圈选首轮代码 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896) 的 Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 在 `compileDebugKotlin` 失败：把 Compose 手势作用域成员 `awaitPointerEvent` 和 `PointerInputChange.consume` 作为扩展导入。修复提交 [`2eda9b3`](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 通过应用编译、JVM tests、APK 组装；随后 Android [run #49411911668](https://github.com/JasperSage/SagerNote/actions/runs/49411911668) 在 `compileDebugAndroidTestKotlin` 因测试对 `fetchSemanticsNode` 的错误导入失败，Compose E2E 测试体没有执行。已移除该导入，待新 head CI。
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。Android 首轮 [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 因 Compose 手势成员错误导入无法编译；[commit 2eda9b3](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 修复后应用编译、JVM tests 与 APK 组装通过。第二轮 [run #49411911668](https://github.com/JasperSage/SagerNote/actions/runs/49411911668) 又因 `fetchSemanticsNode` 错误导入在 AndroidTest 编译失败，已在 [commit 6665a18](https://github.com/JasperSage/SagerNote/commit/6665a181fdca410af4c7e2ddbcc356def0a43b97) 修复。
 
-- 手指横向划动或从画板两侧边缘起笔时绘制主题色轨迹；明显纵向移动继续驱动列表滚动。圈中卡片按中心点命中，新卡片加入既有 Agent 选区，不反选原有卡片。点按阅读、长按选择、连线按钮与排序菜单保留。
-- 当前只检查屏幕上已布局的卡片，不自动滚动列表；JVM tests 与 APK 在 `2eda9b3` 通过，但 Compose AndroidTest 尚因测试编译错误而未执行。`0659e33` 的旧 CI 不能当作圈选验收。
-- Windows 本地没有 JDK 或 Android SDK；Gradle 因缺少 `JAVA_HOME` 未启动。Node 24/Python 合约、portable fixtures、敏感扫描、12×5 矩阵、standalone HTML 与差异检查通过。iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已确认为取消且 0 steps，没有 Apple 构建/测试证据。
-- Repository Quality [run #49411911533](https://github.com/JasperSage/SagerNote/actions/runs/49411911533) 已通过；Windows run #49411911838 仍运行。iOS #49411911580、macOS #49411911616 正排队且无步骤。`coverage.json` 仍将圈选、iOS/macOS 及设备级验收保留为 partial。新 head 发布后重跑 Android JVM、APK、Compose E2E；Apple runner 未启动时记录基础设施阻塞，不能当成代码通过或失败。真机纵向滚动、左右系统边缘返回、TalkBack、最大字号、跨屏选择仍待验收。
+- 最新 Android [run #49413781197](https://github.com/JasperSage/SagerNote/actions/runs/49413781197)：JVM/data 测试与 APK 通过；Compose E2E 实际执行后，`horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction` 失败。原因是最小圈选面积按 `(900 dp)²` 计算，远大于手机可画的卡片圈选范围。已将阈值修为 `30 dp × 30 dp`，新 head 仍待 CI 验证；不删除失败用例。
+- Android 圈选仍是横向或左右边缘起笔，上下滑动浏览；成功后按卡片中心命中，并把新卡片并入现有 Agent 选区。点卡阅读、长按选择、连线按钮与排序菜单保持可用。目前不自动滚动，超出已布局范围的卡片不会被圈选；跨屏选择、真实设备滚动/系统边缘返回、TalkBack、大字号仍待验收。Android 功能状态保持 `partial`。
+- 新 head `6665a18` 的 Repository Quality [run #49413781314](https://github.com/JasperSage/SagerNote/actions/runs/49413781314) 通过敏感数据扫描、12×5 矩阵和共享合同。Windows [run #49413781173](https://github.com/JasperSage/SagerNote/actions/runs/49413781173) 尚在执行；iOS [run #49413781241](https://github.com/JasperSage/SagerNote/actions/runs/49413781241) 与 macOS [run #49413781166](https://github.com/JasperSage/SagerNote/actions/runs/49413781166) 排队且 0 steps。用户给出的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 是取消且 0 steps，无代码构建或测试结论。
+- D 盘复跑的敏感数据扫描、12×5 覆盖验证、Web standalone 包、Node 24 共享合同、Python JSON Schema 与 `git diff --check` 均通过。本机无 JDK/Android SDK，Gradle 未在本机启动。
 
-**下一步**：将 `fetchSemanticsNode` 测试导入修复和交接更新到 PR #1，再以新 head 查看 Android/Apple Actions。按完整日志修复并复跑，之后更新 `docs/mobile-migration/progress.md`、`docs/platform-migration/coverage.json` 与评审分支 T05 工单。不要合并 PR，也不要发布未验证的平台构建。
+**接续步骤**：将 `30 dp × 30 dp` 最小面积修复提交到 PR #1；以精确 head 确认 Android JVM、APK 和完整 Compose E2E。保存成功/失败报告后更新 `docs/mobile-migration/progress.md`、`docs/platform-migration/coverage.json`、产品评审分支 T05 工单和本 PR 描述。继续观察 Apple runner；无步骤的排队/取消不能算平台验收。不要合并 PR、不要发布未验证的平台构建。
 
 ## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
 

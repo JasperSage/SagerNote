@@ -1,8 +1,12 @@
 # Android 开发执行计划
 
-## 最新回归状态（2026-12-09）
+## 回归历史（2026-12-09）
 
 Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文编辑、Schema 字段编辑、保存、重开和 Markdown 阅读预览。预览容器 testTag 消除了画板摘要与详情正文的测试歧义。artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。3c87ee3 仅规范 Kotlin 文件行尾到 LF；新 head 将再次运行 Android workflow。custom_card_markdown_body 保持 verified；Android 整体仍 partial。
+
+## 最新回归状态（2026-12-15）
+
+Android 圈选的 Android [run #49413781197](https://github.com/JasperSage/SagerNote/actions/runs/49413781197) 已通过 JSON/JVM 单测、APK 组装和 AndroidTest 编译，并实际运行 Android 35 Compose E2E。新增圈选用例发现 `(900 dp)²` 最小面积阈值过大，未选中目标卡；候选修复已改为 `30 dp × 30 dp`，需要在新 head 完整复跑后才能验收。代码与阶段记录见[跨端进度](progress.md)和[覆盖矩阵](../platform-migration/coverage.json)。Android `canvas_cards_and_gestures` 继续为 `partial`，真机手势、边缘自动滚动、TalkBack、大字号和跨屏选择仍未验收。
 ## 产品闭环
 
 ```mermaid
