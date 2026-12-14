@@ -4,56 +4,56 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
+    "code_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 4a1f7a2 is under five-platform validation. Repository Quality, Android after failed-job rerun, Windows and macOS passed; iOS simulator build and LaunchScreen passed, XCTest remains in progress. Parent 80722a6 passed 39/39 iOS unit tests and 4/6 UI tests; the draft background/resume UI test passed. The folder navigation UI test failed because keyboard Return did not submit the board create action, so 4a1f7a2 changes the test to tap the visible create button. Keep T04/T05 and platform coverage partial; do not promote any feature status before current-head evidence and device/recovery acceptance.",
-    "fix_commit": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
-    "fix": "b097d4c / remote head 80722a6 adds iOS editor background/resume draft recovery assertions; that UI test passed on 80722a6. 4a1f7a2 changes the nested-folder navigation test from keyboard Return submission to the same visible create action used by other passing tests. No runtime/data/schema/MCP behavior changed in this latest test-only commit.",
+    "current_issue": "PR #1 exact head 571aefb is under five-platform validation. Repository Quality and Android passed; Windows and macOS are still running; iOS has reached XCTest after simulator build. On 4a1f7a2, iOS passed 39/39 unit tests and 5/6 UI tests: nested-folder navigation passed, but the draft test timed out waiting for exactly runningBackground after Home. The test now accepts runningBackgroundSuspended as well. Keep T04/T05 and all platform coverage partial.",
+    "fix_commit": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+    "fix": "571aefb updates the iOS background UI test to accept both runningBackground and runningBackgroundSuspended. The prior 4a1f7a2 test-only commit fixed nested-folder creation using the visible create button. No app runtime, data contract, storage format or MCP permissions changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49215330142,
+        "run_id": 49222162019,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330142"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162019"
       },
       {
         "name": "android",
-        "run_id": 49215330158,
+        "run_id": 49222161954,
         "status": "success",
-        "attempt_note": "attempt 1 failed transient Kotlin plugin resolution; failed-job rerun passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330158"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161954"
       },
       {
         "name": "ios",
-        "run_id": 49215330160,
+        "run_id": 49222161986,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330160"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161986"
       },
       {
         "name": "windows",
-        "run_id": 49215330153,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330153"
+        "run_id": 49222161941,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161941"
       },
       {
         "name": "macos",
-        "run_id": 49215330267,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330267"
+        "run_id": 49222162090,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162090"
       }
     ],
     "local_checks": [
-      "D: python scripts/check_sensitive_data.py passed.",
-      "D: python packages/contracts/verify.py and python scripts/verify_platform_coverage.py passed; 12 features × 5 platforms.",
-      "D: node scripts/verify_source_encoding.mjs verified 218 tracked source/config files; git diff --check passed.",
-      "D: head 80722a6 Android/Windows/macOS/iOS diagnostic artifacts matched GitHub SHA-256; 6 ZIPs had 0 CRC errors, unsafe paths or recognized credential-pattern hits. Report: D:\\code\\_sagernote_ci_artifacts_20261214\\80722a6\\artifact-scan-v2.json."
+      "D: sensitive-data scan passed.",
+      "D: Python shared contract and 12×5 platform coverage passed.",
+      "D: source UTF-8 check verified 218 tracked source/config files; git diff --check passed.",
+      "D: head 4a1f7a2 iOS artifact SHA-256 matched GitHub; 1,378 entries had zero CRC errors, unsafe paths or credential hits."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll iOS run #49215330160 to completion; inspect the uploaded xcresult for all six UI cases and 39 unit tests. If it fails, fix the concrete assertion and rerun; if canceled, keep iOS partial.",
-      "After current exact head has all five workflows green, archive and SHA/credential-scan the current-head artifacts, then advance latest_validation_head without changing feature coverage unless device acceptance also passes.",
-      "Continue T04 physical-device/background/force-stop, low-storage and interrupted-input recovery tests; keep editor_draft_recovery partial on all five platforms.",
-      "Keep PR #1 open and do not create a release until the user reviews/merges."
+      "Poll iOS run #49222161986 through build, unit tests, six UI tests and xcresult upload. If it fails, inspect the precise state transition before changing the assertion again.",
+      "Wait for Windows #49222161941 and macOS #49222162090 to finish on this exact source head; archive and scan current-head artifacts.",
+      "Keep latest_validation_head at ebe278f until all five exact-head workflows pass. Do not change feature coverage based on CI alone.",
+      "Continue T04 physical-device/background/force-stop, low-storage and interrupted-input recovery; keep editor_draft_recovery partial on all five platforms.",
+      "Keep PR #1 open and do not release before user review/merge."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -656,6 +656,15 @@
       "artifact_sha256": "7070f564d36584ecdeea4b95bb3e34dafc0fea8ed5efe4458f4ea31b2fa6405c",
       "result": "Simulator build, LaunchScreen and 39/39 unit tests passed; UI 4/6. testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed, including background/resume. testFolderAndCanvasNavigationReturnsToOriginalFolder failed because keyboard Return did not submit creation; the following canvas-back lookup also failed because the board route never opened. The test now taps the visible create button on head 4a1f7a2.",
       "archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\80722a6\\ios-failed\\sagernote-ios-test-results-247.zip"
+    },
+    "ios_attempt_4a1f7a2": {
+      "run_id": 49215330160,
+      "artifact_id": 16720572392,
+      "artifact_sha256": "fa7e812821a0dbd4b40e3bf44798f67b802ae428753931620b8af759d1d23d39",
+      "result": "Simulator build, LaunchScreen and 39/39 unit tests passed; UI 5/6. Folder navigation passed after using the visible create button. Draft recovery test failed at the exact runningBackground wait after Home; later close/relaunch steps continued, but the case was failed.",
+      "archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\4a1f7a2\\ios\\sagernote-ios-test-results-248.zip",
+      "scan": "D:\\code\\_sagernote_ci_artifacts_20261214\\4a1f7a2\\ios\\artifact-scan.json",
+      "scan_summary": "GitHub digest matched; 1,378 entries, 134,710,276 decompressed bytes, zero unsafe paths, CRC errors or credential hits."
     }
   },
   "tasks": [
