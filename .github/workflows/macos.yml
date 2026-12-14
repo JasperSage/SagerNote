@@ -41,7 +41,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # Build and test the Apple Silicon app/runtime while the Intel hosted-runner pool is unavailable.
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
@@ -50,6 +51,12 @@ jobs:
       CARGO_TERM_COLOR: always
       RUST_BACKTRACE: short
     steps:
+      - name: Verify Apple Silicon runner and Xcode
+        run: |
+          test "$(uname -m)" = "arm64"
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -183,6 +190,8 @@ jobs:
           tag="macos-preview-v${version}-r${GITHUB_RUN_ATTEMPT}"
           cat > macos-release-notes.md <<'NOTES'
           SagerNote macOS unsigned preview build.
+
+          This preview targets Apple Silicon (arm64). Intel Macs are not supported by this build.
 
           This build is not signed or notarized. macOS may block the app until it is explicitly allowed in System Settings. Only run it on a Mac you control. The bundle includes the Node.js runtime and stores the library in `~/Library/Application Support/SagerNote/canvas.sqlite`.
 

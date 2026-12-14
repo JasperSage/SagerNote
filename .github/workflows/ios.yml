@@ -27,13 +27,19 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Retry through the supported macos-15 Intel pool after repeated zero-step cancellations on macos-26; this is an infrastructure fallback, not a validation result.
-    runs-on: macos-15-intel
+    # Use the Apple Silicon macos-15 runner after repeated Intel-pool waits ended without a runner.
+    runs-on: macos-15
     # Current iOS UI tests use real simulator input and can take longer than unit suites.
     timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
+      - name: Verify Apple Silicon runner and Xcode
+        run: |
+          test "$(uname -m)" = "arm64"
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+
       - name: Check out source
         uses: actions/checkout@v4
 
@@ -65,13 +71,13 @@ jobs:
           BUILD_COMMAND=(xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
             -destination "generic/platform=iOS Simulator"
-            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES
+            -jobs 1 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
             SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO
             OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100'
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build)
 
           # ZIPFoundation previously triggered Xcode service crashes while compiling both simulator architectures.
-          # Keep a single Intel simulator slice and serial build. Whole-module mode still terminated during the app compile,
+          # Keep a single Apple Silicon simulator slice and serial build. Whole-module mode still terminated during the app compile,
           # so use Swift's normal batch driver and emit slow type-check warnings to identify source hotspots.
           "${BUILD_COMMAND[@]}" 2>&1 | tee "$BUILD_LOG"
           exit "${PIPESTATUS[0]}"
@@ -93,7 +99,7 @@ jobs:
           xcodebuild -project apps/ios/SagerNote.xcodeproj -scheme SagerNote \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -jobs 1 ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES \
+            -jobs 1 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             SWIFT_ENABLE_BATCH_MODE=YES SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100' \
             -resultBundlePath "$RESULT_BUNDLE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
