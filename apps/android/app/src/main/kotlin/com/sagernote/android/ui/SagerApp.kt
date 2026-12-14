@@ -371,7 +371,7 @@ fun SagerApp(model: SagerViewModel) {
                 onOpenCard = { card -> openedCard = card },
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
                 onClearSelection = { selectedIds.clear() },
-                onMove = { id, delta -> model.moveCard(state.boardId!!, id, delta) },
+                onMove = { id, delta -> model.moveCardAndWait(state.boardId!!, id, delta) },
                 onDismissMessage = model::clearMessage
             )
         }
@@ -639,7 +639,7 @@ private fun BoardScreen(
     onOpenCard: (JsonObject) -> Unit,
     onToggleSelection: (String) -> Unit,
     onClearSelection: () -> Unit,
-    onMove: (String, Int) -> Unit,
+    onMove: suspend (String, Int) -> Boolean,
     onDismissMessage: () -> Unit
 ) {
     val library = state.library ?: return
@@ -656,6 +656,18 @@ private fun BoardScreen(
     val projection = remember(boardId, board) { OutlineProjection.from(boardId, board) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var orderSaveInProgress by remember(boardId) { mutableStateOf(false) }
+    fun requestMove(cardId: String, delta: Int) {
+        if (orderSaveInProgress) return
+        orderSaveInProgress = true
+        scope.launch {
+            try {
+                onMove(cardId, delta)
+            } finally {
+                orderSaveInProgress = false
+            }
+        }
+    }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             scope.launch {
@@ -747,7 +759,8 @@ private fun BoardScreen(
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleSelection(id)
                             },
-                            onMove = { delta -> onMove(id, delta) },
+                            onMove = { delta -> requestMove(id, delta) },
+                            orderBusy = orderSaveInProgress,
                             canMoveUp = LibraryDocument.canMoveCard(library, boardId, id, -1),
                             canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1)
                         )
@@ -1044,6 +1057,7 @@ private fun FlowCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onMove: (Int) -> Unit,
+    orderBusy: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean
 ) {
@@ -1062,7 +1076,7 @@ private fun FlowCard(
                 Modifier.padding(top = 17.dp).size(24.dp).clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
-            ) { Text("${index + 1}", fontSize = 11.sp, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer) }
+            ) { Text("${index + 1}", Modifier.testTag("card-position-${card.string("id")}"), fontSize = 11.sp, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer) }
             Box(
                 Modifier.padding(top = 3.dp).width(2.dp).height(42.dp)
                     .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.50f))
@@ -1096,11 +1110,12 @@ private fun FlowCard(
                     Box {
                         TextButton(
                             onClick = { menu = true },
+                            enabled = !orderBusy,
                             modifier = Modifier.semantics { contentDescription = "卡片操作：${card.string("title")}" }
                         ) { Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp, onClick = { menu = false; onMove(-1) })
-                            DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown, onClick = { menu = false; onMove(1) })
+                            DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp && !orderBusy, onClick = { menu = false; onMove(-1) })
+                            DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown && !orderBusy, onClick = { menu = false; onMove(1) })
                         }
                     }
                 }

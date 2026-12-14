@@ -163,8 +163,8 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         LibraryDocument.editCustomCard(current, boardId, cardId, rev, title, body, values) to { updated -> updated.copy(message = "已保存。") }
     }
 
-    fun moveCard(boardId: String, cardId: String, delta: Int) = mutate { current ->
-        LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> mutableState.value = updated.copy(message = "流程顺序已更新。") }
+    suspend fun moveCardAndWait(boardId: String, cardId: String, delta: Int): Boolean = mutateAndWait { current ->
+        LibraryDocument.moveCard(current, boardId, cardId, delta) to { updated -> updated.copy(message = "流程顺序已更新。") }
     }
 
     fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? =
