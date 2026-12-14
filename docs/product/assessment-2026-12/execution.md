@@ -1,4 +1,17 @@
-## 最新执行入口
+## 当前执行状态
+
+#### 2026-12-14 · PR #1 head ebe278f · Android 草稿生命周期 E2E 复验中
+
+[ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 修正 Android Compose E2E：正常输入后等待防抖草稿落盘，删除该文件，再进入 Activity CREATED 并验证 ON_STOP 同步重写标题和正文。生产侧 ON_STOP flush 在 [526267a](https://github.com/JasperSage/SagerNote/commit/526267ae333a6778d367cfc5fb483d0cbf7e8e13) 同时覆盖新建卡片与已有卡片编辑。
+
+- 原 head Android [#49198561447](https://github.com/JasperSage/SagerNote/actions/runs/49198561447) 的数据/JVM 与 APK 步骤通过，Compose E2E 在测试文本输入阶段失败；生命周期断言没有运行。
+- 当前 head CI：repository_quality: success ([#49201479592](https://github.com/JasperSage/SagerNote/actions/runs/49201479592))；android: in_progress ([#49201479962](https://github.com/JasperSage/SagerNote/actions/runs/49201479962))；ios: in_progress ([#49201478760](https://github.com/JasperSage/SagerNote/actions/runs/49201478760))；windows: in_progress ([#49201478698](https://github.com/JasperSage/SagerNote/actions/runs/49201478698))；macos: in_progress ([#49201478683](https://github.com/JasperSage/SagerNote/actions/runs/49201478683))。Repository Quality 已通过，其余平台结果未齐。旧 iOS #49198561436 在模拟器构建和 LaunchScreen 通过后被新提交取消于 XCTest。
+- D 盘敏感数据扫描、JSON 解析、`git diff --check` 通过；主机没有 JDK/Android SDK。平台状态未变，T04 保持 in_progress。
+- 最近完整五端验证仍是 3018348；ebe278f 尚未完成五端复验。真机强杀、低存储、读屏、升级和恢复仍未验收。
+
+接续：等待 ebe278f 五端 run；读取 Android Compose E2E 结果和所有包的隐私检查。所有工作流全绿前不更新 latest_validation_head；保留 Android/iOS/macOS partial，不合并 PR，不发布。
+
+## 最近一次完整验收
 
 #### 2026-12-14 · PR #1 head 3018348 · 五端自动化通过
 

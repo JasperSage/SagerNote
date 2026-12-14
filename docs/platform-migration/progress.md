@@ -1,3 +1,11 @@
+## 2026-12-14 · ebe278f Android 草稿后台保存复验中
+
+- 526267a 在 Android 编辑弹层加入 `ON_STOP` 同步保存；覆盖新建卡片和现有卡片，写入 Keystore AES-GCM 加密的 AtomicFile 草稿。
+- 526267a 的 Android 数据/JVM 与 APK 步骤通过；Compose E2E 在输入文本时失败，因为测试在输入前停用了自动时钟。ebe278f 已修正测试步骤：先输入并等待自动保存，再清除草稿文件，触发 Activity ON_STOP 后检查文件被同步重建。
+- 当前头 CI：repository_quality: success ([#49201479592](https://github.com/JasperSage/SagerNote/actions/runs/49201479592))；android: in_progress ([#49201479962](https://github.com/JasperSage/SagerNote/actions/runs/49201479962))；ios: in_progress ([#49201478760](https://github.com/JasperSage/SagerNote/actions/runs/49201478760))；windows: in_progress ([#49201478698](https://github.com/JasperSage/SagerNote/actions/runs/49201478698))；macos: in_progress ([#49201478683](https://github.com/JasperSage/SagerNote/actions/runs/49201478683))。仓库质量与敏感数据/共享契约检查已通过，Android、Windows、macOS 和 iOS 尚未全部验收。
+- 旧 iOS #49198561436 在构建模拟器 App、LaunchScreen 预检后因新提交取消于 XCTest；不能记为通过。新 iOS run #49201478760 需要独立完成。
+- D 盘本地敏感数据扫描、JSON 和 whitespace 检查通过；没有本机 Android SDK/JDK。草稿恢复矩阵保持 partial，真机强杀、低存储和系统恢复未验收。
+
 ### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 
 PR #1 仍开放、未合并。e4dd021 只增加 iOS XCTest 结构化失败摘要步骤，没有修改应用代码、共享契约、存储格式或 MCP 权限。

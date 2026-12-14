@@ -4,41 +4,41 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
     "coverage_status_changes": [],
-    "current_issue": "All five exact-head workflows passed on 3018348. This is an iOS UI-test-only assertion correction; no product behavior or data contract changed. The exact head is now the latest fully automated five-platform validation head. Keep iOS/macOS feature cells partial and T04/T05 open until physical-device, accessibility, low-storage, process-death, upgrade and recovery acceptance is complete.",
-    "fix_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
-    "fix": "iOS UI-test-only: replace a false-negative isHittable wait with app-window containment and keyboard non-overlap checks; replace keyboard.exists == false with keyboard.isHittable == false after Preview. Product code, shared contract, persistence and MCP permissions did not change.",
+    "current_issue": "ebe278f is the latest attempted head, not fully validated: Repository Quality passed; Android, Windows, macOS are running and iOS is pending. Previous head 526267a Android data/JVM and APK passed but Compose E2E failed during test text entry before the lifecycle assertion. Keep latest validated head 3018348 and all feature/platform statuses unchanged until the new head workflows finish.",
+    "fix_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "fix": "Android Compose E2E harness: allow normal text input and debounce persistence, remove the resulting draft file, then freeze the Compose clock and move Activity to CREATED so the ON_STOP observer must rewrite the latest encrypted draft. Production lifecycle flush was added at 526267a.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49189724564,
+        "run_id": 49201479592,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+        "url": "https://github.com/JasperSage/SagerNote/actions"
       },
       {
         "name": "android",
-        "run_id": 49189724612,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        "run_id": 49201479962,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions"
       },
       {
         "name": "ios",
-        "run_id": 49189724635,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-      },
-      {
-        "name": "macos",
-        "run_id": 49189724643,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        "run_id": 49201478760,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions"
       },
       {
         "name": "windows",
-        "run_id": 49189724560,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+        "run_id": 49201478698,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions"
+      },
+      {
+        "name": "macos",
+        "run_id": 49201478683,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions"
       }
     ],
     "local_checks": [
@@ -46,14 +46,16 @@
       "iOS result artifact 16708199846 SHA-256 301383f397a98f890f2ecc339774d2d54b156d94c3757bed0d2cf298294c342c matched GitHub. On D:, 1,338 entries / 108,672,008 bytes; 561 UTF-8 text members / 7,187 bytes; unsafe paths 0, CRC errors 0, credential-pattern hits 0.",
       "Windows artifact 16707953487 SHA-256 e9425774fbce34651fcc669dff08e097eb76af34b710c69b0782cc3d60637ec5 matched GitHub. 2 members; path/CRC/credential hits 0; installer EXE SHA-256 17016bb14533258e8b27e26ab18d246572a30b59d4b6b2a73cb6304391ea0011 matched the .sha256 file.",
       "macOS artifact 16708855279 SHA-256 41381219f9f3d22c84641b5981a12fe5c1204f0edc3c87a6f4e280b64cbe2cc2 matched GitHub. Outer and nested App ZIP paths/CRCs passed; 13 text members / 1,134,164 bytes had zero credential patterns. Eight AWS-ID-shaped strings were confined to the unchanged bundled Node binary's valid 3,780,248-byte Base64 region; decoded 2,835,185 bytes had zero credential patterns. App ZIP and DMG hashes matched SHA256SUMS.txt.",
-      "Windows T06 artifact 16707497245 and macOS T06 artifact 16707522810 matched GitHub, passed path/CRC/credential checks, and are archived on D:. Both fixtures: 8 MiB, 342 pages, 30 cold samples, 16 MiB/process; denied bytes 0, cancellation left 341 pages unrequested, startup integrity 0 whole-file / 128 range reads."
+      "Windows T06 artifact 16707497245 and macOS T06 artifact 16707522810 matched GitHub, passed path/CRC/credential checks, and are archived on D:. Both fixtures: 8 MiB, 342 pages, 30 cold samples, 16 MiB/process; denied bytes 0, cancellation left 341 pages unrequested, startup integrity 0 whole-file / 128 range reads.",
+      "D: python scripts/check_sensitive_data.py passed: no recognized credentials or private keys.",
+      "D: docs/mobile-migration/tasks.json parsed as JSON; git diff --check and git show --check passed. No local JDK/Android SDK; Gradle remains CI-only."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Continue T04 from the task queue: verify draft survival through editor close, app restart, storage failure and recovery on Web, Android, iOS, Windows and macOS; do not broaden format changes until the same contract fixture passes.",
-      "For each T04 platform, record the storage location, encryption boundary, atomic-write behavior, recovery outcome and artifact/test link; retain old-format reads and a verified rollback snapshot.",
-      "Keep physical-device, VoiceOver/accessibility, low-storage, process-death, upgrade and recovery acceptance open, especially on iOS/macOS.",
-      "Do not merge PR #1 or publish a release from this check-only change without an explicit product decision."
+      "Collect all five exact-head workflow conclusions for ebe278f; do not treat the previous iOS cancellation or partial build as test success.",
+      "If Android Compose E2E fails, inspect the run artifact and exact failure point before changing the observer or test harness.",
+      "Keep T04 and draft-recovery cells partial until force-stop, low-storage, physical-device, app-restart and recovery acceptance are covered.",
+      "After exact-head CI settles, update latest validated head only if all required CI checks pass; preserve PR #1 as open and do not publish."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -295,42 +297,43 @@
       }
     ],
     "pending_change": {
-      "code_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
-      "summary": "iOS UI-test-only assertion correction; all five exact-head workflows passed.",
-      "status": "validated",
+      "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "summary": "Android ON_STOP encrypted draft persistence is implemented at 526267a; ebe278f fixes its lifecycle E2E harness. Exact-head CI is in progress.",
+      "status": "in_progress",
       "expected_workflows": [
         {
           "name": "repository_quality",
-          "run_id": 49189724564,
+          "run_id": 49201479592,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+          "url": "https://github.com/JasperSage/SagerNote/actions"
         },
         {
           "name": "android",
-          "run_id": 49189724612,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+          "run_id": 49201479962,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
         },
         {
           "name": "ios",
-          "run_id": 49189724635,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-        },
-        {
-          "name": "macos",
-          "run_id": 49189724643,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+          "run_id": 49201478760,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
         },
         {
           "name": "windows",
-          "run_id": 49189724560,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+          "run_id": 49201478698,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "macos",
+          "run_id": 49201478683,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
         }
       ],
-      "coverage_status_changes": []
+      "coverage_status_changes": [],
+      "last_fully_validated_head": "3018348fee00b75e96b268c66a31d9df8539e4db"
     },
     "superseded_attempts": [
       {
@@ -428,7 +431,46 @@
         "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
       }
-    ]
+    ],
+    "latest_attempt": {
+      "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "failure_parent": "526267ae333a6778d367cfc5fb483d0cbf7e8e13",
+      "original_android_run": 49198561447,
+      "fix_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "exact_head_workflows": [
+        {
+          "name": "repository_quality",
+          "run_id": 49201479592,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "android",
+          "run_id": 49201479962,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "ios",
+          "run_id": 49201478760,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "windows",
+          "run_id": 49201478698,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "macos",
+          "run_id": 49201478683,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        }
+      ],
+      "observed_status": "repository quality passed; Android/Windows/macOS running; iOS pending"
+    }
   },
   "tasks": [
     {
@@ -909,7 +951,7 @@
       "failure": "保留已有 Web 草稿读入；只撤新 UI，不清旧草稿。",
       "implementation": {
         "source_branch": "codex/android-agent-credential-clear",
-        "source_commit": "ad33315d4d53b163df2aa753057f59e02f930907",
+        "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
         "covered": [
           "新增 packages/contracts/editor-draft.v1.schema.json；草稿区分已保存画板，稳定绑定 library_id、board_id、card_id/draft_id、base_rev 与正文、字段、引用、待提交附件。",
           "Web 将旧 Markdown 草稿迁移到 v1，并校验资料库/画板/卡片/基础版本；冲突草稿可检查后另存为新卡，不能覆盖新版本。",
@@ -959,7 +1001,9 @@
           "PR #1 head 578d3d1 / iOS #204: an injectable atomic-write seam keeps the production default unchanged; deterministic XCTest proves the last committed draft remains readable after failure and a first failed draft is absent. 38/38 unit tests and 6/6 UI tests passed; artifact 16618325056. Low-storage, process-kill, physical-device and cross-device recovery remain unverified, so T04 stays in_progress.",
           "2026-12-13 on 657d88e, iOS #214 attempt 3: simulator build and 38/38 unit tests passed; UI 4/6. After restart the draft board row was visible and tappable but the app stayed in Library. On 4946fc7, iOS #216 failed App compile because LibraryScreen referenced missing openCanvas; tests were skipped. ad33315 passes the route closure. iOS #218 is running; keep T04 in_progress.",
           "Android #258 attempt 1 on ad33315: JVM/data and APK passed; 28 Compose E2E cases ran, one staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion case failed while Compose DialogWrapper disposed LifecycleRegistry off the main thread. Emulator was offline in teardown diagnostics. Artifact 16653171355 (SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940) archived on D; job retry 150908118334 is running. Keep T04 in_progress.",
-          "Android #258 attempt 2 on ad33315 did not reproduce attempt 1's off-main Compose dialog disposal. It instead failed reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:317 after two legal moves, with Up still enabled. 28 E2E cases ran; one failed and emulator was offline at teardown. Artifact 16654025675 (SHA-256 9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32) archived on D. Third retry job 150911256323 is running; keep T04 in_progress."
+          "Android #258 attempt 2 on ad33315 did not reproduce attempt 1's off-main Compose dialog disposal. It instead failed reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:317 after two legal moves, with Up still enabled. 28 E2E cases ran; one failed and emulator was offline at teardown. Artifact 16654025675 (SHA-256 9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32) archived on D. Third retry job 150911256323 is running; keep T04 in_progress.",
+          "526267a adds synchronous Activity ON_STOP draft flush for both existing-card and new-card Android editors through EditorDraftStore (Keystore AES-GCM + AtomicFile); exact-head E2E initially failed before lifecycle assertions because manual Compose clock blocked text input.",
+          "ebe278f changes the Compose E2E to type with the normal clock, wait for the debounce file, remove it, move Activity to CREATED, and assert the latest title/body are synchronously rewritten. New exact-head CI is pending; keep T04 partial."
         ],
         "ci_runs": [
           {
@@ -3678,6 +3722,44 @@
         "Do not merge PR #1 or publish a release from this check-only change without an explicit product decision."
       ],
       "coverage_status_changes": []
+    },
+    {
+      "date": "2026-12-14",
+      "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "summary": "Android ON_STOP draft flush follow-up; Compose test harness corrected after prior text-input failure.",
+      "status": "in_progress",
+      "workflow_runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49201479592,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "android",
+          "run_id": 49201479962,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "ios",
+          "run_id": 49201478760,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "windows",
+          "run_id": 49201478698,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        },
+        {
+          "name": "macos",
+          "run_id": 49201478683,
+          "status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions"
+        }
+      ]
     }
   ]
 }
