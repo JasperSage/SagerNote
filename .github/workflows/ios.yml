@@ -37,11 +37,23 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
+      - name: Install pinned XcodeGen
         env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
-        run: brew install xcodegen
+          XCODEGEN_VERSION: 2.49.1
+          XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          ARCHIVE="$RUNNER_TEMP/xcodegen.zip"
+          EXTRACT_DIR="$RUNNER_TEMP/xcodegen-release"
+          PREFIX="$RUNNER_TEMP/xcodegen-install"
+          curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 --silent --show-error \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
+            --output "$ARCHIVE"
+          echo "$XCODEGEN_SHA256  $ARCHIVE" | shasum -a 256 --check
+          mkdir -p "$EXTRACT_DIR" "$PREFIX"
+          ditto -x -k "$ARCHIVE" "$EXTRACT_DIR"
+          PREFIX="$PREFIX" bash "$EXTRACT_DIR/xcodegen/install.sh"
+          echo "$PREFIX/bin" >> "$GITHUB_PATH"
+          "$PREFIX/bin/xcodegen" --version
 
       - name: Generate Xcode project
         working-directory: apps/ios
