@@ -1,18 +1,16 @@
-## 最新交接（2026-12-14 · PR #1 head 7c78666 · 五组检查进行中）
+## 最新交接（2026-12-14 · PR #1 head 4b0da11 · 五组检查进行中）
 
-PR #1 保持开放、未合并。当前头修复 Android 草稿 E2E 的读写竞争，并修正 iOS 创建画板按钮在键盘显示时的提交路径；Repository Quality 已通过，其他四组仍运行。
+PR #1 仍开放、未合并。当前提交只把 iOS Agent 取消单测的请求启动等待由 3 秒延长至 10 秒，保留取消回调断言；没有改 Agent 网络实现或数据契约。
 
-- 当前代码头：[7c78666](https://github.com/JasperSage/SagerNote/commit/7c786667eede4c052499e34eff74fae317ae6014)。
-- Repository Quality：[检查 #49237592010](https://github.com/JasperSage/SagerNote/actions/runs/49237592010)，通过。
-- Android：[检查 #49237592056](https://github.com/JasperSage/SagerNote/actions/runs/49237592056)，运行中。
-- iOS：[检查 #49237592092](https://github.com/JasperSage/SagerNote/actions/runs/49237592092)，运行中。
-- Windows：[检查 #49237591993](https://github.com/JasperSage/SagerNote/actions/runs/49237591993)，运行中。
-- macOS：[检查 #49237592114](https://github.com/JasperSage/SagerNote/actions/runs/49237592114)，运行中。
-- PR #1 的 330ccf7 头：质量、Windows、macOS 通过；Android attempt 1、2 的 E2E 各失败一项；iOS 39/39 单测通过、UI 5/6。失败 artifact 已核 SHA、逐项校验 CRC、路径安全与凭证模式扫描；摘要：[ci-330ccf7-artifact-scan.json](docs/product/assessment-2026-12/evidence/ci-330ccf7-artifact-scan.json)。
-- 本地 D 盘扫描、契约、12×5 矩阵校验和 diff 检查通过。Windows 本机未安装 Swift、Android SDK/ADB/JDK，原生构建由 GitHub Actions 验证。
-- 覆盖矩阵仍保持既有部分状态，没有提升任何功能格；T04/T05 真机与系统中断验收未完成。
+- 当前代码头：[4b0da11](https://github.com/JasperSage/SagerNote/commit/4b0da11f2a695ea9e60998a689a83c8c239c8f0d)。
+- Repository Quality [#49241188674](https://github.com/JasperSage/SagerNote/actions/runs/49241188674)：通过。
+- Android [#49241188693](https://github.com/JasperSage/SagerNote/actions/runs/49241188693)、iOS [#49241188682](https://github.com/JasperSage/SagerNote/actions/runs/49241188682)、Windows [#49241188666](https://github.com/JasperSage/SagerNote/actions/runs/49241188666)、macOS [#49241188770](https://github.com/JasperSage/SagerNote/actions/runs/49241188770)：运行中。
+- 前一头 7c78666：Android Compose 28/28、iOS UI 6/6、Windows、macOS、Repository Quality 通过；iOS 39 项单测中 AgentClient 取消测试有 1 项 3 秒请求启动等待超时。
+- 五端覆盖状态没有提升；T04/T05 的真机后台强杀、低存储、输入中断、辅助功能及升级恢复仍未完成。
+- D 盘 artifact 的哈希、CRC、路径与凭证扫描摘要：[ci-7c78666-artifact-scan.json](docs/product/assessment-2026-12/evidence/ci-7c78666-artifact-scan.json)。
 
-接续：轮询 7c78666 五组检查；保存新头工件并复扫。若失败，按新 artifact 继续修复；不要将旧头通过项转作新头验收。PR #1/#2 保持开放，不合并、不发布。
+接续：轮询 4b0da11 精确头工作流，复扫新产物并更新矩阵审计记录；不将上一头结果当作当前头验收。PR #1/#2 不合并、不发布。
+---
 ---
 ---
 

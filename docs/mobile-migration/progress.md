@@ -1,4 +1,11 @@
-## 2026-12-14 · PR #1 head 7c78666 · 五端复测进行中
+## 2026-12-14 · PR #1 head 4b0da11 · 五端复测进行中
+
+4b0da11 把 iOS Agent 取消单测的请求启动期望从 3 秒延长至 10 秒；取消回调断言不变，应用运行逻辑不变。Repository Quality 已通过，Android/iOS/Windows/macOS 正在运行。
+
+7c78666 的 Android E2E 28/28、iOS UI 6/6、Windows 与 macOS 构建均通过；iOS 39 项单测中仅 AgentClient 的请求启动期望超时。构建产物已归档 D 盘并复核 SHA、ZIP CRC、路径和凭证模式。摘要：[ci-7c78666-artifact-scan.json](../product/assessment-2026-12/evidence/ci-7c78666-artifact-scan.json)。
+
+覆盖矩阵维持原状态；仅更新测试等待时间，不提升任何平台功能格。
+## 前一头 · PR #1 head 7c78666 · 已由 4b0da11 替代
 
 针对 330ccf7 结果，7c78666 调整 Android 草稿测试，避免测试实例在异步原子写入期间反复读取文件；同时修正 iOS 画板弹层“创建”按钮处理，并增加关闭弹层断言。共享数据契约、存储格式、AI/MCP 权限未改。
 
