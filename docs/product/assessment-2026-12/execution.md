@@ -4,7 +4,7 @@
 
 当前 PR #1 头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 只调整 iOS UI 测试：激活 SpringBoard 后检查主屏幕进入前台，再恢复应用并验证草稿。应用运行逻辑、数据格式、MCP 与权限均未修改。
 
-- Repository Quality [#49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307) 已通过；Android [#49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312) 与 Windows [#49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298) 运行中；iOS [#49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414) 与 macOS [#49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355) 排队中。
+- Repository Quality [#49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307) 已通过；Android [#49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)、Windows [#49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)、iOS [#49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414) 与 macOS [#49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355) 均在运行。
 - 原始用户报告的 2026-12-11 检查 [run #48745167611 / job #149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 已取消，不是测试失败结论。
 - 0a83ba3 已被 330ccf7 替代；它的工作流结果不作为当前头验收。D 盘录屏显示旧 Home 操作后主屏幕已可见，但 XCTest 的 app 后台枚举仍与画面不一致。
 - 前一头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498)：模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是 app 后台状态断言；关闭、重启、恢复草稿与保存继续通过，但后台 flush 未被证明。
@@ -15,7 +15,7 @@
 
 #### 上一轮 · PR #1 head 0a83ba3 · 已由 330ccf7 替代
 
-0a83ba3 只把合成 Home 按键换成 SpringBoard.activate，但仍检查 app 的 runningBackground / runningBackgroundSuspended 枚举。录屏证明主屏幕可见、旧枚举断言却失败，因此改为当前 330ccf7 直接等待 SpringBoard 前台。0a83ba3 尚未作为验收头；已完成的平台结果不用于 330ccf7 的覆盖结论。
+0a83ba3 只把合成 Home 按键换成 SpringBoard.activate，但仍检查 app 的 runningBackground / runningBackgroundSuspended 枚举。录屏证明主屏幕可见、旧枚举断言却失败，因此改为当前 330ccf7 直接等待 SpringBoard 前台。0a83ba3 被新头替代；Repository Quality、Android、Windows 通过，iOS 和 macOS 随新头触发后取消。这些结果不用于 330ccf7 的覆盖结论。
 
 #### 上一轮 · PR #1 head 571aefb · iOS XCTest 失败
 
