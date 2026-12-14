@@ -1,15 +1,18 @@
-## 当前执行状态
+## 最新执行入口
 
-#### 2026-12-14 · PR #1 head ebe278f · Android 草稿生命周期 E2E 复验中
+#### 2026-12-14 · PR #1 head ebe278f · 五端自动化全部通过
 
-[ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 修正 Android Compose E2E：正常输入后等待防抖草稿落盘，删除该文件，再进入 Activity CREATED 并验证 ON_STOP 同步重写标题和正文。生产侧 ON_STOP flush 在 [526267a](https://github.com/JasperSage/SagerNote/commit/526267ae333a6778d367cfc5fb483d0cbf7e8e13) 同时覆盖新建卡片与已有卡片编辑。
+当前精确代码头 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 的五项 required workflow 全绿。Android 生产改动在 526267a，ebe278f 修正测试夹具并完整验证后台草稿写入；共享 Schema、MCP 权限、加密格式与存储协议未变。
 
-- 原 head Android [#49198561447](https://github.com/JasperSage/SagerNote/actions/runs/49198561447) 的数据/JVM 与 APK 步骤通过，Compose E2E 在测试文本输入阶段失败；生命周期断言没有运行。
-- 当前 head CI：repository_quality: success ([#49201479592](https://github.com/JasperSage/SagerNote/actions/runs/49201479592))；android: in_progress ([#49201479962](https://github.com/JasperSage/SagerNote/actions/runs/49201479962))；ios: in_progress ([#49201478760](https://github.com/JasperSage/SagerNote/actions/runs/49201478760))；windows: in_progress ([#49201478698](https://github.com/JasperSage/SagerNote/actions/runs/49201478698))；macos: in_progress ([#49201478683](https://github.com/JasperSage/SagerNote/actions/runs/49201478683))。Repository Quality 已通过，其余平台结果未齐。旧 iOS #49198561436 在模拟器构建和 LaunchScreen 通过后被新提交取消于 XCTest。
-- D 盘敏感数据扫描、JSON 解析、`git diff --check` 通过；主机没有 JDK/Android SDK。平台状态未变，T04 保持 in_progress。
-- 最近完整五端验证仍是 3018348；ebe278f 尚未完成五端复验。真机强杀、低存储、读屏、升级和恢复仍未验收。
+- Repository Quality [#391](https://github.com/JasperSage/SagerNote/actions/runs/49201479592)：敏感数据、UTF-8、共享 Schema 与 12×5 平台矩阵检查通过。
+- Android [#286](https://github.com/JasperSage/SagerNote/actions/runs/49201479962)：数据/JVM 测试、APK 与 Android 35 Compose E2E 全通过。新用例移除防抖草稿后验证 Activity `ON_STOP` 同步重写标题和正文。artifact [16713565618](https://github.com/JasperSage/SagerNote/actions/runs/49201479962/artifacts/16713565618)，SHA-256 `e01570bfba85be32d9d728684c70c677cecf06e4e313abc9a3620d88ee1406fd`。
+- iOS [#246](https://github.com/JasperSage/SagerNote/actions/runs/49201478760)：模拟器 App、LaunchScreen、39/39 单测、6/6 UI 测试通过；UI 655.098 秒。artifact [16714505504](https://github.com/JasperSage/SagerNote/actions/runs/49201478760/artifacts/16714505504)，SHA-256 `0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76`。
+- Windows [#227](https://github.com/JasperSage/SagerNote/actions/runs/49201478698) 与 macOS [#221](https://github.com/JasperSage/SagerNote/actions/runs/49201478683)：浏览器/MCP、桌面宿主、存储恢复、安装包/App/DMG 验证通过。artifact SHA-256：Windows `f2d09624d2775ee81396e292468b1de93951c7704734c3d47797ced3d2f3470d`，macOS `796e9af982234f6dcd3642360944f19f8c4a6b9f8d0358b919e5257e80c61cce`。
+- 四份产物已下载到 D 盘 `D:\code\_sagernote_ci_artifacts_20261214\ebe278f`，逐个匹配 GitHub digest。递归 ZIP CRC、路径、UTF-8 文本凭证特征扫描均为 0 命中，详细统计和脚本保存在 `artifact-scan-v2.json` 与 `scan_artifacts_v2.py`。
+- Android/Windows/macOS/iOS artifact id 分别为 16713565618、16713700191、16713418856、16714505504。PR 内 preview 发布步骤 skipped，未创建 Release。
+- `latest_validated_head` 现为 ebe278f；本次 `coverage_status_changes=[]`。矩阵 feature/platform 状态未提升；T04/T05 仍未完成。真机强杀、低存储、读屏、升级/恢复和跨设备验证仍需继续。
 
-接续：等待 ebe278f 五端 run；读取 Android Compose E2E 结果和所有包的隐私检查。所有工作流全绿前不更新 latest_validation_head；保留 Android/iOS/macOS partial，不合并 PR，不发布。
+下一步回到 [任务队列](tasks.json) 的 T04，覆盖真机后台/进程终止、低存储与草稿恢复，然后补齐各平台的输入中断和辅助功能验收。现有模拟器或桌面 CI 成功不代表整个平台完成。PR 保持开放，不合并、不发布。
 
 ## 最近一次完整验收
 

@@ -1111,13 +1111,15 @@
           "apps/web/smoke.cjs"
         ],
         "audit": {
-          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
           "verification_level": "automated_e2e",
-          "platform_environment": "Windows CI · Node 24 · Chromium/WebKit browser, MCP and desktop workflows.",
+          "platform_environment": "Windows CI · Node 24 · Chromium and macOS CI · Node 24 · WebKit; browser/MCP/local storage flows at ebe278f.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+            "https://github.com/JasperSage/SagerNote/blob/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd/apps/web/prototype.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478698",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
           ],
-          "note": "Browser and MCP end-to-end checks passed on source commit fc39fe8; IndexedDB draft persistence remains device-local and is not application-layer encrypted."
+          "note": "At ebe278f, Windows #227 and macOS #221 passed browser/MCP and local-storage flows. Web draft storage remains IndexedDB, device-local and not application-layer encrypted, with no cross-device sync; retain partial."
         }
       },
       "android": {
@@ -1129,15 +1131,13 @@
         ],
         "audit": {
           "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-          "verification_level": "automated_partial",
-          "platform_environment": "Ubuntu GitHub Actions · Temurin JDK 17 · Android emulator; exact-head run #287 in progress",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Ubuntu CI · Temurin JDK 17 · Android 35 emulator · Compose E2E",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd/apps/android/app/src/main/kotlin/com/sagernote/android/data/EditorDraftStore.kt",
-            "https://github.com/JasperSage/SagerNote/blob/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
             "https://github.com/JasperSage/SagerNote/actions/runs/49201479962",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201479962/artifacts/16713565618"
           ],
-          "note": "Production ON_STOP flush covers existing-card and new-card editors and writes encrypted app-private drafts. Previous head 526267a passed Android data/JVM and APK steps but its Compose E2E failed while typing because the test clock was frozen before input; the lifecycle assertion did not run. New E2E at ebe278f removes the debounce-created draft, moves Activity to CREATED, and verifies the ON_STOP write; exact-head workflow is still pending. Keep partial until Compose E2E, real-device force-stop, low-storage, and recovery acceptance pass.",
+          "note": "Android #286 passed data/JVM tests, APK build and Compose E2E. The E2E removes the debounce-created draft file, moves Activity to CREATED and verifies ON_STOP rewrites the latest title/body to encrypted app-private storage; then it resumes, reopens, restores and creates the card. Real-device force-stop, low-storage, input interruption and physical recovery remain unverified; keep partial.",
           "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
         }
       },
@@ -1149,13 +1149,15 @@
           "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ],
         "audit": {
-          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
-          "verification_level": "runner_not_started",
-          "platform_environment": "Two attempts were cancelled after about 15 minutes queued with zero steps and no logs; no runner was assigned.",
+          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "verification_level": "automated_e2e",
+          "platform_environment": "macOS 26 Intel CI · Xcode 26.6 · iOS Simulator",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/actions/runs/48550061369"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478760",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478760/artifacts/16714505504"
           ],
-          "note": "iOS runs #122/#97 attempt 1 and attempt 2 ended before runner setup with no steps or logs. No build or test is claimed; this does not establish a source-code failure."
+          "note": "iOS #246 passed simulator build, packaged LaunchScreen, 39/39 unit tests and 6/6 UI tests (655.098 seconds). UI covers editing, closing, app restart and draft recovery. Physical iPhone, VoiceOver, system interruption, force-stop and low-storage recovery remain unverified; keep partial.",
+          "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
         }
       },
       "macos": {
@@ -1165,13 +1167,15 @@
           ".github/workflows/macos.yml"
         ],
         "audit": {
-          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
-          "verification_level": "runner_not_started",
-          "platform_environment": "Two attempts were cancelled after about 15 minutes queued with zero steps and no logs; no runner was assigned.",
+          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "verification_level": "automated_e2e",
+          "platform_environment": "macOS CI · Node 24 · WebKit · Rust stable · Tauri App/DMG",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478683",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478683/artifacts/16713418856"
           ],
-          "note": "macOS runs #122/#97 attempt 1 and attempt 2 ended before runner setup with no steps or logs. No build or test is claimed; this does not establish a source-code failure."
+          "note": "macOS #221 passed WebKit/browser, desktop host tests, App/DMG packaging, local MCP and storage recovery at exact head ebe278f. CI is not Apple hardware/interruption acceptance; keep this feature partial.",
+          "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
         }
       },
       "windows": {
@@ -1182,13 +1186,15 @@
           ".github/workflows/windows.yml"
         ],
         "audit": {
-          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
           "verification_level": "automated_e2e",
-          "platform_environment": "Windows CI · Node 24 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E.",
+          "platform_environment": "Windows CI · Node 24 · Chromium · Rust stable · NSIS",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478698",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478698/artifacts/16713700191"
           ],
-          "note": "Browser/MCP, desktop layout, Tauri, Rust tests, NSIS packaging, restart/restore and bundled MCP checks passed on source commit fc39fe8."
+          "note": "Windows #227 passed browser/MCP, storage recovery, host tests and NSIS packaging at exact head ebe278f. Desktop CI is not physical-device validation; keep this feature partial until the full recovery/upgrade acceptance is complete.",
+          "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
         }
       }
     }
@@ -1414,5 +1420,6 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance."
+  "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
+  "audit_note": "Audited exact code head ebe278f. All five CI workflows passed. T04 draft recovery remains partial on all platforms; no status cells were upgraded. D: artifact scans matched GitHub digests with zero CRC errors, unsafe archive paths, or credential-pattern hits."
 }

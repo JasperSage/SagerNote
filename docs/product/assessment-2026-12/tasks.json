@@ -6,56 +6,52 @@
     "updated_at": "2026-12-14",
     "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
     "coverage_status_changes": [],
-    "current_issue": "ebe278f is the latest attempted head, not fully validated: Repository Quality passed; Android, Windows, macOS are running and iOS is pending. Previous head 526267a Android data/JVM and APK passed but Compose E2E failed during test text entry before the lifecycle assertion. Keep latest validated head 3018348 and all feature/platform statuses unchanged until the new head workflows finish.",
+    "current_issue": "All five exact-head workflows passed on ebe278f. Android ON_STOP draft flushing is validated on Android 35 emulator: after deleting the debounce-created file and moving Activity to CREATED, the observer rewrites the latest encrypted draft. iOS simulator, Windows and macOS workflows also passed. Keep T04 and all five editor-draft recovery cells partial until physical-device, force-stop, low-storage, system interruption, accessibility, upgrade and recovery acceptance is complete.",
     "fix_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-    "fix": "Android Compose E2E harness: allow normal text input and debounce persistence, remove the resulting draft file, then freeze the Compose clock and move Activity to CREATED so the ON_STOP observer must rewrite the latest encrypted draft. Production lifecycle flush was added at 526267a.",
+    "fix": "Android lifecycle behavior at 526267a synchronously saves drafts when Activity stops for both existing/new card editors. ebe278f fixes the Compose E2E harness: allow text input and debounce persistence, delete the persisted file, then assert ON_STOP recreates the exact latest encrypted draft.",
     "current_head_runs": [
       {
         "name": "repository_quality",
         "run_id": 49201479592,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
       },
       {
         "name": "android",
         "run_id": 49201479962,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
       },
       {
         "name": "ios",
         "run_id": 49201478760,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
       },
       {
         "name": "windows",
         "run_id": 49201478698,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
       },
       {
         "name": "macos",
         "run_id": 49201478683,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
       }
     ],
     "local_checks": [
-      "Repository Quality #49189724564 passed source sensitive-data scan, UTF-8, shared schema and the 12×5 platform matrix.",
-      "iOS result artifact 16708199846 SHA-256 301383f397a98f890f2ecc339774d2d54b156d94c3757bed0d2cf298294c342c matched GitHub. On D:, 1,338 entries / 108,672,008 bytes; 561 UTF-8 text members / 7,187 bytes; unsafe paths 0, CRC errors 0, credential-pattern hits 0.",
-      "Windows artifact 16707953487 SHA-256 e9425774fbce34651fcc669dff08e097eb76af34b710c69b0782cc3d60637ec5 matched GitHub. 2 members; path/CRC/credential hits 0; installer EXE SHA-256 17016bb14533258e8b27e26ab18d246572a30b59d4b6b2a73cb6304391ea0011 matched the .sha256 file.",
-      "macOS artifact 16708855279 SHA-256 41381219f9f3d22c84641b5981a12fe5c1204f0edc3c87a6f4e280b64cbe2cc2 matched GitHub. Outer and nested App ZIP paths/CRCs passed; 13 text members / 1,134,164 bytes had zero credential patterns. Eight AWS-ID-shaped strings were confined to the unchanged bundled Node binary's valid 3,780,248-byte Base64 region; decoded 2,835,185 bytes had zero credential patterns. App ZIP and DMG hashes matched SHA256SUMS.txt.",
-      "Windows T06 artifact 16707497245 and macOS T06 artifact 16707522810 matched GitHub, passed path/CRC/credential checks, and are archived on D:. Both fixtures: 8 MiB, 342 pages, 30 cold samples, 16 MiB/process; denied bytes 0, cancellation left 341 pages unrequested, startup integrity 0 whole-file / 128 range reads.",
-      "D: python scripts/check_sensitive_data.py passed: no recognized credentials or private keys.",
-      "D: docs/mobile-migration/tasks.json parsed as JSON; git diff --check and git show --check passed. No local JDK/Android SDK; Gradle remains CI-only."
+      "Repository Quality #49201479592 passed source sensitive-data, UTF-8, shared schema and 12×5 platform coverage checks.",
+      "D: python scripts/check_sensitive_data.py passed; docs JSON, git diff --check and git show --check passed.",
+      "D: all four CI ZIP artifacts were downloaded without overwriting files; GitHub SHA-256 digests matched. Recursive CRC/path/UTF-8 credential-pattern scan: 0 CRC errors, 0 unsafe paths, 0 credential hits; see artifact-scan-v2.json."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Collect all five exact-head workflow conclusions for ebe278f; do not treat the previous iOS cancellation or partial build as test success.",
-      "If Android Compose E2E fails, inspect the run artifact and exact failure point before changing the observer or test harness.",
-      "Keep T04 and draft-recovery cells partial until force-stop, low-storage, physical-device, app-restart and recovery acceptance are covered.",
-      "After exact-head CI settles, update latest validated head only if all required CI checks pass; preserve PR #1 as open and do not publish."
+      "Continue T04 with real-device/background/force-stop, low-storage and input interruption cases for Android and iOS; record device, OS, recovery result and rollback path.",
+      "Keep editor_draft_recovery partial on all platforms until physical and system recovery acceptance passes; Web IndexedDB remains unencrypted and device-local.",
+      "Run contract and privacy checks after each source update, then refresh per-platform evidence and handoff; do not label platform complete based only on CI.",
+      "Leave PR #1 open and do not create a release until the user reviews/merges."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -69,15 +65,15 @@
       "attempt2": "simulator build, LaunchScreen and 38/38 unit tests passed; 5/6 UI passed; immediate assertion at CanvasFlowUITests.swift:471 saw only '## Finding'.",
       "attempt2_artifact": 16695432396,
       "attempt2_sha256": "f3de61bbc5c12deeb9003609746deb75abbdc429967d423b8aff80550486b903",
-      "latest_run": 49189724635,
+      "latest_run": 49201478760,
       "latest_job": 151321761535,
       "status": "success",
-      "result": "Simulator app build and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. UI suite 630.311 seconds; testCanvasSearchKeepsQueryWhenReturningFromLibrary 113.427s; testCreateEditReadAndSelectCardForAgent 122.909s; nested-folder scroll/return 40.962s.",
+      "result": "Simulator build and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. UI suite 655.098 seconds.",
       "ui_suite_seconds": 1253.83,
       "nested_folder_scroll_seconds": 615.767,
-      "artifact": 16708199846,
-      "artifact_sha256": "301383f397a98f890f2ecc339774d2d54b156d94c3757bed0d2cf298294c342c",
-      "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3018348-current-head\\ios\\sagernote-ios-test-results-244.zip",
+      "artifact": 16714505504,
+      "artifact_sha256": "0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76",
+      "archive_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\ios\\sagernote-ios-test-results-246.zip",
       "privacy_scan": {
         "zip_entries": 1338,
         "decompressed_bytes": 108672008,
@@ -112,7 +108,7 @@
     },
     "artifact_archive": {
       "root": "D:\\code\\_sagernote_ci_artifacts_20261214",
-      "current_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "current_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
       "items": [
         {
           "platform": "ios",
@@ -209,6 +205,70 @@
             "denied_bytes": 0,
             "cancelled_pages_unrequested": 341
           }
+        },
+        {
+          "platform": "android",
+          "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "artifact": 16713565618,
+          "sha256": "e01570bfba85be32d9d728684c70c677cecf06e4e313abc9a3620d88ee1406fd",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\android\\sagernote-android-286-1.zip",
+          "scan": {
+            "entries": 192,
+            "decompressed_bytes": 51907211,
+            "utf8_text_members": 126,
+            "utf8_text_bytes": 3439690,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "windows",
+          "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "artifact": 16713700191,
+          "sha256": "f2d09624d2775ee81396e292468b1de93951c7704734c3d47797ced3d2f3470d",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\windows\\sagernote-windows-installer.zip",
+          "scan": {
+            "entries": 2,
+            "decompressed_bytes": 26149555,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 99,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "macos",
+          "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "artifact": 16713418856,
+          "sha256": "796e9af982234f6dcd3642360944f19f8c4a6b9f8d0358b919e5257e80c61cce",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\macos\\sagernote-macos-preview.zip",
+          "scan": {
+            "entries": 32,
+            "decompressed_bytes": 227890285,
+            "utf8_text_members": 14,
+            "utf8_text_bytes": 1134340,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "ios",
+          "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "artifact": 16714505504,
+          "sha256": "0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\ios\\sagernote-ios-test-results-246.zip",
+          "scan": {
+            "entries": 1338,
+            "decompressed_bytes": 118471067,
+            "utf8_text_members": 114,
+            "utf8_text_bytes": 6421,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
         }
       ],
       "current_head_artifacts": {
@@ -298,42 +358,42 @@
     ],
     "pending_change": {
       "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-      "summary": "Android ON_STOP encrypted draft persistence is implemented at 526267a; ebe278f fixes its lifecycle E2E harness. Exact-head CI is in progress.",
-      "status": "in_progress",
+      "summary": "Android Activity ON_STOP draft flush and lifecycle E2E passed at exact head; all five platform workflows passed. Physical/system recovery checks remain open.",
+      "status": "validated",
       "expected_workflows": [
         {
           "name": "repository_quality",
           "run_id": 49201479592,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
         },
         {
           "name": "android",
           "run_id": 49201479962,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
         },
         {
           "name": "ios",
           "run_id": 49201478760,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
         },
         {
           "name": "windows",
           "run_id": 49201478698,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
         },
         {
           "name": "macos",
           "run_id": 49201478683,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
         }
       ],
       "coverage_status_changes": [],
-      "last_fully_validated_head": "3018348fee00b75e96b268c66a31d9df8539e4db"
+      "last_fully_validated_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
     },
     "superseded_attempts": [
       {
@@ -399,37 +459,37 @@
       "code_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
       "result": "Windows/macOS and iOS passed; Android E2E failed after three separate attempt outcomes; artifact digests and privacy scans are recorded in the preceding execution snapshot."
     },
-    "latest_validated_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "latest_validated_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
     "latest_validated_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49189724564,
+        "run_id": 49201479592,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
       },
       {
         "name": "android",
-        "run_id": 49189724612,
+        "run_id": 49201479962,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
       },
       {
         "name": "ios",
-        "run_id": 49189724635,
+        "run_id": 49201478760,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-      },
-      {
-        "name": "macos",
-        "run_id": 49189724643,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
       },
       {
         "name": "windows",
-        "run_id": 49189724560,
+        "run_id": 49201478698,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
+      },
+      {
+        "name": "macos",
+        "run_id": 49201478683,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
       }
     ],
     "latest_attempt": {
@@ -442,34 +502,142 @@
           "name": "repository_quality",
           "run_id": 49201479592,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
         },
         {
           "name": "android",
           "run_id": 49201479962,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
         },
         {
           "name": "ios",
           "run_id": 49201478760,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
         },
         {
           "name": "windows",
           "run_id": 49201478698,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
         },
         {
           "name": "macos",
           "run_id": 49201478683,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
         }
       ],
-      "observed_status": "repository quality passed; Android/Windows/macOS running; iOS pending"
+      "observed_status": "all five required workflows passed",
+      "results": {
+        "android": "Android 35 data/JVM + APK + Compose E2E passed",
+        "ios": "39/39 unit and 6/6 UI passed; 655.098 sec",
+        "windows": "browser/MCP, storage and installer workflow passed",
+        "macos": "WebKit, host tests, App/DMG and storage/MCP passed"
+      },
+      "artifacts": [
+        {
+          "platform": "android",
+          "artifact": 16713565618,
+          "run": 49201479962,
+          "file": "sagernote-android-286-1.zip",
+          "sha256": "e01570bfba85be32d9d728684c70c677cecf06e4e313abc9a3620d88ee1406fd",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\android\\sagernote-android-286-1.zip",
+          "scan": {
+            "entries": 192,
+            "decompressed_bytes": 51907211,
+            "utf8_text_members": 126,
+            "utf8_text_bytes": 3439690,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "windows",
+          "artifact": 16713700191,
+          "run": 49201478698,
+          "file": "sagernote-windows-installer.zip",
+          "sha256": "f2d09624d2775ee81396e292468b1de93951c7704734c3d47797ced3d2f3470d",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\windows\\sagernote-windows-installer.zip",
+          "scan": {
+            "entries": 2,
+            "decompressed_bytes": 26149555,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 99,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "macos",
+          "artifact": 16713418856,
+          "run": 49201478683,
+          "file": "sagernote-macos-preview.zip",
+          "sha256": "796e9af982234f6dcd3642360944f19f8c4a6b9f8d0358b919e5257e80c61cce",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\macos\\sagernote-macos-preview.zip",
+          "scan": {
+            "entries": 32,
+            "decompressed_bytes": 227890285,
+            "utf8_text_members": 14,
+            "utf8_text_bytes": 1134340,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "ios",
+          "artifact": 16714505504,
+          "run": 49201478760,
+          "file": "sagernote-ios-test-results-246.zip",
+          "sha256": "0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\ios\\sagernote-ios-test-results-246.zip",
+          "scan": {
+            "entries": 1338,
+            "decompressed_bytes": 118471067,
+            "utf8_text_members": 114,
+            "utf8_text_bytes": 6421,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_pattern_hits": 0
+          }
+        }
+      ],
+      "artifact_scan_report": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\artifact-scan-v2.json"
+    },
+    "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "current_head_artifacts": {
+      "android": {
+        "status": "passed",
+        "run": 49201479962,
+        "artifact": 16713565618,
+        "sha256": "e01570bfba85be32d9d728684c70c677cecf06e4e313abc9a3620d88ee1406fd",
+        "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\android\\sagernote-android-286-1.zip"
+      },
+      "windows": {
+        "status": "passed",
+        "run": 49201478698,
+        "artifact": 16713700191,
+        "sha256": "f2d09624d2775ee81396e292468b1de93951c7704734c3d47797ced3d2f3470d",
+        "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\windows\\sagernote-windows-installer.zip"
+      },
+      "macos": {
+        "status": "passed",
+        "run": 49201478683,
+        "artifact": 16713418856,
+        "sha256": "796e9af982234f6dcd3642360944f19f8c4a6b9f8d0358b919e5257e80c61cce",
+        "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\macos\\sagernote-macos-preview.zip"
+      },
+      "ios": {
+        "status": "passed",
+        "run": 49201478760,
+        "artifact": 16714505504,
+        "sha256": "0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76",
+        "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\ios\\sagernote-ios-test-results-246.zip"
+      }
     }
   },
   "tasks": [
@@ -1003,7 +1171,8 @@
           "Android #258 attempt 1 on ad33315: JVM/data and APK passed; 28 Compose E2E cases ran, one staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion case failed while Compose DialogWrapper disposed LifecycleRegistry off the main thread. Emulator was offline in teardown diagnostics. Artifact 16653171355 (SHA-256 d9d94fd1dd06bf47fc19b5955519bec8ac78a235fb87aa299f0c854e6cf8f940) archived on D; job retry 150908118334 is running. Keep T04 in_progress.",
           "Android #258 attempt 2 on ad33315 did not reproduce attempt 1's off-main Compose dialog disposal. It instead failed reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:317 after two legal moves, with Up still enabled. 28 E2E cases ran; one failed and emulator was offline at teardown. Artifact 16654025675 (SHA-256 9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32) archived on D. Third retry job 150911256323 is running; keep T04 in_progress.",
           "526267a adds synchronous Activity ON_STOP draft flush for both existing-card and new-card Android editors through EditorDraftStore (Keystore AES-GCM + AtomicFile); exact-head E2E initially failed before lifecycle assertions because manual Compose clock blocked text input.",
-          "ebe278f changes the Compose E2E to type with the normal clock, wait for the debounce file, remove it, move Activity to CREATED, and assert the latest title/body are synchronously rewritten. New exact-head CI is pending; keep T04 partial."
+          "ebe278f changes the Compose E2E to type with the normal clock, wait for the debounce file, remove it, move Activity to CREATED, and assert the latest title/body are synchronously rewritten. New exact-head CI is pending; keep T04 partial.",
+          "At ebe278f, Android run #286 passed the lifecycle Compose E2E after clearing the debounce file and confirming ON_STOP rewrote the latest encrypted draft; exact-head Repository Quality, Android, iOS, Windows and macOS workflows all passed. iOS #246: 39/39 unit and 6/6 UI tests passed. Keep T04 in_progress and platform cells partial until physical/system recovery acceptance."
         ],
         "ci_runs": [
           {
@@ -3156,7 +3325,9 @@
     "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
     "test_commit_note": "All five exact-head CI workflows passed on 3018348. This test-only iOS correction does not change feature-level evidence cells or their audited tested commits. latest_validation_head now identifies the latest fully automated five-platform code head; manual device and recovery acceptance remains open. No coverage cell was promoted.",
-    "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance."
+    "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
+    "last_audited_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "audit_date": "2026-12-14"
   },
   "previous_execution_snapshot": {
     "updated_at": "2026-12-13",
@@ -3727,39 +3898,40 @@
       "date": "2026-12-14",
       "code_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
       "summary": "Android ON_STOP draft flush follow-up; Compose test harness corrected after prior text-input failure.",
-      "status": "in_progress",
+      "status": "success",
       "workflow_runs": [
         {
           "name": "repository_quality",
           "run_id": 49201479592,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
         },
         {
           "name": "android",
           "run_id": 49201479962,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
         },
         {
           "name": "ios",
           "run_id": 49201478760,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
         },
         {
           "name": "windows",
           "run_id": 49201478698,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
         },
         {
           "name": "macos",
           "run_id": 49201478683,
-          "status": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions"
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
         }
-      ]
+      ],
+      "result": "Five exact-head workflows passed; artifact digests and recursive scans passed."
     }
   ]
 }

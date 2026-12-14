@@ -1,10 +1,9 @@
-## 2026-12-14 · ebe278f Android 草稿后台保存复验中
+## 2026-12-14 · ebe278f 五端自动化通过，T04 仍未完成
 
-- 526267a 在 Android 编辑弹层加入 `ON_STOP` 同步保存；覆盖新建卡片和现有卡片，写入 Keystore AES-GCM 加密的 AtomicFile 草稿。
-- 526267a 的 Android 数据/JVM 与 APK 步骤通过；Compose E2E 在输入文本时失败，因为测试在输入前停用了自动时钟。ebe278f 已修正测试步骤：先输入并等待自动保存，再清除草稿文件，触发 Activity ON_STOP 后检查文件被同步重建。
-- 当前头 CI：repository_quality: success ([#49201479592](https://github.com/JasperSage/SagerNote/actions/runs/49201479592))；android: in_progress ([#49201479962](https://github.com/JasperSage/SagerNote/actions/runs/49201479962))；ios: in_progress ([#49201478760](https://github.com/JasperSage/SagerNote/actions/runs/49201478760))；windows: in_progress ([#49201478698](https://github.com/JasperSage/SagerNote/actions/runs/49201478698))；macos: in_progress ([#49201478683](https://github.com/JasperSage/SagerNote/actions/runs/49201478683))。仓库质量与敏感数据/共享契约检查已通过，Android、Windows、macOS 和 iOS 尚未全部验收。
-- 旧 iOS #49198561436 在构建模拟器 App、LaunchScreen 预检后因新提交取消于 XCTest；不能记为通过。新 iOS run #49201478760 需要独立完成。
-- D 盘本地敏感数据扫描、JSON 和 whitespace 检查通过；没有本机 Android SDK/JDK。草稿恢复矩阵保持 partial，真机强杀、低存储和系统恢复未验收。
+- 526267a 为 Android 新卡片和已存在卡片编辑加入 Activity `ON_STOP` 同步保存，使用 Keystore AES-GCM + AtomicFile；ebe278f 将 E2E 调整为先正常输入、等待自动保存、删除该文件，再验证后台生命周期会重新写入。
+- PR #1 head ebe278f 的 Repository Quality #391、Android #286、iOS #246、Windows #227、macOS #221 全部通过。Android 生命周期 Compose E2E 通过；iOS 模拟器 39/39 单测、6/6 UI 测试通过。iOS UI 套件 655.098 秒。
+- 四份 Android/Windows/macOS/iOS CI 产物归档到 `D:\code\_sagernote_ci_artifacts_20261214\ebe278f`；GitHub SHA-256 对比一致，ZIP CRC 错误、危险路径、凭证模式命中均为 0。报告为 `artifact-scan-v2.json`。
+- 敏感数据扫描、共享合同和 12×5 覆盖检查通过。覆盖格未升级：T04 继续 in_progress，五端草稿恢复均保留 partial；真机强杀、低存储、系统输入中断、读屏及升级恢复仍待验收。
 
 ### 2026-12-14 · PR #1 head e4dd021 · 五端 CI 全部通过
 

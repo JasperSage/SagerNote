@@ -1,15 +1,14 @@
-## 最新交接（2026-12-14 · PR #1 head ebe278f · Android 草稿后台保存复验中）
+## 最新交接（2026-12-14 · PR #1 head ebe278f · 五端自动化通过）
 
-PR #1 仍开放、未合并。代码提交 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 修正 Android 新卡草稿生命周期 E2E；产品改动位于前一提交 [526267a](https://github.com/JasperSage/SagerNote/commit/526267ae333a6778d367cfc5fb483d0cbf7e8e13)。
+PR #1 仍开放、未合并。产品修复 [526267a](https://github.com/JasperSage/SagerNote/commit/526267ae333a6778d367cfc5fb483d0cbf7e8e13) 为 Android 新建卡片和编辑卡片弹层增加 Activity `ON_STOP` 同步草稿写入，复用 Android Keystore AES-GCM 与 AtomicFile，文件位于应用私有且排除备份的目录。测试修正 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd) 让 Android Compose E2E 确实验证后台写入。
 
-- Android 生产代码在 Activity 收到 `ON_STOP` 时，从新建卡片和编辑卡片弹层同步写入草稿；文件使用 Android Keystore AES-GCM 与 AtomicFile，保存在应用私有且排除备份的目录。
-- 原 Android run [#49198561447](https://github.com/JasperSage/SagerNote/actions/runs/49198561447) 的数据/JVM 测试和 APK 构建通过，Compose E2E 在测试输入阶段失败：测试提前关闭 Compose 自动时钟后无法输入。生命周期断言尚未执行，这不是保存断言失败。
-- `ebe278f` 将文字输入恢复为正常时钟；等待防抖文件落盘后删除该文件，再冻结时钟、把 Activity 移到 CREATED，检查 ON_STOP 是否重新写入最新标题和正文。恢复 RESUMED 后继续完成关窗、恢复与创建验证。
-- 当前 head 的 CI 状态：repository_quality: success ([#49201479592](https://github.com/JasperSage/SagerNote/actions/runs/49201479592))；android: in_progress ([#49201479962](https://github.com/JasperSage/SagerNote/actions/runs/49201479962))；ios: in_progress ([#49201478760](https://github.com/JasperSage/SagerNote/actions/runs/49201478760))；windows: in_progress ([#49201478698](https://github.com/JasperSage/SagerNote/actions/runs/49201478698))；macos: in_progress ([#49201478683](https://github.com/JasperSage/SagerNote/actions/runs/49201478683))。仓库质量检查已通过；其他平台尚未全部完成。旧 head 526267a 的 iOS run [#49198561436](https://github.com/JasperSage/SagerNote/actions/runs/49198561436) 状态为 cancelled；它已构建模拟器 App 并通过 LaunchScreen 检查，XCTest 未完成。 新 head 的 iOS run 需要自己的模拟器测试结果。
-- D 盘本地复核：敏感数据扫描、tasks.json JSON 解析与 `git diff --check` 均通过；本机没有 JDK/Android SDK，未本地运行 Gradle。
-- 覆盖矩阵没有升级：T04 仍为 `in_progress`，草稿恢复的 Android 单元格保持 `partial`。真实强杀、低存储、输入中断和真机恢复仍待验收；CI 结果不代表物理设备验收。
+- 五个精确头 workflow 全部通过：Repository Quality [#391](https://github.com/JasperSage/SagerNote/actions/runs/49201479592)、Android [#286](https://github.com/JasperSage/SagerNote/actions/runs/49201479962)、iOS [#246](https://github.com/JasperSage/SagerNote/actions/runs/49201478760)、Windows [#227](https://github.com/JasperSage/SagerNote/actions/runs/49201478698)、macOS [#221](https://github.com/JasperSage/SagerNote/actions/runs/49201478683)。Android E2E 删除防抖落盘草稿后将 Activity 移至 CREATED，最新标题和正文成功由 ON_STOP 重写并可恢复。
+- iOS：模拟器 App、LaunchScreen、39/39 单测与 6/6 UI 测试通过；UI 套件 655.098 秒，含关窗、重启和草稿恢复场景。Windows/macOS 完成浏览器、MCP、存储恢复、桌面宿主和打包检查。PR 预览发布步骤为 skipped，没有创建 Release。
+- Repository Quality 的敏感数据、UTF-8、共享 Schema 与 12×5 覆盖校验通过；D 盘再次扫描源文件与 JSON/whitespace 检查也通过。
+- Android、Windows、macOS、iOS 构建/测试产物已归档到 `D:\code\_sagernote_ci_artifacts_20261214\ebe278f`。四个 ZIP 的 GitHub digest 均匹配；完整性、UTF-8 文本凭证特征和路径扫描结果为：Android 192 项 / 126 文本成员，Windows 2 / 1，macOS 32 / 14，iOS 1,338 / 114；各包 CRC 错误、路径越界、凭证特征命中均为 0。完整 SHA-256 和复扫报告见 `artifact-scan-v2.json`。
+- 覆盖状态格没有升级。T04 仍为 `in_progress`，草稿恢复在五个平台仍为 `partial`：真机强杀、低存储、系统级输入中断、VoiceOver/辅助功能、升级及恢复范围尚未验收。模拟器和桌面 CI 不等于真机验收。
 
-接续：收齐 ebe278f 五端工作流，优先核对 Android Compose 生命周期 E2E。失败时先读 artifact 和首个失败断言，再修最小复现；成功后更新覆盖矩阵与 T04 验收记录。PR 保持开放，不合并、不发布。
+接续：从任务队列 T04 的真实设备/系统中断验收继续；保留现有格式与回滚点。所有平台的未验证边界持续标成 partial。PR 保持开放；不合并、不发布。
 
 ---
 
