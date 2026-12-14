@@ -1,4 +1,16 @@
-## 最新交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）
+## 最新交接（2026-12-14 · PR #1 head 571aefb · iOS XCTest 进行中）
+
+PR #1 保持开放、未合并。当前提交只调整 iOS UI 自动化的后台状态等待。Repository Quality、Android 已通过；Windows 和 macOS 正在验证，iOS 已构建并在跑 XCTest。4a1f7a2 的 39/39 单测通过、UI 5/6；目录导航已通过，草稿测试因只等 runningBackground 状态超时而失败。571aefb 同时等待 runningBackground 与 runningBackgroundSuspended。
+
+- 当前验证头：571aefbc34eab3b69d00184c8c82f478ffe92498。
+- 4a1f7a2 iOS 结果包：D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\sagernote-ios-test-results-248.zip；SHA-256 与 GitHub 一致，1,378 项扫描无 CRC、路径或凭证命中。
+- latest_validation_head 仍是 ebe278f，覆盖状态不变。T04/T05、五端草稿恢复和 iOS/macOS 继续保持 partial；设备级后台强杀、低存储、输入中断与辅助功能未验收。
+
+接续：轮询 iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986)、Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941)、macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090)，读取完整结果；全绿后归档当前头产物并推进执行手册。不要合并 PR 或发布。
+
+---
+
+## 上一轮交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）
 
 PR #1 保持开放、未合并。当前提交只修正 iOS 目录导航 UI 测试，不改产品运行逻辑或共享数据契约。Repository Quality、Android（依赖失败 job 重跑后）、Windows、macOS 均通过；iOS 模拟器构建通过，完整 XCTest 仍在运行。父提交 80722a6 的新草稿后台/前台恢复用例通过；目录导航测试改为点击可见的创建按钮后，待当前 iOS UI 套件验收。
 
