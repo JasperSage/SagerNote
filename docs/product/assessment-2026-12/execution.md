@@ -9,7 +9,7 @@
 - iOS [#246](https://github.com/JasperSage/SagerNote/actions/runs/49201478760)：模拟器 App、LaunchScreen、39/39 单测、6/6 UI 测试通过；UI 655.098 秒。artifact [16714505504](https://github.com/JasperSage/SagerNote/actions/runs/49201478760/artifacts/16714505504)，SHA-256 `0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76`。
 - Windows [#227](https://github.com/JasperSage/SagerNote/actions/runs/49201478698) 与 macOS [#221](https://github.com/JasperSage/SagerNote/actions/runs/49201478683)：浏览器/MCP、桌面宿主、存储恢复、安装包/App/DMG 验证通过。artifact SHA-256：Windows `f2d09624d2775ee81396e292468b1de93951c7704734c3d47797ced3d2f3470d`，macOS `796e9af982234f6dcd3642360944f19f8c4a6b9f8d0358b919e5257e80c61cce`。
 - 四份产物已下载到 D 盘 `D:\code\_sagernote_ci_artifacts_20261214\ebe278f`，逐个匹配 GitHub digest。递归 ZIP CRC、路径、UTF-8 文本凭证特征扫描均为 0 命中，详细统计和脚本保存在 `artifact-scan-v2.json` 与 `scan_artifacts_v2.py`。
-- D 盘检出 \`D:\code\SagerNote-t04-checkout-20261214\` 已从稀疏模式展开并对齐 ebe278f。稀疏阶段的两条本地合同/覆盖失败是缺少未检出源码，不是产品失败；扩展后敏感扫描、数据合同、12×5 覆盖和 218 文件 UTF-8 检查全通过。原本地提交链保存在 \`preserve-codex-android-agent-credential-clear-20261214\` 分支。Windows 本机无 JDK/Android SDK/Xcode，原生平台验证依赖 CI。
+- D 盘检出 `D:\code\SagerNote-t04-checkout-20261214` 已从稀疏模式展开并对齐 ebe278f。稀疏阶段的两条本地合同/覆盖失败是缺少未检出源码，不是产品失败；扩展后敏感扫描、数据合同、12×5 覆盖和 218 文件 UTF-8 检查全通过。原本地提交链保存在 `preserve-codex-android-agent-credential-clear-20261214` 分支。Windows 本机无 JDK/Android SDK/Xcode，原生平台验证依赖 CI。
 - Android/Windows/macOS/iOS artifact id 分别为 16713565618、16713700191、16713418856、16714505504。PR 内 preview 发布步骤 skipped，未创建 Release。
 - `latest_validated_head` 现为 ebe278f；本次 `coverage_status_changes=[]`。矩阵 feature/platform 状态未提升；T04/T05 仍未完成。真机强杀、低存储、读屏、升级/恢复和跨设备验证仍需继续。
 
