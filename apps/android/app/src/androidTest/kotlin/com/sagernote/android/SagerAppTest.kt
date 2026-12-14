@@ -185,16 +185,18 @@ class SagerAppTest {
         compose.onNodeWithText("＋ 添加文字").performClick()
         compose.onNodeWithText("卡片标题").performTextInput("草稿卡片标题")
         compose.onNodeWithContentDescription("Markdown 正文").performTextInput("关窗后仍要恢复的正文")
-        compose.waitUntil(8_000) { drafts.read(draftId)?.content?.body == "关窗后仍要恢复的正文" }
+        // Wait for the editor's success state before reading the same AtomicFile from a
+        // second store instance. Polling openRead while finishWrite is renaming `.new`
+        // can race AtomicFile recovery and make the test interfere with its own write.
+        waitForText("草稿已保存到本机。")
+        assertEquals("关窗后仍要恢复的正文", drafts.read(draftId)?.content?.body)
         // Remove the debounce result so the ON_STOP observer must write the same draft again.
         drafts.remove(draftId)
         assertTrue(drafts.read(draftId) == null)
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeByFrame()
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        compose.waitUntil(5_000) {
-            drafts.read(draftId)?.content?.let { it.title == "草稿卡片标题" && it.body == "关窗后仍要恢复的正文" } == true
-        }
+        assertEquals("草稿卡片标题" to "关窗后仍要恢复的正文", drafts.read(draftId)?.content?.let { it.title to it.body })
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.mainClock.autoAdvance = true
         compose.activity.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }

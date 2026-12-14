@@ -411,13 +411,14 @@ private struct NamePromptSheet: View {
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
                 .focused($nameFieldFocused)
                 .submitLabel(.done)
-                .onSubmit(submit)
+                .onSubmit { submit(deferWhileKeyboardDismisses: true) }
                 .accessibilityIdentifier("name-prompt")
             HStack {
                 Button("取消", action: onCancel).buttonStyle(.bordered)
                     .accessibilityIdentifier("name-cancel-inline")
                 Spacer()
-                Button("创建", action: submit).buttonStyle(.borderedProminent)
+                Button("创建") { submit(deferWhileKeyboardDismisses: false) }
+                    .buttonStyle(.borderedProminent)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("name-create-inline")
             }
@@ -438,14 +439,19 @@ private struct NamePromptSheet: View {
         }
     }
 
-    private func submit() {
+    private func submit(deferWhileKeyboardDismisses: Bool) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         nameFieldFocused = false
-        // Commit after focus and the keyboard toolbar have had one event-loop
-        // turn to dismiss, avoiding navigation changes from inside UIKit's
-        // keyboard accessory action.
-        DispatchQueue.main.async { onCreate(clean) }
+        if deferWhileKeyboardDismisses {
+            // Keyboard Return can arrive from UIKit's input accessory. Defer that
+            // route change until UIKit has completed its dismissal transaction.
+            DispatchQueue.main.async { onCreate(clean) }
+        } else {
+            // The visible in-sheet action is a normal button event, so handle it
+            // immediately while preserving the deferred route change in its caller.
+            onCreate(clean)
+        }
     }
 }
 

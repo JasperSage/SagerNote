@@ -255,6 +255,7 @@ final class CanvasFlowUITests: XCTestCase {
             XCTAssertTrue(waitForEnabled(createButton), "A non-empty canvas name should enable creation.")
             XCTAssertTrue(waitForHittable(createButton), "The canvas creation action should be tappable above the keyboard; button=\(createButton.frame), keyboard=\(app.keyboards.firstMatch.frame), window=\(app.windows.firstMatch.frame).")
             createButton.tap()
+            XCTAssertTrue(app.otherElements["creation-prompt-overlay"].waitForNonExistence(timeout: 5), "The create action should dismiss its prompt before routing to the canvas.")
             XCTAssertTrue(app.navigationBars[boardName].waitForExistence(timeout: 10), "Creating a canvas should open it.")
             app.buttons["canvas-back-to-library"].tap()
             XCTAssertTrue(app.navigationBars["资料库"].waitForExistence(timeout: 5))
