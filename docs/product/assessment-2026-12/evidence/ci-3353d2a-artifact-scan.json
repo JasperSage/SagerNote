@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
+  "updated_at": "2026-12-14",
+  "summary": "Repository contracts/privacy passed on the current head. iOS, Windows and macOS are running. Android's first attempt could not resolve the Kotlin serialization Gradle plugin 2.4.10; the exact failed job is being retried. No new-head platform artifact has yet been archived or scanned.",
+  "workflows": {
+    "repository_quality": {
+      "run_id": 49254546928,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546928"
+    },
+    "android": {
+      "run_id": 49254546931,
+      "status": "in_progress",
+      "first_attempt": {
+        "status": "failure",
+        "reason": "Gradle could not resolve org.jetbrains.kotlin.plugin.serialization:2.4.10 from configured plugin repositories; this Android workflow is independent of the iOS-only test diff."
+      },
+      "retry_job_id": 151534945995,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546931"
+    },
+    "ios": {
+      "run_id": 49254546965,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546965"
+    },
+    "windows": {
+      "run_id": 49254546919,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546919"
+    },
+    "macos": {
+      "run_id": 49254546951,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546951"
+    }
+  },
+  "historical_user_reported_run": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "state": "cancelled",
+    "steps": 0,
+    "logs_available": false,
+    "reason": "unknown",
+    "interpretation": "No build or test evidence; superseded by current-head CI."
+  },
+  "test_only_change": "3353d2a updates two iOS UI-test flows. It replaces isEnabled/isHittable snapshot assertions with entered-name and visible-frame/keyboard-clearance assertions; each test still taps Create and checks the resulting canvas/folder navigation. No product runtime, shared data contract, local storage, or MCP behavior changed.",
+  "local_checks": {
+    "sensitive_data": "passed: no recognized credentials/private keys",
+    "platform_coverage": "passed: 12 features × 5 platforms; no statuses changed",
+    "utf8": "passed: 218 tracked source/configuration files",
+    "diff_check": "passed (CRLF/LF normalization warnings only)",
+    "shared_contract": "not completed locally: the D: host Node runtime lacks global Web Crypto and structuredClone; the exact-head Repository Quality workflow passed the shared contract/privacy checks."
+  },
+  "coverage": {
+    "matrix": "12 × 5 checked",
+    "status_changes": [],
+    "last_feature_evidence_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+  },
+  "artifacts": [],
+  "next_steps": [
+    "Poll all five exact-head workflows, including the Android retry.",
+    "Inspect and archive any new-head artifacts on D:, verify GitHub SHA-256, ZIP integrity, safe paths and credential patterns.",
+    "Keep T04/T05 and unverified platform cells unchanged; do not mark platforms complete.",
+    "After all checks finish, update PR #1 and PR #2 with final outcomes and exact-head evidence."
+  ]
+}
