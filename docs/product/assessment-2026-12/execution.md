@@ -1,15 +1,28 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 571aefb · 五端复测进行中
+#### 2026-12-14 · PR #1 head 0a83ba3 · iOS 后台恢复复测中
 
-当前 PR #1 代码头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 只调整 iOS 后台状态测试断言，没有改动应用运行逻辑、数据格式、MCP 或权限。
+当前 PR #1 头 [0a83ba3](https://github.com/JasperSage/SagerNote/commit/0a83ba373bb907442352caca98c9137f526c54ff) 只调整 iOS UI 测试的后台切换方式：用 SpringBoard 激活代替不稳定的合成 Home 按键；应用运行逻辑、数据格式、MCP、权限都未修改。
 
-- Repository Quality [#49222162019](https://github.com/JasperSage/SagerNote/actions/runs/49222162019)、Android [#49222161954](https://github.com/JasperSage/SagerNote/actions/runs/49222161954)、Windows [#49222161941](https://github.com/JasperSage/SagerNote/actions/runs/49222161941) 与 macOS [#49222162090](https://github.com/JasperSage/SagerNote/actions/runs/49222162090) 均已通过；iOS [#49222161986](https://github.com/JasperSage/SagerNote/actions/runs/49222161986) 已构建并仍在 XCTest。
-- 前一头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65)：iOS 模拟器、LaunchScreen、39/39 单测通过；UI 5/6。目录导航测试点击可见“创建”按钮后通过；草稿测试按 Home 后只等待 runningBackground，5 秒未观察到该精确状态。
-- 4a1f7a2 的结果包 [16720572392](https://github.com/JasperSage/SagerNote/actions/runs/49215330160/artifacts/16720572392) 已归档到 D 盘，SHA-256 与 GitHub 一致；1,378 项扫描无 CRC 错误、路径越界或凭证命中，详见 D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\artifact-scan.json。
-- 当前 571aefb 改为接受 runningBackground 和 runningBackgroundSuspended 两种状态。iOS 本轮结果未出；latest_validation_head 仍是 ebe278f，12×5 覆盖格不变。T04/T05、草稿恢复以及 iOS/macOS 均保持 partial。
+当前头五组检查刚启动，结果必须按本提交单独验收：
 
-下一步：完成 iOS #49222161986，再核对 Windows/macOS 同头结果并归档产物。全绿后才推进验证快照；真机、低存储、强杀和辅助功能验收另计。PR #1 不合并、不发布。
+- repository_quality [#49229431599](https://github.com/JasperSage/SagerNote/actions/runs/49229431599)：进行中
+- android [#49229431507](https://github.com/JasperSage/SagerNote/actions/runs/49229431507)：进行中
+- ios [#49229431472](https://github.com/JasperSage/SagerNote/actions/runs/49229431472)：进行中
+- windows [#49229431489](https://github.com/JasperSage/SagerNote/actions/runs/49229431489)：进行中
+- macos [#49229431717](https://github.com/JasperSage/SagerNote/actions/runs/49229431717)：进行中
+
+- 用户报告的 2026-12-11 检查 [run #48745167611 / job #149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 状态是 CANCELLED；它不是测试失败结论。当前工作由新头的 CI 重新验证。
+- 前一头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498)：iOS 模拟器构建和 LaunchScreen 通过，39/39 单测通过，UI 5/6。唯一失败是测试按 Home 后没有观察到应用进入后台；后续关闭应用、重启、恢复草稿并保存步骤都通过，但因应用没有离开前台，不能把后台刷新标为通过。
+- iOS 结果包 [artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129) 保存在 D 盘：`D:\code\_sagernote_ci_artifacts_20261214\571aefb\ios\sagernote-ios-test-results-249.zip`。SHA-256 与 GitHub 的 `15662a86194ce17997cd633af2819d1f883d10d93748f2de820001440ee260a7` 一致；1,386 项、144,244,762 解压字节均已校验，无 CRC 错误、路径越界或凭证命中。永久扫描报告：`docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json`。
+- 0a83ba3 的 iOS 测试显式激活 SpringBoard，然后仍要求观察到 runningBackground 或 runningBackgroundSuspended，并在恢复后重启应用确认未保存草稿。当前头还未出结果。
+- `latest_validation_head` 仍为 ebe278f，12×5 覆盖矩阵不变。T04/T05、草稿恢复、iOS 和 macOS 均保持 partial；真机、低存储、强杀与辅助功能验收另计。
+
+下一步：轮询 0a83ba3 五组检查；先确认 iOS 后台状态真实切换并完成恢复，再检查同头构建、测试和隐私扫描。不要因测试代码改动升级覆盖格。PR #1、PR #2 都保持开放，不合并、不发布。
+
+#### 上一轮 · PR #1 head 571aefb · iOS XCTest 失败
+
+571aefb 的 iOS 构建、LaunchScreen 和 39/39 单测通过，UI 5/6。草稿用例在按 Home 后等待两个后台状态仍失败，报告唯一断言错误是“应用离开前台”未发生；该用例之后依旧完成了关闭、重启、草稿恢复与保存。真实后台切换未被验证，故不能将草稿后台刷新记为通过。Windows、macOS、Android、Repository Quality 同头通过。完整 artifact 与扫描结果见上文 D 盘路径和永久 JSON 报告。
 
 #### 上一轮 · PR #1 head 4a1f7a2 · iOS XCTest 失败
 
