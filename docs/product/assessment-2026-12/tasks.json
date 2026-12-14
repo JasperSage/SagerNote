@@ -6,9 +6,9 @@
     "updated_at": "2026-12-14",
     "code_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
     "coverage_status_changes": [],
-    "current_issue": "PR #1 exact head 3353d2a contains only an iOS UI-test assertion adjustment. Repository contracts/privacy passed. iOS, Windows and macOS are running. Android's first attempt could not resolve Kotlin serialization Gradle plugin 2.4.10; the exact job retry is in progress. Coverage cells remain unchanged.",
+    "current_issue": "PR #1 exact head 3353d2a changes only two iOS UI-test state assertions. Repository Quality, Android 28/28 and Windows passed. macOS and iOS are still running. Android attempt 1 could not resolve Kotlin serialization plugin 2.4.10; retry job 151534945995 passed. Coverage statuses remain unchanged.",
     "fix_commit": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
-    "fix": "Replaced two stale XCTest isEnabled/isHittable assertions in canvas search and nested-folder create flows with entered-name plus visible geometry/keyboard-clearance checks. Both tests still tap Create and assert the destination route. No runtime or data contract change.",
+    "fix": "Two iOS UI flows now check the entered name and create-action geometry relative to the app window/keyboard, then tap and assert route navigation. No app runtime, shared schema, storage or MCP behavior changed.",
     "current_head_runs": [
       {
         "name": "repository_quality",
@@ -19,7 +19,8 @@
       {
         "name": "android",
         "run_id": 49254546931,
-        "status": "in_progress",
+        "status": "success",
+        "result": "28/28; retry after first-attempt Gradle plugin-resolution failure",
         "retry_job_id": 151534945995,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546931"
       },
@@ -32,7 +33,7 @@
       {
         "name": "windows",
         "run_id": 49254546919,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49254546919"
       },
       {
@@ -45,16 +46,17 @@
     "local_checks": [
       "D: sensitive-data scan passed; no recognized credentials or private keys found.",
       "D: coverage validator passed for 12 features × 5 platforms; statuses unchanged.",
+      "D: shared Draft 2020-12, inline/sidecar/archive integrity and traversal checks passed with Node 24.24.0.",
       "D: UTF-8 check passed for 218 tracked source/config files.",
       "D: git diff --check passed (CRLF/LF normalization warnings only).",
-      "D: shared contract verifier did not complete because the host Node runtime lacks global Web Crypto and structuredClone; exact-head Repository Quality contract/privacy workflow passed."
+      "Exact-head Repository Quality passed shared contract/privacy checks."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Poll all five exact-head workflows, including Android job retry 151534945995.",
-      "Inspect and archive any current-head artifacts on D:; verify GitHub SHA-256, archive integrity, safe paths and credential patterns.",
-      "Keep T04/T05 and every unaccepted platform status unchanged; do not promote cells.",
-      "Once workflows finish, refresh PR #1 and the GitHub handoff with exact results."
+      "Poll exact-head iOS and macOS workflows.",
+      "Archive iOS/macOS outputs on D:, verify GitHub SHA-256, ZIP integrity, safe paths and credential patterns.",
+      "Keep T04/T05 and unaccepted coverage cells unchanged; no platform completion claims.",
+      "Update the final PR #1 body and GitHub handoff after the iOS/macOS results are available."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -111,7 +113,7 @@
     },
     "artifact_archive": {
       "root": "D:\\code\\_sagernote_ci_artifacts_20261214",
-      "current_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "current_head": "3353d2a7bff92de600ccc855d6a2e766d6490ae7",
       "items": [
         {
           "platform": "ios",
@@ -271,6 +273,69 @@
             "unsafe_paths": 0,
             "crc_errors": 0,
             "credential_pattern_hits": 0
+          }
+        },
+        {
+          "platform": "android",
+          "run": 49254546931,
+          "artifact": 16736636234,
+          "file": "sagernote-android-294-2.zip",
+          "sha256": "09100343cbee091133d07b60491f1a93da601f3bdb84bec40c1352c648ad22ca",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\android\\sagernote-android-294-2.zip",
+          "scan": {
+            "entries": 192,
+            "decompressed_bytes": 51437412,
+            "utf8_text_members": 126,
+            "utf8_text_bytes": 2969891,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "tests": "28/28"
+        },
+        {
+          "platform": "windows",
+          "run": 49254546919,
+          "artifact": 16734469943,
+          "file": "sagernote-windows-installer.zip",
+          "sha256": "e45ca00f5763a9ac6c8d4ed1e4d79e6dd33cbdfb48109943ca6840e1c7e31705",
+          "installer_sha256": "a53187d2a6b9c801f0868167c333c95d07c1ae7f9e024ab0da6284c32c9f02d2",
+          "manifest_match": true,
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\windows\\sagernote-windows-installer.zip",
+          "scan": {
+            "entries": 2,
+            "decompressed_bytes": 26146887,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 99,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          }
+        },
+        {
+          "platform": "windows_t06",
+          "run": 49254546919,
+          "artifact": 16734353411,
+          "file": "sagernote-t06-asset-pages-windows.zip",
+          "sha256": "226326668b4b978974df7d7811921b145f0c398d75f135cac488927c24618993",
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\bench\\sagernote-t06-asset-pages-windows.zip",
+          "scan": {
+            "entries": 1,
+            "decompressed_bytes": 19019,
+            "utf8_text_members": 1,
+            "utf8_text_bytes": 19019,
+            "unsafe_paths": 0,
+            "crc_errors": 0,
+            "credential_hits": {}
+          },
+          "metrics": {
+            "bytes": 8388608,
+            "pages": 342,
+            "repetitions": 30,
+            "process_p95_ms": 148.66,
+            "first_byte_p95_ms": 17.62,
+            "denied_bytes": 0,
+            "cancelled_pages_unrequested": 341
           }
         }
       ],
