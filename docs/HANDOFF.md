@@ -3,36 +3,18 @@
 PR #1 仍开放、未合并。当前提交只改 iOS UI 测试的系统前台断言。当前头结果：Repository Quality 已通过；Android、Windows 运行中；iOS、macOS 排队。平台功能矩阵尚未更新。
 
 - 当前 PR 头：[330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566)。
-- repository_quality：[检查 #49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307)，已通过。
-- android：[检查 #49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)，运行中。
-- ios：[检查 #49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414)，排队中。
-- windows：[检查 #49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)，运行中。
-- macos：[检查 #49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355)，排队中。
+- Repository Quality：[检查 #49231092307](https://github.com/JasperSage/SagerNote/actions/runs/49231092307)，已通过。
+- Android：[检查 #49231092312](https://github.com/JasperSage/SagerNote/actions/runs/49231092312)，运行中。
+- Windows：[检查 #49231092298](https://github.com/JasperSage/SagerNote/actions/runs/49231092298)，运行中。
+- iOS：[检查 #49231092414](https://github.com/JasperSage/SagerNote/actions/runs/49231092414)，排队中。
+- macOS：[检查 #49231092355](https://github.com/JasperSage/SagerNote/actions/runs/49231092355)，排队中。
 - 原始 iOS 检查 run #48745167611 / job #149855383243 已取消，不能当作测试失败。
-- D 盘录屏证实旧 Home 操作后主屏幕可见；app 后台状态枚举仍误报。测试现断言 SpringBoard 成为前台，返回后再测草稿重启恢复。
-- 0a83ba3 头已被当前提交替代，不计作验收头；571aefb iOS 39/39 单测、5/6 UI，唯一断言失败。后续草稿恢复与保存步骤通过，但未验证后台刷新。
-- 571aefb 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘摘要 SHA-256 匹配；1,386 项无 CRC 错误、越界路径或凭证命中。永久报告：[ios-571aefb-artifact-scan.json](docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json)。
+- D 盘录屏证实旧 Home 操作后主屏幕可见；app 后台状态枚举仍误报。当前测试等待 SpringBoard 成为前台，随后恢复 app 并验证草稿重启恢复。
+- 0a83ba3 头已被当前提交替代，不计作验收头；571aefb iOS 39/39 单测、5/6 UI，唯一断言失败。后续草稿恢复与保存步骤通过，但后台刷新未被验证。
+- 571aefb 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘 SHA-256 匹配；1,386 项无 CRC 错误、越界路径或凭证命中。永久报告：[ios-571aefb-artifact-scan.json](docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json)。
 - latest_validation_head 仍为 ebe278f；12×5 覆盖不变，T04/T05、草稿恢复、iOS/macOS 继续保持 partial。
 
 接续：跟踪 330ccf7 五组工作流，检查 SpringBoard 前台、应用恢复和草稿恢复；完成后把产物归档到 D 盘并扫描。PR #1/#2 不合并、不发布。
-
-## 最新交接（2026-12-14 · PR #1 head 0a83ba3 · 五组检查进行中）
-
-PR #1 保持开放、未合并。当前提交只改变 iOS UI 测试如何切到后台。五组 CI 正在执行，草稿恢复、MCP、数据格式或平台能力都没有因此升级覆盖状态。
-
-- 当前 PR 头：[0a83ba3](https://github.com/JasperSage/SagerNote/commit/0a83ba373bb907442352caca98c9137f526c54ff)。
-- repository_quality：[检查 #49229431599](https://github.com/JasperSage/SagerNote/actions/runs/49229431599)，进行中。
-- android：[检查 #49229431507](https://github.com/JasperSage/SagerNote/actions/runs/49229431507)，进行中。
-- ios：[检查 #49229431472](https://github.com/JasperSage/SagerNote/actions/runs/49229431472)，进行中。
-- windows：[检查 #49229431489](https://github.com/JasperSage/SagerNote/actions/runs/49229431489)，进行中。
-- macos：[检查 #49229431717](https://github.com/JasperSage/SagerNote/actions/runs/49229431717)，进行中。
-- 用户报告的 2026-12-11 iOS 检查 [run #48745167611 / job #149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 已取消；它不是失败测试。当前头重新触发全套检查。
-- 上一头 571aefb：模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是按 Home 后 app 未进入后台；用例后续关闭、重启、草稿恢复和保存通过，但后台 flush 未被实际触发。
-- 571aefb iOS 结果包：[artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，D 盘：`D:\code\_sagernote_ci_artifacts_20261214\571aefb\ios\sagernote-ios-test-results-249.zip`。摘要与 GitHub 匹配，1,386 项无 CRC、路径越界或凭证命中。永久扫描报告：`docs/product/assessment-2026-12/evidence/ios-571aefb-artifact-scan.json`。
-- 最新验证锚仍为 ebe278f，12×5 平台覆盖不变；T04/T05、iOS/macOS 和跨端草稿恢复维持 partial。
-
-接续：跟踪 0a83ba3 五组工作流，重点检查显式激活 SpringBoard 后 iOS 的后台态与重启恢复。归档本轮结果至 D 盘并扫描后，更新覆盖矩阵、执行计划和交接。不要合并 PR #1/#2 或发布。
-
 ---
 
 ## 上一轮交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）
