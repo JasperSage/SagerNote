@@ -1,4 +1,4 @@
-name: iOS · Build and test
+name: iOS �� Build and test
 
 on:
   push:
@@ -27,12 +27,12 @@ concurrency:
 jobs:
   ios:
     name: iOS simulator build and unit tests
-    # Two current-head retries on macos-15-intel ended after 15 minutes with runner_id=0 and zero steps. Use the active macos-26 Intel runner with Xcode 26.6; prior source revisions hit Swift module emission, so the current-source simulator build and XCTest are still mandatory.
-    runs-on: macos-26-intel
+    # Retry through the supported macos-15 Intel pool after repeated zero-step cancellations on macos-26; this is an infrastructure fallback, not a validation result.
+    runs-on: macos-15-intel
     # Current iOS UI tests use real simulator input and can take longer than unit suites.
     timeout-minutes: 90
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
