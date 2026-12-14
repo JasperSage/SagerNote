@@ -8,53 +8,52 @@
     "coverage_status_changes": [
       "canvas_cards_and_gestures.android remains partial: Android 35 Compose E2E lasso scenario passes, while physical-device, accessibility, cross-screen and edge-auto-scroll checks remain open; no iOS/macOS status promoted."
     ],
-    "current_issue": "At exact PR #1 head d2aaaec, Repository Quality, Android and Windows workflows passed. Android JSON/JVM, APK assembly and full Android 35 Compose E2E passed, including the lasso test. Windows browser/MCP, layout, Rust, NSIS, restart/recovery and packaged MCP passed. iOS #49417327555 and macOS #49417327443 both concluded cancelled with zero steps; neither job started Xcode or built/tested the app. No Apple code result is available. Keep iOS/macOS partial.",
+    "current_issue": "At exact documentation head 5bd4a2e (application code unchanged from d2aaaec), Repository Quality #49421100505, Android #49421100581, and Windows #49421100587 passed. Android reran JSON/JVM, APK and full Android 35 Compose E2E; Windows reran browser/MCP, desktop layout, Tauri/Rust, NSIS, storage recovery and packaged MCP. Current iOS #49421100926 and macOS #49421100562 remain queued with zero steps. At the prior app code head d2aaaec, both Apple workflows were cancelled with zero steps. No exact-head Apple build/test exists; keep both partial.",
     "fix_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
     "fix": "Lower the Android lasso minimum loop area from (900 dp)^2 to 30 dp × 30 dp. Keep the full E2E that first exposed the oversized threshold. Restore the full Android and progress/coverage files after an API content transfer limit; compare Git blob SHAs to the normalized local blobs before moving the ref. PR branch updates are fast-forward only, no force.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49417327640,
-        "job_id": 152108235852,
+        "run_id": 49421100505,
+        "job_id": 152121428396,
         "status": "success",
-        "tests": "Sensitive-data scan, shared contracts and 12×5 coverage validation passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327640"
+        "tests": "Sensitive-data scan, shared contracts and 12×5 platform validation passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49421100505"
       },
       {
         "name": "android",
-        "run_id": 49417327622,
-        "job_id": 152108236323,
+        "run_id": 49421100581,
+        "job_id": 152121428566,
         "status": "success",
-        "artifact_id": 16822107090,
-        "tests": "JSON/JVM, APK, AndroidTest compilation and full Android 35 Compose E2E passed, including horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327622"
+        "artifact_id": 16824132536,
+        "tests": "JSON/JVM, APK assembly and full Android 35 Compose E2E passed, including the lasso-adds-to-existing-selection case.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49421100581"
       },
       {
         "name": "windows",
-        "run_id": 49417327487,
-        "job_id": 152108235375,
+        "run_id": 49421100587,
+        "job_id": 152121428657,
         "status": "success",
-        "artifact_id": 16824395003,
-        "benchmark_artifact_id": 16821192094,
-        "artifact_zip_sha256": "5816d96f7a589907534bb3052cc287edbe4558a662362920d8bca62d1009dad8",
-        "tests": "Web Chromium/MCP, desktop layout, Tauri, Rust, NSIS installer, storage restart/recovery and packaged Node/MCP passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327487"
+        "artifact_id": 16824567659,
+        "benchmark_artifact_id": 16823127679,
+        "tests": "Chromium/MCP, layout, Tauri, Rust, NSIS, restart/recovery and packaged MCP passed.",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49421100587"
       },
       {
         "name": "ios",
-        "run_id": 49417327555,
-        "job_id": 152108241468,
-        "status": "cancelled_before_runner",
+        "run_id": 49421100926,
+        "job_id": 152121430425,
+        "status": "queued_no_steps",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327555"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49421100926"
       },
       {
         "name": "macos",
-        "run_id": 49417327443,
-        "job_id": 152108243315,
-        "status": "cancelled_before_runner",
+        "run_id": 49421100562,
+        "job_id": 152121428888,
+        "status": "queued_no_steps",
         "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49417327443"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49421100562"
       }
     ],
     "local_checks": [
@@ -66,13 +65,14 @@
       "D: git diff --check — PASS; only pre-existing .github/workflows/ios.yml CRLF working-tree change remains outside commit."
     ],
     "next_steps": [
-      "Do not repeat identical Apple no-run retries without evidence runner availability changed; the current iOS and macOS jobs were cancelled with zero steps.",
-      "Keep iOS/macOS partial until exact-head Xcode build/test steps execute.",
-      "Update the implementation PR description and platform matrix with exact head d2aaaec and run links; keep Android gesture status partial pending physical-device and accessibility acceptance.",
-      "Continue T07 and remaining T04/T05 implementation work with runnable platform tracks. Do not merge or release based on this handoff."
+      "Do not repeat identical Apple no-run retries without evidence runner availability changed; current Apple runs remain queued at zero steps, while prior same-code retries were cancelled before setup.",
+      "Keep iOS/macOS partial until Xcode build/test steps actually execute.",
+      "Continue T07 real-device checks for Android lasso versus vertical/system-edge scrolling, TalkBack, large text and off-screen selection; keep automated emulator pass distinct from device acceptance.",
+      "Continue remaining T04/T05 only from their current exact evidence; do not merge or publish based on an unstarted Apple job."
     ],
     "note": "A large Base64 output was truncated when using GitHub API for commit 9a3a0f1. The complete local files were preserved on D:, corrected in d2aaaec, and their Git blob SHAs matched before ref update. Do not infer data loss from that intermediate commit; it was repaired by fast-forward.",
-    "apple_cancellation": "At d2aaaec, iOS run 49417327555 (job 152108241468) and macOS run 49417327443 (job 152108243315) each ended cancelled with zero steps and no logs. Older same-pool attempts also ended before runner setup. Treat as runner allocation/infrastructure blockage; no source-code pass/failure inference."
+    "apple_cancellation": "At d2aaaec, iOS run 49417327555 (job 152108241468) and macOS run 49417327443 (job 152108243315) each ended cancelled with zero steps and no logs. Older same-pool attempts also ended before runner setup. Treat as runner allocation/infrastructure blockage; no source-code pass/failure inference.",
+    "documentation_head": "5bd4a2ea19359da77d2ebb7581cd425812a4ae29"
   },
   "tasks": [
     {
@@ -2593,9 +2593,10 @@
       "failure": "偏好里提供简单点选/移动；按平台关掉未通过的高级手势。",
       "latest_implementation": {
         "code_head": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
-        "web_windows": "Windows Chromium and MCP E2E passed; lasso accepts edge-start downward selection and extends an existing selection.",
-        "android": "Android 35 Compose E2E passed for lasso adding to existing selection; real-device and accessibility checks open.",
-        "ios_macos": "No exact-head build/test steps ran; remain partial.",
+        "documentation_head": "5bd4a2ea19359da77d2ebb7581cd425812a4ae29",
+        "android": "The Android 35 Compose lasso E2E passed at both d2aaaec and documentation head 5bd4a2e; device/accessibility checks remain open.",
+        "web_windows": "Chromium/MCP and Windows desktop workflows passed at 5bd4a2e.",
+        "ios_macos": "Current branch-head jobs are queued with zero steps; prior d2aaaec jobs were cancelled before setup. Both remain partial.",
         "limitation": "Visible/layouted cards only; no edge auto-scroll or cross-screen lasso."
       }
     },
