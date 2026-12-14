@@ -1203,50 +1203,50 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
-    "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
-    "test_commit_note": "All five exact-head CI workflows passed on 3018348. This commit only changes iOS UI-test assertions, so feature-level coverage cells remain at their prior audited statuses and per-feature tested commits; no platform status is promoted. latest_validation_head identifies the latest five-workflow-green code head. Device, accessibility, low-storage, process-death, upgrade and recovery acceptance remains open.",
+    "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+    "test_commit_note": "The broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. The exact-head five-workflow snapshot is recorded separately below; editor draft recovery remains partial on all five platforms pending physical-device, system interruption, accessibility, low-storage, upgrade and recovery acceptance. No feature status is promoted by this snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
+    "apple_runner_result": "Exact head ebe278f iOS #246 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests (655.098 seconds). Artifact 16714505504 is archived on D: and its SHA-256 matches GitHub. Physical iPhone, VoiceOver, system interruption, force-stop, low-storage, upgrade and recovery acceptance remain open; keep iOS partial.",
     "latest_ci_snapshot": {
       "date": "2026-12-14",
-      "code_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
-      "workflow_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+      "code_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "workflow_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
       "runs": [
         {
           "name": "repository_quality",
-          "run_id": 49189724564,
+          "run_id": 49201479592,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
         },
         {
           "name": "android",
-          "run_id": 49189724612,
+          "run_id": 49201479962,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
         },
         {
           "name": "ios",
-          "run_id": 49189724635,
+          "run_id": 49201478760,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-        },
-        {
-          "name": "macos",
-          "run_id": 49189724643,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
         },
         {
           "name": "windows",
-          "run_id": 49189724560,
+          "run_id": 49201478698,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
+        },
+        {
+          "name": "macos",
+          "run_id": 49201478683,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Exact head 3018348 passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12×5 matrix checks. iOS simulator app and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. Android emulator tests, Web/Windows, and WebKit/macOS packaging/MCP/recovery passed. This commit changes only iOS UI-test assertions, so feature/platform coverage statuses did not change. latest_validation_head advances to this exact five-workflow-green head; real-device, accessibility, low-storage and upgrade/recovery acceptance remains open."
+      "note": "Exact head ebe278f passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12x5 matrix checks. Android ON_STOP draft flushing and Android 35 Compose E2E passed; iOS simulator build, 39/39 unit tests and 6/6 UI tests passed. Windows and macOS desktop/MCP/storage workflows passed. Feature coverage statuses remain unchanged; physical-device, accessibility, low-storage, process-death, upgrade and recovery acceptance remains open."
     },
     "current_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
@@ -1296,46 +1296,46 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "3018348fee00b75e96b268c66a31d9df8539e4db",
-    "workflow_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "code_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "workflow_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49189724564,
+        "run_id": 49201479592,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724564"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
       },
       {
         "name": "android",
-        "run_id": 49189724612,
+        "run_id": 49201479962,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724612"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
       },
       {
         "name": "ios",
-        "run_id": 49189724635,
+        "run_id": 49201478760,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724635"
-      },
-      {
-        "name": "macos",
-        "run_id": 49189724643,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724643"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
       },
       {
         "name": "windows",
-        "run_id": 49189724560,
+        "run_id": 49201478698,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49189724560"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
+      },
+      {
+        "name": "macos",
+        "run_id": 49201478683,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact head 3018348 passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12×5 matrix checks. iOS simulator app and LaunchScreen passed; 39/39 unit tests and 6/6 UI tests passed. Android emulator tests, Web/Windows, and WebKit/macOS packaging/MCP/recovery passed. This commit changes only iOS UI-test assertions, so feature/platform coverage statuses did not change. latest_validation_head advances to this exact five-workflow-green head; real-device, accessibility, low-storage and upgrade/recovery acceptance remains open."
+    "note": "Exact head ebe278f passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12x5 matrix checks. Android ON_STOP draft flushing and Android 35 Compose E2E passed; iOS simulator build, 39/39 unit tests and 6/6 UI tests passed. Windows and macOS desktop/MCP/storage workflows passed. Feature coverage statuses remain unchanged; physical-device, accessibility, low-storage, process-death, upgrade and recovery acceptance remains open."
   },
-  "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
-  "current_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+  "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+  "current_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
@@ -1420,6 +1420,6 @@
     ],
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
-  "apple_runner_result": "Exact head 3018348 iOS #244 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests. The two previous UI failures were XCTest accessibility-state false negatives; reviewed recordings showed the create action and Markdown preview worked. Test-only commit 3018348 now passes. Result artifact 16708199846 is archived on D:; GitHub SHA-256 matches, 1,338 ZIP entries / 108,672,008 decompressed bytes scanned, 561 UTF-8 text members / 7,187 bytes, 0 unsafe paths, 0 CRC errors and 0 credential-pattern hits. Keep iOS partial pending physical-device, accessibility, low-storage, process-death and upgrade recovery acceptance.",
+  "apple_runner_result": "Exact head ebe278f iOS #246 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests (655.098 seconds). Artifact 16714505504 is archived on D: and its SHA-256 matches GitHub. Physical iPhone, VoiceOver, system interruption, force-stop, low-storage, upgrade and recovery acceptance remain open; keep iOS partial.",
   "audit_note": "Audited exact code head ebe278f. All five CI workflows passed. T04 draft recovery remains partial on all platforms; no status cells were upgraded. D: artifact scans matched GitHub digests with zero CRC errors, unsafe archive paths, or credential-pattern hits."
 }
