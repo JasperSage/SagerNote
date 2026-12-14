@@ -19,6 +19,11 @@
 
 #### 上一轮 · PR #1 head 571aefb · iOS XCTest 失败
 
+571aefb 的 iOS 模拟器构建、LaunchScreen、39/39 单测通过，UI 5/6。唯一失败是按 Home 后 app 后台枚举断言超时；D 盘录屏显示 iOS 主屏幕已出现。用例随后关闭、重启，恢复草稿并保存均通过，但后台 flush 未被实际证明。Android、Windows、macOS 和 Repository Quality 同头通过。
+
+- 结果包 [artifact 16722967129](https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129)，SHA-256 `15662a86194ce17997cd633af2819d1f883d10d93748f2de820001440ee260a7`。
+- 扫描 1,386 项、144,244,762 解压字节；SHA 匹配 GitHub，零 CRC 错误、路径越界或凭证命中。D 盘报告 `D:\code\_sagernote_ci_artifacts_20261214\571aefb\ios\artifact-scan.json`，永久报告 [ios-571aefb-artifact-scan.json](evidence/ios-571aefb-artifact-scan.json)。
+
 #### 上一轮 · PR #1 head 4a1f7a2 · iOS XCTest 失败
 
 4a1f7a2 仅调整 iOS 目录导航 UI 测试。Repository Quality #49215330142、Android #49215330158（失败 job 重跑后）、Windows #49215330153、macOS #49215330267 均通过。iOS 模拟器、LaunchScreen、39/39 单测通过；UI 5/6。目录导航测试现在通过；草稿测试在按 Home 后只等待 runningBackground，5 秒未观察到精确状态，整条用例失败。后续关闭、重启步骤仍执行，但不能算作该用例通过。
