@@ -9,7 +9,7 @@ PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a
 - D: 敏感扫描、12×5 覆盖、共享契约（Node 24.24.0）、218 文件 UTF-8 与 diff 检查通过。矩阵无状态变化，T04/T05 与真机、无障碍、强杀、低存储、升级恢复验收仍未完成。
 - 用户报告旧 run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 时取消、原因未知，不构成构建或测试证据。
 
-机器记录：[3353d2a CI 与隐私证据](product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json)；本地递归扫描：[artifact-scan-v2.json](../../../../_sagernote_ci_artifacts_20261214/3353d2a/artifact-scan-v2.json)。等待 iOS 同头重跑后再更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
+机器记录：[3353d2a CI 与隐私证据](product/assessment-2026-12/evidence/ci-3353d2a-artifact-scan.json)；本地递归扫描：`D:\\code\\_sagernote_ci_artifacts_20261214\\3353d2a\\artifact-scan-v2.json`。等待 iOS 同头重跑后再更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
 
 ---
 
