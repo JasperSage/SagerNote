@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
     "coverage_status_changes": [],
-    "current_issue": "Android card reorders now await durable storage and keep the mutation in ViewModel scope; exact-head workflows are pending except Repository Quality. The earlier Android SlotWriter Activity-disposal crash remains a separate unresolved stability follow-up. Do not promote feature acceptance.",
+    "current_issue": "Exact head 6a53aca: Repository Quality, Android and Windows passed; macOS build/DMG plus MCP/storage recovery passed. iOS simulator build and 39/39 unit tests passed, but UI was 5/6: the Markdown quote-menu path was followed by a missing software-keyboard accessibility snapshot. A same-job iOS retry is queued. The separate Android SlotWriter Activity-disposal crash remains unresolved. Do not promote feature acceptance or latest fully validated head.",
     "fix_commit": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
     "fix": "Android reorder now awaits the atomic save and StateFlow update through moveCardAndWait, with the write owned by viewModelScope so leaving the board cannot cancel the persistence/update sequence. Reorder menus are disabled during a save. Compose E2E observes card position 5→4→3 and verifies the blocked dependency move.",
     "current_head_runs": [
@@ -19,42 +19,61 @@
       {
         "name": "android",
         "run_id": 49310335090,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335090"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335090",
+        "job_id": 151725859170,
+        "artifact_id": 16765155672,
+        "sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
+        "result": "28/28 Compose E2E passed, including awaited reorder persistence/position assertions and dependency guard; data/JVM tests and APK build passed."
       },
       {
         "name": "ios",
         "run_id": 49310335034,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034"
+        "status": "queued_retry_after_first_attempt_failure",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034",
+        "job_id": 151753880604,
+        "result": "Pinned XcodeGen, project generation, simulator build and packaged LaunchScreen passed; XCTest running.",
+        "first_attempt_result": "39/39 unit tests passed; UI 5/6. testCreateEditReadAndSelectCardForAgent failed when XCTest could not find a Keyboard snapshot after applying the quote-format Menu item.",
+        "artifact_id": 16766603046,
+        "artifact_sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+        "retry_url": "https://github.com/JasperSage/SagerNote/actions/runs/49310335034"
       },
       {
         "name": "macos",
         "run_id": 49310334869,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334869"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334869",
+        "job_id": 151726128674,
+        "result": "WebKit/browser, shared contracts, MCP/storage, T06 benchmark, host unit tests, app/DMG build, packaged MCP and restart/recovery passed.",
+        "artifact_id": 16766950946,
+        "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e"
       },
       {
         "name": "windows",
         "run_id": 49310334918,
-        "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334918"
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49310334918",
+        "job_id": 151725859162,
+        "artifact_id": 16764232041,
+        "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
+        "result": "Packed Web/browser, shared contracts, local MCP/storage, Rust tests, installer build, restart/recovery and MCP access checks passed."
       }
     ],
     "local_checks": [
-      "D: source sensitive-data scan passed with no recognized credentials or private keys.",
-      "D: 12×5 platform coverage validation passed; feature status cells unchanged.",
-      "D: shared contract verifier passed using portable Node 24.24.0 under D:; no shared schema changed.",
-      "D: commit whitespace check passed.",
-      "Android JVM/Compose build is delegated to exact-head GitHub Actions; this Windows host has no local JDK/Android SDK."
+      "D: sensitive-data scan passed; no recognized credentials or private keys.",
+      "D: 12×5 platform coverage validation passed; all feature status cells unchanged and audit commit remains 6a53aca.",
+      "D: shared data-contract verifier passed on portable Node 24.24.0.",
+      "D: UTF-8 validation passed for 238 tracked source/configuration files.",
+      "D: tasks/evidence JSON parsed; staged whitespace check passed with CRLF-aware Git whitespace handling.",
+      "D: Android, Windows and macOS exact-head artifacts matched GitHub digests and passed ZIP path/CRC and credential-pattern scans; installer and App/DMG manifests matched. iOS test artifact also matched and passed path/CRC/credential scans.",
+      "iOS simulator app and packaged LaunchScreen passed; 39/39 unit tests passed; first UI attempt 5/6, same job retry queued. This Windows host has no Xcode simulator; use exact-head GitHub Actions for iOS validation."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Finish Android #299, iOS #259, macOS #234 and Windows #241 on exact head 6a53aca; Repository Quality #404 is already passed.",
-      "Review Android test report for awaited reorder save and position assertions; retain the independent SlotWriter disposal crash as open unless a source root cause is demonstrated.",
-      "Download exact-head artifacts to D:, verify GitHub digests, inspect archive paths/CRC and scan text for credential patterns.",
+      "Finish the queued iOS job retry at exact head 6a53aca; compare the second test report and recording with first-attempt keyboard/focus evidence.",
+      "If the quote-menu keyboard loss reproduces, repair Markdown toolbar focus restoration and validate it in the full iOS simulator suite; otherwise retain the first failure as an intermittent test/product-focus risk and add an explicit keyboard wait diagnostic.",
       "Keep T04/T05 in_progress and all 12×5 feature statuses unchanged; physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery acceptance remain open.",
-      "Update both PR handoffs and evidence only after exact-head results; do not merge or release."
+      "Advance latest automated validation head only after a successful exact-head iOS retry and all other workflows remain green; update both PR handoffs without merging or releasing."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -1037,7 +1056,117 @@
       "current_source_fix": "Await atomic save and StateFlow update; keep the work in viewModelScope; disable reorder menus while saving; assert card positions after each move.",
       "current_validation_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
       "current_run": 49310335090,
-      "status": "pending"
+      "status": "passed_on_current_head",
+      "current_artifact": 16765155672,
+      "current_artifact_sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
+      "test_result": "28/28 Compose E2E passed; persisted position changes and dependency guard verified.",
+      "independent_slotwriter_disposal_followup": "open; no proven source root cause"
+    },
+    "windows_artifact": {
+      "run_id": 49310334918,
+      "job_id": 151725859162,
+      "artifact_id": 16764232041,
+      "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
+      "installer_sha256": "6b89f399cfd2dd333341965a45955bafde52a783358d8e0900b9c7692b0924c2",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\windows\\sagernote-windows-installer.zip",
+      "scan": {
+        "entries": 2,
+        "uncompressed_bytes": 26146491,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0,
+        "installer_manifest_matches": true,
+        "binary_credential_pattern_hits": 0
+      }
+    },
+    "windows_t06_artifact": {
+      "artifact_id": 16763422059,
+      "sha256": "c4978ea1c5358fc70dff0fc94bf9018e5f223b00c550e12a854224e44ce9a8d0",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\windows\\sagernote-t06-asset-pages-windows.zip",
+      "metrics": {
+        "bytes": 8388608,
+        "pages": 342,
+        "repetitions": 30,
+        "process_p95_ms": 138.08,
+        "first_byte_p95_ms": 18.11,
+        "denied_bytes": 0,
+        "cancelled_pages_unrequested": 341
+      },
+      "scan": {
+        "entries": 1,
+        "uncompressed_bytes": 18985,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0
+      }
+    },
+    "ios_first_attempt": {
+      "run_id": 49310335034,
+      "job_id": 151726456984,
+      "artifact_id": 16766603046,
+      "artifact_sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+      "status": "failed_ui_1_of_6",
+      "unit_tests": "39/39 passed",
+      "ui_tests": "5/6 passed",
+      "failure": "testCreateEditReadAndSelectCardForAgent: after the quote-format Menu item, XCTest failed to find a Keyboard snapshot when checking preview placement. The Markdown body did contain the expected quote. Five other UI flows passed.",
+      "ios_source_changed_since_prior_6_of_6_head": false,
+      "artifact_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\ios\\sagernote-ios-test-results-260.zip",
+      "scan": {
+        "entries": 1374,
+        "decompressed_bytes": 125905841,
+        "utf8_text_members": 580,
+        "utf8_text_bytes": 7365,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0
+      }
+    },
+    "ios_retry": {
+      "run_id": 49310335034,
+      "job_id": 151753880604,
+      "status": "queued",
+      "reason": "Retry the failed exact-head XCTest job to distinguish intermittent simulator focus behavior from a reproducible keyboard restoration defect."
+    },
+    "macos_artifact": {
+      "run_id": 49310334869,
+      "job_id": 151726128674,
+      "artifact_id": 16766950946,
+      "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\macos\\sagernote-macos-preview.zip",
+      "scan": {
+        "outer_entries": 3,
+        "outer_uncompressed_bytes": 88735912,
+        "app_entries": 29,
+        "app_uncompressed_bytes": 139224103,
+        "app_text_members": 13,
+        "app_text_bytes": 1134164,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0,
+        "raw_binary_candidates": 0,
+        "internal_manifest_matches": true
+      }
+    },
+    "macos_t06_artifact": {
+      "artifact_id": 16762039789,
+      "sha256": "3be3d6caeda6a9df5ee7c506117a24a52c63efe0b507141937a30c2bdc5b98d0",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\macos\\sagernote-t06-asset-pages-macos.zip",
+      "metrics": {
+        "bytes": 8388608,
+        "pages": 342,
+        "repetitions": 30,
+        "process_p95_ms": 243.99,
+        "first_byte_p95_ms": 41.51,
+        "denied_bytes": 0,
+        "cancelled_pages_unrequested": 341
+      },
+      "scan": {
+        "entries": 1,
+        "uncompressed_bytes": 18985,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_pattern_hits": 0
+      }
     }
   },
   "tasks": [
