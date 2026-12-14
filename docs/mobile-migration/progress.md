@@ -1,6 +1,10 @@
+## 2026-12-14 · iOS 后台草稿恢复复测 · 571aefb 进行中
+
+最新 PR #1 头 [571aefb](https://github.com/JasperSage/SagerNote/commit/571aefbc34eab3b69d00184c8c82f478ffe92498) 的共享质量和 Android 检查通过；Windows、macOS 与 iOS 正在运行。4a1f7a2 上 39/39 单测通过、5/6 UI 通过，目录导航修复生效；草稿测试仅卡在 runningBackground 精确状态等待。新头同时接受 runningBackgroundSuspended，等待完整 iOS XCTest。草稿恢复仍为 partial，模拟器不能替代真机低存储、强杀和输入中断验收。
+
 ## 2026-12-14 · iOS 草稿后台恢复与目录导航复测
 
-PR #1 当前头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65) 的 iOS XCTest 正在执行。XcodeGen、模拟器构建和 LaunchScreen 已通过；父头 80722a6 的 39/39 单测通过，新增后台/前台草稿恢复 UI 用例通过。唯一失败场景是嵌套目录测试用键盘 Return 创建画板后没有打开目标路由；测试已改为点击可见“创建”按钮，当前头等待完整 UI 套件结果。T04/T05 和 iOS 平台状态不变，保持 partial，不能将模拟器验证等同真机恢复验收。
+上一轮 PR #1 头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65) 的 iOS XCTest 已结束，UI 5/6。XcodeGen、模拟器构建和 LaunchScreen 已通过；父头 80722a6 的 39/39 单测通过，新增后台/前台草稿恢复 UI 用例通过。唯一失败场景是嵌套目录测试用键盘 Return 创建画板后没有打开目标路由；测试已改为点击可见“创建”按钮，整体用例失败于后台状态等待；571aefb 已覆盖 suspended 状态。T04/T05 和 iOS 平台状态不变，保持 partial，不能将模拟器验证等同真机恢复验收。
 
 ## 2026-12-14 · T04/T05 最新接续（代码头 ebe278f）
 
