@@ -1,6 +1,21 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 3018348 · 四端工作流进行中
+#### 2026-12-14 · PR #1 head 3018348 · 五端自动化通过
+
+当前代码头 [3018348](https://github.com/JasperSage/SagerNote/commit/3018348fee00b75e96b268c66a31d9df8539e4db) 仅调整两条 iOS UI 测试断言；产品逻辑、共享数据格式、存储与 MCP 权限未改。五个工作流均在此精确提交通过。
+
+- Repository Quality [#49189724564](https://github.com/JasperSage/SagerNote/actions/runs/49189724564)：敏感数据、UTF-8、共享 Schema 和 12×5 矩阵检查通过。
+- Android [#49189724612](https://github.com/JasperSage/SagerNote/actions/runs/49189724612)、Windows [#49189724560](https://github.com/JasperSage/SagerNote/actions/runs/49189724560)、macOS [#49189724643](https://github.com/JasperSage/SagerNote/actions/runs/49189724643) 均通过。Mac/Windows Web 与桌面宿主检查、MCP/存储恢复和安装包构建通过。
+- iOS [#49189724635](https://github.com/JasperSage/SagerNote/actions/runs/49189724635)：模拟器构建、LaunchScreen、39/39 单元测试、6/6 UI 测试通过；UI 套件 630.311 秒，嵌套目录滚动用例 40.962 秒。
+- 先前 9efe763 的两个失败已由录屏确认属于 XCTest 可访问性状态误报：创建按钮当时仍在视口、位于键盘上方且点击成功；预览已替换编辑器，软键盘已离屏。新测试检查按钮在视口内且未被键盘遮挡，预览时键盘不可点。产品代码不需要改动。
+- iOS 结果包 [16708199846](https://github.com/JasperSage/SagerNote/actions/runs/49189724635/artifacts/16708199846) 已归档到 D 盘：`D:\\code\\_sagernote_ci_artifacts_20261214\\3018348-current-head\\ios\\sagernote-ios-test-results-244.zip`。ZIP SHA-256 `301383f397a98f890f2ecc339774d2d54b156d94c3757bed0d2cf298294c342c` 与 GitHub digest 相同；1,338 项 / 108,672,008 解压字节扫描，561 个 UTF-8 文本文件 / 7,187 字节，路径越界、CRC 错误和凭据模式命中均为 0。
+- Windows 安装包 [16707953487](https://github.com/JasperSage/SagerNote/actions/runs/49189724560/artifacts/16707953487) 与 macOS App/DMG [16708855279](https://github.com/JasperSage/SagerNote/actions/runs/49189724643/artifacts/16708855279) 均归档在 D 盘，外层 digest、包内校验和匹配；Windows 安装程序凭据特征命中为 0。macOS App ZIP 13 个文本成员 / 1,134,164 字节命中 0；8 个 AWS-ID 形状候选位于未变更 Node runtime 中的有效 Base64 区域，解码后 2,835,185 字节命中 0，runtime SHA 与已审阅版本一致。
+- 本次 T06 结果也归档在 D 盘。8 MiB / 342 页 / 30 次冷样本，16 MiB/进程预算；两端未授权读取为 0，取消后 341 页未请求，完整性检查 0 次整文件 / 128 次区间读取。Windows 新进程 p95 74.81 ms、首字节 12.68 ms；macOS 153.95 ms、27.48 ms。macOS 先前 608.46 ms 的 CI 异常没有复现；数据只用于 runner 间对比，不代表设备体感。
+
+`latest_validation_head` 更新为 `3018348`，因为此头五端自动化都通过；12×5 的 feature/platform 状态格没有升级。PR #1 仍开放、未合并，pull_request 的 preview 发布作业为 skipped，本轮未创建 release。iOS/macOS 仍为 partial，T04/T05 及真机、VoiceOver、低空间、强杀、升级/恢复验收未完成。
+
+下一步回到 [任务队列](tasks.json) 的 T04：按统一的草稿恢复契约完成五端关窗、重启、写入失败与恢复验证；再继续设备与无障碍验收。测试绿色不能替代这些验收。
+
 
 当前代码头 [3018348](https://github.com/JasperSage/SagerNote/commit/3018348fee00b75e96b268c66a31d9df8539e4db) 只调整两条 iOS UI 测试断言；产品代码、共享数据契约、存储与 MCP 权限未改。
 
