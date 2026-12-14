@@ -410,7 +410,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun mutateAndWait(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> Unit>): Boolean =
+    private suspend fun mutateAndWait(change: (JsonObject) -> Pair<JsonObject, (SagerUiState) -> SagerUiState>): Boolean =
         withContext(Dispatchers.Main.immediate) {
             try {
                 mutex.withLock {
@@ -418,8 +418,7 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
                     val (next, updateUi) = withContext(Dispatchers.Default) { change(current) }
                     withContext(Dispatchers.IO) { store.save(next) }
                     val before = mutableState.value
-                    mutableState.value = before.copy(library = next, recoveredFrom = null)
-                    updateUi(mutableState.value)
+                    mutableState.value = updateUi(before.copy(library = next, recoveredFrom = null))
                     true
                 }
             } catch (cancelled: CancellationException) {
