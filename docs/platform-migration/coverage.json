@@ -238,14 +238,14 @@
         "audit": {
           "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
           "attempted_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-          "verification_level": "automated_partial",
-          "platform_environment": "GitHub Actions · Android 35 x86_64 emulator · current-head run #49392815278 in progress; previous head #49389567172 passed data/JVM and APK but had one overbroad Compose assertion.",
+          "verification_level": "automated_e2e",
+          "platform_environment": "GitHub Actions · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815278",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49389567172"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
           ],
-          "note": "Android has a tap-to-link interaction using the shared flow.links data. At ade978b the save receipt appeared, but a global text-count assertion also matched a downstream summary. Commit 0659e33 scopes the assertion to the target card; exact-head emulator result is pending. Keep partial while lasso selection, hold-to-reorder and device/accessibility acceptance remain open."
+          "note": "At exact head 0659e33, Android passed data/JVM tests, APK assembly and Compose E2E for the tap-to-link interaction. Status remains partial because lasso selection, hold-to-reorder and device/accessibility acceptance are still open.",
+          "tested_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee"
         }
       },
       "ios": {
@@ -1293,9 +1293,73 @@
       ],
       "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
     },
-    "current_head_note": "The card-link UI and its saved-state receipt are implemented in the current PR head. Repository Quality passed; Android and Windows are running; iOS/macOS are queued without runner steps. latest_validation_head remains the last broadly validated application head and is not advanced by this pending run."
+    "current_head_note": "Exact head 0659e33 passed Repository Quality, Android data/JVM, APK and Android 35 Compose E2E, and the full Windows workflow. iOS/macOS are queued with zero steps. latest_validation_head remains at the last broadly validated application head because Apple checks and remaining device acceptance are open."
   },
   "latest_ci_snapshot": {
+    "date": "2026-12-15",
+    "recorded_at_utc": "2026-12-14 21:15 UTC",
+    "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "workflow_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "runs": [
+      {
+        "name": "repository_quality",
+        "run_id": 49392815636,
+        "job_id": 152021304497,
+        "status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815636"
+      },
+      {
+        "name": "android",
+        "run_id": 49392815278,
+        "job_id": 152021302819,
+        "status": "success",
+        "artifact_id": 16809789197,
+        "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
+        "tests": "JVM/data tests, APK assembly and Android 35 Compose E2E passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
+      },
+      {
+        "name": "windows",
+        "run_id": 49392815241,
+        "job_id": 152021303024,
+        "status": "success",
+        "artifact_id": 16808159681,
+        "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
+        "tests": "Browser/MCP, desktop layout, Rust tests, NSIS installer, storage restart/restore and bundled MCP passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815241"
+      },
+      {
+        "name": "ios",
+        "run_id": 49392815200,
+        "job_id": 152021302708,
+        "status": "queued",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
+      },
+      {
+        "name": "macos",
+        "run_id": 49392815534,
+        "job_id": 152021305061,
+        "status": "queued",
+        "steps": 0,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
+      }
+    ],
+    "previous_android_run": {
+      "run_id": 49389567172,
+      "status": "failure",
+      "code_commit": "ade978b93cb86220fadc5dabef8ee5b4ac2b67da",
+      "passed": "JVM/data tests and APK assembly",
+      "failed": "One global text-count assertion matched the target and downstream summary card; fixed by target-scoping the assertion.",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49389567172"
+    },
+    "feature_status_changes": [],
+    "coverage_status_changes": [],
+    "note": "At exact head 0659e33 Repository Quality, Android and Windows workflows passed. The Android E2E now verifies the target-scoped card-link assertion. iOS/macOS remain queued without runner steps; keep all feature/platform statuses unchanged."
+  },
+  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+  "previous_ci_snapshot": {
     "date": "2026-12-15",
     "recorded_at_utc": "2026-12-14 21:08 UTC",
     "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
@@ -1358,77 +1422,6 @@
     "coverage_status_changes": [],
     "note": "Exact-head snapshot only. Android is rerunning the scoped card-link UI assertion; Windows is running. iOS/macOS are queued without runner steps. Keep platform coverage statuses unchanged."
   },
-  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-  "previous_ci_snapshot": {
-    "date": "2026-12-15",
-    "code_commit": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
-    "workflow_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
-    "runs": [
-      {
-        "name": "repository_quality",
-        "run_id": 49368513344,
-        "job_id": 151934655942,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513344"
-      },
-      {
-        "name": "android",
-        "run_id": 49368513610,
-        "job_id": 151934657230,
-        "status": "success",
-        "artifact_id": 16797703432,
-        "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
-        "tests": "data/JVM, APK and Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
-      },
-      {
-        "name": "windows",
-        "run_id": 49368513428,
-        "job_id": 151934656340,
-        "status": "success",
-        "artifact_id": 16798927214,
-        "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
-        "benchmark_artifact_id": 16796349023,
-        "benchmark_sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad",
-        "tests": "layout, browser/MCP, storage recovery, installer and bundled MCP passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
-      },
-      {
-        "name": "ios_attempt_1",
-        "run_id": 49368513511,
-        "job_id": 151934658036,
-        "attempt": 1,
-        "status": "cancelled_before_runner",
-        "steps": 0,
-        "created_at": "2026-12-14T19:07:01Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
-      },
-      {
-        "name": "ios_attempt_2",
-        "run_id": 49368513511,
-        "job_id": 151946575694,
-        "attempt": 2,
-        "status": "queued",
-        "runner": "macos-15 arm64",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
-      },
-      {
-        "name": "macos_attempt_1",
-        "run_id": 49368513767,
-        "job_id": 151934657611,
-        "attempt": 1,
-        "status": "cancelled_before_runner",
-        "steps": 0,
-        "created_at": "2026-12-14T19:07:01Z",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
-      }
-    ],
-    "feature_status_changes": [],
-    "coverage_status_changes": [],
-    "note": "Exact head 207bd78: Repository Quality, Android and Windows passed. First iOS/macOS arm64 jobs were cancelled after 15 minutes with zero steps/no runner. iOS attempt 2 is queued; macOS retry pending. GitHub public status showed All Systems Operational, but staff discussion reports macOS runner capacity peaks. No Apple build/test. No coverage changes."
-  },
   "apple_runner_result": "Exact head b4d7b1c iOS #49357349267 and macOS #49357349279 are queued with zero steps on macos-15-intel. Their 0d5c081 predecessors were cancelled when the PR head advanced. No Apple build/test result yet; keep iOS/macOS partial.",
-  "audit_note": "Exact head 0659e33: Repository Quality passed, Android/Windows in progress, iOS/macOS queued with zero steps. The prior Android E2E failure at ade978b was a global-count test ambiguity, now scoped to the target card; current-head result pending. The older user-reported iOS cancellation #48745167611 occurred before steps because hosted runner acquisition failed after multiple attempts; its annotation mentions macOS arm64 capacity, not an app error. Keep all feature/platform statuses unchanged."
+  "audit_note": "Exact head 0659e33: Repository Quality, Android (JVM/data, APK, Android 35 Compose E2E) and Windows (browser/MCP, layout, Rust, NSIS, restart/recovery and bundled MCP) passed. iOS/macOS remain queued with zero steps; no build/test result. Keep all coverage statuses unchanged, Android canvas partial for lasso/hold-to-reorder/device acceptance, and Apple platforms partial."
 }

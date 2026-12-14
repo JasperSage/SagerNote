@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "recorded_at_utc": "2026-12-14 21:08 UTC",
+  "recorded_at_utc": "2026-12-14 21:15 UTC",
   "code_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
   "feature": "canvas_cards_and_gestures",
   "change": "Android tap-to-link cards using flow.links; target-scoped Compose assertion rerun.",
@@ -15,15 +15,30 @@
       "platform": "android",
       "run_id": 49392815278,
       "job_id": 152021302819,
-      "status": "in_progress",
-      "step": "Run JSON/data unit tests and assemble APK"
+      "status": "success",
+      "artifact_id": 16809789197,
+      "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
+      "checks": [
+        "JVM/data tests",
+        "APK assembly",
+        "Android 35 Compose E2E"
+      ]
     },
     {
       "platform": "windows",
       "run_id": 49392815241,
       "job_id": 152021303024,
-      "status": "in_progress",
-      "step": "Check Tauri application"
+      "status": "success",
+      "artifact_id": 16808159681,
+      "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
+      "checks": [
+        "browser/MCP",
+        "desktop layout",
+        "Rust unit tests",
+        "NSIS installer",
+        "storage restart/restore",
+        "bundled Node/MCP"
+      ]
     },
     {
       "platform": "ios",
@@ -71,9 +86,7 @@
   },
   "coverage_status_changes": [],
   "remaining_acceptance": [
-    "Exact-head Android Compose E2E",
-    "Exact-head Windows workflow",
-    "iOS/macOS current-head build/test",
+    "iOS/macOS current-head build/test; both are queued with zero steps",
     "Android lasso and hold-to-reorder",
     "physical-device and accessibility acceptance"
   ]
