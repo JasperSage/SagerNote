@@ -1,3 +1,17 @@
+## 最新续接（2026-12-14 · PR #1 head 3353d2a · 五端复测进行中）
+
+PR #1 当前头 [3353d2a](https://github.com/JasperSage/SagerNote/commit/3353d2a7bff92de600ccc855d6a2e766d6490ae7) 只修正两条 iOS UI 测试的可访问性状态误报：保留新建操作与目标导航断言，把瞬时 `isEnabled/isHittable` 检查换成已输入名称、按钮可见范围和键盘不遮挡检查。应用运行逻辑、共享 JSON 契约、本地存储与 MCP 权限未改。
+
+- Repository contracts/privacy [#49254546928](https://github.com/JasperSage/SagerNote/actions/runs/49254546928) 已通过。
+- iOS [#49254546965](https://github.com/JasperSage/SagerNote/actions/runs/49254546965)、Windows [#49254546919](https://github.com/JasperSage/SagerNote/actions/runs/49254546919)、macOS [#49254546951](https://github.com/JasperSage/SagerNote/actions/runs/49254546951) 仍在运行。Android [#49254546931](https://github.com/JasperSage/SagerNote/actions/runs/49254546931) 首次因 Gradle 未解析 Kotlin Serialization 插件 2.4.10 失败；已重跑同一失败 job [#151534945995](https://github.com/JasperSage/SagerNote/actions/runs/49254546931)。这是依赖解析问题，复跑结论待定。
+- 本机 D: 敏感数据扫描、12×5 覆盖校验、218 个文件 UTF-8 和 `git diff --check` 通过。契约脚本在本机因 Node 缺少 `crypto.getRandomValues` 与 `structuredClone` 未能完成；同头 Repository Quality 的契约与隐私检查通过。
+- 覆盖矩阵 12×5 状态无变化；T04/T05、iOS/macOS 未完成的设备/无障碍/恢复验收仍保持原状态。当前头产物尚未归档。
+- 用户提供的旧 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 0 steps 时取消，原因未知，不作为构建或测试失败证据。
+
+最新机器证据：[3353d2a 当前 CI 与隐私记录](evidence/ci-3353d2a-artifact-scan.json)。待五端完成后再归档产物、核对 digest 并更新最终 PR 交接；PR #1/#2 保持开放，不合并、不发布。
+
+---
+
 ## 最新交接（2026-12-14 · PR #1 head 4b0da11 · iOS XCTest 进行中）
 
 PR #1 仍开放、未合并。当前代码只调整 iOS 取消测试的请求启动等待窗，不修改运行时 Agent 行为或共享数据契约。
