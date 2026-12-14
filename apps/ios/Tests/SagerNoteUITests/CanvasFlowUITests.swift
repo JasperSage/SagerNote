@@ -432,7 +432,12 @@ final class CanvasFlowUITests: XCTestCase {
                        "The quote tool formats the line at the active caret; markdown=\(String(describing: editor.value))")
         XCTAssertEqual(title.value as? String, "Interview notes")
         let previewButton = app.buttons["markdown-preview-toggle"]
-        let keyboardFrame = app.keyboards.firstMatch.frame
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 8) else {
+            XCTFail("Applying a Markdown format should restore the editor keyboard after the menu closes.")
+            return
+        }
+        let keyboardFrame = keyboard.frame
         XCTAssertTrue(previewButton.exists, "Preview remains available while the keyboard is open")
         XCTAssertLessThanOrEqual(previewButton.frame.maxY, keyboardFrame.minY, "Preview must remain above the keyboard; title=\(title.frame), preview=\(previewButton.frame), keyboard=\(keyboardFrame)")
         XCTAssertFalse(title.frame.intersects(previewButton.frame), "The title input must not overlap the preview control; title=\(title.frame), preview=\(previewButton.frame)")
@@ -542,6 +547,7 @@ final class CanvasFlowUITests: XCTestCase {
         return usesFullHeight
     }
 }
+
 
 
 
