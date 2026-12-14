@@ -1,4 +1,14 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Final exact-head result · 2026-12-14 · 21c2953
+
+All five current-head workflows now have passing results: Repository Quality [#49296507345](https://github.com/JasperSage/SagerNote/actions/runs/49296507345), Android [#49296507447](https://github.com/JasperSage/SagerNote/actions/runs/49296507447) attempt 3, iOS [#49296506968](https://github.com/JasperSage/SagerNote/actions/runs/49296506968), macOS [#49296506955](https://github.com/JasperSage/SagerNote/actions/runs/49296506955), and Windows [#49296507071](https://github.com/JasperSage/SagerNote/actions/runs/49296507071).
+
+The pinned XcodeGen 2.49.1 installer passed SHA-256 verification, project generation, simulator app build and packaged LaunchScreen check. XCTest passed 39/39 unit tests and 6/6 UI tests; UI cases took 1,027 seconds. Android passed 28/28 Compose E2E on attempt 3. Attempts 1 and 2 failed on different UI paths: an Activity teardown SlotWriter crash in search-route recovery, then a 10-second menu visibility timeout after two legal card moves. Preserve this as an Android E2E flake and investigate; the successful retry does not erase the failures. macOS App/DMG, WebKit, packaged MCP/storage checks and Windows installer checks passed.
+
+Exact-head artifacts were downloaded to D: and checked against GitHub digests. ZIP scans found no unsafe paths, CRC errors or credential-pattern hits. macOS App ZIP and DMG both match their internal SHA256SUMS manifest; Windows installer checksum matches its bundled .sha256. Detailed counts, test failures, source checks and local archive paths are in [ci-21c2953-ios-xcodegen-pin.json](product/assessment-2026-12/evidence/ci-21c2953-ios-xcodegen-pin.json).
+
+The latest *automated CI validation head* is 21c2953; all 12×5 feature status cells remain unchanged. T04/T05 remain in progress because physical-device, process-death, low-storage, interruption, accessibility and upgrade-recovery acceptance is still open. No merge or release has been performed.
+
 ## Latest CI handoff · 2026-12-14 · 21c2953
 
 PR #1 code head: [21c2953](https://github.com/JasperSage/SagerNote/commit/21c2953ba7afd598d9d8b9f5392bdce5b8e8efce). Android draft autosave fix from 6d05436 remains in this head. This follow-up changes only the iOS CI tool installation: replace an unbounded Homebrew install with the official pinned XcodeGen 2.49.1 release ZIP, verify SHA-256 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b, install under Runner temporary storage, and print the tool version.

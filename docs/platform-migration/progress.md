@@ -1,4 +1,12 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Final exact-head result · 2026-12-14 · 21c2953
+
+Automated workflows passed for all five targets at code head [21c2953](https://github.com/JasperSage/SagerNote/commit/21c2953ba7afd598d9d8b9f5392bdce5b8e8efce): Repository Quality #403, Android #298 attempt 3, iOS #258, macOS #233 and Windows #239. iOS passed simulator build, LaunchScreen, 39 unit tests and 6 UI tests; Android passed 28/28; macOS app/DMG and Windows installer checks passed.
+
+The iOS Homebrew setup stall was addressed by pinning and verifying the official XcodeGen 2.49.1 ZIP. Android attempts 1 and 2 still exposed separate Compose UI instability before attempt 3 passed; keep this as an open test-stability follow-up.
+
+The automated validation head is 21c2953, but feature coverage cells did not change. Device-level, accessibility, low-storage and recovery checks remain open; see [the complete scan/evidence record](../product/assessment-2026-12/evidence/ci-21c2953-ios-xcodegen-pin.json).
+
 ## Latest CI handoff · 2026-12-14 · 21c2953
 
 The iOS workflow now downloads official XcodeGen 2.49.1 into Runner temporary storage and verifies the pinned SHA-256 before project generation. This replaces the Homebrew step that held exact-head run [#49287757097](https://github.com/JasperSage/SagerNote/actions/runs/49287757097) for over 35 minutes without reaching build or XCTest. That obsolete run was still active at the last check; do not infer code failure from the stall. Current-head iOS run [#49296506968](https://github.com/JasperSage/SagerNote/actions/runs/49296506968) is pending.

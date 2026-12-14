@@ -22,12 +22,12 @@
     "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
     "run_id": 49287757097,
     "job_id": 151649926315,
-    "status": "in_progress at last check",
+    "status": "cancelled after head advanced",
     "step": "Install XcodeGen",
     "elapsed_in_step_minutes_at_last_check": 35,
     "build_or_test_started": false,
     "logs_available": false,
-    "interpretation": "Superseded by the exact-head installer change. This is a stalled infrastructure/tool-install step, not source-code pass/failure evidence."
+    "interpretation": "The Homebrew setup attempt on 6d05436 was later cancelled after 21c2953 advanced the PR. It never reached project generation/build/XCTest and is not source-code evidence."
   },
   "current_head_runs": [
     {
@@ -39,25 +39,33 @@
     {
       "name": "android",
       "run_id": 49296507447,
-      "status": "in_progress",
+      "attempt": 3,
+      "status": "success",
+      "job_id": 151691447488,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
     },
     {
       "name": "ios",
       "run_id": 49296506968,
-      "status": "pending",
+      "status": "success",
+      "job_id": 151680572289,
+      "unit_tests": "39/39",
+      "ui_tests": "6/6",
+      "ui_suite_seconds": 1027.109,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
     },
     {
       "name": "macos",
       "run_id": 49296506955,
-      "status": "in_progress",
+      "status": "success",
+      "job_id": 151677224833,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
     },
     {
       "name": "windows",
       "run_id": 49296507071,
-      "status": "in_progress",
+      "status": "success",
+      "job_id": 151677224893,
       "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
     }
   ],
@@ -74,12 +82,12 @@
     "features": 12,
     "platforms": 5,
     "status_cells_changed": false,
-    "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+    "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce"
   },
   "limitations": [
-    "Current-head iOS job is still pending; its new installer, simulator build, LaunchScreen and XCTest are not yet verified.",
-    "Android/macOS/Windows workflows for 21c2953 are still running.",
-    "Physical-device, process-death, low-storage, system interruption, accessibility and upgrade-recovery acceptance remain open."
+    "All five exact-head automated workflows passed; Android required attempt 3 after two distinct UI-test failures and the Compose E2E flake remains open.",
+    "Physical-device, process-death, low-storage, system interruption, accessibility and upgrade-recovery acceptance remain open.",
+    "T04/T05 and feature coverage statuses remain unchanged."
   ],
   "portable_node_runtime": {
     "version": "24.24.0",
@@ -88,5 +96,185 @@
     "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc",
     "local_path": "D:\\code\\tool-cache\\node-v24.24.0-win-x64.zip",
     "verified": true
-  }
+  },
+  "android_attempts": [
+    {
+      "attempt": 1,
+      "artifact_id": 16757195081,
+      "sha256": "0a9f9d17e94f2fee6d25da9de1a5bafe0d27c66c584dc6ac7ff6a151a46a6a66",
+      "entries": 45,
+      "decompressed_bytes": 16900968,
+      "utf8_text_members": 41,
+      "utf8_text_bytes": 3281748,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      },
+      "testcases": null,
+      "failure": "searchRouteKeepsQueryAndReturnsToTheSameResultAfterOpeningCanvas crashed during Activity teardown with Compose SlotWriter ArrayIndexOutOfBoundsException."
+    },
+    {
+      "attempt": 2,
+      "artifact_id": 16758096316,
+      "sha256": "26583813420ac3850acc84d364deb0e7cac4cd8a02d7b7b5e249355e3502420d",
+      "entries": 59,
+      "decompressed_bytes": 18289427,
+      "utf8_text_members": 55,
+      "utf8_text_bytes": 4667671,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      },
+      "testcases": 28,
+      "failure": "reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks timed out waiting for the menu action after two moves."
+    },
+    {
+      "attempt": 3,
+      "artifact_id": 16759007814,
+      "sha256": "e4cd3a32959a9ec72f625be70c2e7d4b62c4e9bf999e002f5ab2e8186cda3b10",
+      "entries": 57,
+      "decompressed_bytes": 18605422,
+      "utf8_text_members": 53,
+      "utf8_text_bytes": 4988100,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      },
+      "testcases": 28,
+      "failed_testcases": [],
+      "result": "28/28 passed"
+    }
+  ],
+  "ios_artifact": {
+    "artifact_id": 16760395065,
+    "sha256": "d2c2e364c958b98ec131f9951db6a96c6b0af28e52379edad40eec623eb03861",
+    "github_digest_matches": true,
+    "entries": 1348,
+    "decompressed_bytes": 121938997,
+    "utf8_text_members": 1,
+    "utf8_text_bytes": 715,
+    "unsafe_paths": 0,
+    "crc_errors": 0,
+    "credential_pattern_hits": {
+      "private_key": 0,
+      "github_token": 0,
+      "aws_access_key": 0,
+      "slack_token": 0,
+      "bearer_token": 0,
+      "credential_assignment": 0
+    },
+    "test_results": {
+      "unit": "39/39 passed",
+      "ui": "6/6 passed",
+      "ui_seconds": 1027.109
+    }
+  },
+  "macos_artifacts": {
+    "preview": {
+      "artifact_id": 16759266253,
+      "github_sha256": "b1e5f63da1ba2433273355b6b44ee64a1bf8935c679446768397b3dc12d9e2ac",
+      "sha256": "b1e5f63da1ba2433273355b6b44ee64a1bf8935c679446768397b3dc12d9e2ac",
+      "entries": 3,
+      "decompressed_bytes": 88711990,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      },
+      "app_zip_sha256": "63dc6bf11411b2322e20dd487f41b4b9f97fffb0435b846f045e448642b400a1",
+      "app_zip_checksum_matches": true,
+      "dmg_sha256": "d8a7ffd7c532307096bf8b482c65df82d41364bf45fad89f32c252dc30c17210",
+      "dmg_checksum_matches": true,
+      "nested_app_entries": 29,
+      "nested_app_decompressed_bytes": 139224103,
+      "nested_unsafe_paths": 0,
+      "nested_crc_errors": 0,
+      "nested_credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      }
+    },
+    "t06": {
+      "artifact_id": 16754569418,
+      "github_sha256": "b10e70a105ee48523213d78152958193de5249246dff314b10254658ff752cf9",
+      "sha256": "b10e70a105ee48523213d78152958193de5249246dff314b10254658ff752cf9",
+      "entries": 1,
+      "decompressed_bytes": 19023,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      }
+    }
+  },
+  "windows_artifacts": {
+    "installer": {
+      "artifact_id": 16755214228,
+      "github_sha256": "0f85e67e9eed608a035f1739b699b77578b7c0f0ee0ab931a0123a449580b62b",
+      "sha256": "0f85e67e9eed608a035f1739b699b77578b7c0f0ee0ab931a0123a449580b62b",
+      "entries": 2,
+      "decompressed_bytes": 26149202,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      },
+      "installer_checksum_matches": true
+    },
+    "t06": {
+      "artifact_id": 16754459301,
+      "github_sha256": "082581480440a8bbf1c79984745ccb75bf61013c81e34e69fe63794ce178f068",
+      "sha256": "082581480440a8bbf1c79984745ccb75bf61013c81e34e69fe63794ce178f068",
+      "entries": 1,
+      "decompressed_bytes": 18982,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": {
+        "private_key": 0,
+        "github_token": 0,
+        "aws_access_key": 0,
+        "slack_token": 0,
+        "bearer_token": 0,
+        "credential_assignment": 0
+      }
+    }
+  },
+  "local_archive_root": "D:\\code\\_sagernote_ci_artifacts_20261214\\21c2953"
 }

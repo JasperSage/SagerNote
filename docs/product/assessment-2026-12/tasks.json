@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "coverage_status_changes": [],
-    "current_issue": "6d05436 fixed Android stale saved status and draft write ordering. On that head iOS remained in Install XcodeGen for over 35 minutes without build/test evidence. 21c2953 pins and checks the official XcodeGen 2.49.1 release under Runner temp; current iOS run is pending. Other current-head workflows are still running.",
+    "current_issue": "All five exact-head workflows passed on 21c2953. Android reached 28/28 on attempt 3 after two distinct UI flake failures; preserve them as an open stability follow-up. iOS passed 39/39 unit tests and 6/6 UI tests with pinned XcodeGen 2.49.1. Feature acceptance remains partial.",
     "fix_commit": "6d054360b671aa585e533d3fe21e09b20e796930",
     "fix": "Android new-card draft autosaves now use one latest-snapshot flow with cancellation-aware serialized writes; only the current content may set the saved indicator, and user input is not overwritten by a late restore read. Added a Compose assertion for typed Markdown before verifying persistence.",
     "current_head_runs": [
@@ -19,44 +19,54 @@
       {
         "name": "android",
         "run_id": 49296507447,
-        "status": "in_progress",
+        "attempt": 3,
+        "status": "success",
+        "job_id": 151691447488,
+        "artifact_id": 16759007814,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
       },
       {
         "name": "ios",
         "run_id": 49296506968,
-        "status": "pending",
+        "status": "success",
+        "job_id": 151680572289,
+        "unit_tests": "39/39",
+        "ui_tests": "6/6",
+        "artifact_id": 16760395065,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
       },
       {
         "name": "macos",
         "run_id": 49296506955,
-        "status": "in_progress",
+        "status": "success",
+        "job_id": 151677224833,
+        "artifact_id": 16759266253,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
       },
       {
         "name": "windows",
         "run_id": 49296507071,
-        "status": "in_progress",
+        "status": "success",
+        "job_id": 151677224893,
+        "artifact_id": 16755214228,
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
       }
     ],
     "local_checks": [
-      "D: sensitive-data scan passed; no recognized credentials/private keys.",
-      "D: 12×5 platform coverage validator passed; all feature status cells unchanged.",
-      "D: shared Draft 2020-12 contract verifier passed using portable Node 24.24.0 under D:\\code\\tool-cache.",
-      "D: source UTF-8 verifier passed for 218 tracked source/configuration files.",
-      "D: iOS workflow YAML parsed and pinned XcodeGen version/checksum were verified.",
-      "D: git whitespace check passed for the workflow change.",
-      "XcodeGen 2.49.1 release ZIP SHA-256 matched upstream GitHub release metadata; portable Node 24.24.0 ZIP matched official Node.js SHASUMS."
+      "D: source sensitive-data scan passed with no recognized credentials/private keys.",
+      "D: 12×5 platform coverage validation passed; all feature status cells unchanged.",
+      "D: shared contract verifier passed using portable Node 24.24.0 under D:\\code\\tool-cache.",
+      "D: UTF-8 scan passed for 218 tracked source/configuration files.",
+      "D: pinned XcodeGen 2.49.1 release checksum matched upstream metadata; workflow YAML and whitespace checks passed.",
+      "D: exact-head Android, iOS, macOS and Windows artifacts matched GitHub digests and were scanned for unsafe ZIP paths, CRC failures and credential patterns.",
+      "Android artifacts from attempts 1/2/3 scanned; attempts 1/2 had no credential hits and attempt 3 passed 28/28. iOS 39/39 + 6/6; macOS checksum manifest and Windows installer SHA sidecar matched."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Wait for current-head iOS #49296506968 to acquire a runner and verify the pinned XcodeGen install step.",
-      "Require exact-head project generation, simulator build, packaged LaunchScreen and XCTest before claiming iOS CI success.",
-      "Collect all five current-head workflow results, then archive and scan any produced artifacts.",
-      "Keep the latest fully validated head at ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd and feature coverage cells unchanged until exact-head runs finish.",
-      "Keep T04/T05 in_progress pending physical-device, process-death, low-storage, interruption, accessibility and upgrade recovery acceptance; update PR #1/#2 handoff after terminal results."
+      "Investigate Android Compose E2E flakiness: attempt 1 SlotWriter lifecycle crash after search-route return; attempt 2 reorder-menu action timeout after two moves; attempt 3 passed 28/28.",
+      "Keep T04/T05 in_progress pending physical-device, process-death, low-storage, system interruption, accessibility and upgrade-recovery acceptance.",
+      "Use 21c2953 as the latest automated CI validation head only; do not promote feature coverage cells from CI alone.",
+      "Continue from T04/T05 follow-ups; keep PR #1/#2 open without merge/release unless explicitly requested."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -804,7 +814,7 @@
       ],
       "artifact_scan_report": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\artifact-scan-v2.json"
     },
-    "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+    "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "current_head_artifacts": {
       "android": {
         "status": "passed",
@@ -970,7 +980,7 @@
     },
     "active_validation": {
       "code_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-      "status": "in_progress",
+      "status": "success",
       "expected_workflows": [
         {
           "name": "repository_quality",
@@ -981,30 +991,41 @@
         {
           "name": "android",
           "run_id": 49296507447,
-          "status": "in_progress",
+          "attempt": 3,
+          "status": "success",
+          "job_id": 151691447488,
+          "artifact_id": 16759007814,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
         },
         {
           "name": "ios",
           "run_id": 49296506968,
-          "status": "pending",
+          "status": "success",
+          "job_id": 151680572289,
+          "unit_tests": "39/39",
+          "ui_tests": "6/6",
+          "artifact_id": 16760395065,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
         },
         {
           "name": "macos",
           "run_id": 49296506955,
-          "status": "in_progress",
+          "status": "success",
+          "job_id": 151677224833,
+          "artifact_id": 16759266253,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
         },
         {
           "name": "windows",
           "run_id": 49296507071,
-          "status": "in_progress",
+          "status": "success",
+          "job_id": 151677224893,
+          "artifact_id": 16755214228,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
         }
       ],
       "coverage_status_changes": [],
-      "note": "Repository Quality passed. Android/macOS/Windows remain in progress. iOS is queued/pending; its pinned installer, build and XCTest have not run yet. Coverage statuses remain unchanged."
+      "note": "All five exact-head workflows passed. Android passed on attempt 3 after two distinct UI failures; preserve the flake follow-up. iOS passed 39/39 unit and 6/6 UI tests. Feature coverage statuses remain unchanged."
     },
     "ci_workflow_commit": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "ci_workflow_change": "Replace Homebrew XcodeGen installation with the official 2.49.1 release ZIP, verified SHA-256, bounded curl retries, isolated Runner-temp installation and CLI version check."
@@ -2370,7 +2391,8 @@
         "iOS #207 rerun job 150734835720 acquired macos-15-intel; XcodeGen, project generation and simulator App build passed; XCTest remains in progress. Keep T04/T05 in_progress and iOS/macOS partial until full test outcome and remaining device acceptance.",
         "Current PR #1 head 8d7b9e2: Quality #367, Android #262, macOS #197 and Windows #203 passed; iOS #222 simulator App build passed and XCTest/UI remains active. This head fixes the #221 cancellation/create/Markdown-focus failures. Keep T04/T05 in_progress and iOS/macOS partial until iOS results and device, accessibility, low-storage, interrupted-write, upgrade and cross-device recovery acceptance are complete.",
         "iOS #222 on 8d7b9e2 passed simulator App build and 38/38 unit tests but failed all six UI flows (10 assertions) at name-prompt create/route completion; artifact 16660342945 SHA-256 dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24 is on D. Commit ad472d7 makes the keyboard-focused create action a single keyboard-toolbar target and has started all five CI workflows. Keep T04/T05 in_progress and iOS/macOS partial until these runs and physical-device/recovery work are complete.",
-        "2026-12-14: exact code head 21c2953 replaces the stalled Homebrew XcodeGen step with a pinned upstream release ZIP and SHA-256 verification. Current iOS workflow is pending; keep T04 in_progress and iOS partial until build, XCTest and device/recovery acceptance pass."
+        "2026-12-14: exact code head 21c2953 replaces the stalled Homebrew XcodeGen step with a pinned upstream release ZIP and SHA-256 verification. Current iOS workflow is pending; keep T04 in_progress and iOS partial until build, XCTest and device/recovery acceptance pass.",
+        "2026-12-14 exact head 21c2953: Android 28/28 passed on attempt 3, but attempts 1 and 2 had distinct Compose E2E failures (SlotWriter teardown crash; reorder-menu timeout). Investigate test/app lifecycle stability; keep T04 in_progress pending physical-device, process-death, low-storage, interruption, accessibility and upgrade recovery."
       ],
       "ci_runs": [
         {
@@ -3159,7 +3181,8 @@
         "iOS #207 rerun job 150734835720 acquired macos-15-intel; XcodeGen, project generation and simulator App build passed; XCTest remains in progress. Keep T04/T05 in_progress and iOS/macOS partial until full test outcome and remaining device acceptance.",
         "Current PR #1 head 8d7b9e2: Quality #367, Android #262, macOS #197 and Windows #203 passed; iOS #222 simulator App build passed and XCTest/UI remains active. This head fixes the #221 cancellation/create/Markdown-focus failures. Keep T04/T05 in_progress and iOS/macOS partial until iOS results and device, accessibility, low-storage, interrupted-write, upgrade and cross-device recovery acceptance are complete.",
         "iOS #222 on 8d7b9e2 passed simulator App build and 38/38 unit tests but failed all six UI flows (10 assertions) at name-prompt create/route completion; artifact 16660342945 SHA-256 dc75926750e46066548cb8dff61fbcd1e9666f394be154a75b095be7a0c6da24 is on D. Commit ad472d7 makes the keyboard-focused create action a single keyboard-toolbar target and has started all five CI workflows. Keep T04/T05 in_progress and iOS/macOS partial until these runs and physical-device/recovery work are complete.",
-        "2026-12-14: exact code head 21c2953 updates only iOS CI tool installation. Current iOS workflow is pending; retain T05 in_progress and iOS partial until the source-driven navigation tests and device/accessibility acceptance pass."
+        "2026-12-14: exact code head 21c2953 updates only iOS CI tool installation. Current iOS workflow is pending; retain T05 in_progress and iOS partial until the source-driven navigation tests and device/accessibility acceptance pass.",
+        "2026-12-14 exact head 21c2953: iOS simulator 39/39 unit and 6/6 UI passed; retain T05 in_progress and iOS partial pending device-level search/navigation, accessibility and recovery acceptance."
       ],
       "documentation_commit": "e2fc0b43f83aae2b0eb950fb0c038b7d3a4d04ff",
       "limitations": [
@@ -4437,8 +4460,8 @@
     {
       "date": "2026-12-14",
       "code_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-      "summary": "Android draft autosave recovery fix remains in the code head; iOS workflow now installs a pinned, checksum-verified XcodeGen release after the previous head stalled in Homebrew installation.",
-      "status": "in_progress",
+      "summary": "All five exact-head workflows passed. iOS passed 39 unit and 6 UI tests. Android passed 28/28 on attempt 3 after two distinct UI flakes, which remain an open stability task.",
+      "status": "success",
       "workflow_runs": [
         {
           "name": "repository_quality",
@@ -4449,40 +4472,96 @@
         {
           "name": "android",
           "run_id": 49296507447,
-          "status": "in_progress",
+          "attempt": 3,
+          "status": "success",
+          "job_id": 151691447488,
+          "artifact_id": 16759007814,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
         },
         {
           "name": "ios",
           "run_id": 49296506968,
-          "status": "pending",
+          "status": "success",
+          "job_id": 151680572289,
+          "unit_tests": "39/39",
+          "ui_tests": "6/6",
+          "artifact_id": 16760395065,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
         },
         {
           "name": "macos",
           "run_id": 49296506955,
-          "status": "in_progress",
+          "status": "success",
+          "job_id": 151677224833,
+          "artifact_id": 16759266253,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
         },
         {
           "name": "windows",
           "run_id": 49296507071,
-          "status": "in_progress",
+          "status": "success",
+          "job_id": 151677224893,
+          "artifact_id": 16755214228,
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
         }
       ],
-      "result": "Repository Quality passed. Android/macOS/Windows are running and iOS is pending; no exact-head iOS build or XCTest result is available.",
+      "result": "Five automated workflows passed at 21c2953. No feature status cells changed.",
       "local_checks": [
-        "D: sensitive-data scan passed; no recognized credentials/private keys.",
-        "D: 12×5 platform coverage validator passed; all feature status cells unchanged.",
-        "D: shared Draft 2020-12 contract verifier passed using portable Node 24.24.0 under D:\\code\\tool-cache.",
-        "D: source UTF-8 verifier passed for 218 tracked source/configuration files.",
-        "D: iOS workflow YAML parsed and pinned XcodeGen version/checksum were verified.",
-        "D: git whitespace check passed for the workflow change.",
-        "XcodeGen 2.49.1 release ZIP SHA-256 matched upstream GitHub release metadata; portable Node 24.24.0 ZIP matched official Node.js SHASUMS."
+        "D: source sensitive-data scan passed with no recognized credentials/private keys.",
+        "D: 12×5 platform coverage validation passed; all feature status cells unchanged.",
+        "D: shared contract verifier passed using portable Node 24.24.0 under D:\\code\\tool-cache.",
+        "D: UTF-8 scan passed for 218 tracked source/configuration files.",
+        "D: pinned XcodeGen 2.49.1 release checksum matched upstream metadata; workflow YAML and whitespace checks passed.",
+        "D: exact-head Android, iOS, macOS and Windows artifacts matched GitHub digests and were scanned for unsafe ZIP paths, CRC failures and credential patterns.",
+        "Android artifacts from attempts 1/2/3 scanned; attempts 1/2 had no credential hits and attempt 3 passed 28/28. iOS 39/39 + 6/6; macOS checksum manifest and Windows installer SHA sidecar matched."
       ],
-      "artifact": null,
-      "artifacts": []
+      "artifact": {
+        "android_attempt3": 16759007814,
+        "ios": 16760395065,
+        "macos": 16759266253,
+        "windows": 16755214228
+      },
+      "artifacts": [
+        {
+          "platform": "android",
+          "attempt": 1,
+          "artifact_id": 16757195081,
+          "sha256": "0a9f9d17e94f2fee6d25da9de1a5bafe0d27c66c584dc6ac7ff6a151a46a6a66",
+          "scan": "45 entries, 16,900,968 bytes, no unsafe paths/CRC/credential hits; one teardown crash"
+        },
+        {
+          "platform": "android",
+          "attempt": 2,
+          "artifact_id": 16758096316,
+          "sha256": "26583813420ac3850acc84d364deb0e7cac4cd8a02d7b7b5e249355e3502420d",
+          "scan": "59 entries, 18,289,427 bytes, no unsafe paths/CRC/credential hits; one reorder-menu timeout"
+        },
+        {
+          "platform": "android",
+          "attempt": 3,
+          "artifact_id": 16759007814,
+          "sha256": "e4cd3a32959a9ec72f625be70c2e7d4b62c4e9bf999e002f5ab2e8186cda3b10",
+          "scan": "57 entries, 18,605,422 bytes, 28/28 passed, no unsafe paths/CRC/credential hits"
+        },
+        {
+          "platform": "ios",
+          "artifact_id": 16760395065,
+          "sha256": "d2c2e364c958b98ec131f9951db6a96c6b0af28e52379edad40eec623eb03861",
+          "scan": "1,348 entries, 121,938,997 bytes; 39/39 unit and 6/6 UI passed, no unsafe paths/CRC/credential hits"
+        },
+        {
+          "platform": "macos",
+          "artifact_id": 16759266253,
+          "sha256": "b1e5f63da1ba2433273355b6b44ee64a1bf8935c679446768397b3dc12d9e2ac",
+          "scan": "App ZIP 63dc6bf11411b2322e20dd487f41b4b9f97fffb0435b846f045e448642b400a1 and DMG d8a7ffd7c532307096bf8b482c65df82d41364bf45fad89f32c252dc30c17210 match manifest"
+        },
+        {
+          "platform": "windows",
+          "artifact_id": 16755214228,
+          "sha256": "0f85e67e9eed608a035f1739b699b77578b7c0f0ee0ab931a0123a449580b62b",
+          "scan": "installer sidecar checksum matches; no unsafe paths/CRC/credential hits"
+        }
+      ]
     }
   ]
 }

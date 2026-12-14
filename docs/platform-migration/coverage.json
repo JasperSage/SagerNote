@@ -1339,7 +1339,7 @@
     "coverage_status_changes": [],
     "note": "Exact head 6d05436 passed Repository Quality, Android (28/28 including Android 35 Compose E2E), Windows and macOS App/DMG/MCP/storage recovery. iOS has an assigned runner but remains in the XcodeGen install step; no simulator/XCTest result yet. Android and macOS outer artifact digests and embedded macOS checksums match GitHub; scans found no unsafe paths, CRC errors or actual credentials. Two generic password-pattern hits in the unchanged bundled Node scryptSync argument names are reviewed false positives. No coverage cells changed; T04/T05 remain in_progress."
   },
-  "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
   "current_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
   "previous_ci_snapshot": {
     "date": "2026-12-14",

@@ -1,4 +1,19 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Final exact-head result · 2026-12-14 · 21c2953
+
+### Five workflow result
+
+- Repository Quality #403 passed: sensitive-data scan, UTF-8, shared contracts and 12×5 matrix.
+- Android #298 attempt 3 passed 28/28. Attempts 1 and 2 failed on distinct paths: search-route Activity teardown crashed in Compose SlotWriter; reorder-menu E2E timed out waiting for its action after two legal moves. Both archives are retained and scanned; treat Android E2E stability as an open follow-up.
+- iOS #258 passed XcodeGen 2.49.1 checksum/install, project generation, simulator build, LaunchScreen, 39/39 unit tests and 6/6 UI tests (1,027 seconds).
+- macOS #233 and Windows #239 passed their exact-head desktop, storage/MCP, installer and packaging checks.
+
+The previously stalled 6d05436 iOS job was later cancelled after 21c2953 advanced the PR head. It did not produce build/test evidence. The new 21c2953 iOS job completed successfully.
+
+### Acceptance state and next work
+
+Set the latest automated validation head to 21c2953 only. Keep all 12×5 feature status cells unchanged and leave T04/T05 in_progress. Next, investigate the Android UI-test lifecycle/reorder flake, then continue physical-device process-kill, low-storage, interruption, accessibility, upgrade and recovery acceptance. No merge or release has been performed. Artifact hashes, scan counts, test failure names and local D: paths are recorded in [ci-21c2953-ios-xcodegen-pin.json](evidence/ci-21c2953-ios-xcodegen-pin.json).
+
 ## Latest CI handoff · 2026-12-14 · 21c2953
 
 ### Change and reason

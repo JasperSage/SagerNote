@@ -1,4 +1,12 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Final exact-head result · 2026-12-14 · 21c2953
+
+Android new-card draft recovery passed the full 28/28 Compose suite on attempt 3. Attempts 1 and 2 produced separate UI instability: a Compose SlotWriter crash while disposing the Activity after search-route return, and a menu visibility timeout after two card reorder operations. Preserve both artifact scans and investigate this flake before calling Android UI automation stable.
+
+The current iOS head passed pinned XcodeGen verification, Xcode project generation, simulator build, LaunchScreen check, 39/39 unit tests and 6/6 UI tests. macOS and Windows workflows passed their desktop builds, MCP/storage, package and checksum steps. Repository Quality passed sensitive scan, shared contracts, UTF-8 and 12×5 matrix checks.
+
+T04 remains in progress. No coverage status cell was promoted. Physical-device interruption, process kill, low storage, accessibility, upgrade and restore acceptance remain open. Exact runs and artifact hashes are in [the 21c2953 evidence record](../product/assessment-2026-12/evidence/ci-21c2953-ios-xcodegen-pin.json).
+
 ## Latest CI handoff · 2026-12-14 · 21c2953
 
 T04 remains in progress. Android new-card draft writes now serialize the latest snapshot and the exact 6d05436 Android run passed 28/28. The current code head [21c2953](https://github.com/JasperSage/SagerNote/commit/21c2953ba7afd598d9d8b9f5392bdce5b8e8efce) only changes iOS CI setup: install the pinned upstream XcodeGen 2.49.1 ZIP with a verified SHA-256 and a bounded download in Runner temporary storage.
