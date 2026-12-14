@@ -6,7 +6,7 @@
     "updated_at": "2026-12-14",
     "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "coverage_status_changes": [],
-    "current_issue": "Current code head 9efe763 changes only an Android UI test: the reorder-menu test reacquires the card action after each move and waits for the prior popup to close before reopening. The previous head 579fbef had passing Repository Quality, Windows and macOS, passing iOS XCTest, and Android unit/APK build passing; Android Compose E2E had three failed attempts (SlotWriter disposal crash, plugin resolution failure before tests, then reorder-menu timeout). New five-head workflows are all in progress; no new-head evidence is terminal yet.",
+    "current_issue": "Exact head 9efe763: Repository Quality (#388) passed, including sensitive-data and platform/schema checks; Android (#283) passed build/data tests and 28/28 Compose E2E. Android artifact 16704383900 is archived on D: with GitHub SHA-256 match; all 57 ZIP members (18,537,221 uncompressed bytes) scanned, with 0 unsafe paths, 0 CRC errors, and 0 credential-pattern hits. Windows (#224) is building the NSIS installer; macOS (#218) is running shared desktop host tests; iOS (#243) is building the simulator app on macos-26-intel. User-linked iOS run #48745167611 ended cancelled after 15 minutes with zero steps and no diagnostic logs; it is not current-head build/test evidence. The 579fbef predecessor iOS simulator/build and XCTest passed 39/39 unit plus 6/6 UI tests; its result bundle is archived and all 1,364 members were scanned. Keep latest_validation_head at e4dd021 until all exact-head workflows finish; no coverage status cells change.",
     "fix_commit": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
     "fix": "The current test-only patch replaces a cached SemanticsNodeInteraction with a fresh content-description lookup after each card move, scrolls it into view, waits for idle, and waits until the prior menu item disappears before reopening. It changes no application behavior, shared contract, storage, or MCP permissions.",
     "current_head_runs": [
@@ -31,27 +31,29 @@
       {
         "name": "repository_quality",
         "run_id": 49181700420,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700420"
       },
       {
         "name": "android",
         "run_id": 49181700409,
-        "status": "in_progress",
+        "status": "success",
         "url": "https://github.com/JasperSage/SagerNote/actions/runs/49181700409"
       }
     ],
     "local_checks": [
-      "On predecessor head 579fbef, Repository Quality, Windows and macOS passed; iOS simulator build, LaunchScreen and XCTest passed.",
-      "Android predecessor build/data unit tests passed but Compose E2E failed on attempt 1 with SlotWriter disposal crash, attempt 2 with plugin resolution outage before tests, and attempt 3 with reorder-menu timeout.",
-      "Commit 9efe763 has triggered the full five-workflow matrix; results are pending."
+      "Exact-head Repository Quality #388 passed its sensitive-data scan, shared contract, UTF-8, and 12×5 platform-matrix checks.",
+      "Exact-head Android #283 passed data/unit tests, APK assembly, and all 28 Android 35 Compose E2E cases (0 failures).",
+      "Android artifact 16704383900: D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip; SHA-256 3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853 matches GitHub. Full ZIP scan covered 57/57 files and 18,537,221 uncompressed bytes; 0 unsafe paths, 0 CRC errors, 0 credential-pattern hits.",
+      "On predecessor head 579fbef, iOS simulator build and LaunchScreen preflight passed; 39/39 unit tests and 6/6 UI tests passed. Result artifact 16704880281 is archived on D:; all 1,364 ZIP entries / 132,838,099 bytes scanned with 0 unsafe paths and 0 credential-pattern hits.",
+      "User-linked iOS run #48745167611 was cancelled after 15 minutes with no job steps or diagnostic logs. Current-head iOS #243 is a separate run on macos-26-intel and is compiling the simulator app.",
+      "Windows #224 is building its NSIS installer; macOS #218 has passed browser/contract/MCP checks and is running shared host unit tests. Neither is terminal yet."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Wait for the exact 9efe763 five-workflow results. Do not reuse predecessor results as current-head passes.",
-      "If Android reorder E2E passes, archive and scan the new-head Android artifact; if it fails, inspect report and interaction evidence before changing app behavior.",
-      "Archive and verify the previous-head iOS result bundle on D: and record XCTest counts.",
-      "Update coverage and PR handoff from terminal evidence; keep latest_validation_head at e4dd021 until exact-head workflows are complete."
+      "Wait for exact-head iOS #243, macOS #218, and Windows #224 terminal results; capture test counts, package checksums, storage recovery evidence, and diagnostic logs.",
+      "For the iOS result artifact, verify GitHub digest, ZIP integrity/path safety, and scan every member for credential patterns before recording it on D:.",
+      "Do not advance latest_validation_head or upgrade platform cells until all required exact-head workflows are complete; keep device, accessibility, low-storage, process-death, and upgrade acceptance explicitly open."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -98,8 +100,8 @@
       "artifact_sha256": "b679a8487937d8df33e10abc240bbf52392732b909e372bda6abfcc437feed23"
     },
     "artifact_archive": {
-      "root": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head",
-      "current_head": "579fbef2081f65fb259464a8430e0e7b3d06c0f5",
+      "root": "D:\\code\\_sagernote_ci_artifacts_20261214",
+      "current_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
       "items": [
         {
           "platform": "android",
@@ -148,20 +150,58 @@
           "artifact": 16702882763,
           "sha256": "a5309c1b1ea2b6afc431b63577c00e9729797880690247f38e01ea7174939b4e",
           "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\579fbef-current-head\\macos\\sagernote-t06-asset-pages-macos.zip"
+        },
+        {
+          "platform": "android",
+          "attempt": 1,
+          "code_head": "9efe76323dadaf2a06133200f40e8a9f70c3065e",
+          "artifact": 16704383900,
+          "sha256": "3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853",
+          "scan": {
+            "entries": 57,
+            "files_scanned": 57,
+            "uncompressed_bytes_scanned": 18537221,
+            "unsafe_paths": 0,
+            "zip_crc_error": null,
+            "credential_pattern_hits": 0,
+            "sha256": "3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853",
+            "digest_matches": true
+          },
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip"
         }
       ],
       "current_head_artifacts": {
         "android": {
-          "status": "failed_after_retries"
+          "status": "passed",
+          "run": 49181700409,
+          "artifact": 16704383900,
+          "sha256": "3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853",
+          "scan": {
+            "entries": 57,
+            "files_scanned": 57,
+            "uncompressed_bytes_scanned": 18537221,
+            "unsafe_paths": 0,
+            "zip_crc_error": null,
+            "credential_pattern_hits": 0,
+            "sha256": "3cd66c0efd2a8b2f0d594a638e5c5be55de98bc7524c93257dea717b60b8b853",
+            "digest_matches": true
+          },
+          "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\9efe763-current-head\\android\\sagernote-android-283-1.zip"
         },
         "ios": {
-          "status": "in_progress"
+          "status": "in_progress",
+          "run": 49181700403,
+          "step": "Build iOS simulator app"
         },
         "windows": {
-          "status": "passed"
+          "status": "in_progress",
+          "run": 49181700430,
+          "step": "Build Windows NSIS installer"
         },
         "macos": {
-          "status": "passed"
+          "status": "in_progress",
+          "run": 49181700394,
+          "step": "Run shared desktop host unit tests"
         }
       }
     },
@@ -229,8 +269,9 @@
         49181700409
       ],
       "local_checks": [
-        "No application code or shared contract changed.",
-        "Exact-head Repository Quality and four platform workflows are running."
+        "Repository Quality #388 passed on exact head 9efe763, including sensitive-data and shared-contract checks.",
+        "Android #283 passed all 28 Compose E2E tests; its artifact digest matches GitHub and the full archive scan found no unsafe paths, CRC errors, or credential patterns.",
+        "Windows #224, macOS #218, and iOS #243 are still running; latest_validation_head remains e4dd021."
       ],
       "coverage_status_changes": []
     },
