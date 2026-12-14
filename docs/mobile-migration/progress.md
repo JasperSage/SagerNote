@@ -1,3 +1,7 @@
+## 2026-12-14 · iOS 草稿后台恢复与目录导航复测
+
+PR #1 当前头 [4a1f7a2](https://github.com/JasperSage/SagerNote/commit/4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65) 的 iOS XCTest 正在执行。XcodeGen、模拟器构建和 LaunchScreen 已通过；父头 80722a6 的 39/39 单测通过，新增后台/前台草稿恢复 UI 用例通过。唯一失败场景是嵌套目录测试用键盘 Return 创建画板后没有打开目标路由；测试已改为点击可见“创建”按钮，当前头等待完整 UI 套件结果。T04/T05 和 iOS 平台状态不变，保持 partial，不能将模拟器验证等同真机恢复验收。
+
 ## 2026-12-14 · T04/T05 最新接续（代码头 ebe278f）
 
 PR #1 当前代码头 [ebe278f](https://github.com/JasperSage/SagerNote/commit/ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd)，仍开放、未合并。
