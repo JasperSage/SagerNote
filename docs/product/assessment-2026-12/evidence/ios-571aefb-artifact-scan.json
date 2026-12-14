@@ -22,5 +22,18 @@
     "unit_tests": "39/39 passed",
     "ui_tests": "5/6 passed",
     "sole_failure": "CanvasFlowUITests/testNewCardDraftReturnsAfterEditorCloseAndAppRestart: app remained foreground after synthetic Home press; later relaunch draft restoration and save assertions passed, but background flush was not exercised."
-  }
+  },
+  "video_triage": {
+    "extracted_recording": "D:\\code\\_sagernote_ci_artifacts_20261214\\571aefb\\ios\\failure-evidence\\test-screen-recording.mp4",
+    "duration_seconds": 127.1566667,
+    "observation_seconds": 72.5,
+    "observed_state": "The iOS SpringBoard Home screen is visible after the test's synthetic Home press.",
+    "implication": "The app visibly left the foreground even though XCTest did not accept the app's runningBackground/runningBackgroundSuspended state. The test should assert SpringBoard foreground instead."
+  },
+  "extracted_evidence": [
+    "failure-evidence/test-screen-recording.mp4",
+    "failure-evidence/app-ui-hierarchy.decoded.txt",
+    "failure-evidence/board-after-relaunch.png",
+    "triage.md"
+  ]
 }
