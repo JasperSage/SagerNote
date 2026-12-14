@@ -1,4 +1,10 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Latest CI handoff · 2026-12-14 · 21c2953
+
+T04 remains in progress. Android new-card draft writes now serialize the latest snapshot and the exact 6d05436 Android run passed 28/28. The current code head [21c2953](https://github.com/JasperSage/SagerNote/commit/21c2953ba7afd598d9d8b9f5392bdce5b8e8efce) only changes iOS CI setup: install the pinned upstream XcodeGen 2.49.1 ZIP with a verified SHA-256 and a bounded download in Runner temporary storage.
+
+The previous iOS job [#49287757097](https://github.com/JasperSage/SagerNote/actions/runs/49287757097) remained in XcodeGen installation for over 35 minutes and did not build or test the app. The new exact-head job [#49296506968](https://github.com/JasperSage/SagerNote/actions/runs/49296506968) is pending. Repository Quality [#49296507345](https://github.com/JasperSage/SagerNote/actions/runs/49296507345) passed; Android, Windows and macOS current-head workflows are still running. Keep editor recovery/navigation acceptance and all feature status cells unchanged until the new iOS workflow and device scenarios are evidenced.
+
 
 PR #1 新头 [6d05436](https://github.com/JasperSage/SagerNote/commit/6d054360b671aa585e533d3fe21e09b20e796930) 修复 Android 新建卡片的自动保存反馈与快照顺序：每次编辑立即显示“正在保存到本机…”，只有当前标题和正文确实写入后才显示“草稿已保存到本机。”；单一 `snapshotFlow/collectLatest` 保存器串行处理最新快照；草稿恢复读取尚未结束时的输入不会被延迟恢复覆盖。Compose E2E 增加正文输入值断言。
 

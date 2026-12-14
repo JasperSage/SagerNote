@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "code_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+  "previous_code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
+  "change": {
+    "scope": "iOS GitHub Actions tool installation only",
+    "summary": "Replace brew install xcodegen with the official pinned 2.49.1 release ZIP, bounded download/retry, SHA-256 verification, isolated Runner-temp installation and version check.",
+    "workflow_path": ".github/workflows/ios.yml"
+  },
+  "upstream_release": {
+    "project": "yonaskolb/XcodeGen",
+    "version": "2.49.1",
+    "release_url": "https://github.com/yonaskolb/XcodeGen/releases/tag/2.49.1",
+    "asset_url": "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip",
+    "sha256": "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b",
+    "digest_source": "https://api.github.com/repos/yonaskolb/XcodeGen/releases/latest",
+    "local_download_path": "D:\\code\\_sagernote_ci_artifacts_20261214\\xcodegen-2.49.1.zip",
+    "local_sha256_matches": true
+  },
+  "superseded_ios_run": {
+    "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
+    "run_id": 49287757097,
+    "job_id": 151649926315,
+    "status": "in_progress at last check",
+    "step": "Install XcodeGen",
+    "elapsed_in_step_minutes_at_last_check": 35,
+    "build_or_test_started": false,
+    "logs_available": false,
+    "interpretation": "Superseded by the exact-head installer change. This is a stalled infrastructure/tool-install step, not source-code pass/failure evidence."
+  },
+  "current_head_runs": [
+    {
+      "name": "repository_quality",
+      "run_id": 49296507345,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507345"
+    },
+    {
+      "name": "android",
+      "run_id": 49296507447,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507447"
+    },
+    {
+      "name": "ios",
+      "run_id": 49296506968,
+      "status": "pending",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506968"
+    },
+    {
+      "name": "macos",
+      "run_id": 49296506955,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296506955"
+    },
+    {
+      "name": "windows",
+      "run_id": 49296507071,
+      "status": "in_progress",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49296507071"
+    }
+  ],
+  "local_checks": [
+    "scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
+    "scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+    "packages/contracts/verify.cjs passed with portable Node 24.24.0 from D:\\code\\tool-cache.",
+    "scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+    "iOS workflow YAML parsed and the pinned XcodeGen version and digest were checked.",
+    "git whitespace check passed for the workflow change.",
+    "Downloaded XcodeGen ZIP SHA-256 matched GitHub release metadata; Node ZIP SHA-256 matched official Node.js SHASUMS."
+  ],
+  "coverage": {
+    "features": 12,
+    "platforms": 5,
+    "status_cells_changed": false,
+    "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+  },
+  "limitations": [
+    "Current-head iOS job is still pending; its new installer, simulator build, LaunchScreen and XCTest are not yet verified.",
+    "Android/macOS/Windows workflows for 21c2953 are still running.",
+    "Physical-device, process-death, low-storage, system interruption, accessibility and upgrade-recovery acceptance remain open."
+  ],
+  "portable_node_runtime": {
+    "version": "24.24.0",
+    "archive_url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
+    "shasums_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+    "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc",
+    "local_path": "D:\\code\\tool-cache\\node-v24.24.0-win-x64.zip",
+    "verified": true
+  }
+}

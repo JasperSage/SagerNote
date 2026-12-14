@@ -1,4 +1,20 @@
 ## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+## Latest CI handoff · 2026-12-14 · 21c2953
+
+### Change and reason
+
+PR #1 head [21c2953](https://github.com/JasperSage/SagerNote/commit/21c2953ba7afd598d9d8b9f5392bdce5b8e8efce) replaces Homebrew XcodeGen installation with the official 2.49.1 release ZIP. The workflow pins and checks SHA-256 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b, downloads with connection/total time limits and retries, installs under RUNNER_TEMP, and verifies the CLI version.
+
+### Current evidence
+
+The prior 6d05436 iOS job [#49287757097](https://github.com/JasperSage/SagerNote/actions/runs/49287757097) remained at XcodeGen installation for over 35 minutes, with no readable log or downstream build/test step. It was still active at last check and is not source-code evidence. The new exact-head iOS run [#49296506968](https://github.com/JasperSage/SagerNote/actions/runs/49296506968) is pending. Repository Quality #403 passed; Android #298, Windows #239 and macOS #233 are still running.
+
+D: checks passed: source sensitive-data scan; 12×5 matrix validator with no status changes; shared contract verifier on portable Node 24.24.0; source UTF-8 scan; iOS workflow YAML parse; whitespace check. The Node portable ZIP SHA-256 matched the official Node.js release SHASUMS. The XcodeGen release ZIP matched the digest returned by the upstream GitHub release metadata.
+
+### Next step
+
+Verify that the pending iOS run acquires a runner and gets beyond the pinned installer. Require successful project generation, simulator build, LaunchScreen and XCTest before recording iOS CI as validated. Leave the five-platform feature statuses and latest fully validated head unchanged until all exact-head workflows complete. Physical-device, accessibility, process-death, low-storage and upgrade recovery remain open.
+
 
 PR #1 新头 [6d05436](https://github.com/JasperSage/SagerNote/commit/6d054360b671aa585e533d3fe21e09b20e796930) 修复 Android 新建卡片的自动保存反馈与快照顺序：每次编辑立即显示“正在保存到本机…”，只有当前标题和正文确实写入后才显示“草稿已保存到本机。”；单一 `snapshotFlow/collectLatest` 保存器串行处理最新快照；草稿恢复读取尚未结束时的输入不会被延迟恢复覆盖。Compose E2E 增加正文输入值断言。
 
