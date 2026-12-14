@@ -44,7 +44,9 @@
     "local_checks": [
       "Repository Quality #49201479592 passed source sensitive-data, UTF-8, shared schema and 12×5 platform coverage checks.",
       "D: python scripts/check_sensitive_data.py passed; docs JSON, git diff --check and git show --check passed.",
-      "D: all four CI ZIP artifacts were downloaded without overwriting files; GitHub SHA-256 digests matched. Recursive CRC/path/UTF-8 credential-pattern scan: 0 CRC errors, 0 unsafe paths, 0 credential hits; see artifact-scan-v2.json."
+      "D: all four CI ZIP artifacts were downloaded without overwriting files; GitHub SHA-256 digests matched. Recursive CRC/path/UTF-8 credential-pattern scan: 0 CRC errors, 0 unsafe paths, 0 credential hits; see artifact-scan-v2.json.",
+      "D: after expanding sparse checkout, python packages/contracts/verify.py passed Draft 2020-12, legacy inline assets, sidecar paths, checksums, extra-member and traversal rejection.",
+      "D: python scripts/verify_platform_coverage.py passed 12×5; node scripts/verify_source_encoding.mjs verified 218 tracked source/config files. Local Android JDK/SDK and Xcode are unavailable, so native builds remain CI-only."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
@@ -638,6 +640,14 @@
         "sha256": "0e0716e97f8fd9a3ce066d73004124fbf9ff24d6ee4969de4b847fe268f58e76",
         "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\ebe278f\\ios\\sagernote-ios-test-results-246.zip"
       }
+    },
+    "local_checkout": {
+      "path": "D:\\code\\SagerNote-t04-checkout-20261214",
+      "branch": "codex/android-agent-credential-clear",
+      "head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "sparse_checkout": false,
+      "preserved_local_branch": "preserve-codex-android-agent-credential-clear-20261214",
+      "note": "Sparse checkout was expanded only inside the D: SagerNote clone after confirming a clean tree. Earlier local contract/coverage errors were missing sparse files; after expansion all checks passed."
     }
   },
   "tasks": [
@@ -3931,7 +3941,22 @@
           "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
         }
       ],
-      "result": "Five exact-head workflows passed; artifact digests and recursive scans passed."
+      "result": "Five exact-head workflows passed; artifact digests and recursive scans passed.",
+      "local_checkout": {
+        "path": "D:\\code\\SagerNote-t04-checkout-20261214",
+        "branch": "codex/android-agent-credential-clear",
+        "head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+        "sparse_checkout": false,
+        "preserved_local_branch": "preserve-codex-android-agent-credential-clear-20261214",
+        "note": "Sparse checkout was expanded only inside the D: SagerNote clone after confirming a clean tree. Earlier local contract/coverage errors were missing sparse files; after expansion all checks passed."
+      },
+      "local_checks": [
+        "sensitive-data scan passed",
+        "shared data contract passed",
+        "12×5 platform coverage passed",
+        "UTF-8 verified for 218 files",
+        "no local JDK/Android SDK/Xcode"
+      ]
     }
   ]
 }

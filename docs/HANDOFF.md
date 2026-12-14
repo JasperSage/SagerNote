@@ -4,7 +4,7 @@ PR #1 仍开放、未合并。产品修复 [526267a](https://github.com/JasperSa
 
 - 五个精确头 workflow 全部通过：Repository Quality [#391](https://github.com/JasperSage/SagerNote/actions/runs/49201479592)、Android [#286](https://github.com/JasperSage/SagerNote/actions/runs/49201479962)、iOS [#246](https://github.com/JasperSage/SagerNote/actions/runs/49201478760)、Windows [#227](https://github.com/JasperSage/SagerNote/actions/runs/49201478698)、macOS [#221](https://github.com/JasperSage/SagerNote/actions/runs/49201478683)。Android E2E 删除防抖落盘草稿后将 Activity 移至 CREATED，最新标题和正文成功由 ON_STOP 重写并可恢复。
 - iOS：模拟器 App、LaunchScreen、39/39 单测与 6/6 UI 测试通过；UI 套件 655.098 秒，含关窗、重启和草稿恢复场景。Windows/macOS 完成浏览器、MCP、存储恢复、桌面宿主和打包检查。PR 预览发布步骤为 skipped，没有创建 Release。
-- Repository Quality 的敏感数据、UTF-8、共享 Schema 与 12×5 覆盖校验通过；D 盘再次扫描源文件与 JSON/whitespace 检查也通过。
+- Repository Quality 的敏感数据、UTF-8、共享 Schema 与 12×5 覆盖校验通过。D 盘完整检出已从稀疏模式展开；此前本地合同/覆盖命令因源码未拉取而报缺失，扩展后 `python packages/contracts/verify.py`、`python scripts/verify_platform_coverage.py`、`node scripts/verify_source_encoding.mjs`（218 个文件）、敏感数据扫描均通过。原生 Android/iOS 构建仍用 CI 验证。
 - Android、Windows、macOS、iOS 构建/测试产物已归档到 `D:\code\_sagernote_ci_artifacts_20261214\ebe278f`。四个 ZIP 的 GitHub digest 均匹配；完整性、UTF-8 文本凭证特征和路径扫描结果为：Android 192 项 / 126 文本成员，Windows 2 / 1，macOS 32 / 14，iOS 1,338 / 114；各包 CRC 错误、路径越界、凭证特征命中均为 0。完整 SHA-256 和复扫报告见 `artifact-scan-v2.json`。
 - 覆盖状态格没有升级。T04 仍为 `in_progress`，草稿恢复在五个平台仍为 `partial`：真机强杀、低存储、系统级输入中断、VoiceOver/辅助功能、升级及恢复范围尚未验收。模拟器和桌面 CI 不等于真机验收。
 
