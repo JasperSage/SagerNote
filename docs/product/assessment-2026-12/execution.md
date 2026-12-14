@@ -1,3 +1,18 @@
+## 最新执行（2026-12-14 · PR #1 head 6d05436 · 四组 CI 通过，iOS runner 等待 XcodeGen）
+
+PR #1 新头 [6d05436](https://github.com/JasperSage/SagerNote/commit/6d054360b671aa585e533d3fe21e09b20e796930) 修复 Android 新建卡片的自动保存反馈与快照顺序：每次编辑立即显示“正在保存到本机…”，只有当前标题和正文确实写入后才显示“草稿已保存到本机。”；单一 `snapshotFlow/collectLatest` 保存器串行处理最新快照；草稿恢复读取尚未结束时的输入不会被延迟恢复覆盖。Compose E2E 增加正文输入值断言。
+
+- e14f388 Android run [#49283644613](https://github.com/JasperSage/SagerNote/actions/runs/49283644613)：APK、数据/JVM 测试通过，草稿恢复 E2E 在保存提示出现后读到旧快照、正文为空。artifact [16750841431](https://github.com/JasperSage/SagerNote/actions/runs/49283644613/artifacts/16750841431) SHA-256 `d251da54777d447adb094a30fb3e2ce55ecf5c68bd826c4ef5ca2d30d523446d`；59 项、CRC/危险路径/凭证命中均为 0。
+- 修复头 Android [#49287757118](https://github.com/JasperSage/SagerNote/actions/runs/49287757118) 已通过：Android 35 构建与 E2E 共 28/28。artifact [16751706579](https://github.com/JasperSage/SagerNote/actions/runs/49287757118/artifacts/16751706579) SHA-256 `27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b` 与 GitHub digest 一致；57 项、28 个测试、0 失败、路径/CRC/凭证扫描无命中。
+- Repository Quality [#49287757182](https://github.com/JasperSage/SagerNote/actions/runs/49287757182)、Windows [#49287757115](https://github.com/JasperSage/SagerNote/actions/runs/49287757115) 和 macOS [#49287757065](https://github.com/JasperSage/SagerNote/actions/runs/49287757065) 已通过。macOS artifact [16752386988](https://github.com/JasperSage/SagerNote/actions/runs/49287757065/artifacts/16752386988) SHA-256 `bfe84fae11e79fd2738451a67aae60095ef785ba96bc66c99720424b60154c13`；App ZIP/DMG 内层 checksum 均匹配，嵌套 ZIP 29 项、CRC/路径错误为 0。T06 artifact [16752480197](https://github.com/JasperSage/SagerNote/actions/runs/49287757065/artifacts/16752480197) SHA-256 `a27ddbd5196f87b10d38575963caec0462cf1f880153883be9c0945a236d4103`，扫描通过。macOS 二进制的通用 `password=` 规则有两次 Node `scryptSync(password, …)` 参数名误报；已查看对应代码字符串，无凭证值，实际凭证发现为 0。扫描明细见下方机器记录。
+- iOS [#49287757097](https://github.com/JasperSage/SagerNote/actions/runs/49287757097) runner 已分配，但从 12:41:57Z 起仍停在 `brew install xcodegen`，尚未开始 Xcode 项目生成、模拟器构建或 XCTest；当前没有 iOS 通过/失败结果。
+- 用户报告旧 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611)：job `cancelled`、0 steps、runner_id 0、runner 名称为空且无日志。只能确认 runner 未分配，取消原因未知；不归因于应用代码。e14f388 的 iOS job 因 PR 头推进取消于 XCTest 步骤，不能算测试通过或失败。
+- D 盘源码敏感扫描、12×5 覆盖校验、Node 24.24.0 共享契约、218 文件 UTF-8 与 Android 代码 `git diff --check` 通过。此机没有 JDK/Android SDK，Android 构建由 GitHub CI 验证。覆盖格未改变；T04/T05 仍 `in_progress`；真机、强杀、低存储、系统输入中断、升级与辅助功能验收未完成。
+
+下一步等待 6d05436 iOS run 进入模拟器构建/XCTest或以明确 job 结论结束；收齐后更新最终覆盖快照和 PR 交接。PR #1/#2 保持开放，不合并、不发布。
+
+---
+
 ## 最新执行（2026-12-14 · PR #1 head 986246e · iOS 焦点隔离复验中）
 
 PR #1 新提交 [986246e](https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f) 只修改 iOS UI 测试收尾：搜索查询断言通过后关闭搜索，并等待搜索框与系统键盘退出，避免下一条 UI 测试继承残留焦点。上一头 3353d2a 的失败集中在测试间状态清理：搜索往返测试结束时键盘仍聚焦，随后新建流程点击名称框耗时约 60 秒且未获得键盘焦点。此次只做测试隔离修复，应用逻辑、共享 Schema、数据格式、存储、Agent 与 MCP 均未变。

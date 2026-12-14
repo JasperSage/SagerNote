@@ -4,59 +4,63 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-14",
-    "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+    "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
     "coverage_status_changes": [],
-    "current_issue": "On exact head 986246e, Repository Quality, Android (28/28), Windows and macOS passed. The iOS simulator build, LaunchScreen and 39/39 unit tests passed; UI 3/6 passed with 4 assertion failures across 3 cases. Search-test app launch timed out in Xcode before the test body ran; the Agent edit test could not locate the Markdown quote menu item; the library scroll test's isHittable check contradicted button geometry and the subsequent successful tap/navigation. Artifact 16747622392 matches GitHub SHA-256 and passed ZIP/credential/path scanning. Local test-only fixes now use frame/keyboard geometry for the create action and the declared markdown-format-quote identifier with coordinate taps; these fixes have not yet been pushed or validated.",
-    "fix_commit": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
-    "fix": "After validating search query restoration, the iOS UI test closes search and waits for the field and software keyboard to disappear, preventing cross-test first-responder leakage. No product runtime, schema, storage or MCP behavior changed.",
+    "current_issue": "On e14f388, Android APK/data/JVM passed but draft-recovery E2E read an empty body after the UI showed a stale saved status. 6d05436 serializes latest-snapshot writes and resets feedback on edits; Android 28/28 now passes. Repository Quality, Windows and macOS pass; iOS is assigned but has not advanced past XcodeGen installation.",
+    "fix_commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+    "fix": "Android new-card draft autosaves now use one latest-snapshot flow with cancellation-aware serialized writes; only the current content may set the saved indicator, and user input is not overwritten by a late restore read. Added a Compose assertion for typed Markdown before verifying persistence.",
     "current_head_runs": [
       {
         "name": "repository_quality",
-        "run_id": 49268625250,
+        "run_id": 49287757182,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757182"
       },
       {
         "name": "android",
-        "run_id": 49268625062,
+        "run_id": 49287757118,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
-      },
-      {
-        "name": "windows",
-        "run_id": 49268625057,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+        "job_id": 151646853361,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757118"
       },
       {
         "name": "ios",
-        "run_id": 49268625126,
-        "status": "failure",
-        "job_id": 151580785280,
-        "step": "Run iOS unit tests",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
+        "run_id": 49287757097,
+        "status": "in_progress",
+        "job_id": 151649926315,
+        "step": "Install XcodeGen",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757097"
       },
       {
         "name": "macos",
-        "run_id": 49268625077,
+        "run_id": 49287757065,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
+        "job_id": 151646852235,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757065"
+      },
+      {
+        "name": "windows",
+        "run_id": 49287757115,
+        "status": "success",
+        "job_id": 151646852202,
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757115"
       }
     ],
     "local_checks": [
-      "D: python scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
-      "D: python scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
-      "D: python packages/contracts/verify.py passed with Node 24.24.0 (Draft 2020-12, legacy inline assets, sidecar bundle paths, checksums, extra-member and traversal rejection).",
-      "D: node scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
-      "D: staged git diff --check passed for the iOS UI-test change."
+      "D: sensitive-data scan passed; no recognized credentials/private keys.",
+      "D: 12×5 platform coverage validation passed; status cells unchanged.",
+      "D: shared contracts passed with Node 24.24.0.",
+      "D: UTF-8 verified for 218 tracked code/config files.",
+      "D: Android code diff check passed.",
+      "This Windows host has no configured JDK or Android SDK; exact-head Android build and emulator suite passed on GitHub CI."
     ],
     "performance_snapshot": "579fbef T06 used 8 MiB / 342×24 KiB, 30 cold samples, 16 MiB/process budget; 0 unauthorized bytes; cancellation returned 24 KiB and left 341 pages unrequested; startup integrity 0 full-file reads / 128 range reads. Windows p95 106.36 ms fresh-process / 14.24 ms first byte. macOS p95 204.60 ms / 35.87 ms. CI runner only; artifact details are archived on D:.",
     "next_steps": [
-      "Review the iOS #255 structured failures and keep the scanned result bundle on D:.",
-      "Commit and push the local UI-test corrections for the false-negative create hittable assertion and Markdown quote menu locator/action.",
-      "Rerun all exact-head workflows; confirm the search-test launch and quote formatting behavior on the simulator before claiming iOS UI coverage.",
-      "Refresh the coverage snapshot, task queue and handoff only with completed evidence; keep status cells unchanged and T04/T05 in_progress.",
-      "Refresh PR #1/#2 handoff and artifact scan after exact-head validation; keep both PRs open without merge or release."
+      "Wait for exact-head iOS XcodeGen setup to complete or fail; then collect simulator/XCTest evidence.",
+      "Download and scan the current-head iOS artifact if produced; current Android/macOS/Windows artifacts and checksum manifests are verified on D:.",
+      "Set latest_validation_head only after all five exact-head workflows finish; keep feature coverage cells unchanged.",
+      "Keep T04/T05 in_progress until physical-device, process-death, low-storage, interruption, accessibility and upgrade recovery acceptance is documented.",
+      "Update PR #1/#2 handoff after iOS terminal result; keep both open without merge/release."
     ],
     "previous_ios_failure": {
       "run": 49149609885,
@@ -969,46 +973,47 @@
       "fix_summary": "Dismiss the search field and verify keyboard dismissal at the end of the preceding UI test."
     },
     "active_validation": {
-      "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+      "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
       "status": "in_progress",
       "expected_workflows": [
         {
           "name": "repository_quality",
-          "run_id": 49268625250,
+          "run_id": 49287757182,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757182"
         },
         {
           "name": "android",
-          "run_id": 49268625062,
+          "run_id": 49287757118,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
-        },
-        {
-          "name": "windows",
-          "run_id": 49268625057,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+          "job_id": 151646853361,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757118"
         },
         {
           "name": "ios",
-          "run_id": 49268625126,
+          "run_id": 49287757097,
           "status": "in_progress",
-          "job_id": 151580785280,
+          "job_id": 151649926315,
           "step": "Install XcodeGen",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757097"
         },
         {
           "name": "macos",
-          "run_id": 49268625077,
-          "status": "in_progress",
-          "job_id": 151580785394,
-          "step": "Run shared browser and desktop layout checks",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
+          "run_id": 49287757065,
+          "status": "success",
+          "job_id": 151646852235,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757065"
+        },
+        {
+          "name": "windows",
+          "run_id": 49287757115,
+          "status": "success",
+          "job_id": 151646852202,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757115"
         }
       ],
       "coverage_status_changes": [],
-      "note": "Only test isolation changed; no platform feature status promotion."
+      "note": "Repository Quality, Android 28/28, Windows and macOS passed. iOS runner is assigned but remains in Install XcodeGen; no XCTest result yet."
     }
   },
   "tasks": [
@@ -1543,7 +1548,8 @@
           "Android #258 attempt 2 on ad33315 did not reproduce attempt 1's off-main Compose dialog disposal. It instead failed reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks at SagerAppTest.kt:317 after two legal moves, with Up still enabled. 28 E2E cases ran; one failed and emulator was offline at teardown. Artifact 16654025675 (SHA-256 9864216822319eb12bb21c5ad0b27f26818680ef60b4fcdcbbd5e59cd3116a32) archived on D. Third retry job 150911256323 is running; keep T04 in_progress.",
           "526267a adds synchronous Activity ON_STOP draft flush for both existing-card and new-card Android editors through EditorDraftStore (Keystore AES-GCM + AtomicFile); exact-head E2E initially failed before lifecycle assertions because manual Compose clock blocked text input.",
           "ebe278f changes the Compose E2E to type with the normal clock, wait for the debounce file, remove it, move Activity to CREATED, and assert the latest title/body are synchronously rewritten. New exact-head CI is pending; keep T04 partial.",
-          "At ebe278f, Android run #286 passed the lifecycle Compose E2E after clearing the debounce file and confirming ON_STOP rewrote the latest encrypted draft; exact-head Repository Quality, Android, iOS, Windows and macOS workflows all passed. iOS #246: 39/39 unit and 6/6 UI tests passed. Keep T04 in_progress and platform cells partial until physical/system recovery acceptance."
+          "At ebe278f, Android run #286 passed the lifecycle Compose E2E after clearing the debounce file and confirming ON_STOP rewrote the latest encrypted draft; exact-head Repository Quality, Android, iOS, Windows and macOS workflows all passed. iOS #246: 39/39 unit and 6/6 UI tests passed. Keep T04 in_progress and platform cells partial until physical/system recovery acceptance.",
+          "On e14f388 Android #296, draft-recovery E2E read an empty body after a stale saved-status message. On 6d05436, serialized latest-snapshot autosave passed Android #297 (28/28). macOS #232 App/DMG, packaged MCP and storage recovery also passed; artifacts 16751706579, 16752386988 and 16752480197 match GitHub digests. Recursive ZIP path/CRC scans passed; two generic Node scryptSync password-argument string matches were reviewed as non-secret false positives. iOS #257 has no simulator/XCTest result yet. Keep T04 in_progress for real-device/system recovery gaps."
         ],
         "ci_runs": [
           {
@@ -2267,6 +2273,42 @@
             "commit": "ad33315d4d53b163df2aa753057f59e02f930907",
             "result": "attempt 1 and retry 2 each had one of 28 Compose E2E failures: first stale-draft Dialog disposal off-main, second reorder Up remained enabled at the third move. Emulator offline at teardown. Artifacts 16653171355 and 16654025675 archived on D; retry 3 job 150911256323 in progress.",
             "url": "https://github.com/JasperSage/SagerNote/actions/runs/49058729879"
+          },
+          {
+            "name": "Android run #296",
+            "commit": "e14f388485a2c8a4cc3c6ba51195bf14bb2e9827",
+            "result": "failed — data/JVM/APK passed; new-card draft restore E2E found an empty body after stale saved-status UI. Artifact 16750841431 SHA-256 d251da54777d447adb094a30fb3e2ce55ecf5c68bd826c4ef5ca2d30d523446d; recursive ZIP scan clean.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49283644613"
+          },
+          {
+            "name": "Android run #297",
+            "commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+            "result": "success — data/JVM/APK and Android 35 Compose E2E 28/28, including draft recovery. Artifact 16751706579 SHA-256 27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b; 57 entries, 28 tests, 0 failures, CRC/path/credential scans clean.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757118"
+          },
+          {
+            "name": "Repository Quality run #402",
+            "commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+            "result": "success — sensitive-data, UTF-8, shared contract and 12×5 coverage checks.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757182"
+          },
+          {
+            "name": "Windows run #238",
+            "commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+            "result": "success — Web/browser/MCP, Tauri/Rust, installer, storage-recovery checks.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757115"
+          },
+          {
+            "name": "macOS run #232",
+            "commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+            "result": "success — WebKit, host tests, App/DMG build, packaged MCP and storage recovery passed; artifacts scanned on D:.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757065"
+          },
+          {
+            "name": "iOS run #257",
+            "commit": "6d054360b671aa585e533d3fe21e09b20e796930",
+            "result": "in progress — runner assigned, still installing XcodeGen; no simulator/XCTest result.",
+            "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757097"
           }
         ],
         "limitations": [
@@ -4318,6 +4360,84 @@
         "UTF-8 verified for 218 files",
         "no local JDK/Android SDK/Xcode"
       ]
+    },
+    {
+      "date": "2026-12-14",
+      "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
+      "summary": "Android latest-snapshot autosave fix after exact-head draft recovery E2E failure.",
+      "status": "in_progress",
+      "workflow_runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49287757182,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757182"
+        },
+        {
+          "name": "android",
+          "run_id": 49287757118,
+          "status": "success",
+          "job_id": 151646853361,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757118"
+        },
+        {
+          "name": "ios",
+          "run_id": 49287757097,
+          "status": "in_progress",
+          "job_id": 151649926315,
+          "step": "Install XcodeGen",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757097"
+        },
+        {
+          "name": "macos",
+          "run_id": 49287757065,
+          "status": "success",
+          "job_id": 151646852235,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757065"
+        },
+        {
+          "name": "windows",
+          "run_id": 49287757115,
+          "status": "success",
+          "job_id": 151646852202,
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757115"
+        }
+      ],
+      "result": "Android 28/28, Repository Quality, Windows and macOS passed. iOS runner assigned but still in XcodeGen installation; no simulator/XCTest evidence. Coverage unchanged.",
+      "local_checks": [
+        "D: scripts/check_sensitive_data.py passed with no recognized credentials or private keys.",
+        "D: scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+        "D: packages/contracts/verify.py passed using Node 24.24.0 (Draft 2020-12, sidecar/checksum/archive traversal checks).",
+        "D: scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+        "D: git diff --check passed for the two Android files.",
+        "This Windows host has no configured JDK or Android SDK; local Gradle build is unavailable. Exact-head Android build and emulator suite passed on GitHub CI."
+      ],
+      "artifact": {
+        "id": 16751706579,
+        "sha256": "27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b",
+        "scan": "57 entries, 28 testcases, 0 failures, 0 unsafe paths, 0 CRC errors, 0 credential pattern hits."
+      },
+      "artifacts": {
+        "android": {
+          "id": 16751706579,
+          "sha256": "27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b",
+          "tests": 28,
+          "failed": 0,
+          "unsafe_paths": 0,
+          "crc_errors": 0,
+          "credential_pattern_hits": 0
+        },
+        "macos": {
+          "preview_artifact": 16752386988,
+          "sha256": "bfe84fae11e79fd2738451a67aae60095ef785ba96bc66c99720424b60154c13",
+          "t06_artifact": 16752480197,
+          "t06_sha256": "a27ddbd5196f87b10d38575963caec0462cf1f880153883be9c0945a236d4103",
+          "unsafe_paths": 0,
+          "crc_errors": 0,
+          "actual_credential_hits": 0,
+          "reviewed_false_positives": 2
+        }
+      }
     }
   ]
 }

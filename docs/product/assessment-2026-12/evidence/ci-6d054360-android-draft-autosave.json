@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "code_head": "6d054360b671aa585e533d3fe21e09b20e796930",
+  "code_commit_url": "https://github.com/JasperSage/SagerNote/commit/6d054360b671aa585e533d3fe21e09b20e796930",
+  "change": {
+    "scope": "Android new-card draft autosave and Compose E2E only",
+    "summary": "Reset the visible status on every edit, serialize debounced latest-snapshot writes with cancellation-aware latest-wins behavior, avoid restoring over input entered while the draft read is pending, and assert the body editor contains the typed text."
+  },
+  "failure": {
+    "code_head": "e14f388485a2c8a4cc3c6ba51195bf14bb2e9827",
+    "run_id": 49283644613,
+    "job_id": 151632573807,
+    "test": "newCardDraftRestoresAfterClosingBeforeItHasACardId",
+    "assertion": "Expected the typed body after the UI displayed the saved status; a stale status from an earlier snapshot allowed a read before the newer body write completed.",
+    "artifact_id": 16750841431,
+    "sha256": "d251da54777d447adb094a30fb3e2ce55ecf5c68bd826c4ef5ca2d30d523446d",
+    "scan": {
+      "entries": 59,
+      "decompressed_bytes": 18360939,
+      "utf8_text_members": 55,
+      "utf8_text_bytes": 4740927,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0
+    }
+  },
+  "current_head_runs": [
+    {
+      "name": "repository_quality",
+      "run_id": 49287757182,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757182"
+    },
+    {
+      "name": "android",
+      "run_id": 49287757118,
+      "status": "success",
+      "job_id": 151646853361,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757118"
+    },
+    {
+      "name": "ios",
+      "run_id": 49287757097,
+      "status": "in_progress",
+      "job_id": 151649926315,
+      "step": "Install XcodeGen",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757097"
+    },
+    {
+      "name": "macos",
+      "run_id": 49287757065,
+      "status": "success",
+      "job_id": 151646852235,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757065"
+    },
+    {
+      "name": "windows",
+      "run_id": 49287757115,
+      "status": "success",
+      "job_id": 151646852202,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49287757115"
+    }
+  ],
+  "android_success_artifact": {
+    "artifact_id": 16751706579,
+    "name": "sagernote-android-297-1",
+    "expected_github_sha256": "27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b",
+    "sha256": "27b39fea340db69247b274255f027980bd35b77d7188abb091bbc318b4ec429b",
+    "entries": 57,
+    "decompressed_bytes": 17639647,
+    "utf8_text_members": 53,
+    "utf8_text_bytes": 4022325,
+    "testcases_in_xml": 28,
+    "failed_testcases": [],
+    "unsafe_paths": 0,
+    "crc_errors": 0,
+    "credential_pattern_hits": {
+      "private_key": 0,
+      "github_token": 0,
+      "aws_access_key": 0,
+      "slack_token": 0,
+      "bearer_token": 0,
+      "credential_assignment": 0
+    }
+  },
+  "old_ios_run": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "head_sha": "dec5b77e73d20abc58c16ff75002c9a4684d5a4e",
+    "conclusion": "cancelled",
+    "runner_id": 0,
+    "runner_name": "",
+    "steps": [],
+    "logs_available": false,
+    "interpretation": "No runner was acquired and no workflow step executed; the cancellation cause is unknown and is not source-code evidence."
+  },
+  "local_checks": [
+    "D: scripts/check_sensitive_data.py passed with no recognized credentials or private keys.",
+    "D: scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+    "D: packages/contracts/verify.py passed using Node 24.24.0 (Draft 2020-12, sidecar/checksum/archive traversal checks).",
+    "D: scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+    "D: git diff --check passed for the two Android files.",
+    "This Windows host has no configured JDK or Android SDK; local Gradle build is unavailable. Exact-head Android build and emulator suite passed on GitHub CI."
+  ],
+  "coverage": {
+    "features": 12,
+    "platforms": 5,
+    "status_cells_changed": false,
+    "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+  },
+  "limitations": [
+    "No JDK or Android SDK on the local Windows host; Android validation used GitHub CI.",
+    "iOS runner is assigned but still installing XcodeGen; no simulator/XCTest evidence yet.",
+    "Physical-device, forced process death, low-storage, system interruption, accessibility and upgrade recovery acceptance remain open."
+  ],
+  "macos_artifacts": {
+    "preview": {
+      "artifact_id": 16752386988,
+      "github_sha256": "bfe84fae11e79fd2738451a67aae60095ef785ba96bc66c99720424b60154c13",
+      "sha256": "bfe84fae11e79fd2738451a67aae60095ef785ba96bc66c99720424b60154c13",
+      "entries": 3,
+      "decompressed_bytes": 88711848,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "app_zip_sha256": "89ada823a3d13c9b55ad9a539d4e2d6151ba8a1a5164fc1a3d7aaa51cc9c4ae7",
+      "app_zip_checksum_matches": true,
+      "dmg_sha256": "2b59a627773fbd7f04e85e2fae1fdeb797043fd181adcc7ab1be6a335ab72d17",
+      "dmg_checksum_matches": true,
+      "nested_app_entries": 29,
+      "nested_app_decompressed_bytes": 139224103,
+      "nested_unsafe_paths": 0,
+      "nested_crc_errors": 0,
+      "actual_credential_findings": 0,
+      "reviewed_false_positives": [
+        {
+          "entry": "SagerNote.app/Contents/Resources/resources/runtime/node",
+          "count": 2,
+          "reason": "Node scryptSync parameter identifier `password`, with no assigned secret value."
+        }
+      ]
+    },
+    "t06": {
+      "artifact_id": 16752480197,
+      "github_sha256": "a27ddbd5196f87b10d38575963caec0462cf1f880153883be9c0945a236d4103",
+      "sha256": "a27ddbd5196f87b10d38575963caec0462cf1f880153883be9c0945a236d4103",
+      "entries": 1,
+      "decompressed_bytes": 19032,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0
+    }
+  }
+}
