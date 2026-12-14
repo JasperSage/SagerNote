@@ -170,6 +170,12 @@ class SagerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.await()
 
+    suspend fun linkCardsAndWait(boardId: String, sourceId: String, targetId: String): Boolean = mutateAndWait { current ->
+        LibraryDocument.linkCards(current, boardId, sourceId, targetId) to { updated ->
+            updated.copy(message = "卡片已连接。")
+        }
+    }
+
     fun buildAgentContext(boardId: String, selected: Set<String>, prompt: String): String? =
         buildAgentContext(boardId, selected, selected, prompt)
 

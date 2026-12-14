@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -114,6 +115,22 @@ class SagerAppTest {
         waitForText("表单提交访谈")
         compose.onNodeWithText("＋ 添加文字").assertIsDisplayed()
         compose.onNodeWithText("＋ 添加附件").assertIsDisplayed()
+    }
+
+    @Test
+    fun connectionIconStartsLinkModeAndTappingTargetSavesDependency() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithContentDescription("连接卡片：表单提交访谈").performClick()
+        compose.onNodeWithTag("canvas-link-mode").assertIsDisplayed()
+        compose.onNodeWithText("选择后续卡片 · 表单提交访谈").assertIsDisplayed()
+
+        compose.onNodeWithText("提交结果页").performClick()
+        waitForText("卡片已连接。")
+        compose.onNodeWithTag("canvas-link-mode").assertDoesNotExist()
+        compose.onAllNodesWithText("来自 表单提交访谈", substring = true).assertCountEquals(1)
     }
 
     @Test

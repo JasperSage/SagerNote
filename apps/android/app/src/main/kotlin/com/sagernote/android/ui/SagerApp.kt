@@ -13,6 +13,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -85,6 +86,7 @@ import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -372,6 +374,7 @@ fun SagerApp(model: SagerViewModel) {
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
                 onClearSelection = { selectedIds.clear() },
                 onMove = { id, delta -> model.moveCardAndWait(state.boardId!!, id, delta) },
+                onLink = { from, to -> model.linkCardsAndWait(state.boardId!!, from, to) },
                 onDismissMessage = model::clearMessage
             )
         }
@@ -640,6 +643,7 @@ private fun BoardScreen(
     onToggleSelection: (String) -> Unit,
     onClearSelection: () -> Unit,
     onMove: suspend (String, Int) -> Boolean,
+    onLink: suspend (String, String) -> Boolean,
     onDismissMessage: () -> Unit
 ) {
     val library = state.library ?: return
@@ -657,6 +661,8 @@ private fun BoardScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var orderSaveInProgress by remember(boardId) { mutableStateOf(false) }
+    var linkSourceId by rememberSaveable(boardId) { mutableStateOf<String?>(null) }
+    var linkSaveInProgress by remember(boardId) { mutableStateOf(false) }
     fun requestMove(cardId: String, delta: Int) {
         if (orderSaveInProgress) return
         orderSaveInProgress = true
@@ -665,6 +671,18 @@ private fun BoardScreen(
                 onMove(cardId, delta)
             } finally {
                 orderSaveInProgress = false
+            }
+        }
+    }
+    fun requestLink(targetId: String) {
+        val sourceId = linkSourceId ?: return
+        if (linkSaveInProgress) return
+        linkSaveInProgress = true
+        scope.launch {
+            try {
+                if (onLink(sourceId, targetId)) linkSourceId = null
+            } finally {
+                linkSaveInProgress = false
             }
         }
     }
@@ -723,7 +741,15 @@ private fun BoardScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             state.message?.let { NoticeBanner(it, onDismissMessage) }
             if (state.recoveredFrom != null) NoticeBanner("已从恢复点打开：${state.recoveredFrom}")
-            if (selected.isNotEmpty()) {
+            if (linkSourceId != null) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag("canvas-link-mode")) {
+                    Row(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val sourceTitle = cardMap[linkSourceId]?.string("title") ?: "已选卡片"
+                        Text("选择后续卡片 · $sourceTitle", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = { linkSourceId = null }, enabled = !linkSaveInProgress) { Text("取消") }
+                    }
+                }
+            } else if (selected.isNotEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("已选 ${selected.size} 张", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
@@ -754,15 +780,27 @@ private fun BoardScreen(
                             selected = id in selected,
                             incomingNames = incoming.mapNotNull { cardMap[it]?.stringOrNull("title") },
                             outgoingNames = outgoing.mapNotNull { cardMap[it]?.stringOrNull("title") },
-                            onClick = { onOpenCard(card) },
+                            onClick = {
+                                val sourceId = linkSourceId
+                                when {
+                                    sourceId == id -> linkSourceId = null
+                                    sourceId != null -> requestLink(id)
+                                    else -> onOpenCard(card)
+                                }
+                            },
                             onLongClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleSelection(id)
                             },
                             onMove = { delta -> requestMove(id, delta) },
-                            orderBusy = orderSaveInProgress,
+                            orderBusy = orderSaveInProgress || linkSaveInProgress,
                             canMoveUp = LibraryDocument.canMoveCard(library, boardId, id, -1),
-                            canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1)
+                            canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1),
+                            linking = linkSourceId == id,
+                            onConnect = {
+                                onClearSelection()
+                                linkSourceId = if (linkSourceId == id) null else id
+                            }
                         )
                     }
                 }
@@ -1059,7 +1097,9 @@ private fun FlowCard(
     onMove: (Int) -> Unit,
     orderBusy: Boolean,
     canMoveUp: Boolean,
-    canMoveDown: Boolean
+    canMoveDown: Boolean,
+    linking: Boolean,
+    onConnect: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -1087,7 +1127,7 @@ private fun FlowCard(
             Card(
                 modifier = Modifier.fillMaxWidth().combinedClickable(
                     interactionSource = interactionSource,
-                    onClick = onClick,
+                    onClick = { if (linking) onConnect() else onClick() },
                     onLongClick = onLongClick,
                     onLongClickLabel = if (selected) "取消选择卡片" else "选择卡片给 Agent"
                 ).semantics {
@@ -1107,6 +1147,12 @@ private fun FlowCard(
                         Text("  ·  ${if (incomingNames.isNotEmpty()) "来自 ${incomingNames.take(2).joinToString("、")}" else "起点"}${if (outgoingNames.isNotEmpty()) "  →  ${outgoingNames.take(2).joinToString("、")}" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.weight(1f))
+                    TextButton(
+                        onClick = onConnect,
+                        enabled = !orderBusy,
+                        modifier = Modifier.semantics { contentDescription = "连接卡片：${card.string("title")}" }
+                            .testTag("card-connect-${card.string("id")}")
+                    ) { ConnectionGlyph(color = if (linking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                     Box {
                         TextButton(
                             onClick = { menu = true },
@@ -1145,6 +1191,17 @@ private fun FlowCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ConnectionGlyph(color: androidx.compose.ui.graphics.Color) {
+    Canvas(Modifier.size(18.dp)) {
+        val pointA = Offset(size.width * 0.24f, size.height * 0.72f)
+        val pointB = Offset(size.width * 0.76f, size.height * 0.28f)
+        drawLine(color, pointA, pointB, strokeWidth = 1.8.dp.toPx())
+        drawCircle(color, radius = size.minDimension * 0.16f, center = pointA)
+        drawCircle(color, radius = size.minDimension * 0.16f, center = pointB)
     }
 }
 

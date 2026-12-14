@@ -420,6 +420,31 @@ object LibraryDocument {
         }
     }
 
+    fun linkCards(state: JsonObject, boardId: String, sourceId: String, targetId: String): JsonObject {
+        require(sourceId != targetId) { "不能将卡片连接到自身。" }
+        val board = state.objectAt("boards").objectAt(boardId)
+        val flow = board.objectAt("flow")
+        val order = flow.arrayAt("order").map { it.stringOrNull() ?: error("流程顺序无效。") }
+        val sourcePosition = order.indexOf(sourceId)
+        val targetPosition = order.indexOf(targetId)
+        require(sourcePosition >= 0 && targetPosition >= 0) { "找不到要连接的卡片。" }
+        require(sourcePosition < targetPosition) { "请先将前置卡片排在目标卡片之前。" }
+
+        val links = flow.arrayAt("links")
+        if (links.any { raw ->
+                val link = raw as? JsonObject ?: return@any false
+                link["from"]?.stringOrNull() == sourceId && link["to"]?.stringOrNull() == targetId
+            }) return state
+
+        val nextFlow = flow
+            .with("rev", n((flow["rev"]?.longOrNull() ?: 1L) + 1))
+            .with("links", JsonArray(links + jsonObject("from" to s(sourceId), "to" to s(targetId))))
+        val nextBoard = board.with("flow", nextFlow)
+        val next = state.with("boards", state.objectAt("boards").with(boardId, nextBoard))
+        validate(next)
+        return next
+    }
+
     fun agentContext(state: JsonObject, boardId: String, selectedIds: Set<String>, prompt: String): String =
         agentContext(state, boardId, selectedIds, selectedIds, prompt)
 

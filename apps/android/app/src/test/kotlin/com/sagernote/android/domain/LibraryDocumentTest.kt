@@ -215,6 +215,26 @@ class LibraryDocumentTest {
     }
 
     @Test
+    fun manualCardLinksUseSharedFlowShapeAndRejectInvalidDirection() {
+        val linked = LibraryDocument.linkCards(state, "A", "e_12", "e_13")
+        val flow = linked.objectAt("boards").objectAt("A").objectAt("flow")
+        assertEquals(2L, flow["rev"]!!.jsonPrimitive.longOrNull)
+        assertTrue(flow.arrayAt("links").any { raw ->
+            val edge = raw as JsonObject
+            edge.string("from") == "e_12" && edge.string("to") == "e_13"
+        })
+        assertEquals(linked, LibraryDocument.linkCards(linked, "A", "e_12", "e_13"))
+
+        assertFails { LibraryDocument.linkCards(linked, "A", "e_13", "e_12") }
+        assertFails { LibraryDocument.linkCards(linked, "A", "e_12", "e_12") }
+        assertFails { LibraryDocument.linkCards(linked, "A", "e_12", "missing") }
+        assertTrue(state.objectAt("boards").objectAt("A").objectAt("flow").arrayAt("links").none { raw ->
+            val edge = raw as JsonObject
+            edge.string("from") == "e_12" && edge.string("to") == "e_13"
+        })
+    }
+
+    @Test
     fun foldersAndCanvasesUseSharedLibraryIdentity() {
         val withFolder = LibraryDocument.createFolder(state, "项目", null)
         val folderId = withFolder.objectAt("library").objectAt("entries").values.mapNotNull { it as? JsonObject }
