@@ -1,6 +1,6 @@
 ## 2026-12-14 · iOS 后台草稿恢复复测 · 330ccf7 进行中
 
-PR #1 当前头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 五组检查正在执行：Repository Quality 已通过；Android、Windows 运行中；iOS 和 macOS 排队。测试只调整后台切换验收方式，没有改应用运行逻辑。
+PR #1 当前头 [330ccf7](https://github.com/JasperSage/SagerNote/commit/330ccf70477a391bb1e8bc26948059ad14df2566) 五组检查正在执行：Repository Quality 已通过；Android、Windows、iOS 和 macOS 均在运行。测试只调整后台切换验收方式，没有改应用运行逻辑。
 
 ## 上一头 · 0a83ba3 · 已由 330ccf7 替代
 
