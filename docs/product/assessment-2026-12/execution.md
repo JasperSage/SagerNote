@@ -1,20 +1,21 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 9efe763 · Android、Windows 与仓库检查通过
+#### 2026-12-14 · PR #1 head 9efe763 · iOS XCTest 待完成
 
 当前代码头 [9efe763](https://github.com/JasperSage/SagerNote/commit/9efe76323dadaf2a06133200f40e8a9f70c3065e) 只调整 Android 重排 UI 测试的查询和等待；产品逻辑、共享数据契约、存储与 MCP 权限未改。
 
 - Repository Quality [#388](https://github.com/JasperSage/SagerNote/actions/runs/49181700420) 通过：敏感数据扫描、编码、共享契约和平台矩阵检查。
-- Android [#283](https://github.com/JasperSage/SagerNote/actions/runs/49181700409) 通过：数据单测/APK 构建成功，Android 35 上 28/28 项 Compose E2E 通过。artifact [16704383900](https://github.com/JasperSage/SagerNote/actions/runs/49181700409/artifacts/16704383900) 已保存至 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\android\sagernote-android-283-1.zip`；SHA-256 与 GitHub digest 一致。全量扫描 57 个文件、18,537,221 字节，ZIP 校验通过，路径越界 0、凭据模式命中 0。
-- Windows [#224](https://github.com/JasperSage/SagerNote/actions/runs/49181700430) 通过浏览器/MCP、桌面布局、Rust 单测、NSIS 安装包构建、重启恢复、bundled Node/MCP 检查。安装包 artifact [16705365163](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16705365163) 位于 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows\sagernote-windows-installer.zip`；ZIP SHA-256 `e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d`，内层 EXE `604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508` 与清单一致。完整归档扫描 2 个成员、26,157,170 字节，路径越界 0、凭据命中 0。
-- Windows T06 性能 artifact [16704193279](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16704193279) SHA-256 `61719768caa20c7773d375ef09531e5c573a6e18242d4e205cba2d6c08b2890c`；8 MiB / 342 页、30 次冷启动样本，fresh-process p95 109.63 ms，首字节 p95 15.34 ms。此为 CI runner 基准。工件归档与全量扫描均在 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows\sagernote-t06-asset-pages-windows.zip` / `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows`。
-- macOS [#218](https://github.com/JasperSage/SagerNote/actions/runs/49181700394) 正在构建 App/DMG；iOS [#243](https://github.com/JasperSage/SagerNote/actions/runs/49181700403) 正在运行 XCTest，runner 为 macos-26-intel。
-- 用户提供的旧 iOS 运行 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在 15 分钟后取消，作业未启动且没有诊断日志，不能据此判为代码失败或通过。新的 #243 尚未终态。
-- 前一头 579fbef 的 iOS 模拟器构建、LaunchScreen 检查、39/39 单测和 6/6 UI 测试通过；结果包已归档到 D 盘，1,364 个成员 / 132,838,099 字节全量扫描，路径越界 0、凭据命中 0。
+- Android [#283](https://github.com/JasperSage/SagerNote/actions/runs/49181700409) 通过数据单测/APK 构建与 28/28 项 Compose E2E。artifact [16704383900](https://github.com/JasperSage/SagerNote/actions/runs/49181700409/artifacts/16704383900) 已保存至 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\android\sagernote-android-283-1.zip`，SHA-256 与 GitHub digest 一致；57 个文件、18,537,221 字节扫描通过，路径越界、CRC 错误、确认凭据命中均为 0。
+- Windows [#224](https://github.com/JasperSage/SagerNote/actions/runs/49181700430) 通过浏览器/MCP、桌面布局、Rust 单测、NSIS 安装包构建、重启恢复和 bundled Node/MCP 检查。artifact [16705365163](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16705365163) 位于 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\windows\sagernote-windows-installer.zip`；ZIP SHA-256 `e5236ffd8fff3883c2c7c74a0f2066298cd592d0a2b8540b35a84f830ef2733d`，EXE `604e9fbb2e8c912d74e3842181a51e79894ec93aae9dd82f6f17de3c64b9a508` 与清单一致；全量扫描路径越界、CRC 错误和确认凭据均为 0。
+- macOS [#218](https://github.com/JasperSage/SagerNote/actions/runs/49181700394) 通过 WebKit/浏览器、宿主单测、App/DMG 构建、MCP 和存储恢复。artifact [16705133098](https://github.com/JasperSage/SagerNote/actions/runs/49181700394/artifacts/16705133098) 位于 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\macos\sagernote-macos-preview.zip`；ZIP `cb2cf749b763c4731004b53c7e305e590add82abd5ce8bf2a1cd4df70a8dff5f`，App ZIP `4aca98f8a2b455e25deeccb918ea8dbc35031a0adb7c9aba9c0b403c4a956d2a`、DMG `2ab13fb89f4b78eae64344774ae315c74677a2f2c10c4e7d7aca6665d8b55a76`，manifest 均匹配。完整 App ZIP 扫描 29 项 / 139,224,103 字节，路径越界/CRC 错误为 0，文本扫描 10 项 / 1,075,023 字节命中 0。
+- macOS 全二进制扫描的原始正则发现 8 个 AWS ID 形状候选，但全部处于 bundled Node runtime 的同一段 3,780,248 字节合法 Base64 数据中。解码后扫描 2,835,185 字节，凭据模式命中 0；Node 文件 SHA 与前一头完全相同。记录为二进制正则误报候选，确认凭据命中 0；详细复核见 D 盘 `D:\code\_sagernote_ci_artifacts_20261214\9efe763-current-head\macos\macos-artifact-scan-review.json`。DMG 内部未在 Windows 主机挂载；外层成员与哈希已验证，App ZIP 已逐成员扫描。
+- Windows T06 [artifact 16704193279](https://github.com/JasperSage/SagerNote/actions/runs/49181700430/artifacts/16704193279) 与 macOS T06 [artifact 16704214419](https://github.com/JasperSage/SagerNote/actions/runs/49181700394/artifacts/16704214419) 均归档并校验。8 MiB / 342 页、30 次冷启动：Windows fresh-process p95 109.63 ms / 首字节 15.34 ms；macOS 608.46 ms / 74.73 ms。两端未授权读取字节为 0，取消后 341 页未请求；macOS p95 约为前一 runner 的 3 倍，属于 CI 时延异常，需在可比 runner 重测后再作产品结论。字节预算仍符合 16 MiB。
+- iOS [#243](https://github.com/JasperSage/SagerNote/actions/runs/49181700403) 已通过模拟器 App 构建和 LaunchScreen 检查，当前运行 XCTest，runner 为 macos-26-intel。用户提供的旧运行 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 取消于首个 job step 之前且没有日志；旧取消不构成当前头失败或通过证据。
+- 前一头 579fbef 的 iOS 模拟器构建、LaunchScreen、39/39 单测和 6/6 UI 测试通过；结果包已归档到 D 盘，1,364 个成员 / 132,838,099 字节扫描，路径越界和确认凭据命中均为 0。
 
-平台覆盖格没有因 test-only 改动升级。当前 `latest_validation_head` 仍是 `e4dd021`；T04/T05 继续 in_progress，iOS/macOS 保持 partial。真实设备、无障碍、低存储、强制退出和升级恢复验收仍未完成。
+覆盖格没有因 test-only 改动升级。当前 `latest_validation_head` 仍是 `e4dd021`，等待 iOS 当前头完成。T04/T05 继续 in_progress，iOS/macOS 保持 partial；真机、无障碍、低存储、强制退出和升级恢复验收仍未完成。
 
-下一步收齐 9efe763 的 iOS、macOS 终态并归档扫描构建产物；只有五个工作流全绿后才推进验证头。
+下一步收齐 9efe763 的 iOS XCTest 与结果包，校验 digest 并扫描所有成员；在可比 runner 重测 macOS T06 时延。所有五个工作流全绿前不推进验证头。
 
 ## 前一轮执行记录（579fbef）
 
