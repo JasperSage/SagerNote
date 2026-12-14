@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-  "audit_date": "2026-12-10",
+  "last_audited_commit": "dd2fcb287d049d34a1dead780267a4192b2b6896",
+  "audit_date": "2026-12-15",
   "platforms": [
     "web",
     "android",
@@ -233,18 +233,22 @@
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
-          "docs/mobile-migration/android-implementation.md"
+          "docs/mobile-migration/android-implementation.md",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/CanvasLassoGeometry.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CanvasLassoGeometryTest.kt"
         ],
         "audit": {
-          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-          "tested_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
-          "verification_level": "automated_partial",
-          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "source_commit": "dd2fcb287d049d34a1dead780267a4192b2b6896",
+          "tested_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+          "verification_level": "not_run",
+          "platform_environment": "Windows local host; JDK 17 and Android SDK unavailable; exact-head GitHub Android CI pending.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48589182497"
+            "https://github.com/JasperSage/SagerNote/blob/dd2fcb287d049d34a1dead780267a4192b2b6896/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/blob/dd2fcb287d049d34a1dead780267a4192b2b6896/apps/android/app/src/main/kotlin/com/sagernote/android/domain/CanvasLassoGeometry.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
           ],
-          "note": "Android run #173 passed data/JVM tests, APK build and 27 Android 35 Compose connected tests. This feature remains partial pending physical-device validation; library search currently covers names, not card body text."
+          "note": "The last successful Android 35 CI run was on 0659e33 and predates the lasso change. dd2fcb2 adds horizontal/edge lasso, center-hit additive selection and JVM/Compose regression tests; this candidate has not yet been built or tested. Status remains partial pending exact-head CI, physical-device gesture checks, TalkBack and cross-screen selection.",
+          "attempted_commit": "dd2fcb287d049d34a1dead780267a4192b2b6896"
         }
       },
       "ios": {
@@ -1198,10 +1202,11 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+    "source_commit": "dd2fcb287d049d34a1dead780267a4192b2b6896",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed."
+    "apple_runner_result": "For T04, iOS run 48550061369 (#122) and macOS run 48550061365 (#97) both attempt 1 and attempt 2 were cancelled after about 15 minutes queued with zero steps and no logs. No Apple build or test is claimed. For T05, iOS #133 (run 48589182438) and macOS #108 (run 48589182423) were cancelled before the first step with zero steps; the cause is unknown, and no current Apple build or test is claimed.",
+    "recent_change_note": "Android canvas lasso candidate is recorded at dd2fcb2; its exact-head emulator build/tests are pending. The matrix-wide tested_commit remains the older broad baseline, and per-feature evidence retains its own tested commit."
   }
 }

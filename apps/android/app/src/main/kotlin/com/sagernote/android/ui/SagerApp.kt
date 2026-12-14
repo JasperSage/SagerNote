@@ -17,6 +17,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +76,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -88,8 +91,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.awaitPointerEvent
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -130,6 +145,7 @@ import com.sagernote.android.domain.OutlineHeading
 import com.sagernote.android.domain.LibraryDocument
 import com.sagernote.android.domain.OutlineProjection
 import com.sagernote.android.domain.OutlineSourceCard
+import com.sagernote.android.domain.CanvasLassoGeometry
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -654,6 +670,17 @@ private fun BoardScreen(
     val ordered = flow.array("order").mapNotNull { cardMap[it.asTextOrNull()] }
     val links = flow.array("links").mapNotNull { it as? JsonObject }
     val haptics = LocalHapticFeedback.current
+    val cardBounds = remember(boardId) { mutableStateMapOf<String, Rect>() }
+    var lassoPoints by remember(boardId) { mutableStateOf(emptyList<Offset>()) }
+    var listCoordinates by remember(boardId) { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestSelected by rememberUpdatedState(selected)
+    val latestToggleSelection by rememberUpdatedState(onToggleSelection)
+    val touchSlop = LocalViewConfiguration.current.touchSlop
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val edgeWidth = with(density) { 44.dp.toPx() }
+    val rightEdgeWidth = with(density) { 12.dp.toPx() }
+    val minimumLassoArea = with(density) { 900.dp.toPx() }.let { it * it }
+    val lassoColor = MaterialTheme.colorScheme.primary
     var showOutline by rememberSaveable(boardId) { mutableStateOf(false) }
     var outlineTab by rememberSaveable(boardId) { mutableStateOf("要点") }
     var pdfExportStatus by rememberSaveable(boardId) { mutableStateOf<String?>(null) }
@@ -758,18 +785,99 @@ private fun BoardScreen(
                     }
                 }
             } else {
-                Text("长按卡片可选择；进度条提示按压时长，点按直接阅读。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("横向划动或从边缘画圈可多选；上下划动浏览。长按卡片也可选择。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (ordered.isEmpty()) {
                 EmptyState("画板已准备好", "添加第一张卡片，可以写 Markdown，也可以先放进一条线索。")
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().testTag("board-card-list"),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("board-card-list")
+                        .onGloballyPositioned { listCoordinates = it }
+                        .pointerInput(boardId, touchSlop, edgeWidth, rightEdgeWidth) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                val start = down.position
+                                val points = mutableListOf(start)
+                                val viewport = Size(size.width.toFloat(), size.height.toFloat())
+                                var lassoStarted = false
+                                var gestureFinished = false
+                                while (!gestureFinished) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                    if (event.changes.size != 1 || change == null) {
+                                        if (lassoStarted) event.changes.forEach { it.consume() }
+                                        lassoPoints = emptyList()
+                                        gestureFinished = true
+                                        continue
+                                    }
+
+                                    if (!lassoStarted) {
+                                        val dx = kotlin.math.abs(change.position.x - start.x)
+                                        val dy = kotlin.math.abs(change.position.y - start.y)
+                                        val crossedSlop = dx >= touchSlop || dy >= touchSlop
+                                        lassoStarted = CanvasLassoGeometry.shouldStartLasso(
+                                            start = start,
+                                            current = change.position,
+                                            viewport = viewport,
+                                            touchSlop = touchSlop,
+                                            leftEdgeWidth = edgeWidth,
+                                            rightEdgeWidth = rightEdgeWidth
+                                        )
+                                        if (!lassoStarted && crossedSlop) {
+                                            // Keep a clear vertical swipe available to LazyColumn.
+                                            while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) { }
+                                            gestureFinished = true
+                                            continue
+                                        }
+                                    }
+
+                                    if (lassoStarted) {
+                                        change.consume()
+                                        val point = change.position
+                                        if ((point - points.last()).getDistance() >= 2f) points += point
+                                        lassoPoints = points.toList()
+                                        if (!change.pressed) {
+                                            val coordinates = listCoordinates
+                                            val rootPoints = points.map { coordinates?.localToRoot(it) ?: it }
+                                            val enclosed = CanvasLassoGeometry.enclosedCardIds(
+                                                points = rootPoints,
+                                                cardBounds = cardBounds.toMap(),
+                                                minimumArea = minimumLassoArea
+                                            )
+                                            enclosed.forEach { id ->
+                                                if (id !in latestSelected) latestToggleSelection(id)
+                                            }
+                                            if (enclosed.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            lassoPoints = emptyList()
+                                            gestureFinished = true
+                                        }
+                                    } else if (!change.pressed) {
+                                        gestureFinished = true
+                                    }
+                                }
+                            }
+                        }
+                        .drawWithContent {
+                            drawContent()
+                            if (lassoPoints.size >= 2) {
+                                val path = Path().apply {
+                                    moveTo(lassoPoints.first().x, lassoPoints.first().y)
+                                    lassoPoints.drop(1).forEach { lineTo(it.x, it.y) }
+                                }
+                                drawPath(path, lassoColor.copy(alpha = 0.9f), style = Stroke(width = 3.dp.toPx()))
+                                drawCircle(lassoColor, radius = 4.dp.toPx(), center = lassoPoints.first())
+                            }
+                        },
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     items(ordered, key = { it.string("id") }) { card ->
                         val id = card.string("id")
+                        DisposableEffect(id) {
+                            onDispose { cardBounds.remove(id) }
+                        }
                         val index = ordered.indexOfFirst { it.string("id") == id }
                         val incoming = links.filter { it.string("to") == id }.mapNotNull { it["from"].asTextOrNull() }
                         val outgoing = links.filter { it.string("from") == id }.mapNotNull { it["to"].asTextOrNull() }
@@ -800,7 +908,8 @@ private fun BoardScreen(
                             onConnect = {
                                 onClearSelection()
                                 linkSourceId = if (linkSourceId == id) null else id
-                            }
+                            },
+                            onBoundsChanged = { cardId, bounds -> cardBounds[cardId] = bounds }
                         )
                     }
                 }
@@ -1099,7 +1208,8 @@ private fun FlowCard(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     linking: Boolean,
-    onConnect: () -> Unit
+    onConnect: () -> Unit,
+    onBoundsChanged: (String, Rect) -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -1125,7 +1235,9 @@ private fun FlowCard(
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).padding(bottom = 9.dp)) {
             Card(
-                modifier = Modifier.fillMaxWidth().combinedClickable(
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                    onBoundsChanged(card.string("id"), it.boundsInRoot())
+                }.combinedClickable(
                     interactionSource = interactionSource,
                     onClick = { if (linking) onConnect() else onClick() },
                     onLongClick = onLongClick,

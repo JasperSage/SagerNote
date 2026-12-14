@@ -1,4 +1,13 @@
 # 跨端迁移进度
+## 2026-12-15 · Android 画板圈选实现（当前候选 dd2fcb2，等待 exact-head CI）
+
+- `CanvasLassoGeometry` 和 Android Compose 画板接入横向/边缘圈选；纵向划动保留列表滚动。选区按卡片中心命中并增量合并。既有点按阅读、长按多选、连线入口与 Agent 选区流程保留。当前暂不支持边缘自动滚动。
+- 新增几何 JVM 单测和圈选 Compose E2E，记录在 Android 迁移任务 ANDROID-09。候选代码 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896) 尚无 Android build/test 证据。
+- 本机 Windows 没有 JDK/Android SDK；运行 Gradle 因缺少 `JAVA_HOME` 退出。可运行检查通过：敏感信息扫描、12×5 矩阵、Node 24 JS 合约与 portable fixtures、Python JSON Schema、独立 Web HTML 和 `git diff --check`。此处只记录可复现的静态/共享契约范围。
+- Android 在 `canvas_cards_and_gestures` 仍为 `partial`，iOS/macOS 未变。用户提到的 iOS [run #48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在启动测试步骤前取消，job steps 为空；这不是 iOS 源码的失败或成功证据。五端其余状态仍分别按 `coverage.json` 中的提交与环境记录。
+
+接续：推送候选到 PR #1 后，以精确 head 验收 Android JVM、APK 和 Android 35 Compose E2E，针对失败日志修复并重跑；再次核对 iOS/macOS runner 是否分配。同步 GitHub PR 交接、矩阵与评审工单。未构建的平台、真机手势/无障碍和跨屏圈选继续标未完成。
+
 ## 2026-12-11 · T03–T05 回归接续（当前 head e86e3ff，CI 部分进行中）
 
 - Android #180 草稿重开问题在 a0398c0 修复；#181 只剩备份确认对话框错误线程这一项失败，草稿恢复用例不再失败。e86e3ff 将待确认恢复状态显式派发到 Main，Android #182 正在复验。

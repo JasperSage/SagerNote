@@ -32,7 +32,9 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -128,7 +130,7 @@ class SagerAppTest {
 
         compose.onNodeWithText("提交结果页").performClick()
         waitForText("卡片已连接。")
-        compose.onNodeWithText("长按卡片可选择；进度条提示按压时长，点按直接阅读。").assertIsDisplayed()
+        compose.onNodeWithText("横向划动或从边缘画圈可多选；上下划动浏览。长按卡片也可选择。").assertIsDisplayed()
         compose.onNodeWithContentDescription("提交结果页")
             .assert(hasText("来自 表单提交访谈", substring = true))
     }
@@ -300,6 +302,42 @@ class SagerAppTest {
         compose.onNodeWithText("让 AI 修改").assertIsNotEnabled()
         compose.onNodeWithText("配置 API Key").assertIsDisplayed()
         compose.onNodeWithText("交给其他 Agent").assertIsDisplayed()
+    }
+
+    @Test
+    fun horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction() {
+        waitForText("访谈示例")
+        compose.onNodeWithText("访谈示例").performClick()
+        waitForText("表单提交访谈")
+
+        compose.onNodeWithContentDescription("提交结果页")
+            .performScrollTo()
+            .performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("提交结果页").assertIsSelected()
+        compose.onNodeWithContentDescription("表单提交访谈").performScrollTo()
+
+        val list = compose.onNodeWithTag("board-card-list")
+        val listBounds = list.fetchSemanticsNode().boundsInRoot
+        val cardBounds = compose.onNodeWithContentDescription("表单提交访谈")
+            .fetchSemanticsNode().boundsInRoot
+        val centerX = cardBounds.center.x - listBounds.left
+        val centerY = cardBounds.center.y - listBounds.top
+        val startX = centerX - cardBounds.width * 0.32f
+        val endX = minOf(centerX + cardBounds.width * 0.18f, listBounds.width - 8f)
+        val halfHeight = cardBounds.height * 0.18f
+
+        list.performTouchInput {
+            down(Offset(startX, centerY - halfHeight))
+            moveTo(Offset(endX, centerY - halfHeight))
+            moveTo(Offset(endX, centerY + halfHeight))
+            moveTo(Offset(startX, centerY + halfHeight))
+            up()
+        }
+
+        compose.onNodeWithContentDescription("表单提交访谈").assertIsSelected()
+        compose.onNodeWithContentDescription("提交结果页").assertIsSelected()
+        compose.onNodeWithText("已选 2 张").assertIsDisplayed()
+        compose.onNodeWithText("交给 Agent").assertIsDisplayed()
     }
 
     @Test

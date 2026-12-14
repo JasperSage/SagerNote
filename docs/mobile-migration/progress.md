@@ -1,4 +1,13 @@
 # 移动端迁移进度
+## 2026-12-15 · Android 画板圈选实现（当前候选 dd2fcb2，等待 CI）
+
+- Android `canvas_cards_and_gestures` 新增共享几何判定：横向划动或从画板两侧起笔进入圈选；清楚的纵向划动继续滚动列表；圈内卡片按中心命中，选区累加且不会反选原选区。点按阅读、长按单选及卡片连线按钮保留。
+- 新增 JVM 几何单测与 Compose E2E `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`。代码和验收任务在提交 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896)。圈选只命中屏幕上已布局的卡片，尚无边缘自动滚动。
+- 本机 Windows 没有 JDK/Android SDK；Gradle 尚未运行测试或构建。敏感数据扫描、12×5 覆盖校验、Node 24/JSON Schema 合约、portable fixtures、Web standalone 包和 `git diff --check` 已通过。Android 模拟器与真机验收仍待 GitHub/实体设备。
+- 用户报告的 iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已确认 `cancelled` 且 job 无 steps；它没有运行 Xcode 或 XCTest，不能用于判定源码通过/失败。PR #1 前一成功 Android head 为 [`0659e33`](https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee)，本次圈选不包含在那次 CI。
+
+接续：将候选更新到 PR #1 的代码分支后，核对当前 head 的 Repository Quality、Android Compose E2E 与 Apple runner 状态。按 Android 日志修复真实失败并完整复跑；若 Apple jobs 仍在第一步前取消，保持 iOS/macOS partial。更新对应覆盖矩阵和产品评审分支 T05 工单，不合并 PR；实体触控、TalkBack 与跨屏圈选仍待验收。
+
 ## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 
 - #180 的新卡草稿重开恢复测试超时；a0398c0 按新建弹窗会话隔离 Compose 状态，并固定恢复提示。#181 中该草稿测试不再失败，唯一失败项是备份确认弹窗被 Compose 在 `DefaultDispatcher` 线程创建。

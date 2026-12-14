@@ -1,4 +1,15 @@
 
+## 最新交接（2026-12-15）：Android 画板圈选候选等待验收
+
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。新的 Android 圈选实现提交为 [`dd2fcb2`](https://github.com/JasperSage/SagerNote/commit/dd2fcb287d049d34a1dead780267a4192b2b6896)，以 PR 前一代码头 `0659e33` 为父提交。圈选几何与 Compose 事件处理位于 `apps/android/`；行为决策和验收步骤见 [Android-09](mobile-migration/android-implementation.md#android-09--卡片手势与无障碍语义) 和 [任务队列](mobile-migration/tasks.json)。
+
+- 手指横向划动或从画板两侧边缘起笔时绘制主题色轨迹；明显纵向移动继续驱动列表滚动。圈中卡片按中心点命中，新卡片加入既有 Agent 选区，不反选原有卡片。点按阅读、长按选择、连线按钮与排序菜单保留。
+- 当前只检查屏幕上已布局的卡片，不自动滚动列表；横向圈选、几何区域和累加选区已有 JVM/Compose 测试源码，但候选提交尚未构建运行。不得把上一个 `0659e33` 的 Android CI 当作这次圈选的验证。
+- Windows 本地没有 JDK 或 Android SDK；Gradle 因缺少 `JAVA_HOME` 未启动。Node 24/Python 合约、portable fixtures、敏感扫描、12×5 矩阵、standalone HTML 与差异检查通过。iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已确认为取消且 0 steps，没有 Apple 构建/测试证据。
+- `coverage.json` 仍将圈选、iOS/macOS 及设备级验收保留为 partial。继续用精确 PR head 检查 Android JVM、APK、Compose E2E；读完整失败日志后修复并复跑。Apple runner 未启动时记录基础设施阻塞，不能当成代码通过或失败。真机纵向滚动、左右系统边缘返回、TalkBack、最大字号、跨屏选择仍待验收。
+
+**下一步**：查看 PR #1 新 head 的 Android、Repository Quality、iOS 和 macOS Actions；先处理 Android 真实失败，再更新 `docs/mobile-migration/progress.md`、`docs/platform-migration/coverage.json` 与评审分支 T05 任务队列。不要合并 PR，也不要发布未验证的平台构建。
+
 ## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
 
 当前实现分支 `codex/android-agent-credential-clear` 的远端 head 为 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858)。PR #1 仍未合并。所有本轮代码和临时 CI 产物都在 D 盘；没有更改 C 盘或其他软件。
