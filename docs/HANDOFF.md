@@ -1,6 +1,6 @@
 ## 最新交接（2026-12-14 · PR #1 head 571aefb · iOS XCTest 进行中）
 
-PR #1 保持开放、未合并。当前提交只调整 iOS UI 自动化的后台状态等待。Repository Quality、Android 已通过；Windows 和 macOS 正在验证，iOS 已构建并在跑 XCTest。4a1f7a2 的 39/39 单测通过、UI 5/6；目录导航已通过，草稿测试因只等 runningBackground 状态超时而失败。571aefb 同时等待 runningBackground 与 runningBackgroundSuspended。
+PR #1 保持开放、未合并。当前提交只调整 iOS UI 自动化的后台状态等待。Repository Quality、Android 已通过；Windows 和 macOS 已通过，iOS 已构建并在跑 XCTest。4a1f7a2 的 39/39 单测通过、UI 5/6；目录导航已通过，草稿测试因只等 runningBackground 状态超时而失败。571aefb 同时等待 runningBackground 与 runningBackgroundSuspended。
 
 - 当前验证头：571aefbc34eab3b69d00184c8c82f478ffe92498。
 - 4a1f7a2 iOS 结果包：D:\code\_sagernote_ci_artifacts_20261214\4a1f7a2\ios\sagernote-ios-test-results-248.zip；SHA-256 与 GitHub 一致，1,378 项扫描无 CRC、路径或凭证命中。
