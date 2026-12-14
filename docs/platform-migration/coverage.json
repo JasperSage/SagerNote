@@ -1296,47 +1296,46 @@
   },
   "latest_ci_snapshot": {
     "date": "2026-12-14",
-    "code_commit": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
-    "workflow_head": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
+    "code_commit": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+    "workflow_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
     "runs": [
       {
         "name": "repository_quality",
-        "run_id": 49215330142,
+        "run_id": 49222162019,
         "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330142"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162019"
       },
       {
         "name": "android",
-        "run_id": 49215330158,
+        "run_id": 49222161954,
         "status": "success",
-        "attempt_note": "attempt 1 failed transient Kotlin plugin resolution; failed-job rerun passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330158"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161954"
       },
       {
         "name": "ios",
-        "run_id": 49215330160,
+        "run_id": 49222161986,
         "status": "in_progress",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330160"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161986"
       },
       {
         "name": "windows",
-        "run_id": 49215330153,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330153"
+        "run_id": 49222161941,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161941"
       },
       {
         "name": "macos",
-        "run_id": 49215330267,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49215330267"
+        "run_id": 49222162090,
+        "status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49222162090"
       }
     ],
     "feature_status_changes": [],
     "coverage_status_changes": [],
-    "note": "Exact PR head 4a1f7a2 has Repository Quality, Android (failed-job rerun), Windows and macOS passed. iOS simulator app build and LaunchScreen passed; XCTest remains in progress. Parent head 80722a6 had 39/39 iOS unit tests and 4/6 UI tests; the new-card background/resume draft test passed, while the folder-navigation test failed after keyboard Return did not submit creation. 4a1f7a2 changes that UI test to use the visible create action. No platform coverage status changed."
+    "note": "Exact PR head 571aefb has Repository Quality and Android passed; Windows and macOS are still running, and iOS has entered XCTest after simulator build. The preceding head 4a1f7a2 had 39/39 iOS unit tests and 5/6 UI tests: folder navigation passed, while the draft test timed out waiting for exactly runningBackground after Home. 571aefb accepts either runningBackground or runningBackgroundSuspended. No platform coverage status changed."
   },
   "latest_validation_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-  "current_head": "4a1f7a2a1caf03762ef012f5d6afd54df1fb9a65",
+  "current_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
   "previous_ci_snapshot": {
     "date": "2026-12-13",
     "code_commit": "b8fc0e428a3bc3c9705309169bca81de287660ba",
@@ -1422,5 +1421,5 @@
     "note": "Quality, Android, macOS and Windows passed on b8fc0e4. iOS remains in XcodeGen installation; no iOS simulator or XCTest evidence exists. Coverage statuses remain unchanged."
   },
   "apple_runner_result": "Exact head ebe278f iOS #246 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests (655.098 seconds). Artifact 16714505504 is archived on D: and its SHA-256 matches GitHub. Physical iPhone, VoiceOver, system interruption, force-stop, low-storage, upgrade and recovery acceptance remain open; keep iOS partial.",
-  "audit_note": "Current source head 4a1f7a2 is under five-platform validation. Four required workflows passed; iOS XCTest is still running. The last fully validated head remains ebe278f. No feature/platform status cells changed; iOS and macOS remain partial."
+  "audit_note": "Current source head 571aefb is under five-platform validation. Repository Quality and Android passed; Windows, macOS and iOS are still running. The last fully validated head remains ebe278f. No feature/platform status cells changed; iOS and macOS remain partial."
 }
