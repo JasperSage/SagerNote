@@ -1,17 +1,14 @@
-## 最新交接（2026-12-14 · PR #1 head 4b0da11 · 五组检查进行中）
+## 最新交接（2026-12-14 · PR #1 head 4b0da11 · iOS XCTest 进行中）
 
-PR #1 仍开放、未合并。当前提交只把 iOS Agent 取消单测的请求启动等待由 3 秒延长至 10 秒，保留取消回调断言；没有改 Agent 网络实现或数据契约。
+PR #1 仍开放、未合并。当前代码只调整 iOS 取消测试的请求启动等待窗，不修改运行时 Agent 行为或共享数据契约。
 
-- 当前代码头：[4b0da11](https://github.com/JasperSage/SagerNote/commit/4b0da11f2a695ea9e60998a689a83c8c239c8f0d)。
-- Repository Quality [#49241188674](https://github.com/JasperSage/SagerNote/actions/runs/49241188674)：通过。
-- Android [#49241188693](https://github.com/JasperSage/SagerNote/actions/runs/49241188693)、iOS [#49241188682](https://github.com/JasperSage/SagerNote/actions/runs/49241188682)、Windows [#49241188666](https://github.com/JasperSage/SagerNote/actions/runs/49241188666)、macOS [#49241188770](https://github.com/JasperSage/SagerNote/actions/runs/49241188770)：运行中。
-- 前一头 7c78666：Android Compose 28/28、iOS UI 6/6、Windows、macOS、Repository Quality 通过；iOS 39 项单测中 AgentClient 取消测试有 1 项 3 秒请求启动等待超时。
-- 五端覆盖状态没有提升；T04/T05 的真机后台强杀、低存储、输入中断、辅助功能及升级恢复仍未完成。
-- D 盘 artifact 的哈希、CRC、路径与凭证扫描摘要：[ci-7c78666-artifact-scan.json](docs/product/assessment-2026-12/evidence/ci-7c78666-artifact-scan.json)。
+- Repository Quality [#49241188674](https://github.com/JasperSage/SagerNote/actions/runs/49241188674)、Android [#49241188693](https://github.com/JasperSage/SagerNote/actions/runs/49241188693)（28/28）、Windows [#49241188666](https://github.com/JasperSage/SagerNote/actions/runs/49241188666)、macOS [#49241188770](https://github.com/JasperSage/SagerNote/actions/runs/49241188770) 通过。
+- iOS [#49241188682](https://github.com/JasperSage/SagerNote/actions/runs/49241188682) 模拟器构建和 LaunchScreen 已通过，XCTest 仍在执行。
+- Android/Windows/macOS 与 T06 工件在 `D:\\code\\_sagernote_ci_artifacts_20261214\\4b0da11`；SHA、CRC、路径与文本凭据复扫结果见 [4b0da11 工件扫描](docs/product/assessment-2026-12/evidence/ci-4b0da11-artifact-scan.json)。
+- 用户报告旧 run #48745167611 为 cancelled，job 0 steps、无 logs，原因未知；当前头 iOS run 正在完整复验。
+- 12×5 覆盖格不变。T04/T05 的低存储、强杀、输入中断、无障碍和升级验收仍未完成；iOS/macOS 功能没有标记完成。
 
-接续：轮询 4b0da11 精确头工作流，复扫新产物并更新矩阵审计记录；不将上一头结果当作当前头验收。PR #1/#2 不合并、不发布。
----
----
+接续先收齐 iOS XCTest 结果并扫描其 artifact，再更新本交接与任务队列。保持 PR #1/#2 开放，不合并，不发布。
 ---
 
 ## 上一轮交接（2026-12-14 · PR #1 head 4a1f7a2 · iOS XCTest 进行中）

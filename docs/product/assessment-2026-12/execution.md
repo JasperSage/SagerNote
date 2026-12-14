@@ -1,16 +1,17 @@
 ## 最新执行入口
 
-#### 2026-12-14 · PR #1 head 4b0da11 · 五端复测进行中
+#### 2026-12-14 · PR #1 head 4b0da11 · iOS XCTest 仍在运行
 
-当前 PR #1 头 [4b0da11](https://github.com/JasperSage/SagerNote/commit/4b0da11f2a695ea9e60998a689a83c8c239c8f0d) 只放宽 iOS Agent 取消单测中“请求启动”回调的等待窗口（3 秒改为 10 秒），取消后必须收到 URLProtocol stop 回调的断言保留。此变更未触及 Agent 请求实现、数据结构、存储格式或权限。
+PR #1 精确头 [4b0da11](https://github.com/JasperSage/SagerNote/commit/4b0da11f2a695ea9e60998a689a83c8c239c8f0d) 只将 iOS Agent 取消单测的请求启动等待从 3 秒放宽到 10 秒；取消后 URLProtocol stop 回调断言保留，未修改应用逻辑、数据格式或 MCP 权限。
 
-当前头五组检查：Repository Quality [#49241188674](https://github.com/JasperSage/SagerNote/actions/runs/49241188674) 已通过；Android [#49241188693](https://github.com/JasperSage/SagerNote/actions/runs/49241188693)、iOS [#49241188682](https://github.com/JasperSage/SagerNote/actions/runs/49241188682)、Windows [#49241188666](https://github.com/JasperSage/SagerNote/actions/runs/49241188666) 与 macOS [#49241188770](https://github.com/JasperSage/SagerNote/actions/runs/49241188770) 正在执行。
+- Repository Quality [#49241188674](https://github.com/JasperSage/SagerNote/actions/runs/49241188674)、Android [#49241188693](https://github.com/JasperSage/SagerNote/actions/runs/49241188693)、Windows [#49241188666](https://github.com/JasperSage/SagerNote/actions/runs/49241188666)、macOS [#49241188770](https://github.com/JasperSage/SagerNote/actions/runs/49241188770) 已通过。Android data/JVM/Compose 总计 28/28；Windows NSIS 与 macOS App/DMG、浏览器、MCP 和恢复检查通过，预览发布步骤跳过。
+- iOS [#49241188682](https://github.com/JasperSage/SagerNote/actions/runs/49241188682) 的模拟器构建与 LaunchScreen 检查通过；XCTest 当前仍在运行，尚无测试结论或结果 artifact。
+- Android、Windows、macOS 及两个 T06 报告均已归档在 `D:\\code\\_sagernote_ci_artifacts_20261214\\4b0da11`。外层 digest 与 GitHub 一致；递归 ZIP CRC 错误、路径越界和文本凭据模式命中均为 0。Windows 安装包及 macOS app.zip/DMG 内部 checksum 均匹配清单。Node 运行时的 8 个 AWS 样式二进制片段与 7c78666 的运行时二进制逐字节一致。
+- T06 在 8 MiB、342 页、30 次冷启动和 16 MiB/进程预算下，Windows/macOS 未授权读量均为 0，取消均留下 341 页未请求；进程 p95 分别为 140.46 ms / 463.44 ms（CI runner 数据）。
+- 用户报告的旧 run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已取消，job [#149855383243](https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243) 没有任何步骤或日志；取消原因无法从现有记录确定，因此不当作代码失败。当前头 iOS 测试正在重新验证。
+- D 盘敏感扫描、共享契约、12×5 矩阵、218 个文本源码 UTF-8 和 diff 检查均通过。覆盖状态没有变化，T04/T05 及 iOS/macOS 功能仍 partial；真机后台强杀、低存储、输入中断、无障碍及升级恢复未验收。
 
-前一头 7c78666 的结果：Repository Quality、Android、Windows、macOS 通过；Android Compose E2E 28/28。iOS 构建、LaunchScreen、6/6 UI 测试通过，单测 39 项中 1 项因 3 秒 URLSession 请求启动期望超时而失败。该 UI 用例确认连续新建画板、弹层关闭及草稿重启恢复均通过。产物 SHA、ZIP CRC、路径和凭证扫描摘要见 [ci-7c78666-artifact-scan.json](evidence/ci-7c78666-artifact-scan.json)，原始文件留在 D 盘。
-
-本地 D 盘敏感数据扫描、共享 Draft 2020-12 契约、12×5 覆盖矩阵校验和 diff 检查通过。覆盖状态没有变化；T04/T05 的真机后台强杀、低存储、输入中断、辅助功能及升级恢复仍是 partial。Windows 本机没有 Swift、Android SDK/ADB/JDK，因此没有本地原生构建声明。
-
-接续：等待 4b0da11 五组精确头检查；如果通过，归档该头新 artifact 并复扫，然后更新开发计划和 handoff。不要把上一头的通过项直接算到新头。PR #1、PR #2 保持开放，不合并、不发布。
+接续：等 iOS XCTest 完成，下载结果包到 D 盘并复核 SHA、CRC、路径与敏感模式；若通过再将 4b0da11 记为五组工作流完整验证头，但不因此提升功能覆盖格。若失败，按 xcresult 首个可复现问题修复。PR #1/#2 保持开放，不合并、不发布。
 
 #### 上一轮 · PR #1 head 7c78666 · iOS UI 通过、单测失败后已由 4b0da11 替代
 
