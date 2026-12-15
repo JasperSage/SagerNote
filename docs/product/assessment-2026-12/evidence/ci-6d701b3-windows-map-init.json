@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "6d701b3a30101baabd835158b223f67a339154c2",
+  "parent_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+  "change": {
+    "commit": "6d701b3a30101baabd835158b223f67a339154c2",
+    "message": "fix(windows): track bundled MCP child shutdown",
+    "scope": "Windows release verification script only",
+    "application_runtime_changed": false,
+    "path": "apps/windows/scripts/verify-bundled-mcp.mjs",
+    "details": [
+      "Initialize child tracking with Map to match the existing set/delete/entries cleanup operations.",
+      "No application runtime, schema or local-storage behavior changed."
+    ]
+  },
+  "failure_diagnosis": {
+    "previous_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "previous_run_id": 49357349262,
+    "previous_job_id": 151894690493,
+    "step": "Verify bundled Node and MCP access",
+    "error": "TypeError: children.set is not a function; the verifier initialized children as Set while calling Map methods.",
+    "prior_ebusy": "The preceding 0d5c081 run also exposed EBUSY on canvas.sqlite-wal cleanup; b4d7b1c added close-event synchronization and bounded retry, but failed before that retry path could be validated."
+  },
+  "local_validation": {
+    "workspace": "D:\\code\\SagerNote-pr1-validation-6d701b3",
+    "sensitive_data": "PASS; no recognized credentials or private keys",
+    "platform_coverage": "PASS; 12 features x 5 platforms; no status changes",
+    "shared_contracts": "PASS using D:\\code\\tool-cache\\node-v24.24.0-win-x64\\node.exe",
+    "verifier_syntax": "PASS with Node 24 --check",
+    "packaged_mcp": "PASS: scoped read, direct add/edit and same-library readback"
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49360729690,
+      "job_id": 151906798434,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729690"
+    },
+    {
+      "name": "android",
+      "run_id": 49360729723,
+      "job_id": 151906804028,
+      "status": "success",
+      "artifact_id": 16795922380,
+      "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729723"
+    },
+    {
+      "name": "windows",
+      "run_id": 49360729705,
+      "job_id": 151906799488,
+      "status": "success",
+      "artifact_id": 16794583625,
+      "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+      "benchmark_artifact_id": 16794792358,
+      "benchmark_sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720",
+      "tests": "desktop layout, storage recovery, installer and bundled MCP scoped read/add/edit/readback passed",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729705"
+    },
+    {
+      "name": "ios_attempt_1",
+      "run_id": 49360729686,
+      "job_id": 151906799267,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "started_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:11Z",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
+    },
+    {
+      "name": "ios_attempt_2",
+      "run_id": 49360729686,
+      "job_id": 151919913370,
+      "attempt": 2,
+      "status": "queued",
+      "runner": "macos-15-intel",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729686"
+    },
+    {
+      "name": "macos_attempt_1",
+      "run_id": 49360729670,
+      "job_id": 151906799410,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "started_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:12Z",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49360729670"
+    }
+  ],
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "platform_coverage_changes": [],
+    "android": "passed; 28/28 Android 35 Compose E2E",
+    "windows": "passed; installer, storage recovery, desktop layout and bundled MCP",
+    "ios": "partial; first attempt cancelled before runner after 15 minutes; attempt 2 is queued with zero steps",
+    "macos": "partial; first attempt cancelled before runner after 15 minutes; retry pending",
+    "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "note": "The original user-reported iOS check 48745167611, plus current-head Apple first attempts, had zero steps and were cancelled after 15 minutes. This is runner-allocation evidence, not source failure or platform acceptance. iOS attempt 2 remains queued; macOS retry pending. No platform or feature status promotion."
+  },
+  "artifacts": {
+    "android": {
+      "id": 16795922380,
+      "name": "sagernote-android-304-1",
+      "sha256": "4248a2f2d2ea40170127fa564e4247bcea91f57a4a1c3c947a5bc91c310dbdbc",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E"
+    },
+    "windows_installer": {
+      "id": 16794583625,
+      "name": "sagernote-windows-installer",
+      "sha256": "c1e8f5417b37b841d6806654a9e37466997a9476f3e1101bce9ffde9add0fbb3",
+      "tests": "desktop layout, storage recovery, NSIS installer and bundled MCP passed"
+    },
+    "windows_benchmark": {
+      "id": 16794792358,
+      "name": "sagernote-t06-asset-pages-windows",
+      "sha256": "6c446bdcf445263913e45274d0c024f406a2a821703dcb9fc119c54764d55720"
+    }
+  },
+  "apple_runner_retry_history": [
+    {
+      "platform": "ios",
+      "attempt": 1,
+      "run_id": 49360729686,
+      "job_id": 151906799267,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:11Z",
+      "elapsed_minutes": 15.03
+    },
+    {
+      "platform": "ios",
+      "attempt": 2,
+      "run_id": 49360729686,
+      "job_id": 151919913370,
+      "status": "queued",
+      "steps": 0,
+      "runner": "macos-15-intel"
+    },
+    {
+      "platform": "macos",
+      "attempt": 1,
+      "run_id": 49360729670,
+      "job_id": 151906799410,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T18:29:09Z",
+      "completed_at": "2026-12-14T18:44:12Z",
+      "elapsed_minutes": 15.05
+    }
+  ],
+  "original_user_reported_check": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "head": "dec5b77e73d20abc58c16ff75002c9a4684d5a4e",
+    "attempt": 2,
+    "created_at": "2026-12-11T08:28:41Z",
+    "run_started_at": "2026-12-11T08:45:20Z",
+    "updated_at": "2026-12-11T09:00:23Z",
+    "run_conclusion": "failure",
+    "job_conclusion": "cancelled",
+    "job_steps": 0,
+    "diagnosis": "The check was cancelled after a 15-minute hosted-runner wait. No build or unit test step ran; this is not a test failure."
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
+  "parent_head": "6d701b3a30101baabd835158b223f67a339154c2",
+  "change": {
+    "commit": "207bd780e7e3cd7d515fcc44a236436a0d4971e8",
+    "message": "ci(apple): use Apple Silicon hosted runners",
+    "scope": "CI runner and simulator architecture only",
+    "application_runtime_changed": false,
+    "paths": [
+      ".github/workflows/ios.yml",
+      ".github/workflows/macos.yml"
+    ],
+    "details": [
+      "Move both Apple jobs from macos-15-intel to macos-15 Apple Silicon after repeated 15-minute no-runner cancellations.",
+      "Pin iOS Simulator build and unit tests to ARCHS=arm64 ONLY_ACTIVE_ARCH=YES.",
+      "Add explicit uname -m, Xcode path and xcodebuild version checks.",
+      "The macOS preview packages the Node runtime from the ARM64 runner and states that Intel Macs are not supported by this preview."
+    ]
+  },
+  "architecture_evidence": {
+    "runner_label": "macos-15",
+    "expected_architecture": "arm64",
+    "xcode_version": "26.3",
+    "runner_docs": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job",
+    "image_docs": "https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md",
+    "ios_dependency_note": "apps/ios/project.yml has a Swift-source ZIPFoundation package dependency; no iOS binary package is declared.",
+    "macos_runtime_note": "apps/desktop/scripts/prepare-runtime.mjs copies process.execPath, so an arm64 runner bundles the matching arm64 Node runtime.",
+    "intel_support": "not validated; current preview is explicitly arm64-only"
+  },
+  "previous_no_runner_attempts": {
+    "original_user_check": {
+      "run_id": 48745167611,
+      "job_id": 149855383243,
+      "head": "dec5b77e73d20abc58c16ff75002c9a4684d5a4e",
+      "attempt": 2,
+      "job_steps": 0,
+      "status": "cancelled"
+    },
+    "current_head_6d701b3": {
+      "ios_attempt1": {
+        "run_id": 49360729686,
+        "job_id": 151906799267,
+        "steps": 0,
+        "status": "cancelled"
+      },
+      "ios_attempt2": {
+        "run_id": 49360729686,
+        "job_id": 151919913370,
+        "steps": 0,
+        "status": "cancelled"
+      },
+      "macos_attempt1": {
+        "run_id": 49360729670,
+        "job_id": 151906799410,
+        "steps": 0,
+        "status": "cancelled"
+      }
+    }
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49368513344,
+      "job_id": 151934655942,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513344"
+    },
+    {
+      "name": "android",
+      "run_id": 49368513610,
+      "job_id": 151934657230,
+      "status": "success",
+      "artifact_id": 16797703432,
+      "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
+      "tests": "data/JVM, APK and Android 35 Compose E2E passed",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513610"
+    },
+    {
+      "name": "windows",
+      "run_id": 49368513428,
+      "job_id": 151934656340,
+      "status": "success",
+      "artifact_id": 16798927214,
+      "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
+      "benchmark_artifact_id": 16796349023,
+      "benchmark_sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad",
+      "tests": "layout, browser/MCP, storage recovery, installer and bundled MCP passed",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513428"
+    },
+    {
+      "name": "ios_attempt_1",
+      "run_id": 49368513511,
+      "job_id": 151934658036,
+      "attempt": 1,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T19:07:01Z",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+    },
+    {
+      "name": "ios_attempt_2",
+      "run_id": 49368513511,
+      "job_id": 151946575694,
+      "attempt": 2,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+    },
+    {
+      "name": "macos_attempt_1",
+      "run_id": 49368513767,
+      "job_id": 151934657611,
+      "attempt": 1,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T19:07:01Z",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    },
+    {
+      "name": "macos_attempt_2",
+      "run_id": 49368513767,
+      "job_id": 151950317521,
+      "attempt": 2,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    },
+    {
+      "name": "ios_attempt_3",
+      "run_id": 49368513511,
+      "job_id": 151957829826,
+      "attempt": 3,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+    },
+    {
+      "name": "macos_attempt_3",
+      "run_id": 49368513767,
+      "job_id": 151961794985,
+      "attempt": 3,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    },
+    {
+      "name": "ios_attempt_4",
+      "run_id": 49368513511,
+      "job_id": 151969514124,
+      "attempt": 4,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513511"
+    },
+    {
+      "name": "macos_attempt_4",
+      "run_id": 49368513767,
+      "job_id": 151973387491,
+      "attempt": 4,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49368513767"
+    }
+  ],
+  "local_validation": {
+    "workspace": "D:\\code\\SagerNote-pr1-validation-207bd78",
+    "sensitive_data": "PASS; no recognized credentials or private keys",
+    "platform_coverage": "PASS; 12 features x 5 platforms; no status changes",
+    "shared_contracts": "PASS using D:\\code\\tool-cache\\node-v24.24.0-win-x64\\node.exe",
+    "workflow_yaml": "PASS; iOS/macOS YAML parses; runner and arm64 target assertions pass",
+    "verifier_syntax": "PASS; Node 24 --check",
+    "git_diff_check": "PASS"
+  },
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "platform_coverage_changes": [],
+    "ios": "partial; iOS attempt 4 queued with zero steps after three no-run cancellations",
+    "macos": "partial; macOS attempt 4 queued with zero steps after three no-run cancellations; Intel remains unverified",
+    "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "note": "No Apple build/test on 207bd78 yet. The first iOS job and iOS attempts 2–3, plus first three macOS attempts, were cancelled before runner allocation with zero steps. Fourth attempts are queued. Do not promote platform or feature cells. No paid runner configured.",
+    "android": "passed; data/JVM, APK and Android 35 Compose E2E",
+    "windows": "passed; layout, storage recovery, NSIS installer and bundled MCP"
+  },
+  "artifacts": {
+    "android": {
+      "id": 16797703432,
+      "name": "sagernote-android-305-1",
+      "sha256": "fdefe54ec4e4981c55897fb56410162eabd37866da1b45543c6efe7bffa1c902",
+      "tests": "data/JVM, APK and Android 35 Compose E2E passed"
+    },
+    "windows_installer": {
+      "id": 16798927214,
+      "name": "sagernote-windows-installer",
+      "sha256": "9d772e5fc5ad1bc96eefc5349dab79393b7872321c4b8881233c0820f9a851f4",
+      "tests": "desktop layout, storage recovery, installer and bundled MCP passed"
+    },
+    "windows_benchmark": {
+      "id": 16796349023,
+      "name": "sagernote-t06-asset-pages-windows",
+      "sha256": "dcd9aa47f36c4ef1c4a315ff764e9217917d5d8ea392c32cd133ba081ea7c5ad"
+    }
+  },
+  "apple_runner_retry_history": [
+    {
+      "platform": "ios",
+      "attempt": 1,
+      "run_id": 49368513511,
+      "job_id": 151934658036,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T19:07:01Z",
+      "completed_at": "2026-12-14T19:22:06Z",
+      "elapsed_minutes": 15.08
+    },
+    {
+      "platform": "ios",
+      "attempt": 2,
+      "run_id": 49368513511,
+      "job_id": 151946575694,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "macos",
+      "attempt": 1,
+      "run_id": 49368513767,
+      "job_id": 151934657611,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "created_at": "2026-12-14T19:07:01Z",
+      "completed_at": "2026-12-14T19:22:07Z",
+      "elapsed_minutes": 15.1
+    },
+    {
+      "platform": "macos",
+      "attempt": 2,
+      "run_id": 49368513767,
+      "job_id": 151950317521,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "ios",
+      "attempt": 3,
+      "run_id": 49368513511,
+      "job_id": 151957829826,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "macos",
+      "attempt": 3,
+      "run_id": 49368513767,
+      "job_id": 151961794985,
+      "status": "cancelled_before_runner",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "ios",
+      "attempt": 4,
+      "run_id": 49368513511,
+      "job_id": 151969514124,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    },
+    {
+      "platform": "macos",
+      "attempt": 4,
+      "run_id": 49368513767,
+      "job_id": 151973387491,
+      "status": "queued",
+      "runner": "macos-15 arm64",
+      "steps": 0
+    }
+  ],
+  "runner_research": {
+    "github_status": "https://www.githubstatus.com/",
+    "status_snapshot": "All Systems Operational; no incident listed for 2026-12-14.",
+    "github_staff_discussion": "https://github.com/orgs/community/discussions/211885",
+    "finding": "GitHub staff reported macOS hosted-runner capacity peaks cause longer queue times and cancellations. Paid larger runners were mentioned as a workaround, but none were configured here."
+  }
+}

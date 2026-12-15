@@ -1,3 +1,14 @@
+## 最新续接（2026-12-13 · PR #1 head #c08cd92 · iOS 修复已推送，五端复测进行中）
+
+PR #1 最新代码提交 [#c08cd92](https://github.com/JasperSage/SagerNote/commit/c08cd92f50d2606ef9de5698571c7d3a5bf5e2b1)。本次只调整 iOS 新建画板/文件夹流程与 UI 自动化；共享 JSON Schema、MCP 权限、加密存储格式和附件协议均未修改。
+
+- 根因证据：前一实际 iOS run [#49119597854](https://github.com/JasperSage/SagerNote/actions/runs/49119597854) 的模拟器构建、38/38 单元测试通过，UI 0/6、9 项失败。两条场景用普通 tap 后没打开系统 Menu；其余输入流程在键盘出现后仍把内联“创建”留在无障碍树，后续导航/快照超时。原始诊断包 ID 16680448389，SHA-256 `96a67ec8d916fe67c2a222fd01dc51f2d8181c8e3b3ff0aa6dbdf128b137f0da`，已留在本机归档。
+- 修复：键盘态时条件移除内联按钮；触摸、焦点及系统键盘通知协同判断输入态；关闭焦点后再提交，保存后下一轮再打开画板；菜单用例改用其它通过场景的中心坐标点按。
+- 最新 CI：Repository Quality [#49127427495](https://github.com/JasperSage/SagerNote/actions/runs/49127427495) 已通过；Android [#49127427500](https://github.com/JasperSage/SagerNote/actions/runs/49127427500) 28/28、Windows [#49127427535](https://github.com/JasperSage/SagerNote/actions/runs/49127427535)、macOS [#49127427484](https://github.com/JasperSage/SagerNote/actions/runs/49127427484) 均已通过；iOS [#49127427502](https://github.com/JasperSage/SagerNote/actions/runs/49127427502) 的模拟器构建通过、正在运行 XCTest。Windows/macOS T06 基准均已归档。原用户报告 run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 在任何步骤前取消，不作为测试证据。
+- 本机通过敏感数据扫描、12×5 平台覆盖校验、Python/JS 数据契约、UTF-8 与 whitespace 检查。覆盖格无变更：T04/T05 仍为 `in_progress`，iOS/macOS 仍为 `partial`。CI 结束前不要把任何平台标成已完成。
+
+下一步：先读取 iOS #49127427502 的完整失败/通过产物。如果仍失败，按 XCTest 的单条时间线与 accessibility attachment 定位，修一个明确根因后再跑完整 UI 六场景；若通过，再按本手册的真机、读屏、低存储、强杀与升级恢复步骤验收。工作树在 Windows 上没有 Xcode，不能以本地静态检查替代模拟器验收。
+
 # Windows 桌面进度
 
 最后更新：2026-12-08
@@ -55,7 +66,7 @@
 
 首次 Windows GitHub Actions (#1) 的契约、浏览器/MCP E2E 和桌面布局步骤通过；Tauri 检查暴露干净 Runner 尚未创建 `resources` 目录。工作流已在 Rust 检查前生成资源，并明确 Rust 子项目/缓存路径。第二次运行成功：[`Windows run #2`](https://github.com/JasperSage/SagerNote/actions/runs/47799933652) 的共享契约、浏览器/MCP E2E、桌面布局、Tauri 检查、安装包构建、随包 MCP 验收和发布步骤全部通过，生成 [Windows 0.1.2 预览版](https://github.com/JasperSage/SagerNote/releases/tag/windows-preview-v0.1.2-r1)。安装程序 `SagerNote_0.1.2_x64-setup.exe` 的 SHA-256 为 `7fe13ea7afbe1dbe2abd43b96b5581029a5cdd2973127e5b7eedf48360a38676`，Release 同时附带 `.sha256` 文件。此次新加的关闭重开集成测试会由下一次主干工作流正式纳入。
 
-仍未验收：安装版原生窗口在 1000×700、1366×768、1920×1080 的实际桌面尺寸检查，以及 Windows 显示设置中的系统级 125% DPI 人工复核（当前自动化检查真实桌面桥接页面的多种 CSS 视口，并以 `deviceScaleFactor=1.25` 验证缩放样式；原生窗口已目视检查默认尺寸）。本轮尝试重新打开 UI 自动化时，系统 C 盘无剩余空间，测试工具无法创建会话资源；未清理用户临时文件。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。
+仍未验收：安装版原生窗口在 1000×700、1366×768、1920×1080 的实际桌面尺寸检查，以及 Windows 显示设置中的系统级 125% DPI 人工复核（当前自动化检查真实桌面桥接页面的多种 CSS 视口，并以 `deviceScaleFactor=1.25` 验证缩放样式；原生窗口已目视检查默认尺寸）。本轮尝试重新打开 UI 自动化时，系统 测试环境无剩余空间，测试工具无法创建会话资源；未清理用户临时文件。第一轮开发窗口验证曾显示本机资料库（只读查看，没有修改笔记内容）；之后已将开发、安装和 MCP 验收全部切换到仓库 `.cache` 或系统临时目录，继续测试不得读取个人资料库。
 
 ## 2026-12-08 · Windows run #14 预览发布
 

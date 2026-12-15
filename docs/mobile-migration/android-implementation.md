@@ -1,12 +1,8 @@
 # Android 开发执行计划
 
-## 回归历史（2026-12-09）
+## 最新回归状态（2026-12-09）
 
 Android #98 的 JVM/data、APK、Android 35 Compose E2E 全通过，覆盖正文编辑、Schema 字段编辑、保存、重开和 Markdown 阅读预览。预览容器 testTag 消除了画板摘要与详情正文的测试歧义。artifact 16221960539，SHA-256 31dd124b8a3fd94e25c22074ae0b357cd5c283e89dab2205d5a969168f80c944。3c87ee3 仅规范 Kotlin 文件行尾到 LF；新 head 将再次运行 Android workflow。custom_card_markdown_body 保持 verified；Android 整体仍 partial。
-
-## 最新回归状态（2026-12-15）
-
-Android [run #49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) 通过 JSON/JVM、APK 和完整 Android 35 Compose E2E；测试包含圈选第二张卡并保留原 Agent 选区。最小圈选面积从错误的 `(900 dp)²` 修为 `30 dp × 30 dp`。Android `canvas_cards_and_gestures` 继续为 `partial`：未覆盖真实设备触控、系统边缘返回冲突、TalkBack、大字号、边缘自动滚动和跨屏选择。详见[跨端进度](progress.md)与[覆盖矩阵](../platform-migration/coverage.json)。
 ## 产品闭环
 
 ```mermaid
@@ -100,12 +96,11 @@ Android CreateDocument(application/pdf) 打开系统保存位置选择器；生�
 
 ### ANDROID-09 · 卡片手势与无障碍语义
 
-- 卡片点按直接打开详情；Android 画板支持横向划动或从两侧边缘起笔圈选。圈选轨迹按卡片中心命中，已选卡片保持选中，不因重复圈入而取消；选区可以累加后交给 Agent。
-- 清楚的纵向划动交给纵向列表滚动，不截获；轻微移动不触发圈选。圈选过程显示主题色轨迹并在选中后触发触觉反馈。卡片长按仍可单选/取消选择，按压进度读取 `LocalViewConfiguration.longPressTimeoutMillis`，不在产品里写死 500ms。
+- 卡片点按直接打开详情；长按用于加入或移出 Agent 选区。按压时的细进度条读取 LocalViewConfiguration.longPressTimeoutMillis，线性走完后触发系统长按；不在产品里写死 500ms。滚动一旦移动超出长按手势范围，由 combinedClickable 取消长按，避免滑动列表时误选。
 - 选中入口属于卡片手势，溢出菜单只提供上移/下移。菜单按钮有按卡片标题生成的可访问名称；卡片语义包括标题、选中状态、状态说明与选择/取消选择长按操作。实际长按继续使用系统触觉反馈。
 - 资料库省略号菜单公布“资料库操作菜单”，画板返回箭头公布“返回资料库”；Compose E2E 通过这些语义名称实际打开菜单和返回资料库，避免只有视觉 glyph 的控件被屏幕阅读器读成无意义符号。
-- 自动回归：`horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`、`longPressSelectsCardAndExposesAgentAction`、`scrollingCardListDoesNotAccidentallySelectCards`、`cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture`、菜单与返回的无障碍语义。Android #49409979688 首次在应用 Kotlin 编译失败；修复后的 #49411911668 通过应用 Kotlin、JVM/data 与 APK，但在 `compileDebugAndroidTestKotlin` 因 `fetchSemanticsNode` 错误导入失败，E2E 测试体尚未执行。去掉导入后的新 head 待 CI；先前 Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 的 19 项旧 E2E 通过不覆盖新圈选。当前圈选只针对屏幕上已布局的卡片，不会自动滚动列表；跨屏圈选留作后续迭代。
-- **未完成的人工验收**：真机 TalkBack 读出标题/状态/动作并操作选区；系统最大字号、横竖屏与分屏下卡片/弹层可读且可滚动；实体触屏比较短点按、长按进度、横向圈选、左右边缘手势与上滑滚动冲突。记录机型、Android 版本、显示字号与每项结论前，ANDROID-09 不可标为完成。
+- 自动回归：longPressSelectsCardAndExposesAgentAction、scrollingCardListDoesNotAccidentallySelectCards、cardOverflowContainsOrderActionsButSelectionStaysOnTheCardGesture、libraryMenuHasAnAccessibleNameAndOpensItsActions、canvasBackControlHasAnAccessibleNameAndReturnsToLibrary。卡片交互历史由 Android [run #75](https://github.com/JasperSage/SagerNote/actions/runs/48087410612) 验收；Android [run #84](https://github.com/JasperSage/SagerNote/actions/runs/48115312437) 的 19 项 Android 35 仪器测试全通过，含资料库菜单、画板返回与大纲投影切换用例，artifact [16193966346](https://github.com/JasperSage/SagerNote/actions/runs/48115312437/artifacts/16193966346)。真机 TalkBack、字号、方向/分屏、折叠屏和实体触控仍待验收。
+- **未完成的人工验收**：真机 TalkBack 读出标题/状态/动作并操作选区；系统最大字号、横竖屏与分屏下卡片/弹层可读且可滚动；实体触屏比较短点按、长按进度、触觉与上滑误选。记录机型、Android 版本、显示字号与每项结论前，ANDROID-09 不可标为完成。
 
 ### ANDROID-07 分阶段边界
 
@@ -193,7 +188,7 @@ flowchart LR
 Windows，从仓库根目录运行：
 
 ```powershell
-$env:PATH = "C:\path\to\jdk-17\bin;" + $env:PATH
+$env:PATH = "%JAVA_HOME%in;" + $env:PATH
 .\apps\android\gradlew.bat -p apps/android testDebugUnitTest assembleDebug
 .\apps\android\gradlew.bat -p apps/android connectedDebugAndroidTest
 python packages/contracts/verify.py
