@@ -21,6 +21,10 @@ final class CanvasLassoGeometryTests: XCTestCase {
             start: CGPoint(x: 380, y: 150), current: CGPoint(x: 378, y: 190),
             viewport: viewport, touchSlop: 8, rightEdgeWidth: 24
         ))
+        XCTAssertFalse(CanvasLassoGeometry.shouldStartLasso(
+            start: CGPoint(x: 4, y: 150), current: CGPoint(x: 8, y: 190),
+            viewport: viewport, touchSlop: 8, rightEdgeWidth: 24
+        ), "The left edge remains available for the system back gesture.")
     }
 
     func testLassoAddsCardsWhoseCentersAreInsideAndIgnoresCardsOutside() {
@@ -46,5 +50,15 @@ final class CanvasLassoGeometryTests: XCTestCase {
 
         XCTAssertTrue(CanvasLassoGeometry.enclosedCardIDs(points: incomplete, cardBounds: card, minimumArea: 1).isEmpty)
         XCTAssertTrue(CanvasLassoGeometry.enclosedCardIDs(points: small, cardBounds: card, minimumArea: 900).isEmpty)
+    }
+
+    func testLassoAddsOnlyCardsNotAlreadySelected() {
+        let existing: Set<String> = ["selected-before"]
+        let enclosed: Set<String> = ["selected-before", "newly-enclosed"]
+
+        XCTAssertEqual(
+            CanvasLassoGeometry.newSelectionIDs(existing: existing, enclosed: enclosed),
+            ["newly-enclosed"]
+        )
     }
 }
