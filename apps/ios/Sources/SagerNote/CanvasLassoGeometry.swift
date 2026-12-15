@@ -1,6 +1,7 @@
 import CoreGraphics
 
 enum CanvasLassoGeometry {
+    /// Coordinates are in the canvas viewport; the left edge remains available for system back navigation.
     static func shouldStartLasso(
         start: CGPoint,
         current: CGPoint,
@@ -25,6 +26,10 @@ enum CanvasLassoGeometry {
         return Set(cardBounds.compactMap { id, bounds in
             contains(points, point: CGPoint(x: bounds.midX, y: bounds.midY)) ? id : nil
         })
+    }
+
+    static func newSelectionIDs(existing: Set<String>, enclosed: Set<String>) -> Set<String> {
+        enclosed.subtracting(existing)
     }
 
     static func polygonArea(_ points: [CGPoint]) -> CGFloat {
