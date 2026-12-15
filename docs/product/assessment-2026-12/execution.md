@@ -1,3 +1,18 @@
+## Current execution · 2026-12-15 · code head a0252e0 · exact-head workflows running
+
+Code head [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds the iOS canvas lasso, left-edge protection for system back navigation, additive selection through `newSelectionIDs`, hold-progress feedback and VoiceOver selection. Geometry tests cover lasso classification, left-edge scrolling and preserving existing selected IDs; UI coverage checks vertical scrolling and selection persistence.
+
+### Exact-head verification
+
+- Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269) passed.
+- iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) is building/testing; Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319) and Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) are running; macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) is queued.
+- Local D: sensitive-data scan, 12×5 matrix validation, Web standalone check, Node 24 contracts, Python schema and CRLF-aware iOS diff check passed. Swift/Xcode is unavailable locally.
+- The user-reported cancellation [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was followed by iOS pass [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) on prior head `7ca0a69`; that pass does not validate this code.
+
+**Status:** T07 remains in progress; iOS and macOS remain partial; no feature/platform status is promoted while exact-head jobs are pending. Inspect all run results before changing the matrix. Physical-device, VoiceOver, large-text, edge auto-scroll and Android recovery acceptance also remain open.
+
+---
+
 ## Pending validation · 2026-12-15 · iOS lasso commit 4ee895e
 
 Final code commit [`4ee895e`](https://github.com/JasperSage/SagerNote/commit/4ee895ebb64e4e64354fcfa3e2a767f27abad440) adds iOS canvas lasso selection, visible hold-progress feedback, a VoiceOver selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI regression. Existing long-press duration remains 0.38 seconds. Follow-up line-ending commits preserve the repository's per-file LF/CRLF conventions; comparison against base `7ca0a69` shows only the six intended iOS source/test files.
