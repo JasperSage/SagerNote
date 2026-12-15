@@ -1,3 +1,15 @@
+## Pending validation · 2026-12-15 · iOS lasso commit 9dfc73b
+
+Commit [`9dfc73b`](https://github.com/JasperSage/SagerNote/commit/9dfc73b583ed5ea7353efa4c89ba265aae5edc62) adds iOS canvas lasso selection, a visible hold-progress bar, a VoiceOver selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI regression. The measured existing long-press duration remains 0.38 seconds; this change adds feedback without lengthening the hold. The left screen edge stays available for native back navigation; lasso starts horizontally or at the right canvas edge.
+
+The user-reported iOS check [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled. A later iOS simulator run [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) passed at prior code head [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6). That pass does not validate the new `9dfc73b` code. GitHub currently returns no workflow run for `9dfc73b`; the [iOS workflow](`https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml`) supports `workflow_dispatch`, so dispatch it with this exact SHA before recording a build/test result.
+
+On D:, the sensitive-data scan, 12×5 matrix validator, Web standalone check, Node 24 contract verification, Python schema checks, and whitespace check on iOS changes passed. The default Node 16 failed the contract verifier because it lacks `globalThis.crypto`; rerunning with the existing Node 24.24.0 passed. Windows has no Swift/Xcode, so no local iOS tests ran. The UI automation helper could not initialize; no manual dispatch was completed.
+
+**Status:** no feature or platform status changed. iOS gesture, all other current-head CI, macOS build, device/accessibility, and recovery acceptance remain open. Next: dispatch all applicable workflows at `9dfc73b`, inspect failures, then append exact-head evidence. Keep T07 in progress, PRs open, and do not release unverified platforms.
+
+---
+
 ## Latest validation · 2026-12-15 · code head 7ca0a69 · Android/iOS/Windows passed; macOS no runner
 
 Commit [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6) fixes the Android draft lifecycle path: `ON_STOP` still performs a synchronous encrypted write, while save-error UI state is deferred until `ON_START` so Activity teardown does not trigger another Compose state update.
