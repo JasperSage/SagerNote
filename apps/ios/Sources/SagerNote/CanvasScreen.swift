@@ -9,6 +9,9 @@ struct CanvasScreen: View {
     @State private var query = ""
     @State private var selectedIDs: Set<String> = []
     @State private var longPressHandledID: String?
+    @State private var cardBounds: [String: CGRect] = [:]
+    @State private var lassoPoints: [CGPoint] = []
+    @State private var lassoGestureDecision: CanvasLassoGestureDecision = .idle
     @State private var linkSourceID: String?
     @State private var modal: CanvasModal?
     @State private var keyboardFrameInScreen: CGRect?
@@ -107,36 +110,55 @@ struct CanvasScreen: View {
                     if query.isEmpty { Button("新增卡片") { openNewEditor() }.buttonStyle(.borderedProminent).accessibilityIdentifier("empty-state-add-card") }
                 }
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
-                            let relationCount = relatedIDs(for: card.id).count
-                            VStack(spacing: 0) {
-                                HStack(alignment: .top, spacing: 13) {
-                                    CardOrderRail(number: index + 1, isLast: index == cards.count - 1)
-                                    CardRow(card: card,
-                                            customPresentation: CustomCardPresentation.describe(board: board, card: card),
-                                            relationCount: relationCount,
-                                            selected: selectedIDs.contains(card.id),
-                                            open: { open(card) },
-                                            select: { markSelected(card.id) },
-                                            connect: { linkSourceID = card.id },
-                                            edit: { modal = .editor(card) },
-                                            moveUp: { move(card, by: -1) },
-                                            moveDown: { move(card, by: 1) },
-                                            canMoveUp: store.document.canMoveCard(card.id, delta: -1),
-                                            canMoveDown: store.document.canMoveCard(card.id, delta: 1))
+                GeometryReader { viewport in
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
+                                let relationCount = relatedIDs(for: card.id).count
+                                VStack(spacing: 0) {
+                                    HStack(alignment: .top, spacing: 13) {
+                                        CardOrderRail(number: index + 1, isLast: index == cards.count - 1)
+                                        CardRow(card: card,
+                                                customPresentation: CustomCardPresentation.describe(board: board, card: card),
+                                                relationCount: relationCount,
+                                                selected: selectedIDs.contains(card.id),
+                                                open: { open(card) },
+                                                select: { markSelected(card.id) },
+                                                connect: { linkSourceID = card.id },
+                                                edit: { modal = .editor(card) },
+                                                moveUp: { move(card, by: -1) },
+                                                moveDown: { move(card, by: 1) },
+                                                canMoveUp: store.document.canMoveCard(card.id, delta: -1),
+                                                canMoveDown: store.document.canMoveCard(card.id, delta: 1))
+                                    }
+                                    .padding(.leading, 16).padding(.trailing, 14)
+                                    .padding(.top, 11)
+                                    .padding(.bottom, 7)
+                                    .background {
+                                        GeometryReader { geometry in
+                                            Color.clear.preference(
+                                                key: CanvasCardBoundsPreferenceKey.self,
+                                                value: [card.id: geometry.frame(in: .named("canvas-lasso-viewport"))]
+                                            )
+                                        }
+                                    }
                                 }
-                                .padding(.leading, 16).padding(.trailing, 14)
-                                .padding(.top, 11)
-                                .padding(.bottom, 7)
                             }
                         }
+                        .padding(.top, 7)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.top, 7)
-                    .padding(.bottom, 24)
+                    .scrollIndicators(.hidden)
+                    .scrollDisabled(lassoGestureDecision == .lasso)
+                    .accessibilityIdentifier("canvas-card-list")
+                    .coordinateSpace(name: "canvas-lasso-viewport")
+                    .overlay(alignment: .topLeading) {
+                        CanvasLassoStroke(points: lassoPoints)
+                            .allowsHitTesting(false)
+                    }
+                    .simultaneousGesture(canvasLassoGesture(viewportSize: viewport.size))
+                    .onPreferenceChange(CanvasCardBoundsPreferenceKey.self) { cardBounds = $0 }
                 }
-                .scrollIndicators(.hidden)
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
@@ -163,6 +185,10 @@ struct CanvasScreen: View {
         .onChange(of: modal?.id) { _, _ in
             markdownPreviewMode = false
             editorKeyboardActive = false
+        }
+        .onDisappear {
+            lassoGestureDecision = .idle
+            lassoPoints = []
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
             let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
@@ -223,7 +249,7 @@ struct CanvasScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("取消") { self.linkSourceID = nil }.font(.subheadline)
             } else if selectedIDs.isEmpty {
-                Label("长按卡片，选中内容后发给 AI", systemImage: "hand.tap")
+                Label("点按查看 · 按住选中 · 横向或右边缘画圈多选 · 上下滑动浏览", systemImage: "hand.tap")
                     .font(.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -265,6 +291,49 @@ struct CanvasScreen: View {
 
     private func toggleSelection(_ id: String) {
         if selectedIDs.contains(id) { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
+    }
+
+    private func canvasLassoGesture(viewportSize: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .named("canvas-lasso-viewport"))
+            .onChanged { value in
+                guard linkSourceID == nil else { return }
+                if lassoGestureDecision == .idle {
+                    guard CanvasLassoGeometry.shouldStartLasso(
+                        start: value.startLocation,
+                        current: value.location,
+                        viewport: viewportSize,
+                        touchSlop: 8,
+                        rightEdgeWidth: 24
+                    ) else {
+                        let dx = abs(value.location.x - value.startLocation.x)
+                        let dy = abs(value.location.y - value.startLocation.y)
+                        if dx >= 8 || dy >= 8 { lassoGestureDecision = .scroll }
+                        return
+                    }
+                    lassoGestureDecision = .lasso
+                    lassoPoints = [value.startLocation]
+                }
+                guard lassoGestureDecision == .lasso else { return }
+                if let last = lassoPoints.last, hypot(value.location.x - last.x, value.location.y - last.y) >= 2 {
+                    lassoPoints.append(value.location)
+                }
+            }
+            .onEnded { _ in
+                defer {
+                    lassoGestureDecision = .idle
+                    lassoPoints = []
+                }
+                guard lassoGestureDecision == .lasso else { return }
+                let enclosed = CanvasLassoGeometry.enclosedCardIDs(
+                    points: lassoPoints,
+                    cardBounds: cardBounds,
+                    minimumArea: 900
+                )
+                let added = enclosed.subtracting(selectedIDs)
+                guard !added.isEmpty else { return }
+                withAnimation(.snappy(duration: 0.2)) { selectedIDs.formUnion(added) }
+                UISelectionFeedbackGenerator().selectionChanged()
+            }
     }
 
     private func markSelected(_ id: String) {
@@ -353,6 +422,7 @@ private struct CardRow: View {
     let moveDown: () -> Void
     let canMoveUp: Bool
     let canMoveDown: Bool
+    @State private var holdProgress = 0.0
 
     var body: some View {
         HStack(alignment: .top, spacing: 11) {
@@ -394,12 +464,31 @@ private struct CardRow: View {
                 .padding(.vertical, 13).padding(.horizontal, 14)
                 .background(selected ? Color.indigo.opacity(0.09) : Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(selected ? Color.indigo.opacity(0.45) : Color.primary.opacity(0.045), lineWidth: selected ? 1.5 : 1))
+                .overlay(alignment: .bottom) {
+                    ProgressView(value: holdProgress)
+                        .progressViewStyle(.linear)
+                        .tint(.indigo)
+                        .frame(height: 2)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 7)
+                        .opacity(holdProgress > 0 ? 1 : 0)
+                        .allowsHitTesting(false)
+                }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(card.title), \(customPresentation?.typeLabel ?? kindName)")
             .buttonStyle(.plain)
             .accessibilityIdentifier("canvas-card-\(card.id)")
-            .accessibilityHint("点按查看，长按选择给 AI 使用")
-            .highPriorityGesture(LongPressGesture(minimumDuration: 0.38, maximumDistance: 12).onEnded { _ in select() })
+            .accessibilityHint("点按查看；按住直到进度条填满，可选择给 AI 使用；也可横向画圈多选")
+            .accessibilityValue(selected ? "已选中，作为 Agent 上下文" : "未选中")
+            .accessibilityAction(named: Text(selected ? "取消选择" : "选择给 AI 使用")) { select() }
+            .onLongPressGesture(minimumDuration: 0.38, maximumDistance: 12, pressing: { pressing in
+                if pressing {
+                    holdProgress = 0
+                    withAnimation(.linear(duration: 0.38)) { holdProgress = 1 }
+                } else {
+                    holdProgress = 0
+                }
+            }, perform: select)
 
             VStack(spacing: 5) {
                 Button(action: connect) {
@@ -453,6 +542,38 @@ private struct CardRow: View {
         case "summary": "摘要"
         default: "卡片"
         }
+    }
+}
+
+private enum CanvasLassoGestureDecision: Equatable {
+    case idle
+    case scroll
+    case lasso
+}
+
+private struct CanvasCardBoundsPreferenceKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+
+private struct CanvasLassoStroke: View {
+    let points: [CGPoint]
+
+    var body: some View {
+        Canvas { context, _ in
+            guard points.count > 1 else { return }
+            var path = Path()
+            path.move(to: points[0])
+            for point in points.dropFirst() { path.addLine(to: point) }
+            context.stroke(path, with: .color(.indigo.opacity(0.92)), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            let start = CGRect(x: points[0].x - 4, y: points[0].y - 4, width: 8, height: 8)
+            context.fill(Path(ellipseIn: start), with: .color(.indigo))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityHidden(true)
     }
 }
 

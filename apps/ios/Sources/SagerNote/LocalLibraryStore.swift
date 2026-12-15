@@ -412,11 +412,7 @@ final class LibraryStore: ObservableObject {
         do {
 #if DEBUG
             let fixture: CanvasDocument?
-            if UITestLibraryFixture.isRequested {
-                fixture = try UITestLibraryFixture.nestedFolderScrollDocument()
-            } else {
-                fixture = nil
-            }
+            fixture = try UITestLibraryFixture.requestedDocument()
             let store = try EncryptedLibraryStore(directory: fixture == nil ? nil : UITestLibraryFixture.directory)
             let loaded: LibraryLoadResult?
             if fixture == nil {

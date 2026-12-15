@@ -304,6 +304,33 @@ final class CanvasFlowUITests: XCTestCase {
                        "Returning from a canvas should restore the row to its previous screen position.")
     }
 
+    func testCanvasVerticalScrollKeepsCardSelectionAndDoesNotSelectOnItsOwn() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--sagernote-ui-test-fixture=canvas-lasso")
+        app.launch()
+        guard assertNativeIPhoneWindow(in: app) else { return }
+
+        let board = libraryItem(named: "我的画板", in: app)
+        XCTAssertTrue(board.waitForExistence(timeout: 10))
+        board.tap()
+        let list = app.scrollViews["canvas-card-list"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        let lastCard = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+            "canvas-card-", "Lasso Fixture 16"
+        )).firstMatch
+        XCTAssertTrue(lastCard.waitForExistence(timeout: 5))
+
+        for _ in 0..<10 where !lastCard.isHittable { list.swipeUp() }
+        XCTAssertTrue(lastCard.isHittable, "Vertical browsing should reach cards below the initial viewport.")
+        XCTAssertFalse(app.staticTexts["已选 1 张"].exists, "A vertical browse gesture must not create a selection.")
+
+        lastCard.press(forDuration: 0.45)
+        XCTAssertTrue(app.staticTexts["已选 1 张"].waitForExistence(timeout: 3))
+
+        list.swipeUp()
+        XCTAssertTrue(app.staticTexts["已选 1 张"].exists, "Scrolling must preserve an existing Agent selection.")
+    }
 
     func testNestedFolderScrollPositionReturnsToOpenedCanvas() throws {
         let app = XCUIApplication()
