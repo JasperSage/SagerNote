@@ -4,35 +4,80 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "4ee895ebb64e4e64354fcfa3e2a767f27abad440",
+    "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
     "coverage_status_changes": [
       "No platform or feature status promoted.",
-      "iOS lasso/progress implementation and tests are committed at 4ee895e but remain unbuilt/untested at this head; iOS stays partial.",
-      "The original iOS cancellation on #48745167611 was followed by a pass at 7ca0a69; neither tests the new code.",
-      "Android, Windows, macOS and shared checks retain prior-head evidence only until workflows run against 4ee895e."
+      "iOS lasso/progress implementation and regression tests are committed at a0252e0; exact-head iOS simulator workflow #284 has started and remains in progress.",
+      "Android #324 and Windows #265 are still running; macOS #259 is queued. Repository Quality #429 passed on the current head.",
+      "Prior-head passes at 7ca0a69 remain historical and do not validate current code until these exact-head runs complete."
     ],
-    "current_issue": "iOS lasso/progress and regression tests are in final commit 4ee895ebb64e4e64354fcfa3e2a767f27abad440. Follow-up line-ending commits retain each existing file's original LF/CRLF convention; compare with PR base 7ca0a69 now shows only the six intended iOS source/test files. No Actions run exists for 4ee895ebb64e4e64354fcfa3e2a767f27abad440; the prior test at 7ca0a699d72985993349d4e26d66990af7b66bf6 does not validate this code. Dispatch exact-head workflows before recording passes.",
+    "current_issue": "iOS lasso now has an additive-selection helper and reserves the left edge so vertical/system-back gestures do not start a selection. Unit/UI tests are committed at a0252e038f1a1c987ff63a1c06df3b7596b3532f. Exact-head CI is running: iOS #284, Android #324 and Windows #265; macOS #259 is queued; Repository Quality #429 passed. No current platform feature status is promoted while builds/tests are pending.",
     "fix_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
     "fix": "The Android lifecycle saver now returns a save-failure message from ON_STOP without mutating Compose state during teardown, then displays it on ON_START. Synchronous encrypted persistence at Activity stop remains. Existing Android 35 draft-recovery E2E passes on the fixed head.",
-    "current_head_runs": [],
+    "current_head_runs": [
+      {
+        "name": "iOS · Build and test",
+        "run_id": 49448849316,
+        "run_number": 284,
+        "status": "in_progress",
+        "job": "iOS simulator build and unit tests",
+        "job_status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849316"
+      },
+      {
+        "name": "Android · Build, test and preview release",
+        "run_id": 49448849319,
+        "run_number": 324,
+        "status": "in_progress",
+        "job": "Android unit + emulator tests",
+        "job_status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849319"
+      },
+      {
+        "name": "Windows desktop",
+        "run_id": 49448849346,
+        "run_number": 265,
+        "status": "in_progress",
+        "job": "build",
+        "job_status": "in_progress",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849346"
+      },
+      {
+        "name": "macOS desktop",
+        "run_id": 49448849268,
+        "run_number": 259,
+        "status": "queued",
+        "job": "build",
+        "job_status": "queued",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849268"
+      },
+      {
+        "name": "Repository contracts and privacy",
+        "run_id": 49448849269,
+        "run_number": 429,
+        "status": "success",
+        "job": "repository-quality",
+        "job_status": "success",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849269"
+      }
+    ],
     "local_checks": [
       "D: python scripts/check_sensitive_data.py — PASS",
-      "D: python scripts/verify_platform_coverage.py — PASS (12 features × 5 platforms; existing checked-in matrix)",
+      "D: python scripts/verify_platform_coverage.py — PASS (12 features × 5 platforms)",
       "D: python apps/web/pack.py --check — PASS",
-      "D: Node 24 packages/contracts/verify.cjs — PASS; default Node 16 lacks globalThis.crypto",
-      "D: Node 24 python packages/contracts/verify.py — PASS",
-      "D: git diff --check on iOS source/test paths — PASS",
-      "D: no Swift/Xcode available; iOS simulator tests not run locally."
+      "D: Node 24 packages/contracts/verify.cjs — PASS",
+      "D: python packages/contracts/verify.py — PASS",
+      "D: git -c core.whitespace=cr-at-eol diff --check on changed iOS files — PASS (preserves the UI test file's CRLF convention)",
+      "D: Swift/Xcode unavailable; native simulator build and tests rely on exact-head GitHub Actions."
     ],
     "next_steps": [
-      "Dispatch iOS · Build and test at exact head 4ee895e; inspect simulator build, unit tests and UI tests before marking any path automated.",
-      "Run the other applicable workflows at the same head; do not reuse prior-head passes as current evidence.",
-      "If tests fail, fix the smallest reproducible path and rerun exact-head CI; keep iOS gesture coverage partial.",
-      "Continue T07 physical-device, VoiceOver, large-text, edge auto-scroll and cross-screen lasso acceptance.",
-      "Keep T04 in progress pending physical-device force-stop, low-storage and process-death recovery.",
-      "Keep macOS partial until a Mac build/test runs; keep PRs open and do not release."
+      "Monitor iOS #284, Android #324, Windows #265 and macOS #259 at exact code head a0252e0; inspect build/test logs and rerun failed jobs where supported.",
+      "If any code change is needed, run the relevant local checks, push the new head, and record only workflows tied to that new SHA.",
+      "Keep T07 in progress and iOS gesture coverage partial until exact-head CI and remaining physical-device/accessibility/edge-scroll acceptance are complete.",
+      "Keep T04 in progress pending device force-stop, low-storage and process-death recovery.",
+      "Keep macOS partial until its queued job actually builds/tests; keep both PRs open and do not release unverified platforms."
     ],
-    "note": "Commit 4ee895ebb64e4e64354fcfa3e2a767f27abad440 contains the iOS lasso/progress implementation and regression tests. Two follow-up commits preserve the repository's per-file line endings; comparison against 7ca0a69 shows only the intended six iOS files. No workflow run exists for the final head. Coverage remains unchanged.",
+    "note": "Commit a0252e038f1a1c987ff63a1c06df3b7596b3532f adds a left-edge back-gesture guard and an explicit additive-selection helper, with matching geometry tests. Repository Quality #429 passed; iOS #284, Android #324 and Windows #265 are in progress; macOS #259 is queued. No platform coverage is promoted.",
     "apple_cancellation": "At code head 7ca0a69, iOS #49436655513 passed Intel simulator build, LaunchScreen, 39 unit tests and 6 UI tests. macOS #49436655536 cancelled before its first step with no Mac build/test evidence; earlier exact-head diagnostics cited hosted arm64 capacity.",
     "documentation_head": "docs/product-strategy-2026-12",
     "previous_tested_head": {
@@ -91,15 +136,62 @@
         }
       ]
     },
-    "current_code_commit": "4ee895ebb64e4e64354fcfa3e2a767f27abad440",
+    "current_code_commit": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
     "latest_ci_status": {
-      "code_head": "4ee895ebb64e4e64354fcfa3e2a767f27abad440",
-      "status": "not_started",
-      "run_count": 0,
+      "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
+      "status": "in_progress",
+      "run_count": 5,
       "checked_at": "2026-12-15",
-      "note": "GitHub Actions returned no run for this head; iOS workflow_dispatch is available."
+      "note": "Four platform/repository workflows were created for this exact head; Repository Quality #429 passed, iOS #284/Android #324/Windows #265 are in progress and macOS #259 is queued.",
+      "runs": [
+        {
+          "name": "iOS · Build and test",
+          "run_id": 49448849316,
+          "run_number": 284,
+          "status": "in_progress",
+          "job": "iOS simulator build and unit tests",
+          "job_status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849316"
+        },
+        {
+          "name": "Android · Build, test and preview release",
+          "run_id": 49448849319,
+          "run_number": 324,
+          "status": "in_progress",
+          "job": "Android unit + emulator tests",
+          "job_status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849319"
+        },
+        {
+          "name": "Windows desktop",
+          "run_id": 49448849346,
+          "run_number": 265,
+          "status": "in_progress",
+          "job": "build",
+          "job_status": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849346"
+        },
+        {
+          "name": "macOS desktop",
+          "run_id": 49448849268,
+          "run_number": 259,
+          "status": "queued",
+          "job": "build",
+          "job_status": "queued",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849268"
+        },
+        {
+          "name": "Repository contracts and privacy",
+          "run_id": 49448849269,
+          "run_number": 429,
+          "status": "success",
+          "job": "repository-quality",
+          "job_status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849269"
+        }
+      ]
     },
-    "original_ios_cancellation": "The user-reported PR #1 iOS run 48745167611 was cancelled. Later simulator run 49436655513 passed at 7ca0a699d72985993349d4e26d66990af7b66bf6; final code head 4ee895ebb64e4e64354fcfa3e2a767f27abad440 has no run yet."
+    "original_ios_cancellation": "The user-reported PR #1 iOS run 48745167611 was cancelled. Later simulator run 49436655513 passed at 7ca0a699d72985993349d4e26d66990af7b66bf6 but does not validate current head a0252e0; exact-head iOS workflow #284 is now in progress."
   },
   "tasks": [
     {
@@ -2619,13 +2711,13 @@
       "acceptance": "四态无歧义；强制大字模式下可读写；长按时长先取现有值再测，选区增减保留滚动与光标。",
       "failure": "偏好里提供简单点选/移动；按平台关掉未通过的高级手势。",
       "latest_implementation": {
-        "code_head": "4ee895ebb64e4e64354fcfa3e2a767f27abad440",
+        "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
         "documentation_head": "docs/product-strategy-2026-12",
         "android": "Android 35 lasso-add-to-existing-selection E2E passed at prior head 7ca0a69; device/accessibility/cross-screen/edge-scroll checks remain open.",
         "web_windows": "Windows passed browser/MCP and desktop build/test/recovery at prior head 7ca0a69; this does not validate the current iOS commit.",
-        "ios": "Final code head 4ee895e adds center-in-polygon lasso selection, horizontal/right-edge gesture classification, additive selection, 0.38-second hold-progress feedback, VoiceOver selection action, geometry unit tests and vertical-scroll/selection-preservation UI tests. The prior iOS cancellation was superseded at 7ca0a69 but GitHub has no run for 4ee895e; tests are committed but unrun.",
+        "ios": "Code head a0252e0 adds iOS center-in-polygon lasso selection, left-edge back-gesture protection, additive selection through newSelectionIDs, 0.38-second hold-progress feedback, VoiceOver selection action, geometry unit tests and vertical-scroll/selection-preservation UI tests. Exact-head iOS workflow #284 is now in progress; no test result is recorded yet.",
         "macos": "No new macOS code or current-head build evidence; macOS remains partial.",
-        "limitation": "No simulator result for 4ee895e; physical-device, VoiceOver, large-text, edge auto-scroll, four-edge and full closed-loop gesture acceptance remain open. Keep statuses partial."
+        "limitation": "Physical-device, VoiceOver, large-text, edge auto-scroll, four-edge and full closed-loop gesture acceptance remain open. Keep statuses partial until exact-head jobs pass."
       }
     },
     {
