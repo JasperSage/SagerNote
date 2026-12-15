@@ -1,3 +1,14 @@
+## 2026-12-15 · iOS UI 回归修复已提交，精确提交 CI 运行中
+
+- 修复提交 [`b6bdfa6`](https://github.com/JasperSage/SagerNote/commit/b6bdfa673a64cd3ff243e8d984958c119cc3be96)恢复卡片长按的高优先级识别，弹层打开时关闭底层画板圈选，卡片上起手不判为圈选；UI 测试改为先滚动，再查找当前可见的懒加载卡片。
+- 上一提交 iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316)：模拟器构建与 LaunchScreen 通过，43 个单测全部通过；7 个 UI 测试中有 6 个断言失败，涉及新增圈选测试和已有 Markdown 编辑/选择流程。
+- 当前提交 Repository Quality [#430](https://github.com/JasperSage/SagerNote/actions/runs/49455118593) 已通过；iOS [#285](https://github.com/JasperSage/SagerNote/actions/runs/49455118338)、Android [#325](https://github.com/JasperSage/SagerNote/actions/runs/49455118492)、Windows [#266](https://github.com/JasperSage/SagerNote/actions/runs/49455118407) 运行中；macOS [#260](https://github.com/JasperSage/SagerNote/actions/runs/49455118362) 排队。
+- D: 隐私扫描、12×5 矩阵、Web standalone、Node 24 契约、Python schema、CRLF-aware diff 检查均通过；本机没有 Swift/Xcode。
+
+**状态**：T07 继续进行，iOS/macOS 保持 partial，不升级覆盖。检查 #285 的 UI 结果；macOS 未实际运行构建前继续保留 partial。真机、VoiceOver、大字、边缘滚动、跨屏圈选与 Android 恢复仍待验收。
+
+---
+
 ## 2026-12-15 · 精确提交状态
 
 - 代码提交 [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f)增加 iOS 画圈选择、左边缘系统返回保护、增量保留选区、长按进度反馈和 VoiceOver 选择动作；补充手势几何单测与纵向滚动 UI 回归。
