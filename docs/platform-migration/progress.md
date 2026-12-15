@@ -1,3 +1,15 @@
+## 2026-12-15 · 精确提交状态
+
+- 代码提交 [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f)增加 iOS 画圈选择、左边缘系统返回保护、增量保留选区、长按进度反馈和 VoiceOver 选择动作；补充手势几何单测与纵向滚动 UI 回归。
+- Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269)、Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319) 和 Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) 已通过。Android 的数据单测、APK、Android 35 Compose E2E 通过；Windows 的 Web/MCP、Tauri/Rust、NSIS、重启恢复和随包 MCP 检查通过。
+- iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) 的模拟器构建与 LaunchScreen 检查通过，XCTest 仍在运行。
+- macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) 首次尝试在第一步前取消，没有构建；单 job 重跑已排队。
+- D: 隐私扫描、12×5 覆盖矩阵、Web standalone、Node 24 契约、Python schema 与 CRLF-aware diff check 均通过；本机无 Swift/Xcode。
+
+**状态**：不升级平台覆盖，T07 继续进行，iOS/macOS 保持 partial。等 iOS 测试和 macOS 重跑的真实结果；真机、VoiceOver、大字、边缘滚动、跨屏圈选和 Android 恢复仍需验收。
+
+---
+
 ## 2026-12-15 · 当前头已启动五端工作流
 
 - 代码提交 [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f)增加 iOS 圈选、左边缘系统返回保护、增量选区合并、长按进度反馈和 VoiceOver 选择动作；测试覆盖边缘手势分类、保留已有选择、纵向滚动与选区持久。
