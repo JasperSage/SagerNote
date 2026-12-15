@@ -160,18 +160,27 @@ private sealed class PendingLibraryRestore {
 }
 
 @Composable
-private fun SaveDraftOnBackground(onBackground: () -> Unit) {
+private fun SaveDraftOnBackground(onBackground: () -> String?, onResume: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = remember(context) { context.findLifecycleOwner() }
-    val currentCallback by rememberUpdatedState(onBackground)
+    val currentBackgroundCallback by rememberUpdatedState(onBackground)
+    val currentResumeCallback by rememberUpdatedState(onResume)
 
     DisposableEffect(lifecycleOwner) {
         val owner = lifecycleOwner
         if (owner == null) {
             onDispose {}
         } else {
+            var pendingFailure: String? = null
             val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_STOP) currentCallback()
+                when (event) {
+                    Lifecycle.Event.ON_STOP -> pendingFailure = currentBackgroundCallback()
+                    Lifecycle.Event.ON_START -> {
+                        pendingFailure?.let(currentResumeCallback)
+                        pendingFailure = null
+                    }
+                    else -> Unit
+                }
             }
             owner.lifecycle.addObserver(observer)
             onDispose { owner.lifecycle.removeObserver(observer) }
@@ -1392,16 +1401,17 @@ private fun CardDialog(
             pending = JsonArray(emptyList())
         )
     )
-    SaveDraftOnBackground {
-        if (editing && draftReady && draftTouched) {
-            runCatching { model.saveEditorDraftImmediately(makeDraft()) }
-                .onSuccess {
-                    draftTouched = false
-                    draftMessage = "草稿已保存到本机。"
-                }
-                .onFailure { draftMessage = "草稿暂未安全保存。请返回应用后重试。" }
-        }
-    }
+    SaveDraftOnBackground(
+        onBackground = {
+            if (editing && draftReady && draftTouched) {
+                // ON_STOP can race with Activity/Compose disposal. Persist synchronously,
+                // then report any failure only after the Activity becomes active again.
+                runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                    .exceptionOrNull()?.let { "草稿暂未安全保存。请返回应用后重试。" }
+            } else null
+        },
+        onResume = { draftMessage = it }
+    )
     LaunchedEffect(editing, draftReady, draftTouched, draftId, title, body.text, customValues, draftKind, draftType) {
         if (!editing || !draftReady || !draftTouched) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
@@ -2170,16 +2180,16 @@ private fun CreateDialog(
         savedAt = System.currentTimeMillis(),
         content = EditorDraftContent(kind = "note", title = draftTitle, body = draftBody)
     )
-    SaveDraftOnBackground {
-        if (isNewNote && draftReady && draftTouched) {
-            runCatching { model.saveEditorDraftImmediately(makeDraft()) }
-                .onSuccess {
-                    draftTouched = false
-                    draftMessage = "草稿已保存到本机。"
-                }
-                .onFailure { draftMessage = "草稿暂未安全保存。请返回应用后重试。" }
-        }
-    }
+    SaveDraftOnBackground(
+        onBackground = {
+            if (isNewNote && draftReady && draftTouched) {
+                // Keep lifecycle callbacks free of Compose state updates while stopping.
+                runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                    .exceptionOrNull()?.let { "草稿暂未安全保存。请返回应用后重试。" }
+            } else null
+        },
+        onResume = { draftMessage = it }
+    )
     LaunchedEffect(isNewNote, draftReady, draftId) {
         if (!isNewNote || !draftReady) return@LaunchedEffect
         snapshotFlow { if (draftTouched) title to body.text else null }
