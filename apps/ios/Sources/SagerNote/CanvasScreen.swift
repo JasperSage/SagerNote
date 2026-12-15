@@ -329,7 +329,7 @@ struct CanvasScreen: View {
                     cardBounds: cardBounds,
                     minimumArea: 900
                 )
-                let added = enclosed.subtracting(selectedIDs)
+                let added = CanvasLassoGeometry.newSelectionIDs(existing: selectedIDs, enclosed: enclosed)
                 guard !added.isEmpty else { return }
                 withAnimation(.snappy(duration: 0.2)) { selectedIDs.formUnion(added) }
                 UISelectionFeedbackGenerator().selectionChanged()
