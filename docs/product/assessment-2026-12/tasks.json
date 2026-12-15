@@ -8,7 +8,7 @@
     "coverage_status_changes": [
       "No platform coverage promoted. Android lasso remains partial pending physical-device, accessibility, cross-screen and edge-auto-scroll checks; iOS canvas remains partial with no lasso parity or physical-device acceptance; macOS has no build evidence at e2fc354."
     ],
-    "current_issue": "At code head e2fc354, Repository Quality #49428641909, Android #49428641741 and Windows #49428641751 passed. Android included JSON/data JVM tests, APK and Android 35 Compose E2E (artifact 16829240283). Windows passed Chromium/MCP, layout, Tauri/Rust, NSIS packaging, restart/recovery and bundled MCP (installer artifact 16827369428, benchmark artifact 16828001893). iOS #49428641749 built on macos-15-intel and passed launch-screen checks; full XCTest is running after the 45 pt toolbar fix. macOS #49428641747 remains queued with zero steps. No coverage status is promoted.",
+    "current_issue": "At code head e2fc354, Repository Quality #49428641909, Android #49428641741 and Windows #49428641751 passed. Android included JSON/data JVM, APK and Android 35 Compose E2E (artifact 16829240283). Windows passed Chromium/MCP, layout, Tauri/Rust, NSIS, restart/recovery and bundled MCP (installer artifact 16827369428; benchmark 16828001893). iOS #49428641749 built on macos-15-intel and passed launch-screen validation; full XCTest remains active after the 45 pt toolbar fix. macOS #49428641747 ended cancelled before setup with GitHub's hosted arm64 capacity annotation. No coverage status is promoted.",
     "fix_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
     "fix": "Commit 854ba45 moved only the iOS simulator CI job from the repeatedly unavailable macOS arm64 pool to macos-15-intel and x86_64 simulator builds. That run built and passed launch-screen checks; 5/6 UI tests passed, with one 44 pt toolbar-height assertion failing by 0.000015 pt. Commit e2fc354 gives Markdown toolbar targets a 45 pt frame/minimum height. Exact-head iOS, Android and Windows CI are rerunning; no platform coverage is promoted.",
     "current_head_runs": [
@@ -55,10 +55,11 @@
         "name": "macos",
         "run_id": 49428641747,
         "job_id": 152147632727,
-        "status": "queued_no_steps",
+        "status": "cancelled_no_runner",
         "steps": 0,
         "runner": "macos-15 (arm64)",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49428641747"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49428641747",
+        "reason": "Hosted arm64 runner was not acquired; job cancelled before any steps."
       }
     ],
     "local_checks": [
@@ -77,7 +78,7 @@
       "Update code PR #1 description, docs/HANDOFF.md, platform progress and coverage after the current runs reach terminal status. Do not merge or publish."
     ],
     "note": "A large Base64 output was truncated when using GitHub API for commit 9a3a0f1. The complete local files were preserved on D:, corrected in d2aaaec, and their Git blob SHAs matched before ref update. Do not infer data loss from that intermediate commit; it was repaired by fast-forward.",
-    "apple_cancellation": "At workflow head 854ba45, iOS #49424298191 successfully acquired macos-15-intel and passed simulator build/LaunchScreen checks, then failed one UI assertion (43.999984 pt vs 44 pt); 5/6 UI tests passed and artifact 16827467437 was uploaded. The layout fix is e2fc354. At the same head, macOS #49424298255 was cancelled before setup with annotations that hosted macOS arm64 capacity prevented runner acquisition. Exact e2fc iOS is rerunning; exact e2fc macOS #49428641747 is queued with zero steps.",
+    "apple_cancellation": "At exact code head e2fc354, iOS #49428641749 successfully acquired macos-15-intel and passed simulator build/LaunchScreen validation; the full XCTest step is still active. macOS #49428641747 was cancelled before any step with annotations that GitHub could not acquire a hosted arm64 runner due capacity. No macOS build/test is claimed; keep macOS partial.",
     "documentation_head": "docs/product-strategy-2026-12 (execution evidence commit aba097c)"
   },
   "tasks": [
@@ -2818,15 +2819,16 @@
           "name": "macos",
           "run_id": 49428641747,
           "job_id": 152147632727,
-          "status": "queued",
+          "status": "cancelled_no_runner",
           "runner": "macos-15",
           "steps": 0,
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49428641747"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49428641747",
+          "reason": "GitHub arm64 hosted runner allocation capacity"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "At exact code head e2fc354, Repository Quality, Android and Windows passed. Android included JSON/data, APK and Android 35 Compose E2E; Windows passed browser/MCP, layout, Tauri/Rust, NSIS, storage recovery and bundled MCP. iOS Intel built and passed launch-screen validation; XCTest is running after a 45 pt toolbar fix. macOS arm64 remains queued at zero steps. No feature or platform status was promoted."
+      "note": "At exact code head e2fc354, Repository Quality, Android and Windows passed. iOS Intel built and passed launch-screen validation; XCTest remains active after the toolbar fix. macOS arm64 was cancelled before setup with GitHub's runner-capacity annotation and zero steps. No platform status was promoted."
     },
     "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
     "test_commit": "e4dd021adb82036c9d9d8f6d94d3feb5cc419d5a",
