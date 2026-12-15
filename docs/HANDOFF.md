@@ -1,3 +1,15 @@
+## Latest handoff · 2026-12-15 · code head 9dfc73b · iOS gesture changes are untested
+
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open and unmerged. Commit [`9dfc73b`](https://github.com/JasperSage/SagerNote/commit/9dfc73b583ed5ea7353efa4c89ba265aae5edc62) adds iOS lasso selection, hold-progress feedback, an accessibility selection action, geometry tests, and a vertical-scroll/selection-preservation UI test. The hold remains at the existing 0.38 seconds; progress is shown while the finger remains down.
+
+- **No current-head build/test evidence:** GitHub returned zero workflow runs for `9dfc73b`. The earlier iOS cancellation [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was superseded by iOS simulator run [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) at `7ca0a69`; that successful build, 39 unit tests and 6 UI tests do not validate the new commit. Dispatch [the iOS workflow](https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml) with exact SHA `9dfc73b`, then record its result.
+- D: sensitive scan, 12×5 matrix validator, Web pack, Node 24 contracts, Python Schema and iOS-source diff checks passed. Node 16 is not the supported contract-test runtime; Node 24 passed. Swift/Xcode is unavailable in the Windows workspace.
+- No feature or platform status changed. Android/Windows prior-head results remain historical until exact-head runs; macOS stays partial without an actual build. Physical-device, accessibility and recovery tests remain open.
+
+Read [the execution plan](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/execution.md), [the current 12×5 matrix](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/platform-migration/coverage.json), and [the T07 queue](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json). Keep T07 in progress, both PRs open, and do not release unverified platforms.
+
+---
+
 ## Latest execution · 2026-12-15 · code head 7ca0a69 · Android/iOS/Windows passed; macOS runner unavailable
 
 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open and unmerged. The app-code change at [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6) keeps encrypted draft writes synchronous at Activity stop while deferring UI error-state updates until the app starts again.
