@@ -1,3 +1,16 @@
+## Latest handoff · 2026-12-15 · code head b6bdfa6 · exact-head CI running
+
+Code commit [`b6bdfa6`](https://github.com/JasperSage/SagerNote/commit/b6bdfa673a64cd3ff243e8d984958c119cc3be96) repairs the prior iOS UI regression: high-priority long press is restored, lasso is disabled under modal overlays, card-origin drags do not start lasso, and the lazy-card UI test scrolls before selecting a visible card.
+
+- Exact-head Repository Quality [#430](https://github.com/JasperSage/SagerNote/actions/runs/49455118593) passed. iOS [#285](https://github.com/JasperSage/SagerNote/actions/runs/49455118338), Android [#325](https://github.com/JasperSage/SagerNote/actions/runs/49455118492), and Windows [#266](https://github.com/JasperSage/SagerNote/actions/runs/49455118407) are in progress; macOS [#260](https://github.com/JasperSage/SagerNote/actions/runs/49455118362) is queued.
+- Previous iOS run [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) passed the simulator build and 43 unit tests but failed 6 UI assertions in two scenarios. The failure summary and fix are recorded in the execution plan.
+- D: privacy scan, 12×5 validator, Web pack, Node 24 contracts, Python schema and CRLF-aware diff check passed. Swift/Xcode is unavailable locally.
+- No feature/platform status is promoted. T07 remains in progress; iOS/macOS remain partial. Device, accessibility, edge-scroll and recovery acceptance remain open.
+
+Read the [execution plan](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/execution.md), [12×5 matrix](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/platform-migration/coverage.json), and [machine-readable queue](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json). Keep both PRs open and do not release unverified platforms.
+
+---
+
 ## Latest handoff · 2026-12-15 · code head a0252e0 · iOS XCTest pending
 
 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open. Code commit [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS canvas lasso, left-edge protection for system back, additive selection, hold-progress feedback, a VoiceOver selection action and regressions.
