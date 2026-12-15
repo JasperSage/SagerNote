@@ -4,72 +4,65 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
+    "code_head": "b6bdfa673a64cd3ff243e8d984958c119cc3be96",
     "coverage_status_changes": [
       "No platform or feature status promoted.",
-      "iOS simulator app build and LaunchScreen passed at exact head a0252e0; XCTest is still running, so iOS lasso acceptance remains partial.",
-      "Android #324 and Windows #265 passed at exact head; Repository Quality #429 passed.",
-      "macOS #259 first attempt was cancelled before any step; a rerun is queued. No macOS build/test result."
+      "On prior exact head a0252e0, iOS simulator build and 43 unit tests passed but UI tests had 6 failed assertions; fixes are committed at b6bdfa6 and exact-head iOS #285 is now running.",
+      "Android #325, Windows #266 and iOS #285 are running at b6bdfa6; Repository Quality #430 passed; macOS #260 is queued.",
+      "macOS remains partial until an actual Mac build/test runs; prior successful results from a0252e0 do not validate the new fix."
     ],
-    "current_issue": "Exact-head iOS #284 has passed simulator app build and LaunchScreen verification; XCTest is still running. Android #324 and Windows #265 passed their workflows, and Repository Quality #429 passed. macOS #259 was cancelled before the first step; its job retry is queued. Do not promote iOS/macOS or any feature while these checks and remaining device acceptance are open.",
+    "current_issue": "At prior exact head a0252e0, the iOS app built and 43 unit tests passed, but UI tests reported 6 failed assertions: the new lasso test queried a lazy card before scrolling and the changed long-press priority did not select; the existing Markdown editor scenario also lost typed text and selection behavior. Commit b6bdfa673a64cd3ff243e8d984958c119cc3be96 restores high-priority long press, disables lasso recognition while a modal is open, avoids starting lasso on a card, and queries visible cards only after scrolling. Exact-head workflows for b6bdfa6 are now running; Repository Quality #430 passed.",
     "fix_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
     "fix": "The Android lifecycle saver now returns a save-failure message from ON_STOP without mutating Compose state during teardown, then displays it on ON_START. Synchronous encrypted persistence at Activity stop remains. Existing Android 35 draft-recovery E2E passes on the fixed head.",
     "current_head_runs": [
       {
         "name": "iOS · Build and test",
-        "run_id": 49448849316,
-        "run_number": 284,
+        "run_id": 49455118338,
+        "run_number": 285,
         "status": "in_progress",
         "job": "iOS simulator build and unit tests",
         "job_status": "in_progress",
-        "completed_steps": [
-          "simulator app build",
-          "LaunchScreen verification"
-        ],
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849316"
+        "active_step": "Build iOS simulator app",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118338"
       },
       {
         "name": "Android · Build, test and preview release",
-        "run_id": 49448849319,
-        "run_number": 324,
-        "status": "success",
+        "run_id": 49455118492,
+        "run_number": 325,
+        "status": "in_progress",
         "job": "Android unit + emulator tests",
-        "job_status": "success",
-        "result": "JSON/data unit tests, APK build, Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849319"
+        "job_status": "in_progress",
+        "active_step": "Run JSON/data unit tests and assemble APK",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118492"
       },
       {
         "name": "Windows desktop",
-        "run_id": 49448849346,
-        "run_number": 265,
-        "status": "success",
+        "run_id": 49455118407,
+        "run_number": 266,
+        "status": "in_progress",
         "job": "build",
-        "job_status": "success",
-        "result": "Chromium/MCP, Tauri/Rust, NSIS installer, storage restart/restore and packaged MCP passed; PR preview publish skipped",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849346"
+        "job_status": "in_progress",
+        "active_step": "Install Chromium for UI checks",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118407"
       },
       {
         "name": "macOS desktop",
-        "run_id": 49448849268,
-        "run_number": 259,
-        "status": "queued_retry",
+        "run_id": 49455118362,
+        "run_number": 260,
+        "status": "queued",
         "job": "build",
-        "job_id": 152226803890,
         "job_status": "queued",
-        "previous_attempt": "cancelled_before_first_step",
-        "steps": 0,
-        "result": "No macOS build/test in first attempt; job rerun is queued",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849268"
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118362"
       },
       {
         "name": "Repository contracts and privacy",
-        "run_id": 49448849269,
-        "run_number": 429,
+        "run_id": 49455118593,
+        "run_number": 430,
         "status": "success",
         "job": "repository-quality",
         "job_status": "success",
-        "result": "Sensitive scan, shared contracts and 12×5 matrix passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849269"
+        "result": "Privacy scan, shared contracts and platform matrix passed",
+        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118593"
       }
     ],
     "local_checks": [
@@ -78,17 +71,17 @@
       "D: python apps/web/pack.py --check — PASS",
       "D: Node 24 packages/contracts/verify.cjs — PASS",
       "D: python packages/contracts/verify.py — PASS",
-      "D: git -c core.whitespace=cr-at-eol diff --check on changed iOS files — PASS (preserves the UI test file's CRLF convention)",
-      "D: Swift/Xcode unavailable; native simulator build and tests rely on GitHub Actions."
+      "D: git -c core.whitespace=cr-at-eol diff --check — PASS",
+      "D: Swift/Xcode unavailable; native simulator build/tests rely on current-head Actions."
     ],
     "next_steps": [
-      "Inspect the complete XCTest result from iOS #284; if it fails, fix the smallest reproducible issue and rerun at the resulting exact commit.",
-      "Monitor the queued macOS #259 rerun; a queued or cancelled job without steps is not build/test evidence.",
-      "Keep T07 in progress and iOS lasso coverage partial until exact-head XCTest and physical-device/accessibility/edge-scroll acceptance are complete.",
+      "Inspect exact-head iOS #285, especially the two previously failing UI scenarios; if it fails again, use the uploaded xcresult/logs and make the smallest fix.",
+      "Monitor Android #325, Windows #266 and queued macOS #260 at b6bdfa6; do not reuse prior-head outcomes as exact-head evidence.",
+      "Keep T07 in progress and iOS gesture coverage partial until exact-head UI tests and physical-device/accessibility/edge-scroll acceptance pass.",
       "Keep T04 in progress pending device force-stop, low-storage and process-death recovery.",
-      "Keep macOS partial unless a real Mac build/test starts and passes; keep both PRs open and do not release unverified platforms."
+      "Keep macOS partial without a completed Mac build/test; keep both PRs open and do not release unverified platforms."
     ],
-    "note": "At exact code head a0252e038f1a1c987ff63a1c06df3b7596b3532f, iOS simulator build and LaunchScreen passed but XCTest remains in progress. Android #324 and Windows #265 passed; Repository Quality #429 passed. macOS #259 was cancelled before its first step; a rerun is queued. Coverage remains unchanged.",
+    "note": "Commit b6bdfa673a64cd3ff243e8d984958c119cc3be96 corrects the iOS UI regressions found in run #284 at prior head a0252e0. That prior run had 43/43 unit tests passing and 6 UI assertion failures across the lasso and Markdown editor scenarios. Repository Quality #430 passed on b6bdfa6; iOS #285, Android #325 and Windows #266 are running; macOS #260 is queued. No status is promoted.",
     "apple_cancellation": "At code head 7ca0a69, iOS #49436655513 passed Intel simulator build, LaunchScreen, 39 unit tests and 6 UI tests. macOS #49436655536 cancelled before its first step with no Mac build/test evidence; earlier exact-head diagnostics cited hosted arm64 capacity.",
     "documentation_head": "docs/product-strategy-2026-12",
     "previous_tested_head": {
@@ -147,73 +140,66 @@
         }
       ]
     },
-    "current_code_commit": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
+    "current_code_commit": "b6bdfa673a64cd3ff243e8d984958c119cc3be96",
     "latest_ci_status": {
-      "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
+      "code_head": "b6bdfa673a64cd3ff243e8d984958c119cc3be96",
       "status": "in_progress",
       "run_count": 5,
       "checked_at": "2026-12-15",
-      "note": "Repository Quality, Android and Windows passed. iOS XCTest remains in progress after simulator build/LaunchScreen passed. macOS initial attempt was cancelled without steps; the retry is queued.",
+      "note": "Repository Quality #430 passed. iOS #285, Android #325 and Windows #266 are in progress; macOS #260 is queued.",
       "runs": [
         {
           "name": "iOS · Build and test",
-          "run_id": 49448849316,
-          "run_number": 284,
+          "run_id": 49455118338,
+          "run_number": 285,
           "status": "in_progress",
           "job": "iOS simulator build and unit tests",
           "job_status": "in_progress",
-          "completed_steps": [
-            "simulator app build",
-            "LaunchScreen verification"
-          ],
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849316"
+          "active_step": "Build iOS simulator app",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118338"
         },
         {
           "name": "Android · Build, test and preview release",
-          "run_id": 49448849319,
-          "run_number": 324,
-          "status": "success",
+          "run_id": 49455118492,
+          "run_number": 325,
+          "status": "in_progress",
           "job": "Android unit + emulator tests",
-          "job_status": "success",
-          "result": "JSON/data unit tests, APK build, Android 35 Compose E2E passed",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849319"
+          "job_status": "in_progress",
+          "active_step": "Run JSON/data unit tests and assemble APK",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118492"
         },
         {
           "name": "Windows desktop",
-          "run_id": 49448849346,
-          "run_number": 265,
-          "status": "success",
+          "run_id": 49455118407,
+          "run_number": 266,
+          "status": "in_progress",
           "job": "build",
-          "job_status": "success",
-          "result": "Chromium/MCP, Tauri/Rust, NSIS installer, storage restart/restore and packaged MCP passed; PR preview publish skipped",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849346"
+          "job_status": "in_progress",
+          "active_step": "Install Chromium for UI checks",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118407"
         },
         {
           "name": "macOS desktop",
-          "run_id": 49448849268,
-          "run_number": 259,
-          "status": "queued_retry",
+          "run_id": 49455118362,
+          "run_number": 260,
+          "status": "queued",
           "job": "build",
-          "job_id": 152226803890,
           "job_status": "queued",
-          "previous_attempt": "cancelled_before_first_step",
-          "steps": 0,
-          "result": "No macOS build/test in first attempt; job rerun is queued",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849268"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118362"
         },
         {
           "name": "Repository contracts and privacy",
-          "run_id": 49448849269,
-          "run_number": 429,
+          "run_id": 49455118593,
+          "run_number": 430,
           "status": "success",
           "job": "repository-quality",
           "job_status": "success",
-          "result": "Sensitive scan, shared contracts and 12×5 matrix passed",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49448849269"
+          "result": "Privacy scan, shared contracts and platform matrix passed",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49455118593"
         }
       ]
     },
-    "original_ios_cancellation": "The user-reported PR #1 iOS run 48745167611 was cancelled. Later simulator run 49436655513 passed at 7ca0a699d72985993349d4e26d66990af7b66bf6 but does not validate current head a0252e0. Exact-head iOS #284 has passed simulator build and LaunchScreen; XCTest is still running."
+    "original_ios_cancellation": "The user-reported iOS check #48745167611 was cancelled. At prior exact head 7ca0a69, #49436655513 passed; current lasso code was not covered by that run. Exact-head a0252e0 #284 later built successfully and passed 43 unit tests but failed 6 UI assertions; the fix is now at b6bdfa6 and #285 is running."
   },
   "tasks": [
     {
@@ -2733,13 +2719,13 @@
       "acceptance": "四态无歧义；强制大字模式下可读写；长按时长先取现有值再测，选区增减保留滚动与光标。",
       "failure": "偏好里提供简单点选/移动；按平台关掉未通过的高级手势。",
       "latest_implementation": {
-        "code_head": "a0252e038f1a1c987ff63a1c06df3b7596b3532f",
+        "code_head": "b6bdfa673a64cd3ff243e8d984958c119cc3be96",
         "documentation_head": "docs/product-strategy-2026-12",
-        "android": "Android 35 data tests, APK and Compose E2E passed on exact head a0252e0 in #324; this validates that workflow only.",
-        "web_windows": "Windows #265 passed on exact head a0252e0: browser/MCP, desktop build, storage restart/restore and installer checks. Web/Windows status is not promoted by this snapshot.",
-        "ios": "At a0252e0, iOS simulator app build and LaunchScreen passed in workflow #284; unit/UI tests remain in progress. Code adds center-in-polygon lasso selection, left-edge back-gesture protection, additive selection through newSelectionIDs, 0.38-second hold progress, VoiceOver selection, geometry tests and vertical-scroll/selection-preservation UI coverage.",
-        "macos": "First attempt of macOS #259 was cancelled before its first step; a retry is queued. No current-head Mac build/test evidence; macOS stays partial.",
-        "limitation": "iOS XCTest is still running; macOS retry has not started. Physical-device, VoiceOver, large-text, edge auto-scroll, four-edge and full closed-loop gesture acceptance remain open. Keep statuses partial."
+        "android": "Android workflow #325 is running on b6bdfa6; no new Android feature status is claimed.",
+        "web_windows": "Windows workflow #266 is running on b6bdfa6; prior head #265 passed, but this code update has not yet been validated by current-head CI.",
+        "ios": "At b6bdfa6, card long press is high-priority again, modal overlays disable canvas lasso input, card-origin drags do not start lasso, and the UI test chooses visible lazy cards after scrolling. Prior-head #284 at a0252e0 passed simulator build and 43 unit tests but had 6 UI assertion failures; exact-head iOS #285 is now running.",
+        "macos": "macOS workflow #260 is queued for b6bdfa6; prior attempt #259 was cancelled before its first step. No current-head Mac build/test evidence.",
+        "limitation": "Exact-head native checks are pending; physical-device, VoiceOver, large-text, edge auto-scroll, four-edge and full closed-loop gesture acceptance remain open. Keep statuses partial."
       }
     },
     {
