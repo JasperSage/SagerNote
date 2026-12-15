@@ -1,3 +1,15 @@
+## Latest handoff · 2026-12-15 · code head a0252e0 · exact-head CI in progress
+
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open. Code commit [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS lasso selection, a left-edge system-back guard, additive selection preservation, hold-progress feedback, a VoiceOver selection action and geometry/UI regressions.
+
+- Exact-head Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269) passed. iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316), Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319), and Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) are running; macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) is queued.
+- D: sensitive scan, 12×5 validator, Web pack, Node 24 contracts, Python schema and CRLF-aware iOS diff check passed. Swift/Xcode is unavailable locally.
+- The canceled iOS run [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was followed by pass [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) at prior head `7ca0a69`; it does not validate the current code. No feature/platform status is promoted. T07 stays in progress; iOS/macOS stay partial while the exact-head run is pending. Device/accessibility and recovery checks remain open.
+
+Read the [execution plan](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/execution.md), [12×5 matrix](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/platform-migration/coverage.json), and [machine-readable queue](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json). Keep PRs open and do not release unverified platforms.
+
+---
+
 ## Latest handoff · 2026-12-15 · code head 4ee895e · iOS gesture changes are untested
 
 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open and unmerged. Final commit [`4ee895e`](https://github.com/JasperSage/SagerNote/commit/4ee895ebb64e4e64354fcfa3e2a767f27abad440) adds iOS lasso selection, hold-progress feedback, a VoiceOver selection action, geometry tests, and vertical-scroll/selection-preservation UI coverage. The hold remains at the measured existing 0.38 seconds. Follow-up commits preserve the per-file LF/CRLF convention; comparison against base `7ca0a69` shows only the six intended iOS files.
