@@ -1,5 +1,16 @@
 ## 2026-12-15 · iOS 圈选已推送，当前提交待构建
 
+- 最终代码提交 [`4ee895e`](https://github.com/JasperSage/SagerNote/commit/4ee895ebb64e4e64354fcfa3e2a767f27abad440)：新增画圈几何选择、横向/右边缘手势判定、选区叠加、长按进度反馈和 VoiceOver 选择动作；现有长按时长为 0.38 秒，本轮不延长。
+- 新增圈选几何单测，以及纵向滚动不误选、滚动后保留已有选区的 UI 回归。代码已推送，测试尚未运行。两个后续修复提交按每个文件原有的 LF/CRLF 约定保存换行；与基线比较仅涉及六个预期 iOS 源码/测试文件。
+- 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已取消；后续头 [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6) 的 [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) 通过模拟器构建、39 个单测和 6 个 UI 测试，但不覆盖 `4ee895e`。
+- GitHub 当前没有为最终提交返回 workflow run；iOS 工作流可手动派发。D: 隐私扫描、12×5 矩阵、Web standalone、Node 24 契约、Python schema 和 iOS 差异检查通过；本机没有 Swift/Xcode。
+
+**状态**：覆盖矩阵不升级，T07 继续进行。先对 `4ee895e` 派发并核对五端 CI；iOS 真机、VoiceOver、大字、边缘自动滚动和跨屏圈选仍需验收。macOS 未构建，保持 partial。
+
+---
+
+## 2026-12-15 · iOS 圈选已推送，当前提交待构建
+
 - iOS 手势与反馈提交 [`9dfc73b`](https://github.com/JasperSage/SagerNote/commit/9dfc73b583ed5ea7353efa4c89ba265aae5edc62)：新增画圈几何选择、横向/右边缘手势判定、选区叠加、长按进度反馈、VoiceOver 选择动作；现有长按时长实测为 0.38 秒，本轮不延长。
 - 同一提交增加圈选几何单测，以及纵向滚动不误选、滚动后保留已有选区的 UI 回归。代码已推送，测试尚未运行。
 - 用户报告的旧 iOS 检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 已取消；后续头 [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6) 的 [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) 通过模拟器构建、39 个单测和 6 个 UI 测试，但不覆盖新提交。
