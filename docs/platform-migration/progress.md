@@ -1,3 +1,14 @@
+## 2026-12-15 · 当前头已启动五端工作流
+
+- 代码提交 [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f)增加 iOS 圈选、左边缘系统返回保护、增量选区合并、长按进度反馈和 VoiceOver 选择动作；测试覆盖边缘手势分类、保留已有选择、纵向滚动与选区持久。
+- 精确提交 CI：Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269) 已通过；iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316)、Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319)、Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) 运行中；macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) 排队中。
+- D: 隐私扫描、12×5 覆盖矩阵、Web standalone、Node 24 契约、Python schema 与按 CRLF 约定检查 iOS diff 均通过。Windows 开发环境无 Swift/Xcode。
+- 旧取消检查 [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) 后，旧提交 `7ca0a69` 的 iOS [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) 已通过，但不覆盖当前代码头。
+
+**状态**：覆盖不升级，T07 继续进行，iOS/macOS 保持 partial。等待并核对本提交的构建与测试日志；真机、VoiceOver、大字、边缘自动滚动、跨屏圈选和 Android 恢复仍需验收。
+
+---
+
 ## 2026-12-15 · iOS 圈选已推送，当前提交待构建
 
 - 最终代码提交 [`4ee895e`](https://github.com/JasperSage/SagerNote/commit/4ee895ebb64e4e64354fcfa3e2a767f27abad440)：新增画圈几何选择、横向/右边缘手势判定、选区叠加、长按进度反馈和 VoiceOver 选择动作；现有长按时长为 0.38 秒，本轮不延长。
