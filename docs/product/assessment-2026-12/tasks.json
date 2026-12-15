@@ -4,88 +4,102 @@
   "entry": "execution.md",
   "current_execution": {
     "updated_at": "2026-12-15",
-    "code_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+    "code_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
     "coverage_status_changes": [
       "No platform or feature status promoted.",
-      "Android draft lifecycle fix has exact-head Compose E2E evidence, but T04 remains in progress pending physical-device and process-death acceptance.",
-      "iOS simulator tests cover selected paths only; iOS stays partial pending lasso parity, device and accessibility acceptance.",
-      "macOS remains partial; arm64 job cancelled before its first step and has no build/test evidence."
+      "iOS lasso implementation and regression tests are committed at 9dfc73b, but this head has not been built or tested; iOS stays partial.",
+      "The original iOS cancellation on run 48745167611 was superseded by a later pass at 7ca0a69; that pass does not validate 9dfc73b.",
+      "Android, Windows, macOS and shared-contract status remains at the previously evidenced 7ca0a69 snapshot until exact-head workflows run."
     ],
-    "current_issue": "On docs-only head 39b5ce2, Android run 49434210107 attempt 1 crashed during Activity teardown in staleCardDraftCanBeRecoveredAsANewCardWithoutReplacingTheCurrentVersion with Compose SlotTable ArrayIndexOutOfBoundsException. Attempt 2 failed before tests because Kotlin Serialization plugin 2.4.10 could not be resolved. Commit 7ca0a69 removes Compose state writes from ON_STOP while preserving synchronous encrypted save; its exact-head Android 35 Compose E2E passes. Repository Quality, Android, Windows and iOS pass; macOS has zero steps/no runner.",
+    "current_issue": "iOS lasso parity, long-press progress feedback, accessibility action and vertical-scroll/selection-preservation regressions are committed at 9dfc73b583ed5ea7353efa4c89ba265aae5edc62. The Windows D: workspace has no Swift/Xcode toolchain, and GitHub returned zero Actions runs for this commit after the PR head update. The prior iOS pass at 7ca0a699d72985993349d4e26d66990af7b66bf6 does not validate the changed code. Dispatch the iOS workflow (and repository checks) for exact head 9dfc73b583ed5ea7353efa4c89ba265aae5edc62; no platform or feature status is promoted.",
     "fix_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
     "fix": "The Android lifecycle saver now returns a save-failure message from ON_STOP without mutating Compose state during teardown, then displays it on ON_START. Synchronous encrypted persistence at Activity stop remains. Existing Android 35 draft-recovery E2E passes on the fixed head.",
-    "current_head_runs": [
-      {
-        "name": "repository_quality",
-        "run_id": 49436655604,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655604",
-        "tests": "Sensitive-data scan, shared contracts and 12×5 platform validation passed.",
-        "job_id": null
-      },
-      {
-        "name": "android",
-        "run_id": 49436655562,
-        "status": "success",
-        "artifact_id": 16831474612,
-        "sha256": "ba49ae86206434ab54777066384324fa92751bc0aac4be6346a2efece24bd06e",
-        "tests": "JSON/data JVM, APK and Android 35 Compose E2E passed, including stale-draft recovery.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655562",
-        "job_id": null
-      },
-      {
-        "name": "windows",
-        "run_id": 49436655570,
-        "status": "success",
-        "artifact_id": 16831779786,
-        "sha256": "92bb8b665e49f550bc246d5aa945a261b61ac5185d9cec3340931ec4e94e2aea",
-        "benchmark_artifact_id": 16831791633,
-        "benchmark_sha256": "75b46537454f71ab4648a80c0438782e0928e747a97a57e9587271634bf63049",
-        "tests": "Chromium/MCP, layout, Tauri/Rust, NSIS, restart/recovery and packaged MCP passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655570",
-        "job_id": null
-      },
-      {
-        "name": "ios",
-        "run_id": 49436655513,
-        "status": "success",
-        "runner": "macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator",
-        "artifact_id": 16833163300,
-        "sha256": "669308fb044739fad5e1a16023a4de23398cfa785623de11b4e100e03038a5c5",
-        "tests": "Simulator app and LaunchScreen passed; 39 unit tests and 6 UI tests passed.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
-        "job_id": null
-      },
-      {
-        "name": "macos",
-        "run_id": 49436655536,
-        "status": "cancelled_no_runner",
-        "steps": 0,
-        "runner": "macos-15 arm64",
-        "tests": "Build job cancelled before first step; no Mac build/test result.",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655536",
-        "job_id": null
-      }
-    ],
+    "current_head_runs": [],
     "local_checks": [
       "D: python scripts/check_sensitive_data.py — PASS",
-      "D: python scripts/verify_platform_coverage.py — PASS (12 features × 5 platforms)",
+      "D: python scripts/verify_platform_coverage.py — PASS (12 features × 5 platforms; existing matrix baseline)",
       "D: python apps/web/pack.py --check — PASS",
-      "D: Node 24 packages/contracts/verify.cjs — PASS",
+      "D: Node 24 packages/contracts/verify.cjs — PASS; default Node 16 is unsupported by this check",
       "D: Node 24 python packages/contracts/verify.py — PASS",
-      "D: git diff --check on Android SagerApp.kt — PASS; local .github/workflows/ios.yml edit remains unstaged and was not pushed."
+      "D: git diff --check on changed iOS source/test paths — PASS",
+      "D: Swift/Xcode unavailable; iOS simulator tests not run locally."
     ],
     "next_steps": [
-      "Continue T07 iOS lasso/selection parity; test vertical-scroll versus lasso and add a UI regression before implementation.",
-      "Keep T04 in progress until physical-device force-stop, low-storage and process-death recovery pass; emulator success alone does not complete it.",
-      "Keep Android canvas partial until physical-device gesture, accessibility and edge-auto-scroll review.",
-      "Keep iOS partial pending real-device, VoiceOver, large-text, lasso and recovery acceptance.",
-      "Keep macOS partial; do not retry the same arm64 runner request without evidence hosted capacity changed.",
-      "Keep PRs open and do not release unverified platforms."
+      "Trigger iOS · Build and test for exact head 9dfc73b using workflow_dispatch; inspect build and all unit/UI tests before updating verification fields.",
+      "Run the other four workflows against the same head; retain previous results as historical evidence and do not infer current-head passes.",
+      "If iOS tests fail, fix the smallest failing gesture/test path and rerun exact-head checks; keep the matrix iOS gesture cell partial.",
+      "Continue T07 physical-device, VoiceOver, large-text, edge auto-scroll and cross-screen selection acceptance.",
+      "Keep T04 in progress pending physical-device force-stop, low-storage and process-death recovery.",
+      "Keep macOS partial until an actual Mac build/test runs; keep PRs open and do not release."
     ],
-    "note": "At docs-only head 39b5ce2 Android attempt 1 encountered an Activity teardown crash in stale-draft recovery; attempt 2 did not start tests due to external plugin resolution. The targeted lifecycle patch is at 7ca0a69 and Android E2E passed. This is targeted automation evidence, not physical-device/process-death completion.",
+    "note": "Code commit 9dfc73b583ed5ea7353efa4c89ba265aae5edc62 adds iOS canvas lasso selection and a visible long-press progress bar; geometry unit tests and a vertical-scroll/selection-preservation UI test are added. GitHub has not created a workflow run for this head. The earlier iOS simulator pass at 7ca0a699d72985993349d4e26d66990af7b66bf6 is historical only. Matrix statuses remain unchanged.",
     "apple_cancellation": "At code head 7ca0a69, iOS #49436655513 passed Intel simulator build, LaunchScreen, 39 unit tests and 6 UI tests. macOS #49436655536 cancelled before its first step with no Mac build/test evidence; earlier exact-head diagnostics cited hosted arm64 capacity.",
-    "documentation_head": "docs/product-strategy-2026-12"
+    "documentation_head": "docs/product-strategy-2026-12",
+    "previous_tested_head": {
+      "code_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+      "runs": [
+        {
+          "name": "repository_quality",
+          "run_id": 49436655604,
+          "status": "success",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655604",
+          "tests": "Sensitive-data scan, shared contracts and 12×5 platform validation passed.",
+          "job_id": null
+        },
+        {
+          "name": "android",
+          "run_id": 49436655562,
+          "status": "success",
+          "artifact_id": 16831474612,
+          "sha256": "ba49ae86206434ab54777066384324fa92751bc0aac4be6346a2efece24bd06e",
+          "tests": "JSON/data JVM, APK and Android 35 Compose E2E passed, including stale-draft recovery.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655562",
+          "job_id": null
+        },
+        {
+          "name": "windows",
+          "run_id": 49436655570,
+          "status": "success",
+          "artifact_id": 16831779786,
+          "sha256": "92bb8b665e49f550bc246d5aa945a261b61ac5185d9cec3340931ec4e94e2aea",
+          "benchmark_artifact_id": 16831791633,
+          "benchmark_sha256": "75b46537454f71ab4648a80c0438782e0928e747a97a57e9587271634bf63049",
+          "tests": "Chromium/MCP, layout, Tauri/Rust, NSIS, restart/recovery and packaged MCP passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655570",
+          "job_id": null
+        },
+        {
+          "name": "ios",
+          "run_id": 49436655513,
+          "status": "success",
+          "runner": "macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator",
+          "artifact_id": 16833163300,
+          "sha256": "669308fb044739fad5e1a16023a4de23398cfa785623de11b4e100e03038a5c5",
+          "tests": "Simulator app and LaunchScreen passed; 39 unit tests and 6 UI tests passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+          "job_id": null
+        },
+        {
+          "name": "macos",
+          "run_id": 49436655536,
+          "status": "cancelled_no_runner",
+          "steps": 0,
+          "runner": "macos-15 arm64",
+          "tests": "Build job cancelled before first step; no Mac build/test result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655536",
+          "job_id": null
+        }
+      ]
+    },
+    "current_code_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+    "latest_ci_status": {
+      "code_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+      "status": "not_started",
+      "run_count": 0,
+      "checked_at": "2026-12-15",
+      "note": "GitHub Actions returned no run for this head; the iOS workflow supports workflow_dispatch."
+    },
+    "original_ios_cancellation": "The user-reported PR #1 iOS run 48745167611 was cancelled. A later simulator run 49436655513 passed at code head 7ca0a699d72985993349d4e26d66990af7b66bf6; the new code head 9dfc73b583ed5ea7353efa4c89ba265aae5edc62 has no run yet."
   },
   "tasks": [
     {
@@ -2605,12 +2619,13 @@
       "acceptance": "四态无歧义；强制大字模式下可读写；长按时长先取现有值再测，选区增减保留滚动与光标。",
       "failure": "偏好里提供简单点选/移动；按平台关掉未通过的高级手势。",
       "latest_implementation": {
-        "code_head": "e2fc3542d67ef0773d92568768dd89c688b27500",
+        "code_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
         "documentation_head": "docs/product-strategy-2026-12",
-        "android": "Android 35 Compose E2E lasso-add-to-existing-selection passed at d2aaaec and e2fc354; device/accessibility/cross-screen/edge-scroll checks remain open.",
-        "web_windows": "Windows passed browser/MCP and the full desktop build/test/recovery flow at e2fc354; Web/Windows desktop coverage remains shared but does not prove native mobile parity.",
-        "ios_macos": "iOS x86_64 simulator build and LaunchScreen validation passed at e2fc354; 39 unit tests and 6 UI tests passed. The 44 pt rounding failure was corrected by a 45 pt minimum toolbar target. macOS arm64 job was cancelled before setup by hosted runner capacity; both platform cells remain partial.",
-        "limitation": "No iOS lasso parity, physical-device/accessibility evidence, off-screen selection or edge auto-scroll. macOS remains unbuilt at this code head."
+        "android": "Android 35 lasso-add-to-existing-selection E2E passed at the prior tested head 7ca0a69; device/accessibility/cross-screen/edge-scroll checks remain open.",
+        "web_windows": "Windows passed browser/MCP and desktop build/test/recovery at the prior tested head 7ca0a69; this does not validate the new iOS changes.",
+        "ios": "At 9dfc73b, iOS adds center-in-polygon lasso selection, horizontal/right-edge gesture classification, long-press progress feedback using the measured existing 0.38-second duration, an accessibility selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI test. Tests are committed but not run because no Actions run exists for this head.",
+        "macos": "No new macOS code or exact-head build evidence; macOS remains partial.",
+        "limitation": "No simulator result for 9dfc73b; no physical-device, VoiceOver, large-text, edge auto-scroll, four-edge or full closed-loop gesture acceptance. Keep all related cells partial."
       }
     },
     {
