@@ -259,21 +259,22 @@
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
-          "apps/ios/Sources/SagerNote/CanvasDocument.swift"
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift",
+          "apps/ios/Sources/SagerNote/CanvasLassoGeometry.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasLassoGeometryTests.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ],
         "audit": {
-          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
-          "verification_level": "automated_partial",
-          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
+          "source_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+          "verification_level": "not_run",
+          "platform_environment": "Windows D: development workspace; Node 24 contract/privacy checks passed; Swift/Xcode unavailable locally; GitHub Actions returned zero runs for this head.",
           "evidence_links": [
-            "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200/job/152033029827",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
-            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
+            "https://github.com/JasperSage/SagerNote/commit/9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+            "https://github.com/JasperSage/SagerNote/pull/1",
+            "https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml"
           ],
-          "note": "The iOS suite covers long-press card selection and sending selected context to Agent. Lasso parity, edge auto-scroll, real-device gestures, VoiceOver and large text remain unverified.",
-          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "note": "Commit 9dfc73b583ed5ea7353efa4c89ba265aae5edc62 adds iOS lasso geometry, gesture classification, additive selection, a 0.38-second hold-progress bar, VoiceOver selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI test. This head has not been built or tested. Prior iOS simulator run 49436655513 passed at 7ca0a699d72985993349d4e26d66990af7b66bf6 only. Physical-device, VoiceOver, large-text, edge auto-scroll, cross-screen and closed-loop lasso acceptance remain open; keep partial.",
+          "attempted_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
           "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
@@ -1240,12 +1241,67 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+    "source_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. The exact-head five-workflow snapshot is recorded separately below; editor draft recovery remains partial on all five platforms pending physical-device, system interruption, accessibility, low-storage, upgrade and recovery acceptance. No feature status is promoted by this snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "At code head 7ca0a69, iOS run 49436655513 passed on macos-15-intel / Xcode 26.3 / x86_64 iOS Simulator: app build, LaunchScreen validation, 39 unit tests and 6 UI tests. macOS run 49436655536 was cancelled before setup with zero steps; no Mac build/test. Keep iOS/macOS partial.",
+    "apple_runner_result": "The user-reported iOS run 48745167611 was cancelled. Later iOS run 49436655513 passed at 7ca0a699d72985993349d4e26d66990af7b66bf6; the newer head 9dfc73b583ed5ea7353efa4c89ba265aae5edc62 has no workflow run. macOS run 49436655536 was cancelled before its first step with zero steps; no Mac build/test.",
     "latest_ci_snapshot": {
+      "date": "2026-12-15",
+      "code_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+      "workflow_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+      "runs": [],
+      "feature_status_changes": [],
+      "coverage_status_changes": [],
+      "note": "No workflow run was returned for this code head after updating the PR branch. 9dfc73b is implementation evidence only, not build/test evidence. Keep platform and feature statuses unchanged."
+    },
+    "current_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+    "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
+    "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
+    "previous_ci_snapshot": {
+      "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+      "coverage_status_changes": [],
+      "runs": [
+        {
+          "name": "Repository Quality",
+          "run": 49078047563,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
+        },
+        {
+          "name": "Android",
+          "run": 49078047581,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
+        },
+        {
+          "name": "iOS",
+          "run": 49078047643,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
+        },
+        {
+          "name": "macOS",
+          "run": 49078047614,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
+        },
+        {
+          "name": "Windows",
+          "run": 49078047579,
+          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
+          "result": "in_progress",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
+        }
+      ],
+      "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
+    },
+    "current_head_note": "At exact code head 9dfc73b583ed5ea7353efa4c89ba265aae5edc62, iOS lasso/progress implementation and regression tests are present but no Actions run exists. The last tested head 7ca0a699d72985993349d4e26d66990af7b66bf6 passed Repository Quality, Android, Windows and iOS; macOS had zero steps. Previous results are historical and do not validate 9dfc73b583ed5ea7353efa4c89ba265aae5edc62. No coverage status promoted.",
+    "previous_head_ci_snapshot": {
       "date": "2026-12-15",
       "code_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
       "workflow_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
@@ -1301,54 +1357,27 @@
       "coverage_status_changes": [],
       "note": "Exact head 7ca0a69 passed repository quality, Android, Windows and iOS automation. macOS had zero steps and no build evidence. No coverage status promoted; device, accessibility, low-storage and recovery acceptance remains open."
     },
-    "current_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
-    "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
-    "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
-    "previous_ci_snapshot": {
-      "workflow_head": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-      "coverage_status_changes": [],
-      "runs": [
-        {
-          "name": "Repository Quality",
-          "run": 49078047563,
-          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-          "result": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047563"
-        },
-        {
-          "name": "Android",
-          "run": 49078047581,
-          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-          "result": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047581"
-        },
-        {
-          "name": "iOS",
-          "run": 49078047643,
-          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-          "result": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047643"
-        },
-        {
-          "name": "macOS",
-          "run": 49078047614,
-          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-          "result": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047614"
-        },
-        {
-          "name": "Windows",
-          "run": 49078047579,
-          "commit": "ad472d77ee25e3fde4ff3ab3422f7e95c27eafc1",
-          "result": "in_progress",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49078047579"
-        }
-      ],
-      "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
-    },
-    "current_head_note": "At exact code head 7ca0a69, Repository Quality, Android, Windows and iOS passed. Android draft lifecycle writes remain synchronous without Compose state mutation during ON_STOP; Android 35 Compose E2E passed. iOS Intel simulator build, 39 unit and 6 UI tests passed. macOS build was cancelled before its first step; no Mac result. No feature/platform statuses were promoted."
+    "latest_attempt": {
+      "code_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+      "status": "not_started",
+      "checked_at": "2026-12-15",
+      "run_count": 0,
+      "action": "Dispatch iOS and shared repository workflows for this exact commit; do not promote statuses."
+    }
   },
   "latest_ci_snapshot": {
+    "date": "2026-12-15",
+    "recorded_at_utc": "2026-12-15",
+    "code_commit": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+    "workflow_head": "9dfc73b583ed5ea7353efa4c89ba265aae5edc62",
+    "runs": [],
+    "feature_status_changes": [],
+    "coverage_status_changes": [],
+    "note": "No exact-head workflow run was created/returned. Implementation commit 9dfc73b is not validated by prior head 7ca0a69. No coverage status promoted."
+  },
+  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+  "previous_ci_snapshot": {
     "date": "2026-12-15",
     "recorded_at_utc": "2026-12-14 21:22 UTC",
     "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
@@ -1422,70 +1451,6 @@
     "feature_status_changes": [],
     "coverage_status_changes": [],
     "note": "Repository Quality, Android and Windows passed exact head 0659e33. Apple first attempts cancelled before steps; only those jobs were rerun, now queued with zero steps. Keep coverage statuses unchanged."
-  },
-  "latest_validation_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
-  "current_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-  "previous_ci_snapshot": {
-    "date": "2026-12-15",
-    "recorded_at_utc": "2026-12-14 21:15 UTC",
-    "code_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-    "workflow_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-    "runs": [
-      {
-        "name": "repository_quality",
-        "run_id": 49392815636,
-        "job_id": 152021304497,
-        "status": "success",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815636"
-      },
-      {
-        "name": "android",
-        "run_id": 49392815278,
-        "job_id": 152021302819,
-        "status": "success",
-        "artifact_id": 16809789197,
-        "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
-        "tests": "JVM/data tests, APK assembly and Android 35 Compose E2E passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
-      },
-      {
-        "name": "windows",
-        "run_id": 49392815241,
-        "job_id": 152021303024,
-        "status": "success",
-        "artifact_id": 16808159681,
-        "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
-        "tests": "Browser/MCP, desktop layout, Rust tests, NSIS installer, storage restart/restore and bundled MCP passed",
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815241"
-      },
-      {
-        "name": "ios",
-        "run_id": 49392815200,
-        "job_id": 152021302708,
-        "status": "queued",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815200"
-      },
-      {
-        "name": "macos",
-        "run_id": 49392815534,
-        "job_id": 152021305061,
-        "status": "queued",
-        "steps": 0,
-        "url": "https://github.com/JasperSage/SagerNote/actions/runs/49392815534"
-      }
-    ],
-    "previous_android_run": {
-      "run_id": 49389567172,
-      "status": "failure",
-      "code_commit": "ade978b93cb86220fadc5dabef8ee5b4ac2b67da",
-      "passed": "JVM/data tests and APK assembly",
-      "failed": "One global text-count assertion matched the target and downstream summary card; fixed by target-scoping the assertion.",
-      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49389567172"
-    },
-    "feature_status_changes": [],
-    "coverage_status_changes": [],
-    "note": "At exact head 0659e33 Repository Quality, Android and Windows workflows passed. The Android E2E now verifies the target-scoped card-link assertion. iOS/macOS remain queued without runner steps; keep all feature/platform statuses unchanged."
   },
   "apple_runner_result": "At exact head 0659e33, iOS job 152021302708 and macOS job 152021305061 were cancelled after hosted runners were not acquired; annotations cite macOS arm64 capacity, zero steps ran. Failed-job reruns iOS 152033029827 and macOS 152033002289 are queued with zero steps. Keep both partial.",
   "audit_note": "Exact head 0659e33: Repository Quality/Android/Windows passed. iOS/macOS attempt 1 cancelled before steps after runner acquisition failed; exact-head retry attempt 2 is queued with zero steps. Keep all coverage statuses unchanged and both Apple platforms partial."
