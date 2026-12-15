@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "code_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+  "parent_head": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+  "change": {
+    "commit": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "message": "fix(windows): wait for bundled MCP process cleanup",
+    "scope": "Windows release verification script only",
+    "application_runtime_changed": false,
+    "path": "apps/windows/scripts/verify-bundled-mcp.mjs",
+    "details": [
+      "Wait for the child process close event, which follows stdio closure.",
+      "Wait for remaining child processes to close after failures before deleting temporary files.",
+      "Use fs.rm recursive maxRetries=8 and retryDelay=250ms for transient EBUSY locks."
+    ]
+  },
+  "failure_diagnosis": {
+    "previous_run_id": 49353966365,
+    "previous_job_id": 151882575074,
+    "previous_head": "0d5c081b5d7c70a9840f9c1706b470d369e71e6c",
+    "step": "Verify bundled Node and MCP access",
+    "error": "EBUSY unlink canvas.sqlite-wal during temporary-directory cleanup after earlier build, MCP/browser, storage, Rust and installer steps passed.",
+    "log_url": "https://github.com/JasperSage/SagerNote/actions/runs/49353966365/job/151882575074"
+  },
+  "superseded_apple_runs": {
+    "ios_run_id": 49353966332,
+    "ios_job_id": 151882575343,
+    "macos_run_id": 49353966747,
+    "macos_job_id": 151882575578,
+    "result": "Cancelled after PR head advancement; zero steps, no Apple build/test."
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49357349265,
+      "job_id": 151894690968,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349265"
+    },
+    {
+      "name": "android",
+      "run_id": 49357349443,
+      "job_id": 151894690211,
+      "status": "success",
+      "artifact_id": 16793851560,
+      "sha256": "b7498910f1d68670caf70ea0d96aa43dea419f5280234617869f2f1f7384d15c",
+      "tests": "data/JVM, APK and 28/28 Android 35 Compose E2E passed",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349443"
+    },
+    {
+      "name": "windows",
+      "run_id": 49357349262,
+      "job_id": 151894690493,
+      "status": "in_progress",
+      "step": "Build Windows NSIS installer",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349262"
+    },
+    {
+      "name": "ios",
+      "run_id": 49357349267,
+      "job_id": 151894691180,
+      "status": "queued",
+      "runner": "macos-15-intel",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349267"
+    },
+    {
+      "name": "macos",
+      "run_id": 49357349279,
+      "job_id": 151894690843,
+      "status": "queued",
+      "runner": "macos-15-intel",
+      "steps": 0,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49357349279"
+    }
+  ],
+  "local_checks": {
+    "sensitive_data": "passed; no recognized credentials or private keys",
+    "platform_coverage": "passed; 12 features x 5 platforms; statuses unchanged",
+    "contracts": "passed using portable Node 24.24.0",
+    "web_package": "passed",
+    "json": "all repository JSON files parse",
+    "workflow_yaml": "exact iOS/macOS workflow files parse with PyYAML 6.0.4",
+    "node_syntax": "exact changed verifier passes Node 24 --check",
+    "git_diff_check": "passed",
+    "e2e_limit": "Local D: workspace has no packaged Windows release resources; exact-head CI runs full bundle verification."
+  },
+  "acceptance": {
+    "feature_coverage_changes": [],
+    "T04": "in_progress",
+    "T05": "in_progress",
+    "ios": "partial",
+    "macos": "partial",
+    "latest_fully_validated_application_head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "notes": "Repository Quality and Android passed; Android 28/28. Windows installer packaging is in progress. Exact-head iOS/macOS remain queued with zero steps. Keep latest validation head and all platform/feature status cells unchanged."
+  },
+  "next": "Monitor Windows bundled MCP cleanup and artifacts; complete exact-head iOS simulator/XCTest and macOS app/DMG/MCP/storage before advancing validation."
+}

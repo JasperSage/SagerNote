@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task": "T06",
+  "code_commit": "01da64782433422f164a01d13d55f83cb32f9c52",
+  "validation_commit": "034327954a164063ac5243d57fcd4280bd343695",
+  "generated_at": "2026-12-11",
+  "fixture": {
+    "bytes": 8388608,
+    "pages": 342,
+    "page_bytes": 24576,
+    "sha256": "f28704964dadd8720c3d10f1daa5c242bdddf4b257baa08d100ddcee9c726aac"
+  },
+  "baseline": {
+    "read_bytes": 2868903936,
+    "source": "docs/product/assessment-2026-12/performance.md",
+    "sample_count": 1
+  },
+  "invariants": {
+    "cold_total_read_bytes": 16777216,
+    "warm_page_read_bytes": 8388608,
+    "cold_reduction_factor": 171,
+    "warm_reduction_factor": 342,
+    "denied_read_bytes": 0,
+    "cancel_boundary_bytes": 24576,
+    "max_cached_handles": 8,
+    "cache_idle_ttl_ms": 120000,
+    "cached_payload_bytes": 0,
+    "parallel_workers": [
+      2,
+      8
+    ]
+  },
+  "platforms": {
+    "windows": {
+      "runner": "windows-2025 x64",
+      "runtime": "Node 24.23.0",
+      "run": 48697423204,
+      "artifact_id": 16479367669,
+      "artifact_sha256": "d76825a87bf054dce17a558a6fa6102504ad9876fe25ae9520c1f5e851c91e5c",
+      "result": "success",
+      "samples": 30,
+      "elapsed_ms": {
+        "cold": {
+          "median": 51.68,
+          "p95": 55.58
+        },
+        "warm": {
+          "median": 38.68,
+          "p95": 50.74
+        },
+        "concurrency_2": 138.35,
+        "concurrency_8": 389.3
+      },
+      "read_mib": {
+        "cold_per_fresh_process": 16,
+        "warm_per_pass": 8,
+        "concurrency_8_combined": 128
+      },
+      "peak_rss_cold_p95_mib": 46.54
+    },
+    "macos": {
+      "runner": "macos-26 arm64",
+      "runtime": "Node 24.23.0",
+      "run": 48697423218,
+      "artifact_id": 16480210273,
+      "artifact_sha256": "293c1477d30c8cc10194870691314d2b9d61d263290ee162712516fcd51cecd3",
+      "result": "success",
+      "samples": 30,
+      "elapsed_ms": {
+        "cold": {
+          "median": 94.96,
+          "p95": 114.59
+        },
+        "warm": {
+          "median": 76.74,
+          "p95": 125.02
+        },
+        "concurrency_2": 282.07,
+        "concurrency_8": 748.13
+      },
+      "read_mib": {
+        "cold_per_fresh_process": 16,
+        "warm_per_pass": 8,
+        "concurrency_8_combined": 128
+      },
+      "peak_rss_cold_p95_mib": 63.3
+    }
+  },
+  "note": "Wall-clock values are reported by OS; no time-speedup multiplier is claimed because the old baseline is a single run on a different runtime/hardware."
+}

@@ -6,7 +6,7 @@
 node bench/asset-pages.cjs
 ```
 
-Windows 本机可将临时数据库放在仓库内的忽略目录；仓库放在 D 盘时，产物也会留在 D 盘：
+Windows 上可将临时数据库放在仓库内的忽略目录，便于隔离临时产物：
 
 ```powershell
 $env:SAGER_BENCH_TMP = Join-Path $PWD '.cache\asset-pages'

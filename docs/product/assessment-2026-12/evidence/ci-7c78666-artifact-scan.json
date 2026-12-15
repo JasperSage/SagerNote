@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "code_head": "7c786667eede4c052499e34eff74fae317ae6014",
+  "superseded_by": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+  "summary": "All artifact SHA-256 values matched GitHub. Outer ZIP members were read for CRC validation; path traversal and credential patterns had zero hits.",
+  "android": {
+    "artifact_id": 16727004041,
+    "sha256": "ddd26754097cf53a5a206a8f78a5f842d0ecc4e4be1046d55840ead41fdab846",
+    "entries": 57,
+    "crc_read": true,
+    "unsafe_paths": 0,
+    "credential_hits": 0,
+    "compose_e2e": {
+      "passed": 28,
+      "failed": 0
+    }
+  },
+  "ios": {
+    "artifact_id": 16729156403,
+    "sha256": "7a4c98943d17c8bb645fe5f39ca7e35ccfa3c13f4812505aca4f4aac9de18158",
+    "entries": 1356,
+    "crc_checked_bytes": 105412091,
+    "unsafe_paths": 0,
+    "credential_hits": 0,
+    "unit_tests": {
+      "passed": 38,
+      "failed": 1
+    },
+    "ui_tests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "failure": "AgentClientTests.testCancelledRequestStopsItsPendingURLProtocol timed out after 3 seconds waiting for request start."
+  },
+  "windows": {
+    "artifact_id": 16728267637,
+    "sha256": "51e67835dfab163dbc3aea155c0971f3c81fe1240872d4807940af1b960500a7",
+    "entries": 2,
+    "crc_read": true,
+    "unsafe_paths": 0,
+    "credential_hits": 0,
+    "installer_sha256": "e22953004e1de8b50a782f3c5271d685a72943bed8ebe3a880010a5944813bdb",
+    "installer_manifest_match": true
+  },
+  "macos": {
+    "artifact_id": 16728632183,
+    "sha256": "4c7b3fafbc5c23a4882ea862563b97784c6b88010426c586dce955d82d7a14ff",
+    "outer_entries": 3,
+    "crc_read": true,
+    "inner_app_entries": 29,
+    "inner_hashes_match_manifest": true,
+    "unsafe_paths": 0,
+    "credential_hits": 0
+  },
+  "asset_page_artifacts": {
+    "macos": {
+      "id": 16726833630,
+      "sha256": "c93ee30749996d041d5966b77abb22852838d5b3ce86c43936697d0219aa2c87",
+      "credential_hits": 0
+    },
+    "windows": {
+      "id": 16728456036,
+      "sha256": "d042f28e36bc0797f09f1ad371e06702569d6036cab0535c87df34459837d136",
+      "credential_hits": 0
+    }
+  },
+  "local_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\7c78666"
+}

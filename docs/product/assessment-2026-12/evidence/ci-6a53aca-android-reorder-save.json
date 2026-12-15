@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "code_head": "6a53aca203523a65f7808f31e7a10249e3bdafb2",
+  "change": "Android reorder writes are awaited, ViewModel-owned, serialized against other mutations, and reflected before the action reports completion. Menus are disabled while saving. E2E observes position transitions and dependency protection.",
+  "prior_failure_context": {
+    "head": "21c2953ba7afd598d9d8b9f5392bdce5b8e8efce",
+    "run": 49296507447,
+    "attempt1": {
+      "test": "searchRouteKeepsQueryAndReturnsToTheSameResultAfterOpeningCanvas",
+      "result": "Compose SlotWriter.moveSlotGapTo ArrayIndexOutOfBoundsException during Composition.dispose while Activity teardown ran after the search-route round trip. No source root cause established."
+    },
+    "attempt2": {
+      "test": "reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks",
+      "result": "10-second Compose wait timed out reopening the order menu after two legal moves. ViewModel moveCard used asynchronous viewModelScope mutation and the test waited for menu dismissal rather than persisted position."
+    },
+    "attempt3": {
+      "result": "28/28 Compose E2E passed; failures from attempts 1 and 2 retained."
+    }
+  },
+  "exact_head_workflows": [
+    {
+      "name": "repository_quality",
+      "run_id": 49310335062,
+      "status": "success"
+    },
+    {
+      "name": "android",
+      "run_id": 49310335090,
+      "status": "success",
+      "job_id": 151725859170,
+      "artifact_id": 16765155672,
+      "sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
+      "result": "28/28 Compose E2E passed, plus data/JVM tests and APK build."
+    },
+    {
+      "name": "ios",
+      "run_id": 49310335034,
+      "status": "queued_attempt_3_after_first_ui_failure_and_runner_cancellation",
+      "note": "Pinned XcodeGen setup passed; simulator build started at last check.",
+      "job_id": 151726456984,
+      "result": "Simulator build and packaged LaunchScreen passed; XCTest running.",
+      "retry_job_id": 151767992286,
+      "artifact_id": 16766603046,
+      "sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+      "unit_tests": "39/39 passed",
+      "ui_tests": "5/6 passed on attempt 1",
+      "failure": "testCreateEditReadAndSelectCardForAgent: XCTest could not find a Keyboard snapshot after applying the quote-format Menu item; quote body content was applied.",
+      "retry_attempt_2_job_id": 151753880604,
+      "attempt2": "Cancelled after 15 minutes without runner assignment: runner_id=0, empty runner name, zero steps.",
+      "attempt3_job_id": 151767992286
+    },
+    {
+      "name": "macos",
+      "run_id": 49310334869,
+      "status": "success",
+      "job_id": 151726128674,
+      "result": "App/DMG, WebKit/browser, shared contracts, MCP/storage and restart/recovery checks passed.",
+      "artifact_id": 16766950946,
+      "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e"
+    },
+    {
+      "name": "windows",
+      "run_id": 49310334918,
+      "status": "success",
+      "job_id": 151725859162,
+      "artifact_id": 16764232041,
+      "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
+      "result": "Packed Web/browser, shared contracts, MCP/storage, Rust tests, installer and storage-recovery checks passed."
+    }
+  ],
+  "local_checks": [
+    "Sensitive-data scan: passed; no recognized credentials or private keys.",
+    "12×5 platform matrix validator: passed; no feature statuses changed.",
+    "Shared contracts verifier on portable Node 24.24.0: passed.",
+    "Changed-file UTF-8 and staged whitespace checks passed (CRLF-aware Git whitespace handling).",
+    "Android, Windows and macOS artifacts matched GitHub digests and passed CRC/path/credential scans; Windows installer EXE matched its checksum manifest; macOS internal App/DMG manifest matched.",
+    "iOS test-result artifact matched GitHub digest and passed CRC/path/credential scans; first attempt was 39/39 unit and 5/6 UI, with a same-job retry queued."
+  ],
+  "artifact_scans": [
+    {
+      "platform": "android",
+      "run_id": 49310335090,
+      "artifact_id": 16765155672,
+      "sha256": "cd427651068e8d0687c9f8fb2a277eca8602234ff004a74c83cb44f847cd0e90",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\android\\sagernote-android-300-1.zip",
+      "entries": 192,
+      "decompressed_bytes": 52102142,
+      "utf8_text_members": 126,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "test_count": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "platform": "windows-installer",
+      "run_id": 49310334918,
+      "artifact_id": 16764232041,
+      "sha256": "8ec692da333dec46275b405160d28320f7ca0a3c38149b47258d73daca4980be",
+      "installer_sha256": "6b89f399cfd2dd333341965a45955bafde52a783358d8e0900b9c7692b0924c2",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\windows\\sagernote-windows-installer.zip",
+      "entries": 2,
+      "uncompressed_bytes": 26146491,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "binary_credential_pattern_hits": 0,
+      "installer_manifest_matches": true
+    },
+    {
+      "platform": "windows-t06",
+      "run_id": 49310334918,
+      "artifact_id": 16763422059,
+      "sha256": "c4978ea1c5358fc70dff0fc94bf9018e5f223b00c550e12a854224e44ce9a8d0",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\windows\\sagernote-t06-asset-pages-windows.zip",
+      "entries": 1,
+      "uncompressed_bytes": 18985,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "metrics": {
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "cold_repetitions": 30,
+        "process_p95_ms": 138.08,
+        "process_first_byte_p95_ms": 18.11,
+        "denied_bytes": 0,
+        "cancelled_pages_unrequested": 341
+      }
+    },
+    {
+      "platform": "macos-preview",
+      "run_id": 49310334869,
+      "artifact_id": 16766950946,
+      "sha256": "cac36f2ba36b8404e533e97f9dd54c3418a37b5a858b25fcdd3f7629d23ba99e",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\macos\\sagernote-macos-preview.zip",
+      "outer_entries": 3,
+      "outer_uncompressed_bytes": 88735912,
+      "app_entries": 29,
+      "app_uncompressed_bytes": 139224103,
+      "app_text_members": 13,
+      "app_text_bytes": 1134164,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "raw_binary_candidates": 0,
+      "internal_manifest_matches": true
+    },
+    {
+      "platform": "macos-t06",
+      "run_id": 49310334869,
+      "artifact_id": 16762039789,
+      "sha256": "3be3d6caeda6a9df5ee7c506117a24a52c63efe0b507141937a30c2bdc5b98d0",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\macos\\sagernote-t06-asset-pages-macos.zip",
+      "entries": 1,
+      "uncompressed_bytes": 18985,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "metrics": {
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "cold_repetitions": 30,
+        "process_p95_ms": 243.99,
+        "process_first_byte_p95_ms": 41.51,
+        "denied_bytes": 0,
+        "cancelled_pages_unrequested": 341
+      }
+    },
+    {
+      "platform": "ios-test-results-first-attempt",
+      "run_id": 49310335034,
+      "artifact_id": 16766603046,
+      "sha256": "986f5ca9e15416746037f4b6cf68aa373a5b6bec90940463e7a5e1d379aa1e1c",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\6a53aca\\ios\\sagernote-ios-test-results-260.zip",
+      "entries": 1374,
+      "decompressed_bytes": 125905841,
+      "utf8_text_members": 580,
+      "utf8_text_bytes": 7365,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_pattern_hits": 0,
+      "test_result": {
+        "unit": "39/39 passed",
+        "ui": "5/6 passed",
+        "failed_test": "testCreateEditReadAndSelectCardForAgent",
+        "failure": "keyboard accessibility snapshot missing after quote-format menu action"
+      }
+    }
+  ],
+  "acceptance_boundary": "Repository Quality, Android, Windows and macOS passed on exact head 6a53aca. iOS build and 39/39 unit tests passed, but first UI attempt was 5/6; retry attempt 2 was cancelled before runner assignment (runner ID 0, zero steps), and attempt 3 is queued. Keep latest all-platform validation head and all feature cells unchanged until iOS succeeds. T04/T05 and physical-device/process-death/low-storage/interruption/accessibility/upgrade-recovery acceptance remain open."
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-14 21:41 UTC",
+  "code_head": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+  "feature": "canvas_cards_and_gestures",
+  "change": "Android tap-to-link cards using flow.links; target-scoped Compose assertion rerun.",
+  "current_head_runs": [
+    {
+      "platform": "repository_quality",
+      "run_id": 49392815636,
+      "job_id": 152021304497,
+      "status": "success"
+    },
+    {
+      "platform": "android",
+      "run_id": 49392815278,
+      "job_id": 152021302819,
+      "status": "success",
+      "artifact_id": 16809789197,
+      "sha256": "5b9b70fe13729eaf4ac14903ddbcd1d40931ec11d914dac92588d8fdc455cf6e",
+      "checks": [
+        "JVM/data",
+        "APK assembly",
+        "Android 35 Compose E2E"
+      ]
+    },
+    {
+      "platform": "windows",
+      "run_id": 49392815241,
+      "job_id": 152021303024,
+      "status": "success",
+      "artifact_id": 16808159681,
+      "sha256": "c090fde9c2590af4081efc67945ed531bc0367667267b3503ac3079f313afa15",
+      "checks": [
+        "browser/MCP",
+        "desktop layout",
+        "Rust tests",
+        "NSIS installer",
+        "storage restart/restore",
+        "bundled Node/MCP"
+      ]
+    },
+    {
+      "platform": "ios_attempt_1",
+      "run_id": 49392815200,
+      "job_id": 152021302708,
+      "status": "cancelled_before_runner",
+      "steps": 0
+    },
+    {
+      "platform": "ios_attempt_2",
+      "run_id": 49392815200,
+      "job_id": 152033029827,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints."
+    },
+    {
+      "platform": "macos_attempt_1",
+      "run_id": 49392815534,
+      "job_id": 152021305061,
+      "status": "cancelled_before_runner",
+      "steps": 0
+    },
+    {
+      "platform": "macos_attempt_2",
+      "run_id": 49392815534,
+      "job_id": 152033002289,
+      "status": "cancelled_before_runner",
+      "steps": 0,
+      "annotation": "The job was not acquired by Runner of type hosted even after multiple attempts; GitHub also reported macOS arm64 capacity constraints."
+    }
+  ],
+  "previous_head": {
+    "code_commit": "ade978b93cb86220fadc5dabef8ee5b4ac2b67da",
+    "android_run_id": 49389567172,
+    "android_status": "failure",
+    "android_stage_results": {
+      "jvm_data": "passed",
+      "apk_assembly": "passed",
+      "compose_e2e": "failed"
+    },
+    "failure": "The test counted a relation phrase across the board; both the target card and its downstream summary legitimately contain it.",
+    "fix_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "windows_run_id": 49389567011,
+    "windows_status": "success"
+  },
+  "user_reported_ios_check": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "status": "cancelled_before_steps",
+    "diagnostic": "GitHub annotated that the hosted runner was not acquired after multiple attempts and mentioned macOS arm64 capacity. No build or test executed; the annotation does not identify an app failure.",
+    "url": "https://github.com/JasperSage/SagerNote/actions/runs/48745167611/job/149855383243"
+  },
+  "local_checks": {
+    "sensitive_data_scan": "passed",
+    "platform_coverage": "passed, 12 features × 5 platforms, no status changes",
+    "shared_contracts": "passed",
+    "standalone_web_pack": "passed",
+    "git_diff_check": "passed",
+    "android_sdk_on_local_machine": false
+  },
+  "coverage_status_changes": [],
+  "remaining_acceptance": [
+    "iOS and macOS exact-head attempt 1 and attempt 2 were cancelled before runner allocation; no Apple build/test ran.",
+    "Android lasso, hold-to-reorder and physical-device/accessibility acceptance.",
+    "Continue T04/T05 on runnable tracks; run Apple builds/tests only when runner allocation is available or a validated alternate is configured."
+  ],
+  "apple_capacity_note": "On exact code head 0659e33, both initial Apple jobs and both same-head retries were cancelled before any workflow step. GitHub annotations state that hosted runners were not acquired after multiple attempts and cite macOS arm64 capacity. No compile/test result exists; retain iOS/macOS as partial and do not count this as an application failure or pass."
+}

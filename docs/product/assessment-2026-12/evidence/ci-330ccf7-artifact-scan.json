@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "code_head": "330ccf70477a391bb1e8bc26948059ad14df2566",
+  "superseded_by": "7c786667eede4c052499e34eff74fae317ae6014",
+  "summary": "330ccf7 was not an accepted validation head. Repository Quality, Windows and macOS passed; Android failed in both emulator attempts; iOS passed simulator build and 39/39 unit tests but UI was 5/6. All failure artifacts were archived on D: and scanned.",
+  "android": [
+    {
+      "attempt": 1,
+      "run_id": 49231092312,
+      "artifact_id": 16725621431,
+      "artifact": "sagernote-android-291-1.zip",
+      "sha256": "4868b359c965de588eec1ea4ce237e0b7a34e94ef6afb3f6158d1446e871e4da",
+      "digest_matches_github": true,
+      "entries": 59,
+      "all_entry_crc_read": true,
+      "unsafe_paths": 0,
+      "credential_pattern_hits": 0,
+      "tests": 28,
+      "failures": 1,
+      "failed_test": "SagerAppTest.reorderMenuEnablesLegalCrossingsAndDisablesDependencyBreaks",
+      "failure": "Compose waitForText(上移) timed out after 10 seconds; emulator was temporarily offline during boot."
+    },
+    {
+      "attempt": 2,
+      "run_id": 49231092312,
+      "artifact_id": 16726076349,
+      "artifact": "sagernote-android-291-2.zip",
+      "sha256": "09e27aae8a5ec3b7410f10d11220914a08f19a69983022ee55fc15fb3064893c",
+      "digest_matches_github": true,
+      "entries": 59,
+      "all_entry_crc_read": true,
+      "unsafe_paths": 0,
+      "credential_pattern_hits": 0,
+      "tests": 28,
+      "failures": 1,
+      "failed_test": "SagerAppTest.newCardDraftRestoresAfterClosingBeforeItHasACardId",
+      "failure": "8-second poll at SagerAppTest.kt:188 timed out. Logcat recorded AtomicFile failing to rename the .new draft while the test repeatedly called openRead. The test now waits for the editor save-success state before one read and asserts ON_STOP persistence directly."
+    }
+  ],
+  "ios": {
+    "run_id": 49231092414,
+    "job_id": 151456134233,
+    "artifact_id": 16727131867,
+    "artifact": "sagernote-ios-test-results-251.zip",
+    "sha256": "3c322290f6314aeb67dac4989b75e0b7a34e94ef6afb3f6158d1446e871e4da",
+    "digest_matches_github": true,
+    "entries": 1370,
+    "decompressed_bytes_crc_checked": 126169062,
+    "unsafe_paths": 0,
+    "credential_pattern_hits": 0,
+    "unit_tests": {
+      "passed": 39,
+      "failed": 0
+    },
+    "ui_tests": {
+      "passed": 5,
+      "failed": 1
+    },
+    "failed_test": "CanvasFlowUITests.testLibraryScrollPositionReturnsToOpenedCanvas",
+    "failure": "The second repeated canvas creation did not dismiss its prompt; both the create-route assertion and subsequent back-button query failed. The recording shows the entered name, visible create button and keyboard remaining. testNewCardDraftReturnsAfterEditorCloseAndAppRestart passed.",
+    "recording": "D:\\code\\_sagernote_ci_artifacts_20261214\\330ccf7\\ios\\failure-evidence\\attachment-03.mp4"
+  },
+  "other_checks": {
+    "repository_quality": {
+      "run_id": 49231092307,
+      "result": "success"
+    },
+    "windows": {
+      "run_id": 49231092298,
+      "result": "success"
+    },
+    "macos": {
+      "run_id": 49231092355,
+      "result": "success"
+    }
+  },
+  "fix_in_7c78666": {
+    "files": [
+      "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+      "apps/ios/Sources/SagerNote/LibraryScreen.swift",
+      "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+    ],
+    "summary": "Android E2E waits for save-success UI state before reading AtomicFile. The iOS visible Create button now submits during its button event; keyboard Return stays deferred and the UI test requires the prompt to dismiss."
+  },
+  "local_artifact_directory": "D:\\code\\_sagernote_ci_artifacts_20261214\\330ccf7"
+}

@@ -1,0 +1,110 @@
+{
+  "code_head": "986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+  "code_commit_url": "https://github.com/JasperSage/SagerNote/commit/986246ea6e66b9adccbe0d2420eff9b0fe764b4f",
+  "change": {
+    "path": "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift",
+    "scope": "test-only",
+    "summary": "After validating search query restoration, the iOS UI test closes search and waits for the field and software keyboard to disappear, preventing cross-test first-responder leakage. No product runtime, schema, storage or MCP behavior changed."
+  },
+  "previous_ios_failure": {
+    "run_id": 49254546965,
+    "job_id": 151547817759,
+    "test": "testCreateEditReadAndSelectCardForAgent",
+    "artifact_id": 16738889208,
+    "sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b",
+    "observation": "The prior CanvasSearch round-trip test left its search field and keyboard focused. The next test's name-prompt tap took about 60 seconds and failed to acquire keyboard focus; the two changed geometry/navigation tests passed.",
+    "status": "failed_ui_test"
+  },
+  "current_head_runs": [
+    {
+      "name": "repository_quality",
+      "run_id": 49268625250,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625250"
+    },
+    {
+      "name": "android",
+      "run_id": 49268625062,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625062"
+    },
+    {
+      "name": "windows",
+      "run_id": 49268625057,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625057"
+    },
+    {
+      "name": "ios",
+      "run_id": 49268625126,
+      "status": "failure",
+      "job_id": 151580785280,
+      "step": "Run iOS unit tests",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625126"
+    },
+    {
+      "name": "macos",
+      "run_id": 49268625077,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49268625077"
+    }
+  ],
+  "local_checks": [
+    "D: python scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
+    "D: python scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; status cells unchanged.",
+    "D: python packages/contracts/verify.py passed with Node 24.24.0 (Draft 2020-12, legacy inline assets, sidecar bundle paths, checksums, extra-member and traversal rejection).",
+    "D: node scripts/verify_source_encoding.mjs passed for 218 tracked source/config files.",
+    "D: staged git diff --check passed for the iOS UI-test change."
+  ],
+  "coverage": {
+    "features": 12,
+    "platforms": 5,
+    "status_cells_changed": false
+  },
+  "artifact_scan": {
+    "current_head_ios": {
+      "artifact_id": 16747622392,
+      "sha256": "11ff3c30cc4673dd375cf1a7333ef4b902ec508188fdf996a22eb9b5e96fbf65",
+      "entries": 1420,
+      "decompressed_bytes": 156483071,
+      "utf8_text_members": 115,
+      "utf8_text_bytes": 6498,
+      "unsafe_paths": 0,
+      "crc_errors": 0,
+      "credential_hits": {}
+    },
+    "previous_failure_artifact": 16738889208,
+    "previous_failure_sha256": "f840064a3b6249623ca765da4c819c1308dd7580b7521d33a8ff5d91d74d0a9b"
+  },
+  "xctest_summary": {
+    "simulator_build": "passed",
+    "launch_screen_packaging": "passed",
+    "unit_tests": {
+      "passed": 39,
+      "failed": 0
+    },
+    "ui_tests": {
+      "passed": 3,
+      "failed_cases": 3,
+      "assertion_failures": 4,
+      "suite_seconds": 1398.02,
+      "cases": [
+        {
+          "name": "testCanvasSearchKeepsQueryWhenReturningFromLibrary",
+          "result": "failed_to_launch",
+          "detail": "Xcode launch timed out after a DebuggerLLDB.DebuggerVersionStore.StoreError; test body and keyboard cleanup did not execute."
+        },
+        {
+          "name": "testCreateEditReadAndSelectCardForAgent",
+          "result": "failed",
+          "detail": "The test did not find the Markdown quote menu item after tapping more formats. The app declares accessibility identifier markdown-format-quote; rerun the coordinate tap and identifier query to determine whether the menu interaction itself is failing."
+        },
+        {
+          "name": "testLibraryScrollPositionReturnsToOpenedCanvas",
+          "result": "false_negative_hittable_assertion",
+          "detail": "The create button frame was inside the 402×874 window and above the keyboard (y=224; keyboard starts y=583), but XCTest isHittable was false. The following tap dismissed the prompt and navigated to the canvas."
+        }
+      ]
+    }
+  }
+}

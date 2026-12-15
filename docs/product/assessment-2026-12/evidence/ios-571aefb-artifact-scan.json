@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "code_head": "571aefbc34eab3b69d00184c8c82f478ffe92498",
+  "workflow_run_id": 49222161986,
+  "artifact_id": 16722967129,
+  "artifact_name": "sagernote-ios-test-results-249.zip",
+  "local_archive": "D:\\code\\_sagernote_ci_artifacts_20261214\\571aefb\\ios\\sagernote-ios-test-results-249.zip",
+  "github_artifact_url": "https://github.com/JasperSage/SagerNote/actions/runs/49222161986/artifacts/16722967129",
+  "sha256": "15662a86194ce17997cd633af2819d1f883d10d93748f2de820001440ee260a7",
+  "github_sha256": "15662a86194ce17997cd633af2819d1f883d10d93748f2de820001440ee260a7",
+  "digest_matches": true,
+  "zip_entries": 1386,
+  "decompressed_bytes": 144244762,
+  "utf8_text_members": 119,
+  "utf8_text_bytes": 6739,
+  "crc_valid": true,
+  "unsafe_paths": [],
+  "credential_hits": {},
+  "xctest_summary": {
+    "simulator_build": "passed",
+    "launch_screen": "passed",
+    "unit_tests": "39/39 passed",
+    "ui_tests": "5/6 passed",
+    "sole_failure": "CanvasFlowUITests/testNewCardDraftReturnsAfterEditorCloseAndAppRestart: app remained foreground after synthetic Home press; later relaunch draft restoration and save assertions passed, but background flush was not exercised."
+  },
+  "video_triage": {
+    "extracted_recording": "D:\\code\\_sagernote_ci_artifacts_20261214\\571aefb\\ios\\failure-evidence\\test-screen-recording.mp4",
+    "duration_seconds": 127.1566667,
+    "observation_seconds": 72.5,
+    "observed_state": "The iOS SpringBoard Home screen is visible after the test's synthetic Home press.",
+    "implication": "The app visibly left the foreground even though XCTest did not accept the app's runningBackground/runningBackgroundSuspended state. The test should assert SpringBoard foreground instead."
+  },
+  "extracted_evidence": [
+    "failure-evidence/test-screen-recording.mp4",
+    "failure-evidence/app-ui-hierarchy.decoded.txt",
+    "failure-evidence/board-after-relaunch.png",
+    "triage.md"
+  ]
+}

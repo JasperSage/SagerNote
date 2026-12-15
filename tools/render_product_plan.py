@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import re
 from argparse import ArgumentParser
 from math import atan2, cos, sin
@@ -10,7 +11,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 parser = ArgumentParser(description="Render the SagerNote product-plan PDF.")
 repo_root = Path(__file__).resolve().parents[1]
 parser.add_argument("--output", type=Path, default=repo_root / "docs/product/SagerNote-Product-Plan.pdf")
-parser.add_argument("--font-dir", type=Path, default=Path("C:/Windows/Fonts"))
+default_font_dir = Path(os.environ["WINDIR"]) / "Fonts" if os.environ.get("WINDIR") else Path.home() / "Fonts"
+parser.add_argument("--font-dir", type=Path, default=default_font_dir)
 args = parser.parse_args()
 out_file = args.output
 out_file.parent.mkdir(parents=True, exist_ok=True)

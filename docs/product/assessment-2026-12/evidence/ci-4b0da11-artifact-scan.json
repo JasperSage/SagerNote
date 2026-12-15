@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+  "updated_at": "2026-12-14",
+  "summary": "Current-head Repository Quality, Android, Windows and macOS passed. iOS simulator build and LaunchScreen passed; XCTest remains in progress. Artifact archive digest, ZIP CRC, path and text credential checks were completed for Android, Windows, macOS and both T06 reports.",
+  "workflows": {
+    "repository_quality": {
+      "run_id": 49241188674,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188674"
+    },
+    "android": {
+      "run_id": 49241188693,
+      "status": "success",
+      "result": "3 data tests, 3 JVM tests and 22 Compose tests passed; total 28/28",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188693"
+    },
+    "ios": {
+      "run_id": 49241188682,
+      "status": "in_progress",
+      "build": "success",
+      "launch_screen": "success",
+      "xctest": "in_progress",
+      "artifact_id": null,
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188682"
+    },
+    "windows": {
+      "run_id": 49241188666,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188666"
+    },
+    "macos": {
+      "run_id": 49241188770,
+      "status": "success",
+      "url": "https://github.com/JasperSage/SagerNote/actions/runs/49241188770"
+    }
+  },
+  "historical_user_reported_run": {
+    "run_id": 48745167611,
+    "job_id": 149855383243,
+    "state": "cancelled",
+    "steps": 0,
+    "logs_available": false,
+    "reason": "unknown",
+    "interpretation": "No build/test evidence. Superseded by current-head run; do not classify as a source failure."
+  },
+  "test_only_change": "4b0da11 changes the iOS URLSession fixture's request-start wait from 3 to 10 seconds; cancellation and URLProtocol stop assertions remain.",
+  "artifacts": [
+    {
+      "platform": "android",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "run": 49241188693,
+      "artifact": 16729223243,
+      "file": "sagernote-android-293-1.zip",
+      "sha256": "952551b0613b0a8c043a1fadda560c2bcc61870a3497e76111f2e4b51c8f0023",
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\4b0da11\\android\\sagernote-android-293-1.zip",
+      "scan": {
+        "archive": "sagernote-android-293-1.zip",
+        "entries": 192,
+        "decompressed_bytes": 53353573,
+        "utf8_text_members": 126,
+        "utf8_text_bytes": 4886052,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_hits": {}
+      },
+      "compose_e2e": "28/28"
+    },
+    {
+      "platform": "windows",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "run": 49241188666,
+      "artifact": 16730680165,
+      "file": "sagernote-windows-installer.zip",
+      "sha256": "0a4de7aa5c27e5b05ef7c1d1ca28b9d0acafed9ee0f9520427233417a4c8bf12",
+      "installer_sha256": "42bb9ad6d2825b7b4727f3cda587d413b211cdc8625ee6038b5e0aff1f5101e1",
+      "manifest_match": true,
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\4b0da11\\windows\\sagernote-windows-installer.zip",
+      "scan": {
+        "archive": "sagernote-windows-installer.zip",
+        "entries": 2,
+        "decompressed_bytes": 26145181,
+        "utf8_text_members": 1,
+        "utf8_text_bytes": 99,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_hits": {}
+      }
+    },
+    {
+      "platform": "macos",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "run": 49241188770,
+      "artifact": 16730650823,
+      "file": "sagernote-macos-preview.zip",
+      "sha256": "82ba09e71e17d2f971e54a986572660877c6a9b56817f6391140f0f36198dad1",
+      "app_zip_sha256": "51ecb86a4c6462848f62cf95e826b7bc280c3525c9a2bd35eb6b9cd034b1982f",
+      "dmg_sha256": "1cf17afd8c3659372f7e8abc5b40c949c914084ae508d1cae3faf4ac9b78ba31",
+      "manifest_match": true,
+      "path": "D:\\code\\_sagernote_ci_artifacts_20261214\\4b0da11\\macos\\sagernote-macos-preview.zip",
+      "scan": {
+        "archive": "sagernote-macos-preview.zip",
+        "entries": 32,
+        "decompressed_bytes": 227936173,
+        "utf8_text_members": 14,
+        "utf8_text_bytes": 1134340,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_hits": {}
+      },
+      "bundled_node_runtime_sha256": "7281c6e841c1528b6cb17b0af38f7dde3ebf28ea2f561c11237fb843ac6d7331",
+      "raw_aws_shaped_binary_matches": 8,
+      "binary_identical_to_7c78666": true
+    },
+    {
+      "platform": "windows_t06",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "run": 49241188666,
+      "artifact": 16729841056,
+      "file": "sagernote-t06-asset-pages-windows.zip",
+      "sha256": "75d6c3a663f75fa7296751439377012d5f78e2007936b158a939b336e34486e9",
+      "scan": {
+        "archive": "sagernote-t06-asset-pages-windows.zip",
+        "entries": 1,
+        "decompressed_bytes": 18995,
+        "utf8_text_members": 1,
+        "utf8_text_bytes": 18995,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_hits": {}
+      },
+      "metrics": {
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "repetitions": 30,
+        "read_budget_per_process": 16777216,
+        "process_p95_ms": 140.46,
+        "denied_bytes": 0,
+        "cancelled_pages_not_requested": 341
+      }
+    },
+    {
+      "platform": "macos_t06",
+      "code_head": "4b0da11f2a695ea9e60998a689a83c8c239c8f0d",
+      "run": 49241188770,
+      "artifact": 16728643191,
+      "file": "sagernote-t06-asset-pages-macos.zip",
+      "sha256": "91186eed1db188851b7b0c8b269ffa57e04463f8f5acfb557e0f0f60f79412d1",
+      "scan": {
+        "archive": "sagernote-t06-asset-pages-macos.zip",
+        "entries": 1,
+        "decompressed_bytes": 19031,
+        "utf8_text_members": 1,
+        "utf8_text_bytes": 19031,
+        "unsafe_paths": 0,
+        "crc_errors": 0,
+        "credential_hits": {}
+      },
+      "metrics": {
+        "fixture_bytes": 8388608,
+        "pages": 342,
+        "repetitions": 30,
+        "read_budget_per_process": 16777216,
+        "process_p95_ms": 463.44,
+        "denied_bytes": 0,
+        "cancelled_pages_not_requested": 341
+      }
+    }
+  ],
+  "local_checks": [
+    "D: scripts/check_sensitive_data.py passed; no recognized credentials or private keys.",
+    "D: scripts/verify_platform_coverage.py passed for 12 features × 5 platforms; feature statuses unchanged.",
+    "D: packages/contracts/verify.py passed Draft 2020-12, legacy inline assets, sidecar bundle paths, archive checksums, extra-member and traversal rejection.",
+    "D: node scripts/verify_source_encoding.mjs passed for 218 tracked text/config files; git diff --check passed.",
+    "D: working source content matches the exact PR head after ignoring line-ending normalization; no code commit was made in this update.",
+    "Windows host lacks Swift, Android SDK/ADB and JDK; native builds are claimed only from GitHub Actions."
+  ],
+  "feature_status_changes": []
+}

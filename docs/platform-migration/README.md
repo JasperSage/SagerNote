@@ -6,21 +6,21 @@
 
 ## 当前状态
 
-代码 head [`e2fc354`](https://github.com/JasperSage/SagerNote/commit/e2fc3542d67ef0773d92568768dd89c688b27500) 的 Repository Quality [#49428641909](https://github.com/JasperSage/SagerNote/actions/runs/49428641909)、Android [#49428641741](https://github.com/JasperSage/SagerNote/actions/runs/49428641741)、Windows [#49428641751](https://github.com/JasperSage/SagerNote/actions/runs/49428641751) 与 iOS [#49428641749](https://github.com/JasperSage/SagerNote/actions/runs/49428641749) 均通过。macOS [#49428641747](https://github.com/JasperSage/SagerNote/actions/runs/49428641747) 因 hosted arm64 runner 未分配在首步前取消，无构建/测试结果。五端状态以[覆盖矩阵](coverage.json)为准；本轮没有平台升级为完整。
+代码 head [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6) 的 Repository Quality [#49436655604](https://github.com/JasperSage/SagerNote/actions/runs/49436655604)、Android [#49436655562](https://github.com/JasperSage/SagerNote/actions/runs/49436655562)、Windows [#49436655570](https://github.com/JasperSage/SagerNote/actions/runs/49436655570) 与 iOS [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) 均通过。macOS [#49436655536](https://github.com/JasperSage/SagerNote/actions/runs/49436655536) 在第一步前取消，未构建。平台状态以[覆盖矩阵](coverage.json)为准；本轮没有平台升级为完整。
 
 | 平台 | 当前工程 | 最近验证证据 | 仍待完成 |
 | --- | --- | --- | --- |
-| Web | `apps/web`，零构建 HTML 参考实现 | Windows workflow Chromium/MCP 路径通过；standalone pack 与 WebKit 回归按矩阵记录 | 大附件/浏览器配额、附件懒加载、同步、完整用户任务评估 |
-| Android | Kotlin / Jetpack Compose | #49428641741：数据/JVM、APK、Android 35 Compose E2E 通过 | 真机 SAF、低存储/强杀、TalkBack/大字、大屏、跨屏圈选与边缘自动滚动 |
-| iOS | SwiftUI + XcodeGen (`apps/ios`) | #49428641749：Intel x86_64 模拟器构建、39 单测、6 UI 测试通过；工具栏目标 45pt | 真机/Files/媒体、VoiceOver/大字、圈选 parity、强杀恢复、Agent 实测、签名发行 |
-| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | #49428641747 因 arm64 runner 无容量而 0 步骤取消；无本轮 Mac 构建证据 | 可用 runner 上的构建/测试、原生 WebView/文件选择器、手工体验、签名/公证 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | #49428641751：Chromium/MCP、布局、Tauri/Rust、NSIS、重启恢复和捆绑 MCP 通过 | WebView2/系统文件选择器、安装包升级人工验收；平台仍为 partial |
+| Web | `apps/web`，零构建 HTML 参考实现 | Windows workflow Chromium/MCP 路径通过；standalone pack 与 WebKit 回归另按矩阵记录 | 大附件/浏览器配额、附件懒加载、同步及完整用户任务评估 |
+| Android | Kotlin / Jetpack Compose | #49436655562：数据/JVM、APK、Android 35 Compose E2E 通过，含草稿恢复 | 真机 SAF、低存储/强杀、TalkBack/大字、大屏、跨屏圈选与边缘自动滚动 |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | #49436655513：Intel x86_64 模拟器构建、39 单测、6 UI 测试通过 | 真机/Files/媒体、VoiceOver/大字、圈选 parity、强杀恢复、Agent 实测、签名发行 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | #49436655536 无 runner 步骤后取消；无本轮 Mac 构建证据 | 可用 runner 上的构建/测试、原生 WebView/文件选择器、手工体验、签名/公证 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | #49436655570：浏览器/MCP、布局、Tauri/Rust、NSIS、重启恢复及捆绑 MCP 通过 | WebView2/系统文件选择器和安装包升级人工验收；平台仍为 partial |
 
-表中只记录实际自动化范围。CI 构建或模拟器测试不等同真机、无障碍、签名发行或完整产品验收。
+CI 构建和模拟器测试只证明对应自动化路径，不等同真机、无障碍、签名发行或完整产品验收。
 
-`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、iOS、macOS、Windows 均保持 partial。iOS 本代码 head 的模拟器构建与 XCTest 已通过（run #49428641749），但系统 Files 路径、真机导入导出与人工端到端验收仍缺。Windows Chromium bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；Windows 原生文件选择器仍待验收。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车以 IndexedDB 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
+`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、iOS、macOS、Windows 均保持 partial。iOS x86_64 模拟器构建和 XCTest 在 run #49436655513 通过，但系统 Files 路径、真机导入导出与人工端到端验收仍缺。Windows Chromium bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；Windows 原生文件选择器仍待验收。Web 资料包导入校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车以 IndexedDB 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
 
-`local_asset_sidecars` 单独跟踪运行时附件保存：Web 使用 IndexedDB，Android/Windows/macOS 使用应用私有文件，iOS 使用 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照规则保持一致。iOS 模拟器测试通过不代表整个平台或资料包导入导出完成；真机密钥保护、系统文件/媒体入口和完整恢复验收仍待验证。
+`local_asset_sidecars` 单独跟踪运行时附件保存：Web 使用 IndexedDB，Android/Windows/macOS 使用应用私有文件，iOS 使用 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照保护规则一致。iOS 模拟器测试通过不代表整个平台或资料包导入导出完成；真机密钥保护、系统文件/媒体入口与完整恢复验收仍待验证。
 
 
 ## 实施顺序
