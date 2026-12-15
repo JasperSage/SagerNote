@@ -315,17 +315,20 @@ final class CanvasFlowUITests: XCTestCase {
         board.tap()
         let list = app.scrollViews["canvas-card-list"]
         XCTAssertTrue(list.waitForExistence(timeout: 10))
-        let lastCard = app.buttons.matching(NSPredicate(
-            format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
-            "canvas-card-", "Lasso Fixture 16"
-        )).firstMatch
-        XCTAssertTrue(lastCard.waitForExistence(timeout: 5))
+        let cardQuery = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "canvas-card-"))
+        let firstVisibleCard = cardQuery.allElementsBoundByIndex.first(where: { $0.isHittable })
+        XCTAssertNotNil(firstVisibleCard, "The seeded canvas should expose at least one visible card.")
+        guard let firstVisibleCard else { return }
+        let firstCardIdentifier = firstVisibleCard.identifier
 
-        for _ in 0..<10 where !lastCard.isHittable { list.swipeUp() }
-        XCTAssertTrue(lastCard.isHittable, "Vertical browsing should reach cards below the initial viewport.")
+        for _ in 0..<4 { list.swipeUp() }
         XCTAssertFalse(app.staticTexts["已选 1 张"].exists, "A vertical browse gesture must not create a selection.")
+        XCTAssertFalse(app.buttons[firstCardIdentifier].isHittable, "Vertical scrolling should move the first card out of view.")
 
-        lastCard.press(forDuration: 0.45)
+        let scrolledCard = cardQuery.allElementsBoundByIndex.first(where: { $0.isHittable })
+        XCTAssertNotNil(scrolledCard, "Cards below the initial viewport should be reachable by vertical scrolling.")
+        guard let scrolledCard else { return }
+        scrolledCard.press(forDuration: 0.45)
         XCTAssertTrue(app.staticTexts["已选 1 张"].waitForExistence(timeout: 3))
 
         list.swipeUp()

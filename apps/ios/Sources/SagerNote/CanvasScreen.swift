@@ -156,7 +156,7 @@ struct CanvasScreen: View {
                         CanvasLassoStroke(points: lassoPoints)
                             .allowsHitTesting(false)
                     }
-                    .simultaneousGesture(canvasLassoGesture(viewportSize: viewport.size))
+                    .simultaneousGesture(canvasLassoGesture(viewportSize: viewport.size), including: modal == nil ? .all : .none)
                     .onPreferenceChange(CanvasCardBoundsPreferenceKey.self) { cardBounds = $0 }
                 }
             }
@@ -297,6 +297,10 @@ struct CanvasScreen: View {
         DragGesture(minimumDistance: 8, coordinateSpace: .named("canvas-lasso-viewport"))
             .onChanged { value in
                 guard linkSourceID == nil else { return }
+                if cardBounds.values.contains(where: { $0.contains(value.startLocation) }) {
+                    lassoGestureDecision = .scroll
+                    return
+                }
                 if lassoGestureDecision == .idle {
                     guard CanvasLassoGeometry.shouldStartLasso(
                         start: value.startLocation,
@@ -488,7 +492,11 @@ private struct CardRow: View {
                 } else {
                     holdProgress = 0
                 }
-            }, perform: select)
+            }, perform: {})
+            .highPriorityGesture(
+                LongPressGesture(minimumDuration: 0.38, maximumDistance: 12)
+                    .onEnded { _ in select() }
+            )
 
             VStack(spacing: 5) {
                 Button(action: connect) {
