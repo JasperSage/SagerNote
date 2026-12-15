@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+  "last_audited_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
   "audit_date": "2026-12-15",
   "platforms": [
     "web",
@@ -64,15 +64,18 @@
           "apps/ios/README.md"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The iOS simulator suite covers encrypted snapshot and sidecar recovery paths. Real-device keychain behavior, low-storage handling and force-quit recovery remain unverified.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -161,15 +164,18 @@
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/LibraryScreen.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The iOS simulator suite covers backup restore and folder navigation paths. Files-provider behavior, low-storage recovery and real-device restore remain unverified.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -236,16 +242,17 @@
           "docs/mobile-migration/android-implementation.md"
         ],
         "audit": {
-          "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-          "attempted_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-          "verification_level": "automated_e2e",
-          "platform_environment": "GitHub Actions · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 emulator · run #49436655562",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815278"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815278",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655562"
           ],
-          "note": "At exact head 0659e33, Android passed data/JVM tests, APK assembly and Compose E2E for the tap-to-link interaction. Status remains partial because lasso selection, hold-to-reorder and device/accessibility acceptance are still open.",
-          "tested_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee"
+          "note": "Android 35 Compose E2E passed on 7ca0a69, including the existing lasso selection/Agent action regression. Real-device scroll conflicts, edge auto-scroll, TalkBack, large text and cross-screen selection remain unverified; keep partial.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "ios": {
@@ -255,15 +262,19 @@
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
         ],
         "audit": {
-          "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
-          "verification_level": "runner_not_started",
-          "platform_environment": "Current head 0659e33 · attempts 1–2 cancelled before runner allocation with zero steps; GitHub reports hosted-runner acquisition failure and macOS arm64 capacity constraints.",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/commit/0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
             "https://github.com/JasperSage/SagerNote/actions/runs/49392815200",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200/job/152033029827"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49392815200/job/152033029827",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "Neither attempt started a workflow step, so there is no exact-head iOS build/test result. The second cancellation repeats GitHub’s hosted-runner/macOS arm64 capacity annotation. Keep partial pending an actual simulator build/test and device/accessibility acceptance."
+          "note": "The iOS suite covers long-press card selection and sending selected context to Agent. Lasso parity, edge auto-scroll, real-device gestures, VoiceOver and large text remain unverified.",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -354,15 +365,18 @@
           "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/MarkdownEditor.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The iOS simulator suite passed Markdown editor UI checks; toolbar controls use 45pt layout. Dynamic Type, VoiceOver and real-device editing remain unverified.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -450,15 +464,18 @@
           "apps/ios/Sources/SagerNote/AgentPanel.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/AgentClient.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "Simulator/unit coverage exercises API request and credential-security paths. A native iOS MCP host is not claimed; provider interoperability and device Keychain acceptance remain outstanding.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -554,15 +571,18 @@
           "apps/ios/README.md"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CustomCardPresentation.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "Model and presentation paths have simulator/unit coverage. Native capture, permission prompts, Photos/Files import and custom-element management remain unverified.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -649,15 +669,18 @@
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "Simulator/unit coverage exercises custom-card Markdown data and rendering paths. Full editor accessibility, unknown-field cross-platform round trips and real-device acceptance remain outstanding.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -925,15 +948,18 @@
           "apps/ios/project.yml"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/.github/workflows/ios.yml",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "The workflow built and tested an x86_64 iOS Simulator app. Signed device archives, TestFlight/App Store delivery and release automation are not covered.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -1046,15 +1072,18 @@
           "examples/sagernote.bundle"
         ],
         "audit": {
-          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
-          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
-          "verification_level": "runner_not_started",
-          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/SagerBundle.swift",
-            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+          "note": "Simulator/unit format paths are covered by the iOS suite. System Files picker, real-device import/export, interrupted transfer and end-to-end bundle restore remain unverified.",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -1132,15 +1161,18 @@
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
         ],
         "audit": {
-          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
           "verification_level": "automated_e2e",
-          "platform_environment": "Ubuntu CI · Temurin JDK 17 · Android 35 emulator · Compose E2E",
+          "platform_environment": "GitHub Actions ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 emulator · run #49436655562",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/actions/runs/49201479962",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49201479962/artifacts/16713565618"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201479962/artifacts/16713565618",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655562",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655562/artifacts/16831474612"
           ],
-          "note": "Android #286 passed data/JVM tests, APK build and Compose E2E. The E2E removes the debounce-created draft file, moves Activity to CREATED and verifies ON_STOP rewrites the latest title/body to encrypted app-private storage; then it resumes, reopens, restores and creates the card. Real-device force-stop, low-storage, input interruption and physical recovery remain unverified; keep partial.",
-          "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+          "note": "After run #49434210107 crashed in Compose teardown for the stale-draft recovery E2E, attempt 2 failed before tests because Gradle could not resolve Kotlin Serialization plugin 2.4.10. Commit 7ca0a69 keeps synchronous encrypted ON_STOP writes but defers Compose error-state updates until ON_START. Android #49436655562 passed data/JVM, APK and full Android 35 Compose E2E, including draft recovery. Real-device force-stop, low-storage, interruption and physical recovery remain unverified; keep partial.",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "ios": {
@@ -1151,15 +1183,18 @@
           "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
         ],
         "audit": {
-          "source_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-          "verification_level": "automated_e2e",
-          "platform_environment": "macOS 26 Intel CI · Xcode 26.6 · iOS Simulator",
+          "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49436655513 · 39 unit + 6 UI tests passed",
           "evidence_links": [
             "https://github.com/JasperSage/SagerNote/actions/runs/49201478760",
-            "https://github.com/JasperSage/SagerNote/actions/runs/49201478760/artifacts/16714505504"
+            "https://github.com/JasperSage/SagerNote/actions/runs/49201478760/artifacts/16714505504",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49436655513",
+            "https://github.com/JasperSage/SagerNote/tree/7ca0a699d72985993349d4e26d66990af7b66bf6/apps/ios/Tests"
           ],
-          "note": "iOS #246 passed simulator build, packaged LaunchScreen, 39/39 unit tests and 6/6 UI tests (655.098 seconds). UI covers editing, closing, app restart and draft recovery. Physical iPhone, VoiceOver, system interruption, force-stop and low-storage recovery remain unverified; keep partial.",
-          "attempted_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd"
+          "note": "The iOS simulator suite covers draft recovery paths. Force-quit timing, OS process eviction, device restart and real-device data protection remain unverified.",
+          "attempted_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+          "tested_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6"
         }
       },
       "macos": {
@@ -1205,52 +1240,68 @@
   "audit_context": {
     "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
     "source_branch": "codex/android-agent-credential-clear",
-    "source_commit": "0659e33bec2ed348e2ab971f14cf67eae1ac0fee",
+    "source_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
     "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
     "test_commit_note": "The broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. The exact-head five-workflow snapshot is recorded separately below; editor draft recovery remains partial on all five platforms pending physical-device, system interruption, accessibility, low-storage, upgrade and recovery acceptance. No feature status is promoted by this snapshot.",
     "assessment_branch": "docs/product-strategy-2026-12",
-    "apple_runner_result": "Exact head ebe278f iOS #246 passed simulator build, packaged LaunchScreen validation, 39/39 unit tests and 6/6 UI tests (655.098 seconds). Artifact 16714505504 is archived on D: and its SHA-256 matches GitHub. Physical iPhone, VoiceOver, system interruption, force-stop, low-storage, upgrade and recovery acceptance remain open; keep iOS partial.",
+    "apple_runner_result": "At code head 7ca0a69, iOS run 49436655513 passed on macos-15-intel / Xcode 26.3 / x86_64 iOS Simulator: app build, LaunchScreen validation, 39 unit tests and 6 UI tests. macOS run 49436655536 was cancelled before setup with zero steps; no Mac build/test. Keep iOS/macOS partial.",
     "latest_ci_snapshot": {
-      "date": "2026-12-14",
-      "code_commit": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
-      "workflow_head": "ebe278ffa6e32cbcea57afb4fb82c84fcba0adbd",
+      "date": "2026-12-15",
+      "code_commit": "7ca0a699d72985993349d4e26d66990af7b66bf6",
+      "workflow_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
       "runs": [
         {
           "name": "repository_quality",
-          "run_id": 49201479592,
+          "run_id": 49436655604,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479592"
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655604",
+          "tests": "Sensitive-data scan, shared contracts and 12×5 platform validation passed."
         },
         {
           "name": "android",
-          "run_id": 49201479962,
+          "run_id": 49436655562,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201479962"
-        },
-        {
-          "name": "ios",
-          "run_id": 49201478760,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478760"
+          "artifact_id": 16831474612,
+          "sha256": "ba49ae86206434ab54777066384324fa92751bc0aac4be6346a2efece24bd06e",
+          "tests": "JSON/data JVM, APK and Android 35 Compose E2E passed, including stale-draft recovery.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655562"
         },
         {
           "name": "windows",
-          "run_id": 49201478698,
+          "run_id": 49436655570,
           "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478698"
+          "artifact_id": 16831779786,
+          "sha256": "92bb8b665e49f550bc246d5aa945a261b61ac5185d9cec3340931ec4e94e2aea",
+          "benchmark_artifact_id": 16831791633,
+          "benchmark_sha256": "75b46537454f71ab4648a80c0438782e0928e747a97a57e9587271634bf63049",
+          "tests": "Chromium/MCP, layout, Tauri/Rust, NSIS, restart/recovery and packaged MCP passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655570"
+        },
+        {
+          "name": "ios",
+          "run_id": 49436655513,
+          "status": "success",
+          "runner": "macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator",
+          "artifact_id": 16833163300,
+          "sha256": "669308fb044739fad5e1a16023a4de23398cfa785623de11b4e100e03038a5c5",
+          "tests": "Simulator app and LaunchScreen passed; 39 unit tests and 6 UI tests passed.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655513"
         },
         {
           "name": "macos",
-          "run_id": 49201478683,
-          "status": "success",
-          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49201478683"
+          "run_id": 49436655536,
+          "status": "cancelled_no_runner",
+          "steps": 0,
+          "runner": "macos-15 arm64",
+          "tests": "Build job cancelled before first step; no Mac build/test result.",
+          "url": "https://github.com/JasperSage/SagerNote/actions/runs/49436655536"
         }
       ],
       "feature_status_changes": [],
       "coverage_status_changes": [],
-      "note": "Exact head ebe278f passed Repository Quality, Android, iOS, macOS and Windows. Repository Quality includes sensitive-data, UTF-8, shared-schema and 12x5 matrix checks. Android ON_STOP draft flushing and Android 35 Compose E2E passed; iOS simulator build, 39/39 unit tests and 6/6 UI tests passed. Windows and macOS desktop/MCP/storage workflows passed. Feature coverage statuses remain unchanged; physical-device, accessibility, low-storage, process-death, upgrade and recovery acceptance remains open."
+      "note": "Exact head 7ca0a69 passed repository quality, Android, Windows and iOS automation. macOS had zero steps and no build evidence. No coverage status promoted; device, accessibility, low-storage and recovery acceptance remains open."
     },
-    "current_head": "b4d7b1ca6e312ca2c743f55030818d3f2693b84d",
+    "current_head": "7ca0a699d72985993349d4e26d66990af7b66bf6",
     "latest_validation_head": "3018348fee00b75e96b268c66a31d9df8539e4db",
     "previous_documentation_commit": "c23e3bad248b2f69a81d520596492042e5ef68d8",
     "previous_ci_snapshot": {
@@ -1295,7 +1346,7 @@
       ],
       "note": "All workflows were launched for this exact head. No platform or feature status changes are claimed."
     },
-    "current_head_note": "Exact head 0659e33 passed Repository Quality, Android data/JVM + APK + Android 35 Compose E2E, and full Windows CI. Apple attempt 1 for iOS/macOS cancelled before runner steps; attempt 2 jobs are queued with zero steps. latest_validation_head remains the last broadly validated application head until Apple checks and device acceptance are complete."
+    "current_head_note": "At exact code head 7ca0a69, Repository Quality, Android, Windows and iOS passed. Android draft lifecycle writes remain synchronous without Compose state mutation during ON_STOP; Android 35 Compose E2E passed. iOS Intel simulator build, 39 unit and 6 UI tests passed. macOS build was cancelled before its first step; no Mac result. No feature/platform statuses were promoted."
   },
   "latest_ci_snapshot": {
     "date": "2026-12-15",
