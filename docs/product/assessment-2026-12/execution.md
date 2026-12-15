@@ -1,3 +1,21 @@
+## Current execution · 2026-12-15 · code head a0252e0 · iOS XCTest pending
+
+Code head [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS canvas lasso selection, left-edge protection for system back navigation, additive selection, hold-progress feedback and VoiceOver selection. Geometry tests cover lasso classification, left-edge scrolling and preserving existing IDs; UI coverage checks vertical scrolling and selection persistence.
+
+### Exact-head verification
+
+- Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269) passed.
+- Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319) passed data tests, APK build and Android 35 Compose E2E.
+- Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) passed browser/MCP, Tauri/Rust, NSIS installer, storage restart/restore and packaged MCP checks; preview publishing was skipped for the PR.
+- iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) passed simulator app build and LaunchScreen verification; XCTest is still running.
+- macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) was cancelled before its first step. No Mac build/test occurred; a job retry is queued.
+- Local D: sensitive-data scan, 12×5 matrix validation, Web standalone check, Node 24 contracts, Python schema and CRLF-aware iOS diff check passed. Swift/Xcode is unavailable locally.
+- The user-reported iOS cancellation [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was followed by iOS pass [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) on prior head `7ca0a69`; it does not validate this code.
+
+**Status:** T07 remains in progress. iOS/macOS remain partial, no coverage status is promoted, and device/accessibility/recovery acceptance remains open. Inspect the final iOS tests and queued Mac retry before changing the matrix.
+
+---
+
 ## Current execution · 2026-12-15 · code head a0252e0 · exact-head workflows running
 
 Code head [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds the iOS canvas lasso, left-edge protection for system back navigation, additive selection through `newSelectionIDs`, hold-progress feedback and VoiceOver selection. Geometry tests cover lasso classification, left-edge scrolling and preserving existing selected IDs; UI coverage checks vertical scrolling and selection persistence.
