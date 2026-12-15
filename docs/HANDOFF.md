@@ -1,16 +1,16 @@
-## 最新交接（2026-12-15）：Android 圈选 E2E 通过；Apple runner 0 步骤取消
+## 最新交接（2026-12-15）：iOS 模拟器验证通过；macOS runner 未分配
 
-PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。代码 head [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 通过 Repository Quality、Android 与 Windows 工作流。
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) 仍未合并。下列代码证据对应 app-code head [`e2fc354`](https://github.com/JasperSage/SagerNote/commit/e2fc3542d67ef0773d92568768dd89c688b27500)；本次仅同步交接材料，不改变平台完成状态。
 
-- Android [run #49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622)：JSON/JVM、APK 组装、AndroidTest 编译和完整 Android 35 Compose E2E 通过，包含 `horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction`；artifact [16822107090](https://github.com/JasperSage/SagerNote/actions/runs/49417327622/artifacts/16822107090)。这修复了先前测试暴露的 `(900 dp)²` 圈选阈值问题，当前采用 `30 dp × 30 dp`。
-- Windows [run #49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487)：浏览器/MCP、桌面布局、Tauri、Rust、NSIS、重启恢复、捆绑 Node/MCP 全通过；installer artifact [16824395003](https://github.com/JasperSage/SagerNote/actions/runs/49417327487/artifacts/16824395003)，MCP 分页基准 artifact [16821192094](https://github.com/JasperSage/SagerNote/actions/runs/49417327487/artifacts/16821192094)。
-- Repository Quality [run #49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640)：敏感数据扫描、共享合同、12×5 覆盖矩阵通过。D 盘 Node 24、Python JSON Schema、Web standalone 与差异检查也通过。
-- iOS [run #49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) 和 macOS [run #49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) 均 `cancelled` 且 0 steps，没有 Xcode、编译或测试结果。保持 `partial`；这不是源码通过或失败证据。
-- 圈选仍只命中当前已布局卡片，无跨屏/边缘自动滚动。Android 真机滚动与系统返回冲突、TalkBack、大字号、跨屏选择仍待人工验收；Android 与 Web/Windows `canvas_cards_and_gestures` 保持 `partial`。
-- 本分支经过一次大文件 API 转移截断；源文件一直保存在 D 盘，并在 [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 完整恢复。上传前后 Git blob SHA 与本地规范化结果已核对，没有强推。
+- Repository Quality [run #49428641909](https://github.com/JasperSage/SagerNote/actions/runs/49428641909)：敏感数据扫描、共享合同与 12×5 覆盖校验通过。
+- Android [run #49428641741](https://github.com/JasperSage/SagerNote/actions/runs/49428641741)：JSON/JVM、APK、Android 35 Compose E2E 通过；artifact [16829240283](https://github.com/JasperSage/SagerNote/actions/runs/49428641741/artifacts/16829240283)。
+- Windows [run #49428641751](https://github.com/JasperSage/SagerNote/actions/runs/49428641751)：Chromium/MCP、桌面布局、Tauri/Rust、NSIS、重启恢复及捆绑 MCP 检查通过；installer artifact [16827369428](https://github.com/JasperSage/SagerNote/actions/runs/49428641751/artifacts/16827369428)，SHA-256 `626d6db17c3992f60a7c89066319479b063b311cf1fb3cfebe76f12cc795361c`；分页基准 artifact [16828001893](https://github.com/JasperSage/SagerNote/actions/runs/49428641751/artifacts/16828001893)。
+- iOS [run #49428641749](https://github.com/JasperSage/SagerNote/actions/runs/49428641749)：改用 Intel `macos-15-intel` runner 后，x86_64 iOS Simulator 构建、启动页校验、39 个单元测试和 6 个 UI 测试通过；artifact [16828153157](https://github.com/JasperSage/SagerNote/actions/runs/49428641749/artifacts/16828153157)，SHA-256 `fb017765ce79e86eeef9595180800d8d37c09dc0685e497db17a8478aa097409`。Markdown 工具栏触控目标设为 45pt，修复上一轮 43.999984pt 的断言差异。
+- macOS [run #49428641747](https://github.com/JasperSage/SagerNote/actions/runs/49428641747)：arm64 hosted runner 多次尝试仍未分配，build job 在第一步前取消；没有 macOS 编译、测试或打包证据。
+- Android/Windows/iOS 自动化证据不等于设备与发布验收：Android 真机辅助功能/手势、iOS 真机与 VoiceOver/大字、macOS 构建和手工体验仍缺。功能矩阵保持 `partial`；本轮没有平台改为完成。
+- D 盘复验：敏感数据扫描、12×5 矩阵、Web standalone pack、Node 24 共享合同、Python Schema 和 `git diff --check` 均通过。仅使用合成测试资料。
 
-**下一步**：继续 T07 的真机/无障碍回归，再按平台覆盖矩阵逐项推进；Apple runner 未实际执行前不标完成。任务队列与详细步骤见 [产品评审执行记录](product/assessment-2026-12/execution.md) 和 [任务队列](product/assessment-2026-12/tasks.json)。不要合并 PR 或发布未验收平台。
-
+下一步从 T07 继续 iOS 圈选与跨端手势语义对齐，补 iOS 真机、VoiceOver、大字与草稿强杀恢复；macOS 等 runner 容量可用后再构建。入口：[五端覆盖矩阵](platform-migration/coverage.json) · [移动端进度](mobile-migration/progress.md) · [平台迁移说明](platform-migration/README.md) · [产品执行计划](product/assessment-2026-12/execution.md) · [机器任务队列](product/assessment-2026-12/tasks.json)。不要合并 PR 或发布未验收平台。
 ## 最新交接（2026-12-11）：T03–T05 跨端复验，T06 性能基准已过
 
 当前实现分支 `codex/android-agent-credential-clear` 的远端 head 为 [`e86e3ff`](https://github.com/JasperSage/SagerNote/commit/e86e3fff3ca775398eaba1b997f15f2b38a8d858)。PR #1 仍未合并。所有本轮代码和临时 CI 产物都在 D 盘；没有更改 C 盘或其他软件。

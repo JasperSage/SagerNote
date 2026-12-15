@@ -6,21 +6,22 @@
 
 ## 当前状态
 
-代码 head [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 的 Repository Quality [#49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640)、Android [#49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) 和 Windows [#49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487) 通过。Android Compose E2E 验收新增圈选；Windows 覆盖浏览器/MCP、桌面安装与恢复。iOS [#49417327555](https://github.com/JasperSage/SagerNote/actions/runs/49417327555) 与 macOS [#49417327443](https://github.com/JasperSage/SagerNote/actions/runs/49417327443) 取消且 0 steps，没有构建/测试结果，继续标 partial。
+代码 head [`e2fc354`](https://github.com/JasperSage/SagerNote/commit/e2fc3542d67ef0773d92568768dd89c688b27500) 的 Repository Quality [#49428641909](https://github.com/JasperSage/SagerNote/actions/runs/49428641909)、Android [#49428641741](https://github.com/JasperSage/SagerNote/actions/runs/49428641741)、Windows [#49428641751](https://github.com/JasperSage/SagerNote/actions/runs/49428641751) 与 iOS [#49428641749](https://github.com/JasperSage/SagerNote/actions/runs/49428641749) 均通过。macOS [#49428641747](https://github.com/JasperSage/SagerNote/actions/runs/49428641747) 因 hosted arm64 runner 未分配在首步前取消，无构建/测试结果。五端状态以[覆盖矩阵](coverage.json)为准；本轮没有平台升级为完整。
 
-| 平台 | 当前工程 | 已验证入口 | 主要缺口 |
+| 平台 | 当前工程 | 最近验证证据 | 仍待完成 |
 | --- | --- | --- | --- |
-| Web | `apps/web`，零构建 HTML 原型 | Windows #49417327487：Chromium/MCP 及多项媒体、Agent、目录、备份和恢复 E2E 通过；IndexedDB 侧车与 `.sager.bundle` 往返 | 8 MiB/附件、32 MiB/bundle、4096 项；浏览器存储不加密，当前启动时 hydrate 全部附件 |
-| Android | Kotlin / Jetpack Compose | #49417327622：JSON/JVM、APK、Android 35 Compose E2E 全通过，含圈选加入既有 Agent 选区 | 真机 SAF、低存储/强杀、自定义类型管理、TalkBack/大字/大屏、跨屏圈选与边缘自动滚动 |
-| iOS | SwiftUI + XcodeGen (`apps/ios`) | AES-GCM 本机快照/附件 sidecar；`.sager.bundle` 与系统文件入口在代码中；当前 #49417327555 取消、0 steps | 当前 head 未编译/未测试；真实 iPhone 文件提供方、媒体采集、外部 MCP、PDF/思维导图、读屏与大字验收仍缺 |
-| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | SQLite sidecar 与桌面 `.sager.bundle` 往返代码已有；Windows host/MCP 检查通过；当前 #49417327443 取消、0 steps | 当前 head 未构建；原生 WKWebView/文件选择器、真实 Mac 手工体验、签名/公证仍缺 |
-| Windows | Tauri 2 + Web UI + Node MCP + SQLite | #49417327487：Chromium/MCP、布局、Tauri/Rust、NSIS、重启恢复与随包 MCP 全通过 | WebView2/系统文件选择器、安装包升级手工验收仍待；原生宿主覆盖仍 partial |
+| Web | `apps/web`，零构建 HTML 参考实现 | Windows workflow Chromium/MCP 路径通过；standalone pack 与 WebKit 回归按矩阵记录 | 大附件/浏览器配额、附件懒加载、同步、完整用户任务评估 |
+| Android | Kotlin / Jetpack Compose | #49428641741：数据/JVM、APK、Android 35 Compose E2E 通过 | 真机 SAF、低存储/强杀、TalkBack/大字、大屏、跨屏圈选与边缘自动滚动 |
+| iOS | SwiftUI + XcodeGen (`apps/ios`) | #49428641749：Intel x86_64 模拟器构建、39 单测、6 UI 测试通过；工具栏目标 45pt | 真机/Files/媒体、VoiceOver/大字、圈选 parity、强杀恢复、Agent 实测、签名发行 |
+| macOS | Tauri 2 (`apps/macos`) + 共享 host (`apps/desktop`) | #49428641747 因 arm64 runner 无容量而 0 步骤取消；无本轮 Mac 构建证据 | 可用 runner 上的构建/测试、原生 WebView/文件选择器、手工体验、签名/公证 |
+| Windows | Tauri 2 + Web UI + Node MCP + SQLite | #49428641751：Chromium/MCP、布局、Tauri/Rust、NSIS、重启恢复和捆绑 MCP 通过 | WebView2/系统文件选择器、安装包升级人工验收；平台仍为 partial |
 
-状态表只写入已经可从代码和测试定位的证据。Android/iOS/macOS 使用平台原生导航与系统能力；功能语义、Schema、权限和数据恢复规则保持一致，避免把 Web 的布局直接复制到手机。
+表中只记录实际自动化范围。CI 构建或模拟器测试不等同真机、无障碍、签名发行或完整产品验收。
 
-`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、iOS、macOS、Windows 均为 partial。iOS bundle 的构建和 XCTest 尚无证据；run #45 在 runner 启动前取消、0 steps，需后续重跑。Windows/macOS 现有 Chromium 桌面 bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；平台 workflow 尚未全部结束，且原生 WebView 与系统文件选择器仍待验收。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车在 IndexedDB 中以 `Uint8Array` 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
+`sidecar_bundle_import_export` 的 Web 已由 Chromium 与 WebKit `file://`/HTTP 回归验证；Android、iOS、macOS、Windows 均保持 partial。iOS 本代码 head 的模拟器构建与 XCTest 已通过（run #49428641749），但系统 Files 路径、真机导入导出与人工端到端验收仍缺。Windows Chromium bridge UI 回归覆盖资料包导出、取消、确认恢复和 sidecar 字节；Windows 原生文件选择器仍待验收。Web 资料包导入会校验 ZIP 路径、成员集合、CRC、SHA-256 与共享清单。浏览器侧车以 IndexedDB 按 SHA-256 分离存储；目前没有附件懒加载、用户文件目录访问或云同步。
 
-`local_asset_sidecars` 单独跟踪运行时本机附件保存：Web 使用 IndexedDB 对象仓库，Android/Windows/macOS 使用应用私有文件，iOS 使用以 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照保护规则保持一致。此能力不代表各端 `.sager.bundle` 导入导出都已完成；iOS 整个平台仍为 partial，真机和系统媒体能力没有 CI 证据。
+`local_asset_sidecars` 单独跟踪运行时附件保存：Web 使用 IndexedDB，Android/Windows/macOS 使用应用私有文件，iOS 使用 Keychain 密钥保护的 AES-GCM 文件；内容寻址、SHA-256 校验和快照规则保持一致。iOS 模拟器测试通过不代表整个平台或资料包导入导出完成；真机密钥保护、系统文件/媒体入口和完整恢复验收仍待验证。
+
 
 ## 实施顺序
 

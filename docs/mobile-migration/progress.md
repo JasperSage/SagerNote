@@ -1,14 +1,12 @@
-# 移动端迁移进度
-## 2026-12-15 · Android 画板圈选（Android 35 E2E 通过，设备体验待验）
+## 2026-12-15 · iOS 模拟器通过，macOS runner 未分配
 
-- `CanvasLassoGeometry` 与 Compose 画板实现横向/边缘起笔圈选；明显纵向划动继续滚动。按卡片中心命中，新增选中项并入原 Agent 选区。点按阅读、长按选择和连接入口仍独立。
-- 首轮 Android [run #49409979688](https://github.com/JasperSage/SagerNote/actions/runs/49409979688) 因 Compose 手势成员错误导入无法编译；[`2eda9b3`](https://github.com/JasperSage/SagerNote/commit/2eda9b3082ccf79b98ba7b261d48d60c428ccecc) 通过 app/JVM/APK，#49411911668 又因 `fetchSemanticsNode` 导入在 AndroidTest 编译失败；[`6665a18`](https://github.com/JasperSage/SagerNote/commit/6665a181fdca410af4c7e2ddbcc356def0a43b97) 修复后 #49413781197 运行到 Compose E2E，并发现阈值 `(900 dp)²` 超出实际手机圈选尺寸。
-- [`d2aaaec`](https://github.com/JasperSage/SagerNote/commit/d2aaaec5cb1f12a83a99e975b47ac40de6eef912) 将最小面积调为 `30 dp × 30 dp`；Android [run #49417327622](https://github.com/JasperSage/SagerNote/actions/runs/49417327622) 的 JSON/JVM、APK、AndroidTest 编译和完整 Android 35 Compose E2E 全通过，含圈选后目标卡加入既有选区测试。Android 功能仍 `partial`，不将模拟器结果替代真机验收。
-- Windows [run #49417327487](https://github.com/JasperSage/SagerNote/actions/runs/49417327487) 与 Repository Quality [run #49417327640](https://github.com/JasperSage/SagerNote/actions/runs/49417327640) 全通过。iOS #49417327555 与 macOS #49417327443 取消且 0 steps，没有 Apple 构建/测试结果。
-- D 盘敏感扫描、12×5 覆盖验证、Web standalone、Node 24 共享合同、Python Schema 和 `git diff --check` 通过。本机没有 JDK/Android SDK，未本机运行 Gradle。
+- iOS 改用 `macos-15-intel`，在 x86_64 iOS Simulator 完成应用构建、启动页校验、39 个单元测试与 6 个 UI 测试；[run #49428641749](https://github.com/JasperSage/SagerNote/actions/runs/49428641749)，artifact [16828153157](https://github.com/JasperSage/SagerNote/actions/runs/49428641749/artifacts/16828153157)。工具栏目标至少 44pt，实际布局设为 45pt。
+- iOS [run #49424298191](https://github.com/JasperSage/SagerNote/actions/runs/49424298191) 的 43.999984pt 断言失败已修复；当前通过结果对应代码 head [`e2fc354`](https://github.com/JasperSage/SagerNote/commit/e2fc3542d67ef0773d92568768dd89c688b27500)。模拟器通过不等于真机、辅助功能或发行验收；iOS 保持 `partial`。
+- Android [run #49428641741](https://github.com/JasperSage/SagerNote/actions/runs/49428641741)、Windows [run #49428641751](https://github.com/JasperSage/SagerNote/actions/runs/49428641751) 和 Repository Quality [run #49428641909](https://github.com/JasperSage/SagerNote/actions/runs/49428641909) 均通过。Android artifact [16829240283](https://github.com/JasperSage/SagerNote/actions/runs/49428641741/artifacts/16829240283)；Windows installer artifact [16827369428](https://github.com/JasperSage/SagerNote/actions/runs/49428641751/artifacts/16827369428)。
+- macOS [run #49428641747](https://github.com/JasperSage/SagerNote/actions/runs/49428641747) 因 hosted arm64 runner 未分配而在首步前取消，无 Mac 构建/测试证据；无容量变化证据前不重复同一请求，macOS 保持 `partial`。
+- D 盘敏感数据扫描、12×5 覆盖验证、Web standalone、Node 24 合同、Python Schema 与差异检查通过；仅使用合成资料。
 
-**下一步**：用真实设备检查圈选与纵向滚动、系统边缘返回、TalkBack、大字号和跨屏路径；Apple 需等 runner 真正启动再更新状态。若自动化失败，保留用例、报告和准确失败层级，最小修复后重跑。当前不合并、不发布。
-
+**下一步**：按 T07 核对 iOS 圈选与共用 Agent 选区，验收真机手势、VoiceOver、大字号和草稿强杀恢复；macOS runner 可用后再构建。CI 通过只更新目标路径的证据，不代表整个平台完成。不要合并或发布。
 ## 2026-12-11 · Android T03–T05 接续（head e86e3ff）
 
 - #180 的新卡草稿重开恢复测试超时；a0398c0 按新建弹窗会话隔离 Compose 状态，并固定恢复提示。#181 中该草稿测试不再失败，唯一失败项是备份确认弹窗被 Compose 在 `DefaultDispatcher` 线程创建。
