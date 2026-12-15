@@ -1,3 +1,15 @@
+## Pending validation · 2026-12-15 · iOS lasso commit 4ee895e
+
+Final code commit [`4ee895e`](https://github.com/JasperSage/SagerNote/commit/4ee895ebb64e4e64354fcfa3e2a767f27abad440) adds iOS canvas lasso selection, visible hold-progress feedback, a VoiceOver selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI regression. Existing long-press duration remains 0.38 seconds. Follow-up line-ending commits preserve the repository's per-file LF/CRLF conventions; comparison against base `7ca0a69` shows only the six intended iOS source/test files.
+
+The user-reported iOS check [#48745167611](https://github.com/JasperSage/SagerNote/actions/runs/48745167611) was cancelled. Later iOS run [#49436655513](https://github.com/JasperSage/SagerNote/actions/runs/49436655513) passed on prior code head [`7ca0a69`](https://github.com/JasperSage/SagerNote/commit/7ca0a699d72985993349d4e26d66990af7b66bf6), not this changed code. GitHub currently returns no workflow run for `4ee895e`; [the iOS workflow](https://github.com/JasperSage/SagerNote/actions/workflows/ios.yml) offers `workflow_dispatch` and needs dispatch at this exact head before a result can be recorded.
+
+D: privacy scan, 12×5 validator, Web standalone check, Node 24 contracts, Python schema and iOS-source whitespace check passed. Default Node 16 lacks `globalThis.crypto`; Node 24.24.0 passed. No Swift/Xcode is installed in this Windows workspace, so iOS tests did not run locally.
+
+**Status:** no feature/platform status changed. All current-head CI, iOS simulator, macOS build, device/accessibility and recovery acceptance remain open. Next: dispatch exact-head workflows and inspect failures; keep T07 in progress and do not release unverified platforms.
+
+---
+
 ## Pending validation · 2026-12-15 · iOS lasso commit 9dfc73b
 
 Commit [`9dfc73b`](https://github.com/JasperSage/SagerNote/commit/9dfc73b583ed5ea7353efa4c89ba265aae5edc62) adds iOS canvas lasso selection, a visible hold-progress bar, a VoiceOver selection action, geometry unit tests, and a vertical-scroll/selection-preservation UI regression. The measured existing long-press duration remains 0.38 seconds; this change adds feedback without lengthening the hold. The left screen edge stays available for native back navigation; lasso starts horizontally or at the right canvas edge.
