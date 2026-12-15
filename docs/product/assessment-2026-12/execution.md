@@ -1,3 +1,18 @@
+## Current execution · 2026-12-15 · code head b6bdfa6 · CI rerun in progress
+
+Fix commit [`b6bdfa6`](https://github.com/JasperSage/SagerNote/commit/b6bdfa673a64cd3ff243e8d984958c119cc3be96) responds to iOS UI failures at the previous head. It restores high-priority long press while keeping its progress indicator, disables lasso recognition whenever a modal is open, avoids starting lasso from a card, and changes the UI test to select a visible card after scrolling the lazy list.
+
+### Exact-head verification
+
+- Repository Quality [#430](https://github.com/JasperSage/SagerNote/actions/runs/49455118593) passed.
+- iOS [#285](https://github.com/JasperSage/SagerNote/actions/runs/49455118338), Android [#325](https://github.com/JasperSage/SagerNote/actions/runs/49455118492), and Windows [#266](https://github.com/JasperSage/SagerNote/actions/runs/49455118407) are running; macOS [#260](https://github.com/JasperSage/SagerNote/actions/runs/49455118362) is queued.
+- Previous exact-head iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) built the simulator app and LaunchScreen and passed all 43 unit tests, but 7 UI tests reported 6 failed assertions: the new lasso case queried a lazy card before scrolling and did not select on long press; the existing Markdown test failed to type the second line and then failed selection checks.
+- D: sensitive-data scan, 12×5 matrix validator, Web standalone check, Node 24 contracts, Python schema and CRLF-aware diff check passed. Swift/Xcode is unavailable locally.
+
+**Status:** T07 remains in progress, iOS/macOS remain partial, and no coverage status is promoted. Inspect #285’s UI results and wait for the queued Mac job. Device, accessibility, edge-scroll and recovery acceptance remain open.
+
+---
+
 ## Current execution · 2026-12-15 · code head a0252e0 · iOS XCTest pending
 
 Code head [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS canvas lasso selection, left-edge protection for system back navigation, additive selection, hold-progress feedback and VoiceOver selection. Geometry tests cover lasso classification, left-edge scrolling and preserving existing IDs; UI coverage checks vertical scrolling and selection persistence.
