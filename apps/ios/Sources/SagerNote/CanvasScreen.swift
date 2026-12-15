@@ -932,7 +932,7 @@ private struct MarkdownCardEditor: View {
             }
         } label: {
             Image(systemName: "ellipsis").font(.subheadline.weight(.semibold))
-                .frame(width: 44, height: 44)
+                .frame(width: 45, height: 45)
                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                 .contentShape(RoundedRectangle(cornerRadius: 12))
         }
@@ -991,7 +991,7 @@ private struct MarkdownCardEditor: View {
                             ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                                 Button { apply(format) } label: {
                                     Image(systemName: format.symbol).font(.subheadline.weight(.medium))
-                                        .frame(width: 44, height: 44)
+                                        .frame(width: 45, height: 45)
                                         .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                                 }
                                 .buttonStyle(.plain)
@@ -1003,7 +1003,7 @@ private struct MarkdownCardEditor: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, 1)
-                .frame(height: 44)
+                .frame(minHeight: 45)
             } else {
                 HStack(spacing: 10) {
                     HStack(spacing: 2) {
@@ -1028,7 +1028,7 @@ private struct MarkdownCardEditor: View {
                     ForEach([MarkdownFormat.heading, .bold, .italic, .list]) { format in
                         Button { apply(format) } label: {
                             Image(systemName: format.symbol).font(.subheadline.weight(.medium))
-                            .frame(width: 44, height: 44)
+                            .frame(width: 45, height: 45)
                                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
@@ -1036,7 +1036,7 @@ private struct MarkdownCardEditor: View {
                     }
                     moreFormatsButton
                 }
-                    .frame(height: 44)
+                    .frame(minHeight: 45)
                     .help("选中文本后套用格式")
                 }
                 VStack(spacing: 0) {
