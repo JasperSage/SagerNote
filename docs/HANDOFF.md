@@ -1,3 +1,17 @@
+## Latest handoff · 2026-12-15 · code head a0252e0 · iOS XCTest pending
+
+PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open. Code commit [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS canvas lasso, left-edge protection for system back, additive selection, hold-progress feedback, a VoiceOver selection action and regressions.
+
+- Exact-head Repository Quality [#429](https://github.com/JasperSage/SagerNote/actions/runs/49448849269), Android [#324](https://github.com/JasperSage/SagerNote/actions/runs/49448849319) and Windows [#265](https://github.com/JasperSage/SagerNote/actions/runs/49448849346) passed.
+- iOS [#284](https://github.com/JasperSage/SagerNote/actions/runs/49448849316) passed simulator app build and LaunchScreen; XCTest is still in progress.
+- macOS [#259](https://github.com/JasperSage/SagerNote/actions/runs/49448849268) was cancelled before its first step; no build/test occurred. A job retry is queued.
+- D: privacy scan, 12×5 validator, Web pack, Node 24 contracts, Python schema and CRLF-aware diff check passed. Swift/Xcode is unavailable locally.
+- No platform or feature status is promoted. T07 remains in progress; iOS/macOS remain partial. Device, accessibility, edge-scroll and recovery acceptance stay open.
+
+Read the [execution plan](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/execution.md), [12×5 matrix](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/platform-migration/coverage.json), and [machine-readable queue](https://github.com/JasperSage/SagerNote/blob/docs/product-strategy-2026-12/docs/product/assessment-2026-12/tasks.json). Keep PRs open and do not release unverified platforms.
+
+---
+
 ## Latest handoff · 2026-12-15 · code head a0252e0 · exact-head CI in progress
 
 PR [#1](https://github.com/JasperSage/SagerNote/pull/1) remains open. Code commit [`a0252e0`](https://github.com/JasperSage/SagerNote/commit/a0252e038f1a1c987ff63a1c06df3b7596b3532f) adds iOS lasso selection, a left-edge system-back guard, additive selection preservation, hold-progress feedback, a VoiceOver selection action and geometry/UI regressions.
