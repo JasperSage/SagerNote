@@ -12,6 +12,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
       - "!**/*.md"
@@ -25,6 +26,7 @@ on:
       - "packages/canvas/**"
       - "packages/contracts/**"
       - "prototype/bridge/**"
+      - "bench/**"
       - "examples/**"
       - ".github/workflows/macos.yml"
       - "!**/*.md"
@@ -39,9 +41,22 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Build and test the Apple Silicon app/runtime while the Intel hosted-runner pool is unavailable.
+    runs-on: macos-15
     timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      CARGO_BUILD_WARNINGS: deny
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: short
     steps:
+      - name: Verify Apple Silicon runner and Xcode
+        run: |
+          test "$(uname -m)" = "arm64"
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -58,11 +73,12 @@ jobs:
           python-version: "3.12"
 
       - name: Set up Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
         with:
-          toolchain: stable
-          rust-src-dir: apps/macos/src-tauri
-          cache-workspaces: apps/macos/src-tauri -> apps/macos/src-tauri/target
+          workspaces: apps/macos/src-tauri -> apps/macos/src-tauri/target
 
       - name: Install macOS app dependencies
         run: npm ci
@@ -72,8 +88,8 @@ jobs:
         run: npm ci
         working-directory: apps/windows
 
-      - name: Install Chromium for shared Web checks
-        run: npx playwright install chromium
+      - name: Install WebKit for native macOS browser checks
+        run: npx playwright install webkit
         working-directory: apps/windows
 
       - name: Verify packed Web app
@@ -85,13 +101,24 @@ jobs:
       - name: Verify local MCP and storage contract
         run: node prototype/bridge/verify.cjs
 
+      - name: Benchmark MCP attachment paging
+        run: node bench/asset-pages.cjs > "$RUNNER_TEMP/sagernote-t06-macos.json"
+
+      - name: Upload attachment paging benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: sagernote-t06-asset-pages-macos
+          path: ${{ runner.temp }}/sagernote-t06-macos.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Run shared browser and desktop layout checks
         run: |
           npm run test:e2e
           npm run test:desktop-layout
         working-directory: apps/windows
         env:
-          SAGER_ENGINE: Chromium
+          SAGER_ENGINE: WebKit
           SAGER_DESKTOP_PLATFORM: macos
 
       - name: Prepare macOS resources
@@ -141,7 +168,7 @@ jobs:
   publish-preview:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
@@ -163,6 +190,8 @@ jobs:
           tag="macos-preview-v${version}-r${GITHUB_RUN_ATTEMPT}"
           cat > macos-release-notes.md <<'NOTES'
           SagerNote macOS unsigned preview build.
+
+          This preview targets Apple Silicon (arm64). Intel Macs are not supported by this build.
 
           This build is not signed or notarized. macOS may block the app until it is explicitly allowed in System Settings. Only run it on a Mac you control. The bundle includes the Node.js runtime and stores the library in `~/Library/Application Support/SagerNote/canvas.sqlite`.
 

@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = path.resolve(appDir, "..", "..");
@@ -45,7 +45,8 @@ function waitForUrl() {
 
 try {
   const url = await waitForUrl();
-  const browser = await chromium.launch();
+  const browserType = process.env.SAGER_ENGINE === "WebKit" ? webkit : chromium;
+  const browser = await browserType.launch();
   try {
     const context = await browser.newContext({
       viewport: { width: 1366, height: 768 },
@@ -102,7 +103,15 @@ try {
     await page.locator('#sheet').getByRole("button", { name: "写笔记", exact: true }).click();
     assert.equal(await page.locator(".live-preview").isVisible(), true, "Desktop editing should show a live Markdown preview beside the source.");
     assert.equal(await page.locator(".source-pane").getByText("Markdown",{exact:true}).isVisible(),true,"The editor should clearly label the raw Markdown source.");
+    const visibleTools = await page.locator(".format-bar").evaluate((node) =>
+      [...node.querySelectorAll(":scope > .format-tool, :scope > .format-more > summary")].map((item) => item.getBoundingClientRect().width));
+    assert.equal(visibleTools.length, 5, "The editor keeps four common actions and one overflow menu.");
+    assert.ok(visibleTools.every((width) => width >= 44), "Markdown toolbar actions retain their touch target size on desktop.");
     const body = page.locator("#edit-body");
+    await page.locator('#editor-screen [aria-label="更多格式"]').click();
+    await page.getByRole("button", { name: "待办列表", exact: true }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: "待办列表", exact: true }).click();
+    assert.equal(await body.inputValue(), "- [ ] ", "The overflow menu applies the selected Markdown format.");
     await body.fill("## 桌面实时预览\n\n检查 Markdown 编辑体验。");
     assert.match(await page.locator("#live-body").innerText(), /检查 Markdown 编辑体验/);
     await body.evaluate((element) => element.setSelectionRange(0, 2));

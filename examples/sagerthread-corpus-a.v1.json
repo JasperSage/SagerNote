@@ -1,0 +1,20 @@
+{
+  "format": "sagerthread.synthetic-corpus",
+  "corpus_id": "A",
+  "version": 1,
+  "immutable": true,
+  "created_at": "2026-12-09",
+  "library": {
+    "path": "examples/sagernote-library.v1.json",
+    "bytes": 5815,
+    "sha256": "3971870ab1603c94e1c8690e2b304dde188876369ff1ebdeba10c90e7fb29d50"
+  },
+  "generated_asset": {
+    "generator": "Buffer.alloc(8388608, 0x53)",
+    "bytes": 8388608,
+    "sha256": "db45b72366326280ebd9bb3740418edc8d224a89161745972775491488e475cd",
+    "page_size_bytes": 24576,
+    "page_count": 342
+  }
+}
+

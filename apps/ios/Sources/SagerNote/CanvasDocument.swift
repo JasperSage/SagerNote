@@ -88,6 +88,7 @@ struct CanvasAssetEntry: Equatable, Sendable {
 
 struct CanvasDocument: Equatable, Sendable {
     private(set) var raw: JSONValue
+    var libraryID: String { raw["library"]?["id"]?.string ?? "local-library" }
 
     static func empty() -> CanvasDocument {
         let boardID = "board_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12))
@@ -267,13 +268,15 @@ struct CanvasDocument: Equatable, Sendable {
         raw = .object(root)
     }
 
-    mutating func addCard(title input: String, body: String) throws -> String {
+    mutating func addCard(title input: String, body: String, refs: [JSONValue] = []) throws -> String {
         let title = try cleanTitle(input)
         guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
         let cardID = "n_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(20))
         try updateBoard(currentID) { board in
             var cardList = board["cards"]?.array ?? []
-            cardList.append(.object(["id": .string(String(cardID)), "rev": .integer(1), "kind": .string("note"), "title": .string(title), "body": .string(body)]))
+            var card: [String: JSONValue] = ["id": .string(String(cardID)), "rev": .integer(1), "kind": .string("note"), "title": .string(title), "body": .string(body)]
+            if !refs.isEmpty { card["refs"] = .array(refs) }
+            cardList.append(.object(card))
             board["cards"] = .array(cardList)
             var flow = board["flow"]?.object ?? [:]
             var order = flow["order"]?.array ?? []
@@ -283,6 +286,31 @@ struct CanvasDocument: Equatable, Sendable {
             board["flow"] = .object(flow)
         }
         return String(cardID)
+    }
+
+    mutating func addCustomCard(title input: String, body: String, type: String,
+                                values: [String: JSONValue], refs: [JSONValue] = []) throws -> String {
+        let title = try cleanTitle(input)
+        guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
+        guard raw["boards"]?[currentID]?["types"]?[type] != nil else { throw DocumentError.invalid("自定义卡片类型已不可用。") }
+        let cardID = "n_" + String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(20))
+        try updateBoard(currentID) { board in
+            var cardList = board["cards"]?.array ?? []
+            var card: [String: JSONValue] = [
+                "id": .string(cardID), "rev": .integer(1), "kind": .string("custom"),
+                "type": .string(type), "title": .string(title), "body": .string(body), "values": .object(values)
+            ]
+            if !refs.isEmpty { card["refs"] = .array(refs) }
+            cardList.append(.object(card))
+            board["cards"] = .array(cardList)
+            var flow = board["flow"]?.object ?? [:]
+            var order = flow["order"]?.array ?? []
+            order.append(.string(cardID))
+            flow["order"] = .array(order)
+            flow["rev"] = .integer((flow["rev"]?.int ?? 1) + 1)
+            board["flow"] = .object(flow)
+        }
+        return cardID
     }
 
     mutating func editCard(_ id: String, expectedRev: Int64, title input: String, body: String) throws {
@@ -314,27 +342,88 @@ struct CanvasDocument: Equatable, Sendable {
         }
     }
 
+    mutating func editCustomCard(_ id: String, expectedRev: Int64, title input: String, body: String, values: [String: JSONValue]) throws {
+        let title = try cleanTitle(input)
+        guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
+        let isPrimary = raw["library"]?["entries"]?[currentID]?["primary"]?.string == id
+        try updateBoard(currentID) { board in
+            guard var cards = board["cards"]?.array,
+                  let index = cards.firstIndex(where: { $0["id"]?.string == id }) else { throw DocumentError.invalid("找不到这张卡片。") }
+            let old = cards[index]
+            guard old["rev"]?.int == expectedRev else { throw DocumentError.invalid("卡片已更新，请重新打开后再编辑。") }
+            guard old["kind"]?.string == "custom" else { throw DocumentError.invalid("只有自定义卡片可以编辑字段。") }
+            var updated = old.object ?? [:]
+            updated["title"] = .string(title)
+            updated["body"] = .string(body)
+            updated["values"] = .object(values)
+            updated["rev"] = .integer(expectedRev + 1)
+            cards[index] = .object(updated)
+            board["cards"] = .array(cards)
+            if isPrimary { board["title"] = .string(title) }
+        }
+        if isPrimary,
+           var root = raw.object, var library = root["library"]?.object,
+           var entries = library["entries"]?.object, var entry = entries[currentID]?.object {
+            entry["name"] = .string(title)
+            library["rev"] = .integer((library["rev"]?.int ?? 1) + 1)
+            entries[currentID] = .object(entry)
+            library["entries"] = .object(entries)
+            root["library"] = .object(library)
+            raw = .object(root)
+        }
+    }
+
+    func canMoveCard(_ id: String, delta: Int) -> Bool {
+        guard delta == -1 || delta == 1 else { return false }
+        guard let flow = currentBoard["flow"]?.object else { return false }
+        return Self.canSwapAdjacent(id, delta: delta, flow: flow)
+    }
+
     mutating func moveCard(_ id: String, delta: Int) throws {
         guard delta == -1 || delta == 1 else { return }
         try updateBoard(currentID) { board in
+            guard let order = try Self.orderAfterMove(id, delta: delta, board: board) else { return }
             var flow = board["flow"]?.object ?? [:]
-            guard var order = flow["order"]?.array, let index = order.firstIndex(of: .string(id)) else {
-                throw DocumentError.invalid("找不到这张卡片。")
-            }
-            let destination = min(max(index + delta, 0), order.count - 1)
-            guard destination != index else { return }
-            let value = order.remove(at: index)
-            order.insert(value, at: destination)
-            let indexes = Dictionary(uniqueKeysWithValues: order.enumerated().compactMap { index, value in value.string.map { ($0, index) } })
-            for link in flow["links"]?.array ?? [] {
-                guard let from = link["from"]?.string, let to = link["to"]?.string,
-                      let fromIndex = indexes[from], let toIndex = indexes[to], fromIndex < toIndex else {
-                    throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
-                }
-            }
             flow["order"] = .array(order)
             flow["rev"] = .integer((flow["rev"]?.int ?? 1) + 1)
             board["flow"] = .object(flow)
+        }
+    }
+
+    private static func orderAfterMove(_ id: String, delta: Int, board: [String: JSONValue]) throws -> [JSONValue]? {
+        guard delta == -1 || delta == 1,
+              let flow = board["flow"]?.object,
+              var order = flow["order"]?.array,
+              let index = order.firstIndex(of: .string(id)) else {
+            throw DocumentError.invalid("找不到这张卡片。")
+        }
+        let destination = index + delta
+        guard order.indices.contains(destination) else { return nil }
+        guard canSwapAdjacent(id, delta: delta, flow: flow) else {
+            throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
+        }
+        order.swapAt(index, destination)
+        let indexes = Dictionary(uniqueKeysWithValues: order.enumerated().compactMap { index, value in value.string.map { ($0, index) } })
+        for link in flow["links"]?.array ?? [] {
+            guard let from = link["from"]?.string, let to = link["to"]?.string,
+                  let fromIndex = indexes[from], let toIndex = indexes[to], fromIndex < toIndex else {
+                throw DocumentError.invalid("这个顺序会打断画板中的关联关系。")
+            }
+        }
+        return order
+    }
+
+    private static func canSwapAdjacent(_ id: String, delta: Int, flow: [String: JSONValue]) -> Bool {
+        guard delta == -1 || delta == 1,
+              let order = flow["order"]?.array,
+              let index = order.firstIndex(of: .string(id)) else { return false }
+        let destination = index + delta
+        guard order.indices.contains(destination) else { return false }
+        let earlier = order[min(index, destination)].string
+        let later = order[max(index, destination)].string
+        guard let earlier, let later else { return false }
+        return !(flow["links"]?.array ?? []).contains { link in
+            link["from"]?.string == earlier && link["to"]?.string == later
         }
     }
 
@@ -357,31 +446,63 @@ struct CanvasDocument: Equatable, Sendable {
     }
 
     mutating func apply(_ patch: AgentPatch, selectedIDs: Set<String>) throws {
+        try apply(patch, referenceIDs: selectedIDs, targetIDs: selectedIDs)
+    }
+
+    mutating func apply(_ patch: AgentPatch, referenceIDs: Set<String>, targetIDs: Set<String>) throws {
         guard patch.boardID == currentID else { throw DocumentError.invalid("这份修改属于另一张画板。") }
-        let primaryID = raw["library"]?["entries"]?[currentID]?["primary"]?.string
-        var primaryTitle: String?
-        var cleanTitles: [String: String] = [:]
-        for change in patch.changes where selectedIDs.contains(change.id) {
-            if let title = change.title { cleanTitles[change.id] = try cleanTitle(title) }
+        guard !referenceIDs.isEmpty, !targetIDs.isEmpty, targetIDs.isSubset(of: referenceIDs) else {
+            throw DocumentError.invalid("修改范围无效。")
         }
+        guard let board = boards[currentID]?.object else { throw DocumentError.invalid("画板不存在。") }
+        let currentCards = Dictionary((board["cards"]?.array ?? []).compactMap { value -> (String, [String: JSONValue])? in
+            guard let item = value.object, let id = item["id"]?.string else { return nil }
+            return (id, item)
+        }, uniquingKeysWith: { first, _ in first })
+        guard referenceIDs.allSatisfy({ currentCards[$0] != nil }) else {
+            throw DocumentError.invalid("参考卡片已变化，请重新选择。")
+        }
+        let primaryID = raw["library"]?["entries"]?[currentID]?["primary"]?.string
+        let entryKind = raw["library"]?["entries"]?[currentID]?["kind"]?.string
+        var updatedCards: [String: JSONValue] = [:]
+        var primaryTitle: String?
+        for change in patch.changes {
+            guard referenceIDs.contains(change.id), targetIDs.contains(change.id),
+                  var current = currentCards[change.id] else {
+                throw DocumentError.invalid("Agent 修改了仅供参考或未选中的卡片。")
+            }
+            guard current["rev"]?.int == change.rev else {
+                throw DocumentError.invalid("卡片已更新，请重新发送给 Agent。")
+            }
+            let original = current
+            if let title = change.title {
+                let clean = try cleanTitle(title)
+                if change.id == primaryID, ["document", "file"].contains(entryKind ?? ""), clean != current["title"]?.string {
+                    throw DocumentError.invalid("请在资料库中为文档或文件重命名。")
+                }
+                current["title"] = .string(clean)
+                if change.id == primaryID, clean != original["title"]?.string { primaryTitle = clean }
+            }
+            if let body = change.body {
+                guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
+                current["body"] = .string(body)
+            }
+            if let values = change.values {
+                current["values"] = .object(try mergeAgentValues(values, card: currentCards[change.id]!, board: board))
+            }
+            if current != original {
+                current["rev"] = .integer(change.rev + 1)
+                updatedCards[change.id] = .object(current)
+            }
+        }
+        guard !updatedCards.isEmpty else { return }
         try updateBoard(currentID) { board in
             var cards = board["cards"]?.array ?? []
-            for change in patch.changes {
-                guard selectedIDs.contains(change.id), let index = cards.firstIndex(where: { $0["id"]?.string == change.id }) else {
-                    throw DocumentError.invalid("Agent 修改了未选中的卡片。")
+            for (id, updated) in updatedCards {
+                guard let index = cards.firstIndex(where: { $0["id"]?.string == id }) else {
+                    throw DocumentError.invalid("卡片已不存在。")
                 }
-                var current = cards[index].object ?? [:]
-                guard current["rev"]?.int == change.rev else { throw DocumentError.invalid("卡片已更新，请重新发送给 Agent。") }
-                if let clean = cleanTitles[change.id] {
-                    current["title"] = .string(clean)
-                    if change.id == primaryID { primaryTitle = clean }
-                }
-                if let body = change.body {
-                    guard body.count <= 18_000 else { throw DocumentError.invalid("正文不能超过 18,000 个字符。") }
-                    current["body"] = .string(body)
-                }
-                current["rev"] = .integer(change.rev + 1)
-                cards[index] = .object(current)
+                cards[index] = updated
             }
             board["cards"] = .array(cards)
             if let primaryTitle { board["title"] = .string(primaryTitle) }
@@ -395,6 +516,77 @@ struct CanvasDocument: Equatable, Sendable {
             root["library"] = .object(library)
             raw = .object(root)
         }
+    }
+
+    private func mergeAgentValues(_ patch: [String: JSONValue], card: [String: JSONValue],
+                                  board: [String: JSONValue]) throws -> [String: JSONValue] {
+        guard card["kind"]?.string == "custom", let typeKey = card["type"]?.string,
+              let type = board["types"]?.object?[typeKey]?.object,
+              let fields = type["fields"]?.array else {
+            throw DocumentError.invalid("找不到这张自定义卡片的字段定义。")
+        }
+        let definitions = Dictionary(fields.compactMap { value -> (String, [String: JSONValue])? in
+            guard let field = value.object, let key = field["key"]?.string else { return nil }
+            return (key, field)
+        }, uniquingKeysWith: { first, _ in first })
+        guard patch.keys.allSatisfy({ definitions[$0] != nil }),
+              var values = card["values"]?.object else {
+            throw DocumentError.invalid("Agent 修改了卡片类型中不存在的字段。")
+        }
+        for (key, incoming) in patch {
+            let field = definitions[key]!
+            let fieldType = field["type"]?.string ?? ""
+            if fieldType == "media" {
+                guard values[key] == incoming else { throw DocumentError.invalid("媒体原件引用为只读内容。") }
+                continue
+            }
+            if incoming == .null || incoming == .string("") {
+                values.removeValue(forKey: key)
+                continue
+            }
+            switch fieldType {
+            case "text":
+                guard let text = incoming.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      text.count <= 1000 else { throw DocumentError.invalid("文本字段最多 1,000 个字符。") }
+                if text.isEmpty { values.removeValue(forKey: key) }
+                else { values[key] = .string(text) }
+            case "number":
+                let isFiniteNumber: Bool
+                switch incoming {
+                case .integer: isFiniteNumber = true
+                case .number(let number): isFiniteNumber = number.isFinite
+                default: isFiniteNumber = false
+                }
+                guard isFiniteNumber else { throw DocumentError.invalid("数字字段格式无效。") }
+                values[key] = incoming
+            case "flag":
+                guard case .bool = incoming else { throw DocumentError.invalid("开关字段格式无效。") }
+                values[key] = incoming
+            case "url":
+                guard let value = incoming.string,
+                      let components = URLComponents(string: value), let scheme = components.scheme?.lowercased(),
+                      ["http", "https"].contains(scheme), components.host?.isEmpty == false,
+                      components.user == nil, components.password == nil,
+                      let url = components.url else { throw DocumentError.invalid("网址字段必须是普通 http 或 https 链接。") }
+                values[key] = .string(url.absoluteString)
+            case "choice":
+                let options = field["options"]?.array ?? []
+                guard options.contains(incoming) else { throw DocumentError.invalid("选择字段值不在允许选项中。") }
+                values[key] = incoming
+            case "list":
+                guard let items = incoming.array, items.count <= 12 else {
+                    throw DocumentError.invalid("列表字段最多包含 12 项。")
+                }
+                let strings = items.compactMap { $0.string?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                guard strings.count == items.count, strings.allSatisfy({ $0.count <= 160 }) else {
+                    throw DocumentError.invalid("列表字段每项必须是 160 个字符以内的文字。")
+                }
+                values[key] = .array(strings.filter { !$0.isEmpty }.map(JSONValue.string))
+            default:
+                throw DocumentError.invalid("暂不支持修改这个类型的字段。")
+            }
+        }
+        return values
     }
 
     func validate() throws {
@@ -629,6 +821,7 @@ struct AgentPatch: Equatable, Sendable {
         let rev: Int64
         let title: String?
         let body: String?
+        let values: [String: JSONValue]?
     }
 
     let boardID: String
@@ -637,20 +830,27 @@ struct AgentPatch: Equatable, Sendable {
     init(data: Data) throws {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               root["format"] as? String == "sagernote.selection-edit", (root["version"] as? Int) == 1,
+              root.keys.allSatisfy({ ["format", "version", "board_id", "changes"].contains($0) }),
               let boardID = root["board_id"] as? String, let rawChanges = root["changes"] as? [[String: Any]] else {
             throw DocumentError.invalid("Agent 返回内容不是有效的选区修改文件。")
         }
         self.boardID = boardID
         self.changes = try rawChanges.map { item in
             guard let id = item["id"] as? String, let rev = item["rev"] as? Int,
-                  item.keys.allSatisfy({ ["id", "rev", "title", "text"].contains($0) }),
-                  item["title"] is String || item["text"] is String else {
+                  item.keys.allSatisfy({ ["id", "rev", "title", "text", "values"].contains($0) }),
+                  item["title"] is String || item["text"] is String || item["values"] is [String: Any] else {
                 throw DocumentError.invalid("Agent 返回了不支持的卡片修改。")
             }
-            return Change(id: id, rev: Int64(rev), title: item["title"] as? String, body: item["text"] as? String)
+            let values: [String: JSONValue]?
+            if let rawValues = item["values"] as? [String: Any] {
+                let encoded = try JSONSerialization.data(withJSONObject: rawValues)
+                values = try JSONDecoder().decode(JSONValue.self, from: encoded).object
+            } else { values = nil }
+            return Change(id: id, rev: Int64(rev), title: item["title"] as? String,
+                          body: item["text"] as? String, values: values)
         }
-        guard !changes.isEmpty, Set(changes.map(\.id)).count == changes.count else {
-            throw DocumentError.invalid("Agent 没有返回有效的修改，或重复修改了卡片。")
+        guard Set(changes.map(\.id)).count == changes.count else {
+            throw DocumentError.invalid("Agent 重复修改了同一张卡片。")
         }
     }
 }

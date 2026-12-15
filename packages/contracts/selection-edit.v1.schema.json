@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SagerNote 选中卡片修改 v1",
+  "description": "仅包含实际要修改的字段。省略字段表示保持不变；text 允许空字符串以清空正文；values 中 null 或空字符串表示清空对应自定义字段。仅 targets 范围内的卡片允许修改，targets 外的引用材料只读。",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "version", "board_id"],
@@ -20,7 +21,8 @@
       "anyOf": [{"required": ["title"]}, {"required": ["text"]}, {"required": ["values"]}],
       "properties": {"id": {"$ref": "#/$defs/id"}, "rev": {"$ref": "#/$defs/rev"},
         "title": {"type": "string", "minLength": 1, "maxLength": 90},
-        "text": {"type": "string", "maxLength": 18000}, "values": {"type": "object"}}
+        "text": {"type": "string", "maxLength": 18000, "description": "Markdown 正文；空字符串表示清空。"},
+        "values": {"type": "object", "description": "自定义字段的稀疏补丁。缺失字段不变，null 或空字符串清空该字段；媒体原件引用不可由 Agent 修改。"}}
     },
     "flow": {
       "type": "object", "additionalProperties": false, "required": ["rev"],

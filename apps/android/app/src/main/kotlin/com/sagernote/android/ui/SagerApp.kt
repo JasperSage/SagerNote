@@ -1,5 +1,7 @@
 package com.sagernote.android.ui
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -11,9 +13,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +36,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,32 +59,50 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -86,6 +111,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
@@ -95,20 +121,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.sagernote.android.data.LibraryBundle
+import com.sagernote.android.data.EditorDraft
+import com.sagernote.android.data.EditorDraftContent
+import com.sagernote.android.data.EditorDraftStore
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sagernote.android.domain.CustomCardPresentation
 import com.sagernote.android.domain.OutlineHeading
+import com.sagernote.android.domain.LibraryDocument
 import com.sagernote.android.domain.OutlineProjection
 import com.sagernote.android.domain.OutlineSourceCard
+import com.sagernote.android.domain.CanvasLassoGeometry
 import com.sagernote.android.domain.CustomCardView
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -118,6 +157,46 @@ import kotlinx.serialization.json.longOrNull
 private sealed class PendingLibraryRestore {
     data class JsonBackup(val raw: String) : PendingLibraryRestore()
     data class BundleBackup(val prepared: LibraryBundle.PreparedImport) : PendingLibraryRestore()
+}
+
+@Composable
+private fun SaveDraftOnBackground(onBackground: () -> String?, onResume: (String) -> Unit) {
+    val context = LocalContext.current
+    val lifecycleOwner = remember(context) { context.findLifecycleOwner() }
+    val currentBackgroundCallback by rememberUpdatedState(onBackground)
+    val currentResumeCallback by rememberUpdatedState(onResume)
+
+    DisposableEffect(lifecycleOwner) {
+        val owner = lifecycleOwner
+        if (owner == null) {
+            onDispose {}
+        } else {
+            var pendingFailure: String? = null
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_STOP -> pendingFailure = currentBackgroundCallback()
+                    Lifecycle.Event.ON_START -> {
+                        pendingFailure?.let(currentResumeCallback)
+                        pendingFailure = null
+                    }
+                    else -> Unit
+                }
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer) }
+        }
+    }
+}
+
+private fun Context.findLifecycleOwner(): LifecycleOwner? {
+    var current = this
+    while (true) {
+        when (current) {
+            is LifecycleOwner -> return current
+            is ContextWrapper -> current = current.baseContext
+            else -> return null
+        }
+    }
 }
 
 private val SageLight = lightColorScheme(
@@ -132,19 +211,46 @@ private val SageLight = lightColorScheme(
     outline = androidx.compose.ui.graphics.Color(0xFFCDD4CE)
 )
 
+private val FolderScrollPositionsSaver = listSaver<Map<String, Pair<Int, Int>>, String>(
+    save = { positions -> positions.flatMap { (key, value) -> listOf(key, value.first.toString(), value.second.toString()) } },
+    restore = { saved -> saved.chunked(3).associate { it[0] to (it[1].toInt() to it[2].toInt()) } }
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SagerApp(model: SagerViewModel) {
     val state by model.state.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var folderPath by rememberSaveable(
+        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() })
+    ) { mutableStateOf(emptyList<String>()) }
+    val folderId = folderPath.lastOrNull()
+    var folderScrollPositions by rememberSaveable(stateSaver = FolderScrollPositionsSaver) {
+        mutableStateOf(emptyMap<String, Pair<Int, Int>>())
+    }
+    val libraryListStates = remember { mutableMapOf<String, LazyListState>() }
+    var librarySearchOpen by rememberSaveable { mutableStateOf(false) }
+    var librarySearchQuery by rememberSaveable { mutableStateOf("") }
+    val librarySearchListState = rememberLazyListState()
+    val folderKey = folderId ?: "root"
+    fun saveFolderScroll(key: String) {
+        libraryListStates.remove(key)?.let { listState ->
+            folderScrollPositions = folderScrollPositions + (key to (listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset))
+        }
+    }
     var createKind by rememberSaveable { mutableStateOf<String?>(null) }
+    var createDialogSession by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var showAgent by rememberSaveable { mutableStateOf(false) }
     var openedCard by remember { mutableStateOf<JsonObject?>(null) }
     var pendingRestore by remember { mutableStateOf<PendingLibraryRestore?>(null) }
     var backupDescription by remember { mutableStateOf<String?>(null) }
     val selectedIds = remember(state.boardId) { mutableStateSetOf<String>() }
+
+    fun openCreateDialog(kind: String) {
+        createDialogSession = UUID.randomUUID().toString()
+        createKind = kind
+    }
 
     fun discardPendingRestore() {
         (pendingRestore as? PendingLibraryRestore.BundleBackup)?.let { model.discardPreparedImport(it.prepared) }
@@ -162,12 +268,19 @@ fun SagerApp(model: SagerViewModel) {
         }
     }
 
-    BackHandler(enabled = state.boardId != null || folderId != null || showAgent || openedCard != null) {
+    BackHandler(
+        enabled = showAgent ||
+            (createKind == null && pendingRestore == null && openedCard == null &&
+                (state.boardId != null || librarySearchOpen || folderPath.isNotEmpty()))
+    ) {
         when {
-            openedCard != null -> openedCard = null
             showAgent -> showAgent = false
             state.boardId != null -> { selectedIds.clear(); model.backToLibrary() }
-            folderId != null -> folderId = null
+            librarySearchOpen -> librarySearchOpen = false
+            folderPath.isNotEmpty() -> {
+                saveFolderScroll(folderKey)
+                folderPath = folderPath.dropLast(1)
+            }
         }
     }
 
@@ -221,8 +334,10 @@ fun SagerApp(model: SagerViewModel) {
                 if (imported is PendingLibraryRestore.BundleBackup) model.discardPreparedImport(imported.prepared)
                 return@launch
             }
-            pendingRestore = imported
-            backupDescription = description
+            withContext(Dispatchers.Main.immediate) {
+                pendingRestore = imported
+                backupDescription = description
+            }
         }
     }
     val mediaImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -244,49 +359,70 @@ fun SagerApp(model: SagerViewModel) {
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("正在打开本地资料库…") }
             state.library == null -> ErrorScreen(state.message ?: "资料库暂时无法打开。")
-            state.boardId == null -> LibraryHome(
-                state = state,
-                folderId = folderId,
-                onOpenFolder = { folderId = it },
-                onOpenCanvas = { id -> folderId = null; model.openBoard(id) },
-                onCreate = { createKind = it },
-                onAgent = { showAgent = true },
-                onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
-                onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
-                onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
-                onDismissMessage = model::clearMessage
-            )
+            state.boardId == null -> key("library:$folderKey") {
+                val savedPosition = folderScrollPositions[folderKey] ?: (0 to 0)
+                val libraryListState = rememberLazyListState(savedPosition.first, savedPosition.second)
+                libraryListStates[folderKey] = libraryListState
+                LibraryHome(
+                    state = state,
+                    folderId = folderId,
+                    listState = libraryListState,
+                    searchOpen = librarySearchOpen,
+                    searchQuery = librarySearchQuery,
+                    searchListState = librarySearchListState,
+                    onOpenFolder = { id ->
+                        saveFolderScroll(folderKey)
+                        folderPath = if (id == null) emptyList() else folderPath + id
+                    },
+                    onOpenCanvas = { id -> saveFolderScroll(folderKey); model.openBoard(id) },
+                    onOpenSearch = { librarySearchOpen = true },
+                    onSearchQueryChange = { librarySearchQuery = it },
+                    onCloseSearch = { librarySearchOpen = false },
+                    onCreate = ::openCreateDialog,
+                    onAgent = { showAgent = true },
+                    onExport = { exportLauncher.launch("SagerNote-backup.sager.json") },
+                    onExportBundle = { bundleExportLauncher.launch("SagerNote-backup.sager.bundle") },
+                    onImport = { importLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+                    onDismissMessage = model::clearMessage
+                )
+            }
             else -> BoardScreen(
                 state = state,
                 selected = selectedIds,
                 onBack = { selectedIds.clear(); model.backToLibrary() },
                 onAgent = { showAgent = true },
-                onAddCard = { createKind = "card" },
+                onAddCard = { openCreateDialog("card") },
                 onImportMedia = { mediaImportLauncher.launch(arrayOf("*/*")) },
                 onOpenCard = { card -> openedCard = card },
                 onToggleSelection = { id -> if (!selectedIds.add(id)) selectedIds.remove(id) },
                 onClearSelection = { selectedIds.clear() },
-                onMove = { id, delta -> model.moveCard(state.boardId!!, id, delta) },
+                onMove = { id, delta -> model.moveCardAndWait(state.boardId!!, id, delta) },
+                onLink = { from, to -> model.linkCardsAndWait(state.boardId!!, from, to) },
                 onDismissMessage = model::clearMessage
             )
         }
 
         if (createKind != null) {
-            CreateDialog(
-                kind = createKind!!,
-                onDismiss = { createKind = null },
-                onCreate = { title, body ->
-                    when (createKind) {
-                        "folder" -> model.createFolder(title, folderId)
-                        "canvas" -> model.createBoard(title, folderId)
-                        "card" -> state.boardId?.let { model.addCard(it, title, body) }
+            key(createDialogSession) {
+                CreateDialog(
+                    kind = createKind!!,
+                    libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
+                    boardId = state.boardId,
+                    model = model,
+                    onDismiss = { createKind = null },
+                    onCreate = { title, body ->
+                        when (createKind) {
+                            "folder" -> { model.createFolder(title, folderId); true }
+                            "canvas" -> { model.createBoard(title, folderId); true }
+                            "card" -> state.boardId?.let { model.addCardAndWait(it, title, body) } ?: false
+                            else -> false
+                        }
                     }
-                    createKind = null
-                }
-            )
+                )
+            }
         }
         if (showAgent) {
-            AgentSheet(
+            AgentDialog(
                 boardId = state.boardId,
                 selectedIds = selectedIds,
                 state = state,
@@ -316,7 +452,8 @@ fun SagerApp(model: SagerViewModel) {
                         }
                         pendingRestore = null
                         backupDescription = null
-                        folderId = null
+                        saveFolderScroll(folderKey)
+                        folderPath = emptyList()
                     }) { Text("恢复") }
                 },
                 dismissButton = { TextButton(onClick = ::discardPendingRestore) { Text("取消") } }
@@ -327,10 +464,21 @@ fun SagerApp(model: SagerViewModel) {
             CardDialog(
                 card = card,
                 board = boardId?.let { state.library?.objectAtPath("boards", it) } ?: JsonObject(emptyMap()),
+                libraryId = state.library?.objectAtPath("library")?.string("id").orEmpty(),
+                boardId = boardId.orEmpty(),
+                model = model,
                 mediaAsset = state.mediaAssetFile?.takeIf { it.boardId == boardId && it.assetId == card.stringOrNull("assetId") },
                 mediaAssetError = state.mediaAssetError,
                 onClose = { openedCard = null },
-                onSave = { title, body -> boardId?.let { model.editCard(it, card.string("id"), card.number("rev"), title, body) } }
+                onSave = { title, body, customValues, copyKind, copyType, copyRefs ->
+                    boardId?.let { id ->
+                        if (copyKind != null) model.addCardFromDraftAndWait(
+                            id, copyKind, copyType, title, body, customValues ?: JsonObject(emptyMap()), copyRefs ?: JsonArray(emptyList())
+                        )
+                        else if (customValues != null) model.editCustomCardAndWait(id, card.string("id"), card.number("rev"), title, body, customValues)
+                        else model.editCardAndWait(id, card.string("id"), card.number("rev"), title, body)
+                    } ?: false
+                }
             )
         }
     }
@@ -341,8 +489,15 @@ fun SagerApp(model: SagerViewModel) {
 private fun LibraryHome(
     state: SagerUiState,
     folderId: String?,
+    listState: LazyListState,
+    searchOpen: Boolean,
+    searchQuery: String,
+    searchListState: LazyListState,
     onOpenFolder: (String?) -> Unit,
     onOpenCanvas: (String) -> Unit,
+    onOpenSearch: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onCloseSearch: () -> Unit,
     onCreate: (String) -> Unit,
     onAgent: () -> Unit,
     onExport: () -> Unit,
@@ -359,17 +514,26 @@ private fun LibraryHome(
             TopAppBar(
                 title = {
                     Column {
-                        Text(currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
-                        Text(if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (searchOpen) "搜索" else currentFolder?.string("name") ?: "SagerNote", fontWeight = FontWeight.SemiBold)
+                        Text(if (searchOpen) "资料库" else if (folderId == null) "你的画板与资料" else "文件夹", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = {
-                    if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
+                    if (searchOpen) TextButton(onClick = onCloseSearch) { Text("‹ 返回") }
+                    else if (folderId != null) TextButton(onClick = { onOpenFolder(null) }) { Text("‹ 资料库") }
                 },
                 actions = {
                     FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 4.dp)) { Text("Agent") }
+                    if (!searchOpen) {
+                        TextButton(onClick = onOpenSearch, modifier = Modifier.semantics { contentDescription = "搜索资料库" }) {
+                            Text("搜索")
+                        }
+                    }
                     Box {
-                        TextButton(onClick = { menu = true }) { Text("•••") }
+                        TextButton(
+                            onClick = { menu = true },
+                            modifier = Modifier.semantics { contentDescription = "资料库操作菜单" }
+                        ) { Text("•••") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("导出 JSON 备份") }, onClick = { menu = false; onExport() })
                             DropdownMenuItem(text = { Text("导出附件包") }, onClick = { menu = false; onExportBundle() })
@@ -381,9 +545,11 @@ private fun LibraryHome(
             )
         },
         floatingActionButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
-                Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+            if (!searchOpen) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onCreate("folder") }) { Text("新建文件夹") }
+                    Button(onClick = { onCreate("canvas") }) { Text("＋ 新建画板") }
+                }
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -393,6 +559,39 @@ private fun LibraryHome(
                 NoticeBanner("主资料库不可读取，已从 ${state.recoveredFrom} 打开恢复副本。下次保存会保留有效恢复点。")
             }
             state.message?.let { NoticeBanner(it, onDismissMessage) }
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("library-search-input"),
+                    placeholder = { Text("搜索画板和资料") },
+                    singleLine = true
+                )
+                val matches = entries.values.mapNotNull { it as? JsonObject }
+                    .filter { it.string("kind") != "folder" }
+                    .filter { searchQuery.isBlank() || it.string("name").contains(searchQuery.trim(), ignoreCase = true) }
+                    .sortedBy { it.string("name").lowercase() }
+                if (matches.isEmpty()) {
+                    EmptyState(
+                        title = if (searchQuery.isBlank()) "搜索资料库" else "没有找到匹配项",
+                        detail = if (searchQuery.isBlank()) "输入名称，快速回到需要的画板或资料。" else "试试更短的名称或关键词。"
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().testTag("library-search-results"),
+                        state = searchListState,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(matches, key = { it.string("id") }) { entry ->
+                            LibraryRow(entry, testTag = "library-search-result-${entry.string("id")}") {
+                                onOpenCanvas(entry.string("id"))
+                            }
+                        }
+                    }
+                }
+                return@Column
+            }
             if (folderId != null) {
                 TextButton(onClick = { onOpenFolder(null) }, modifier = Modifier.padding(start = 16.dp)) { Text("‹ 返回资料库") }
             }
@@ -406,7 +605,8 @@ private fun LibraryHome(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("library-entry-list"),
+                    state = listState,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -422,7 +622,7 @@ private fun LibraryHome(
 }
 
 @Composable
-private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
+private fun LibraryRow(entry: JsonObject, testTag: String? = null, onClick: () -> Unit) {
     val kind = entry.string("kind")
     val board = if (kind != "folder") entry.string("id") else null
     val subtitle = when (kind) {
@@ -431,9 +631,10 @@ private fun LibraryRow(entry: JsonObject, onClick: () -> Unit) {
         "document" -> "文档"
         else -> "文件"
     }
+    val rowModifier = if (testTag == null) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().testTag(testTag)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = rowModifier,
         shape = RoundedCornerShape(15.dp),
         color = MaterialTheme.colorScheme.surface
     ) {
@@ -464,7 +665,8 @@ private fun BoardScreen(
     onOpenCard: (JsonObject) -> Unit,
     onToggleSelection: (String) -> Unit,
     onClearSelection: () -> Unit,
-    onMove: (String, Int) -> Unit,
+    onMove: suspend (String, Int) -> Boolean,
+    onLink: suspend (String, String) -> Boolean,
     onDismissMessage: () -> Unit
 ) {
     val library = state.library ?: return
@@ -475,12 +677,51 @@ private fun BoardScreen(
     val ordered = flow.array("order").mapNotNull { cardMap[it.asTextOrNull()] }
     val links = flow.array("links").mapNotNull { it as? JsonObject }
     val haptics = LocalHapticFeedback.current
+    val cardBounds = remember(boardId) { mutableStateMapOf<String, Rect>() }
+    var lassoPoints by remember(boardId) { mutableStateOf(emptyList<Offset>()) }
+    var listCoordinates by remember(boardId) { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestSelected by rememberUpdatedState(selected)
+    val latestToggleSelection by rememberUpdatedState(onToggleSelection)
+    val touchSlop = LocalViewConfiguration.current.touchSlop
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val edgeWidth = with(density) { 44.dp.toPx() }
+    val rightEdgeWidth = with(density) { 12.dp.toPx() }
+    // A 30 dp × 30 dp loop is large enough to reject accidental scribbles while
+    // remaining practical on a phone. Squaring 900 dp here made every gesture fail.
+    val minimumLassoArea = with(density) { 30.dp.toPx() }.let { it * it }
+    val lassoColor = MaterialTheme.colorScheme.primary
     var showOutline by rememberSaveable(boardId) { mutableStateOf(false) }
     var outlineTab by rememberSaveable(boardId) { mutableStateOf("要点") }
     var pdfExportStatus by rememberSaveable(boardId) { mutableStateOf<String?>(null) }
     val projection = remember(boardId, board) { OutlineProjection.from(boardId, board) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var orderSaveInProgress by remember(boardId) { mutableStateOf(false) }
+    var linkSourceId by rememberSaveable(boardId) { mutableStateOf<String?>(null) }
+    var linkSaveInProgress by remember(boardId) { mutableStateOf(false) }
+    fun requestMove(cardId: String, delta: Int) {
+        if (orderSaveInProgress) return
+        orderSaveInProgress = true
+        scope.launch {
+            try {
+                onMove(cardId, delta)
+            } finally {
+                orderSaveInProgress = false
+            }
+        }
+    }
+    fun requestLink(targetId: String) {
+        val sourceId = linkSourceId ?: return
+        if (linkSaveInProgress) return
+        linkSaveInProgress = true
+        scope.launch {
+            try {
+                if (onLink(sourceId, targetId)) linkSourceId = null
+            } finally {
+                linkSaveInProgress = false
+            }
+        }
+    }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
             scope.launch {
@@ -512,7 +753,12 @@ private fun BoardScreen(
                         Text("${ordered.size} 张卡片 · 按关联顺序阅读", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { TextButton(onClick = onBack) { Text("‹") } },
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBack,
+                        modifier = Modifier.semantics { contentDescription = "返回资料库" }
+                    ) { Text("‹") }
+                },
                 actions = {
                     TextButton(onClick = { showOutline = true }, modifier = Modifier.padding(end = 2.dp)) { Text("大纲") }
                     if (selected.isEmpty()) FilledTonalButton(onClick = onAgent, modifier = Modifier.padding(end = 8.dp)) { Text("Agent") }
@@ -531,7 +777,15 @@ private fun BoardScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             state.message?.let { NoticeBanner(it, onDismissMessage) }
             if (state.recoveredFrom != null) NoticeBanner("已从恢复点打开：${state.recoveredFrom}")
-            if (selected.isNotEmpty()) {
+            if (linkSourceId != null) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag("canvas-link-mode")) {
+                    Row(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val sourceTitle = cardMap[linkSourceId]?.string("title") ?: "已选卡片"
+                        Text("选择后续卡片 · $sourceTitle", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = { linkSourceId = null }, enabled = !linkSaveInProgress) { Text("取消") }
+                    }
+                }
+            } else if (selected.isNotEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("已选 ${selected.size} 张", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
@@ -540,18 +794,99 @@ private fun BoardScreen(
                     }
                 }
             } else {
-                Text("长按卡片可选择；进度条提示按压时长，点按直接阅读。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("横向划动或从边缘画圈可多选；上下划动浏览。长按卡片也可选择。", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (ordered.isEmpty()) {
                 EmptyState("画板已准备好", "添加第一张卡片，可以写 Markdown，也可以先放进一条线索。")
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("board-card-list")
+                        .onGloballyPositioned { listCoordinates = it }
+                        .pointerInput(boardId, touchSlop, edgeWidth, rightEdgeWidth) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                val start = down.position
+                                val points = mutableListOf(start)
+                                val viewport = Size(size.width.toFloat(), size.height.toFloat())
+                                var lassoStarted = false
+                                var gestureFinished = false
+                                while (!gestureFinished) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                    if (event.changes.size != 1 || change == null) {
+                                        if (lassoStarted) event.changes.forEach { it.consume() }
+                                        lassoPoints = emptyList()
+                                        gestureFinished = true
+                                        continue
+                                    }
+
+                                    if (!lassoStarted) {
+                                        val dx = kotlin.math.abs(change.position.x - start.x)
+                                        val dy = kotlin.math.abs(change.position.y - start.y)
+                                        val crossedSlop = dx >= touchSlop || dy >= touchSlop
+                                        lassoStarted = CanvasLassoGeometry.shouldStartLasso(
+                                            start = start,
+                                            current = change.position,
+                                            viewport = viewport,
+                                            touchSlop = touchSlop,
+                                            leftEdgeWidth = edgeWidth,
+                                            rightEdgeWidth = rightEdgeWidth
+                                        )
+                                        if (!lassoStarted && crossedSlop) {
+                                            // Keep a clear vertical swipe available to LazyColumn.
+                                            while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) { }
+                                            gestureFinished = true
+                                            continue
+                                        }
+                                    }
+
+                                    if (lassoStarted) {
+                                        change.consume()
+                                        val point = change.position
+                                        if ((point - points.last()).getDistance() >= 2f) points += point
+                                        lassoPoints = points.toList()
+                                        if (!change.pressed) {
+                                            val coordinates = listCoordinates
+                                            val rootPoints = points.map { coordinates?.localToRoot(it) ?: it }
+                                            val enclosed = CanvasLassoGeometry.enclosedCardIds(
+                                                points = rootPoints,
+                                                cardBounds = cardBounds.toMap(),
+                                                minimumArea = minimumLassoArea
+                                            )
+                                            enclosed.forEach { id ->
+                                                if (id !in latestSelected) latestToggleSelection(id)
+                                            }
+                                            if (enclosed.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            lassoPoints = emptyList()
+                                            gestureFinished = true
+                                        }
+                                    } else if (!change.pressed) {
+                                        gestureFinished = true
+                                    }
+                                }
+                            }
+                        }
+                        .drawWithContent {
+                            drawContent()
+                            if (lassoPoints.size >= 2) {
+                                val path = Path().apply {
+                                    moveTo(lassoPoints.first().x, lassoPoints.first().y)
+                                    lassoPoints.drop(1).forEach { lineTo(it.x, it.y) }
+                                }
+                                drawPath(path, lassoColor.copy(alpha = 0.9f), style = Stroke(width = 3.dp.toPx()))
+                                drawCircle(lassoColor, radius = 4.dp.toPx(), center = lassoPoints.first())
+                            }
+                        },
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     items(ordered, key = { it.string("id") }) { card ->
                         val id = card.string("id")
+                        DisposableEffect(id) {
+                            onDispose { cardBounds.remove(id) }
+                        }
                         val index = ordered.indexOfFirst { it.string("id") == id }
                         val incoming = links.filter { it.string("to") == id }.mapNotNull { it["from"].asTextOrNull() }
                         val outgoing = links.filter { it.string("from") == id }.mapNotNull { it["to"].asTextOrNull() }
@@ -562,14 +897,28 @@ private fun BoardScreen(
                             selected = id in selected,
                             incomingNames = incoming.mapNotNull { cardMap[it]?.stringOrNull("title") },
                             outgoingNames = outgoing.mapNotNull { cardMap[it]?.stringOrNull("title") },
-                            onClick = { onOpenCard(card) },
+                            onClick = {
+                                val sourceId = linkSourceId
+                                when {
+                                    sourceId == id -> linkSourceId = null
+                                    sourceId != null -> requestLink(id)
+                                    else -> onOpenCard(card)
+                                }
+                            },
                             onLongClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleSelection(id)
                             },
-                            onMove = { delta -> onMove(id, delta) },
-                            canMoveUp = index > 0 && incoming.none { predecessor -> ordered.getOrNull(index - 1)?.string("id") != predecessor },
-                            canMoveDown = index < ordered.lastIndex && outgoing.none { successor -> ordered.getOrNull(index + 1)?.string("id") != successor }
+                            onMove = { delta -> requestMove(id, delta) },
+                            orderBusy = orderSaveInProgress || linkSaveInProgress,
+                            canMoveUp = LibraryDocument.canMoveCard(library, boardId, id, -1),
+                            canMoveDown = LibraryDocument.canMoveCard(library, boardId, id, 1),
+                            linking = linkSourceId == id,
+                            onConnect = {
+                                onClearSelection()
+                                linkSourceId = if (linkSourceId == id) null else id
+                            },
+                            onBoundsChanged = { cardId, bounds -> cardBounds[cardId] = bounds }
                         )
                     }
                 }
@@ -586,7 +935,12 @@ private fun BoardScreen(
             exportStatus = pdfExportStatus,
             onOpenSource = { sourceId ->
                 showOutline = false
-                cardMap[sourceId]?.let(onOpenCard)
+                cardMap[sourceId]?.let { sourceCard ->
+                    scope.launch {
+                        withFrameNanos { }
+                        onOpenCard(sourceCard)
+                    }
+                }
             },
             onExportPdf = {
                 pdfExportStatus = "正在导出 PDF…"
@@ -859,8 +1213,12 @@ private fun FlowCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onMove: (Int) -> Unit,
+    orderBusy: Boolean,
     canMoveUp: Boolean,
-    canMoveDown: Boolean
+    canMoveDown: Boolean,
+    linking: Boolean,
+    onConnect: () -> Unit,
+    onBoundsChanged: (String, Rect) -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -877,7 +1235,7 @@ private fun FlowCard(
                 Modifier.padding(top = 17.dp).size(24.dp).clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
-            ) { Text("${index + 1}", fontSize = 11.sp, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer) }
+            ) { Text("${index + 1}", Modifier.testTag("card-position-${card.string("id")}"), fontSize = 11.sp, color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer) }
             Box(
                 Modifier.padding(top = 3.dp).width(2.dp).height(42.dp)
                     .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.50f))
@@ -886,9 +1244,11 @@ private fun FlowCard(
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).padding(bottom = 9.dp)) {
             Card(
-                modifier = Modifier.fillMaxWidth().combinedClickable(
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                    onBoundsChanged(card.string("id"), it.boundsInRoot())
+                }.combinedClickable(
                     interactionSource = interactionSource,
-                    onClick = onClick,
+                    onClick = { if (linking) onConnect() else onClick() },
                     onLongClick = onLongClick,
                     onLongClickLabel = if (selected) "取消选择卡片" else "选择卡片给 Agent"
                 ).semantics {
@@ -908,14 +1268,21 @@ private fun FlowCard(
                         Text("  ·  ${if (incomingNames.isNotEmpty()) "来自 ${incomingNames.take(2).joinToString("、")}" else "起点"}${if (outgoingNames.isNotEmpty()) "  →  ${outgoingNames.take(2).joinToString("、")}" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.weight(1f))
+                    TextButton(
+                        onClick = onConnect,
+                        enabled = !orderBusy,
+                        modifier = Modifier.semantics { contentDescription = "连接卡片：${card.string("title")}" }
+                            .testTag("card-connect-${card.string("id")}")
+                    ) { ConnectionGlyph(color = if (linking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                     Box {
                         TextButton(
                             onClick = { menu = true },
+                            enabled = !orderBusy,
                             modifier = Modifier.semantics { contentDescription = "卡片操作：${card.string("title")}" }
                         ) { Text("•••", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp, onClick = { menu = false; onMove(-1) })
-                            DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown, onClick = { menu = false; onMove(1) })
+                            DropdownMenuItem(text = { Text("上移") }, enabled = canMoveUp && !orderBusy, onClick = { menu = false; onMove(-1) })
+                            DropdownMenuItem(text = { Text("下移") }, enabled = canMoveDown && !orderBusy, onClick = { menu = false; onMove(1) })
                         }
                     }
                 }
@@ -949,13 +1316,27 @@ private fun FlowCard(
 }
 
 @Composable
+private fun ConnectionGlyph(color: androidx.compose.ui.graphics.Color) {
+    Canvas(Modifier.size(18.dp)) {
+        val pointA = Offset(size.width * 0.24f, size.height * 0.72f)
+        val pointB = Offset(size.width * 0.76f, size.height * 0.28f)
+        drawLine(color, pointA, pointB, strokeWidth = 1.8.dp.toPx())
+        drawCircle(color, radius = size.minDimension * 0.16f, center = pointA)
+        drawCircle(color, radius = size.minDimension * 0.16f, center = pointB)
+    }
+}
+
+@Composable
 private fun CardDialog(
     card: JsonObject,
     board: JsonObject,
+    libraryId: String,
+    boardId: String,
+    model: SagerViewModel,
     mediaAsset: com.sagernote.android.data.LocalMediaAssetFile?,
     mediaAssetError: String?,
     onClose: () -> Unit,
-    onSave: (String, String) -> Unit
+    onSave: suspend (String, String, JsonObject?, String?, String?, JsonArray?) -> Boolean
 ) {
     val customView = CustomCardPresentation.describe(board, card)
     var editing by rememberSaveable(card.string("id")) { mutableStateOf(false) }
@@ -964,8 +1345,95 @@ private fun CardDialog(
     var body by rememberSaveable(card.string("id"), stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(card.stringOrNull("body").orEmpty()))
     }
+    var customValues by remember(card.string("id")) {
+        mutableStateOf(card["values"] as? JsonObject ?: JsonObject(emptyMap()))
+    }
+    var draftTouched by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    var draftReady by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    var draftMessage by rememberSaveable(card.string("id")) { mutableStateOf("") }
+    var staleDraft by remember(card.string("id")) { mutableStateOf<EditorDraft?>(null) }
+    var restoredSourceDraft by remember(card.string("id")) { mutableStateOf<EditorDraft?>(null) }
+    var copyKind by rememberSaveable(card.string("id")) { mutableStateOf<String?>(null) }
+    var copyType by rememberSaveable(card.string("id")) { mutableStateOf<String?>(null) }
+    var saving by rememberSaveable(card.string("id")) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val draftId = remember(libraryId, boardId, card.string("id"), copyKind, copyType) {
+        EditorDraftStore.stableId(libraryId, boardId, if (copyKind == null) card.string("id") else null, copyType ?: card.stringOrNull("type") ?: card.string("kind"))
+    }
+    LaunchedEffect(editing, draftId, card.number("rev")) {
+        if (!editing) { draftReady = false; return@LaunchedEffect }
+        draftReady = false
+        if (copyKind == null) {
+            runCatching { model.loadEditorDraft(draftId) }
+                .onSuccess { draft ->
+                    if (draft != null && draft.cardId == card.string("id")) {
+                        if (draft.baseRev == card.number("rev")) {
+                            title = draft.content.title
+                            body = TextFieldValue(draft.content.body)
+                            if (draft.content.kind == "custom") customValues = draft.content.fields
+                            draftMessage = "已恢复未保存的草稿。"
+                        } else {
+                            staleDraft = draft
+                            draftMessage = "发现基于第 ${draft.baseRev} 版的草稿。"
+                        }
+                    }
+                }
+                .onFailure { draftMessage = "草稿暂时无法读取；原文件仍保留。" }
+        }
+        draftReady = true
+    }
+    val draftKind = copyKind ?: card.string("kind")
+    val draftType = copyType ?: card.stringOrNull("type")
+    fun makeDraft() = EditorDraft(
+        libraryId = libraryId,
+        boardId = boardId,
+        cardId = if (copyKind == null) card.string("id") else null,
+        draftId = draftId,
+        baseRev = if (copyKind == null) card.number("rev") else 0,
+        savedAt = System.currentTimeMillis(),
+        content = EditorDraftContent(
+            kind = draftKind,
+            type = draftType,
+            title = title,
+            body = body.text,
+            fields = if (draftKind == "custom") customValues else JsonObject(emptyMap()),
+            refs = restoredSourceDraft?.content?.refs ?: card["refs"] as? JsonArray ?: JsonArray(emptyList()),
+            pending = JsonArray(emptyList())
+        )
+    )
+    SaveDraftOnBackground(
+        onBackground = {
+            if (editing && draftReady && draftTouched) {
+                // ON_STOP can race with Activity/Compose disposal. Persist synchronously,
+                // then report any failure only after the Activity becomes active again.
+                runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                    .exceptionOrNull()?.let { "草稿暂未安全保存。请返回应用后重试。" }
+            } else null
+        },
+        onResume = { draftMessage = it }
+    )
+    LaunchedEffect(editing, draftReady, draftTouched, draftId, title, body.text, customValues, draftKind, draftType) {
+        if (!editing || !draftReady || !draftTouched) return@LaunchedEffect
+        kotlinx.coroutines.delay(250)
+        runCatching { model.saveEditorDraft(makeDraft()) }
+            .onSuccess { if (editing) draftMessage = "草稿已保存到本机。" }
+            .onFailure { draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。" }
+    }
+    fun closeWithRecovery() {
+        if (!editing) { onClose(); return }
+        scope.launch {
+            if (draftTouched) {
+                val saved = runCatching { model.saveEditorDraft(makeDraft()) }.isSuccess
+                if (!saved) { draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"; return@launch }
+            }
+            onClose()
+        }
+    }
+    // Keep the dialog's own back action on the same draft-safe close path as its close button.
+    BackHandler(enabled = true, onBack = ::closeWithRecovery)
+    val customValuesValid = customView?.let { customDraftIsValid(it, customValues) } ?: true
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = ::closeWithRecovery,
         title = {
             Column {
                 Text(if (editing) "编辑卡片" else card.string("title"), fontWeight = FontWeight.SemiBold)
@@ -975,10 +1443,50 @@ private fun CardDialog(
         text = {
             Column(Modifier.fillMaxWidth().height(460.dp).verticalScroll(rememberScrollState())) {
                 if (editing) {
-                    OutlinedTextField(title, { title = it }, label = { Text("标题") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (staleDraft != null && copyKind == null) {
+                        val oldDraft = staleDraft!!
+                        Text("发现基于第 ${oldDraft.baseRev} 版保存的草稿。恢复后会另存为新卡片。", color = MaterialTheme.colorScheme.secondary)
+                        Text("${oldDraft.content.title} · ${oldDraft.content.body.take(100)}", style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = {
+                            title = oldDraft.content.title
+                            body = TextFieldValue(oldDraft.content.body)
+                            if (oldDraft.content.kind == "custom") customValues = oldDraft.content.fields
+                            copyKind = oldDraft.content.kind
+                            copyType = oldDraft.content.type
+                            restoredSourceDraft = oldDraft
+                            draftTouched = true
+                            draftMessage = "旧版本草稿已恢复为新卡片草稿，请核对后保存。"
+                        }) { Text("用旧草稿新建卡片") }
+                    }
+                    if (draftMessage.isNotBlank()) {
+                        Text(draftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    BasicTextField(
+                        value = title,
+                        onValueChange = { title = it.take(90); draftTouched = true },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
+                            .semantics { contentDescription = "标题" },
+                        textStyle = MaterialTheme.typography.titleLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        singleLine = true,
+                        decorationBox = { innerTextField ->
+                            Box {
+                                if (title.isBlank()) {
+                                    Text("卡片标题", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
+                    if (card.string("kind") == "custom" && customView?.typeAvailable == true) {
+                        CustomCardEditor(board, customView, customValues) { customValues = it; draftTouched = true }
+                    }
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 8.dp))
                     if (preview) MarkdownPreview(body.text)
-                    else MarkdownComposer(body, { body = it })
+                    else MarkdownComposer(body, { body = it; draftTouched = true })
                 } else {
                     InlineMediaPreview(card = card, mediaAsset = mediaAsset, mediaError = mediaAssetError)
                     customView?.let { CustomCardFields(it) }
@@ -992,11 +1500,185 @@ private fun CardDialog(
             }
         },
         confirmButton = {
-            if (editing) TextButton(onClick = { onSave(title, body.text); onClose() }) { Text("保存") }
-            else TextButton(onClick = { editing = true; preview = false }) { Text("编辑") }
+            if (editing) TextButton(
+                onClick = {
+                    scope.launch {
+                        saving = true
+                        try {
+                            if (draftTouched) model.saveEditorDraft(makeDraft())
+                            val fields = if (copyKind == "custom" || (copyKind == null && customView?.typeAvailable == true)) customValues else null
+                            val refs = if (copyKind != null) restoredSourceDraft?.content?.refs ?: JsonArray(emptyList()) else null
+                            if (onSave(title, body.text, fields, copyKind, copyType, refs)) {
+                                runCatching { model.clearEditorDraft(draftId) }
+                                restoredSourceDraft?.let { runCatching { model.clearEditorDraft(it.draftId) } }
+                                onClose()
+                            } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } catch (_: Exception) {
+                            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } finally { saving = false }
+                    }
+                },
+                enabled = !saving && title.isNotBlank() && body.text.length <= 18_000 && customValuesValid
+            ) { Text(if (saving) "保存中" else "保存") }
+            else TextButton(onClick = { draftTouched = false; draftMessage = ""; editing = true; preview = false }) { Text("编辑") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(if (editing) "关闭" else "完成") } }
+        dismissButton = { TextButton(onClick = ::closeWithRecovery) { Text(if (editing) "关闭" else "完成") } }
     )
+}
+
+@Composable
+private fun CustomCardEditor(
+    board: JsonObject,
+    view: CustomCardView,
+    values: JsonObject,
+    onValuesChange: (JsonObject) -> Unit
+) {
+    val mediaCards = (board["cards"] as? JsonArray).orEmpty()
+        .filterIsInstance<JsonObject>()
+        .filter { it.string("kind") in setOf("image", "audio", "video", "file") }
+
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("自定义字段", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        view.notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        view.fields.forEach { field ->
+            val raw = values[field.key]
+            val textValue = (raw as? JsonPrimitive)?.takeIf { it != JsonNull }?.contentOrNull.orEmpty()
+            when (field.type) {
+                "flag" -> Row(
+                    Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(field.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = textValue == "true",
+                        onCheckedChange = { checked -> onValuesChange(JsonObject(values + (field.key to JsonPrimitive(checked)))) }
+                    )
+                }
+                "choice" -> {
+                    var expanded by remember(field.key) { mutableStateOf(false) }
+                    Column {
+                        Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box {
+                            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.testTag("custom-field-${field.key}")) {
+                                Text(textValue.ifBlank { "选择${field.label}" })
+                            }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                field.options.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option) },
+                                        onClick = {
+                                            onValuesChange(JsonObject(values + (field.key to JsonPrimitive(option))))
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("清除") },
+                                    onClick = {
+                                        onValuesChange(JsonObject(values + (field.key to JsonNull)))
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                "list" -> {
+                    val listText = (raw as? JsonArray).orEmpty().joinToString("\n") { (it as? JsonPrimitive)?.content.orEmpty() }
+                    OutlinedTextField(
+                        value = listText,
+                        onValueChange = { input ->
+                            val items = input.lines().map(String::trim).filter { it.isNotBlank() }
+                            val next: JsonElement = if (items.isEmpty()) JsonNull else JsonArray(items.map { JsonPrimitive(it) })
+                            onValuesChange(JsonObject(values + (field.key to next)))
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                        label = { Text(field.label) },
+                        supportingText = { Text("每行一项，最多 12 项，每项 160 字") },
+                        minLines = 2,
+                        maxLines = 4
+                    )
+                }
+                "media" -> {
+                    var expanded by remember(field.key) { mutableStateOf(false) }
+                    val selectedID = (raw as? JsonObject)?.get("id")?.let { (it as? JsonPrimitive)?.content }
+                    val selectedLabel = mediaCards.firstOrNull { it.string("id") == selectedID }?.string("title")
+                        ?: if (selectedID == null) "选择画板中的附件" else field.value
+                    Column {
+                        Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box {
+                            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.testTag("custom-field-${field.key}")) {
+                                Text(selectedLabel)
+                            }
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                mediaCards.forEach { media ->
+                                    DropdownMenuItem(
+                                        text = { Text(media.string("title")) },
+                                        onClick = {
+                                            val reference = JsonObject(mapOf(
+                                                "id" to JsonPrimitive(media.string("id")),
+                                                "rev" to JsonPrimitive(media["rev"]?.let { (it as? JsonPrimitive)?.longOrNull } ?: 1L)
+                                            ))
+                                            onValuesChange(JsonObject(values + (field.key to reference)))
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("清除") },
+                                    onClick = {
+                                        onValuesChange(JsonObject(values + (field.key to JsonNull)))
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                        if (mediaCards.isEmpty()) Text("先把附件添加到画板，再关联到此字段。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                "text", "number", "url" -> OutlinedTextField(
+                    value = textValue,
+                    onValueChange = { input ->
+                        val next: JsonElement = when {
+                            input.isBlank() -> JsonNull
+                            field.type == "number" -> input.toDoubleOrNull()?.let(::JsonPrimitive) ?: JsonPrimitive(input)
+                            else -> JsonPrimitive(input)
+                        }
+                        onValuesChange(JsonObject(values + (field.key to next)))
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("custom-field-${field.key}"),
+                    label = { Text(field.label) },
+                    singleLine = field.type != "text"
+                )
+                else -> Column(Modifier.fillMaxWidth().testTag("custom-field-${field.key}")) {
+                    Text(field.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(field.value, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+private fun customDraftIsValid(view: CustomCardView, values: JsonObject): Boolean = view.fields.all { field ->
+    if (field.type == "unknown") return@all true
+    val value = values[field.key] ?: JsonNull
+    if (value == JsonNull) return@all true
+    when (field.type) {
+        "text", "url" -> (value as? JsonPrimitive)?.let { it.isString && it.content.length <= 1_200 } == true
+        "number" -> (value as? JsonPrimitive)?.let { !it.isString && it.content.toDoubleOrNull() != null } == true
+        "flag" -> (value as? JsonPrimitive)?.let { !it.isString && it.content in setOf("true", "false") } == true
+        "choice" -> (value as? JsonPrimitive)?.let { it.isString && it.content in field.options } == true
+        "list" -> (value as? JsonArray)?.let { items ->
+            items.isNotEmpty() && items.size <= 12 && items.all { item ->
+                (item as? JsonPrimitive)?.let { it.isString && it.content.isNotBlank() && it.content.length <= 160 } == true
+            } && items.distinct().size == items.size
+        } == true
+        "media" -> (value as? JsonObject)?.let { reference ->
+            (reference["id"] as? JsonPrimitive)?.isString == true &&
+                (reference["rev"] as? JsonPrimitive)?.longOrNull?.let { it > 0 } == true
+        } == true
+        else -> true
+    }
 }
 
 @Composable
@@ -1018,7 +1700,7 @@ private fun CustomCardFields(view: CustomCardView) {
 
 @Composable
 private fun MarkdownPreview(markdown: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth().testTag("markdown-body-preview")) {
         if (markdown.isBlank()) Text("还没有正文。", color = MaterialTheme.colorScheme.onSurfaceVariant)
         var inCodeBlock = false
         val codeLines = mutableListOf<String>()
@@ -1076,37 +1758,52 @@ private fun MarkdownCodeBlock(lines: List<String>) {
 @Composable
 private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldValue) -> Unit) {
     var lengthWarning by remember { mutableStateOf(false) }
-    val tools = listOf(
+    var moreFormatsOpen by remember { mutableStateOf(false) }
+    val primaryTools = listOf(
         "heading" to ("H2" to "小标题"),
         "bold" to ("B" to "粗体"),
         "italic" to ("I" to "斜体"),
-        "list" to ("•" to "项目列表"),
+        "list" to ("☷" to "项目列表")
+    )
+    val moreTools = listOf(
         "task" to ("☑" to "待办列表"),
         "quote" to ("❝" to "引用"),
         "link" to ("↗" to "插入链接"),
         "code" to ("</>" to "代码")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            tools.forEach { (action, tool) ->
+            primaryTools.forEach { (action, tool) ->
                 val (symbol, label) = tool
-                Surface(
-                    onClick = {
-                        val next = formatMarkdown(value, action)
-                        if (next.text.length <= 18_000) {
-                            onValueChange(next)
-                            lengthWarning = false
-                        } else lengthWarning = true
-                    },
-                    modifier = Modifier.size(44.dp).semantics { contentDescription = label },
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                MarkdownTool(symbol, label) {
+                    val next = formatMarkdown(value, action)
+                    if (next.text.length <= 18_000) {
+                        onValueChange(next)
+                        lengthWarning = false
+                    } else lengthWarning = true
+                }
+            }
+            Box {
+                MarkdownTool("···", "更多格式") { moreFormatsOpen = true }
+                DropdownMenu(expanded = moreFormatsOpen, onDismissRequest = { moreFormatsOpen = false }) {
+                    moreTools.forEach { (action, tool) ->
+                        val (symbol, label) = tool
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            leadingIcon = { Text(symbol, style = MaterialTheme.typography.labelLarge) },
+                            onClick = {
+                                moreFormatsOpen = false
+                                val next = formatMarkdown(value, action)
+                                if (next.text.length <= 18_000) {
+                                    onValueChange(next)
+                                    lengthWarning = false
+                                } else lengthWarning = true
+                            }
+                        )
                     }
                 }
             }
@@ -1125,18 +1822,12 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
                     Text("Markdown", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
                     Text(
-                        (if (lengthWarning) "已达上限 · " else "") + "${value.text.length} / 18,000",
+                        (if (lengthWarning) "已达上限 · " else "") + value.text.length.toString() + " / 18,000",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (lengthWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
-                Text(
-                    "保留原文，预览负责呈现格式。",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 14.dp, top = 9.dp, end = 14.dp)
-                )
                 BasicTextField(
                     value = value,
                     onValueChange = { next ->
@@ -1155,13 +1846,27 @@ private fun MarkdownComposer(value: TextFieldValue, onValueChange: (TextFieldVal
                     decorationBox = { innerTextField ->
                         Box {
                             if (value.text.isEmpty()) {
-                                Text("写下内容，支持 Markdown 格式", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("写下 Markdown 笔记", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             innerTextField()
                         }
                     }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MarkdownTool(symbol: String, label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(44.dp).semantics { contentDescription = label },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(symbol, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -1190,9 +1895,8 @@ private fun MarkdownModeSwitch(preview: Boolean, onChange: (Boolean) -> Unit, mo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AgentSheet(
+private fun AgentDialog(
     boardId: String?,
     selectedIds: Set<String>,
     state: SagerUiState,
@@ -1209,6 +1913,14 @@ private fun AgentSheet(
     var modelName by rememberSaveable(state.agentConnection.model) { mutableStateOf(state.agentConnection.model) }
     var apiKey by remember { mutableStateOf("") }
     var settingsError by remember { mutableStateOf<String?>(null) }
+    val writableIds = remember(selectedIds) { mutableStateSetOf<String>().apply { addAll(selectedIds) } }
+    val targetIds = writableIds.toSet()
+    val selectedCards = remember(state.library, boardId, selectedIds) {
+        val board = (state.library?.get("boards") as? JsonObject)?.get(boardId ?: "") as? JsonObject
+        val cards = board?.get("cards") as? JsonArray ?: JsonArray(emptyList())
+        cards.mapNotNull { it as? JsonObject }
+            .filter { (it["id"] as? JsonPrimitive)?.contentOrNull in selectedIds }
+    }
     val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(state.agentResponse, state.agentPreview) {
@@ -1218,83 +1930,115 @@ private fun AgentSheet(
             keyboard?.hide()
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
-        Column(
-            Modifier.fillMaxWidth().imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp).heightIn(max = 760.dp).imePadding()
+                .testTag("agent-dialog"),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp
         ) {
-            Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                if (boardId == null) "打开画板，长按卡片选择内容，再交给 Agent。"
-                else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
-            Button(
-                enabled = boardId != null && selectedIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
-                onClick = {
-                    model.requestAgentEdit(boardId!!, selectedIds, prompt)
-                },
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (state.agentBusy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text("正在处理…")
-                } else {
-                    Text("让 AI 修改")
-                }
-            }
-            if (state.agentConnection.hasApiKey) {
+                Text("Agent", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "已连接 " + state.agentConnection.model + " · " + state.agentConnection.endpoint,
+                    if (boardId == null) "打开画板，长按卡片选择内容，再交给 Agent。"
+                    else "已选中 ${selectedIds.size} 张卡片。AI 会按卡片版本处理选中内容，修改前会先给你预览。",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (selectedCards.isNotEmpty()) {
+                    Text("参考材料与修改范围", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("关闭开关的卡片只提供上下文，Agent 不能修改。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    selectedCards.forEach { card ->
+                        val id = (card["id"] as? JsonPrimitive)?.contentOrNull ?: return@forEach
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text((card["title"] as? JsonPrimitive)?.contentOrNull ?: id, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (id in targetIds) "允许修改" else "仅供参考", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = id in targetIds,
+                                enabled = !state.agentBusy && !previewed,
+                                onCheckedChange = { checked -> if (checked) writableIds.add(id) else writableIds.remove(id) }
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("希望 Agent 帮你做什么？") }, minLines = 2)
+                Button(
+                    enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && state.agentConnection.hasApiKey && !state.agentBusy,
+                    onClick = {
+                        model.requestAgentEdit(boardId!!, selectedIds, targetIds, prompt)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (state.agentBusy) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text("正在处理…")
+                    } else {
+                        Text("让 AI 修改")
+                    }
+                }
+                if (state.agentConnection.hasApiKey) {
+                    Text(
+                        "已连接 " + state.agentConnection.model + " · " + state.agentConnection.endpoint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text("连接自己的模型 API Key，即可在应用内直接处理选中内容。", style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { settingsError = null; settingsOpen = true }) {
+                    Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
+                }
+                Text(
+                        "API 用量由你填写的服务商计费。当前请求发送参考卡片、可修改范围和任务，不会上传整份资料库。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            } else {
-                Text("连接自己的模型 API Key，即可在应用内直接处理选中内容。", style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider()
+                TextButton(onClick = { externalAgentOpen = !externalAgentOpen }) {
+                    Text(if (externalAgentOpen) "收起外部 Agent" else "交给其他 Agent")
+                }
+                if (externalAgentOpen) {
+                    Text("通过系统分享发送选区；外部 Agent 返回 JSON 后，在这里粘贴并预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(
+                        enabled = boardId != null && selectedIds.isNotEmpty(),
+                        onClick = {
+                            val context = model.buildAgentContext(boardId!!, selectedIds, targetIds, prompt)
+                            if (context != null) onShare(context)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("分享选中内容") }
+                    OutlinedTextField(
+                        response,
+                        { response = it; previewed = false },
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        label = { Text("粘贴外部 Agent 的 JSON 回复") },
+                        placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
+                        minLines = 5
+                    )
+                    Button(
+                        enabled = boardId != null && selectedIds.isNotEmpty() && targetIds.isNotEmpty() && response.isNotBlank(),
+                        onClick = {
+                            previewed = model.previewAgentPatch(boardId!!, selectedIds, targetIds, response) != null
+                            if (previewed) keyboard?.hide()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("预览修改") }
+                }
+                state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                Spacer(Modifier.height(8.dp))
             }
-            TextButton(onClick = { settingsError = null; settingsOpen = true }) {
-                Text(if (state.agentConnection.hasApiKey) "API 设置" else "配置 API Key")
-            }
-            Text(
-                "API 用量由你填写的服务商计费。当前请求只发送选中卡片文字和任务，不会上传整份资料库。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            HorizontalDivider()
-            TextButton(onClick = { externalAgentOpen = !externalAgentOpen }) {
-                Text(if (externalAgentOpen) "收起外部 Agent" else "交给其他 Agent")
-            }
-            if (externalAgentOpen) {
-                Text("通过系统分享发送选区；外部 Agent 返回 JSON 后，在这里粘贴并预览。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(
-                    enabled = boardId != null && selectedIds.isNotEmpty(),
-                    onClick = {
-                        val context = model.buildAgentContext(boardId!!, selectedIds, prompt)
-                        if (context != null) onShare(context)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("分享选中内容") }
-                OutlinedTextField(
-                    response,
-                    { response = it; previewed = false },
-                    modifier = Modifier.fillMaxWidth().height(180.dp),
-                    label = { Text("粘贴外部 Agent 的 JSON 回复") },
-                    placeholder = { Text("{ \"format\": \"sagernote.selection-edit\", … }") },
-                    minLines = 5
-                )
-                Button(
-                    enabled = boardId != null && selectedIds.isNotEmpty() && response.isNotBlank(),
-                    onClick = {
-                        previewed = model.previewAgentPatch(boardId!!, selectedIds, response) != null
-                        if (previewed) keyboard?.hide()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("预览修改") }
-            }
-            state.message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(22.dp))
         }
     }
     if (settingsOpen) {
@@ -1306,7 +2050,7 @@ private fun AgentSheet(
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-            Text("支持 OpenAI 兼容的 Chat Completions 接口。填写接口完整地址、模型名称和 API Key；只接受 HTTPS。")
+                    Text("支持 OpenAI 兼容的 Chat Completions 接口。填写接口完整地址、模型名称和 API Key；只接受 HTTPS。")
                     OutlinedTextField(
                         endpoint,
                         { endpoint = it },
@@ -1375,8 +2119,8 @@ private fun AgentSheet(
             title = { Text("修改预览") },
             text = { Text(state.agentPreview) },
             confirmButton = {
-                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, response); previewed = false }) {
-                    Text("应用到画板")
+                Button(onClick = { model.applyAgentPatch(boardId!!, selectedIds, targetIds, response); previewed = false }) {
+                    Text(if (state.agentPreview?.startsWith("没有需要修改") == true) "完成" else "应用到画板")
                 }
             },
             dismissButton = { TextButton(onClick = { previewed = false }) { Text("返回修改") } }
@@ -1385,26 +2129,139 @@ private fun AgentSheet(
 }
 
 @Composable
-private fun CreateDialog(kind: String, onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
+private fun CreateDialog(
+    kind: String,
+    libraryId: String,
+    boardId: String?,
+    model: SagerViewModel,
+    onDismiss: () -> Unit,
+    onCreate: suspend (String, String) -> Boolean
+) {
     val titleLabel = when (kind) { "folder" -> "文件夹名称"; "card" -> "卡片标题"; else -> "画板名称" }
     var title by rememberSaveable(kind) { mutableStateOf("") }
     var body by rememberSaveable(kind, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var preview by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftTouched by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftReady by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftRestored by rememberSaveable(kind) { mutableStateOf(false) }
+    var draftMessage by rememberSaveable(kind) { mutableStateOf("") }
+    var saving by rememberSaveable(kind) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val isNewNote = kind == "card" && !boardId.isNullOrBlank()
+    val draftId = remember(libraryId, boardId) { EditorDraftStore.stableId(libraryId, boardId.orEmpty(), null, "note") }
+    LaunchedEffect(kind, draftId) {
+        draftReady = false
+        draftRestored = false
+        draftMessage = ""
+        if (isNewNote) {
+            runCatching { model.loadEditorDraft(draftId) }
+                .onSuccess { draft ->
+                    if (!draftTouched && draft != null && draft.cardId == null && draft.baseRev == 0L && draft.content.kind == "note") {
+                        title = draft.content.title
+                        body = TextFieldValue(draft.content.body)
+                        draftRestored = true
+                        draftMessage = "已恢复未保存的草稿。"
+                    }
+                }
+                .onFailure { draftMessage = "草稿暂时无法读取；原文件仍保留。" }
+        }
+        draftReady = true
+    }
+    fun markDraftTouched() {
+        draftTouched = true
+        draftMessage = "正在保存到本机…"
+    }
+    fun makeDraft(draftTitle: String = title, draftBody: String = body.text) = EditorDraft(
+        libraryId = libraryId,
+        boardId = boardId.orEmpty(),
+        cardId = null,
+        draftId = draftId,
+        baseRev = 0,
+        savedAt = System.currentTimeMillis(),
+        content = EditorDraftContent(kind = "note", title = draftTitle, body = draftBody)
+    )
+    SaveDraftOnBackground(
+        onBackground = {
+            if (isNewNote && draftReady && draftTouched) {
+                // Keep lifecycle callbacks free of Compose state updates while stopping.
+                runCatching { model.saveEditorDraftImmediately(makeDraft()) }
+                    .exceptionOrNull()?.let { "草稿暂未安全保存。请返回应用后重试。" }
+            } else null
+        },
+        onResume = { draftMessage = it }
+    )
+    LaunchedEffect(isNewNote, draftReady, draftId) {
+        if (!isNewNote || !draftReady) return@LaunchedEffect
+        snapshotFlow { if (draftTouched) title to body.text else null }
+            .distinctUntilChanged()
+            .collectLatest { snapshot ->
+                if (snapshot == null) return@collectLatest
+                kotlinx.coroutines.delay(250)
+                val (draftTitle, draftBody) = snapshot
+                fun snapshotIsCurrent() = draftTouched && title == draftTitle && body.text == draftBody
+                try {
+                    model.saveEditorDraft(makeDraft(draftTitle, draftBody))
+                    if (snapshotIsCurrent()) draftMessage = "草稿已保存到本机。"
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (snapshotIsCurrent()) draftMessage = "草稿暂未安全保存。请保持编辑器打开后重试。"
+                }
+            }
+    }
+    fun dismissWithRecovery() {
+        scope.launch {
+            if (isNewNote && draftTouched) {
+                val saved = runCatching { model.saveEditorDraft(makeDraft()) }.isSuccess
+                if (!saved) { draftMessage = "草稿暂未安全保存，编辑器仍保持打开。"; return@launch }
+            }
+            onDismiss()
+        }
+    }
+    // AlertDialog back handling varies with the IME and Android version; route it explicitly
+    // through the same save-before-close behavior used by the visible Cancel action.
+    BackHandler(enabled = true, onBack = ::dismissWithRecovery)
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::dismissWithRecovery,
         title = { Text(when (kind) { "folder" -> "新建文件夹"; "card" -> "添加卡片"; else -> "新建画板" }) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                OutlinedTextField(title, { title = it }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(title, { title = it; if (isNewNote) markDraftTouched() }, label = { Text(titleLabel) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (kind == "card") {
                     MarkdownModeSwitch(preview, { preview = it }, Modifier.padding(vertical = 6.dp))
                     if (preview) MarkdownPreview(body.text)
-                    else MarkdownComposer(body, { body = it })
+                    else MarkdownComposer(body, { body = it; markDraftTouched() })
+                    val visibleDraftMessage = if (draftRestored && !draftTouched) "已恢复未保存的草稿。" else draftMessage
+                    if (visibleDraftMessage.isNotBlank()) Text(visibleDraftMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { if (title.isNotBlank()) onCreate(title, body.text) }) { Text("创建") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+        confirmButton = {
+            TextButton(
+                enabled = !saving && title.isNotBlank(),
+                onClick = {
+                    scope.launch {
+                        saving = true
+                        try {
+                            if (isNewNote && draftTouched) model.saveEditorDraft(makeDraft())
+                            if (onCreate(title, body.text)) {
+                                if (isNewNote) runCatching { model.clearEditorDraft(draftId) }
+                                title = ""
+                                body = TextFieldValue()
+                                preview = false
+                                draftTouched = false
+                                draftRestored = false
+                                draftMessage = ""
+                                onDismiss()
+                            } else draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } catch (_: Exception) {
+                            draftMessage = "保存失败，草稿仍保留在本机。请检查存储后重试。"
+                        } finally { saving = false }
+                    }
+                }
+            ) { Text(if (saving) "保存中" else "创建") }
+        },
+        dismissButton = { TextButton(onClick = ::dismissWithRecovery) { Text("取消") } }
     )
 }
 

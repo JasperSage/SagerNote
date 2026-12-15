@@ -30,6 +30,7 @@ function customView({key,id}){
     return label+'<input '+type+name+' value="'+esc(value)+'"></label>';
   }).join("");
   return '<h3>'+esc(spec.label)+'</h3><form id="custom-form"><label class="field">标题<input name="card_title" maxlength="90" value="'+esc(item?.title)+'"></label>'+
+    '<label class="field">正文（Markdown）<textarea name="card_body" maxlength="18000" placeholder="补充说明，可使用 Markdown 格式">'+esc(item?.body||"")+'</textarea></label>'+
     fields+error+'<button class="primary" type="submit">保存</button></form>';
 }
 function customPreview(item, compact, spec=current().types[item.type], interactive=true,scope=current(),boardId=model.current){

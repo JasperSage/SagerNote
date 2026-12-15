@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -28,10 +28,13 @@ object OpenAiCompatibleAgentClient {
 
     private const val SYSTEM_PROMPT =
         "You edit SagerNote cards. Read the user's SagerNote selection JSON and request. " +
+            "Cards are readable references; only IDs in targets are writable. " +
             "Return exactly one JSON object in sagernote.selection-edit version 1, including " +
-            "board_id copied from the selection. Only change card IDs listed in targets. " +
-            "Preserve each target card's current rev. Use only id, rev, title, text, and values " +
-            "inside changes. Do not wrap the JSON in Markdown fences or include commentary."
+            "board_id copied from the selection. Preserve each target card's current rev. " +
+            "Use only id, rev, title, text, and sparse values inside changes. Omit fields that " +
+            "must stay unchanged; values keys set to null or an empty string clear those fields. Never change media " +
+            "references or unknown existing fields. If no edit is needed, return changes: []. " +
+            "Do not wrap the JSON in Markdown fences or include commentary."
 
     fun buildRequestBody(model: String, selection: String): String {
         require(selection.length <= MAX_CONTEXT_CHARS) { "选中内容过多，请减少卡片数量后重试。" }
@@ -71,11 +74,20 @@ object OpenAiCompatibleAgentClient {
         return json.encodeToString(JsonObject.serializer(), patch)
     }
 
-    suspend fun request(credentials: AgentApiCredentials, selection: String): String = withContext(Dispatchers.IO) {
+    suspend fun request(credentials: AgentApiCredentials, selection: String): String =
+        request(credentials, selection) { url ->
+            url.openConnection() as? HttpsURLConnection
+                ?: throw IllegalArgumentException("只支持 HTTPS API 地址。")
+        }
+
+    internal suspend fun request(
+        credentials: AgentApiCredentials,
+        selection: String,
+        connectionFactory: (URL) -> HttpsURLConnection
+    ): String = runInterruptible(Dispatchers.IO) {
         val url = URL(credentials.endpoint)
         require(url.protocol.equals("https", ignoreCase = true)) { "API 地址必须使用 HTTPS。" }
-        val connection = url.openConnection() as? HttpsURLConnection
-            ?: throw IllegalArgumentException("只支持 HTTPS API 地址。")
+        val connection = connectionFactory(url)
         connection.connectTimeout = CONNECT_TIMEOUT_MS
         connection.readTimeout = READ_TIMEOUT_MS
         connection.instanceFollowRedirects = false
@@ -133,13 +145,18 @@ object OpenAiCompatibleAgentClient {
         return trimmed.substring(firstLine + 1, lastFence).trim()
     }
 
-    private fun readLimited(input: java.io.InputStream): String {
-        val output = ByteArrayOutputStream()
+    internal fun readLimited(
+        input: java.io.InputStream,
+        maxBytes: Int = MAX_RESPONSE_BYTES
+    ): String {
+        require(maxBytes >= 0) { "响应大小上限不能小于零。" }
+        val output = ByteArrayOutputStream(minOf(maxBytes, 8192))
         val buffer = ByteArray(8192)
         while (true) {
-            val count = input.read(buffer)
+            val remaining = maxBytes - output.size()
+            val count = input.read(buffer, 0, minOf(buffer.size, remaining + 1))
             if (count < 0) break
-            require(output.size() + count <= MAX_RESPONSE_BYTES) { "模型回复超过大小限制。" }
+            require(count <= remaining) { "模型回复超过大小限制。" }
             output.write(buffer, 0, count)
         }
         return output.toString(Charsets.UTF_8.name())

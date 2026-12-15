@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sagernote.dev/schemas/editor-draft.v1.schema.json",
+  "title": "SagerNote Editor Draft v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "library_id",
+    "board_id",
+    "card_id",
+    "draft_id",
+    "base_rev",
+    "saved_at",
+    "content"
+  ],
+  "properties": {
+    "format": { "const": "sagernote.editor-draft" },
+    "version": { "const": 1 },
+    "library_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "board_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "card_id": { "type": ["string", "null"], "maxLength": 256 },
+    "draft_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "base_rev": { "type": "integer", "minimum": 0 },
+    "saved_at": { "type": "integer", "minimum": 0 },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "body", "fields", "refs", "pending"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "type": ["string", "null"], "minLength": 1, "maxLength": 256 },
+        "title": { "type": "string", "maxLength": 1000 },
+        "body": { "type": "string", "maxLength": 100000 },
+        "fields": { "type": "object", "maxProperties": 256 },
+        "refs": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "required": ["id", "rev", "title"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "rev": { "type": "integer", "minimum": 1 },
+              "title": { "type": "string", "maxLength": 1000 },
+              "board_id": { "type": "string", "maxLength": 256 },
+              "library_id": { "type": "string", "maxLength": 256 },
+              "target_id": { "type": "string", "maxLength": 256 },
+              "anchor": { "type": "string", "maxLength": 1000 },
+              "assetId": { "type": "string", "maxLength": 256 }
+            },
+            "additionalProperties": true
+          }
+        },
+        "pending": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "required": ["id", "asset"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "asset": { "type": "object" }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

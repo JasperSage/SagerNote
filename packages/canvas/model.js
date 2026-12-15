@@ -163,14 +163,15 @@
     return existing==null?fresh():L.migrate(existing);
   }
 
-  function saveCustom(board, key, title, fields, prior) {
+  function saveCustom(board, key, title, fields, prior, bodyInput) {
     const values = C.customValues(board,key,fields);
+    const body = C.bodyText(bodyInput ?? prior?.body ?? "");
     const oldMedia = new Set(Object.values(prior?.values || {}).map(value=>value?.id).filter(Boolean));
     const refs = new Map((prior?.refs || []).filter(ref=>!oldMedia.has(ref.id)).map(ref=>[ref.id,ref]));
     for(const ref of C.mediaRefs(board,values))refs.set(ref.id,ref);
-    const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,type:key,values,refs:[...refs.values()]};
+    const data = {kind:"custom",title:C.text(title,90,"标题") || board.types[key].label,body,type:key,values,refs:[...refs.values()]};
     if (!prior) return append(board,data,"添加卡片");
-    const previous = {title:prior.title,type:prior.type,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
+    const previous = {title:prior.title,body:prior.body||"",type:prior.type,values:prior.values,refs:prior.refs,owner:prior.owner,updated:prior.updated};
     Object.assign(prior,data,{rev:prior.rev+1,updated:Date.now(),owner:null});
     log(board,"编辑卡片",prior,previous);
     return prior;

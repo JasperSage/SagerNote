@@ -1,0 +1,96 @@
+{
+  "format": "sagernote.selection-edit-fixture",
+  "version": 1,
+  "board_id": "research",
+  "refs": [
+    {"id": "voice_source", "rev": 1},
+    {"id": "image_source", "rev": 1},
+    {"id": "conclusion", "rev": 3}
+  ],
+  "targets": ["conclusion"],
+  "types": {
+    "local.conclusion@1": {
+      "id": "local.conclusion",
+      "version": 1,
+      "label": "结论",
+      "fields": [
+        {"key": "owner", "label": "负责人", "type": "text"},
+        {"key": "tags", "label": "标签", "type": "list"},
+        {"key": "source", "label": "来源", "type": "media"}
+      ]
+    }
+  },
+  "cards": [
+    {"id": "voice_source", "rev": 1, "kind": "audio", "title": "访谈录音", "body": "原话：用户需要快速核对出处。"},
+    {"id": "image_source", "rev": 1, "kind": "image", "title": "白板截图", "body": "草图显示核对入口。"},
+    {
+      "id": "conclusion",
+      "rev": 3,
+      "kind": "custom",
+      "type": "local.conclusion@1",
+      "title": "结论：保留原话回看",
+      "body": "用户应能从结论直接回到原始材料。",
+      "values": {
+        "owner": "研究团队",
+        "tags": ["引用", "可核对"],
+        "source": {"id": "voice_source", "rev": 1},
+        "future_field": {"confidence": 0.91, "label": "新版本字段"}
+      },
+      "future_card_field": {"vendor": "local-plugin", "version": 7}
+    }
+  ],
+  "patches": {
+    "change_owner": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 3, "values": {"owner": "Agent 建议"}}]
+    },
+    "clear_owner": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 3, "values": {"owner": null}}]
+    },
+    "clear_owner_empty": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 3, "values": {"owner": ""}}]
+    },
+    "no_change": {"format": "sagernote.selection-edit", "version": 1, "board_id": "research", "changes": []},
+    "stale": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 2, "values": {"owner": "过期修改"}}]
+    },
+    "reference_write": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "voice_source", "rev": 1, "text": "不应被修改"}]
+    },
+    "partial_out_of_scope": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [
+        {"id": "conclusion", "rev": 3, "values": {"owner": "不得部分写入"}},
+        {"id": "voice_source", "rev": 1, "text": "整组必须拒绝"}
+      ]
+    },
+    "unknown_field": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 3, "values": {"unrecognized_patch_key": "拒绝"}}]
+    },
+    "media_write": {
+      "format": "sagernote.selection-edit",
+      "version": 1,
+      "board_id": "research",
+      "changes": [{"id": "conclusion", "rev": 3, "values": {"source": {"id": "image_source", "rev": 1}}}]
+    }
+  }
+}

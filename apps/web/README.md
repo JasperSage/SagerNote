@@ -4,6 +4,8 @@
 
 `markdown.js` 为阅读页、画板正文和编辑器预览提供统一渲染规则。`writing.js` 管编辑／预览切换、桌面并排预览、光标选区格式和键盘快捷键。桌面显示 Markdown 原文与即时预览；手机单屏切换编辑和预览。实现约束和验收见 [Markdown 编辑器设计](../../docs/product/markdown-editor.md)。构建产物包含固定版本的 Markdown 解析器及其许可证。 [浏览器依赖](vendor/README.md)
 
+自定义卡片也可填写 Markdown 正文；Web、Android、iOS 共用同一 `body` 数据字段，阅读时按 Markdown 渲染。桌面端复用 Web 实现。当前代码已有 Android 与 Chromium/WebKit 往返回归，具体构建状态以[五端覆盖矩阵](../../docs/platform-migration/coverage.json)为准。
+
 `library.js` 负责目录交互与备份预览，领域规则在 `packages/canvas/library.js`。`storage.js` 在 IndexedDB 同事务内保存代数和恢复点。 [资料库契约](../../packages/contracts/README.md)
 
 资料库的「备份与恢复」提供两种格式：JSON 适合检查和自动化处理；`.sager.bundle` 使用共享 ZIP 契约携带附件，可在另一台设备预览后恢复为新文件夹。浏览器导出时从本地附件生成 SHA-256 侧车成员，导入时校验路径、ZIP 成员、CRC、附件摘要和版本。当前限制为单附件 8 MiB、唯一附件总计 32 MiB、4096 个附件、清单 4 MiB、压缩包 38 MiB。

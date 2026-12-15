@@ -63,11 +63,9 @@ class AgentConnectionStore(context: Context) {
     }
 
     fun clear() {
-        preferences.edit().clear().apply()
-        runCatching {
-            val keyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
-            if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
-        }
+        require(preferences.edit().clear().commit()) { "无法移除 API 设置，请重试。" }
+        val keyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
     }
 
     private fun encrypt(value: String): String {

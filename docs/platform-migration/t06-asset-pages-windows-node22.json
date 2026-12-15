@@ -1,0 +1,736 @@
+{
+  "runtime": "v22.22.1",
+  "platform": "win32",
+  "fixture": {
+    "bytes": 8388608,
+    "pages": 342,
+    "chunkBytes": 24576,
+    "sha256": "f28704964dadd8720c3d10f1daa5c242bdddf4b257baa08d100ddcee9c726aac"
+  },
+  "authorization": {
+    "initialDeniedReadBytes": 0,
+    "interleavedWorkers": 10,
+    "deniedReadBytesAcrossWorkers": 0,
+    "rejectedPagesPerWorker": 171
+  },
+  "cancellationBoundary": {
+    "bytesReturnedBeforeStop": 24576,
+    "remainingPagesNotRequested": 341
+  },
+  "cache": {
+    "maxHandles": 8,
+    "retainedHandlesBeforeClose": 1,
+    "cachedPayloadBytes": 0,
+    "ttlMs": 120000
+  },
+  "singleProcessStartupIntegrity": {
+    "bytes": 8388608,
+    "fullFileReads": 0,
+    "rangeReads": 128,
+    "peakRssBytes": 112107520,
+    "scope": "separate from requested-page bytes"
+  },
+  "cold": {
+    "repetitions": 30,
+    "bytesPerFreshProcess": 16777216,
+    "limitBytes": 16777216,
+    "totalSamplesReadBytes": 503316480,
+    "elapsedMs": {
+      "samples": 30,
+      "min": 143.04,
+      "median": 147.35,
+      "p95": 157.03,
+      "max": 167.35
+    },
+    "processElapsedMs": {
+      "samples": 30,
+      "min": 172.25,
+      "median": 177.47,
+      "p95": 186.28,
+      "max": 197.4
+    },
+    "processFirstByteMs": {
+      "samples": 30,
+      "min": 29.73,
+      "median": 31.7,
+      "p95": 37.3,
+      "max": 37.51
+    },
+    "peakRssBytes": {
+      "samples": 30,
+      "min": 65568768,
+      "median": 65736704,
+      "p95": 67674112,
+      "max": 67858432
+    },
+    "samples": [
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.29,
+        "elapsedMs": 157.03,
+        "throughputMiBps": 50.95,
+        "processElapsedMs": 186.28,
+        "processFirstByteMs": 30.51,
+        "peakRssBytes": 65605632
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.36,
+        "elapsedMs": 149.46,
+        "throughputMiBps": 53.53,
+        "processElapsedMs": 181.65,
+        "processFirstByteMs": 33.52,
+        "peakRssBytes": 65888256
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.55,
+        "elapsedMs": 143.2,
+        "throughputMiBps": 55.87,
+        "processElapsedMs": 173.37,
+        "processFirstByteMs": 31.7,
+        "peakRssBytes": 65576960
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.39,
+        "elapsedMs": 145.26,
+        "throughputMiBps": 55.07,
+        "processElapsedMs": 174.64,
+        "processFirstByteMs": 30.74,
+        "peakRssBytes": 65683456
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.55,
+        "elapsedMs": 150.16,
+        "throughputMiBps": 53.28,
+        "processElapsedMs": 184.13,
+        "processFirstByteMs": 35.51,
+        "peakRssBytes": 65781760
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.87,
+        "elapsedMs": 148.94,
+        "throughputMiBps": 53.71,
+        "processElapsedMs": 179.25,
+        "processFirstByteMs": 32.15,
+        "peakRssBytes": 65740800
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.39,
+        "elapsedMs": 145.26,
+        "throughputMiBps": 55.07,
+        "processElapsedMs": 176.35,
+        "processFirstByteMs": 32.45,
+        "peakRssBytes": 65810432
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.38,
+        "elapsedMs": 144.51,
+        "throughputMiBps": 55.36,
+        "processElapsedMs": 173.88,
+        "processFirstByteMs": 30.72,
+        "peakRssBytes": 65757184
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.39,
+        "elapsedMs": 150.23,
+        "throughputMiBps": 53.25,
+        "processElapsedMs": 180.73,
+        "processFirstByteMs": 31.87,
+        "peakRssBytes": 65740800
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 2.2,
+        "elapsedMs": 148.27,
+        "throughputMiBps": 53.96,
+        "processElapsedMs": 180.97,
+        "processFirstByteMs": 34.88,
+        "peakRssBytes": 65568768
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.86,
+        "elapsedMs": 147.35,
+        "throughputMiBps": 54.29,
+        "processElapsedMs": 177.47,
+        "processFirstByteMs": 31.95,
+        "peakRssBytes": 67547136
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.15,
+        "elapsedMs": 146.1,
+        "throughputMiBps": 54.76,
+        "processElapsedMs": 182.28,
+        "processFirstByteMs": 37.3,
+        "peakRssBytes": 65654784
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.29,
+        "elapsedMs": 144.96,
+        "throughputMiBps": 55.19,
+        "processElapsedMs": 175.45,
+        "processFirstByteMs": 31.75,
+        "peakRssBytes": 65630208
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.8,
+        "elapsedMs": 148.12,
+        "throughputMiBps": 54.01,
+        "processElapsedMs": 177.47,
+        "processFirstByteMs": 31.12,
+        "peakRssBytes": 65712128
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.24,
+        "elapsedMs": 152.75,
+        "throughputMiBps": 52.37,
+        "processElapsedMs": 181.26,
+        "processFirstByteMs": 29.73,
+        "peakRssBytes": 65605632
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.79,
+        "elapsedMs": 147.45,
+        "throughputMiBps": 54.26,
+        "processElapsedMs": 176,
+        "processFirstByteMs": 30.32,
+        "peakRssBytes": 65667072
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.31,
+        "elapsedMs": 147.37,
+        "throughputMiBps": 54.29,
+        "processElapsedMs": 176.93,
+        "processFirstByteMs": 30.84,
+        "peakRssBytes": 65634304
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.26,
+        "elapsedMs": 146.74,
+        "throughputMiBps": 54.52,
+        "processElapsedMs": 176.19,
+        "processFirstByteMs": 30.68,
+        "peakRssBytes": 65736704
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.28,
+        "elapsedMs": 143.04,
+        "throughputMiBps": 55.93,
+        "processElapsedMs": 172.25,
+        "processFirstByteMs": 30.46,
+        "peakRssBytes": 65699840
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.33,
+        "elapsedMs": 167.35,
+        "throughputMiBps": 47.8,
+        "processElapsedMs": 197.4,
+        "processFirstByteMs": 31.36,
+        "peakRssBytes": 67616768
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.73,
+        "elapsedMs": 145.07,
+        "throughputMiBps": 55.15,
+        "processElapsedMs": 175.74,
+        "processFirstByteMs": 32.38,
+        "peakRssBytes": 65835008
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 2.02,
+        "elapsedMs": 144.16,
+        "throughputMiBps": 55.49,
+        "processElapsedMs": 173.28,
+        "processFirstByteMs": 31.11,
+        "peakRssBytes": 65728512
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.36,
+        "elapsedMs": 146.22,
+        "throughputMiBps": 54.71,
+        "processElapsedMs": 175.13,
+        "processFirstByteMs": 30.25,
+        "peakRssBytes": 67858432
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.3,
+        "elapsedMs": 145.66,
+        "throughputMiBps": 54.92,
+        "processElapsedMs": 174.63,
+        "processFirstByteMs": 30.24,
+        "peakRssBytes": 65589248
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.44,
+        "elapsedMs": 149.5,
+        "throughputMiBps": 53.51,
+        "processElapsedMs": 180.63,
+        "processFirstByteMs": 32.55,
+        "peakRssBytes": 67674112
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.27,
+        "elapsedMs": 147.71,
+        "throughputMiBps": 54.16,
+        "processElapsedMs": 183.97,
+        "processFirstByteMs": 37.51,
+        "peakRssBytes": 67637248
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.76,
+        "elapsedMs": 146.23,
+        "throughputMiBps": 54.71,
+        "processElapsedMs": 178.04,
+        "processFirstByteMs": 33.55,
+        "peakRssBytes": 65880064
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.8,
+        "elapsedMs": 147.31,
+        "throughputMiBps": 54.31,
+        "processElapsedMs": 176.11,
+        "processFirstByteMs": 30.58,
+        "peakRssBytes": 65781760
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.45,
+        "elapsedMs": 147.91,
+        "throughputMiBps": 54.09,
+        "processElapsedMs": 179.91,
+        "processFirstByteMs": 33.4,
+        "peakRssBytes": 65585152
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.5,
+        "elapsedMs": 153.52,
+        "throughputMiBps": 52.11,
+        "processElapsedMs": 183.92,
+        "processFirstByteMs": 31.87,
+        "peakRssBytes": 65753088
+      }
+    ]
+  },
+  "warm": {
+    "repetitions": 30,
+    "bytesPerPass": 8388608,
+    "totalSamplesReadBytes": 251658240,
+    "elapsedMs": {
+      "samples": 30,
+      "min": 113.61,
+      "median": 126.98,
+      "p95": 156.69,
+      "max": 157.84
+    },
+    "firstByteMs": {
+      "samples": 30,
+      "min": 0.22,
+      "median": 0.25,
+      "p95": 0.37,
+      "max": 1.64
+    },
+    "processTotalReadBytes": 260046848,
+    "peakRssBytes": 88645632,
+    "samples": [
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 1.64,
+        "elapsedMs": 156.69,
+        "throughputMiBps": 51.06
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.31,
+        "elapsedMs": 147.43,
+        "throughputMiBps": 54.26
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.3,
+        "elapsedMs": 149.89,
+        "throughputMiBps": 53.37
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.35,
+        "elapsedMs": 145.72,
+        "throughputMiBps": 54.9
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.28,
+        "elapsedMs": 135.76,
+        "throughputMiBps": 58.93
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.3,
+        "elapsedMs": 133.81,
+        "throughputMiBps": 59.79
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.28,
+        "elapsedMs": 133.22,
+        "throughputMiBps": 60.05
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.36,
+        "elapsedMs": 138.73,
+        "throughputMiBps": 57.67
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.28,
+        "elapsedMs": 135.94,
+        "throughputMiBps": 58.85
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.26,
+        "elapsedMs": 125.38,
+        "throughputMiBps": 63.81
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.26,
+        "elapsedMs": 130.42,
+        "throughputMiBps": 61.34
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.25,
+        "elapsedMs": 125.72,
+        "throughputMiBps": 63.63
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 113.68,
+        "throughputMiBps": 70.37
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 121.88,
+        "throughputMiBps": 65.64
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 118.94,
+        "throughputMiBps": 67.26
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.23,
+        "elapsedMs": 119.81,
+        "throughputMiBps": 66.77
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 128.84,
+        "throughputMiBps": 62.09
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.25,
+        "elapsedMs": 123.84,
+        "throughputMiBps": 64.6
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.37,
+        "elapsedMs": 118.31,
+        "throughputMiBps": 67.62
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.25,
+        "elapsedMs": 121.31,
+        "throughputMiBps": 65.95
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 121.2,
+        "throughputMiBps": 66.01
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.27,
+        "elapsedMs": 113.61,
+        "throughputMiBps": 70.42
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.22,
+        "elapsedMs": 129.92,
+        "throughputMiBps": 61.58
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 128.37,
+        "throughputMiBps": 62.32
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.3,
+        "elapsedMs": 157.84,
+        "throughputMiBps": 50.68
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.25,
+        "elapsedMs": 133.12,
+        "throughputMiBps": 60.1
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.24,
+        "elapsedMs": 125.54,
+        "throughputMiBps": 63.72
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.34,
+        "elapsedMs": 115.62,
+        "throughputMiBps": 69.19
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.25,
+        "elapsedMs": 126.98,
+        "throughputMiBps": 63
+      },
+      {
+        "bytes": 8388608,
+        "returnedBytes": 8388608,
+        "firstByteMs": 0.23,
+        "elapsedMs": 124.14,
+        "throughputMiBps": 64.44
+      }
+    ]
+  },
+  "concurrent": {
+    "2": {
+      "workers": [
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 33.69,
+          "elapsedMs": 185.39,
+          "throughputMiBps": 43.15,
+          "peakRssBytes": 65662976
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 36.23,
+          "elapsedMs": 183.14,
+          "throughputMiBps": 43.68,
+          "peakRssBytes": 65585152
+        }
+      ],
+      "wallMs": 412.15,
+      "combinedReadBytes": 33554432
+    },
+    "8": {
+      "workers": [
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 45.55,
+          "elapsedMs": 255.41,
+          "throughputMiBps": 31.32,
+          "peakRssBytes": 65736704
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 60.07,
+          "elapsedMs": 258.64,
+          "throughputMiBps": 30.93,
+          "peakRssBytes": 65695744
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 43.11,
+          "elapsedMs": 255.5,
+          "throughputMiBps": 31.31,
+          "peakRssBytes": 65679360
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 41.36,
+          "elapsedMs": 256.75,
+          "throughputMiBps": 31.16,
+          "peakRssBytes": 65667072
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 44.3,
+          "elapsedMs": 250.22,
+          "throughputMiBps": 31.97,
+          "peakRssBytes": 67776512
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 46.46,
+          "elapsedMs": 230.86,
+          "throughputMiBps": 34.65,
+          "peakRssBytes": 65875968
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 41.62,
+          "elapsedMs": 216.11,
+          "throughputMiBps": 37.02,
+          "peakRssBytes": 65757184
+        },
+        {
+          "startupBytes": 8388608,
+          "pageBytes": 8388608,
+          "totalReadBytes": 16777216,
+          "rangeReads": 470,
+          "deniedPages": 171,
+          "deniedBytes": 0,
+          "processFirstByteMs": 37.85,
+          "elapsedMs": 203.12,
+          "throughputMiBps": 39.39,
+          "peakRssBytes": 67723264
+        }
+      ],
+      "wallMs": 974.28,
+      "combinedReadBytes": 134217728
+    }
+  }
+}

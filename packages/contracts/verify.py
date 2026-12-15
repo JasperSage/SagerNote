@@ -131,9 +131,19 @@ def main():
     for sample in ("insight", "paginatedInsight", "aggregateInsight"):
         validator("insight.v1.schema.json").validate(exported[sample])
     validator("selection-edit.v1.schema.json").validate(exported["selectionEdit"])
+    selection_fixture = load(ROOT / "examples/selection-edit-roundtrip.v1.json")
+    for patch in selection_fixture["patches"].values():
+        validator("selection-edit.v1.schema.json").validate(patch)
     validator("library.v1.schema.json").validate(load(ROOT / "examples/sagernote-library.v1.json"))
     validator("element.v1.schema.json").validate(load(ROOT / "examples/decision-element.json"))
     validator("element.v1.schema.json", "#/$defs/cardType").validate(load(ROOT / "examples/site-visit-card.json"))
+    editor_draft_validator = validator("editor-draft.v1.schema.json")
+    editor_draft = load(ROOT / "examples/editor-draft.v1.json")
+    editor_draft_validator.validate(editor_draft)
+    editor_draft_validator.validate(load(ROOT / "examples/editor-draft-note.v1.json"))
+    stale_draft = copy.deepcopy(editor_draft)
+    stale_draft["base_rev"] = -1
+    expect_rejected(lambda: editor_draft_validator.validate(stale_draft), "negative draft base revision was accepted", (ValidationError,))
 
     bundle_validator = validator("library-bundle.v1.schema.json")
     fixture_bundle = ROOT / "examples/sagernote.bundle"

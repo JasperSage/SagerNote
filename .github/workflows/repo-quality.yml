@@ -47,6 +47,9 @@ jobs:
         with:
           node-version: 24.23.0
 
+      - name: Verify tracked source encoding
+        run: node scripts/verify_source_encoding.mjs
+
       - name: Install pinned schema validation dependencies
         run: python -m pip install -r packages/contracts/requirements.txt
 
@@ -56,6 +59,8 @@ jobs:
       - name: Verify platform matrix and shared contracts
         run: |
           python scripts/verify_platform_coverage.py
+          node scripts/verify_corpus_a.cjs
           python apps/web/pack.py --check
           node packages/contracts/verify.cjs
           python packages/contracts/verify.py
+

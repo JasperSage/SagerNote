@@ -32,6 +32,9 @@ class CustomCardPresentationTest {
         assertTrue(view.typeAvailable)
         assertEquals(listOf("status", "criteria"), view.preview.map { it.key })
         assertEquals(listOf("status", "criteria", "owner"), view.fields.map { it.key })
+        assertEquals("choice", view.fields[0].type)
+        assertEquals(listOf("待确认", "已决定"), view.fields[0].options)
+        assertEquals("list", view.fields[1].type)
         assertEquals("显示提交状态 · 方便回看", view.fields[1].value)
         assertEquals("体验设计", view.fields[2].value)
     }

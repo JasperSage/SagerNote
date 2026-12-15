@@ -1,0 +1,25 @@
+{
+  "format": "sagernote.editor-draft",
+  "version": 1,
+  "library_id": "library-fixture",
+  "board_id": "research-a",
+  "card_id": null,
+  "draft_id": "draft_fixture_site_visit_new",
+  "base_rev": 0,
+  "saved_at": 1796870400000,
+  "content": {
+    "kind": "custom",
+    "type": "local.site-visit@1",
+    "title": "车站现场记录",
+    "body": "入口判断仍待核对。",
+    "fields": {
+      "finding": "入口路牌挡住了指示",
+      "score": 2,
+      "verified": false,
+      "document": "https://example.org/location",
+      "photo": { "id": "media-fixture-1", "rev": 1 }
+    },
+    "refs": [],
+    "pending": []
+  }
+}

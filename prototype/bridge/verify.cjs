@@ -9,6 +9,7 @@ const {spawn}=require("node:child_process");
 const {once}=require("node:events");
 const {createInterface}=require("node:readline");
 const {DatabaseSync}=require("node:sqlite");
+const {createHash}=require("node:crypto");
 const M=require("../../packages/canvas/model.js");
 const F=require("../../packages/canvas/flow.js");
 const D=require("../../packages/canvas/commands.js");
@@ -110,6 +111,20 @@ function verifyMigration(){
   assert.deepEqual(board.flow.order,ordered);
 }
 
+function verifyAdjacentMoveAvailability(){
+  const flow={rev:1,order:["A","B","C"],links:[{from:"A",to:"C"}]};
+  assert.equal(F.canMove(flow,"C",-1),true,"C may cross unrelated B while staying after A");
+  assert.equal(F.canMove(flow,"A",-1),false,"A cannot move before the start of the order");
+  assert.equal(F.canMove(flow,"C",1),false,"C cannot move past the end");
+  assert.equal(F.canMove(flow,"A",1),true,"A may move across unrelated B");
+  F.reorder(flow,"C","B");
+  assert.deepEqual(flow.order,["A","C","B"]);
+  assert.equal(F.canMove(flow,"C",-1),false,"C cannot cross its predecessor A");
+  const before=JSON.stringify(flow);
+  assert.throws(()=>F.reorder(flow,"C","A"),/前置/);
+  assert.equal(JSON.stringify(flow),before,"rejected reorder must leave revision and order unchanged");
+}
+
 function verifyLegacyDatabase(db){
   const seeded=new Store(db), {state,generation}=seeded.load();
   seeded.close();
@@ -170,11 +185,15 @@ function verifyAssetSidecars(db){
   const page=store.read("P",D.parse(`asset ${card.id}@1 0`),{board:"P",permission:"read",assets:true});
   assert.deepEqual(Buffer.from(page.data_base64,"base64"),bytes.subarray(0,24576));
   assert.equal(store.read("P",D.parse(`asset ${charsetCard.id}@1 0`),{board:"P",permission:"read",assets:true}).media_type,"text/plain");
+  assert.throws(()=>store.read("P",D.parse(`asset ${card.id}@1 24576`),{board:"P",permission:"read",assets:false}),/原件的权限/);
+  assert.throws(()=>store.read("P",D.parse(`asset ${card.id}@2 24576`),{board:"P",permission:"read",assets:true}),/版本已变化/);
   store.close();
+  assert.equal(store.assetHandles.size,0,"Closing the store must release cached file handles.");
 
   store=new Store(db);
   try{
     const reopened=store.load();
+    assert.ok(store.assetHandles.size<=8,"Startup verification must keep a bounded number of handles.");
     assert.equal(reopened.state.boards.P.assets[card.id].dataUrl,"data:application/octet-stream;base64,"+bytes.toString("base64"));
     const full=store.read("P",D.parse(`asset ${card.id}@1 24576`),{board:"P",permission:"read",assets:true});
     assert.deepEqual(Buffer.from(full.data_base64,"base64"),bytes.subarray(24576));
@@ -216,6 +235,85 @@ function verifyAssetSidecars(db){
     assert.equal(fsSync.existsSync(path.join(gcDb+".assets",gcSha)),false,"Unreferenced attachments should be collected after recovery points expire.");
   }finally{collected.close();}
   console.log("PASS desktop attachment sidecars: SQLite metadata only, verified MCP paging, restart hydration, recovery retention, and safe collection");
+}
+
+function verifyAssetHandleLimits(db){
+  const store=new Store(db);
+  try{
+    const {state,generation}=store.load(),created=[];
+    for(let index=0;index<10;index++){
+      const byte=Buffer.alloc(4096,index+1);
+      const card=M.append(state.boards.P,{kind:"file",title:"缓存夹具 "+index,filename:"fixture-"+index+".bin",
+        dataUrl:"data:application/octet-stream;base64,"+byte.toString("base64")});
+      created.push({card,sha:createHash("sha256").update(byte).digest("hex"),size:byte.length});
+    }
+    assert.equal(store.replace(generation,state).generation,generation+1);
+    for(const entry of created)store.verifySidecar(entry.sha,entry.size);
+    assert.equal(store.assetHandles.size,8,"The LRU cache must cap open sidecar handles at eight.");
+    assert.ok([...store.assetHandles.values()].every(entry=>!Buffer.isBuffer(entry.bytes)),"The cache must retain handles, never whole attachment payloads.");
+    store.verifySidecar(created[0].sha,created[0].size);
+    assert.equal(store.assetHandles.size,8,"Reading an evicted item must replace the least recently used handle.");
+    store.evictExpiredAssetHandles(Date.now()+120001);
+    assert.equal(store.assetHandles.size,0,"Idle cached handles must expire and close.");
+  }finally{store.close();}
+
+  const corruptDb=db+"-corrupt",corrupt=new Store(corruptDb);
+  let replacementMode="path-identity";
+  try{
+    const {state,generation}=corrupt.load(),content=Buffer.from("validated before tamper");
+    const card=M.append(state.boards.P,{kind:"file",title:"篡改检测",filename:"tamper.txt",
+      dataUrl:"data:text/plain;base64,"+content.toString("base64")});
+    corrupt.replace(generation,state);
+    const media=JSON.parse(corrupt.sql("SELECT document FROM snapshot WHERE id=1").get().document).boards.P.assets[card.id];
+    corrupt.verifySidecar(media.sha256,media.byteSize);
+    const target=path.join(corrupt.assetRoot,media.sha256);
+    const displaced=target+".displaced",replacement=target+".replacement",tampered=Buffer.alloc(content.length,0x58);
+    fsSync.writeFileSync(replacement,tampered);
+    try{
+      fsSync.renameSync(target,displaced);
+      fsSync.renameSync(replacement,target);
+      assert.throws(()=>corrupt.readSidecarRange(media.sha256,media.byteSize,0,content.length),/SHA-256|变化/,
+        "Replacing a cached sidecar path must not return bytes from the stale handle.");
+    }catch(error){
+      if(error.code!=="EPERM"&&error.code!=="EBUSY"&&error.code!=="EACCES")throw error;
+      if(!fsSync.existsSync(target)&&fsSync.existsSync(displaced))fsSync.renameSync(displaced,target);
+      if(fsSync.existsSync(replacement))fsSync.unlinkSync(replacement);
+      corrupt.closeAssetHandle(media.sha256);
+      fsSync.writeFileSync(target,tampered);
+      fsSync.utimesSync(target,new Date("2035-01-01T00:00:00.000Z"),new Date("2035-01-01T00:00:00.000Z"));
+      replacementMode="platform-disallows-open-path-swap; checked-in-place-corruption";
+    }
+    assert.ok(replacementMode.length>0);
+    assert.throws(()=>corrupt.readSidecarRange(media.sha256,media.byteSize,0,content.length),/SHA-256|变化/,
+      "Changing a cached sidecar must be detected before modified bytes are returned.");
+  }finally{corrupt.close();}
+  console.log("PASS bounded sidecar handle cache: LRU cap, expiry, close, "+replacementMode+" replacement, and corruption detection");
+}
+
+function verifyAssetCacheFallback(db){
+  const prior=process.env.SAGER_ASSET_CACHE;
+  process.env.SAGER_ASSET_CACHE="0";
+  const store=new Store(db);
+  try{
+    const {state,generation}=store.load();
+    const content=Buffer.alloc(32771,0x43);
+    const card=M.append(state.boards.P,{kind:"file",title:"逐页校验回退",filename:"fallback.txt",
+      dataUrl:"data:application/octet-stream;base64,"+content.toString("base64")});
+    store.replace(generation,state);
+    const page=store.read("P",D.parse(`asset ${card.id}@${card.rev} 0`),{board:"P",permission:"read",assets:true});
+    assert.deepEqual(Buffer.from(page.data_base64,"base64"),content.subarray(0,24576));
+    const media=JSON.parse(store.sql("SELECT document FROM snapshot WHERE id=1").get().document).boards.P.assets[card.id];
+    const altered=Buffer.from(content);altered[0]^=0xff;
+    fsSync.writeFileSync(path.join(store.assetRoot,media.sha256),altered);
+    assert.throws(()=>store.read("P",D.parse(`asset ${card.id}@${card.rev} 24576`),{board:"P",permission:"read",assets:true}),/SHA-256/,
+      "The fallback must hash again before serving the next page.");
+    assert.equal(store.assetHandles.size,0,"The fallback mode must hash each page without retaining file handles.");
+  }finally{
+    store.close();
+    if(prior===undefined)delete process.env.SAGER_ASSET_CACHE;
+    else process.env.SAGER_ASSET_CACHE=prior;
+  }
+  console.log("PASS SAGER_ASSET_CACHE=0 compatibility fallback");
 }
 
 async function verifyLibraryScopes(open,stateURL,headers){
@@ -284,6 +382,14 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
   const third=M.append(board,{kind:"note",title:"未选中的卡片",body:"维持原样"});
   await saveState(basis);
   const request=S.requestFor(basis.state,"P",new Set([first.id,second.id]),"调换顺序并统一术语");
+  const egressState=JSON.parse(JSON.stringify(basis.state));
+  const egressCard=egressState.boards.P.cards.find(item=>item.id===first.id);
+  Object.assign(egressCard,{filename:"private-original.wav",url:"https://private.example/source",opaqueFutureField:"opaque-private-field"});
+  const egressContext=S.context(egressState,request,{canReadBoard:()=>true});
+  const egressItem=egressContext.cards.find(item=>item.id===first.id);
+  for(const field of ["filename","url","opaqueFutureField"]){
+    assert.equal(Object.hasOwn(egressItem,field),false,"Agent context must omit "+field);
+  }
   async function create(input=request){
     const response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(input)});
     assert.equal(response.status,200);
@@ -328,8 +434,11 @@ async function verifySelections({url,headers,stateURL,reader,writer,outside,arra
 }
 
 async function browserFlow(url){
-  const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
-  const browser=await chromium.launch(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{});
+  const {chromium,webkit,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+  const useWebKit=process.env.SAGER_ENGINE==="WebKit";
+  const browserType=useWebKit?webkit:chromium;
+  const launchOptions=!useWebKit&&process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{};
+  const browser=await browserType.launch(launchOptions);
   let client;
   try{
     const page=await browser.newPage({...devices["iPhone 13"]}), sheet=page.locator("#sheet");
@@ -409,10 +518,13 @@ async function browserFlow(url){
 async function main(){
   verifyCrossResourcePermissions();
   verifyMigration();
+  verifyAdjacentMoveAvailability();
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),"sager-bridge-test-"));
   verifyLegacyDatabase(path.join(temp,"legacy.sqlite"));
   verifyRecovery(path.join(temp,"recovery.sqlite"));
   verifyAssetSidecars(path.join(temp,"assets.sqlite"));
+  verifyAssetHandleLimits(path.join(temp,"asset-cache.sqlite"));
+  verifyAssetCacheFallback(path.join(temp,"asset-cache-fallback.sqlite"));
   const db=path.join(temp,"canvas.sqlite");
   const server=localProcess(["serve","--db",db,"--port","0"]);
   const clients=[];

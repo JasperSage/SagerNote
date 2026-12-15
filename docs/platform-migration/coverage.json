@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "last_audited_commit": "0def4584f1c2c838c7e14f41c43ccc642432074c",
-  "audit_date": "2026-12-08",
+  "last_audited_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+  "audit_date": "2026-12-15",
   "platforms": [
     "web",
     "android",
@@ -24,31 +24,78 @@
           "apps/web/storage.js",
           "apps/web/smoke.cjs",
           "apps/web/review-smoke.cjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/storage.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "ios": {
-        "status": "verified",
+        "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
           ".github/workflows/ios.yml",
           "apps/ios/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The iOS simulator suite covers encrypted snapshot and sidecar recovery paths. Real-device keychain behavior, low-storage handling and force-quit recovery remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
-        "status": "verified",
+        "status": "partial",
         "evidence": [
           "prototype/bridge/store.cjs",
           "apps/windows/scripts/verify-desktop-storage.mjs",
           ".github/workflows/macos.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/prototype/bridge/store.cjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
@@ -56,7 +103,18 @@
           "prototype/bridge/store.cjs",
           "apps/windows/scripts/verify-desktop-storage.mjs",
           ".github/workflows/windows.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/prototype/bridge/store.cjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -66,7 +124,18 @@
         "evidence": [
           "apps/web/library.js",
           "apps/web/storage.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/library.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
@@ -74,7 +143,18 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
           "apps/android/app/src/main/kotlin/com/sagernote/android/data/MediaAssetImport.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/JsonLibraryStoreTest.kt"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/data/JsonLibraryStore.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "ios": {
         "status": "partial",
@@ -82,20 +162,56 @@
           "apps/ios/Sources/SagerNote/LibraryScreen.swift",
           "apps/ios/Sources/SagerNote/LocalLibraryStore.swift",
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/LibraryScreen.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The iOS simulator suite covers backup restore and folder navigation paths. Files-provider behavior, low-storage recovery and real-device restore remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/desktop/src-tauri/src/lib.rs",
           "apps/macos/src-tauri/src/lib.rs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/desktop/src-tauri/src/lib.rs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/scripts/verify-desktop-storage.mjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/scripts/verify-desktop-storage.mjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -105,35 +221,97 @@
         "evidence": [
           "apps/web/gestures.js",
           "apps/web/prototype.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/gestures.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
-          "docs/mobile-migration/android-implementation.md"
-        ]
+          "docs/mobile-migration/android-implementation.md",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/domain/CanvasLassoGeometry.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CanvasLassoGeometryTest.kt"
+        ],
+        "audit": {
+          "source_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
+          "tested_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android SDK 37.2 · JSON/JVM, APK assembly and full Android 35 Compose E2E passed.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/d2aaaec5cb1f12a83a99e975b47ac40de6eef912/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/blob/d2aaaec5cb1f12a83a99e975b47ac40de6eef912/apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49417327622"
+          ],
+          "note": "At d2aaaec, horizontalLassoAddsCardsToExistingSelectionAndShowsAgentAction passed on the Android 35 emulator after correcting the threshold to 30 dp × 30 dp. Android canvas remains partial pending physical-device gesture conflicts, vertical scrolling/system-edge behavior, TalkBack, large text, off-screen selection and edge auto-scroll.",
+          "attempted_commit": "d2aaaec5cb1f12a83a99e975b47ac40de6eef912"
+        }
       },
       "ios": {
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
           "apps/ios/Sources/SagerNote/CanvasDocument.swift"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/ios/Sources/SagerNote/CanvasDocument.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48589182438",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The iOS suite covers long-press card selection and sending selected context to Agent. Lasso parity, edge auto-scroll, real-device gestures, VoiceOver and large text remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/macos/desktop.css",
           "apps/web/gestures.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "6bd97ce3582066d7136f1240e5f49403385dbac5",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "GitHub Actions macOS run #108 cancelled before the first step with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/6bd97ce3582066d7136f1240e5f49403385dbac5/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48589182423"
+          ],
+          "note": "The workflow was cancelled before its first step; no macOS build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/scripts/verify-desktop-layout.mjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/scripts/verify-desktop-layout.mjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -141,16 +319,42 @@
       "web": {
         "status": "verified",
         "evidence": [
+          "apps/web/shell.html",
+          "apps/web/style.css",
           "apps/web/writing.js",
+          "apps/web/smoke.cjs",
           "docs/product/markdown-editor.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/shell.html",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
         "evidence": [
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt",
-          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt"
-        ]
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/ui/MarkdownEditing.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "ios": {
         "status": "partial",
@@ -159,20 +363,59 @@
           "apps/ios/Sources/SagerNote/CanvasScreen.swift",
           "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
           "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/MarkdownEditor.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The iOS simulator suite passed Markdown editor UI checks; toolbar controls use 45pt layout. Dynamic Type, VoiceOver and real-device editing remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/macos/desktop.css",
-          "apps/web/writing.js"
-        ]
+          "apps/web/writing.js",
+          "apps/windows/scripts/verify-desktop-layout.mjs"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
+          "apps/web/shell.html",
+          "apps/web/style.css",
           "apps/windows/scripts/verify-desktop-layout.mjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/shell.html",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -182,33 +425,97 @@
         "evidence": [
           "prototype/bridge/README.md",
           "apps/web/agent-selection.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/prototype/bridge/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "android": {
         "status": "partial",
         "evidence": [
-          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt"
-        ]
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/AgentConnectionStoreTest.kt",
+          "apps/android/app/src/main/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClient.kt",
+          "docs/mobile-migration/progress.md",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt"
+        ],
+        "audit": {
+          "source_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
+          "tested_commit": "aa5c3d7f85e139b983140e3d190dc997fc4a81e7",
+          "verification_level": "automated_e2e",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · JVM unit, APK, Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/android/app/src/test/kotlin/com/sagernote/android/agent/OpenAiCompatibleAgentClientTest.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48471429341"
+          ],
+          "note": "The recorded Android unit, APK, and emulator checks passed. The feature remains partial pending real-device/provider acceptance and complete platform parity."
+        }
       },
       "ios": {
         "status": "partial",
         "evidence": [
           "apps/ios/Sources/SagerNote/AgentClient.swift",
-          "apps/ios/Sources/SagerNote/AgentPanel.swift"
-        ]
+          "apps/ios/Sources/SagerNote/AgentPanel.swift",
+          "apps/ios/Tests/SagerNoteTests/AgentClientTests.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/aa5c3d7f85e139b983140e3d190dc997fc4a81e7/apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48468416533",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48471429309",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "Simulator/unit coverage exercises API request and credential security paths. A native iOS MCP host is not claimed; provider interoperability and device Keychain acceptance remain outstanding.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/desktop/src-tauri/src/lib.rs",
           "prototype/bridge/bridge.cjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/desktop/src-tauri/src/lib.rs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/scripts/verify-bundled-mcp.mjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/scripts/verify-bundled-mcp.mjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -218,7 +525,18 @@
         "evidence": [
           "apps/web/elements.js",
           "apps/web/smoke.cjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/elements.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
@@ -230,28 +548,183 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/MediaPreview.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/data/MediaAssetImportTest.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/LibraryDocumentTest.kt",
+          "apps/android/app/src/test/kotlin/com/sagernote/android/domain/CustomCardPresentationTest.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt",
           "docs/mobile-migration/android-implementation.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/domain/CustomCardPresentation.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "ios": {
-        "status": "planned",
+        "status": "partial",
         "evidence": [
+          "apps/ios/Sources/SagerNote/CustomCardPresentation.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteTests/CustomCardPresentationTests.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift",
           "apps/ios/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CustomCardPresentation.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "Model and presentation paths have simulator/unit coverage. Native capture, permission prompts, Photos/Files import and custom-element management remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/macos/desktop.css",
           "apps/web/elements.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
+      }
+    },
+    {
+      "id": "custom_card_markdown_body",
+      "web": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/elements.js",
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/elements.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
+      },
+      "android": {
+        "status": "verified",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Sources/SagerNote/CanvasDocument.swift",
+          "apps/ios/Tests/SagerNoteTests/CanvasDocumentTests.swift"
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/CanvasScreen.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "Simulator/unit coverage exercises custom-card Markdown data and rendering paths. Full editor accessibility, unknown-field round trips across every platform and real-device acceptance remain outstanding.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/macos/README.md",
+          "apps/web/elements.js",
+          "apps/web/prototype.js"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
+      },
+      "windows": {
+        "status": "verified",
+        "evidence": [
+          "apps/web/elements.js",
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/elements.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -261,7 +734,18 @@
         "evidence": [
           "apps/web/outline.js",
           "apps/web/export-pdf.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/outline.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "verified",
@@ -271,26 +755,70 @@
           "apps/android/app/src/main/kotlin/com/sagernote/android/ui/SagerApp.kt",
           "apps/android/app/src/test/kotlin/com/sagernote/android/domain/OutlineProjectionTest.kt",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/domain/OutlineProjection.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "ios": {
         "status": "planned",
         "evidence": [
           "apps/ios/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664"
+          ],
+          "note": "No Apple build/test evidence exists: the configured runner did not start. The cancellation cause is unknown."
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/macos/desktop.css",
           "apps/web/prototype.js"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/macos/desktop.css",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -299,14 +827,34 @@
         "status": "partial",
         "evidence": [
           "prototype/bridge/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/prototype/bridge/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "android": {
         "status": "platform_limited",
         "reason": "Android app does not host desktop stdio MCP; use the in-app HTTPS model API or Android share workflow.",
         "evidence": [
           "apps/android/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "verification_level": "platform_limit_review",
+          "platform_environment": "Native mobile OS capability boundary; see the linked app capability notes.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/README.md"
+          ],
+          "note": "Android app does not host desktop stdio MCP; use the in-app HTTPS model API or Android share workflow."
+        }
       },
       "ios": {
         "status": "platform_limited",
@@ -314,20 +862,51 @@
         "evidence": [
           "apps/ios/README.md",
           "apps/ios/Sources/SagerNote/AgentClient.swift"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "verification_level": "platform_limit_review",
+          "platform_environment": "Native mobile OS capability boundary; see the linked app capability notes.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/README.md"
+          ],
+          "note": "iOS does not host the desktop stdio MCP server; on-device Agent calls use HTTPS and other Agents exchange structured backups through the system file/share flow."
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           "apps/desktop/src-tauri/src/lib.rs",
           "prototype/bridge/bridge.cjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/desktop/src-tauri/src/lib.rs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           "apps/windows/scripts/verify-bundled-mcp.mjs"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/windows/scripts/verify-bundled-mcp.mjs",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -336,33 +915,91 @@
         "status": "partial",
         "evidence": [
           "apps/web/README.md"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/README.md",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "android": {
         "status": "verified",
         "evidence": [
           ".github/workflows/android.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/.github/workflows/android.yml",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "ios": {
         "status": "partial",
         "evidence": [
           ".github/workflows/ios.yml",
           "apps/ios/project.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/.github/workflows/ios.yml",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The workflow built and tested an x86_64 iOS Simulator app. Signed device archives, TestFlight/App Store delivery and release automation are not covered.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
         "evidence": [
           ".github/workflows/macos.yml",
           "apps/macos/package.json"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/.github/workflows/macos.yml",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "verified",
         "evidence": [
           ".github/workflows/windows.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/.github/workflows/windows.yml",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       }
     },
     {
@@ -383,7 +1020,18 @@
           "examples/sagernote.bundle",
           "packages/contracts/verify.py",
           "prototype/iphone/index.html"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "tested_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_e2e",
+          "platform_environment": "windows-latest · Chromium · Node 24.23.0 · browser/MCP end-to-end",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/web/storage.js",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked run passed on the recorded environment. This verifies the covered automated path, not a full platform release or manual device review."
+        }
       },
       "android": {
         "status": "partial",
@@ -401,7 +1049,18 @@
           "packages/contracts/verify.py",
           "docs/mobile-migration/android-implementation.md",
           "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "ubuntu-latest · Temurin JDK 17 · Android 35 x86_64 Pixel 6 emulator · Compose E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/android/app/src/main/kotlin/com/sagernote/android/data/LibraryBundle.kt",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566580"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
       },
       "ios": {
         "status": "partial",
@@ -415,7 +1074,21 @@
           "packages/contracts/library-bundle.v1.schema.json",
           "examples/sagernote-bundle-manifest.v1.json",
           "examples/sagernote.bundle"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/apps/ios/Sources/SagerNote/SagerBundle.swift",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566664",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "Simulator/unit format paths are covered by the iOS suite. System Files picker, real-device import/export, interrupted transfer and end-to-end bundle restore remain unverified.",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
       },
       "macos": {
         "status": "partial",
@@ -427,7 +1100,18 @@
           "apps/windows/scripts/verify-desktop-layout.mjs",
           "apps/windows/scripts/verify-desktop-storage.mjs",
           ".github/workflows/macos.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "runner_not_started",
+          "platform_environment": "macos-26 configured; runner was not assigned; job cancelled with zero steps; cause unknown",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/packages/contracts/library-bundle.v1.schema.json",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566576"
+          ],
+          "note": "The workflow was cancelled before its first step; no build or test ran. The cancellation cause is unknown, so the cell remains partial."
+        }
       },
       "windows": {
         "status": "partial",
@@ -439,8 +1123,121 @@
           "apps/windows/scripts/verify-desktop-layout.mjs",
           "apps/windows/scripts/verify-desktop-storage.mjs",
           ".github/workflows/windows.yml"
-        ]
+        ],
+        "audit": {
+          "source_commit": "e31796dbd2c48139b9b89523c47074d33fff638a",
+          "attempted_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+          "verification_level": "automated_partial",
+          "platform_environment": "windows-latest · Node 24.23.0 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/blob/e31796dbd2c48139b9b89523c47074d33fff638a/packages/contracts/library-bundle.v1.schema.json",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48167566577"
+          ],
+          "note": "The linked workflow passed, but this feature is still partial because the full user/device/platform acceptance is not covered."
+        }
+      }
+    },
+    {
+      "id": "editor_draft_recovery",
+      "web": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Windows CI · Node 24 · Chromium/WebKit browser, MCP and desktop workflows.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+          ],
+          "note": "Browser and MCP end-to-end checks passed on source commit fc39fe8; IndexedDB draft persistence remains device-local and is not application-layer encrypted."
+        }
+      },
+      "android": {
+        "status": "partial",
+        "evidence": [
+          "apps/android/app/src/main/kotlin/com/sagernote/android/data/EditorDraftStore.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/EditorDraftStoreTest.kt",
+          "apps/android/app/src/androidTest/kotlin/com/sagernote/android/SagerAppTest.kt"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Ubuntu CI · Temurin JDK 17 · Android 35 x86_64 emulator.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061354",
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061392"
+          ],
+          "note": "Data/JVM tests, debug APK and Compose E2E passed, including new-card system-back recovery, stale-revision protection and custom-card save/readback. Physical-device low-storage and force-stop cases remain unverified."
+        }
+      },
+      "ios": {
+        "status": "partial",
+        "evidence": [
+          "apps/ios/Sources/SagerNote/EditorDraftStore.swift",
+          "apps/ios/Sources/SagerNote/CanvasScreen.swift",
+          "apps/ios/Tests/SagerNoteUITests/CanvasFlowUITests.swift"
+        ],
+        "audit": {
+          "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "verification_level": "automated_partial",
+          "platform_environment": "GitHub Actions macos-15-intel · Xcode 26.3 · x86_64 iOS Simulator · run #49428641749 · simulator build + 39 unit tests + 6 UI tests passed",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061369",
+            "https://github.com/JasperSage/SagerNote/actions/runs/49428641749",
+            "https://github.com/JasperSage/SagerNote/tree/e2fc3542d67ef0773d92568768dd89c688b27500/apps/ios/Tests"
+          ],
+          "note": "The iOS simulator suite covers draft recovery paths. Force-quit timing, OS process eviction, device restart and real-device data protection remain unverified.",
+          "attempted_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+          "tested_commit": "e2fc3542d67ef0773d92568768dd89c688b27500"
+        }
+      },
+      "macos": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          ".github/workflows/macos.yml"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "runner_not_started",
+          "platform_environment": "Two attempts were cancelled after about 15 minutes queued with zero steps and no logs; no runner was assigned.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061365"
+          ],
+          "note": "macOS runs #122/#97 attempt 1 and attempt 2 ended before runner setup with no steps or logs. No build or test is claimed; this does not establish a source-code failure."
+        }
+      },
+      "windows": {
+        "status": "partial",
+        "evidence": [
+          "apps/web/prototype.js",
+          "apps/web/smoke.cjs",
+          ".github/workflows/windows.yml"
+        ],
+        "audit": {
+          "source_commit": "fc39fe851b58b7693c5ab63f10ffbe6144e2f5fb",
+          "verification_level": "automated_e2e",
+          "platform_environment": "Windows CI · Node 24 · Chromium · Rust stable · NSIS · desktop/MCP/storage E2E.",
+          "evidence_links": [
+            "https://github.com/JasperSage/SagerNote/actions/runs/48550061423"
+          ],
+          "note": "Browser/MCP, desktop layout, Tauri, Rust tests, NSIS packaging, restart/restore and bundled MCP checks passed on source commit fc39fe8."
+        }
       }
     }
-  ]
+  ],
+  "audit_schema_version": 1,
+  "audit_context": {
+    "main_commit": "f093680f3c75e861899f2142c8cd9f74fff80a55",
+    "source_branch": "codex/android-agent-credential-clear",
+    "source_commit": "e2fc3542d67ef0773d92568768dd89c688b27500",
+    "test_commit": "2091648059cb3a55c4e37a066644b81376ac5342",
+    "test_commit_note": "The original broad verified-matrix baseline remains 2091648059cb3a55c4e37a066644b81376ac5342. Focused T05 evidence is recorded only in the Android partial cell at 6bd97ce (Android #173) because the current run covers navigation/reorder and emulator paths, not every cell in the 12×5 matrix. Windows #114 also passed at 6bd97ce; existing verified rows retain their own declared evidence baseline.",
+    "assessment_branch": "docs/product-strategy-2026-12",
+    "apple_runner_result": "At code head e2fc354, iOS run 49428641749 passed on macos-15-intel / Xcode 26.3 / x86_64 iOS Simulator: simulator build, launch-screen validation, 39 unit tests and 6 UI tests. macOS run 49428641747 was cancelled before setup because the hosted macOS arm64 runner could not be acquired; no Mac build/test ran. Keep both platforms partial.",
+    "recent_change_note": "At e2fc354, Repository Quality #49428641909, Android #49428641741 and Windows #49428641751 passed. iOS #49428641749 passed Intel x86_64 simulator build, 39 unit tests and 6 UI tests; Markdown toolbar targets are 45pt. macOS #49428641747 ended before setup after arm64 runner allocation attempts. Record targeted evidence only; do not promote a platform or feature status."
+  }
 }

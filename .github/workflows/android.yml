@@ -75,7 +75,9 @@ jobs:
           profile: pixel_6
           disable-linux-hw-accel: false
           disable-animations: true
-          script: ./apps/android/gradlew -p apps/android --no-daemon connectedDebugAndroidTest
+          script: |
+            mkdir -p apps/android/app/build/diagnostics
+            ./apps/android/gradlew -p apps/android --no-daemon --console=plain connectedDebugAndroidTest --stacktrace > apps/android/app/build/diagnostics/connectedDebugAndroidTest.log 2>&1; result=$?; tail -n 400 apps/android/app/build/diagnostics/connectedDebugAndroidTest.log; exit "$result"
 
       - name: Print Compose test failures
         if: failure()
@@ -83,23 +85,43 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          from subprocess import run, TimeoutExpired
 
           found = False
-          for report in Path("apps/android/app/build").rglob("*.xml"):
-              try:
-                  root = ET.parse(report).getroot()
-              except ET.ParseError:
+          report_roots = [
+              Path("apps/android/app/build/outputs/androidTest-results/connected"),
+              Path("apps/android/app/build/reports/androidTests/connected"),
+          ]
+          for report_root in report_roots:
+              if not report_root.exists():
                   continue
-              if root.tag not in {"testsuite", "testsuites"}:
-                  continue
-              for case in root.iter("testcase"):
-                  for failure in list(case.findall("failure")) + list(case.findall("error")):
-                      found = True
-                      print(f"FAILED {case.get('classname', '')}.{case.get('name', '')}")
-                      print(failure.get("message", ""))
-                      print((failure.text or "").strip())
+              for report in report_root.rglob("*.xml"):
+                  try:
+                      root = ET.parse(report).getroot()
+                  except ET.ParseError:
+                      continue
+                  if root.tag not in {"testsuite", "testsuites"}:
+                      continue
+                  for case in root.iter("testcase"):
+                      for failure in list(case.findall("failure")) + list(case.findall("error")):
+                          found = True
+                          print(f"FAILED {case.get('classname', '')}.{case.get('name', '')}")
+                          print(failure.get("message", ""))
+                          print((failure.text or "").strip())
           if not found:
               print("No JUnit XML failure entries were written; inspect the Android test HTML report and emulator logs.")
+          diagnostics = Path("apps/android/app/build/diagnostics")
+          diagnostics.mkdir(parents=True, exist_ok=True)
+          for name, command in [
+              ("adb-devices.txt", ["adb", "devices", "-l"]),
+              ("emulator-logcat.txt", ["adb", "logcat", "-d", "-t", "500"]),
+          ]:
+              try:
+                  result = run(command, capture_output=True, text=True, timeout=10)
+                  content = result.stdout + result.stderr
+              except (OSError, TimeoutExpired) as error:
+                  content = f"{type(error).__name__}: emulator diagnostics unavailable\n"
+              (diagnostics / name).write_text(content, encoding="utf-8")
           PY
 
       - name: Upload APK and test reports
@@ -111,6 +133,8 @@ jobs:
             apps/android/app/build/outputs/apk/debug/app-debug.apk
             apps/android/app/build/reports/tests/testDebugUnitTest/**
             apps/android/app/build/reports/androidTests/connected/**
+            apps/android/app/build/outputs/androidTest-results/connected/**
+            apps/android/app/build/diagnostics/**
           if-no-files-found: warn
           retention-days: 30
 
@@ -129,3 +153,4 @@ jobs:
             --title "SagerNote Android 0.1.${GITHUB_RUN_NUMBER} preview" \
             --notes-file .github/ANDROID_PREVIEW_RELEASE.md \
             --prerelease
+

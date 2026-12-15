@@ -14,6 +14,10 @@ class AgentConnectionRulesTest {
         ))
         assertFalse(AgentConnectionRules.canReuseApiKey(
             "https://api.example.com/v1/chat/completions",
+            "https://api.example.com:8443/v1/chat/completions"
+        ))
+        assertFalse(AgentConnectionRules.canReuseApiKey(
+            "https://api.example.com/v1/chat/completions",
             "https://other.example.com/v1/chat/completions"
         ))
     }

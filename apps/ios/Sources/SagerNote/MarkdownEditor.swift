@@ -100,15 +100,22 @@ enum MarkdownFormatter {
     }
 }
 
+final class MarkdownTextViewHandle {
+    weak var textView: UITextView?
+}
+
 struct MarkdownTextEditor: UIViewRepresentable {
     @Binding var text: String
     @Binding var selection: NSRange
+    @Binding var isFocused: Bool
+    let handle: MarkdownTextViewHandle
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.delegate = context.coordinator
+        handle.textView = view
         view.font = .preferredFont(forTextStyle: .body)
         view.adjustsFontForContentSizeCategory = true
         view.backgroundColor = .clear
@@ -122,15 +129,23 @@ struct MarkdownTextEditor: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
+        handle.textView = view
         if view.text != text { view.text = text }
         if view.selectedRange != selection, selection.location <= (text as NSString).length {
             view.selectedRange = NSRange(location: selection.location, length: min(selection.length, (text as NSString).length - selection.location))
+        }
+        if isFocused, !view.isFirstResponder {
+            view.becomeFirstResponder()
+        } else if !isFocused, view.isFirstResponder {
+            view.resignFirstResponder()
         }
     }
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: MarkdownTextEditor
         init(_ parent: MarkdownTextEditor) { self.parent = parent }
+        func textViewDidBeginEditing(_ textView: UITextView) { parent.isFocused = true }
+        func textViewDidEndEditing(_ textView: UITextView) { parent.isFocused = false }
         func textViewDidChange(_ textView: UITextView) {
             parent.text = textView.text
             parent.selection = textView.selectedRange

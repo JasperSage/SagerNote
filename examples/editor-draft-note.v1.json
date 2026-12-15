@@ -1,0 +1,21 @@
+{
+  "format": "sagernote.editor-draft",
+  "version": 1,
+  "library_id": "library-fixture",
+  "board_id": "research-a",
+  "card_id": "note-source-review",
+  "draft_id": "draft_fixture_note_source_review",
+  "base_rev": 4,
+  "saved_at": 1796870400000,
+  "content": {
+    "kind": "note",
+    "type": null,
+    "title": "访谈结论",
+    "body": "## 当前发现\n\n入口指示容易被忽略。",
+    "fields": {},
+    "refs": [
+      { "id": "recording-1", "rev": 2, "title": "现场录音", "anchor": "01:42" }
+    ],
+    "pending": []
+  }
+}
